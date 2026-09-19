@@ -1,8 +1,8 @@
 # ASRA TEST STATUS
 
 Updated: 2026-09-19  
-Current Phase: **ANDROID TRACK PHASE 2 READY / iOS DEFERRED**
-Milestone: **ANDROID PHASE1 FOUNDATION PASS / iOS PHASE1 DEFERRED**
+Current Phase: **ANDROID TRACK PHASE 2 IN PROGRESS / iOS DEFERRED**
+Milestone: **ANDROID PHASE2 M1 BUILD PASS / PHYSICAL GUIDANCE PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -22,6 +22,7 @@ Scope: documentation-only; no executable test files or prototype.
 | Kakao KNSDK | Android ASRA pin = com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02; dependency resolution + compile PASS in CI. iOS SPM1.12.19 observed; iOS pin/runtime pending. |
 | 16 KB packaged native libraries | NOT RUN; no Kakao binary packaged |
 | Android Phase1 platform gate | PASS for foundation/map/current-location evidence. Route guidance is Phase2. |
+| Android Phase2 deterministic guidance build | PASS — GitHub Actions run 35453341390 at d0c362b compiled the explicit KNSDK guidance delegates/imports, WGS84ToKATEC start conversion, KNTrip route request and KNNaviView guidance initialization. Physical-device route/guidance evidence pending. |
 | iOS Phase1 gate | DEFERRED by D-017 until Android V1 track is complete |
 | Dual-platform Phase1 closure | PENDING; intentionally deferred, not required to advance the Android track |
 
@@ -120,4 +121,4 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Begin Android Phase2 with a deterministic, non-voice destination → route → guidance-start path, then verify route rendering and real guidance on the physical Android device.
+NEXT EXACT TASK: Sync D:\ASRA with main, build ASRA-kakao-debug-v0.2.0.apk, install it on the physical Android device, acquire current location, press "테스트 길안내 시작 · 강남역", and capture route/guidance evidence.
