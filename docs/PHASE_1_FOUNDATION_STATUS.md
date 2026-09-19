@@ -1,7 +1,7 @@
 # ASRA V1 — Phase 1 Foundation Status
 
 Date: 2026-09-19  
-Status: **ANDROID KAKAO SDK BUILD PASS / MAP DEVICE RUNTIME + iOS PENDING**  
+Status: **ANDROID FOUNDATION PASS / iOS PENDING**  
 Phase: Cross-Platform Foundation + Map + GPS
 
 ## Scope implemented
@@ -23,7 +23,7 @@ No destination, route, guidance, rerouting, waypoint, microphone, voice, AI, mod
 |---|---|---|
 | Android application ID | com.rainbowphone89.asra | REGISTERED in Kakao Developers for the current debug key hash; store release registration still separate |
 | iOS bundle ID | com.rainbowphone89.asra | PROVISIONAL; Apple/Kakao registration not checked |
-| Android shell | Kotlin, platform Activity/View, min API26, target/compile API36 | BUILD PASS IN GITHUB ACTIONS; PHYSICAL CURRENT-LOCATION PASS |
+| Android shell | Kotlin/AppCompatActivity, min API26, target/compile API36 | BUILD PASS; PHYSICAL CURRENT-LOCATION PASS; PHYSICAL KAKAO MAP RENDER PASS |
 | iOS shell | SwiftUI + Core Location, iOS15 minimum; UIKit/Obj-C adapter deferred until SDK boundary is compiled | SOURCE CREATED; XCODE BUILD PENDING |
 | Shared mobile engine | none | CONFIRMED |
 | Shared contract | JSON Schema only | STATIC PARSE PASS |
@@ -50,20 +50,20 @@ The iOS foundation requires Xcode26+ for current App Store Connect submissions a
 | Repository tree | INSPECTED; bootstrap-only before milestone |
 | XML/JSON/YAML/source static checks | PASS in Work staging validation |
 | Android GitHub Actions build | PASS — run 35444494055 compiled the Kakao-integrated source at commit 9a90bb2 |
-| Windows Android build | PASS from user-provided PowerShell evidence after isolating Gradle cache; fresh APK C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.1.2.apk created with Native App Key injected locally and not printed. |
+| Windows Android build | PASS after isolating Gradle cache; latest observed APK C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.1.5.apk built with Native App Key injected locally and not printed. |
 | Android physical current location | PASS — permission dialog completed and app displayed device-local WGS84 location with reported accuracy on physical Android hardware |
-| Android physical map | NOT RUN — KNSDK is connected in source and compiles; physical render/authentication still requires device test |
+| Android physical map | PASS — KNSDK authenticated and embedded map rendered on the physical Android device; route guidance not started. The map camera was observed independently from the device-local WGS84 readout, so camera/current-location synchronization is not claimed. |
 | iOS Xcode/Codemagic build | NOT RUN |
 | TestFlight/iPhone map/current location | NOT RUN |
-| Kakao Android/iOS SDK compile/render | Android compile PASS with KNSDK UI 1.12.8-hotfix02; Android physical render NOT RUN. iOS compile/render NOT RUN. |
+| Kakao Android/iOS SDK compile/render | Android compile + physical render PASS with KNSDK UI 1.12.8-hotfix02. iOS compile/render NOT RUN. |
 | 16 KB final binary inspection | NOT RUN |
 
 Phase1 is not PASS. Both Android and iPhone map/current-location evidence are required.
 
 ## Current boundary
 
-The Android navigation canvas now attaches KNNaviView only after KNSDK initialization. Artifact resolution and compile are proven; physical Kakao map render/authentication is still pending. This does not claim route guidance, runtime navigation PASS, commercial approval, legal clearance or billing approval.
+The Android navigation canvas now attaches KNNaviView only after fine-location permission and successful KNSDK initialization. Artifact resolution, compile, authentication and physical map rendering are proven. Device-local WGS84 acquisition is also proven. This does not claim route guidance, destination search, map-camera synchronization, commercial approval, legal clearance or billing approval.
 
 ## Exact next task
 
-Install C:\\Users\\PC2306\\Downloads\\ASRA-kakao-debug-v0.1.2.apk on the physical Android test phone and verify Kakao map rendering without starting route guidance.
+Begin the iOS half of Phase1: integrate and pin the official Kakao Mobility iOS SDK into the existing iOS shell, build via Codemagic/Xcode cloud tooling, and obtain iPhone map + current-location evidence without starting route guidance.
