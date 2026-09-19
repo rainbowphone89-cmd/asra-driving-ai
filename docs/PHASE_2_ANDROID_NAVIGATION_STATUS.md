@@ -94,13 +94,18 @@ Residual UI regression:
 - This is a camera-state issue, not a location-coordinate failure.
 - v0.2.3 explicitly animates the map camera to the refreshed current-location KATEC coordinate only when guidance is not active.
 
-Build-repair evidence:
+Build-repair and physical evidence:
 - The first v0.2.3 user Windows build failed at MainActivity.kt because WGS84ToKATEC returned DoublePoint while KNMapCameraUpdate.targetTo expected FloatPoint.
 - Commit ac8b2a8912e22c58e4013e9f1c3508cdd61aafeb changes only the camera target conversion to katec.toFloatPoint().
 - GitHub Actions run 35457776324: PASS, including debug APK build and artifact upload.
-- Fresh secret-injected Windows v0.2.3 build: PENDING.
-- Physical non-guidance camera recenter verification: PENDING.
+- The interrupted Windows packageDebug run still produced a structurally valid but unsigned APK; the user recovered it with zipalign + the existing Android debug keystore. Signature verification passed with APK Signature Scheme v2/v3 and the installed package reported versionName 0.2.3 / versionCode 10.
+- Physical v0.2.3 evidence: pressing 현재 위치 확인 from the initial non-guidance map view recenters to the correct current-location marker.
+- Additional physical finding: after manually panning the non-guidance map away, pressing 현재 위치 확인 again did not immediately recenter while stationary. Root cause is ASRA only recenters inside the next location callback; a stationary device may not deliver a fresh callback immediately.
+- Guidance behavior is separate and healthy: after route guidance starts, the map centers on the current position; if the user pans/zooms away during guidance, KNNaviView returns to current-position tracking after a short idle period.
+- v0.2.4 commit 31d3a238d65bc94ff4a7d30c2e8602a98e6bc7de adds immediate recenter from the already-known lastLocation before requesting a fresh fix, only when guidance is not active.
+- v0.2.4 versionCode 11 / versionName 0.2.4; GitHub Actions run 35459525105: PASS.
+- Physical repeated-button verification for v0.2.4: PENDING.
 
 ## Next exact task
 
-Sync D:\ASRA with main, build a fresh secret-injected v0.2.3 APK with scripts\build-android-kakao-debug.ps1, install it, and verify that pressing 현재 위치 확인 while not navigating moves the camera to the current-location marker. Preserve existing search/guidance behavior.
+Sync D:\ASRA with main, build/install a fresh secret-injected v0.2.4 APK, manually pan the non-guidance map away, then press 현재 위치 확인 and verify immediate return to the already-known current-location marker. Preserve existing search/guidance behavior. Do not add a separate non-guidance idle auto-follow timer in this check.
