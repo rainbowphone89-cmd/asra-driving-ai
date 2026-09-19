@@ -1,5 +1,6 @@
 val kakaoNativeAppKey = providers.gradleProperty("ASRA_KAKAO_NATIVE_APP_KEY").orElse("").get()
-val kakaoUserKey = providers.gradleProperty("ASRA_KAKAO_USER_KEY").orElse("asra-debug-user").get()\nval kakaoRestApiKey = providers.gradleProperty("ASRA_KAKAO_REST_API_KEY").orElse("").get()
+val kakaoUserKey = providers.gradleProperty("ASRA_KAKAO_USER_KEY").orElse("asra-debug-user").get()
+val kakaoRestApiKey = providers.gradleProperty("ASRA_KAKAO_REST_API_KEY").orElse("").get()
 
 plugins {
     id("com.android.application")
@@ -17,7 +18,8 @@ android {
         versionName = "0.2.1"
 
         buildConfigField("String", "KAKAO_NATIVE_APP_KEY", "\"$kakaoNativeAppKey\"")
-        buildConfigField("String", "KAKAO_USER_KEY", "\"$kakaoUserKey\"")\n        buildConfigField("String", "KAKAO_REST_API_KEY", "\"$kakaoRestApiKey\"")
+        buildConfigField("String", "KAKAO_USER_KEY", "\"$kakaoUserKey\"")
+        buildConfigField("String", "KAKAO_REST_API_KEY", "\"$kakaoRestApiKey\"")
     }
 
     buildFeatures {
