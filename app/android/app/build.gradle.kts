@@ -38,5 +38,6 @@ android {
 }
 
 dependencies {
+    implementation("androidx.constraintlayout:constraintlayout:2.2.1")
     implementation("com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02")
 }
