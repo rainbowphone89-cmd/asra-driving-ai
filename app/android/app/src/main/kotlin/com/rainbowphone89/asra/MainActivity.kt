@@ -12,7 +12,29 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.kakaomobility.knsdk.*
+import com.kakaomobility.knsdk.KNLanguageType
+import com.kakaomobility.knsdk.KNRoutePriority
+import com.kakaomobility.knsdk.KNSDK
+import com.kakaomobility.knsdk.common.gps.WGS84ToKATEC
+import com.kakaomobility.knsdk.common.objects.KNError
+import com.kakaomobility.knsdk.common.objects.KNPOI
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_CitsGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_GuideStateDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_LocationGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_RouteGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_SafetyGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_VoiceGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuideRouteChangeReason
+import com.kakaomobility.knsdk.guidance.knguidance.citsguide.KNGuide_Cits
+import com.kakaomobility.knsdk.guidance.knguidance.common.KNLocation
+import com.kakaomobility.knsdk.guidance.knguidance.locationguide.KNGuide_Location
+import com.kakaomobility.knsdk.guidance.knguidance.routeguide.KNGuide_Route
+import com.kakaomobility.knsdk.guidance.knguidance.routeguide.objects.KNMultiRouteInfo
+import com.kakaomobility.knsdk.guidance.knguidance.safetyguide.KNGuide_Safety
+import com.kakaomobility.knsdk.guidance.knguidance.safetyguide.objects.KNSafety
+import com.kakaomobility.knsdk.guidance.knguidance.voiceguide.KNGuide_Voice
+import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.location.CanonicalLocation
 import com.rainbowphone89.asra.location.DeviceLocationController
@@ -300,7 +322,7 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
-        val startKatec = KNSDK.convertWGS84ToKATEC(current.x, current.y)
+        val startKatec = WGS84ToKATEC(current.x, current.y)
         val startPoi = KNPOI(
             "현재 위치",
             startKatec.x.toInt(),
@@ -414,8 +436,22 @@ class MainActivity : AppCompatActivity(),
         naviView?.guidanceOutOfRoute(guidance)
     }
 
-    override fun guidanceRouteChanged(guidance: KNGuidance) {
+    override fun guidanceRouteChanged(
+        guidance: KNGuidance,
+        fromRoute: KNRoute,
+        fromLocation: KNLocation,
+        toRoute: KNRoute,
+        toLocation: KNLocation,
+        changeReason: KNGuideRouteChangeReason,
+    ) {
         naviView?.guidanceRouteChanged(guidance)
+    }
+
+    override fun guidanceDidUpdateIndoorRoute(
+        guidance: KNGuidance,
+        route: KNRoute?,
+    ) {
+        naviView?.guidanceDidUpdateIndoorRoute(guidance, route)
     }
 
     override fun guidanceGuideEnded(guidance: KNGuidance) {
