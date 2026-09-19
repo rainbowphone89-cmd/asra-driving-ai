@@ -9,10 +9,10 @@ Branch: main
 
 ## Current Phase
 
-**PHASE 1 — IN PROGRESS**  
-**MILESTONE 1 ANDROID FOUNDATION PASS / iOS PENDING**
+**ANDROID TRACK — PHASE 1 PASS / PHASE 2 READY**  
+**iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-016)**
 
-Phase1 milestone 1 now includes the Android Kakao Mobility embedded Navigation SDK foundation in addition to the native shells, device-local location, shared Location schema, Android CI and unsigned iOS Codemagic configuration. No Phase2 route guidance feature was added.
+Android Phase1 foundation is complete: physical current-location acquisition, Kakao KNSDK authentication, embedded map rendering, and current-location marker rendering are evidenced. The iOS track remains in source-foundation state and is intentionally deferred until Android V1 is complete. No Phase2 route guidance feature has started yet.
 
 ## Commit references
 
@@ -85,15 +85,16 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 - Android: Kotlin/platform Activity, min26/target36, AGP9.3.3/Gradle9.5/JDK17. Physical current-location acquisition PASS. Kakao Mobility KNSDK UI 1.12.8-hotfix02 is pinned and resolves/compiles in GitHub Actions; user-provided Windows evidence also shows a secret-injected APK build PASS. Physical Kakao map render PASS on 2026-09-19. Device-local WGS84 location remains independently displayed; KNNaviView camera/current-location synchronization was not claimed or tested.
 - iOS: SwiftUI/Core Location, iOS15 minimum, XcodeGen/Codemagic unsigned simulator path, secure ATS default. Xcode/device/TestFlight pending.
 - Kakao: Android documentation example 1.12.7 and release 1.12.8-hotfix02 observed. ASRA now pins com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02 and GitHub Actions resolved/compiled it successfully. iOS official SPM main 1.12.19 observed; iOS pin/runtime still pending.
-- Android source now creates KNNaviView only after successful KNSDK initialization. Physical-device Kakao map rendering PASS is now evidenced. Route guidance, destination search, and map-camera synchronization to the device-local coordinate are not Phase1 PASS claims.
+- Android source creates KNNaviView only after successful KNSDK initialization. Physical-device Kakao map rendering PASS is evidenced.
+- New physical-device evidence: after zooming the map, the KNSDK current-location marker was observed at the correct real location corresponding to the device-local area. This proves the SDK's own current-location rendering pipeline is functioning. It does **not** by itself prove that ASRA's canonical WGS84 object is being injected into KNSDK; the two location paths remain logically separate until explicitly bridged/tested in Phase2.
 - D:\ASRA was user-verified clean and synced at start SHA 439f1396c1b925807aca75a192f636087bf7b229. This Work session did not access it after publication.
 - Full evidence and file scope: PHASE_1_FOUNDATION_STATUS.md.
 
 ## NEXT EXACT TASK
 
-Begin the iOS half of Phase1: pin/integrate the official Kakao Mobility iOS SDK into the existing iOS shell, build through Codemagic/Xcode cloud tooling, and obtain iPhone map + current-location evidence without starting route guidance.
+Begin **Android Phase2 — Real Navigation** only: implement a minimal deterministic destination → route → KNSDK guidance start path on Android, with no voice/LLM yet, then verify route rendering and real guidance on the physical Android device.
 
-STOP after this first foundation milestone. Do not start Phase2.
+Android Phase1 is closed. iOS Phase1 remains deferred by D-016. Start only the first Android Phase2 milestone; do not jump to voice/AI.
 
 ## Resume procedure
 

@@ -1,7 +1,7 @@
 # ASRA V1 — PHASE & MODEL EXECUTION PLAN
 
-Version: 1.2
-Platforms: Android + iOS
+Version: 1.3
+Platforms: Android + iOS (Android-first implementation sequence)
 
 ## MODEL POLICY
 GPT-6 Astra Medium: architecture, official-document synthesis, cross-platform design, critical blockers.
@@ -19,17 +19,20 @@ STOP after Phase 0.
 ## PHASE 1
 Sol Medium; Astra only for design blockers.
 Build repository structure, Android+iOS apps, map, permissions, GPS, minimal Voice-First UI, logging, CI.
-Gate: physical Android + iPhone map/current-location PASS.
+Android-track gate: physical Android map/current-location PASS.
+iOS gate is deferred until the iOS catch-up track. Dual-platform Phase1 closure still requires physical iPhone map/current-location PASS.
 
 ## PHASE 2
 Astra Medium design + Sol Medium implementation.
 Place/address → candidate → coordinate → route → render → navigation → rerouting.
-Gate: real navigation Android+iOS PASS.
+Android-track gate: real Android navigation PASS.
+iOS Phase2 parity is deferred to the iOS catch-up track; final dual-platform closure requires both.
 
 ## PHASE 3
 Astra Medium design + Sol Medium implementation.
 Microphone, speech input, TTS, interruption, audio session, latency, navigation-audio priority.
-Gate: voice command works on both.
+Android-track gate: voice command works on Android with physical-device evidence.
+iOS audio/session parity is deferred to the iOS catch-up track.
 
 ## PHASE 4
 Astra Medium design + Sol Medium implementation.
@@ -40,7 +43,8 @@ Never execute free-form model output directly.
 Astra Medium design + Sol Medium implementation.
 Toilet: location → candidates → driving ETA → fastest → navigate.
 Fuel: remaining range → reachable stations → price if available + detour → recommend → navigate.
-Gate: real Android/iOS scenarios PASS.
+Android-track gate: real Android scenarios PASS.
+iOS scenario parity is deferred to the iOS catch-up track.
 
 ## PHASE 6
 Astra Medium design + Sol Medium implementation.
@@ -52,9 +56,8 @@ LOCAL/Luna/Terra/Sol/Astra router; accuracy/latency/cost fallback; cost ledger; 
 
 ## PHASE 8
 Astra Medium analysis + Sol Medium fixes.
-Android: Windows → physical device.
-iOS: GitHub → Codemagic → TestFlight → iPhone.
-Run at least 100 real voice-command scenarios.
+Android-first: complete Android real-driving QA first on Windows → physical Android device, including at least 100 real voice-command scenarios.
+Then run the iOS catch-up/parity track through GitHub → Codemagic → TestFlight → iPhone, including corresponding iOS real-driving QA before Phase9.
 
 ## PHASE 9
 Astra Medium/High audit once + Sol Medium fixes.

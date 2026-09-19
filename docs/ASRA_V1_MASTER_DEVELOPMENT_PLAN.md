@@ -1,6 +1,6 @@
 # ASRA V1 — MASTER DEVELOPMENT PLAN
 
-Version: 1.2
+Version: 1.3
 Status: OFFICIAL DEVELOPMENT BASELINE
 Local Source of Truth: D:\ASRA
 Platforms: Android + iOS
@@ -23,7 +23,8 @@ Android, iOS, GPS, map, place/address search, car routing, turn-by-turn navigati
 Phone, SMS, Melon, YouTube Music, Calendar, OBD, vehicle control, terminated-app custom wake word, advanced CarPlay/Android Auto, deep long-term family memory, reservations, payments, advertising, affiliate monetization, Wadiz/crowdfunding.
 
 ## PLATFORM
-Android + iOS from the beginning. Phase 0 compares Flutter + native bridge, React Native + native bridge, and native Android/iOS + shared backend/core. Do not preselect a framework.
+V1 still requires Android + iOS. Implementation sequencing is now **Android-first**: complete and harden the Android V1 track first, then port the proven contracts/behaviors to iOS and close parity before V1 freeze. This changes sequencing, not V1 platform scope.
+Phase 0 compared Flutter + native bridge, React Native + native bridge, and native Android/iOS + shared backend/core.
 
 ## UX
 Full-screen map + minimal ASRA status + essential route info. Voice is primary.
@@ -96,8 +97,12 @@ Test where possible, commit verified code, update HANDOFF/DECISIONS/TEST_STATUS/
 9 V1 Freeze & Beta Readiness
 
 ## PHASE RULE
-Inspect → verify → implement current phase only → Android test → iOS test → evidence → blockers → commit → HANDOFF → STOP.
-Both platforms must pass the phase gate.
+Android-first sequencing:
+1. For the Android track: Inspect → verify → implement the current Android phase → physical Android evidence → blockers → commit → HANDOFF → STOP.
+2. An Android phase gate may advance the **Android track** to the next phase even while iOS for that phase remains deferred.
+3. After Android V1 functionality and Android driving QA are complete, run the iOS catch-up track from Phase1 through parity using the already-proven contracts/behaviors.
+4. **V1 final freeze/release still requires both Android + iOS gates to pass.**
+Do not silently treat an Android-only PASS as a dual-platform PASS.
 
 ## CONTINUITY
 If Work usage is exhausted, continue in normal Chat from MASTER + PHASE PLAN + CURRENT HANDOFF + latest Git commit. When Work returns, resume from the same state.

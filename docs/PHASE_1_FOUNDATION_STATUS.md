@@ -1,7 +1,7 @@
 # ASRA V1 — Phase 1 Foundation Status
 
 Date: 2026-09-19  
-Status: **ANDROID FOUNDATION PASS / iOS PENDING**  
+Status: **ANDROID PHASE1 FOUNDATION PASS / iOS PHASE1 DEFERRED**  
 Phase: Cross-Platform Foundation + Map + GPS
 
 ## Scope implemented
@@ -52,18 +52,18 @@ The iOS foundation requires Xcode26+ for current App Store Connect submissions a
 | Android GitHub Actions build | PASS — run 35444494055 compiled the Kakao-integrated source at commit 9a90bb2 |
 | Windows Android build | PASS after isolating Gradle cache; latest observed APK C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.1.5.apk built with Native App Key injected locally and not printed. |
 | Android physical current location | PASS — permission dialog completed and app displayed device-local WGS84 location with reported accuracy on physical Android hardware |
-| Android physical map | PASS — KNSDK authenticated and embedded map rendered on the physical Android device; route guidance not started. The map camera was observed independently from the device-local WGS84 readout, so camera/current-location synchronization is not claimed. |
+| Android physical map | PASS — KNSDK authenticated and embedded map rendered on the physical Android device; route guidance not started. After zooming, the KNSDK current-location marker was observed at the correct real location. This validates KNSDK's location-rendering pipeline, but does not prove ASRA canonical WGS84 is directly injected into KNSDK. |
 | iOS Xcode/Codemagic build | NOT RUN |
 | TestFlight/iPhone map/current location | NOT RUN |
 | Kakao Android/iOS SDK compile/render | Android compile + physical render PASS with KNSDK UI 1.12.8-hotfix02. iOS compile/render NOT RUN. |
 | 16 KB final binary inspection | NOT RUN |
 
-Phase1 is not PASS. Both Android and iPhone map/current-location evidence are required.
+Android Phase1 platform gate is PASS. iOS Phase1 is intentionally deferred by D-016 until the Android V1 track is complete. Dual-platform Phase1 closure remains pending for final parity/release, but it no longer blocks Android Phase2.
 
 ## Current boundary
 
-The Android navigation canvas now attaches KNNaviView only after fine-location permission and successful KNSDK initialization. Artifact resolution, compile, authentication and physical map rendering are proven. Device-local WGS84 acquisition is also proven. This does not claim route guidance, destination search, map-camera synchronization, commercial approval, legal clearance or billing approval.
+The Android navigation canvas now attaches KNNaviView only after fine-location permission and successful KNSDK initialization. Artifact resolution, compile, authentication and physical map rendering are proven. Device-local WGS84 acquisition is also proven. This does not claim route guidance, destination search, canonical-WGS84→KNSDK bridging, commercial approval, legal clearance or billing approval.
 
 ## Exact next task
 
-Begin the iOS half of Phase1: integrate and pin the official Kakao Mobility iOS SDK into the existing iOS shell, build via Codemagic/Xcode cloud tooling, and obtain iPhone map + current-location evidence without starting route guidance.
+Begin Android Phase2: implement the smallest deterministic destination → route → guidance-start path using KNSDK on Android, with no voice/LLM, then obtain physical-device route and guidance evidence.
