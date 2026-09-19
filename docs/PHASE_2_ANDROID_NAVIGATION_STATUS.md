@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 PHYSICAL GUIDANCE PASS / MILESTONE 2 BUILD PASS**
+Status: **MILESTONE 2 PHYSICAL PASS / CAMERA RECENTER FIX PENDING**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -76,3 +76,24 @@ Install v0.2.1 on the physical Android device, acquire current location, search 
 3. KNNaviView guidance start.
 
 Do not add voice/LLM yet.
+
+
+## Milestone 2 physical evidence
+
+Status: **PASS**
+
+Observed on the physical Android device:
+- 영주역 search returns the real 영주역 KTX station as candidate #1 after relevance-first ranking.
+- Candidate selection starts real KNSDK guidance; observed route about 3.8 km / 9 min.
+- Exact address 조암로 72-39 returns the exact address and starts guidance; observed route about 4.8 km / 10 min.
+- Therefore place/address search → candidate selection → WGS84 destination → KATEC conversion → route → guidance start is physically verified.
+
+Residual UI regression:
+- The KNSDK current-location marker is correctly positioned.
+- After pressing 현재 위치 확인, map camera can remain at a previous Seoul view instead of recentering on the marker.
+- This is a camera-state issue, not a location-coordinate failure.
+- v0.2.3 explicitly animates the map camera to the refreshed current-location KATEC coordinate only when guidance is not active.
+
+## Next exact task
+
+Build/install v0.2.3 and verify that pressing 현재 위치 확인 while not navigating moves the camera to the current-location marker. Preserve existing search/guidance behavior.
