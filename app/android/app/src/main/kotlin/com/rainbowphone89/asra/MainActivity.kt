@@ -39,7 +39,12 @@ class MainActivity : Activity() {
             onError = ::showError,
         )
         setContentView(createDrivingShell())
-        initializeKakaoNavigationSdk()
+        if (hasFineLocationPermission()) {
+            initializeKakaoNavigationSdk()
+        } else {
+            statusView.text = "KAKAO SDK · 정확한 위치 권한 필요"
+            showCanvasPlaceholder("KAKAO SDK\n위치 권한 대기")
+        }
     }
 
     override fun onStart() {
@@ -117,6 +122,14 @@ class MainActivity : Activity() {
     }
 
     private fun initializeKakaoNavigationSdk() {
+        if (sdkInitialized) return
+
+        if (!hasFineLocationPermission()) {
+            statusView.text = "KAKAO SDK · 정확한 위치 권한 필요"
+            showCanvasPlaceholder("KAKAO SDK\n위치 권한 대기")
+            return
+        }
+
         val appKey = BuildConfig.KAKAO_NATIVE_APP_KEY.trim()
         if (appKey.isEmpty()) {
             statusView.text = "KAKAO SDK · 네이티브 앱 키 설정 필요"
@@ -140,7 +153,11 @@ class MainActivity : Activity() {
                     val message = error.msg ?: error.toString()
                     Log.w(TAG, "KNSDK initialization failed code=$code message=$message")
                     statusView.text = "KAKAO SDK 인증 실패 · $code"
-                    locationView.text = "오류: $message"
+                    locationView.text = if (code == "C302") {
+                        "C302 · 위치 권한 상태를 확인한 뒤 다시 시도해 주세요.\n$message"
+                    } else {
+                        "오류: $message"
+                    }
                     showCanvasPlaceholder("KAKAO SDK\n인증 실패\n$code")
                 } else {
                     sdkInitialized = true
@@ -173,9 +190,10 @@ class MainActivity : Activity() {
     }
 
     private fun ensurePermissionAndLocate() {
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        ) {
+        if (hasFineLocationPermission()) {
+            if (!sdkInitialized) {
+                initializeKakaoNavigationSdk()
+            }
             statusView.text = if (sdkInitialized) {
                 "KAKAO 지도 준비됨 · 현재 위치 탐색 중"
             } else {
@@ -193,17 +211,23 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun hasFineLocationPermission(): Boolean =
+        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == LOCATION_PERMISSION_REQUEST && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
-            statusView.text = "현재 위치 탐색 중 · GPS/Wi-Fi"
-            locationController.requestCurrentLocation()
-        } else if (requestCode == LOCATION_PERMISSION_REQUEST) {
-            showError(getString(R.string.location_permission_rationale))
+        if (requestCode == LOCATION_PERMISSION_REQUEST) {
+            if (hasFineLocationPermission()) {
+                statusView.text = "KAKAO SDK 인증 중 · 위치 권한 승인됨"
+                initializeKakaoNavigationSdk()
+                locationController.requestCurrentLocation()
+            } else {
+                showError("카카오 내비 지도 사용에는 정확한 위치 권한이 필요합니다.")
+            }
         }
     }
 
