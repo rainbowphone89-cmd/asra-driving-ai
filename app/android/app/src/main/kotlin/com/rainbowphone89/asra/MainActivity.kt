@@ -337,7 +337,7 @@ class MainActivity : AppCompatActivity(),
         runCatching {
             val katec = WGS84ToKATEC(location.x, location.y)
             view.mapComponent.mapView.animateCamera(
-                KNMapCameraUpdate.targetTo(katec),
+                KNMapCameraUpdate.targetTo(katec.toFloatPoint()),
                 500L,
                 true,
             )
