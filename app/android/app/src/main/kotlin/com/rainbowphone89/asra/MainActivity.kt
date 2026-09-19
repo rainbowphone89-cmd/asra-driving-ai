@@ -49,7 +49,7 @@ class MainActivity : Activity() {
         val root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(8, 11, 15)) }
 
         val canvas = TextView(this).apply {
-            text = "NAVIGATION CANVAS\\nSDK 연결 대기"
+            text = "NAVIGATION CANVAS\nSDK 연결 대기"
             setTextColor(Color.rgb(130, 145, 156))
             textSize = 18f
             gravity = Gravity.CENTER
@@ -94,7 +94,7 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         ) {
-            statusView.text = "GPS FIX 요청 중"
+            statusView.text = "현재 위치 탐색 중 · GPS/Wi-Fi"
             locationController.requestCurrentLocation()
         } else {
             requestPermissions(
@@ -114,7 +114,7 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == LOCATION_PERMISSION_REQUEST && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
-            statusView.text = "GPS FIX 요청 중"
+            statusView.text = "현재 위치 탐색 중 · GPS/Wi-Fi"
             locationController.requestCurrentLocation()
         } else if (requestCode == LOCATION_PERMISSION_REQUEST) {
             showError(getString(R.string.location_permission_rationale))
@@ -125,17 +125,17 @@ class MainActivity : Activity() {
         val resolved = Instant.ofEpochMilli(location.resolvedAtEpochMillis)
             .atZone(ZoneId.systemDefault())
             .format(TIME_FORMAT)
-        locationView.text = "WGS84 · 경도 %.6f · 위도 %.6f\\n정확도 %s · %s".format(
+        locationView.text = "WGS84 · 경도 %.6f · 위도 %.6f\n정확도 %s · %s".format(
             location.x,
             location.y,
             location.horizontalAccuracyMeters?.let { "±%.0f m".format(it) } ?: "미상",
             resolved,
         )
-        statusView.text = "DEVICE-LOCAL GPS 준비됨"
+        statusView.text = "DEVICE-LOCAL LOCATION 준비됨"
     }
 
     private fun showError(message: String) {
-        statusView.text = "GPS 확인 필요"
+        statusView.text = "위치 확인 필요"
         locationView.text = message
         Log.w(TAG, "Location request did not complete")
     }
