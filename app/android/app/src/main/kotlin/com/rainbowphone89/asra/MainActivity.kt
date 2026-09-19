@@ -19,6 +19,7 @@ import com.kakaomobility.knsdk.KNSDK
 import com.kakaomobility.knsdk.common.gps.WGS84ToKATEC
 import com.kakaomobility.knsdk.common.objects.KNError
 import com.kakaomobility.knsdk.common.objects.KNPOI
+import com.kakaomobility.knsdk.map.knmaprenderer.objects.KNMapCameraUpdate
 import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance
 import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_CitsGuideDelegate
 import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_GuideStateDelegate
@@ -324,6 +325,24 @@ class MainActivity : AppCompatActivity(),
             "KAKAO 지도 준비됨 · DEVICE-LOCAL LOCATION 준비됨"
         } else {
             "DEVICE-LOCAL LOCATION 준비됨"
+        }
+
+        if (sdkInitialized && !guidanceActive) {
+            recenterMapToCurrentLocation(location)
+        }
+    }
+
+    private fun recenterMapToCurrentLocation(location: CanonicalLocation) {
+        val view = naviView ?: return
+        runCatching {
+            val katec = WGS84ToKATEC(location.x, location.y)
+            view.mapComponent.mapView.animateCamera(
+                KNMapCameraUpdate.targetTo(katec),
+                500L,
+                true,
+            )
+        }.onFailure { error ->
+            Log.w(TAG, "Current-location camera recenter failed", error)
         }
     }
 
