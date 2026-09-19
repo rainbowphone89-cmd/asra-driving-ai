@@ -12,8 +12,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.kakaomobility.knsdk.KNLanguageType
-import com.kakaomobility.knsdk.KNSDK
+import com.kakaomobility.knsdk.*
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.location.CanonicalLocation
 import com.rainbowphone89.asra.location.DeviceLocationController
@@ -21,14 +20,23 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(),
+    KNGuidance_GuideStateDelegate,
+    KNGuidance_LocationGuideDelegate,
+    KNGuidance_RouteGuideDelegate,
+    KNGuidance_SafetyGuideDelegate,
+    KNGuidance_VoiceGuideDelegate,
+    KNGuidance_CitsGuideDelegate {
     private lateinit var canvasHost: FrameLayout
     private lateinit var statusView: TextView
     private lateinit var locationView: TextView
+    private lateinit var guideButton: Button
     private lateinit var locationController: DeviceLocationController
 
     private var sdkInitialized = false
     private var naviView: KNNaviView? = null
+    private var lastLocation: CanonicalLocation? = null
+    private var guidanceActive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -118,10 +126,16 @@ class MainActivity : AppCompatActivity() {
             text = "현재 위치 확인"
             setOnClickListener { ensurePermissionAndLocate() }
         }
+        guideButton = Button(this).apply {
+            text = "테스트 길안내 시작 · 강남역"
+            isEnabled = false
+            setOnClickListener { startDeterministicTestGuidance() }
+        }
         panel.addView(title)
         panel.addView(statusView)
         panel.addView(locationView)
         panel.addView(locate)
+        panel.addView(guideButton)
 
         root.addView(panel, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         return root
@@ -183,6 +197,7 @@ class MainActivity : AppCompatActivity() {
             canvasHost.addView(view, FrameLayout.LayoutParams(-1, -1))
             runCatching { view.mapComponent.mapView.onResume() }
             statusView.text = "KAKAO 지도 준비됨 · 길안내 미시작"
+            updateGuideButtonState()
             Log.i(TAG, "KNSDK initialized and KNNaviView attached")
         } catch (error: Throwable) {
             val type = error::class.java.simpleName
@@ -248,6 +263,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showLocation(location: CanonicalLocation) {
+        lastLocation = location
+        updateGuideButtonState()
         val resolved = Instant.ofEpochMilli(location.resolvedAtEpochMillis)
             .atZone(ZoneId.systemDefault())
             .format(TIME_FORMAT)
@@ -264,6 +281,215 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    private fun updateGuideButtonState() {
+        if (::guideButton.isInitialized) {
+            guideButton.isEnabled =
+                sdkInitialized && naviView != null && lastLocation != null && !guidanceActive
+        }
+    }
+
+    private fun startDeterministicTestGuidance() {
+        val current = lastLocation
+        val view = naviView
+
+        if (!sdkInitialized || current == null || view == null) {
+            statusView.text = "길안내 준비 필요"
+            locationView.text = "카카오 지도와 현재 위치를 먼저 준비해 주세요."
+            updateGuideButtonState()
+            return
+        }
+
+        val startKatec = KNSDK.convertWGS84ToKATEC(current.x, current.y)
+        val startPoi = KNPOI(
+            "현재 위치",
+            startKatec.x.toInt(),
+            startKatec.y.toInt(),
+            "현재 위치",
+        )
+
+        val goalPoi = KNPOI(
+            "강남역 2호선 입구",
+            TEST_GOAL_KATEC_X,
+            TEST_GOAL_KATEC_Y,
+            "강남역 2호선 입구",
+        )
+
+        guideButton.isEnabled = false
+        statusView.text = "PHASE2 · 테스트 경로 생성 중"
+
+        Thread {
+            KNSDK.makeTripWithStart(
+                startPoi,
+                goalPoi,
+                null,
+                null,
+            ) { tripError, trip ->
+                if (tripError != null || trip == null) {
+                    runOnUiThread {
+                        val code = tripError?.code?.toString() ?: "UNKNOWN"
+                        val message = tripError?.msg ?: "KNTrip 생성 실패"
+                        statusView.text = "경로 생성 실패 · $code"
+                        locationView.text = message
+                        guidanceActive = false
+                        updateGuideButtonState()
+                    }
+                    return@makeTripWithStart
+                }
+
+                trip.routeWithPriority(
+                    TEST_ROUTE_PRIORITY,
+                    TEST_AVOID_OPTIONS,
+                ) { routeError, routes ->
+                    runOnUiThread {
+                        if (routeError != null || routes.isNullOrEmpty()) {
+                            val code = routeError?.code?.toString() ?: "NO_ROUTE"
+                            val message = routeError?.msg ?: "사용 가능한 경로가 없습니다."
+                            statusView.text = "경로 요청 실패 · $code"
+                            locationView.text = message
+                            guidanceActive = false
+                            updateGuideButtonState()
+                            return@runOnUiThread
+                        }
+
+                        val guidance = KNSDK.sharedGuidance()
+                        if (guidance == null) {
+                            statusView.text = "길안내 시작 실패"
+                            locationView.text = "KNGuidance를 가져오지 못했습니다."
+                            guidanceActive = false
+                            updateGuideButtonState()
+                            return@runOnUiThread
+                        }
+
+                        guidance.guideStateDelegate = this@MainActivity
+                        guidance.locationGuideDelegate = this@MainActivity
+                        guidance.routeGuideDelegate = this@MainActivity
+                        guidance.safetyGuideDelegate = this@MainActivity
+                        guidance.voiceGuideDelegate = this@MainActivity
+                        guidance.citsGuideDelegate = this@MainActivity
+
+                        guidanceActive = true
+                        guideButton.text = "길안내 중 · 강남역"
+                        updateGuideButtonState()
+
+                        val primary = routes.first()
+                        statusView.text = "PHASE2 · 경로 준비 완료 · 길안내 시작"
+                        locationView.text =
+                            "강남역 테스트 경로 · %.1f km · 약 %d분".format(
+                                primary.totalDist / 1000.0,
+                                primary.totalTime / 60,
+                            )
+
+                        view.initWithGuidance(
+                            guidance,
+                            trip,
+                            TEST_ROUTE_PRIORITY,
+                            TEST_AVOID_OPTIONS,
+                        )
+                    }
+                }
+            }
+        }.start()
+    }
+
+    override fun guidanceGuideStarted(guidance: KNGuidance) {
+        naviView?.guidanceGuideStarted(guidance)
+        statusView.text = "PHASE2 · 실제 길안내 시작됨"
+    }
+
+    override fun guidanceCheckingRouteChange(guidance: KNGuidance) {
+        naviView?.guidanceCheckingRouteChange(guidance)
+    }
+
+    override fun guidanceRouteUnchanged(guidance: KNGuidance) {
+        naviView?.guidanceRouteUnchanged(guidance)
+    }
+
+    override fun guidanceRouteUnchangedWithError(guidance: KNGuidance, error: KNError) {
+        naviView?.guidanceRouteUnchangedWithError(guidance, error)
+        Log.w(TAG, "Guidance route unchanged with error code=" + error.code + " message=" + error.msg)
+    }
+
+    override fun guidanceOutOfRoute(guidance: KNGuidance) {
+        naviView?.guidanceOutOfRoute(guidance)
+    }
+
+    override fun guidanceRouteChanged(guidance: KNGuidance) {
+        naviView?.guidanceRouteChanged(guidance)
+    }
+
+    override fun guidanceGuideEnded(guidance: KNGuidance) {
+        naviView?.guidanceGuideEnded(guidance)
+        guidanceActive = false
+        guideButton.text = "테스트 길안내 시작 · 강남역"
+        statusView.text = "PHASE2 · 길안내 종료"
+        updateGuideButtonState()
+    }
+
+    override fun guidanceDidUpdateRoutes(
+        guidance: KNGuidance,
+        routes: List<KNRoute>,
+        multiRouteInfo: KNMultiRouteInfo?,
+    ) {
+        naviView?.guidanceDidUpdateRoutes(guidance, routes, multiRouteInfo)
+    }
+
+    override fun guidanceDidUpdateLocation(
+        guidance: KNGuidance,
+        locationGuide: KNGuide_Location,
+    ) {
+        naviView?.guidanceDidUpdateLocation(guidance, locationGuide)
+    }
+
+    override fun guidanceDidUpdateRouteGuide(
+        guidance: KNGuidance,
+        routeGuide: KNGuide_Route,
+    ) {
+        naviView?.guidanceDidUpdateRouteGuide(guidance, routeGuide)
+    }
+
+    override fun guidanceDidUpdateSafetyGuide(
+        guidance: KNGuidance,
+        safetyGuide: KNGuide_Safety?,
+    ) {
+        naviView?.guidanceDidUpdateSafetyGuide(guidance, safetyGuide)
+    }
+
+    override fun guidanceDidUpdateAroundSafeties(
+        guidance: KNGuidance,
+        safeties: List<KNSafety>?,
+    ) {
+        naviView?.guidanceDidUpdateAroundSafeties(guidance, safeties)
+    }
+
+    override fun shouldPlayVoiceGuide(
+        guidance: KNGuidance,
+        voiceGuide: KNGuide_Voice,
+        newData: MutableList<ByteArray>,
+    ): Boolean =
+        naviView?.shouldPlayVoiceGuide(guidance, voiceGuide, newData) ?: true
+
+    override fun willPlayVoiceGuide(
+        guidance: KNGuidance,
+        voiceGuide: KNGuide_Voice,
+    ) {
+        naviView?.willPlayVoiceGuide(guidance, voiceGuide)
+    }
+
+    override fun didFinishPlayVoiceGuide(
+        guidance: KNGuidance,
+        voiceGuide: KNGuide_Voice,
+    ) {
+        naviView?.didFinishPlayVoiceGuide(guidance, voiceGuide)
+    }
+
+    override fun didUpdateCitsGuide(
+        guidance: KNGuidance,
+        citsGuide: KNGuide_Cits,
+    ) {
+        naviView?.didUpdateCitsGuide(guidance, citsGuide)
+    }
+
     private fun showError(message: String) {
         statusView.text = "위치 확인 필요"
         locationView.text = message
@@ -275,6 +501,10 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "ASRA.Lifecycle"
         private const val LOCATION_PERMISSION_REQUEST = 1001
+        private const val TEST_GOAL_KATEC_X = 314217
+        private const val TEST_GOAL_KATEC_Y = 544415
+        private val TEST_ROUTE_PRIORITY = KNRoutePriority.KNRoutePriority_Recommand
+        private const val TEST_AVOID_OPTIONS = 0
         private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss")
     }
 }
