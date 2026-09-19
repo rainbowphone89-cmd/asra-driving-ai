@@ -1,1 +1,137 @@
-package com.rainbowphone89.asra.search\n\nimport org.json.JSONObject\nimport java.io.IOException\nimport java.net.HttpURLConnection\nimport java.net.URL\nimport java.net.URLEncoder\nimport java.nio.charset.StandardCharsets\n\ndata class PlaceCandidate(\n    val id: String,\n    val name: String,\n    val address: String,\n    val roadAddress: String,\n    val longitude: Double,\n    val latitude: Double,\n    val distanceMeters: Int?,\n)\n\nobject KakaoLocalSearchClient {\n    private const val KEYWORD_ENDPOINT = "https://dapi.kakao.com/v2/local/search/keyword.json"\n    private const val ADDRESS_ENDPOINT = "https://dapi.kakao.com/v2/local/search/address.json"\n\n    fun search(\n        query: String,\n        originLongitude: Double,\n        originLatitude: Double,\n        restApiKey: String,\n    ): List<PlaceCandidate> {\n        require(query.isNotBlank()) { "검색어가 비어 있습니다." }\n        require(restApiKey.isNotBlank()) { "Kakao REST API 키가 비어 있습니다." }\n\n        val keywordResults = searchKeyword(query, originLongitude, originLatitude, restApiKey)\n        if (keywordResults.isNotEmpty()) return keywordResults\n        return searchAddress(query, restApiKey)\n    }\n\n    private fun searchKeyword(query: String, originLongitude: Double, originLatitude: Double, restApiKey: String): List<PlaceCandidate> {\n        val url = KEYWORD_ENDPOINT + "?query=" + encode(query) + "&x=" + originLongitude + "&y=" + originLatitude + "&sort=distance&size=5"\n        val root = getJson(url, restApiKey)\n        val documents = root.getJSONArray("documents")\n        val results = mutableListOf<PlaceCandidate>()\n        for (index in 0 until documents.length()) {\n            val item = documents.getJSONObject(index)\n            val longitude = item.optString("x").toDoubleOrNull() ?: continue\n            val latitude = item.optString("y").toDoubleOrNull() ?: continue\n            val name = item.optString("place_name").ifBlank { item.optString("address_name").ifBlank { "검색 결과" } }\n            results += PlaceCandidate(\n                id = item.optString("id").ifBlank { "keyword:" + longitude + ":" + latitude },\n                name = name,\n                address = item.optString("address_name"),\n                roadAddress = item.optString("road_address_name"),\n                longitude = longitude,\n                latitude = latitude,\n                distanceMeters = item.optString("distance").toIntOrNull(),\n            )\n        }\n        return results\n    }\n\n    private fun searchAddress(query: String, restApiKey: String): List<PlaceCandidate> {\n        val url = ADDRESS_ENDPOINT + "?query=" + encode(query) + "&size=5"\n        val root = getJson(url, restApiKey)\n        val documents = root.getJSONArray("documents")\n        val results = mutableListOf<PlaceCandidate>()\n        for (index in 0 until documents.length()) {\n            val item = documents.getJSONObject(index)\n            val longitude = item.optString("x").toDoubleOrNull() ?: continue\n            val latitude = item.optString("y").toDoubleOrNull() ?: continue\n            val addressName = item.optString("address_name")\n            val road = item.optJSONObject("road_address")\n            val roadAddress = road?.optString("address_name").orEmpty()\n            val buildingName = road?.optString("building_name").orEmpty()\n            results += PlaceCandidate(\n                id = "address:" + longitude + ":" + latitude,\n                name = buildingName.ifBlank { roadAddress.ifBlank { addressName } },\n                address = addressName,\n                roadAddress = roadAddress,\n                longitude = longitude,\n                latitude = latitude,\n                distanceMeters = null,\n            )\n        }\n        return results\n    }\n\n    private fun getJson(url: String, restApiKey: String): JSONObject {\n        val connection = (URL(url).openConnection() as HttpURLConnection).apply {\n            requestMethod = "GET"\n            connectTimeout = 10_000\n            readTimeout = 10_000\n            setRequestProperty("Authorization", "KakaoAK " + restApiKey)\n            setRequestProperty("Accept", "application/json")\n        }\n        return try {\n            val status = connection.responseCode\n            val stream = if (status in 200..299) connection.inputStream else connection.errorStream\n            val body = stream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()\n            if (status !in 200..299) {\n                val message = runCatching { JSONObject(body).optString("message").ifBlank { body } }.getOrDefault(body)\n                throw IOException("Kakao Local HTTP " + status + ": " + message)\n            }\n            JSONObject(body)\n        } finally {\n            connection.disconnect()\n        }\n    }\n\n    private fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8.name())\n}\n
+package com.rainbowphone89.asra.search
+
+import org.json.JSONObject
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+
+data class PlaceCandidate(
+    val id: String,
+    val name: String,
+    val address: String,
+    val roadAddress: String,
+    val longitude: Double,
+    val latitude: Double,
+    val distanceMeters: Int?,
+)
+
+object KakaoLocalSearchClient {
+    private const val KEYWORD_ENDPOINT = "https://dapi.kakao.com/v2/local/search/keyword.json"
+    private const val ADDRESS_ENDPOINT = "https://dapi.kakao.com/v2/local/search/address.json"
+
+    fun search(
+        query: String,
+        originLongitude: Double,
+        originLatitude: Double,
+        restApiKey: String,
+    ): List<PlaceCandidate> {
+        require(query.isNotBlank()) { "검색어가 비어 있습니다." }
+        require(restApiKey.isNotBlank()) { "Kakao REST API 키가 비어 있습니다." }
+
+        val keywordResults = searchKeyword(query, originLongitude, originLatitude, restApiKey)
+        if (keywordResults.isNotEmpty()) return keywordResults
+        return searchAddress(query, restApiKey)
+    }
+
+    private fun searchKeyword(
+        query: String,
+        originLongitude: Double,
+        originLatitude: Double,
+        restApiKey: String,
+    ): List<PlaceCandidate> {
+        val url = KEYWORD_ENDPOINT +
+            "?query=" + encode(query) +
+            "&x=" + originLongitude +
+            "&y=" + originLatitude +
+            "&sort=distance&size=5"
+
+        val root = getJson(url, restApiKey)
+        val documents = root.getJSONArray("documents")
+        val results = mutableListOf<PlaceCandidate>()
+
+        for (index in 0 until documents.length()) {
+            val item = documents.getJSONObject(index)
+            val longitude = item.optString("x").toDoubleOrNull() ?: continue
+            val latitude = item.optString("y").toDoubleOrNull() ?: continue
+            val name = item.optString("place_name")
+                .ifBlank { item.optString("address_name").ifBlank { "검색 결과" } }
+
+            results += PlaceCandidate(
+                id = item.optString("id").ifBlank { "keyword:$longitude:$latitude" },
+                name = name,
+                address = item.optString("address_name"),
+                roadAddress = item.optString("road_address_name"),
+                longitude = longitude,
+                latitude = latitude,
+                distanceMeters = item.optString("distance").toIntOrNull(),
+            )
+        }
+        return results
+    }
+
+    private fun searchAddress(
+        query: String,
+        restApiKey: String,
+    ): List<PlaceCandidate> {
+        val url = ADDRESS_ENDPOINT + "?query=" + encode(query) + "&size=5"
+        val root = getJson(url, restApiKey)
+        val documents = root.getJSONArray("documents")
+        val results = mutableListOf<PlaceCandidate>()
+
+        for (index in 0 until documents.length()) {
+            val item = documents.getJSONObject(index)
+            val longitude = item.optString("x").toDoubleOrNull() ?: continue
+            val latitude = item.optString("y").toDoubleOrNull() ?: continue
+            val addressName = item.optString("address_name")
+            val road = item.optJSONObject("road_address")
+            val roadAddress = road?.optString("address_name").orEmpty()
+            val buildingName = road?.optString("building_name").orEmpty()
+
+            results += PlaceCandidate(
+                id = "address:$longitude:$latitude",
+                name = buildingName.ifBlank { roadAddress.ifBlank { addressName } },
+                address = addressName,
+                roadAddress = roadAddress,
+                longitude = longitude,
+                latitude = latitude,
+                distanceMeters = null,
+            )
+        }
+        return results
+    }
+
+    private fun getJson(url: String, restApiKey: String): JSONObject {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            setRequestProperty("Authorization", "KakaoAK $restApiKey")
+            setRequestProperty("Accept", "application/json")
+        }
+
+        return try {
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val body = stream
+                ?.bufferedReader(StandardCharsets.UTF_8)
+                ?.use { it.readText() }
+                .orEmpty()
+
+            if (status !in 200..299) {
+                val message = runCatching {
+                    JSONObject(body).optString("message").ifBlank { body }
+                }.getOrDefault(body)
+                throw IOException("Kakao Local HTTP $status: $message")
+            }
+
+            JSONObject(body)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun encode(value: String): String =
+        URLEncoder.encode(value, StandardCharsets.UTF_8.name())
+}
