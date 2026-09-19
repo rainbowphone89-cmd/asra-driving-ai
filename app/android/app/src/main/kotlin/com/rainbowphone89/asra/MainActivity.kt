@@ -1,7 +1,6 @@
 package com.rainbowphone89.asra
 
 import android.Manifest
-import android.app.Activity
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
@@ -12,6 +11,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import com.kakaomobility.knsdk.KNLanguageType
 import com.kakaomobility.knsdk.KNSDK
 import com.kakaomobility.knsdk.ui.view.KNNaviView
@@ -21,7 +21,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
     private lateinit var canvasHost: FrameLayout
     private lateinit var statusView: TextView
     private lateinit var locationView: TextView
@@ -59,10 +59,16 @@ class MainActivity : Activity() {
         super.onResume()
         if (sdkInitialized) {
             KNSDK.handleDidBecomeActive()
+            naviView?.let { view ->
+                runCatching { view.mapComponent.mapView.onResume() }
+            }
         }
     }
 
     override fun onPause() {
+        naviView?.let { view ->
+            runCatching { view.mapComponent.mapView.onPause() }
+        }
         if (sdkInitialized) {
             KNSDK.handleWillResignActive()
         }
@@ -161,21 +167,31 @@ class MainActivity : Activity() {
                     showCanvasPlaceholder("KAKAO SDK\n인증 실패\n$code")
                 } else {
                     sdkInitialized = true
-                    attachNavigationView()
-                    statusView.text = "KAKAO 지도 준비됨 · 길안내 미시작"
-                    Log.i(TAG, "KNSDK initialized and KNNaviView attached")
+                    attachNavigationViewSafely()
                 }
             }
         })
     }
 
-    private fun attachNavigationView() {
-        val view = KNNaviView(this).apply {
-            useDarkMode = true
+    private fun attachNavigationViewSafely() {
+        try {
+            val view = KNNaviView(this).apply {
+                useDarkMode = true
+            }
+            naviView = view
+            canvasHost.removeAllViews()
+            canvasHost.addView(view, FrameLayout.LayoutParams(-1, -1))
+            runCatching { view.mapComponent.mapView.onResume() }
+            statusView.text = "KAKAO 지도 준비됨 · 길안내 미시작"
+            Log.i(TAG, "KNSDK initialized and KNNaviView attached")
+        } catch (error: Throwable) {
+            val type = error::class.java.simpleName
+            val message = error.message ?: "메시지 없음"
+            Log.e(TAG, "KNNaviView attach failed: $type: $message", error)
+            statusView.text = "KAKAO 지도 생성 실패 · $type"
+            locationView.text = message
+            showCanvasPlaceholder("KAKAO 지도 생성 실패\n$type")
         }
-        naviView = view
-        canvasHost.removeAllViews()
-        canvasHost.addView(view, FrameLayout.LayoutParams(-1, -1))
     }
 
     private fun showCanvasPlaceholder(message: String) {
