@@ -11,7 +11,7 @@ The Kakao map/navigation view is created only after successful SDK initializatio
 
 The Kakao Native App Key is never committed. Local builds read these Gradle properties:
 ASRA_KAKAO_NATIVE_APP_KEY=<native app key>
-ASRA_KAKAO_USER_KEY=<non-secret debug user id>
+ASRA_KAKAO_USER_KEY=<non-secret debug user id>\nASRA_KAKAO_REST_API_KEY=<REST API key; internal-debug destination search only>
 
 The package name and debug signing key hash must be registered in Kakao Developers before runtime authentication can succeed.
 
@@ -19,3 +19,4 @@ Run from the repository root on Windows:
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1
 
 Android Studio is not required for the command-line build path. ASRA uses the same Gradle project from PowerShell and CI.
+\n## Phase2 Local REST security note\n\nThe Phase2 milestone-2 Android prototype calls Kakao Local REST directly from the internal debug APK so place/address search can be validated quickly. The REST API key is injected only from local Gradle properties and is never committed or printed by the build helper. However, any credential embedded in a mobile APK can be extracted.\n\n**Do not distribute APKs containing the REST API key to external users.** Before external beta, move Kakao Local REST access behind the ASRA backend/proxy (or another vendor-supported client-safe design).\n

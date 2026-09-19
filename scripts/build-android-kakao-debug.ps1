@@ -15,7 +15,7 @@ $gradleHome = Join-Path $toolRoot "gradle-$gradleVersion"
 $gradle = Join-Path $gradleHome 'bin\gradle.bat'
 
 $builtApk = Join-Path $androidRoot 'app\build\outputs\apk\debug\app-debug.apk'
-$outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.2.0.apk'
+$outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.2.1.apk'
 
 Write-Host "===== ASRA — KAKAO ANDROID DEBUG BUILD =====" -ForegroundColor Cyan
 
@@ -37,8 +37,13 @@ $userLine = $propLines |
     Where-Object { $_ -match '^\s*ASRA_KAKAO_USER_KEY\s*=\s*\S+' } |
     Select-Object -First 1
 
+$restKeyLine = $propLines |
+    Where-Object { $_ -match '^\s*ASRA_KAKAO_REST_API_KEY\s*=\s*\S+' } |
+    Select-Object -First 1
+
 $nativeKey = ($keyLine -split '=', 2)[1].Trim()
 $userKey = if ($userLine) { ($userLine -split '=', 2)[1].Trim() } else { 'asra-debug-user' }
+$restKey = if ($restKeyLine) { ($restKeyLine -split '=', 2)[1].Trim() } else { '' }
 
 if ([string]::IsNullOrWhiteSpace($nativeKey)) {
     throw 'ASRA_KAKAO_NATIVE_APP_KEY is empty.'
@@ -70,9 +75,11 @@ $env:GRADLE_USER_HOME = $buildGradleHome
 # copied into the isolated Gradle cache and is not printed on the command line.
 $env:ORG_GRADLE_PROJECT_ASRA_KAKAO_NATIVE_APP_KEY = $nativeKey
 $env:ORG_GRADLE_PROJECT_ASRA_KAKAO_USER_KEY = $userKey
+$env:ORG_GRADLE_PROJECT_ASRA_KAKAO_REST_API_KEY = $restKey
 
 $nativeKey = $null
 $userKey = $null
+$restKey = $null
 
 # Clean only the isolated journal in case a previous interrupted ASRA build left it damaged.
 $journal = Join-Path $buildGradleHome 'caches\journal-1'
@@ -100,9 +107,13 @@ try {
     Write-Host "BUILD PASS" -ForegroundColor Green
     Get-Item -LiteralPath $outApk | Select-Object FullName, Length, LastWriteTime
     Get-FileHash -Algorithm SHA256 -LiteralPath $outApk
-    Write-Host "Kakao Native App Key value was not printed."
+    Write-Host "Kakao key values were not printed."
+    if (-not $restKeyLine) {
+        Write-Host "NOTE: ASRA_KAKAO_REST_API_KEY is not configured; destination search will be disabled in this APK." -ForegroundColor Yellow
+    }
 }
 finally {
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_NATIVE_APP_KEY -ErrorAction SilentlyContinue
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_USER_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_REST_API_KEY -ErrorAction SilentlyContinue
 }
