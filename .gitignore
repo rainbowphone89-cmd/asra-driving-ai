@@ -1,0 +1,81 @@
+﻿# ============================================================
+# ASRA — Git Ignore
+# ============================================================
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.p8
+*.mobileprovision
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+
+# iOS / Xcode
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcuserstate
+Pods/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# React Native / Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / Runtime
+logs/*
+!logs/.gitkeep
+*.log
+
+# Temporary
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Credentials / Service files
+google-services.json
+GoogleService-Info.plist
+
+# AWS / Terraform local state
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Codemagic / signing artifacts
+*.cer
+*.cert
+*.provisionprofile
+
+# Keep project source/docs/tests/scripts/infra/backend/app
