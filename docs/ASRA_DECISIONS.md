@@ -14,3 +14,11 @@ Wadiz/crowdfunding is excluded from V1.
 
 ## D-005 — 2026-09-19
 V1 focuses on Navigation + AI Driving Conversation. Phone/SMS/music/commerce/mini-app/payment are future scope.
+
+## D-006
+Date: 2026-09-19
+
+Decision:
+Official ASRA GitHub repository is rainbowphone89-cmd/asra-driving-ai.
+Repository visibility: Private.
+Default branch: main.
