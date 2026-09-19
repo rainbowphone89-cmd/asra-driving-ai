@@ -272,6 +272,11 @@ class MainActivity : AppCompatActivity(),
             if (!sdkInitialized) {
                 initializeKakaoNavigationSdk()
             }
+
+            if (sdkInitialized && !guidanceActive) {
+                lastLocation?.let(::recenterMapToCurrentLocation)
+            }
+
             statusView.text = if (sdkInitialized) {
                 "KAKAO 지도 준비됨 · 현재 위치 탐색 중"
             } else {
