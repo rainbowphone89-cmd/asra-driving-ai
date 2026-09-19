@@ -12,6 +12,9 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.kakaomobility.knsdk.KNLanguageType
+import com.kakaomobility.knsdk.KNSDK
+import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.location.CanonicalLocation
 import com.rainbowphone89.asra.location.DeviceLocationController
 import java.time.Instant
@@ -19,9 +22,13 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class MainActivity : Activity() {
+    private lateinit var canvasHost: FrameLayout
     private lateinit var statusView: TextView
     private lateinit var locationView: TextView
     private lateinit var locationController: DeviceLocationController
+
+    private var sdkInitialized = false
+    private var naviView: KNNaviView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,15 +39,36 @@ class MainActivity : Activity() {
             onError = ::showError,
         )
         setContentView(createDrivingShell())
+        initializeKakaoNavigationSdk()
     }
 
     override fun onStart() {
         super.onStart()
+        if (sdkInitialized) {
+            KNSDK.handleWillEnterForeground()
+        }
         Log.i(TAG, "Application started")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (sdkInitialized) {
+            KNSDK.handleDidBecomeActive()
+        }
+    }
+
+    override fun onPause() {
+        if (sdkInitialized) {
+            KNSDK.handleWillResignActive()
+        }
+        super.onPause()
     }
 
     override fun onStop() {
         locationController.stop()
+        if (sdkInitialized) {
+            KNSDK.handleDidEnterBackground()
+        }
         Log.i(TAG, "Application stopped")
         super.onStop()
     }
@@ -48,13 +76,11 @@ class MainActivity : Activity() {
     private fun createDrivingShell(): View {
         val root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(8, 11, 15)) }
 
-        val canvas = TextView(this).apply {
-            text = "NAVIGATION CANVAS\nSDK 연결 대기"
-            setTextColor(Color.rgb(130, 145, 156))
-            textSize = 18f
-            gravity = Gravity.CENTER
+        canvasHost = FrameLayout(this).apply {
+            setBackgroundColor(Color.rgb(8, 11, 15))
         }
-        root.addView(canvas, FrameLayout.LayoutParams(-1, -1))
+        root.addView(canvasHost, FrameLayout.LayoutParams(-1, -1))
+        showCanvasPlaceholder("KAKAO SDK 초기화 준비")
 
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -67,7 +93,7 @@ class MainActivity : Activity() {
             textSize = 24f
         }
         statusView = TextView(this).apply {
-            text = "FOUNDATION · 지도 SDK 미연결"
+            text = "FOUNDATION · KAKAO SDK 초기화 준비"
             setTextColor(Color.rgb(85, 214, 190))
             textSize = 13f
         }
@@ -90,11 +116,67 @@ class MainActivity : Activity() {
         return root
     }
 
+    private fun initializeKakaoNavigationSdk() {
+        val appKey = BuildConfig.KAKAO_NATIVE_APP_KEY.trim()
+        if (appKey.isEmpty()) {
+            statusView.text = "KAKAO SDK · 네이티브 앱 키 설정 필요"
+            showCanvasPlaceholder("KAKAO SDK\n네이티브 앱 키 설정 필요")
+            return
+        }
+
+        statusView.text = "KAKAO SDK 인증 중"
+        showCanvasPlaceholder("KAKAO SDK\n인증 중")
+
+        KNSDK.initializeWithAppKey(
+            appKey,
+            BuildConfig.VERSION_NAME,
+            BuildConfig.KAKAO_USER_KEY,
+            KNLanguageType.KNLanguageType_KOREAN,
+        ) { error ->
+            runOnUiThread {
+                if (error != null) {
+                    Log.w(TAG, "KNSDK initialization failed: $error")
+                    statusView.text = "KAKAO SDK 인증 실패"
+                    showCanvasPlaceholder("KAKAO SDK\n인증 실패")
+                } else {
+                    sdkInitialized = true
+                    attachNavigationView()
+                    statusView.text = "KAKAO 지도 준비됨 · 길안내 미시작"
+                    Log.i(TAG, "KNSDK initialized and KNNaviView attached")
+                }
+            }
+        }
+    }
+
+    private fun attachNavigationView() {
+        val view = KNNaviView(this).apply {
+            useDarkMode = true
+        }
+        naviView = view
+        canvasHost.removeAllViews()
+        canvasHost.addView(view, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    private fun showCanvasPlaceholder(message: String) {
+        val placeholder = TextView(this).apply {
+            text = message
+            setTextColor(Color.rgb(130, 145, 156))
+            textSize = 18f
+            gravity = Gravity.CENTER
+        }
+        canvasHost.removeAllViews()
+        canvasHost.addView(placeholder, FrameLayout.LayoutParams(-1, -1))
+    }
+
     private fun ensurePermissionAndLocate() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         ) {
-            statusView.text = "현재 위치 탐색 중 · GPS/Wi-Fi"
+            statusView.text = if (sdkInitialized) {
+                "KAKAO 지도 준비됨 · 현재 위치 탐색 중"
+            } else {
+                "현재 위치 탐색 중 · GPS/Wi-Fi"
+            }
             locationController.requestCurrentLocation()
         } else {
             requestPermissions(
@@ -131,7 +213,11 @@ class MainActivity : Activity() {
             location.horizontalAccuracyMeters?.let { "±%.0f m".format(it) } ?: "미상",
             resolved,
         )
-        statusView.text = "DEVICE-LOCAL LOCATION 준비됨"
+        statusView.text = if (sdkInitialized) {
+            "KAKAO 지도 준비됨 · DEVICE-LOCAL LOCATION 준비됨"
+        } else {
+            "DEVICE-LOCAL LOCATION 준비됨"
+        }
     }
 
     private fun showError(message: String) {
