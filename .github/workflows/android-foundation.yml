@@ -32,35 +32,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.5.0"
-      - name: Resolve Android debug dependencies
-        run: gradle -p app/android :app:dependencies --configuration debugRuntimeClasspath >/dev/null
-      - name: Inspect KNSDK class packages
-        shell: bash
-        run: |
-          set -euo pipefail
-          targets='KNGuidance_GuideStateDelegate|KNGuidance_LocationGuideDelegate|KNGuidance_RouteGuideDelegate|KNGuidance_SafetyGuideDelegate|KNGuidance_VoiceGuideDelegate|KNGuidance_CitsGuideDelegate|KNPOI|KNGuidance|KNRoute.class|KNMultiRouteInfo|KNGuide_Location|KNGuide_Route|KNGuide_Safety|KNGuide_Voice|KNGuide_Cits|KNSafety.class|KNRoutePriority'
-          tmp="$(mktemp -d)"
-          while IFS= read -r artifact; do
-            case "$artifact" in
-              *.aar)
-                rm -rf "$tmp/aar" && mkdir -p "$tmp/aar"
-                unzip -qq -o "$artifact" -d "$tmp/aar" || true
-                if [ -f "$tmp/aar/classes.jar" ]; then
-                  jar tf "$tmp/aar/classes.jar" | grep -E "$targets" || true
-                fi
-                ;;
-              *.jar)
-                jar tf "$artifact" | grep -E "$targets" || true
-                ;;
-            esac
-          done < <(find "$HOME/.gradle/caches/modules-2/files-2.1/com.kakaomobility.knsdk" -type f \( -name '*.aar' -o -name '*.jar' \) 2>/dev/null | sort)
       - name: Build debug APK
         run: gradle -p app/android :app:assembleDebug --stacktrace
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ASRA-debug-v0.1.1
+          name: ASRA-debug-v0.2.0
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
