@@ -9,10 +9,10 @@ Branch: main
 
 ## Current Phase
 
-**ANDROID TRACK — PHASE 2 IN PROGRESS / MILESTONE 1 BUILD PASS**  
+**ANDROID TRACK — PHASE 2 IN PROGRESS / MILESTONE 1 PHYSICAL GUIDANCE PASS**  
 **iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-017)**
 
-Android Phase1 foundation is complete. Android Phase2 milestone 1 is now implemented and CI-buildable: current device location → WGS84-to-KATEC conversion → deterministic test destination → KNTrip route request → KNGuidance/KNNaviView guidance initialization. No voice/LLM is involved. Physical-device Phase2 route/guidance evidence is still pending.
+Android Phase1 foundation is complete. Android Phase2 milestone 1 is now physically verified: current device location → WGS84-to-KATEC conversion → deterministic Gangnam Station destination → KNTrip route request → rendered route → KNGuidance/KNNaviView guidance start. Screenshots show a 191.1 km / about 130 min route, destination marker, route polyline, and live guidance UI. No voice/LLM is involved. Actual moving-drive reroute/recovery remains unverified.
 
 ## Commit references
 
@@ -92,7 +92,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Sync D:\ASRA with main, build ASRA-kakao-debug-v0.2.0.apk with the existing secret-safe build helper, install it on the physical Android device, acquire current location, press "테스트 길안내 시작 · 강남역", and return screenshots/results of route rendering and guidance start.
+Android Phase2 milestone 2: replace the far hardcoded Gangnam destination with a user-selectable nearby destination flow (place/address search → candidate selection → route → guidance), preserving the existing deterministic guidance path as a regression test. Do not add voice/LLM yet.
 
 Android Phase1 is closed. iOS Phase1 remains deferred by D-017. Start only the first Android Phase2 milestone; do not jump to voice/AI.
 

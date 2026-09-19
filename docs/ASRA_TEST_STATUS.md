@@ -2,7 +2,7 @@
 
 Updated: 2026-09-19  
 Current Phase: **ANDROID TRACK PHASE 2 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 M1 BUILD PASS / PHYSICAL GUIDANCE PENDING**
+Milestone: **ANDROID PHASE2 M1 PHYSICAL GUIDANCE PASS / M2 PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -23,6 +23,7 @@ Scope: documentation-only; no executable test files or prototype.
 | 16 KB packaged native libraries | NOT RUN; no Kakao binary packaged |
 | Android Phase1 platform gate | PASS for foundation/map/current-location evidence. Route guidance is Phase2. |
 | Android Phase2 deterministic guidance build | PASS — GitHub Actions run 35453341390 at d0c362b compiled the explicit KNSDK guidance delegates/imports, WGS84ToKATEC start conversion, KNTrip route request and KNNaviView guidance initialization. Physical-device route/guidance evidence pending. |
+| Android Phase2 physical route/guidance | PASS — physical-device screenshots show route rendering from current location to Gangnam Station, 191.1 km / about 130 min, destination marker, route polyline, and KNNaviView guidance UI with immediate maneuver banner. This proves route request/render/guidance start while stationary; moving reroute/recovery/arrival are not yet claimed. |
 | iOS Phase1 gate | DEFERRED by D-017 until Android V1 track is complete |
 | Dual-platform Phase1 closure | PENDING; intentionally deferred, not required to advance the Android track |
 
@@ -121,4 +122,4 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync D:\ASRA with main, build ASRA-kakao-debug-v0.2.0.apk, install it on the physical Android device, acquire current location, press "테스트 길안내 시작 · 강남역", and capture route/guidance evidence.
+NEXT EXACT TASK: Android Phase2 milestone 2 — implement a user-selectable nearby destination flow (place/address search → candidate selection → route → guidance) while keeping the hardcoded Gangnam path only as a deterministic regression test. No voice/LLM yet.
