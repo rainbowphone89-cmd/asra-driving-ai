@@ -128,11 +128,11 @@ class MainActivity : Activity() {
         showCanvasPlaceholder("KAKAO SDK\n인증 중")
 
         KNSDK.initializeWithAppKey(
-            appKey,
-            BuildConfig.VERSION_NAME,
-            BuildConfig.KAKAO_USER_KEY,
-            KNLanguageType.KNLanguageType_KOREAN,
-        ) { error ->
+            appKey = appKey,
+            clientVersion = BuildConfig.VERSION_NAME,
+            userKey = BuildConfig.KAKAO_USER_KEY,
+            langType = KNLanguageType.KNLanguageType_KOREAN,
+            completion = { error ->
             runOnUiThread {
                 if (error != null) {
                     Log.w(TAG, "KNSDK initialization failed: $error")
@@ -145,7 +145,7 @@ class MainActivity : Activity() {
                     Log.i(TAG, "KNSDK initialized and KNNaviView attached")
                 }
             }
-        }
+        })
     }
 
     private fun attachNavigationView() {
