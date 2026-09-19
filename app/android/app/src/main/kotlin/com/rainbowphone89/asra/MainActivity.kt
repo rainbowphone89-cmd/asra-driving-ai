@@ -8,6 +8,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -38,6 +39,8 @@ import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.location.CanonicalLocation
 import com.rainbowphone89.asra.location.DeviceLocationController
+import com.rainbowphone89.asra.search.KakaoLocalSearchClient
+import com.rainbowphone89.asra.search.PlaceCandidate
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -53,12 +56,16 @@ class MainActivity : AppCompatActivity(),
     private lateinit var statusView: TextView
     private lateinit var locationView: TextView
     private lateinit var guideButton: Button
+    private lateinit var searchInput: EditText
+    private lateinit var searchButton: Button
+    private lateinit var searchResults: LinearLayout
     private lateinit var locationController: DeviceLocationController
 
     private var sdkInitialized = false
     private var naviView: KNNaviView? = null
     private var lastLocation: CanonicalLocation? = null
     private var guidanceActive = false
+    private var activeDestinationName: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -148,8 +155,22 @@ class MainActivity : AppCompatActivity(),
             text = "현재 위치 확인"
             setOnClickListener { ensurePermissionAndLocate() }
         }
+        searchInput = EditText(this).apply {
+            hint = "목적지 검색 (예: 영주역, 조암로 72-39)"
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.rgb(150, 160, 170))
+            setSingleLine(true)
+        }
+        searchButton = Button(this).apply {
+            text = "목적지 검색"
+            isEnabled = false
+            setOnClickListener { searchDestinationCandidates() }
+        }
+        searchResults = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
         guideButton = Button(this).apply {
-            text = "테스트 길안내 시작 · 강남역"
+            text = "회귀 테스트 길안내 · 강남역"
             isEnabled = false
             setOnClickListener { startDeterministicTestGuidance() }
         }
@@ -157,6 +178,9 @@ class MainActivity : AppCompatActivity(),
         panel.addView(statusView)
         panel.addView(locationView)
         panel.addView(locate)
+        panel.addView(searchInput)
+        panel.addView(searchButton)
+        panel.addView(searchResults)
         panel.addView(guideButton)
 
         root.addView(panel, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
@@ -219,7 +243,7 @@ class MainActivity : AppCompatActivity(),
             canvasHost.addView(view, FrameLayout.LayoutParams(-1, -1))
             runCatching { view.mapComponent.mapView.onResume() }
             statusView.text = "KAKAO 지도 준비됨 · 길안내 미시작"
-            updateGuideButtonState()
+            updateInteractionState()
             Log.i(TAG, "KNSDK initialized and KNNaviView attached")
         } catch (error: Throwable) {
             val type = error::class.java.simpleName
@@ -286,7 +310,7 @@ class MainActivity : AppCompatActivity(),
 
     private fun showLocation(location: CanonicalLocation) {
         lastLocation = location
-        updateGuideButtonState()
+        updateInteractionState()
         val resolved = Instant.ofEpochMilli(location.resolvedAtEpochMillis)
             .atZone(ZoneId.systemDefault())
             .format(TIME_FORMAT)
@@ -304,21 +328,118 @@ class MainActivity : AppCompatActivity(),
     }
 
 
-    private fun updateGuideButtonState() {
-        if (::guideButton.isInitialized) {
-            guideButton.isEnabled =
-                sdkInitialized && naviView != null && lastLocation != null && !guidanceActive
+    private fun updateInteractionState() {
+        val ready = sdkInitialized && naviView != null && lastLocation != null && !guidanceActive
+        if (::guideButton.isInitialized) guideButton.isEnabled = ready
+        if (::searchButton.isInitialized) searchButton.isEnabled = ready
+        if (::searchInput.isInitialized) searchInput.isEnabled = !guidanceActive
+    }
+
+    private fun searchDestinationCandidates() {
+        val current = lastLocation
+        if (!sdkInitialized || current == null || naviView == null) {
+            statusView.text = "목적지 검색 준비 필요"
+            locationView.text = "카카오 지도와 현재 위치를 먼저 준비해 주세요."
+            updateInteractionState()
+            return
+        }
+
+        val restKey = BuildConfig.KAKAO_REST_API_KEY.trim()
+        if (restKey.isEmpty()) {
+            statusView.text = "KAKAO Local REST 키 설정 필요"
+            locationView.text = "개발용 REST API 키를 로컬 Gradle 설정에 추가해 주세요."
+            return
+        }
+
+        val query = searchInput.text.toString().trim()
+        if (query.isEmpty()) {
+            statusView.text = "검색어를 입력해 주세요."
+            return
+        }
+
+        searchButton.isEnabled = false
+        searchResults.removeAllViews()
+        statusView.text = "PHASE2 · 목적지 검색 중"
+
+        Thread {
+            val result = runCatching {
+                KakaoLocalSearchClient.search(
+                    query = query,
+                    originLongitude = current.x,
+                    originLatitude = current.y,
+                    restApiKey = restKey,
+                )
+            }
+            runOnUiThread {
+                result.onSuccess { candidates ->
+                    if (candidates.isEmpty()) {
+                        statusView.text = "검색 결과 없음"
+                        locationView.text = "\"" + query + "\"에 맞는 장소/주소를 찾지 못했습니다."
+                    } else {
+                        statusView.text = "PHASE2 · 목적지 후보 " + candidates.size + "개"
+                        renderSearchCandidates(candidates)
+                    }
+                }.onFailure { error ->
+                    statusView.text = "목적지 검색 실패"
+                    locationView.text = error.message ?: error::class.java.simpleName
+                    Log.w(TAG, "Kakao Local search failed", error)
+                }
+                updateInteractionState()
+            }
+        }.start()
+    }
+
+    private fun renderSearchCandidates(candidates: List<PlaceCandidate>) {
+        searchResults.removeAllViews()
+        candidates.take(MAX_SEARCH_RESULTS).forEachIndexed { index, candidate ->
+            val button = Button(this).apply {
+                isAllCaps = false
+                val address = candidate.roadAddress.ifBlank { candidate.address }
+                val distance = candidate.distanceMeters?.let { meters ->
+                    if (meters >= 1000) "%.1f km".format(meters / 1000.0) else meters.toString() + " m"
+                }
+                text = (index + 1).toString() + ". " + candidate.name +
+                    (distance?.let { " · " + it } ?: "") +
+                    (if (address.isNotBlank()) "\n" + address else "")
+                setOnClickListener {
+                    searchResults.removeAllViews()
+                    searchInput.setText(candidate.name)
+                    startGuidanceToCandidate(candidate)
+                }
+            }
+            searchResults.addView(button)
         }
     }
 
+    private fun startGuidanceToCandidate(candidate: PlaceCandidate) {
+        val goalKatec = WGS84ToKATEC(candidate.longitude, candidate.latitude)
+        val goalPoi = KNPOI(
+            candidate.name,
+            goalKatec.x.toInt(),
+            goalKatec.y.toInt(),
+            candidate.roadAddress.ifBlank { candidate.address },
+        )
+        startGuidanceWithGoalPoi(candidate.name, goalPoi)
+    }
+
     private fun startDeterministicTestGuidance() {
+        val goalPoi = KNPOI(
+            "강남역 2호선 입구",
+            TEST_GOAL_KATEC_X,
+            TEST_GOAL_KATEC_Y,
+            "강남역 2호선 입구",
+        )
+        startGuidanceWithGoalPoi("강남역", goalPoi)
+    }
+
+    private fun startGuidanceWithGoalPoi(destinationName: String, goalPoi: KNPOI) {
         val current = lastLocation
         val view = naviView
 
         if (!sdkInitialized || current == null || view == null) {
             statusView.text = "길안내 준비 필요"
             locationView.text = "카카오 지도와 현재 위치를 먼저 준비해 주세요."
-            updateGuideButtonState()
+            updateInteractionState()
             return
         }
 
@@ -330,15 +451,10 @@ class MainActivity : AppCompatActivity(),
             "현재 위치",
         )
 
-        val goalPoi = KNPOI(
-            "강남역 2호선 입구",
-            TEST_GOAL_KATEC_X,
-            TEST_GOAL_KATEC_Y,
-            "강남역 2호선 입구",
-        )
-
-        guideButton.isEnabled = false
-        statusView.text = "PHASE2 · 테스트 경로 생성 중"
+        activeDestinationName = destinationName
+        guidanceActive = false
+        updateInteractionState()
+        statusView.text = "PHASE2 · " + destinationName + " 경로 생성 중"
 
         Thread {
             KNSDK.makeTripWithStart(
@@ -354,7 +470,7 @@ class MainActivity : AppCompatActivity(),
                         statusView.text = "경로 생성 실패 · $code"
                         locationView.text = message
                         guidanceActive = false
-                        updateGuideButtonState()
+                        updateInteractionState()
                     }
                     return@makeTripWithStart
                 }
@@ -370,7 +486,7 @@ class MainActivity : AppCompatActivity(),
                             statusView.text = "경로 요청 실패 · $code"
                             locationView.text = message
                             guidanceActive = false
-                            updateGuideButtonState()
+                            updateInteractionState()
                             return@runOnUiThread
                         }
 
@@ -379,7 +495,7 @@ class MainActivity : AppCompatActivity(),
                             statusView.text = "길안내 시작 실패"
                             locationView.text = "KNGuidance를 가져오지 못했습니다."
                             guidanceActive = false
-                            updateGuideButtonState()
+                            updateInteractionState()
                             return@runOnUiThread
                         }
 
@@ -391,13 +507,13 @@ class MainActivity : AppCompatActivity(),
                         guidance.citsGuideDelegate = this@MainActivity
 
                         guidanceActive = true
-                        guideButton.text = "길안내 중 · 강남역"
-                        updateGuideButtonState()
+                        guideButton.text = "길안내 중 · " + destinationName
+                        updateInteractionState()
 
                         val primary = routes.first()
-                        statusView.text = "PHASE2 · 경로 준비 완료 · 길안내 시작"
+                        statusView.text = "PHASE2 · 실제 길안내 시작 준비"
                         locationView.text =
-                            "강남역 테스트 경로 · %.1f km · 약 %d분".format(
+                            (destinationName + " · %.1f km · 약 %d분").format(
                                 primary.totalDist / 1000.0,
                                 primary.totalTime / 60,
                             )
@@ -416,7 +532,7 @@ class MainActivity : AppCompatActivity(),
 
     override fun guidanceGuideStarted(guidance: KNGuidance) {
         naviView?.guidanceGuideStarted(guidance)
-        statusView.text = "PHASE2 · 실제 길안내 시작됨"
+        statusView.text = "PHASE2 · 실제 길안내 시작됨 · " + (activeDestinationName ?: "목적지")
     }
 
     override fun guidanceCheckingRouteChange(guidance: KNGuidance) {
@@ -457,9 +573,10 @@ class MainActivity : AppCompatActivity(),
     override fun guidanceGuideEnded(guidance: KNGuidance) {
         naviView?.guidanceGuideEnded(guidance)
         guidanceActive = false
-        guideButton.text = "테스트 길안내 시작 · 강남역"
+        guideButton.text = "회귀 테스트 길안내 · 강남역"
+        activeDestinationName = null
         statusView.text = "PHASE2 · 길안내 종료"
-        updateGuideButtonState()
+        updateInteractionState()
     }
 
     override fun guidanceDidUpdateRoutes(
@@ -541,6 +658,7 @@ class MainActivity : AppCompatActivity(),
         private const val TEST_GOAL_KATEC_Y = 544415
         private val TEST_ROUTE_PRIORITY = KNRoutePriority.KNRoutePriority_Recommand
         private const val TEST_AVOID_OPTIONS = 0
+        private const val MAX_SEARCH_RESULTS = 5
         private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss")
     }
 }
