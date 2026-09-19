@@ -1,53 +1,62 @@
 # ASRA TEST STATUS
 
-Updated: 2026-09-19
-Current Phase: PHASE 0 / GATE HOLD
-Scope: documentation-only; no app skeleton or executable test files.
+Updated: 2026-09-19  
+Current Phase: **PHASE 0 DOCUMENTATION CORRECTED / GATE HOLD**  
+Scope: documentation-only; no executable test files or prototype.
 
-| Check | Result | Evidence / limitation |
+## Executed documentary checks
+
+| Check | Result | Evidence / limit |
 |---|---|---|
-| Required6 docs read in order | PASS | GitHub main full file retrieval |
-| Repository Private / main / bootstrap HEAD | PASS | metadata + commits endpoint, 4b0dd1955b52c407d8900944bc9271b46e83c231 |
-| Bootstrap tree inspection | PASS | .gitkeep scaffolding preserved; no AGENTS.md in observed tree |
-| Requested Phase0 topics | REVIEWED | Feasibility matrix, costs, risks, source register |
-| Three architecture alternatives | REVIEWED | Architecture Decision |
-| Safety schema / audio / retry / privacy / telemetry | SELF-REVIEWED | design, not runtime tests |
-| Official current Apple JS and Korean law full text | PARTIAL / BLOCKED | fetch limitations documented; not legal approval |
-| Independent Astra High audit | SOURCE AUDIT PERFORMED / AUDIT HOLD | PHASE_0_ASTRA_HIGH_AUDIT.md; requested GPT-6 Astra High execution UNVERIFIED; G1 not PASS |
-| Kakao account permissions / real API calls | NOT RUN | no app key used |
-| SDK download/build/linked binary inspection | NOT RUN | Phase0 code/build prohibition |
-| Android physical device / real driving | NOT RUN | device/toolchain unavailable |
-| iPhone / Codemagic / TestFlight | NOT RUN | no signed build |
-| Actual cost/provider billing reconciliation | NOT RUN | no runtime usage |
-| D:\ASRA git status / sync | UNKNOWN | Windows not accessible |
-| Phase1 | NOT STARTED | no platform project files |
+| Required9 main docs in sequence | VERIFIED | Full reads, including audit middle restored after output truncation |
+| Correction baseline | VERIFIED | main d56e2c9e54feb366217d9fff1ad133f9d078bfd2 |
+| Public quota/Local enums/SDK docs+manifest/ATS/toolchain | RECHECKED | Official sources linked in corrected docs |
+| F01–F24 coverage | DOCUMENTED |6 documentary closures,18 OPEN; not runtime verification |
+| Coordinate/action/audio contracts | DOCUMENT REVIEW ONLY | Explicit state/CRS/ownership requirements; no SDK execution |
+| Cost arithmetic | VERIFIED | Existing independently checked text-only .0344/day and1.032/30days; no total-driver forecast |
+| Source audit | RECORDED | Original PHASE_0_ASTRA_HIGH_AUDIT.md preserved |
+| Requested audit model/effort | UNVERIFIED | No GPT-6 Astra High execution attestation or G1 PASS |
+| Legal review/invoice reconciliation | NOT RUN | Public source review is not legal or billing clearance |
+| SDK/build/device/paid API/AWS | NOT RUN | No implementation or resource creation |
+| D:\ASRA status | UNKNOWN | No local access; clean/dirty/sync not claimed |
+| Kakao inquiry | NOT SENT | Final pack in Corrections §15 |
+| Phase1 | NOT STARTED | No app/project/prototype |
 
-Historical Phase0 publication verification: only six docs were allowed in the Phase0 commit diff (two new reports and four continuity files).
-Verify remote main points to the publication commit and read back each doc byte-for-byte. The publication procedure records the observed SHA in the session result, not as a self-referential hash in this file.
+## Scheduled evidence gates — NOT RUN
 
-## Self-review findings handled
+| Gate / finding | Timing | Test/evidence required | Failure means |
+|---|---|---|---|
+| C-CRS / F01 | **Before Phase1** | Official KATEC conversion contract, independent known-points/round-trip/actual map location, axes/units/precision/entrance | Block coordinate execution; no guessed REST enum mapping |
+| C-ARCH / F06 | **Before Phase1** | Evidence-based three-way comparison; if necessary separately authorized narrow native vs shared-shell spike | Keep preferred candidate status/HOLD |
+| B-DIST / F03,F04 | Before pin/build | Supported artifact/distribution, actual checksums/signature/dependencies; guide/release separate | Latest/pinned compatibility remains unknown |
+| B-BUILD / F05,F07,F08,F12 | Phase1 build gate | target36+, Xcode26+/iOS26SDK, final16KB libs, signing/assets/privacy/module/adapter, secure ATS verification | No platform foundation PASS |
+| MUTATION / F02,F15 | Phase2 and before voice mutation | auto-reroute/change/waypoint/stop-start/late callback/stale confirm/retry/duplicates/offline/restart/process death/accepted-not-applied | Reconcile UNKNOWN; no false completion/no unsafe replay |
+| VOICE-COMPARE / F13,F14 | **Before Phase3** | Chained/Realtime/GPT-Live/hybrid: actual useful/applied/preempt latency, barge-in/echo/BT mic/noisy Korean/dialect/profanity/incomplete sentence/nav interruption | Do not freeze voice choice |
+| ANDROID-AUDIO / F09,F10,F14 | Voice comparison and Phase3/8 | Audio Focus, microphone FGS+notification, background/screen-off, BT/HFP/A2DP/route change, call, permission loss | No audio/lifecycle parity PASS |
+| IOS-AUDIO / F09,F11,F14 | Voice comparison and Phase3/8 | AVAudioSession, routeChange/interruption, BT/HFP/A2DP/phone call, lock/screen-off/background, activation/deactivation/suspend/resume | No hands-free background claim |
+| PRIVACY / F20–F22 | Before external-user data | Field-level permissions/contracts, AI-sharing consent, SDK privacy/actual flow, legal applicability and retention | Keep conditional flows disabled |
+| BILLING / F16–F18 | Before paid scale | Account entitlement, exact meter/export, sample usage→invoice lines, unmatched delta/driver allocation | Do not claim exact per-driver actual cost |
+| ROUTER/SCALE / F19,F23 | Phase7 / before scale | Korean task quality/latency/retry cost, provider RPM/TPM, concurrency/hot-key/cancel/egress | No economic/scaling PASS |
 
-- Distinguished Maps, routing REST, in-app SDK and app-to-app.
-- Did not map REST waypoint limits onto SDK.
-- Exposed start-guide/release-version mismatch and iOS Objective-C limitation.
-- Treated SDK per-request fee as an unknown meter, not cost per drive.
-- Kept OS background/audio support separate from SDK/ASRA parity.
-- No promise of free/unlimited use, store approval, offline operation or zero vendor retention.
-- No local clean claim and no independent audit claim.
+Tests above are specifications only. Pre-Phase1 and pre-Phase3 gates do not authorize creating a forbidden prototype now. If prerequisites need executable validation, scope must be separately authorized; current GATE HOLD remains.
 
-## Audit record — 2026-09-19
+## Self-review checklist
 
-| Check | Result | Evidence / limitation |
-|---|---|---|
-| Required8 main docs / target publication | VERIFIED | Read in order; main 429fb69f737a49812e7c5fddbe0a4a3a2cd81585 |
-| Independent official-source re-verification | DOCUMENTED | SDK manifest, platform policy, prices and selected Korean-law article bodies; some Apple pages/Maven metadata inaccessible |
-| Adversarial design analysis | DOCUMENTED / HOLD | 24 findings and 14 answers; paper analysis, not runtime tests |
-| Price arithmetic | VERIFIED | Text examples recomputed: daily USD0.0344, 30 days USD1.032; not total driver cost |
-| Requested audit model / effort | UNVERIFIED | Do not attest GPT-6 Astra High or independent-model PASS |
-| Builds/devices/invoice/Phase1 | NOT RUN / NOT STARTED | No implementation or infrastructure changes |
-| Audit publication allowed diff | THREE DOCS ONLY | Audit + minimal HANDOFF/TEST_STATUS; preserve both original reports, DECISIONS and COST_LEDGER |
-| D:\ASRA status | UNKNOWN | No access; no clean/dirty/sync claim |
+- [x] Embedded Mobility Navigation SDK is primary engine/renderer.
+- [x] Maps mobile is optional; Local REST and Navi REST roles are separate; app-to-app excluded as core.
+- [x] Local enum observed; KATEC mapping not invented.
+- [x] Native preferred candidate; lowest-risk unproven; SwiftUI not excluded.
+- [x] Chained baseline candidate; four voice alternatives and local preemption boundary.
+- [x] Mutation epochs/confirmation/idempotency/UNKNOWN/late side-effects explicitly handled.
+- [x] Request not equated to session/GPS tick/reroute; entitlement UNKNOWN.
+- [x] Invoice dimensions/nullable vendor IDs/retention limits and data-flow matrix included.
+- [x] G0/G1 remain OPEN;6 documentary closures do not imply runtime PASS.
+- [x] No app code, Phase1, prototype, AWS resource, inquiry or secret entry.
 
-Audit publication requires non-force main update, expected diff, original blob preservation and three-file readback. Actual publication SHA is reported after verification.
+## Publication verification
 
-NEXT EXACT TASK: 이 감사의 F01–F24를 기준으로 Phase0 원본 보고서·ADR 및 관련 결정/비용 문서를 교정하고, 미해소 증거와 gate를 추적하는 문서 교정 작업 하나를 수행한다.
+Allowed diff: exactly seven docs — FEASIBILITY, ADR, DECISIONS, COST_LEDGER, CURRENT_HANDOFF, TEST_STATUS and new AUDIT_CORRECTIONS.
+Original AUDIT, MASTER, PHASE MODEL PLAN and all non-doc files must retain their blobs.
+Before main update inspect parent/diff; use non-force fast-forward. After update read main and all seven bodies back and compare with prepared content. Report actual SHA after that readback; no self-referential hash in this file.
+
+NEXT EXACT TASK: Kakao G0의 미확인 billable event·좌표 변환·SDK 지원 범위를 공식 문서에서 추가 조사하고 항목별 증거표에 반영한다. 문의는 발송하지 않는다.

@@ -1,44 +1,130 @@
 # ASRA COST LEDGER
 
-Updated: 2026-09-19
-Phase: 0 documentation only
+Updated: 2026-09-19  
+Phase: **PHASE 0 DOCUMENTATION CORRECTED / GATE HOLD**  
+Audit correction baseline: d56e2c9e54feb366217d9fff1ad133f9d078bfd2
 
-## Recorded usage
+## 1. Recorded usage
 
-No ASRA production/model/map/navigation API calls, cloud builds, deployments or paid account changes were initiated in this task.
-No measured ASRA API/runtime charges recorded.
-Work research/tool usage is not metered by an ASRA runtime ledger here; do not report its total cost as measured zero.
-Existing AWS/account subscriptions were not inspected.
+이번 교정에서 ASRA production/model/map/navigation API, cloud build, 배포, 유료 계정 변경은 수행하지 않았다. 실제 ASRA runtime charges는 **미측정**이다. Work 조사/tool 사용료도 이 원장으로 측정하지 않았으므로 0원이라고 보고하지 않는다. 기존 AWS/계정 구독도 조회하지 않았다.
 
-## Verified public price references
+## 2. Kakao 공개 쿼터와 추가요금
 
-See PHASE_0_FEASIBILITY_REPORT.md section9 for Kakao quota/tiers, OpenAI model/voice/search rates, Apple/Codemagic and AWS references.
-All rates are 2026-09-19 observations, not a vendor invoice or contractual entitlement.
-USD/KRW, VAT, Fast/long-context/cache writes, quota allocation and promotional changes must be separate.
-SDK 1원/request must NOT be converted to 1원/drive. Billable SDK request semantics pending G0.
-Unverified costs remain UNKNOWN.
+2026-09-19 [Kakao Developers quota](https://developers.kakao.com/docs/ko/getting-started/quota), [Mobility price](https://developers.kakaomobility.com/price/) 재검증. 단위는 requests/day와 원/request. 계정 적용·계약·세금은 별도다.
 
-## Cost-engine contract (design only)
+| 제품 | meter/API | 무료 일간량 | 추가요금 공시 |
+|---|---|---:|---:|
+| Maps mobile SDK | Android/iOS 일반지도 | 300,000 | 0.1원 |
+| Maps REST Local | 주소→좌표 | 100,000 | 0.5원 |
+| Maps REST Local | 좌표→행정구역 | 100,000 | 0.5원 |
+| Maps REST Local | 좌표→주소 | 100,000 | 0.5원 |
+| Maps REST Local | 좌표계 변환 | 100,000 | 0.5원 |
+| Maps REST Local | 키워드 장소검색 | 100,000 | 2원 |
+| Maps REST Local | 카테고리 장소검색 | 100,000 | 2원 |
+| Navi Kakao SDK 앱투앱 | 길 안내 | 30,000 | 이 표 근거로 미확정 |
+| Navi Kakao SDK 앱투앱 | 목적지 공유 | 30,000 | 이 표 근거로 미확정 |
+| Navi REST | 자동차 길찾기 | 10,000 | 8원: 초과 월100만건 이하 |
+| Navi REST | 다중 경유지 | 5,000 | 16원: 초과 월50만건 이하 |
+| Navi REST | 다중 출발지 | 1,000 | 가격표에 항목 미확인; UNKNOWN |
+| Navi REST | 다중 목적지 | 1,000 | 20원: 초과 월30만건 이하 |
+| Navi REST | 미래 운행 정보 | 5,000 | 8원: 초과 월100만건 이하 |
+| Embedded Navigation SDK | 실시간 길안내 모드 | 100,000 | 1원 |
+| Embedded Navigation SDK | 안전운전 모드 | 100,000 | 1원 |
+| Embedded Navigation SDK | 위치 조회 모드 | 100,000 | 1원 |
 
-Immutable per-attempt event with idempotent ingestion:
-provider/request/event IDs, driver pseudonym, session, platform, UTC and Asia/Seoul day, model/snapshot/service tier, text/cache/audio units, search/API/mode counts, retry lineage, success/latency, price version/currency, estimated and reconciled cost.
+Routing 구간 초과 volume discount는 별도 조건이다. Developers 공통 월300만 및 추가쿼터 제외 규칙과 Mobility 적용 범위를 구별한다. **Maps API 무료량은 개발자 계정의 첫 활성화 앱 조건**을 가진다. ASRA app entitlement는 계정 확인 전 **UNKNOWN**이다.
 
-Rollups: request → navigation session → active driver/day → driver/month.
-A cross-midnight session is split by event day for daily rollups.
-App-level free quota is not granted independently to each driver.
-Distinguish gross list cost, quota allocation, expected payable and invoice-confirmed actual.
-Protect concurrent budget limits with reservation + settlement; reject new nonessential AI when exhausted, do not stop active safe navigation.
-Never substitute missing usage with zero, double-count reasoning tokens, or assume cancellation refunds generated audio.
+Maps mobile SDK는 기본 dependency가 아니며 앱투앱도 V1 engine이 아니다. 표에 있다는 이유로 해당 비용을 V1 사용량에 자동 넣지 않는다. Local/route/embedded meter를 각각 계산한다.
 
-Proposed retention:30-day operational usage events,13-month non-content monthly aggregates, subject to legal/purpose review.
-No speech/location payload in the cost ledger.
+**공개 단가≠driver당 원가.** request1건=session/GPS tick/reroute라고 확정 금지. SDK 내부 시작·주기요청·reroute·실패/retry·waypoint·모드 전환·동시모드 과금은 **F16: OPEN — VENDOR EVIDENCE REQUIRED**다. quota exhaustion 중 active navigation 유지 여부와 overage도 vendor 확인 전 UNKNOWN.
 
-## Arithmetic check — NOT a forecast
+## 3. OpenAI 및 개발 인프라 가격 기준
 
-1000 uncached input +100 output text tokens:
-Luna $0.00032; Terra $0.0032; Sol $0.006; Astra $0.015.
-Hypothetical daily20 Luna+5 Terra+2 Sol+0 Astra = $0.0344 text only,30 days = $1.032.
-Voice, search, map/navigation, infrastructure, retries, taxes and currency conversion are EXCLUDED.
-No all-in driver cost or profitability claim until real metering and invoice reconciliation.
+아래는 당일 공식 모델/가격 관측을 유지하고 correction에서 pricing 본문을 다시 대조했다. USD/1M short-context Standard text tokens. Work 구독료와 production API를 혼동하지 않는다.
 
-NEXT EXACT TASK: obtain written Kakao Mobility G0 billing/terms confirmation as specified in CURRENT_HANDOFF.
+| 모델 | input | cached input | output |
+|---|---:|---:|---:|
+| gpt-5.6-luna | .20 | .02 | 1.20 |
+| gpt-5.6-terra | 2 | .20 | 12 |
+| gpt-5.6-sol | 4 | .40 | 20 |
+| gpt-6-astra | 10 | 1 | 50 |
+
+[공식 가격](https://developers.openai.com/api/docs/pricing). long context/cache-write/Fast/service tier를 독립 dimension으로 관리한다. 대상 regional-processing10% 가산, Sol 프로모션 “적어도2026-11-21까지”를 반영한다. 확정 종료일/계정 할인으로 오인하지 않는다.
+
+| 음성/tool | 과금 기준 |
+|---|---|
+| mini-transcribe | 추정 $.003/min; 실제 token usage 별도 |
+| realtime-whisper | $.017/min |
+| mini-TTS | text input $.60/1M, audio output $12/1M |
+| realtime-2.1 | audio in/cached/out $32/.40/64, text $4/.40/24 per1M |
+| realtime-mini | audio $10/.30/20, text $.60/.06/2.40 per1M |
+| GPT-Live | $.05/min session, 초단위 + backend/tool 별도 |
+| Web Search | $10/1000calls + content tokens |
+
+[Voice/tool pricing](https://developers.openai.com/api/docs/pricing), [TTS](https://developers.openai.com/api/docs/models/gpt-4o-mini-tts). Realtime token을 고정분당 요금으로 환산하지 않는다. 취소가 이미 생성된 비용을 환불한다는 가정 금지.
+
+LOCAL/CODE는 deterministic 경로다. Luna/Terra/Sol/Astra 역할은 정책이며 model capability 독점 구분이 아니다. 동일 과제의 성공률·p95·retry/승격·검색 fan-out 포함 원가로 검증한다(F19). 모델 권한·rate limit과 실제 routing 성능은 미측정이다.
+
+Apple membership·Codemagic·AWS는 API variable cost와 별도 비용군으로 유지한다. 기존 관측의 Apple 연$99(지역별 상이), Codemagic M2 $.095/min/M4 $.114/min 및 eligible free500분은 계정 자격·실제 청구 확인 전 예산 확정값이 아니다. [Apple](https://developer.apple.com/programs/enroll/), [Codemagic](https://codemagic.io/pricing/). AWS는 region/request/duration/memory/DB/log/egress/secret별 산정이며 resource 생성 없음.
+
+## 4. Cost-engine contract — invoice reconciliation
+
+모든 필드는 **설계 제안**이다. vendor가 제공하지 않는 request/session/meter/invoice-line ID는 **nullable + missing_reason**으로 기록하고 만들어내지 않는다. 내부 생성 ID를 vendor ID처럼 취급하지 않는다.
+
+| dimension | 필드 / 규칙 |
+|---|---|
+| 내부 식별 | event_id, attempt_id, logical_request_id, action_id, retry_of, schema_version; ingestion dedup |
+| 사용자 집계 | driver_id_pseudonymous, navigation_session_id, platform; 가명 매핑 분리·접근통제 |
+| 공급자/계정 | provider, account_id_reference/pseudonymous, org/project_ref, app_id, nonsecret_key_id, wallet_ref, environment, region |
+| meter | sku, endpoint, billing_mode, usage_mode, provider_request_id, provider_session_id, provider_meter_id, original_unit, quantity |
+| 시간 | event_timestamp_utc, billing_window, billing_timezone, quota_bucket, invoice_period; analytics_day_Asia_Seoul 별도 |
+| AI | model_id/snapshot, service_tier, modality, uncached/cached/cache_write_input, output, audio_seconds/tokens, search_calls |
+| price | price_version, effective_from/to, currency, FX_rate/source/date, tier, discount/region uplift/promo 적용 근거 |
+| 금액 | gross_cost, free_quota_credit, contract_discount, adjustment, tax, payable_cost, reconciled_cost |
+| 청구 증거 | invoice_reference, invoice_line_reference 또는 export_batch_ref, source_hash/version, quantity_unit, aggregation_key |
+| 대사 품질 | reconciliation_status, allocation_method, unmatched_bucket, delta, delta_reason, evidence_ref, owner, closed_at |
+| 성능·결과 | latency_ms, outcome, stream_final_usage_received, usage_completeness; timeout 비용도 잔존 가능 |
+
+[OpenAI Costs API](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/costs)의 project/key/line_item 집계는 ASRA driver/session 귀속을 자동 해결하지 않는다. SDK meter export/API 제공 여부는 UNKNOWN이다. 없으면 vendor aggregate 대사와 driver 배부 추정을 분리한다.
+
+### 산정·대사 절차
+
+1. per-attempt usage를 원단위로 수집한다. duplicate ingestion은 제거하되 실제 retry는 별도 비용이다.
+2. 적용 시점/통화의 공개·계약 요율로 gross_cost를 계산한다. reasoning 포함 total output을 다시 더하지 않는다.
+3. account/app/mode quota bucket의 free_credit·discount를 적용한다. 각 운전자마다 무료량을 재발급하지 않는다.
+4. 정의: payable_cost = gross_cost − free_quota_credit − contract_discount + adjustment + tax. adjustment는 signed 값, 세금/반올림/공급자 적용 순서는 invoice 규칙을 우선하고 근거를 기록한다.
+5. vendor window·SKU·계정과 같은 기준으로 집계하여 invoice/export와 맞춘다. provider 단위를 임의변환하지 않는다.
+6. 차이를 계량 누락/집계지연/retry/할인/세금/환율/credit 등으로 설명하고 unresolved delta를 남긴다.
+7. invoice 총액이 맞아도 session attribution이 추정이면 allocated 상태를 유지한다. 미귀속 금액을 driver에 조용히 균등배부하지 않는다.
+
+reconciliation_status 설계: ESTIMATED, ALLOCATED, PROVIDER_AGGREGATE_MATCHED, INVOICE_RECONCILED, DISPUTED, UNKNOWN. 세션별 정확도는 별도 attribution_quality로 관리한다. 원장에는 source usage·price·adjustment의 감사 흔적을 남기고 확정값을 무기록 덮어쓰지 않는다.
+
+## 5. Driver/session/day/month 및 budget
+
+request→session→driver/day→driver/month 합계를 제공하되 reported basis를 gross/payable-estimate/reconciled/allocated로 표시한다. 자정 넘는 session은 event시각의 analytics day로 나누고 invoice window와 혼동하지 않는다. active driver는 기간 내 유효 운행 session이 있는 distinct pseudonym으로 정의한다.
+
+금액은 USD/KRW로 분리하고 FX/VAT·인프라 fixed 배부를 표시한다. 사용량 미수신은 0원이 아니다. non-content cost/error log에 음성·주소·좌표·원문을 넣지 않는다.
+
+동시 budget은 reservation+settlement, retry reserve·예산 hot-key·backpressure를 고려한다. 비필수 AI 신규호출 제한은 active SDK 내비를 앱이 강제 중단하는 정책과 분리한다. 다만 앱 budget으로 vendor hard quota 차단을 예방했다고 보장할 수 없다. 운행 전 headroom·vendor exhaustion 정책을 G0로 확보해야 한다. 80%경고/100%비필수 제한은 후보이며 실제 금액 미설정이다.
+
+## 6. Retention correction — F18/F21
+
+이전 “usage30일/월13개월”은 확정 정책으로 사용하지 않는다. 원음/정밀궤적 durable OFF를 유지하면서 **non-content 대사 증거는 invoice 확정·분쟁주기·법정 의무를 고려한 별도 보관정책**을 정한다. vendor ID와 pseudonym을 최소화·분리한다. 위치정보 이용/제공사실 확인자료와 billing event는 같은 자료가 아니다. 법률 검토 전 보관일수·면제를 확정하지 않는다.
+
+F18은 **OPEN — BILLING EVIDENCE REQUIRED**다. 필드 보완은 문서 교정 완료지만 실제 sample usage→invoice 대사와 SDK meter 가용성은 미검증이다.
+
+## 7. Arithmetic check — NOT a forecast
+
+1000 uncached input +100 output text:
+Luna $.00032, Terra $.0032, Sol $.006, Astra $.015.
+하루 Luna20+Terra5+Sol2=$.0344, 같은30일=$1.032.
+산술은 검증됐지만 voice/search/map/navigation/AWS/retry/tax/FX 제외다. 운전자 총원가·수익성으로 보고하지 않는다.
+
+## 8. Remaining evidence
+
+G0: event 정의·실제 entitlement·quota exhaustion·export·계약.
+C0: invoice/sample meter·차이 해소·세션 attribution quality.
+F19 후속성능: 한국어 routing 정확도/latency/총비용 비교(Phase7 gate).
+유료 scale 전 billing reconciliation은 필수이며 지금 아무 과금 시험을 실행하지 않았다.
+
+NEXT EXACT TASK: Kakao G0의 미확인 billable event·좌표 변환·SDK 지원 범위를 공식 문서에서 추가 조사하고 항목별 증거표에 반영한다. 문의는 발송하지 않는다.
