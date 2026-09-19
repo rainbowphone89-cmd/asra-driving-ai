@@ -130,15 +130,18 @@ class MainActivity : Activity() {
         KNSDK.initializeWithAppKey(
             aAppKey = appKey,
             aClientVersion = BuildConfig.VERSION_NAME,
-            aCsId = BuildConfig.KAKAO_USER_KEY,
+            aCsId = null,
             aAppUserId = BuildConfig.KAKAO_USER_KEY,
             aLangType = KNLanguageType.KNLanguageType_KOREAN,
             aCompletion = { error ->
             runOnUiThread {
                 if (error != null) {
-                    Log.w(TAG, "KNSDK initialization failed: $error")
-                    statusView.text = "KAKAO SDK 인증 실패"
-                    showCanvasPlaceholder("KAKAO SDK\n인증 실패")
+                    val code = error.code.toString()
+                    val message = error.msg ?: error.toString()
+                    Log.w(TAG, "KNSDK initialization failed code=$code message=$message")
+                    statusView.text = "KAKAO SDK 인증 실패 · $code"
+                    locationView.text = "오류: $message"
+                    showCanvasPlaceholder("KAKAO SDK\n인증 실패\n$code")
                 } else {
                     sdkInitialized = true
                     attachNavigationView()
