@@ -2,7 +2,7 @@
 
 Updated: 2026-09-19  
 Current Phase: **PHASE 1 — IN PROGRESS**
-Milestone: **FOUNDATION SOURCE IMPLEMENTED / BUILD AND DEVICE EVIDENCE PENDING**
+Milestone: **ANDROID CURRENT-LOCATION DEVICE PASS / MAP + iOS PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -14,8 +14,9 @@ Scope: documentation-only; no executable test files or prototype.
 | Repository tree | INSPECTED; bootstrap-only before Phase1 |
 | JSON schema / Android XML / iOS plist / YAML parse | PASS in Work staging validation |
 | Secret and Phase2-scope scan | PASS for milestone source; no credential values or Phase2 implementation |
-| Android Kotlin/Gradle build | NOT RUN in Work; GitHub Actions and Windows verification path prepared |
-| Android physical device map/GPS | NOT RUN; SDK not connected |
+| Android Kotlin/Gradle build | PASS in GitHub Actions run 35441675428 for commit 92ec84e; debug APK artifact produced. Windows local Gradle cache/lock instability remains a local tooling issue, not an app-source failure. |
+| Android physical current location | PASS on physical device: permission flow completed and ASRA displayed a device-local WGS84 location with reported accuracy. This proves current-location acquisition, not satellite-GPS provenance. |
+| Android physical map | NOT RUN; Kakao Mobility embedded Navigation SDK still unconnected. |
 | iOS Xcode/Codemagic build | NOT RUN; unsigned workflow prepared |
 | TestFlight/iPhone map/GPS | NOT RUN; signing/account not configured |
 | Kakao KNSDK | Android actual Maven latest unresolved; iOS SPM1.12.19 observed; ASRA pin NONE |

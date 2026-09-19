@@ -1,7 +1,7 @@
 # ASRA V1 — Phase 1 Foundation Status
 
 Date: 2026-09-19  
-Status: **MILESTONE 1 IMPLEMENTED / BUILD AND DEVICE EVIDENCE PENDING**  
+Status: **ANDROID CURRENT-LOCATION DEVICE PASS / MAP + iOS PENDING**  
 Phase: Cross-Platform Foundation + Map + GPS
 
 ## Scope implemented
@@ -23,7 +23,7 @@ No destination, route, guidance, rerouting, waypoint, microphone, voice, AI, mod
 |---|---|---|
 | Android application ID | com.rainbowphone89.asra | PROVISIONAL; registration not checked |
 | iOS bundle ID | com.rainbowphone89.asra | PROVISIONAL; Apple/Kakao registration not checked |
-| Android shell | Kotlin, platform Activity/View, min API26, target/compile API36 | SOURCE CREATED; BUILD PENDING |
+| Android shell | Kotlin, platform Activity/View, min API26, target/compile API36 | BUILD PASS IN GITHUB ACTIONS; PHYSICAL CURRENT-LOCATION PASS |
 | iOS shell | SwiftUI + Core Location, iOS15 minimum; UIKit/Obj-C adapter deferred until SDK boundary is compiled | SOURCE CREATED; XCODE BUILD PENDING |
 | Shared mobile engine | none | CONFIRMED |
 | Shared contract | JSON Schema only | STATIC PARSE PASS |
@@ -49,9 +49,10 @@ The iOS foundation requires Xcode26+ for current App Store Connect submissions a
 | Required10 documents | READ in order |
 | Repository tree | INSPECTED; bootstrap-only before milestone |
 | XML/JSON/YAML/source static checks | PASS in Work staging validation |
-| Android GitHub Actions build | PENDING after commit |
-| Windows Android build | NOT RUN |
-| Android physical map/current location | NOT RUN |
+| Android GitHub Actions build | PASS — run 35441675428 produced ASRA-debug-v0.1.1 artifact from commit 92ec84e |
+| Windows Android build | Earlier PASS before location fix; subsequent local runs hit Gradle process/cache lock instability. Cloud build is PASS for current source; local tooling cleanup remains optional follow-up. |
+| Android physical current location | PASS — permission dialog completed and app displayed device-local WGS84 location with reported accuracy on physical Android hardware |
+| Android physical map | NOT RUN — Kakao Mobility embedded Navigation SDK remains unconnected |
 | iOS Xcode/Codemagic build | NOT RUN |
 | TestFlight/iPhone map/current location | NOT RUN |
 | Kakao Android/iOS SDK compile/render | NOT RUN; no ASRA SDK pin |

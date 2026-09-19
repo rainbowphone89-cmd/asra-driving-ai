@@ -10,7 +10,7 @@ Branch: main
 ## Current Phase
 
 **PHASE 1 — IN PROGRESS**  
-**MILESTONE 1 SOURCE IMPLEMENTED / BUILD AND DEVICE EVIDENCE PENDING**
+**MILESTONE 1 ANDROID CURRENT-LOCATION DEVICE PASS / MAP + iOS PENDING**
 
 Phase1 milestone 1 adds dual native source foundations, device-local one-shot GPS, minimal driving shells, shared Location schema, Android CI and unsigned iOS Codemagic configuration. No Phase2 feature or Kakao runtime integration was added.
 
@@ -82,7 +82,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## Phase1 milestone 1
 
-- Android: Kotlin/platform Activity, min26/target36, AGP9.3.3/Gradle9.5/JDK17, permission flow and one-shot WGS84 location source. Build/physical test pending.
+- Android: Kotlin/platform Activity, min26/target36, AGP9.3.3/Gradle9.5/JDK17. GitHub Actions build PASS; physical Android current-location acquisition PASS on 2026-09-19. Embedded Kakao map remains unconnected.
 - iOS: SwiftUI/Core Location, iOS15 minimum, XcodeGen/Codemagic unsigned simulator path, secure ATS default. Xcode/device/TestFlight pending.
 - Kakao: Android documentation1.12.7 and release1.12.8-hotfix02 observed, actual Maven latest unresolved; iOS official SPM main1.12.19 observed. ASRA KNSDK pin: NONE.
 - The screen currently shows an explicit SDK-unconnected navigation canvas. No map/runtime PASS is claimed.
