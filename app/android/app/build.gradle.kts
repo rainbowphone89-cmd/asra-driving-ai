@@ -1,6 +1,7 @@
 val kakaoNativeAppKey = providers.gradleProperty("ASRA_KAKAO_NATIVE_APP_KEY").orElse("").get()
 val kakaoUserKey = providers.gradleProperty("ASRA_KAKAO_USER_KEY").orElse("asra-debug-user").get()
 val kakaoRestApiKey = providers.gradleProperty("ASRA_KAKAO_REST_API_KEY").orElse("").get()
+val manualDebugSigning = providers.gradleProperty("ASRA_MANUAL_DEBUG_SIGNING").orElse("false").get().toBoolean()
 
 plugins {
     id("com.android.application")
@@ -28,6 +29,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (manualDebugSigning) {
+                signingConfig = null
+            }
+        }
         release {
             isMinifyEnabled = false
         }
