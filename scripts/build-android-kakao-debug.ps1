@@ -16,6 +16,7 @@ $gradle = Join-Path $gradleHome 'bin\gradle.bat'
 
 $builtApk = Join-Path $androidRoot 'app\build\outputs\apk\debug\app-debug.apk'
 $outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.2.4.apk'
+$tempAlignedApk = Join-Path $asraLocalRoot 'ASRA-kakao-debug-v0.2.4-aligned.apk'
 
 Write-Host "===== ASRA — KAKAO ANDROID DEBUG BUILD =====" -ForegroundColor Cyan
 
@@ -76,6 +77,7 @@ $env:GRADLE_USER_HOME = $buildGradleHome
 $env:ORG_GRADLE_PROJECT_ASRA_KAKAO_NATIVE_APP_KEY = $nativeKey
 $env:ORG_GRADLE_PROJECT_ASRA_KAKAO_USER_KEY = $userKey
 $env:ORG_GRADLE_PROJECT_ASRA_KAKAO_REST_API_KEY = $restKey
+$env:ORG_GRADLE_PROJECT_ASRA_MANUAL_DEBUG_SIGNING = 'true'
 
 $nativeKey = $null
 $userKey = $null
@@ -89,6 +91,7 @@ Remove-Item -LiteralPath $journal -Recurse -Force -ErrorAction SilentlyContinue
 
 Remove-Item -LiteralPath $builtApk -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath $outApk -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $tempAlignedApk -Force -ErrorAction SilentlyContinue
 
 try {
     & $gradle --no-daemon -p $androidRoot :app:assembleDebug --stacktrace
@@ -98,13 +101,62 @@ try {
     }
 
     if (-not (Test-Path -LiteralPath $builtApk)) {
-        throw "Fresh APK was not produced: $builtApk"
+        throw "Fresh unsigned APK was not produced: $builtApk"
     }
 
-    Copy-Item -LiteralPath $builtApk -Destination $outApk -Force
+    $sdkRoot = if ($env:ANDROID_SDK_ROOT) {
+        $env:ANDROID_SDK_ROOT
+    }
+    elseif ($env:ANDROID_HOME) {
+        $env:ANDROID_HOME
+    }
+    else {
+        Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+    }
+
+    $buildTools = Get-ChildItem -LiteralPath (Join-Path $sdkRoot 'build-tools') -Directory -ErrorAction Stop |
+        Sort-Object { [version]$_.Name } -Descending |
+        Select-Object -First 1
+
+    if (-not $buildTools) {
+        throw "Android build-tools were not found under $sdkRoot"
+    }
+
+    $zipalign = Join-Path $buildTools.FullName 'zipalign.exe'
+    $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
+    $debugKeystore = Join-Path $env:USERPROFILE '.android\debug.keystore'
+
+    foreach ($requiredPath in @($zipalign, $apksigner, $debugKeystore)) {
+        if (-not (Test-Path -LiteralPath $requiredPath)) {
+            throw "Required signing file was not found: $requiredPath"
+        }
+    }
+
+    & $zipalign -f -P 16 4 $builtApk $tempAlignedApk
+    if ($LASTEXITCODE -ne 0) {
+        throw "zipalign failed with exit code $LASTEXITCODE"
+    }
+
+    & $apksigner sign `
+        --ks $debugKeystore `
+        --ks-key-alias androiddebugkey `
+        --ks-pass pass:android `
+        --key-pass pass:android `
+        --out $outApk `
+        $tempAlignedApk
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "APK signing failed with exit code $LASTEXITCODE"
+    }
+
+    & $apksigner verify --verbose $outApk
+    if ($LASTEXITCODE -ne 0) {
+        throw "APK signature verification failed with exit code $LASTEXITCODE"
+    }
 
     Write-Host ""
     Write-Host "BUILD PASS" -ForegroundColor Green
+    Write-Host "SIGNATURE PASS" -ForegroundColor Green
     Get-Item -LiteralPath $outApk | Select-Object FullName, Length, LastWriteTime
     Get-FileHash -Algorithm SHA256 -LiteralPath $outApk
     Write-Host "Kakao key values were not printed."
@@ -113,7 +165,9 @@ try {
     }
 }
 finally {
+    Remove-Item -LiteralPath $tempAlignedApk -Force -ErrorAction SilentlyContinue
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_NATIVE_APP_KEY -ErrorAction SilentlyContinue
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_USER_KEY -ErrorAction SilentlyContinue
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_REST_API_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_MANUAL_DEBUG_SIGNING -ErrorAction SilentlyContinue
 }
