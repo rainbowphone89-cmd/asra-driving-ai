@@ -128,11 +128,11 @@ class MainActivity : Activity() {
         showCanvasPlaceholder("KAKAO SDK\n인증 중")
 
         KNSDK.initializeWithAppKey(
-            appKey = appKey,
-            clientVersion = BuildConfig.VERSION_NAME,
-            userKey = BuildConfig.KAKAO_USER_KEY,
-            langType = KNLanguageType.KNLanguageType_KOREAN,
-            completion = { error ->
+            aAppKey = appKey,
+            aClientVersion = BuildConfig.VERSION_NAME,
+            aUserKey = BuildConfig.KAKAO_USER_KEY,
+            aLangType = KNLanguageType.KNLanguageType_KOREAN,
+            aCompletion = { error ->
             runOnUiThread {
                 if (error != null) {
                     Log.w(TAG, "KNSDK initialization failed: $error")
