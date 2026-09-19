@@ -127,3 +127,18 @@ Both platforms obtain one device-local WGS84 fix through OS location APIs and ex
 Do not pin Kakao binaries from mismatched guide/release observations. Android actual Maven latest is unresolved; iOS official SPM main1.12.19 is observed but not compiled. Therefore ASRA KNSDK pin remains NONE and the navigation canvas explicitly shows SDK unconnected. This is a buildable-source milestone subject to actual CI/local evidence, not map/navigation runtime PASS.
 
 NEXT EXACT TASK: Sync D:\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1, then return the complete output.
+
+
+## D-017 — 2026-09-19 — Android-first implementation sequencing
+
+ASRA V1 remains an Android + iOS product, but implementation order changes to **Android-first**.
+
+- Complete the Android V1 track and Android real-device QA first.
+- An Android phase PASS may advance the Android track while the matching iOS phase remains deferred.
+- Preserve the existing iOS source and shared contracts; iOS is deferred, not removed.
+- After Android V1 functionality and Android driving QA are complete, run the iOS catch-up/parity track through Codemagic/TestFlight.
+- Phase9/V1 release candidate still requires both Android and iOS parity; Android-only completion must never be labeled dual-platform V1 PASS.
+
+Physical evidence note: KNSDK map rendering and the SDK's own current-location marker were observed on the Android device. This does not by itself prove ASRA canonical WGS84 is directly injected into KNSDK; that provider/coordinate boundary remains a Phase2 verification item.
+
+NEXT EXACT TASK: Android Phase2 deterministic destination → route → guidance-start path, without voice/LLM.

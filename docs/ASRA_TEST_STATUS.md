@@ -22,7 +22,7 @@ Scope: documentation-only; no executable test files or prototype.
 | Kakao KNSDK | Android ASRA pin = com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02; dependency resolution + compile PASS in CI. iOS SPM1.12.19 observed; iOS pin/runtime pending. |
 | 16 KB packaged native libraries | NOT RUN; no Kakao binary packaged |
 | Android Phase1 platform gate | PASS for foundation/map/current-location evidence. Route guidance is Phase2. |
-| iOS Phase1 gate | DEFERRED by D-016 until Android V1 track is complete |
+| iOS Phase1 gate | DEFERRED by D-017 until Android V1 track is complete |
 | Dual-platform Phase1 closure | PENDING; intentionally deferred, not required to advance the Android track |
 
 ## Executed documentary checks — correction history retained

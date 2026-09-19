@@ -58,7 +58,7 @@ The iOS foundation requires Xcode26+ for current App Store Connect submissions a
 | Kakao Android/iOS SDK compile/render | Android compile + physical render PASS with KNSDK UI 1.12.8-hotfix02. iOS compile/render NOT RUN. |
 | 16 KB final binary inspection | NOT RUN |
 
-Android Phase1 platform gate is PASS. iOS Phase1 is intentionally deferred by D-016 until the Android V1 track is complete. Dual-platform Phase1 closure remains pending for final parity/release, but it no longer blocks Android Phase2.
+Android Phase1 platform gate is PASS. iOS Phase1 is intentionally deferred by D-017 until the Android V1 track is complete. Dual-platform Phase1 closure remains pending for final parity/release, but it no longer blocks Android Phase2.
 
 ## Current boundary
 

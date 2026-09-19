@@ -10,7 +10,7 @@ Branch: main
 ## Current Phase
 
 **ANDROID TRACK — PHASE 1 PASS / PHASE 2 READY**  
-**iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-016)**
+**iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-017)**
 
 Android Phase1 foundation is complete: physical current-location acquisition, Kakao KNSDK authentication, embedded map rendering, and current-location marker rendering are evidenced. The iOS track remains in source-foundation state and is intentionally deferred until Android V1 is complete. No Phase2 route guidance feature has started yet.
 
@@ -94,7 +94,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 Begin **Android Phase2 — Real Navigation** only: implement a minimal deterministic destination → route → KNSDK guidance start path on Android, with no voice/LLM yet, then verify route rendering and real guidance on the physical Android device.
 
-Android Phase1 is closed. iOS Phase1 remains deferred by D-016. Start only the first Android Phase2 milestone; do not jump to voice/AI.
+Android Phase1 is closed. iOS Phase1 remains deferred by D-017. Start only the first Android Phase2 milestone; do not jump to voice/AI.
 
 ## Resume procedure
 
