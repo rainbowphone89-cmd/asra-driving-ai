@@ -130,7 +130,8 @@ class MainActivity : Activity() {
         KNSDK.initializeWithAppKey(
             aAppKey = appKey,
             aClientVersion = BuildConfig.VERSION_NAME,
-            aUserKey = BuildConfig.KAKAO_USER_KEY,
+            aCsId = BuildConfig.KAKAO_USER_KEY,
+            aAppUserId = BuildConfig.KAKAO_USER_KEY,
             aLangType = KNLanguageType.KNLanguageType_KOREAN,
             aCompletion = { error ->
             runOnUiThread {
