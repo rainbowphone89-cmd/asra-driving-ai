@@ -2,7 +2,7 @@
 
 Updated: 2026-09-19  
 Current Phase: **PHASE 1 — IN PROGRESS**
-Milestone: **ANDROID CURRENT-LOCATION DEVICE PASS / MAP + iOS PENDING**
+Milestone: **ANDROID KAKAO SDK BUILD PASS / MAP DEVICE RUNTIME + iOS PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -14,12 +14,12 @@ Scope: documentation-only; no executable test files or prototype.
 | Repository tree | INSPECTED; bootstrap-only before Phase1 |
 | JSON schema / Android XML / iOS plist / YAML parse | PASS in Work staging validation |
 | Secret and Phase2-scope scan | PASS for milestone source; no credential values or Phase2 implementation |
-| Android Kotlin/Gradle build | PASS in GitHub Actions run 35441675428 for commit 92ec84e; debug APK artifact produced. Windows local Gradle cache/lock instability remains a local tooling issue, not an app-source failure. |
+| Android Kotlin/Gradle build | PASS for Kakao-integrated source in GitHub Actions run 35444494055 at commit 9a90bb2. User-provided Windows evidence also shows a fresh secret-injected APK build PASS after isolating the Gradle cache. |
 | Android physical current location | PASS on physical device: permission flow completed and ASRA displayed a device-local WGS84 location with reported accuracy. This proves current-location acquisition, not satellite-GPS provenance. |
-| Android physical map | NOT RUN; Kakao Mobility embedded Navigation SDK still unconnected. |
+| Android physical map | NOT RUN; KNSDK UI 1.12.8-hotfix02 now compiles, but physical-device Kakao map render has not yet been observed. |
 | iOS Xcode/Codemagic build | NOT RUN; unsigned workflow prepared |
 | TestFlight/iPhone map/GPS | NOT RUN; signing/account not configured |
-| Kakao KNSDK | Android actual Maven latest unresolved; iOS SPM1.12.19 observed; ASRA pin NONE |
+| Kakao KNSDK | Android ASRA pin = com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02; dependency resolution + compile PASS in CI. iOS SPM1.12.19 observed; iOS pin/runtime pending. |
 | 16 KB packaged native libraries | NOT RUN; no Kakao binary packaged |
 | Phase1 PASS | NO; both physical platforms require map/current-location evidence |
 
@@ -118,4 +118,4 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync D:\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1, then return the complete output.
+NEXT EXACT TASK: Install C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.1.2.apk on the physical Android test phone and verify Kakao map rendering without starting route guidance.

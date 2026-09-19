@@ -10,9 +10,9 @@ Branch: main
 ## Current Phase
 
 **PHASE 1 — IN PROGRESS**  
-**MILESTONE 1 ANDROID CURRENT-LOCATION DEVICE PASS / MAP + iOS PENDING**
+**MILESTONE 1 ANDROID KAKAO SDK BUILD PASS / MAP DEVICE RUNTIME + iOS PENDING**
 
-Phase1 milestone 1 adds dual native source foundations, device-local one-shot GPS, minimal driving shells, shared Location schema, Android CI and unsigned iOS Codemagic configuration. No Phase2 feature or Kakao runtime integration was added.
+Phase1 milestone 1 now includes the Android Kakao Mobility embedded Navigation SDK foundation in addition to the native shells, device-local location, shared Location schema, Android CI and unsigned iOS Codemagic configuration. No Phase2 route guidance feature was added.
 
 ## Commit references
 
@@ -82,16 +82,16 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## Phase1 milestone 1
 
-- Android: Kotlin/platform Activity, min26/target36, AGP9.3.3/Gradle9.5/JDK17. GitHub Actions build PASS; physical Android current-location acquisition PASS on 2026-09-19. Embedded Kakao map remains unconnected.
+- Android: Kotlin/platform Activity, min26/target36, AGP9.3.3/Gradle9.5/JDK17. Physical current-location acquisition PASS. Kakao Mobility KNSDK UI 1.12.8-hotfix02 is pinned and resolves/compiles in GitHub Actions; user-provided Windows evidence also shows a secret-injected APK build PASS. Physical Kakao map render is still pending.
 - iOS: SwiftUI/Core Location, iOS15 minimum, XcodeGen/Codemagic unsigned simulator path, secure ATS default. Xcode/device/TestFlight pending.
-- Kakao: Android documentation1.12.7 and release1.12.8-hotfix02 observed, actual Maven latest unresolved; iOS official SPM main1.12.19 observed. ASRA KNSDK pin: NONE.
-- The screen currently shows an explicit SDK-unconnected navigation canvas. No map/runtime PASS is claimed.
+- Kakao: Android documentation example 1.12.7 and release 1.12.8-hotfix02 observed. ASRA now pins com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02 and GitHub Actions resolved/compiled it successfully. iOS official SPM main 1.12.19 observed; iOS pin/runtime still pending.
+- Android source now creates KNNaviView only after successful KNSDK initialization. No physical-device Kakao map/runtime PASS is claimed yet.
 - D:\ASRA was user-verified clean and synced at start SHA 439f1396c1b925807aca75a192f636087bf7b229. This Work session did not access it after publication.
 - Full evidence and file scope: PHASE_1_FOUNDATION_STATUS.md.
 
 ## NEXT EXACT TASK
 
-Sync D:\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1, then return the complete output.
+Install C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.1.2.apk on the physical Android test phone and verify that the Kakao map renders without starting route guidance.
 
 STOP after this first foundation milestone. Do not start Phase2.
 

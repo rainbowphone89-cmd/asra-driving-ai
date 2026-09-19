@@ -1,7 +1,7 @@
 # ASRA V1 — Phase 1 Foundation Status
 
 Date: 2026-09-19  
-Status: **ANDROID CURRENT-LOCATION DEVICE PASS / MAP + iOS PENDING**  
+Status: **ANDROID KAKAO SDK BUILD PASS / MAP DEVICE RUNTIME + iOS PENDING**  
 Phase: Cross-Platform Foundation + Map + GPS
 
 ## Scope implemented
@@ -21,7 +21,7 @@ No destination, route, guidance, rerouting, waypoint, microphone, voice, AI, mod
 
 | Item | Milestone 1 decision | Status |
 |---|---|---|
-| Android application ID | com.rainbowphone89.asra | PROVISIONAL; registration not checked |
+| Android application ID | com.rainbowphone89.asra | REGISTERED in Kakao Developers for the current debug key hash; store release registration still separate |
 | iOS bundle ID | com.rainbowphone89.asra | PROVISIONAL; Apple/Kakao registration not checked |
 | Android shell | Kotlin, platform Activity/View, min API26, target/compile API36 | BUILD PASS IN GITHUB ACTIONS; PHYSICAL CURRENT-LOCATION PASS |
 | iOS shell | SwiftUI + Core Location, iOS15 minimum; UIKit/Obj-C adapter deferred until SDK boundary is compiled | SOURCE CREATED; XCODE BUILD PENDING |
@@ -34,7 +34,7 @@ Observed 2026-09-19. Documentation/release/distribution/ASRA pin are separate.
 
 | Platform | Documentation example | Release note | Distribution observation | Actually pinned in ASRA |
 |---|---|---|---|---|
-| Android KNSDK UI | com.kakaomobility.knsdk:knsdk_ui:1.12.7; Kotlin, Java11+, Studio Ladybug+, API26+; official Maven URL | 1.12.8-hotfix02 dated 2025-11-18; embedded target34 noted for 1.12.8 | Maven metadata/POM could not be retrieved in this Work environment; actual available latest and dependencies UNKNOWN | **NONE** |
+| Android KNSDK UI | com.kakaomobility.knsdk:knsdk_ui:1.12.7 example; Kotlin/Java/API26+ requirements documented | 1.12.8-hotfix02 dated 2025-11-18 | Official Kakao Mobility Maven repository resolved the artifact and dependencies successfully in GitHub Actions | **1.12.8-hotfix02** |
 | iOS KNSDK UI | Objective-C integration, iOS15+, CocoaPods/SPM; broad ATS example exists but is not copied | 1.12.12 dated 2025-09-30 | Official kakaomob/KNSDK-UI main commit faee9868f8306f533af12b078907f956e3938851 says tag1.12.19. Package.swift points to KNSDK1.12.19, KMLocationSDK1.105.9, KNSDKCore1.0.0, iOS15, PrivacyInfo.xcprivacy and published checksums | **NONE** |
 
 The Android build tool foundation pins AGP9.3.3, Gradle9.5.0, JDK17, compile/target36 and Android Build Tools36.0.0. AGP9.3 documentation supports API37 and requires Gradle9.5/JDK17. AGP9 built-in Kotlin is used. Google Play requires new apps/updates to target API36+ from 2026-08-31. Final 16 KB compatibility still requires inspection of every packaged native dependency and device testing.
@@ -49,21 +49,21 @@ The iOS foundation requires Xcode26+ for current App Store Connect submissions a
 | Required10 documents | READ in order |
 | Repository tree | INSPECTED; bootstrap-only before milestone |
 | XML/JSON/YAML/source static checks | PASS in Work staging validation |
-| Android GitHub Actions build | PASS — run 35441675428 produced ASRA-debug-v0.1.1 artifact from commit 92ec84e |
-| Windows Android build | Earlier PASS before location fix; subsequent local runs hit Gradle process/cache lock instability. Cloud build is PASS for current source; local tooling cleanup remains optional follow-up. |
+| Android GitHub Actions build | PASS — run 35444494055 compiled the Kakao-integrated source at commit 9a90bb2 |
+| Windows Android build | PASS from user-provided PowerShell evidence after isolating Gradle cache; fresh APK C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.1.2.apk created with Native App Key injected locally and not printed. |
 | Android physical current location | PASS — permission dialog completed and app displayed device-local WGS84 location with reported accuracy on physical Android hardware |
-| Android physical map | NOT RUN — Kakao Mobility embedded Navigation SDK remains unconnected |
+| Android physical map | NOT RUN — KNSDK is connected in source and compiles; physical render/authentication still requires device test |
 | iOS Xcode/Codemagic build | NOT RUN |
 | TestFlight/iPhone map/current location | NOT RUN |
-| Kakao Android/iOS SDK compile/render | NOT RUN; no ASRA SDK pin |
+| Kakao Android/iOS SDK compile/render | Android compile PASS with KNSDK UI 1.12.8-hotfix02; Android physical render NOT RUN. iOS compile/render NOT RUN. |
 | 16 KB final binary inspection | NOT RUN |
 
 Phase1 is not PASS. Both Android and iPhone map/current-location evidence are required.
 
 ## Current boundary
 
-The navigation canvas is deliberately a placeholder until a concrete KNSDK artifact is resolved and compiled. This milestone creates repository structure and device-local GPS source paths; actual build and device proof are pending. It does not claim a Kakao map, runtime navigation, commercial, legal or billing approval.
+The Android navigation canvas now attaches KNNaviView only after KNSDK initialization. Artifact resolution and compile are proven; physical Kakao map render/authentication is still pending. This does not claim route guidance, runtime navigation PASS, commercial approval, legal clearance or billing approval.
 
 ## Exact next task
 
-Sync D:\\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\\scripts\\verify-phase1-foundation.ps1, then return the complete output.
+Install C:\\Users\\PC2306\\Downloads\\ASRA-kakao-debug-v0.1.2.apk on the physical Android test phone and verify Kakao map rendering without starting route guidance.
