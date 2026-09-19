@@ -398,8 +398,13 @@ class MainActivity : AppCompatActivity(),
                 val distance = candidate.distanceMeters?.let { meters ->
                     if (meters >= 1000) "%.1f km".format(meters / 1000.0) else meters.toString() + " m"
                 }
+                val category = candidate.categoryName
+                    .takeIf { it.isNotBlank() && it != "주소" }
+                    ?.let { " · " + it.substringAfterLast(" > ") }
+                    .orEmpty()
                 text = (index + 1).toString() + ". " + candidate.name +
                     (distance?.let { " · " + it } ?: "") +
+                    category +
                     (if (address.isNotBlank()) "\n" + address else "")
                 setOnClickListener {
                     searchResults.removeAllViews()
