@@ -1,10 +1,12 @@
 # ASRA TEST STATUS
 
 Updated: 2026-09-19  
-Current Phase: **PHASE 0 DOCUMENTATION CORRECTED / GATE HOLD**  
+Current Phase: **PHASE 0 — EXITED FOR IMPLEMENTATION / WITH OPEN NON-BLOCKING GATES**
+Phase1: **NOT STARTED**
+Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
-## Executed documentary checks
+## Executed documentary checks — correction history retained
 
 | Check | Result | Evidence / limit |
 |---|---|---|
@@ -22,23 +24,63 @@ Scope: documentation-only; no executable test files or prototype.
 | Kakao inquiry | NOT SENT | Final pack in Corrections §15 |
 | Phase1 | NOT STARTED | No app/project/prototype |
 
+## Exit normalization checks — 2026-09-19
+
+| Check | Result / limit |
+|---|---|
+| Current main / full document read | VERIFIED at f82dd3f2713830a4540318ee512234f77d4d852c; six baseline/continuity docs plus Feasibility, ADR, original Audit and Corrections |
+| Six Phase1 start requirements | SATISFIED AT DESIGN/DOCUMENT LEVEL; detailed evidence in Corrections §19 |
+| Phase1 start blockers | 0 identified from current evidence; not a build guarantee |
+| Finding status preservation | 18 OPEN (15 HIGH, 3 MEDIUM); 6 prior document-only closures unchanged |
+| Vendor inquiry prerequisite | Removed for publicly documented implementation; no inquiry sent |
+| Runtime/build/legal/billing approval | NOT RUN / NOT GRANTED; normalization changes scheduling only |
+
 ## Scheduled evidence gates — NOT RUN
 
-| Gate / finding | Timing | Test/evidence required | Failure means |
-|---|---|---|---|
-| C-CRS / F01 | **Before Phase1** | Official KATEC conversion contract, independent known-points/round-trip/actual map location, axes/units/precision/entrance | Block coordinate execution; no guessed REST enum mapping |
-| C-ARCH / F06 | **Before Phase1** | Evidence-based three-way comparison; if necessary separately authorized narrow native vs shared-shell spike | Keep preferred candidate status/HOLD |
-| B-DIST / F03,F04 | Before pin/build | Supported artifact/distribution, actual checksums/signature/dependencies; guide/release separate | Latest/pinned compatibility remains unknown |
-| B-BUILD / F05,F07,F08,F12 | Phase1 build gate | target36+, Xcode26+/iOS26SDK, final16KB libs, signing/assets/privacy/module/adapter, secure ATS verification | No platform foundation PASS |
-| MUTATION / F02,F15 | Phase2 and before voice mutation | auto-reroute/change/waypoint/stop-start/late callback/stale confirm/retry/duplicates/offline/restart/process death/accepted-not-applied | Reconcile UNKNOWN; no false completion/no unsafe replay |
-| VOICE-COMPARE / F13,F14 | **Before Phase3** | Chained/Realtime/GPT-Live/hybrid: actual useful/applied/preempt latency, barge-in/echo/BT mic/noisy Korean/dialect/profanity/incomplete sentence/nav interruption | Do not freeze voice choice |
-| ANDROID-AUDIO / F09,F10,F14 | Voice comparison and Phase3/8 | Audio Focus, microphone FGS+notification, background/screen-off, BT/HFP/A2DP/route change, call, permission loss | No audio/lifecycle parity PASS |
-| IOS-AUDIO / F09,F11,F14 | Voice comparison and Phase3/8 | AVAudioSession, routeChange/interruption, BT/HFP/A2DP/phone call, lock/screen-off/background, activation/deactivation/suspend/resume | No hands-free background claim |
-| PRIVACY / F20–F22 | Before external-user data | Field-level permissions/contracts, AI-sharing consent, SDK privacy/actual flow, legal applicability and retention | Keep conditional flows disabled |
-| BILLING / F16–F18 | Before paid scale | Account entitlement, exact meter/export, sample usage→invoice lines, unmatched delta/driver allocation | Do not claim exact per-driver actual cost |
-| ROUTER/SCALE / F19,F23 | Phase7 / before scale | Korean task quality/latency/retry cost, provider RPM/TPM, concurrency/hot-key/cancel/egress | No economic/scaling PASS |
+All rows below are **non-blocking for Phase1 START**. They can block the corresponding feature, phase exit or release. Failure on either OS prevents claiming dual-platform PASS for that gate.
 
-Tests above are specifications only. Pre-Phase1 and pre-Phase3 gates do not authorize creating a forbidden prototype now. If prerequisites need executable validation, scope must be separately authorized; current GATE HOLD remains.
+| OPEN finding | Verification phase / deadline | Evidence / failure boundary |
+|---|---|---|
+| F01 — Coordinate contract / conversion | Phase1 integration; Phase2 before place→navigation execution | Canonical design exists. Verify supported transform, independent known-points, axes/units/precision and round-trip before using converted coordinates. Unknown transforms remain disabled. |
+| F02 — Atomic route change / rollback | Phase2 navigation gate; Phase4 voice mutation regression | Observe applied/failed/UNKNOWN and residual SDK state; no atomicity promise without evidence. |
+| F04 — Android artifact pin | Phase1 dependency resolution/build gate | Resolve official artifact, pin supported tested version and hash/dependencies; latest remains UNKNOWN until observed. |
+| F06 — Native comparative risk | Phase1 integration re-evaluation checkpoint, before foundation gate | Native preferred candidate is sufficient to start. Reconsider Flutter/RN shared shell if compile/lifecycle/parity/effort evidence contradicts the choice; no mandatory pre-start spike. |
+| F07 — Swift / Obj-C adapter | Phase1 iOS compile and map/GPS gate | Compile module/header/asset/privacy boundaries on selected toolchain. |
+| F08 — ATS | Phase1 SDK network/build gate; before external beta | Start with secure defaults. Verify actual endpoint needs; investigate bounded exceptions only if required. Unknown exception need does not prohibit skeleton. |
+| F09 — SDK ownership / collection / meter | Phase1 delegate/location inventory; Phase2 navigation; Phase3 audio; external beta privacy and paid billing gates | Preserve SDK forwarding; inspect actual collection. Split audio ownership and meter evidence into their feature/release gates. |
+| F10 — Android lifecycle | Phase1 map/GPS/permissions; Phase2 background navigation; Phase3 audio; Phase8 driving QA | Physical device evidence for each enabled feature; no background voice PASS now. |
+| F11 — iOS audio coexistence | Phase3 voice gate; Phase6 conversation and Phase8 driving regression | Verify mic/TBT/AI ownership, lock/call/BT/suspend behavior. |
+| F12 — Cloud build / device debugging | Phase1 signing/Codemagic/TestFlight/iPhone gate | Pin build image, verify signed delivery, dSYM/symbolication and debugging access. |
+| F13 — Voice architecture comparison | During Phase3 before voice architecture freeze / voice gate; Phase6 follow-up | Compare chained/Realtime/GPT-Live/hybrid with same validator and measured useful/applied/preempt latency and cost. Not required before starting Phase3. |
+| F14 — Audio arbitration | Phase3 voice gate; Phase6/8 regression | Test late chunks, overlap/missing callbacks, interruption, played offset and audible preemption. |
+| F15 — Mutation races / restart | Phase2 navigation gate; Phase4 natural-language mutation gate; Phase8 regression | Verify epochs, confirmations, dedup, accepted≠applied, reroute, stop/start, restart and reconciliation. |
+| F16 — Embedded billable event | Phase7 reliable cost model; before paid production / paid scale | Exact request definition, mode/retry/reroute accounting and quota continuity remain unknown; no request=session/GPS equivalence. |
+| F18 — Invoice reconciliation | Phase7 cost-engine gate; before paid production / paid scale | Sample usage→meter→invoice, entitlement, attribution quality and retention evidence required. |
+| F20 — AI sharing permission | Before actual personal-data AI sharing; Phase3/4/5/6 as applicable; external beta gate | Implement and verify appropriate disclosure/permission before enabling affected data flow; map/GPS foundation can proceed without that flow. |
+| F21 — Privacy / location legal applicability | Before external-user data collection / EXTERNAL BETA; before paid production and material scale changes | Review classification, contracts, transfer, records, retention and SDK direct collection; no legal approval claimed. |
+| F22 — Kakao-derived AI data / cache rights | Phase4/5/6 affected behavior gate; before actual production transfer/cache/reuse and EXTERNAL BETA using that behavior | Keep unapproved Kakao-derived external-AI/cache/reuse flows disabled. Use synthetic fixtures or clearly permitted data paths for development; do not infer permission. |
+
+| Residual gate from documentary closures | Timing / evidence required |
+|---|---|
+| F03 distribution / F05 toolchain | Phase1 actual iOS/Android pin, dependencies/checksum, current target36+/Xcode26+/iOS26SDK compatibility, final binary16KB; documentation closure is not binary PASS |
+| F17 entitlement | Check account access/quota before SDK use; establish actual free/paid entitlement before reliable cost claim / paid production |
+| F19 routing policy | Phase7 Korean task quality, useful latency, retry/escalation/fan-out total cost |
+| F23 control/media/scale | Phase3 media comparison, Phase4/6 control integration, Phase7/COMMERCIAL SCALE timeout/cancel/quota/concurrency/hot-key/egress evidence |
+| F24 provider contracts | Phase1 adapter boundaries, Phase2 navigation and Phase3 audio contract tests; no alternate provider implementation |
+
+## Release gates — OPEN
+
+| Gate | Deadline / restriction |
+|---|---|
+| G0-commercial | Applicable external-distribution terms before EXTERNAL BETA; commercial use / separate contract before PAID PRODUCTION |
+| G0-branding | Attribution/overlay/custom UI/voice replacement rights before EXTERNAL BETA or affected production behavior; preserve SDK branding meanwhile |
+| G0-data-rights | Before actual affected Kakao-derived production AI transfer/cache/reuse; EXTERNAL BETA if enabled; may restrict Phase4/5/6 |
+| G0-billing / B-ENT / B-INVOICE | Phase7 reliable cost model, before PAID PRODUCTION / paid scale; estimated cost is not actual invoice attribution |
+| G0-quota-scale | Before quota increase / COMMERCIAL SCALE; no assumed quota expansion or continuation after hard exhaustion |
+| B-LEGAL / F20–F22 | Before affected personal-data AI sharing or external-user data collection; no legal clearance inferred from development readiness |
+| G1 audit provenance | Phase9 pre-external-beta review: verify requested model/effort or record explicit governance disposition; remains UNVERIFIED, not a Phase1 coding blocker |
+
+Technical uncertainty may be resolved through official public documentation and actual supported integration tests. Vendor correspondence is not a blanket prerequisite; insufficient evidence still blocks the affected execution or release, not unrelated skeleton creation. Chained/Realtime comparison is performed during Phase3 before freeze/PASS, not required to start Phase1 or Phase3. No executable validation or Phase1 implementation occurs in this task.
 
 ## Self-review checklist
 
@@ -53,10 +95,10 @@ Tests above are specifications only. Pre-Phase1 and pre-Phase3 gates do not auth
 - [x] G0/G1 remain OPEN;6 documentary closures do not imply runtime PASS.
 - [x] No app code, Phase1, prototype, AWS resource, inquiry or secret entry.
 
-## Publication verification
+## Publication verification — normalization
 
-Allowed diff: exactly seven docs — FEASIBILITY, ADR, DECISIONS, COST_LEDGER, CURRENT_HANDOFF, TEST_STATUS and new AUDIT_CORRECTIONS.
-Original AUDIT, MASTER, PHASE MODEL PLAN and all non-doc files must retain their blobs.
-Before main update inspect parent/diff; use non-force fast-forward. After update read main and all seven bodies back and compare with prepared content. Report actual SHA after that readback; no self-referential hash in this file.
+Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECISIONS and AUDIT_CORRECTIONS.
+Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
+Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Kakao G0의 미확인 billable event·좌표 변환·SDK 지원 범위를 공식 문서에서 추가 조사하고 항목별 증거표에 반영한다. 문의는 발송하지 않는다.
+NEXT EXACT TASK: Sync D:\ASRA with main, then begin Phase1 — Cross-Platform Foundation + Map + GPS.

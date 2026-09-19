@@ -1,5 +1,7 @@
 # ASRA DECISIONS
 
+Current gate policy: **D-015**. Earlier decisions retain history; conflicting gate timing is superseded.
+
 ## D-001 — 2026-09-19
 ASRA V1 targets Android + iOS from the beginning.
 
@@ -89,3 +91,27 @@ F01–F24 incorporated;6 findings RESOLVED BY DOCUMENT CORRECTION,18 OPEN. Closu
 G0 written evidence remains OPEN. G1 requested-model execution and closure evidence remains OPEN; do not claim GPT-6 Astra High attestation.
 Audit original preserved. Phase1 NOT STARTED; no code/prototype/AWS/vendor inquiry.
 Current detailed status: PHASE_0_AUDIT_CORRECTIONS.md.
+
+## D-015 — 2026-09-19 — Phase0 exit gate normalization (CURRENT)
+
+**PHASE 0 — EXITED FOR IMPLEMENTATION**  
+**WITH OPEN NON-BLOCKING GATES**  
+Phase1 remains **NOT STARTED**.
+
+User policy: documented Kakao functions may be implemented from official public documentation before contacting Kakao. A written Kakao response is not a Phase1 prerequisite. This changes timing, not evidence or permission from vendors.
+
+Supersedes D-009/D-014 blanket HOLD, D-011 pre-Phase1 empirical architecture comparison, D-012 pre-Phase1 coordinate proof and pre-Phase3 voice comparison, and conflicting gate/next-task text in Feasibility/ADR/Cost Ledger/Corrections. Technical designs and historical audit findings remain valid; original audit is unchanged.
+
+Six start conditions are satisfied at design/document level (Corrections §19); no evidenced issue prohibits creating the dual-platform foundation and beginning map/GPS. Native Android/iOS + shared backend/contracts is sufficient as PREFERRED CANDIDATE, not proven lowest risk.
+
+Foundation structure for the next task: separate Android Kotlin and iOS Swift projects within existing app/, native SDK view hosts and per-platform adapters; iOS thin Obj-C boundary where needed; shared versioned ASRA contracts/test fixtures and separate backend/. SwiftUI versus UIKit shell wiring is a Phase1 implementation choice, not another pre-start gate. Keep critical GPS/navigation/audio execution native. Actual pin/build/adapter/coordinate/device/16KB/signing/Codemagic proof belongs to Phase1/2 integration. Re-evaluate the Native choice at Phase1 integration checkpoint if lifecycle/parity/maintenance evidence contradicts it; Flutter/RN alternatives remain available.
+
+Canonical CRS design is present. Do not execute an unverified conversion: known-point/round-trip/independent location proof precedes using that conversion, not creating skeleton. Mutation/reroute proof belongs to Phase2 and Phase4 integration. Voice comparison and audio/background behavior belong to Phase3 and later, before voice freeze/PASS.
+
+G0-commercial, branding, data-rights, billing and quota-scale remain OPEN until their EXTERNAL BETA / PAID PRODUCTION / COMMERCIAL SCALE or earlier affected feature deadlines in Corrections §19. Unapproved Kakao-derived AI transfer/cache/reuse remains disabled; map/GPS foundation is not blocked. No commercial, legal, billing or SDK runtime PASS.
+
+F01–F24 statuses/severities unchanged: 6 documentary closures, 18 OPEN (15 HIGH). G1 requested-model attestation remains UNVERIFIED; non-blocking provenance follow-up for Phase9 pre-external-beta review, not a false independent-model PASS.
+
+This task changes four documents only. No code/project/prototype/Phase1, external inquiry, paid API or resource creation. D:\ASRA local status remains unobserved.
+
+NEXT EXACT TASK: Sync D:\ASRA with main, then begin Phase1 — Cross-Platform Foundation + Map + GPS.

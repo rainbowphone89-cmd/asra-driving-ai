@@ -9,18 +9,20 @@ Branch: main
 
 ## Current Phase
 
-**PHASE 0 DOCUMENTATION CORRECTED / GATE HOLD**  
+**PHASE 0 — EXITED FOR IMPLEMENTATION**  
+**WITH OPEN NON-BLOCKING GATES**  
 **PHASE 1 NOT STARTED**
 
-No app code, prototype, Android/iOS project, CI, AWS resource, paid API call or Kakao inquiry was created/executed in this correction.
+Exit gate normalization only. No app code, skeleton, Android/iOS project, CI, AWS resource, paid API call or Kakao inquiry was created/executed. Phase1 is the next task, not started here.
 
 ## Commit references
 
 - Bootstrap: 4b0dd1955b52c407d8900944bc9271b46e83c231.
 - Original Phase0 publication: 429fb69f737a49812e7c5fddbe0a4a3a2cd81585.
 - Audit publication / correction start HEAD: d56e2c9e54feb366217d9fff1ad133f9d078bfd2.
-- Correction publication: the commit containing this handoff revision.
-- Intended message: docs: correct ASRA phase 0 findings after independent audit.
+- Correction publication / normalization start HEAD: f82dd3f2713830a4540318ee512234f77d4d852c.
+- Normalization publication: the commit containing this handoff revision.
+- Message: docs: normalize ASRA phase 0 exit gates for implementation.
 - Resolve latest SHA from main/history; these historical SHAs are not a claim of current HEAD after publication.
 
 ## Completed correction
@@ -46,19 +48,32 @@ F01–F24 incorporated:
 - Canonical coordinates, explicit mutation state machine, data-flow matrix and invoice dimensions defined in corrected docs.
 - Secure ATS first; SDK-specific exceptions not copied blindly.
 
-## OPEN gates
+## Current exit policy and OPEN gates
 
-| Gate | Status / next evidence |
+Current authority: **DECISIONS D-015 / AUDIT_CORRECTIONS §19**. These supersede old blanket HOLD and pre-Phase1 coordinate/architecture / pre-Phase3 voice gates in earlier reports, Cost Ledger and correction history. Original audit is preserved. No finding is falsely closed.
+
+**Identified Phase1 start blockers: 0.** Six requirements have design/document evidence: implementable Native candidate; separate Kotlin Android/Swift iOS structures under app/ with native adapters and shared contracts; current toolchain requirements recorded; provider roles separated; coordinate contract exists; no evidenced fatal issue prohibiting foundation/map/GPS creation. This does not promise successful integration.
+
+Public official Kakao documentation can support development without a prior inquiry. Kakao written confirmation is not a Phase1 start prerequisite. Native remains preferred, with a Phase1 integration re-evaluation checkpoint if evidence contradicts it.
+
+| OPEN item | Actual verification phase / gate |
 |---|---|
-| G0 | Kakao written SDK/CRS/mutation/audio/ATS/commercial/branding/AI/meter evidence; final question pack NOT SENT |
-| G1 | Source audit exists, requested-model execution/closure evidence UNVERIFIED; no independent-model PASS |
-| Pre-Phase1 | Known-point coordinate contract tests + evidence-based architecture comparison; no code currently authorized |
-| Phase1 build/device | Actual pinned binaries, current toolchain/16KB/signing, physical map/GPS; NOT RUN |
-| Pre-Phase3 voice | Actual chained/Realtime/GPT-Live/hybrid comparison and OS/BT/call/lock scenarios; NOT RUN |
-| Legal | External-user data collection requires applicability/consent/processing/retention review |
-| Billing | Entitlement and meter/invoice reconciliation before paid scale; UNKNOWN/NOT RUN |
+| Artifact pin/build, Swift/Obj-C adapter, secure ATS, final16KB, signing/Codemagic/TestFlight, physical map/GPS | Phase1 integration and foundation exit; NOT RUN |
+| Coordinate conversion proof | Phase1/2 integration before using converted coordinates; not a skeleton prerequisite |
+| Native framework empirical comparison | Phase1 re-evaluation checkpoint; no mandatory pre-start prototype |
+| Waypoint/reroute/mutation/restart | Phase2 navigation and Phase4 action integration; NOT RUN |
+| Voice comparison, audio/background/BT/call behavior | Phase3 voice gate; Phase6/8 regression; NOT RUN |
+| G0-commercial / branding | EXTERNAL BETA applicable terms/attribution; PAID PRODUCTION commercial contract; OPEN |
+| G0-data-rights / legal | Before affected AI/data behavior or external-user data collection; EXTERNAL BETA; restrict Phase3/4/5/6 flows as applicable |
+| G0-billing / entitlement / invoice | Phase7 reliable cost model and before PAID PRODUCTION / paid scale; OPEN |
+| G0-quota-scale | Before quota increase / COMMERCIAL SCALE; no entitlement or continuity assumed |
+| G1 | Requested-model execution UNVERIFIED; non-blocking provenance follow-up at Phase9 pre-external-beta review |
 
-Full findings/status/evidence and final unsent G0 pack: PHASE_0_AUDIT_CORRECTIONS.md.
+All 18 OPEN findings remain OPEN; 6 documentary closures remain documentary only. Full finding-level timing and release restrictions: AUDIT_CORRECTIONS §19. No commercial, billing, legal or SDK runtime approval is claimed.
+
+## Completed normalization
+
+Read all ten current project/Phase0/audit/correction documents and verified main at the supplied SHA. Reclassified gate timing, assessed the six start conditions and aligned the four authorized documents. No fresh vendor evidence or executable testing was obtained.
 
 ## Environment status
 
@@ -68,9 +83,9 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Kakao G0의 미확인 billable event·좌표 변환·SDK 지원 범위를 공식 문서에서 추가 조사하고 항목별 증거표에 반영한다. 문의는 발송하지 않는다.
+Sync D:\ASRA with main, then begin Phase1 — Cross-Platform Foundation + Map + GPS.
 
-Do not start Phase1/prototype or send an external inquiry. No automatic phase advancement.
+STOP after this documentation task. Do not create code or start Phase1 automatically. In the next task, inspect and preserve any dirty local work before synchronizing.
 
 ## Resume procedure
 
