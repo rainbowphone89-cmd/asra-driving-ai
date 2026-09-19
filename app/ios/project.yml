@@ -1,0 +1,32 @@
+name: ASRA
+options:
+  minimumXcodeGenVersion: 2.42.0
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: com.rainbowphone89.asra
+    SWIFT_VERSION: 5.0
+    TARGETED_DEVICE_FAMILY: "1"
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.1.0
+targets:
+  ASRA:
+    type: application
+    platform: iOS
+    sources:
+      - path: ASRA
+    info:
+      path: ASRA/Info.plist
+      properties:
+        CFBundleDisplayName: ASRA
+        NSLocationWhenInUseUsageDescription: 현재 위치를 지도에 표시하기 위해 위치 권한이 필요합니다.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+    scheme:
+      gatherCoverageData: false

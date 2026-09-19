@@ -79,3 +79,8 @@ GoogleService-Info.plist
 *.provisionprofile
 
 # Keep project source/docs/tests/scripts/infra/backend/app
+
+# Phase1 local tool/bootstrap and secret configuration
+.tools/
+**/Secrets.xcconfig
+**/secrets.properties

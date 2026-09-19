@@ -115,3 +115,15 @@ F01–F24 statuses/severities unchanged: 6 documentary closures, 18 OPEN (15 HIG
 This task changes four documents only. No code/project/prototype/Phase1, external inquiry, paid API or resource creation. D:\ASRA local status remains unobserved.
 
 NEXT EXACT TASK: Sync D:\ASRA with main, then begin Phase1 — Cross-Platform Foundation + Map + GPS.
+
+## D-016 — 2026-09-19 — Phase1 foundation milestone 1
+
+Phase1 is IN PROGRESS. Create separate native Android Kotlin and iOS SwiftUI foundations under app/android and app/ios. Use com.rainbowphone89.asra as a provisional application/bundle identifier until Kakao/Play/Apple registration is confirmed.
+
+Android foundation pins AGP9.3.3, Gradle9.5.0, JDK17, compile/target API36 and min API26, using AGP built-in Kotlin. iOS foundation keeps minimum iOS15 and requires Xcode26+ for current submission builds. XcodeGen is the reproducible iOS project definition; Swift remains the application shell. Add an Objective-C adapter only when the KNSDK compile boundary demonstrates it is required.
+
+Both platforms obtain one device-local WGS84 fix through OS location APIs and expose a minimal full-screen driving shell. Coordinates are not logged or sent to backend/OpenAI. The repository-owned canonical Location JSON schema preserves CRS, axis, unit, accuracy, source and time. WGS84→KATEC remains disabled until verified.
+
+Do not pin Kakao binaries from mismatched guide/release observations. Android actual Maven latest is unresolved; iOS official SPM main1.12.19 is observed but not compiled. Therefore ASRA KNSDK pin remains NONE and the navigation canvas explicitly shows SDK unconnected. This is a buildable-source milestone subject to actual CI/local evidence, not map/navigation runtime PASS.
+
+NEXT EXACT TASK: Sync D:\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1, then return the complete output.

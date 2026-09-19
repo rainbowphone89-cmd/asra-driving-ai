@@ -9,11 +9,10 @@ Branch: main
 
 ## Current Phase
 
-**PHASE 0 — EXITED FOR IMPLEMENTATION**  
-**WITH OPEN NON-BLOCKING GATES**  
-**PHASE 1 NOT STARTED**
+**PHASE 1 — IN PROGRESS**  
+**MILESTONE 1 SOURCE IMPLEMENTED / BUILD AND DEVICE EVIDENCE PENDING**
 
-Exit gate normalization only. No app code, skeleton, Android/iOS project, CI, AWS resource, paid API call or Kakao inquiry was created/executed. Phase1 is the next task, not started here.
+Phase1 milestone 1 adds dual native source foundations, device-local one-shot GPS, minimal driving shells, shared Location schema, Android CI and unsigned iOS Codemagic configuration. No Phase2 feature or Kakao runtime integration was added.
 
 ## Commit references
 
@@ -81,11 +80,20 @@ D:\ASRA was not accessed. Local HEAD/clean/dirty/sync are UNKNOWN.
 No competing permanent project copies created. GitHub is the only project source updated.
 Android device/toolchain, Apple/Codemagic signing and existing AWS configuration were not verified.
 
+## Phase1 milestone 1
+
+- Android: Kotlin/platform Activity, min26/target36, AGP9.3.3/Gradle9.5/JDK17, permission flow and one-shot WGS84 location source. Build/physical test pending.
+- iOS: SwiftUI/Core Location, iOS15 minimum, XcodeGen/Codemagic unsigned simulator path, secure ATS default. Xcode/device/TestFlight pending.
+- Kakao: Android documentation1.12.7 and release1.12.8-hotfix02 observed, actual Maven latest unresolved; iOS official SPM main1.12.19 observed. ASRA KNSDK pin: NONE.
+- The screen currently shows an explicit SDK-unconnected navigation canvas. No map/runtime PASS is claimed.
+- D:\ASRA was user-verified clean and synced at start SHA 439f1396c1b925807aca75a192f636087bf7b229. This Work session did not access it after publication.
+- Full evidence and file scope: PHASE_1_FOUNDATION_STATUS.md.
+
 ## NEXT EXACT TASK
 
-Sync D:\ASRA with main, then begin Phase1 — Cross-Platform Foundation + Map + GPS.
+Sync D:\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1, then return the complete output.
 
-STOP after this documentation task. Do not create code or start Phase1 automatically. In the next task, inspect and preserve any dirty local work before synchronizing.
+STOP after this first foundation milestone. Do not start Phase2.
 
 ## Resume procedure
 

@@ -1,10 +1,26 @@
 # ASRA TEST STATUS
 
 Updated: 2026-09-19  
-Current Phase: **PHASE 0 — EXITED FOR IMPLEMENTATION / WITH OPEN NON-BLOCKING GATES**
-Phase1: **NOT STARTED**
+Current Phase: **PHASE 1 — IN PROGRESS**
+Milestone: **FOUNDATION SOURCE IMPLEMENTED / BUILD AND DEVICE EVIDENCE PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
+
+## Phase1 milestone 1 verification
+
+| Check | Result / limit |
+|---|---|
+| Required10 docs and starting main | VERIFIED in order; main 439f1396c1b925807aca75a192f636087bf7b229 |
+| Repository tree | INSPECTED; bootstrap-only before Phase1 |
+| JSON schema / Android XML / iOS plist / YAML parse | PASS in Work staging validation |
+| Secret and Phase2-scope scan | PASS for milestone source; no credential values or Phase2 implementation |
+| Android Kotlin/Gradle build | NOT RUN in Work; GitHub Actions and Windows verification path prepared |
+| Android physical device map/GPS | NOT RUN; SDK not connected |
+| iOS Xcode/Codemagic build | NOT RUN; unsigned workflow prepared |
+| TestFlight/iPhone map/GPS | NOT RUN; signing/account not configured |
+| Kakao KNSDK | Android actual Maven latest unresolved; iOS SPM1.12.19 observed; ASRA pin NONE |
+| 16 KB packaged native libraries | NOT RUN; no Kakao binary packaged |
+| Phase1 PASS | NO; both physical platforms require map/current-location evidence |
 
 ## Executed documentary checks — correction history retained
 
@@ -101,4 +117,4 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync D:\ASRA with main, then begin Phase1 — Cross-Platform Foundation + Map + GPS.
+NEXT EXACT TASK: Sync D:\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1, then return the complete output.
