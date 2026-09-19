@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 PHYSICAL GUIDANCE PASS / PHASE 2 IN PROGRESS**
+Status: **MILESTONE 1 PHYSICAL GUIDANCE PASS / MILESTONE 2 BUILD PASS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -45,3 +45,34 @@ Implement Android Phase2 milestone 2:
 place/address search → candidate selection → selected destination → route → guidance.
 
 Keep the fixed Gangnam route as a deterministic regression test. Do not add voice or LLM behavior in this milestone.
+
+
+## Milestone 2 — user-selected destination
+
+Build status: **PASS**
+
+Implemented:
+- Kakao Local keyword place search.
+- Address-search fallback.
+- Current-location distance sort for keyword results.
+- Up to 5 candidate buttons with name/address/distance.
+- Candidate WGS84 coordinates converted with KNSDK WGS84ToKATEC.
+- Selected candidate feeds the existing KNTrip → route → KNGuidance path.
+- Fixed Gangnam route preserved as a deterministic regression test.
+- Kakao REST API key injected only from local user Gradle properties for debug builds; key values are not printed by the build helper.
+
+Evidence:
+- GitHub Actions run 35455081196: PASS.
+- User-provided Windows build: PASS.
+- v0.2.1 APK produced successfully.
+
+Physical-device verification still pending.
+
+## Next exact task
+
+Install v0.2.1 on the physical Android device, acquire current location, search "영주역", select the intended result, and verify:
+1. correct candidate list,
+2. route rendering to the selected result,
+3. KNNaviView guidance start.
+
+Do not add voice/LLM yet.
