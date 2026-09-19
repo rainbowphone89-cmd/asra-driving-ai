@@ -94,6 +94,13 @@ Residual UI regression:
 - This is a camera-state issue, not a location-coordinate failure.
 - v0.2.3 explicitly animates the map camera to the refreshed current-location KATEC coordinate only when guidance is not active.
 
+Build-repair evidence:
+- The first v0.2.3 user Windows build failed at MainActivity.kt because WGS84ToKATEC returned DoublePoint while KNMapCameraUpdate.targetTo expected FloatPoint.
+- Commit ac8b2a8912e22c58e4013e9f1c3508cdd61aafeb changes only the camera target conversion to katec.toFloatPoint().
+- GitHub Actions run 35457776324: PASS, including debug APK build and artifact upload.
+- Fresh secret-injected Windows v0.2.3 build: PENDING.
+- Physical non-guidance camera recenter verification: PENDING.
+
 ## Next exact task
 
-Build/install v0.2.3 and verify that pressing 현재 위치 확인 while not navigating moves the camera to the current-location marker. Preserve existing search/guidance behavior.
+Sync D:\ASRA with main, build a fresh secret-injected v0.2.3 APK with scripts\build-android-kakao-debug.ps1, install it, and verify that pressing 현재 위치 확인 while not navigating moves the camera to the current-location marker. Preserve existing search/guidance behavior.
