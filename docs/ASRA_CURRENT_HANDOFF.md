@@ -12,7 +12,7 @@ Branch: main
 **ANDROID TRACK — PHASE 2 IN PROGRESS / MILESTONE 2 PHYSICAL PASS**  
 **iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-017)**
 
-Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 is also physically verified: Kakao Local place/address search returns candidates, relevance-first ranking puts the real station first for 영주역, selected WGS84 destinations route through WGS84ToKATEC → KNTrip → KNNaviView guidance, and searched destinations such as 영주역 and 조암로 72-39 start guidance successfully. A separate map-camera recenter regression was observed: current-location marker is correct but the camera can remain on Seoul after current-location refresh. The first v0.2.3 recenter source failed the user Windows Kotlin compile because WGS84ToKATEC returned DoublePoint while KNMapCameraUpdate.targetTo requires FloatPoint. Commit ac8b2a8912e22c58e4013e9f1c3508cdd61aafeb changes only the camera target to katec.toFloatPoint(); GitHub Actions run 35457776324 completed successfully. A fresh secret-injected Windows v0.2.3 build and the physical recenter check remain pending.
+Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 place/address search and real guidance are physically verified. v0.2.3 also proved the first non-guidance 현재 위치 확인 recenters to the correct current-location marker. A smaller repeat-action issue was found: after manually panning away while stationary, another button press may wait for a new location callback instead of returning immediately. Active-guidance tracking is separately healthy and returns to current-position tracking after manual pan/zoom idle. v0.2.4 immediately recenters from the already-known lastLocation before requesting a fresh fix, only when guidance is not active. GitHub Actions run 35459525105 passed. Local debug builds now use explicit post-build zipalign/apksigner signing to avoid repeating the previous packageDebug signing stall.
 
 ## Commit references
 
@@ -92,7 +92,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Sync D:\ASRA with main, run scripts\build-android-kakao-debug.ps1 to produce a fresh secret-injected v0.2.3 APK, install it, and verify only the current-location camera regression fix: while not in active guidance, press "현재 위치 확인" and confirm the map camera animates to the current-location marker. Do not change search/guidance behavior in this check.
+Sync D:\ASRA with main, run scripts\build-android-kakao-debug.ps1 to produce the secret-injected v0.2.4 APK, install it, manually pan the non-guidance map away, then press "현재 위치 확인" and verify immediate return to the stored current-location marker. Do not add a separate non-guidance idle auto-follow timer or change search/guidance behavior in this check.
 
 Android Phase1 is closed. iOS Phase1 remains deferred by D-017. Start only the first Android Phase2 milestone; do not jump to voice/AI.
 
