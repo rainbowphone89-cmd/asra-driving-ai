@@ -1,6 +1,6 @@
 # ASRA TEST STATUS
 
-Updated: 2026-09-19  
+Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 2 IN PROGRESS / iOS DEFERRED**
 Milestone: **ANDROID PHASE2 M2 PHYSICAL PASS / CAMERA RECENTER FIX PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
@@ -26,6 +26,7 @@ Scope: documentation-only; no executable test files or prototype.
 | Android Phase2 physical route/guidance | PASS — physical-device screenshots show route rendering from current location to Gangnam Station, 191.1 km / about 130 min, destination marker, route polyline, and KNNaviView guidance UI with immediate maneuver banner. This proves route request/render/guidance start while stationary; moving reroute/recovery/arrival are not yet claimed. |
 | Android Phase2 M2 place/address search build | PASS — v0.2.1 local build and GitHub Actions run 35455081196 compile Kakao Local keyword/address search, relevance-first candidates, WGS84 destination conversion, and selected-candidate guidance flow. |
 | Android Phase2 M2 physical search/guidance | PASS — physical screenshots show 영주역 ranked first as the actual KTX station, candidate selection starts a 3.8 km / about 9 min route, and 조암로 72-39 exact address search starts a 4.8 km / about 10 min route. Search→candidate→route→guidance is physically verified. |
+| Android Phase2 v0.2.3 camera recenter compile | PASS in GitHub Actions run 35457776324 at commit ac8b2a8912e22c58e4013e9f1c3508cdd61aafeb after correcting the camera target from WGS84ToKATEC DoublePoint to FloatPoint via toFloatPoint(). The preceding user Windows build failed at MainActivity.kt targetTo with DoublePoint/FloatPoint mismatch. Fresh secret-injected Windows build and physical camera recenter verification remain PENDING. |
 | iOS Phase1 gate | DEFERRED by D-017 until Android V1 track is complete |
 | Dual-platform Phase1 closure | PENDING; intentionally deferred, not required to advance the Android track |
 
@@ -124,4 +125,4 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Build/install v0.2.3 and verify the non-guidance current-location camera recenter only. The current-location marker itself is already correct; verify that pressing 현재 위치 확인 also moves the map camera to that marker.
+NEXT EXACT TASK: Sync D:\ASRA with main, run scripts\build-android-kakao-debug.ps1, install the resulting secret-injected v0.2.3 APK, and verify the non-guidance current-location camera recenter only. The current-location marker itself is already correct; verify that pressing 현재 위치 확인 also moves the map camera to that marker.
