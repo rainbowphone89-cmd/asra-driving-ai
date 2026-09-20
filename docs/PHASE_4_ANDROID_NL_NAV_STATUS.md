@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 IMPLEMENTED, BUILD+PHYSICAL TEST PENDING**
 
 ## Phase 4 contract
 
@@ -51,6 +51,31 @@ Using v0.4.0:
 4. verify TTS acknowledges the interpreted destination,
 5. verify no navigation starts.
 
+## Milestone 1 physical result
+
+PASS on v0.4.0:
+- ActionSchema v1.0 visible,
+- type=NAVIGATE_TO visible,
+- destination_query=풍기역 visible,
+- validation=VALID visible,
+- no navigation started.
+
+## Milestone 2 — candidate resolution + confirmation guard
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.4.1 connects only a validated NAVIGATE_TO action to the already-proven Kakao Local search pipeline:
+- destination_query is searched using the current device location,
+- up to 5 candidates are retained,
+- candidates are previewed as non-executable text rows,
+- the first ranked result is only a proposed candidate,
+- confirmation is always REQUIRED in M2,
+- execution remains BLOCKED_M2,
+- no KNTrip, route request, KNGuidance start, or automatic candidate click is performed,
+- no LLM/API interpretation is added.
+
+This intentionally separates "understood the command" from "resolved a real provider destination" and from "authorized execution."
+
 ## Next exact task
 
-Build/install v0.4.0 and physically verify the safe ActionSchema preview for `풍기역으로 가자`. If PASS, the next milestone will connect only validated NAVIGATE_TO actions to the already-proven candidate/search pipeline with an ambiguity/confirmation guard.
+Build/install v0.4.1 and say `풍기역으로 가자`. Verify `search=RESOLVED`, `candidate_count>0`, `proposed_candidate` is shown, `confirmation=REQUIRED`, and `execution=BLOCKED_M2`. No navigation should start.
