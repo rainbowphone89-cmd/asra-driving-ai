@@ -160,3 +160,17 @@ Model Interpreter v1 is a **backend control-plane** component:
 - F20–F22 and external-beta data/permission/legal gates remain OPEN and unchanged.
 
 This decision implements, rather than changes, MASTER runtime roles: LOCAL/CODE for deterministic safety/execution, Luna for simple intent/parameters, Terra for multi-condition place/navigation reasoning. Sol/Astra are not used for ordinary single-destination commands.
+
+
+## D-019 — 2026-09-20 — AWS deployment for Model Interpreter v1
+
+For the Phase4 development deployment, ASRA uses the existing Phase0 AWS control-plane direction rather than Vercel.
+
+Selected development topology:
+- Amazon API Gateway HTTP API for HTTPS ingress,
+- AWS Lambda Node.js 24 for the Model Interpreter,
+- AWS Secrets Manager for OPENAI_API_KEY and the temporary development backend token,
+- CloudWatch Logs for non-content operational logs,
+- AWS SAM / CloudFormation for infrastructure definition.
+
+The Android APK contains no OpenAI API key. The temporary development backend bearer token may be embedded only in internal debug builds and is not an external-beta authentication design. Before external beta, replace it with real application/user authentication and retain all existing F20–F22/data-rights gates.
