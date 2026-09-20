@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 IMPLEMENTED, BUILD+PHYSICAL TEST PENDING**
+Status: **MILESTONE 1 + MILESTONE 2 PHYSICAL PASS / MILESTONE 3 IMPLEMENTED, BUILD+PHYSICAL TEST PENDING**
 
 ## Phase 4 contract
 
@@ -76,6 +76,32 @@ v0.4.1 connects only a validated NAVIGATE_TO action to the already-proven Kakao 
 
 This intentionally separates "understood the command" from "resolved a real provider destination" and from "authorized execution."
 
+## Milestone 2 physical result
+
+PASS on v0.4.1:
+- search=RESOLVED,
+- candidate_count=5,
+- proposed_candidate=풍기역,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2,
+- real 풍기역 was the first ranked candidate,
+- no navigation started.
+
+## Milestone 3 — explicit confirmation → bound candidate execution
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.4.2 adds a deterministic local confirmation boundary:
+- confirmation is interpreted only while a validated action and provider candidate are pending,
+- exact local confirmation phrases such as `네`, `맞아`, `그래`, `가자`, `시작해` map to CONFIRM,
+- exact cancellation phrases such as `아니`, `취소`, `다시` map to CANCEL,
+- unknown confirmation text does not execute and requests a clear yes/no response,
+- CONFIRM binds to the already-proposed candidate object, clears the pending state, and dispatches that candidate through the existing `startGuidanceToCandidate` path,
+- CANCEL clears the pending state and does not call the navigation path,
+- no LLM/API interpretation is added.
+
+The safety boundary is now: speech command → ActionSchema → validator → provider candidate resolution → explicit confirmation → execution.
+
 ## Next exact task
 
-Build/install v0.4.1 and say `풍기역으로 가자`. Verify `search=RESOLVED`, `candidate_count>0`, `proposed_candidate` is shown, `confirmation=REQUIRED`, and `execution=BLOCKED_M2`. No navigation should start.
+Build/install v0.4.2. Say `풍기역으로 가자`, wait for the proposed 풍기역 candidate, then say `네`. Verify `confirmation=ACCEPTED`, `execution=DISPATCHED_M3`, and real guidance starts to the proposed 풍기역. Then, if practical, repeat the command and answer `아니`; navigation must not start.
