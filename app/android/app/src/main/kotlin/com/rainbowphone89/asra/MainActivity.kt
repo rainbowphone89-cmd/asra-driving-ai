@@ -704,6 +704,7 @@ class MainActivity : AppCompatActivity(),
             append("\nActionSchema v").append(action.schemaVersion)
             append("\ntype=").append(action.type.name)
             append("\ndestination_query=").append(action.destinationQuery)
+            action.localityHint?.let { append("\nlocality_hint=").append(it) }
             append("\nvalidation=VALID")
             append("\nsearch=PENDING")
             append("\nexecution=BLOCKED_M2")
@@ -748,7 +749,10 @@ class MainActivity : AppCompatActivity(),
 
             runOnUiThread {
                 result.onSuccess { candidates ->
-                    val safeCandidates = candidates.take(MAX_SEARCH_RESULTS)
+                    val safeCandidates = rankPhase4VoiceCandidates(
+                        candidates = candidates,
+                        localityHint = action.localityHint,
+                    ).take(MAX_SEARCH_RESULTS)
                     pendingVoiceCandidates = safeCandidates
 
                     if (safeCandidates.isEmpty()) {
@@ -757,6 +761,7 @@ class MainActivity : AppCompatActivity(),
                             append("ActionSchema v").append(action.schemaVersion)
                             append("\ntype=").append(action.type.name)
                             append("\ndestination_query=").append(action.destinationQuery)
+                            action.localityHint?.let { append("\nlocality_hint=").append(it) }
                             append("\nvalidation=VALID")
                             append("\nsearch=NO_CANDIDATE")
                             append("\nconfirmation=REQUIRED")
@@ -776,6 +781,7 @@ class MainActivity : AppCompatActivity(),
                         append("ActionSchema v").append(action.schemaVersion)
                         append("\ntype=").append(action.type.name)
                         append("\ndestination_query=").append(action.destinationQuery)
+                        action.localityHint?.let { append("\nlocality_hint=").append(it) }
                         append("\nvalidation=VALID")
                         append("\nsearch=RESOLVED")
                         append("\ncandidate_count=").append(safeCandidates.size)
@@ -795,6 +801,7 @@ class MainActivity : AppCompatActivity(),
                         append("ActionSchema v").append(action.schemaVersion)
                         append("\ntype=").append(action.type.name)
                         append("\ndestination_query=").append(action.destinationQuery)
+                        action.localityHint?.let { append("\nlocality_hint=").append(it) }
                         append("\nvalidation=VALID")
                         append("\nsearch=ERROR")
                         append("\nconfirmation=REQUIRED")
@@ -865,6 +872,31 @@ class MainActivity : AppCompatActivity(),
 
             VoiceConfirmationDecision.UNKNOWN -> Unit
         }
+    }
+
+    private fun rankPhase4VoiceCandidates(
+        candidates: List<PlaceCandidate>,
+        localityHint: String?,
+    ): List<PlaceCandidate> {
+        val hint = localityHint
+            ?.replace(" ", "")
+            ?.takeIf { it.isNotBlank() }
+            ?: return candidates
+
+        return candidates.sortedWith(
+            compareByDescending<PlaceCandidate> { candidate ->
+                val searchable = buildString {
+                    append(candidate.name)
+                    append(' ')
+                    append(candidate.address)
+                    append(' ')
+                    append(candidate.roadAddress)
+                }.replace(" ", "")
+
+                searchable.contains(hint)
+            }.thenBy { it.providerRank }
+                .thenBy { it.distanceMeters ?: Int.MAX_VALUE },
+        )
     }
 
     private fun renderPhase4CandidatePreview(candidates: List<PlaceCandidate>) {
