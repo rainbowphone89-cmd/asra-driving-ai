@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1–5 PHYSICAL PASS / MILESTONE 6 v0.4.2 FAIL → v0.4.3 FIX PENDING**
+Status: **MILESTONE 1–6 PHYSICAL PASS / MILESTONE 7 CONTEXTUAL LOCATION QUALIFIER IN PROGRESS**
 
 ## Phase 4 contract
 
@@ -164,13 +164,47 @@ v0.4.3 changes only deterministic pre-parse normalization:
 - validator, provider candidate resolution, confirmation requirement, and execution boundary are unchanged,
 - no LLM/API interpretation is added.
 
-## Next exact task
+## Milestone 6 physical result
 
-Build/install v0.4.3 and repeat `음... 그... 풍기역으로 가자`. PASS requires:
-- destination_query=`풍기역`,
+PASS on v0.4.3:
+- `음... 그... 풍기역으로 가자` normalized to destination_query=`풍기역`,
 - search=RESOLVED,
 - proposed_candidate=`풍기역`,
 - confirmation=REQUIRED,
 - execution=BLOCKED_M2.
 
-Do not confirm navigation in this retest.
+An extra stress test went beyond M6:
+`음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자`
+
+The recorded UI showed a long contextual destination string and `search=NO_CANDIDATE`. That is captured as the next milestone rather than treated as an M6 failure.
+
+## Milestone 7 — contextual location qualifier
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.4.4 evolves the structured action contract to schema_version 1.1 with optional `locality_hint`:
+- safer leading-filler matching requires a delimiter, avoiding accidental stripping from destination names,
+- leading `응` can be treated as filler only when it is a separate discourse token,
+- `X에 있는 Y` / `X에서 있는 Y` style destination text is split into destination_query=`Y` and locality_hint=`X`,
+- provider search still uses destination_query,
+- locality_hint is used only to rerank returned provider candidates by matching name/address text,
+- no candidate is fabricated and no hint rewrites provider coordinates,
+- confirmation=REQUIRED and the existing explicit-confirmation execution boundary remain unchanged,
+- no LLM/API interpretation is added.
+
+## Next exact task
+
+Build/install v0.4.4 and repeat:
+
+`음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자`
+
+PASS requires:
+- ActionSchema v1.1,
+- destination_query=`풍기역`,
+- locality_hint=`풍기`,
+- search=RESOLVED,
+- proposed_candidate=`풍기역`,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+Do not say `네` in this retest.
