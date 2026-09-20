@@ -127,4 +127,4 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync D:\ASRA with main, build/install a fresh secret-injected v0.2.4 APK, manually pan the non-guidance map away, and press 현재 위치 확인. Verify immediate return to the stored current-location marker. Do not change or re-test unrelated search/guidance behavior in this check.
+NEXT EXACT TASK: Create/sync C:\ASRA with main, build/install a fresh secret-injected v0.2.4 APK, manually pan the non-guidance map away, and press 현재 위치 확인. Verify immediate return to the stored current-location marker. Do not change or re-test unrelated search/guidance behavior in this check.
