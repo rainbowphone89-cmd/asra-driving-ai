@@ -1,8 +1,8 @@
 # ASRA TEST STATUS
 
 Updated: 2026-09-20  
-Current Phase: **ANDROID TRACK PHASE 2 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 M2/M3/M4/M5/M6 + ARRIVAL PHYSICAL PASS / M7 ROUTE-OPTION VALIDATION IN PROGRESS**
+Current Phase: **ANDROID TRACK PHASE 3 IN PROGRESS / iOS DEFERRED**
+Milestone: **ANDROID PHASE2 CLOSED PASS / PHASE3 M1 VOICE I/O BUILD PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,7 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.2.10, change `경로옵션` from 추천 to 시간 우선 or 거리 우선, search/select a destination, and verify the selected priority is shown in the route summary and guidance starts normally. Do not add voice/LLM yet.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.0, grant microphone permission, run the local Korean voice I/O test while not guiding, verify recognized text is shown, and verify TTS speaks the acknowledgement. Do not execute navigation or LLM actions from speech in this milestone.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
@@ -136,4 +136,6 @@ NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.2.10, change `경로�
 | Android Phase2 M6 waypoint primitive | PASS — physical-device test selected a waypoint, selected a final destination, generated a route through the waypoint, and started guidance. |
 
 | Android Phase2 arrival completion | PASS — earlier physical-device test reached the destination and guidance ended automatically at arrival. |
-| Android Phase2 M7 route-priority primitive | IN PROGRESS — v0.2.10 adds a temporary selector for 추천 / 시간 우선 / 거리 우선 and passes the selected KNRoutePriority consistently to routeWithPriority and KNNaviView start/restart paths. |
+| Android Phase2 M7 route-priority primitive | PASS — physical-device test selected 시간 우선, displayed 시간 우선 in the route summary, and started guidance normally. Android Phase2 gate is closed PASS. |
+
+| Android Phase3 M1 local voice I/O harness | IMPLEMENTED / BUILD+PHYSICAL TEST PENDING — v0.3.0 adds RECORD_AUDIO permission, Android SpeechRecognizer Korean input, and local TextToSpeech acknowledgement. Speech is not connected to navigation or LLM actions. |
