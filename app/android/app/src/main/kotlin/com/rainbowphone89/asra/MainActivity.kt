@@ -84,6 +84,8 @@ class MainActivity : AppCompatActivity(),
     private var speechRecognizer: SpeechRecognizer? = null
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
+    private var navigationVoiceActive = false
+    private var voiceCancelledForNavigation = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -422,7 +424,7 @@ class MainActivity : AppCompatActivity(),
         if (::searchButton.isInitialized) searchButton.isEnabled = searchReady
         if (::waypointButton.isInitialized) waypointButton.isEnabled = searchReady
         if (::routeOptionButton.isInitialized) routeOptionButton.isEnabled = searchReady
-        if (::voiceButton.isInitialized) voiceButton.isEnabled = !guidanceActive
+        if (::voiceButton.isInitialized) voiceButton.isEnabled = !navigationVoiceActive
         if (::searchInput.isInitialized) searchInput.isEnabled = !guidanceActive
     }
 
@@ -459,8 +461,8 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun startVoiceTest() {
-        if (guidanceActive) {
-            statusView.text = "PHASE3 · 길안내 중 음성 동시사용은 다음 검증 단계"
+        if (navigationVoiceActive) {
+            statusView.text = "PHASE3 · 내비 음성 안내 중 · 잠시 후 다시 말해주세요"
             return
         }
 
@@ -511,7 +513,16 @@ class MainActivity : AppCompatActivity(),
             }
 
             override fun onError(error: Int) {
-                voiceButton.isEnabled = true
+                voiceButton.isEnabled = !navigationVoiceActive
+
+                if (voiceCancelledForNavigation) {
+                    voiceCancelledForNavigation = false
+                    voiceView.text = "음성 입력: 내비 안내 우선으로 중단됨"
+                    statusView.text = "PHASE3 · 내비 음성 우선"
+                    Log.i(TAG, "SpeechRecognizer cancelled for navigation voice")
+                    return
+                }
+
                 voiceView.text = "음성 인식 오류 · " + speechErrorLabel(error)
                 statusView.text = "PHASE3 · 음성 입력 실패"
                 Log.w(TAG, "SpeechRecognizer error=" + error)
@@ -1038,6 +1049,21 @@ class MainActivity : AppCompatActivity(),
         guidance: KNGuidance,
         voiceGuide: KNGuide_Voice,
     ) {
+        navigationVoiceActive = true
+
+        if (textToSpeech?.isSpeaking == true) {
+            textToSpeech?.stop()
+            voiceView.text = "ASRA TTS: 내비 안내 우선으로 중단됨"
+            Log.i(TAG, "ASRA TTS stopped for navigation voice")
+        }
+
+        voiceCancelledForNavigation = true
+        speechRecognizer?.cancel()
+        if (::voiceButton.isInitialized) {
+            voiceButton.isEnabled = false
+        }
+
+        statusView.text = "PHASE3 · 내비 음성 우선"
         naviView?.willPlayVoiceGuide(guidance, voiceGuide)
     }
 
@@ -1046,6 +1072,12 @@ class MainActivity : AppCompatActivity(),
         voiceGuide: KNGuide_Voice,
     ) {
         naviView?.didFinishPlayVoiceGuide(guidance, voiceGuide)
+        navigationVoiceActive = false
+        voiceCancelledForNavigation = false
+        if (::voiceButton.isInitialized) {
+            voiceButton.isEnabled = true
+        }
+        statusView.text = "PHASE3 · 내비 음성 종료 · ASRA 음성 사용 가능"
     }
 
     override fun didUpdateCitsGuide(
