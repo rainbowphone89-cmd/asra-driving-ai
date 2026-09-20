@@ -289,14 +289,19 @@ Repository implementation:
 - `scripts/test-model-interpreter.ps1` securely prompts for the OpenAI key and runs two live backend-module smoke requests,
 - CI runs model-interpreter contract tests before Android build.
 
+## AWS deployment decision for M9
+
+Development hosting for Model Interpreter v1 is AWS, consistent with the Phase0 control-plane design. The selected development path is API Gateway HTTP API + Lambda Node.js 24 + Secrets Manager in `ap-northeast-2`. The backend remains provider-neutral at the interpreter boundary, but Vercel is not the selected ASRA deployment target.
+
 ## Next exact task
 
 Sync C:\ASRA from main and run:
 
-`powershell -ExecutionPolicy Bypass -File .\scripts\test-model-interpreter.ps1`
+`powershell -ExecutionPolicy Bypass -File .\scripts\deploy-model-interpreter-aws.ps1`
 
-Enter the OpenAI API key only into the local secure prompt. PASS requires the live model to return:
+The script securely prompts for the OpenAI Project API key, stores it in AWS Secrets Manager, deploys the Lambda/API Gateway stack, resolves the HTTPS endpoint, writes only the backend URL + temporary dev token into local Gradle properties, and runs two live model checks.
+
+PASS requires:
 1. `영주역 좀 가줘` → NAVIGATE_TO / destination_query=`영주역` using Luna unless escalation is justified.
-2. `음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자` → a safe structured station destination, with locality_hint when useful; no execution occurs in this smoke.
-
-After live model smoke passes, deploy the backend behind HTTPS and configure Android `ASRA_MODEL_INTERPRETER_URL` + temporary dev token for physical-device model-path verification.
+2. `음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자` → a safe structured station destination, with locality_hint when useful.
+3. OpenAI API key remains server-side only.
