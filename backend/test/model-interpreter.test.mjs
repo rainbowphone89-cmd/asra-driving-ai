@@ -33,7 +33,7 @@ test("simple Luna NAVIGATE_TO stays on Luna", async () => {
     fetchImpl: async () => {
       calls += 1;
       return fakeResponse({
-        schema_version: "1.0",
+        schema_version: "1.2",
         action_type: "NAVIGATE_TO",
         destination_query: "영주역",
         locality_hint: null,
@@ -50,10 +50,54 @@ test("simple Luna NAVIGATE_TO stays on Luna", async () => {
   assert.equal(result.escalated, false);
 });
 
+test("simple Luna FIND_TOILET stays destination-free", async () => {
+  let calls = 0;
+  const result = await interpretVoiceTranscript({
+    transcript: "화장실 급해",
+    apiKey: "test",
+    fetchImpl: async () => {
+      calls += 1;
+      return fakeResponse({
+        schema_version: "1.2",
+        action_type: "FIND_TOILET",
+        destination_query: null,
+        locality_hint: null,
+        needs_terra: false,
+        reason_code: "TOILET_REQUEST",
+      });
+    },
+  });
+
+  assert.equal(calls, 1);
+  assert.equal(result.action_type, "FIND_TOILET");
+  assert.equal(result.destination_query, null);
+  assert.equal(result.locality_hint, null);
+  assert.equal(result.model_used, "gpt-5.6-luna");
+  assert.equal(result.escalated, false);
+});
+
+test("FIND_TOILET with fabricated destination fails closed", async () => {
+  await assert.rejects(
+    interpretVoiceTranscript({
+      transcript: "화장실 가고 싶어",
+      apiKey: "test",
+      fetchImpl: async () => fakeResponse({
+        schema_version: "1.2",
+        action_type: "FIND_TOILET",
+        destination_query: "영주공중화장실",
+        locality_hint: null,
+        needs_terra: false,
+        reason_code: "TOILET_REQUEST",
+      }),
+    }),
+    /FIND_TOILET/,
+  );
+});
+
 test("Luna escalation routes to Terra", async () => {
   const responses = [
     {
-      schema_version: "1.0",
+      schema_version: "1.2",
       action_type: "UNSUPPORTED",
       destination_query: null,
       locality_hint: null,
@@ -61,7 +105,7 @@ test("Luna escalation routes to Terra", async () => {
       reason_code: "COMPLEX_NAVIGATION",
     },
     {
-      schema_version: "1.0",
+      schema_version: "1.2",
       action_type: "NAVIGATE_TO",
       destination_query: "풍기역",
       locality_hint: "풍기",
@@ -136,8 +180,8 @@ test("provider errors never expose provider messages or credential fragments", a
 });
 
 test("unexpected model fields and incorrect schema version fail closed", async () => {
-  const valid = { schema_version: "1.0", action_type: "NAVIGATE_TO", destination_query: "영주역", locality_hint: null, needs_terra: false, reason_code: "SIMPLE_NAVIGATION" };
-  for (const value of [{ ...valid, execute: true }, { ...valid, schema_version: "2.0" }]) {
+  const valid = { schema_version: "1.2", action_type: "NAVIGATE_TO", destination_query: "영주역", locality_hint: null, needs_terra: false, reason_code: "SIMPLE_NAVIGATION" };
+  for (const value of [{ ...valid, execute: true }, { ...valid, schema_version: "9.9" }]) {
     await assert.rejects(interpretVoiceTranscript({ transcript: "영주역 좀 가줘", apiKey: "test", fetchImpl: async () => fakeResponse(value) }), /action schema/);
   }
 });
@@ -150,7 +194,7 @@ test("actual provider model and content-free usage telemetry are preserved", asy
       const request = JSON.parse(init.body);
       assert.equal(request.store, false);
       assert.deepEqual(request.input[1], { role: "user", content: [{ type: "input_text", text: "영주역 좀 가줘" }] });
-      const response = fakeResponse({ schema_version: "1.0", action_type: "NAVIGATE_TO", destination_query: "영주역", locality_hint: null, needs_terra: false, reason_code: "SIMPLE_NAVIGATION" });
+      const response = fakeResponse({ schema_version: "1.2", action_type: "NAVIGATE_TO", destination_query: "영주역", locality_hint: null, needs_terra: false, reason_code: "SIMPLE_NAVIGATION" });
       return { ok: true, json: async () => ({ ...await response.json(), model: "gpt-5.6-luna-2026-09-01" }) };
     },
   });
