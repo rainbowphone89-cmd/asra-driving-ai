@@ -105,7 +105,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Using the already-installed v0.4.5, test one remaining slang-style command without rebuilding: say `영주역 찍어줘`. Verify the exact STT transcript, model-backed destination_query=`영주역`, real Kakao 영주역 candidate, confirmation=REQUIRED, and execution remains blocked. Do not say `네`.
+Using the already-installed v0.4.5, test the remaining incomplete-place-name category without rebuilding: say `영주 자이 가줘`. Verify the exact STT transcript, MODEL_BACKEND, a non-fabricated partial destination_query such as `영주 자이`/`영주자이`, Kakao resolution to the intended real apartment candidate (expected nearby `영주자이시그니처아파트` if provider ranking returns it first), confirmation=REQUIRED, and execution remains blocked. Do not say `네`; if another plausible candidate is proposed first, record it and do not confirm rather than treating the model as allowed to invent the official name.
 
 Android Phase1, Phase2, and the Android Phase3 baseline gate are closed. iOS catch-up remains deferred by D-017 until Android V1 is complete. Proceed with Android Phase4 structured natural-language actions; never execute free-form model output directly.
 
@@ -166,3 +166,18 @@ The clean retry passed on v0.4.5:
 - execution=BLOCKED_M2.
 
 CloudWatch recorded a new GPT-5.6 Luna NAVIGATE_TO call for the retry: 396 input / 53 output / 449 total tokens, 3,319 ms model latency, no escalation. This confirms the profanity/noise retry reached the remote model path and was handled safely.
+
+
+## Phase4 M11 slang-style command physical evidence
+
+v0.4.5 PASS:
+- spoken/STT command: `영주역 찍어 줘`,
+- request entered MODEL_BACKEND,
+- destination_query=`영주역`,
+- local validation=VALID,
+- Kakao search=RESOLVED,
+- proposed_candidate=`영주역`,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+CloudWatch recorded the matching GPT-5.6 Luna NAVIGATE_TO request: 393 input / 53 output / 446 total tokens, 2,278 ms model latency, no escalation. This is representative slang/colloquial coverage without regex expansion.
