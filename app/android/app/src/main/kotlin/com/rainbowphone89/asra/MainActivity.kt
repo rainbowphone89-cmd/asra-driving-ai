@@ -90,6 +90,8 @@ class MainActivity : AppCompatActivity(),
     private var currentRoutePriority = KNRoutePriority.KNRoutePriority_Recommand
     private var selectingWaypoint = false
     private var pendingWaypoint: PlaceCandidate? = null
+    private var pendingVoiceAction: VoiceAction? = null
+    private var pendingVoiceCandidates: List<PlaceCandidate> = emptyList()
     private var speechRecognizer: SpeechRecognizer? = null
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
@@ -661,6 +663,8 @@ class MainActivity : AppCompatActivity(),
         val validation = VoiceActionValidator.validate(action)
 
         if (!validation.valid) {
+            pendingVoiceAction = null
+            pendingVoiceCandidates = emptyList()
             statusView.text = "PHASE4 · Action Schema REJECTED"
             voiceView.text = buildString {
                 append("인식: ").append(action.rawTranscript)
@@ -673,23 +677,139 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
+        pendingVoiceAction = action
+        pendingVoiceCandidates = emptyList()
+
         voiceView.text = buildString {
             append("인식: ").append(action.rawTranscript)
             append("\nActionSchema v").append(action.schemaVersion)
             append("\ntype=").append(action.type.name)
             append("\ndestination_query=").append(action.destinationQuery)
             append("\nvalidation=VALID")
-            append("\nexecution=BLOCKED_M1")
+            append("\nsearch=PENDING")
+            append("\nexecution=BLOCKED_M2")
         }
 
-        statusView.text = when (action.type) {
-            VoiceActionType.NAVIGATE_TO ->
-                "PHASE4 · NAVIGATE_TO VALID · 실행 차단(M1)"
+        when (action.type) {
+            VoiceActionType.NAVIGATE_TO -> resolvePhase4NavigateToCandidates(action)
+        }
+    }
+
+    private fun resolvePhase4NavigateToCandidates(action: VoiceAction) {
+        val current = lastLocation
+
+        if (!sdkInitialized || current == null || naviView == null) {
+            statusView.text = "PHASE4 · 후보 검색 불가 · 위치/지도 준비 필요"
+            voiceView.text = voiceView.text.toString() +
+                "\nsearch=BLOCKED_NOT_READY\nconfirmation=REQUIRED\nexecution=BLOCKED_M2"
+            speakVoiceTestAcknowledgement("현재 위치와 지도를 먼저 준비해 주세요")
+            return
         }
 
-        speakVoiceTestAcknowledgement(
-            "목적지 " + action.destinationQuery + "로 이해했습니다. 아직 실행하지 않습니다.",
-        )
+        val restKey = BuildConfig.KAKAO_REST_API_KEY.trim()
+        if (restKey.isEmpty()) {
+            statusView.text = "PHASE4 · 후보 검색 불가 · Local REST 키 필요"
+            voiceView.text = voiceView.text.toString() +
+                "\nsearch=BLOCKED_NO_KEY\nconfirmation=REQUIRED\nexecution=BLOCKED_M2"
+            return
+        }
+
+        searchResults.removeAllViews()
+        statusView.text = "PHASE4 · " + action.destinationQuery + " 후보 검색 중"
+
+        Thread {
+            val result = runCatching {
+                KakaoLocalSearchClient.search(
+                    query = action.destinationQuery,
+                    originLongitude = current.x,
+                    originLatitude = current.y,
+                    restApiKey = restKey,
+                )
+            }
+
+            runOnUiThread {
+                result.onSuccess { candidates ->
+                    val safeCandidates = candidates.take(MAX_SEARCH_RESULTS)
+                    pendingVoiceCandidates = safeCandidates
+
+                    if (safeCandidates.isEmpty()) {
+                        statusView.text = "PHASE4 · 후보 없음 · 실행 차단"
+                        voiceView.text = buildString {
+                            append("ActionSchema v").append(action.schemaVersion)
+                            append("\ntype=").append(action.type.name)
+                            append("\ndestination_query=").append(action.destinationQuery)
+                            append("\nvalidation=VALID")
+                            append("\nsearch=NO_CANDIDATE")
+                            append("\nconfirmation=REQUIRED")
+                            append("\nexecution=BLOCKED_M2")
+                        }
+                        speakVoiceTestAcknowledgement(
+                            action.destinationQuery + "에 맞는 목적지를 찾지 못했습니다",
+                        )
+                        return@onSuccess
+                    }
+
+                    renderPhase4CandidatePreview(safeCandidates)
+
+                    val proposed = safeCandidates.first()
+                    statusView.text = "PHASE4 · 후보 확인 필요 · 실행 차단(M2)"
+                    voiceView.text = buildString {
+                        append("ActionSchema v").append(action.schemaVersion)
+                        append("\ntype=").append(action.type.name)
+                        append("\ndestination_query=").append(action.destinationQuery)
+                        append("\nvalidation=VALID")
+                        append("\nsearch=RESOLVED")
+                        append("\ncandidate_count=").append(safeCandidates.size)
+                        append("\nproposed_candidate=").append(proposed.name)
+                        append("\nconfirmation=REQUIRED")
+                        append("\nexecution=BLOCKED_M2")
+                    }
+
+                    speakVoiceTestAcknowledgement(
+                        "첫 번째 후보 " + proposed.name +
+                            "을 찾았습니다. 확인이 필요합니다. 아직 길안내는 시작하지 않습니다.",
+                    )
+                }.onFailure { error ->
+                    pendingVoiceCandidates = emptyList()
+                    statusView.text = "PHASE4 · 후보 검색 실패 · 실행 차단"
+                    voiceView.text = buildString {
+                        append("ActionSchema v").append(action.schemaVersion)
+                        append("\ntype=").append(action.type.name)
+                        append("\ndestination_query=").append(action.destinationQuery)
+                        append("\nvalidation=VALID")
+                        append("\nsearch=ERROR")
+                        append("\nconfirmation=REQUIRED")
+                        append("\nexecution=BLOCKED_M2")
+                    }
+                    Log.w(TAG, "Phase4 voice candidate search failed", error)
+                }
+            }
+        }.start()
+    }
+
+    private fun renderPhase4CandidatePreview(candidates: List<PlaceCandidate>) {
+        searchResults.removeAllViews()
+
+        candidates.forEachIndexed { index, candidate ->
+            val address = candidate.roadAddress.ifBlank { candidate.address }
+            val distance = candidate.distanceMeters?.let { meters ->
+                if (meters >= 1000) "%.1f km".format(meters / 1000.0)
+                else meters.toString() + " m"
+            }
+
+            val preview = TextView(this).apply {
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                setPadding(0, dp(6), 0, dp(6))
+                text = buildString {
+                    append(index + 1).append(". ").append(candidate.name)
+                    distance?.let { append(" · ").append(it) }
+                    if (address.isNotBlank()) append("\n").append(address)
+                    if (index == 0) append("\n[제안 후보 · 음성 확인 필요]")
+                }
+            }
+            searchResults.addView(preview)
+        }
     }
 
     private fun speakVoiceTestAcknowledgement(recognized: String) {
