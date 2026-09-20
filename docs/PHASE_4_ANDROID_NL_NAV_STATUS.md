@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1–7 PHYSICAL PASS / M8 DETERMINISTIC PARSER BOUNDARY OBSERVED / MILESTONE 9–10 MODEL INTERPRETER PHYSICAL PASS**
+Status: **ANDROID PHASE 4 CLOSED PASS / REPRESENTATIVE LANGUAGE COVERAGE COMPLETE**
 
 ## Phase 4 contract
 
@@ -531,3 +531,73 @@ PASS/safe outcome requires:
 - execution=BLOCKED_M2.
 
 If another plausible candidate is proposed first, record it and do not confirm. Do not allow the model to invent coordinates or an official place name.
+
+
+## Milestone 11 incomplete-place-name physical result
+
+Status: **PASS**
+
+Two physical attempts were informative:
+
+Attempt 1:
+- spoken target was the incomplete name `영주 자이`,
+- Android STT produced `영주 자이 가족`,
+- Model Interpreter did not fabricate an official apartment name,
+- destination_query remained the noisy recognized phrase,
+- Kakao search=NO_CANDIDATE,
+- confirmation=REQUIRED / execution=BLOCKED_M2.
+
+This is a safe fail-closed outcome under STT error.
+
+Attempt 2:
+- Android STT displayed `영주 자이가 줘`,
+- interpreter_source=MODEL_BACKEND,
+- ActionSchema v1.1 / NAVIGATE_TO,
+- destination_query=`영주 자이`,
+- validation=VALID,
+- search=RESOLVED,
+- candidate_count=2,
+- proposed_candidate=`영주자이시그니처아파트 (2026년12월예정)`,
+- candidate distance shown as 291 m,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+The model preserved a partial search term and delegated real-world entity resolution to Kakao Local instead of inventing coordinates or silently expanding to an official place name.
+
+CloudWatch during this test window recorded two GPT-5.6 Luna NAVIGATE_TO calls:
+- 391 input / 55 output / 446 total tokens, 2,638 ms,
+- 392 input / 174 output / 566 total tokens, 3,078 ms,
+- no escalation.
+
+## Android Phase4 exit
+
+Status: **CLOSED PASS**
+
+The Phase4 execution-plan requirements now have representative physical coverage:
+- standard Korean: PASS,
+- slang/colloquial: PASS,
+- profanity/noise: PASS at the end-to-end pipeline level,
+- dialect: speech-pipeline PASS; literal model semantics not independently isolated because Android STT normalized it,
+- hesitation/fillers: PASS,
+- addresses: PASS,
+- incomplete place names: PASS,
+- contextual phrases: PASS,
+- remote model proposal → local validator → real provider candidate → explicit confirmation → KNSDK execution: PASS,
+- free-form model output direct-to-KNSDK: never allowed.
+
+Important V1 carryover:
+The MASTER includes natural-language destination/waypoint/route modification. Single-destination natural-language navigation is proven. Natural-language waypoint/route modification is **not** closed by this Phase4 gate; the existing Luna→Terra waypoint test correctly returned UNSUPPORTED because ActionSchema v1 cannot represent a waypoint. Preserve this as an explicit V1 carryover requirement before final V1 completion.
+
+## Next exact task — Phase5 milestone 1
+
+Start only the toilet scenario defined in the execution plan:
+
+`current location → candidates → driving ETA → fastest → explicit confirmation → navigate`
+
+Requirements:
+- reuse current location and existing Kakao/provider adapters,
+- use real provider candidates and real driving ETA,
+- do not let the model fabricate a toilet or coordinates,
+- keep the existing Structured Action / local validation / explicit confirmation / KNSDK safety boundary,
+- do not implement fuel in the same milestone,
+- do not introduce Sol/Astra runtime routing yet.
