@@ -33,27 +33,14 @@ The temporary Android-to-backend development bearer token is also stored in the 
 
 Default development region: `ap-northeast-2`.
 
-## One-command development deploy
+## Development deployment
 
-Prerequisites on the Windows PC:
-- AWS CLI authenticated to the intended ASRA AWS account
-- AWS SAM CLI
-- an OpenAI Project API key with required Responses API/model access
+The deployed DEV stack is managed from the checked-in SAM/CloudFormation template through AWS Core. A local Windows AWS CLI or SAM CLI installation is not required for the current workflow.
 
-Run from `C:\ASRA`:
+The OpenAI Project API key and temporary development bearer token are entered directly in AWS Secrets Manager as the JSON keys `OPENAI_API_KEY` and `ASRA_BACKEND_DEV_TOKEN`. Runtime verification resolves the secret only inside AWS; secret values must not be returned to Work, logs, GitHub, or command output.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\deploy-model-interpreter-aws.ps1
-```
+Current DEV base URL: `https://pvbdn6ptwk.execute-api.ap-northeast-2.amazonaws.com/dev`.
 
-The script:
-1. checks AWS authentication,
-2. securely prompts locally for the OpenAI API key,
-3. generates a random development bearer token,
-4. creates/updates `asra/model-interpreter/dev` in Secrets Manager,
-5. SAM-builds and deploys the stack,
-6. health-checks the HTTPS endpoint,
-7. writes only the HTTPS endpoint + temporary backend token into the local user Gradle properties,
-8. runs two live model interpretation calls.
+For Android v0.4.5, place only `ASRA_MODEL_INTERPRETER_URL` and `ASRA_MODEL_INTERPRETER_DEV_TOKEN` in the local user Gradle properties. The OpenAI key remains server-side.
 
 Do not paste OpenAI API keys or the generated development token into chat.

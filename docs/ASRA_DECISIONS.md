@@ -174,3 +174,11 @@ Selected development topology:
 - AWS SAM / CloudFormation for infrastructure definition.
 
 The Android APK contains no OpenAI API key. The temporary development backend bearer token may be embedded only in internal debug builds and is not an external-beta authentication design. Before external beta, replace it with real application/user authentication and retain all existing F20–F22/data-rights gates.
+
+## D-020 — 2026-09-20 — Deployed Model Interpreter safety and observability
+
+The DEV backend records model ID, escalation, action type, token usage, attempts, retry count and latency without recording raw transcript, destination, address, coordinates, bearer token or secret value. Provider error text is converted to a bounded error code and safe client message before logging or returning it.
+
+Live verification uses an IAM-invoked temporary Lambda with no API Gateway route. It resolves the DEV token only inside AWS, calls the real authenticated HTTPS endpoint and returns only the fixed corpus structured result and aggregate usage/latency. The temporary function and staging objects are deleted after verification.
+
+Terra must not discard waypoints or route constraints to force a NAVIGATE_TO result. If the current ActionSchema cannot represent the full requested navigation semantics, it returns UNSUPPORTED and local execution remains blocked.

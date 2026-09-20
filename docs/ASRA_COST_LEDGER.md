@@ -1,12 +1,12 @@
 # ASRA COST LEDGER
 
-Updated: 2026-09-19  
-Phase: **PHASE 1 IN PROGRESS / FOUNDATION MILESTONE 1**  
+Updated: 2026-09-20  
+Phase: **ANDROID PHASE 4 / MODEL INTERPRETER DEV DEPLOYED**  
 Audit correction baseline: d56e2c9e54feb366217d9fff1ad133f9d078bfd2
 
 ## 1. Recorded usage
 
-이번 교정에서 ASRA production/model/map/navigation API, cloud build, 배포, 유료 계정 변경은 수행하지 않았다. 실제 ASRA runtime charges는 **미측정**이다. Work 조사/tool 사용료도 이 원장으로 측정하지 않았으므로 0원이라고 보고하지 않는다. 기존 AWS/계정 구독도 조회하지 않았다.
+Phase4 DEV에 API Gateway HTTP API, Lambda, Secrets Manager secret 1개와 14일 보관 CloudWatch Logs를 배포했다. NAT Gateway, EC2, RDS는 생성하지 않았다. 실제 모델 smoke 사용량은 Luna 3회(중단된 최초 호출 1회 포함)와 Luna→Terra 1회이며, 검증 표의 최종 3건은 각각 445 / 458 / 935 total tokens다. Luna 최종 2건의 계산상 모델 비용은 약 $0.0001420 / $0.0001456, Terra 승격 건은 Luna+Terra 합계 약 $0.0016018이다. 이는 2026-09-20 공개 Standard text 단가에 따른 세전 추정이며 invoice 확정값이 아니다. AWS 요청·실행·로그·egress 비용은 실제 청구에서 대사한다.
 
 ## 2. Kakao 공개 쿼터와 추가요금
 

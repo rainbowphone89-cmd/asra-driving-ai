@@ -258,7 +258,7 @@ The safety boundary held: the app did not fabricate or execute a destination. Th
 
 ## Milestone 9 — Model Interpreter v1
 
-Status: **IMPLEMENTED / CONTRACT CI + LIVE MODEL SMOKE PENDING**
+Status: **DEPLOYED / LIVE MODEL SMOKE PASS / ANDROID PHYSICAL TEST PENDING**
 
 Architecture:
 - Android STT transcript text enters the ASRA Model Interpreter control plane.
@@ -293,15 +293,18 @@ Repository implementation:
 
 Development hosting for Model Interpreter v1 is AWS, consistent with the Phase0 control-plane design. The selected development path is API Gateway HTTP API + Lambda Node.js 24 + Secrets Manager in `ap-northeast-2`. The backend remains provider-neutral at the interpreter boundary, but Vercel is not the selected ASRA deployment target.
 
+## Milestone 9 AWS live evidence
+
+2026-09-20, `ap-northeast-2`, stack `asra-model-interpreter-dev`:
+
+| Case | Result | Model routing | Usage | API E2E / model latency |
+|---|---|---|---:|---:|
+| `영주역 좀 가줘` | NAVIGATE_TO, destination_query=`영주역`, locality_hint=null | Luna, no escalation, 1 attempt | 392 in / 53 out / 445 total | 3,625 / 3,320 ms |
+| contextual 풍기역 command | NAVIGATE_TO, destination_query=`풍기역`, locality_hint=`풍기` | Luna, no escalation, 1 attempt | 404 / 54 / 458 | 1,444 / 1,307 ms |
+| `영주역 들렀다가 풍기역으로 가자` | UNSUPPORTED, no executable destination | Luna → Terra, escalation=true, 2 attempts | 836 / 99 / 935 combined | 4,525 / 4,277 ms |
+
+The Terra case intentionally proves escalation and fail-closed behavior because the current ActionSchema represents one destination and cannot preserve a waypoint. Retry count was zero for every model call. `/health` returned 200; a request without the DEV bearer token returned 401. CloudWatch content scans found no fixed test transcript, secret key name, bearer header, or API-key prefix. No navigation execution was attempted.
+
 ## Next exact task
 
-Sync C:\ASRA from main and run:
-
-`powershell -ExecutionPolicy Bypass -File .\scripts\deploy-model-interpreter-aws.ps1`
-
-The script securely prompts for the OpenAI Project API key, stores it in AWS Secrets Manager, deploys the Lambda/API Gateway stack, resolves the HTTPS endpoint, writes only the backend URL + temporary dev token into local Gradle properties, and runs two live model checks.
-
-PASS requires:
-1. `영주역 좀 가줘` → NAVIGATE_TO / destination_query=`영주역` using Luna unless escalation is justified.
-2. `음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자` → a safe structured station destination, with locality_hint when useful.
-3. OpenAI API key remains server-side only.
+On the Windows development PC, securely configure `ASRA_MODEL_INTERPRETER_URL` and `ASRA_MODEL_INTERPRETER_DEV_TOKEN` in the user Gradle properties, build/install Android v0.4.5, and run only `영주역 좀 가줘` through proposal → local validation → Kakao candidates → confirmation-required. Do not confirm navigation in this first physical test.

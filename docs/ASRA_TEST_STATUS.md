@@ -2,7 +2,7 @@
 
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 4 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 + PHASE3 BASELINE CLOSED PASS / PHASE4 M1-M7 PASS / M8 PARSER BOUNDARY OBSERVED / M9 MODEL INTERPRETER V1 IN PROGRESS**
+Milestone: **ANDROID PHASE2 + PHASE3 BASELINE CLOSED PASS / PHASE4 M1-M7 PASS / M8 PARSER BOUNDARY OBSERVED / M9 AWS LIVE PASS, ANDROID PHYSICAL PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,7 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main and run `scripts\deploy-model-interpreter-aws.ps1`. It must deploy the model interpreter to AWS API Gateway + Lambda, keep the OpenAI key in Secrets Manager, configure the local Android debug backend URL/token, and pass the two live interpreter checks. No OpenAI key may enter the APK or Git repository.
+NEXT EXACT TASK: Sync `C:\ASRA` with main, configure only the deployed HTTPS URL and existing DEV bearer token in the user Gradle properties, build/install Android v0.4.5, and physically verify `영주역 좀 가줘` reaches confirmation-required without confirming navigation.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
@@ -157,4 +157,4 @@ NEXT EXACT TASK: Sync C:\ASRA with main and run `scripts\deploy-model-interprete
 | Android Phase4 M6 hesitation/filler robustness | PASS — v0.4.3 physical test of `음... 그... 풍기역으로 가자` normalized to destination_query=`풍기역`, resolved proposed_candidate=`풍기역`, and retained confirmation=REQUIRED / execution=BLOCKED_M2. |
 | Android Phase4 M7 contextual location qualifier | PASS — v0.4.4 physical evidence shows ActionSchema v1.1 with clean destination_query + locality_hint, search=RESOLVED, intended station proposed, confirmation=REQUIRED, and execution=BLOCKED_M2. |
 | Android Phase4 M8 deterministic-parser boundary | OBSERVED / NO REGEX PATCH — v0.4.4 physical test produced destination_query=`영주역 좀`, search=NO_CANDIDATE, confirmation=REQUIRED, execution=BLOCKED_M2. Safety held; this is the planned transition point to model-backed interpretation rather than another phrase-specific regex patch. |
-| Android Phase4 M9 Model Interpreter v1 | IMPLEMENTED / LIVE MODEL SMOKE PENDING — backend uses GPT-5.6 Luna first with optional Terra escalation and strict structured output; Android consumes only the backend proposal, then still runs local validation/candidate/confirmation/execution. API key is server-side only. |
+| Android Phase4 M9 Model Interpreter v1 | AWS LIVE PASS / ANDROID PHYSICAL PENDING — HTTPS health=200; missing-token auth=401. `영주역 좀 가줘` → Luna NAVIGATE_TO `영주역` (445 tokens, 3,625 ms API E2E); contextual 풍기역 command → Luna NAVIGATE_TO `풍기역`, locality `풍기` (458 tokens, 1,444 ms); waypoint command → Luna→Terra escalation and safe UNSUPPORTED (935 combined tokens, 4,525 ms). Zero model retries. API key is server-side only; no KNSDK execution occurred. |

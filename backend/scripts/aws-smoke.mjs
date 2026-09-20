@@ -2,7 +2,7 @@ import { loadRuntimeSecret } from "../src/runtime-secret.mjs";
 
 // Deploy only as a temporary IAM-invoked Lambda. Never attach an HTTP route.
 // The token is consumed inside the AWS application runtime, never returned.
-const BASE_URL = "https://pvbdn6ptwk.execute-api.ap-northeast-2.amazonaws.com/dev";
+const BASE_URL = String(process.env.ASRA_API_BASE_URL || "").replace(/\/$/, "");
 const cases = {
   luna_simple: "영주역 좀 가줘",
   luna_context: "음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자",
@@ -10,6 +10,7 @@ const cases = {
 };
 
 export async function handler(event) {
+  if (!BASE_URL.startsWith("https://")) return { error: "api_base_url_not_configured" };
   const transcript = cases[event?.test_case];
   if (!transcript) return { error: "unknown_test_case" };
   try {
