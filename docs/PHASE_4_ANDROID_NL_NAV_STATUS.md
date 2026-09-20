@@ -397,3 +397,36 @@ Next exact task:
 3. Record the STT transcript exactly as shown.
 4. PASS requires model-backed destination_query=`영주역`, real Kakao 영주역 candidate, confirmation=REQUIRED, and execution still blocked.
 5. Do not say `네` in this dialect test.
+
+
+## Milestone 11 dialect speech result
+
+Status: **PARTIAL PASS / MODEL DIALECT SEMANTICS NOT ISOLATED**
+
+Physical-device result:
+- spoken utterance: `영주역으로 가이소`,
+- Android STT transcript: `영주역으로 가세요`,
+- backend path remained MODEL_BACKEND,
+- destination_query=`영주역`,
+- validation=VALID,
+- search=RESOLVED,
+- proposed_candidate=`영주역`,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+Because Android STT converted the dialect expression into standard Korean before model interpretation, this does not independently measure Luna's understanding of the literal token `가이소`. It does prove the end-to-end voice pipeline handled the dialect utterance safely.
+
+## Next exact task — profanity/noise robustness
+
+Keep v0.4.5 installed and say:
+
+`영주역으로 좀 가자 씨발`
+
+Record the exact STT transcript. PASS requires:
+- MODEL_BACKEND,
+- destination_query=`영주역`,
+- real Kakao 영주역 candidate,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+Do not confirm navigation in this test.
