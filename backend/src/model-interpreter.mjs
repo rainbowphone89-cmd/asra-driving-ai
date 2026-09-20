@@ -2,7 +2,7 @@ const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
 const DEFAULT_LUNA_MODEL = "gpt-5.6-luna";
 const DEFAULT_TERRA_MODEL = "gpt-5.6-terra";
 
-export const MODEL_ACTION_SCHEMA_VERSION = "1.0";
+export const MODEL_ACTION_SCHEMA_VERSION = "1.2";
 
 class InterpreterError extends Error {
   constructor(code, message) {
@@ -35,7 +35,7 @@ const structuredOutputSchema = {
     },
     action_type: {
       type: "string",
-      enum: ["NAVIGATE_TO", "UNSUPPORTED"],
+      enum: ["NAVIGATE_TO", "FIND_TOILET", "UNSUPPORTED"],
     },
     destination_query: {
       anyOf: [{ type: "string" }, { type: "null" }],
@@ -50,6 +50,7 @@ const structuredOutputSchema = {
       type: "string",
       enum: [
         "SIMPLE_NAVIGATION",
+        "TOILET_REQUEST",
         "COMPLEX_NAVIGATION",
         "AMBIGUOUS_REFERENCE",
         "UNSUPPORTED_INTENT",
@@ -66,6 +67,7 @@ function systemInstructions(role) {
     "Remove ordinary Korean discourse fillers and softeners when they are not part of the place name, e.g. 음, 어, 그, 저기, 있잖아, 좀.",
     "For a phrase like '풍기에 있는 풍기역', destination_query is '풍기역' and locality_hint is '풍기'.",
     "For '영주역 좀 가줘', destination_query is '영주역'.",
+    "For a current-driving-context request to find a toilet/restroom, such as '화장실 가고 싶어', '화장실 급해', or '근처 화장실 찾아줘', return FIND_TOILET with destination_query=null, locality_hint=null, needs_terra=false, reason_code=TOILET_REQUEST. Never invent or name a toilet; the device will resolve real provider candidates and driving ETA.",
     "For unclear references such as '거기로 가자' without usable context, return UNSUPPORTED and AMBIGUOUS_REFERENCE.",
     "Do not place Kakao/provider data, coordinates, confirmation state, or execution state in the output.",
   ];
@@ -73,6 +75,7 @@ function systemInstructions(role) {
   if (role === "luna") {
     common.push(
       "Use NAVIGATE_TO only for a simple single-destination navigation request.",
+      "Use FIND_TOILET for a simple current-location toilet/restroom need. Do not escalate that simple scenario just because the user sounds urgent.",
       "If the request has multiple conditions, waypoints, route-option reasoning, or other nontrivial planning, set action_type=UNSUPPORTED, needs_terra=true, reason_code=COMPLEX_NAVIGATION.",
     );
   } else {
@@ -104,7 +107,7 @@ function normalizeInterpretation(value, modelUsed, escalated) {
   }
 
   const actionType = value.action_type;
-  if (actionType !== "NAVIGATE_TO" && actionType !== "UNSUPPORTED") {
+  if (!["NAVIGATE_TO", "FIND_TOILET", "UNSUPPORTED"].includes(actionType)) {
     throw new Error("Model interpreter returned an unsupported action_type.");
   }
 
@@ -120,6 +123,19 @@ function normalizeInterpretation(value, modelUsed, escalated) {
 
   if (actionType === "NAVIGATE_TO" && !destinationQuery) {
     throw new Error("NAVIGATE_TO requires a non-empty destination_query.");
+  }
+
+  if (
+    actionType === "FIND_TOILET" &&
+    (destinationQuery !== null ||
+      localityHint !== null ||
+      value.needs_terra !== false ||
+      value.reason_code !== "TOILET_REQUEST")
+  ) {
+    throw new InterpreterError(
+      "invalid_action_schema",
+      "FIND_TOILET must not contain a fabricated destination or location hint.",
+    );
   }
 
   return {
