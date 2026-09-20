@@ -41,7 +41,6 @@ Resources:
         - x86_64
       MemorySize: 256
       Timeout: 20
-      ReservedConcurrentExecutions: 5
       Environment:
         Variables:
           ASRA_SECRET_ARN: !Ref SecretArn
