@@ -9,6 +9,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -86,6 +87,11 @@ class MainActivity : AppCompatActivity(),
     private var ttsReady = false
     private var navigationVoiceActive = false
     private var voiceCancelledForNavigation = false
+    private var voiceTestStartedAtNanos: Long? = null
+    private var voiceReadyAtNanos: Long? = null
+    private var speechEndedAtNanos: Long? = null
+    private var sttResultAtNanos: Long? = null
+    private var currentVoiceUtteranceId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -441,6 +447,46 @@ class MainActivity : AppCompatActivity(),
                 languageResult != TextToSpeech.LANG_MISSING_DATA &&
                     languageResult != TextToSpeech.LANG_NOT_SUPPORTED
 
+            textToSpeech?.setOnUtteranceProgressListener(
+                object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {
+                        if (utteranceId == null || utteranceId != currentVoiceUtteranceId) return
+
+                        val now = System.nanoTime()
+                        val resultAt = sttResultAtNanos
+                        val speechEnd = speechEndedAtNanos
+                        val ttsAfterSttMs = resultAt?.let { nanosToMillis(now - it) }
+                        val endToAudioMs = speechEnd?.let { nanosToMillis(now - it) }
+
+                        runOnUiThread {
+                            val metrics = buildString {
+                                append("PHASE3 · TTS audible start")
+                                ttsAfterSttMs?.let { append(" · STT→TTS ").append(it).append(" ms") }
+                                endToAudioMs?.let { append(" · 발화끝→음성 ").append(it).append(" ms") }
+                            }
+                            statusView.text = metrics
+                        }
+                    }
+
+                    override fun onDone(utteranceId: String?) {
+                        if (utteranceId == currentVoiceUtteranceId) {
+                            runOnUiThread {
+                                statusView.text = "PHASE3 · TTS 완료 · latency sample 저장됨"
+                            }
+                        }
+                    }
+
+                    @Deprecated("Deprecated in TextToSpeech")
+                    override fun onError(utteranceId: String?) {
+                        if (utteranceId == currentVoiceUtteranceId) {
+                            runOnUiThread {
+                                statusView.text = "PHASE3 · TTS 재생 오류"
+                            }
+                        }
+                    }
+                },
+            )
+
             Log.i(TAG, "TextToSpeech ready=" + ttsReady)
         }
     }
@@ -488,6 +534,12 @@ class MainActivity : AppCompatActivity(),
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
         }
 
+        voiceTestStartedAtNanos = System.nanoTime()
+        voiceReadyAtNanos = null
+        speechEndedAtNanos = null
+        sttResultAtNanos = null
+        currentVoiceUtteranceId = null
+
         voiceButton.isEnabled = false
         voiceView.text = "음성: 듣는 중..."
         statusView.text = "PHASE3 · 마이크 입력 대기"
@@ -497,7 +549,13 @@ class MainActivity : AppCompatActivity(),
     private fun createRecognitionListener(): RecognitionListener =
         object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
-                statusView.text = "PHASE3 · 말씀하세요"
+                voiceReadyAtNanos = System.nanoTime()
+                val readyMs = voiceTestStartedAtNanos?.let { nanosToMillis(voiceReadyAtNanos!! - it) }
+                statusView.text = if (readyMs != null) {
+                    "PHASE3 · 말씀하세요 · 준비 " + readyMs + " ms"
+                } else {
+                    "PHASE3 · 말씀하세요"
+                }
             }
 
             override fun onBeginningOfSpeech() {
@@ -509,6 +567,7 @@ class MainActivity : AppCompatActivity(),
             override fun onBufferReceived(buffer: ByteArray?) = Unit
 
             override fun onEndOfSpeech() {
+                speechEndedAtNanos = System.nanoTime()
                 statusView.text = "PHASE3 · 음성 처리 중"
             }
 
@@ -542,8 +601,13 @@ class MainActivity : AppCompatActivity(),
                     return
                 }
 
-                voiceView.text = "인식: " + recognized
-                statusView.text = "PHASE3 · STT PASS 후보 · TTS 확인 중"
+                sttResultAtNanos = System.nanoTime()
+                val sttLatencyMs = speechEndedAtNanos?.let { nanosToMillis(sttResultAtNanos!! - it) }
+                voiceView.text = buildString {
+                    append("인식: ").append(recognized)
+                    sttLatencyMs?.let { append("\n발화끝→STT ").append(it).append(" ms") }
+                }
+                statusView.text = "PHASE3 · STT 인식됨 · TTS 확인 중"
                 speakVoiceTestAcknowledgement(recognized)
             }
 
@@ -567,11 +631,14 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
+        val utteranceId = "asra-phase3-voice-test-" + System.nanoTime()
+        currentVoiceUtteranceId = utteranceId
+
         val result = textToSpeech?.speak(
             "인식했습니다. " + recognized,
             TextToSpeech.QUEUE_FLUSH,
             null,
-            "asra-phase3-voice-test",
+            utteranceId,
         )
 
         statusView.text = if (result == TextToSpeech.SUCCESS) {
@@ -1092,6 +1159,9 @@ class MainActivity : AppCompatActivity(),
         locationView.text = message
         Log.w(TAG, "Location request did not complete")
     }
+
+    private fun nanosToMillis(nanos: Long): Long =
+        (nanos / 1_000_000L).coerceAtLeast(0L)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
