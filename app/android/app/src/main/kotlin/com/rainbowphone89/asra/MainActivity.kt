@@ -400,16 +400,32 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
-        val guidance = KNSDK.sharedGuidance()
-        if (guidance == null) {
+        val view = naviView
+        if (view == null) {
             statusView.text = "PHASE2 · 길안내 종료 실패"
-            Log.w(TAG, "Guidance stop requested but sharedGuidance was null")
+            Log.w(TAG, "Guidance cancel requested but KNNaviView was null")
             return
         }
 
         statusView.text = "PHASE2 · 길안내 종료 요청"
-        Log.i(TAG, "Guidance stop requested")
-        guidance.stop()
+        Log.i(TAG, "Guidance cancel requested through KNNaviView.guideCancel()")
+
+        runCatching {
+            view.guideCancel()
+        }.onSuccess {
+            resetGuidanceState("PHASE2 · 길안내 종료됨")
+        }.onFailure { error ->
+            statusView.text = "PHASE2 · 길안내 종료 실패"
+            Log.e(TAG, "KNNaviView.guideCancel() failed", error)
+        }
+    }
+
+    private fun resetGuidanceState(status: String) {
+        guidanceActive = false
+        guideButton.text = "회귀 테스트 길안내 · 강남역"
+        activeDestinationName = null
+        statusView.text = status
+        updateInteractionState()
     }
 
     private fun searchDestinationCandidates() {
@@ -708,11 +724,7 @@ class MainActivity : AppCompatActivity(),
 
     override fun guidanceGuideEnded(guidance: KNGuidance) {
         naviView?.guidanceGuideEnded(guidance)
-        guidanceActive = false
-        guideButton.text = "회귀 테스트 길안내 · 강남역"
-        activeDestinationName = null
-        statusView.text = "PHASE2 · 길안내 종료"
-        updateInteractionState()
+        resetGuidanceState("PHASE2 · 길안내 종료")
     }
 
     override fun guidanceDidUpdateRoutes(
