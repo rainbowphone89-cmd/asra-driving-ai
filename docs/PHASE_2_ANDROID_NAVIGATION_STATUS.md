@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 2 PHYSICAL PASS / CAMERA RECENTER FIX PENDING**
+Status: **MILESTONE 2 PHYSICAL PASS / MILESTONE 3 REROUTE VALIDATION IN PROGRESS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -104,8 +104,22 @@ Build-repair and physical evidence:
 - Guidance behavior is separate and healthy: after route guidance starts, the map centers on the current position; if the user pans/zooms away during guidance, KNNaviView returns to current-position tracking after a short idle period.
 - v0.2.4 commit 31d3a238d65bc94ff4a7d30c2e8602a98e6bc7de adds immediate recenter from the already-known lastLocation before requesting a fresh fix, only when guidance is not active.
 - v0.2.4 versionCode 11 / versionName 0.2.4; GitHub Actions run 35459525105: PASS.
-- Physical repeated-button verification for v0.2.4: PENDING.
+- Repeated non-guidance manual-pan recenter verification is DEFERRED / NON-BLOCKING. It is not a core Phase2 gate for the voice-first V1 and can be revisited during later UI/Phase8 driving QA.
 
 ## Next exact task
 
-Create/sync C:\ASRA from main, build/install a fresh secret-injected v0.2.4 APK, manually pan the non-guidance map away, then press 현재 위치 확인 and verify immediate return to the already-known current-location marker. Preserve existing search/guidance behavior. Do not add a separate non-guidance idle auto-follow timer in this check.
+Sync C:\ASRA from main, build/install v0.2.5, start real guidance, safely deviate from the planned route, and verify the KNSDK lifecycle reaches off-route detection and then route-change application. Preserve existing search/guidance behavior. Do not add voice/LLM yet. Use a passenger or interact only while stopped.
+
+
+## Milestone 3 — reroute / off-route recovery
+
+Status: **IMPLEMENTED FOR OBSERVABILITY / PHYSICAL TEST PENDING**
+
+v0.2.5 adds user-visible/log observability for the existing KNSDK reroute lifecycle callbacks without altering route calculation logic:
+- route-change check started,
+- existing route retained,
+- route-change error,
+- off-route detected,
+- new route applied.
+
+The physical gate is to observe a real off-route event and subsequent route-change application during guidance. This is a core Phase2 navigation requirement from the master execution plan, unlike the deferred non-guidance manual camera-recenter UX.
