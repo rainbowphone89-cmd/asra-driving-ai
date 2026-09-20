@@ -4,7 +4,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $androidRoot = Join-Path $repoRoot 'app\android'
 $gradleVersion = '9.5.0'
 
-# Keep source on D:\ASRA, but keep Gradle binaries/caches on the Windows local disk.
+# ASRA source now lives on the internal C: drive; Gradle binaries/caches remain under LOCALAPPDATA.
 $asraLocalRoot = Join-Path $env:LOCALAPPDATA 'ASRA'
 $toolRoot = Join-Path $asraLocalRoot 'Tools'
 $gradleUserHome = Join-Path $asraLocalRoot 'GradleCache'
@@ -55,7 +55,7 @@ if (-not $env:ANDROID_HOME -and -not $env:ANDROID_SDK_ROOT) {
 
 python -m json.tool (Join-Path $repoRoot 'shared\contracts\canonical-location.schema.json') | Out-Null
 
-# --no-daemon avoids reusing a damaged daemon process on removable/exFAT-backed workspaces.
+# --no-daemon keeps verification isolated from stale Gradle daemon state.
 & $gradle --no-daemon -p $androidRoot :app:assembleDebug --stacktrace
 if ($LASTEXITCODE -ne 0) {
     throw "Android build failed with exit code $LASTEXITCODE"
