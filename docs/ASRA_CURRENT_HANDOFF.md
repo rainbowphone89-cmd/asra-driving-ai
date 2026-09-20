@@ -105,7 +105,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Using the already-installed v0.4.5, test one remaining model-backed robustness category that is less likely to be normalized away by STT: say `영주역으로 좀 가자 씨발`. Verify the exact STT transcript, model-backed destination_query=`영주역`, real Kakao 영주역 candidate, confirmation=REQUIRED, and execution remains blocked. Do not say `네`. The prior dialect utterance `영주역으로 가이소` was normalized by Android STT to `영주역으로 가세요`, so it proves the voice pipeline tolerated the dialect utterance but does not independently prove model-level dialect understanding.
+Before retrying the profanity robustness case, clear the currently pending candidate by saying `아니` and verify cancellation. Then press the Phase4 voice button again and say `영주역으로 좀 가자 이 씨발`. Do not say `네`. The previous profanity attempt is INVALID/NOT GRADED because a candidate from the dialect test was still pending, so the utterance was consumed by the local confirmation state machine as confirmation=UNKNOWN / execution=BLOCKED_M3 and was not sent to the Model Interpreter.
 
 Android Phase1, Phase2, and the Android Phase3 baseline gate are closed. iOS catch-up remains deferred by D-017 until Android V1 is complete. Proceed with Android Phase4 structured natural-language actions; never execute free-form model output directly.
 
