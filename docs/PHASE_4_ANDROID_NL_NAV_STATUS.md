@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 + 2 + 3 PHYSICAL PASS / MILESTONE 4 ADDRESS VOICE E2E IN PROGRESS**
+Status: **MILESTONE 1 + 2 + 3 + 4 PHYSICAL PASS / MILESTONE 5 STANDARD-KOREAN VARIANTS IN PROGRESS**
 
 ## Phase 4 contract
 
@@ -118,13 +118,32 @@ Status: **TEST FIRST / NO NEW CODE YET**
 
 The current v0.4.2 parser already supports address-like commands ending in forms such as `까지 안내해줘`, and the existing Kakao Local client already prefers the address endpoint for address-looking input. Before changing code, verify that the complete Phase4 pipeline works with a real road address.
 
+## Milestone 4 physical result
+
+PASS on v0.4.2:
+- `조암로 72-39까지 안내해줘` parsed to destination_query=`조암로 72-39`,
+- validation=VALID,
+- search resolved the exact `경북 영주시 조암로 72-39` candidate,
+- confirmation=REQUIRED,
+- saying `네` started real guidance to that address.
+
+## Milestone 5 — standard-Korean command variants
+
+Status: **TEST FIRST / NO NEW CODE YET**
+
+Before adding slang, dialect, hesitation or LLM-backed interpretation, test the existing deterministic parser across more ordinary Korean phrasings already in its supported grammar.
+
 ## Next exact task
 
-Using installed v0.4.2, say `조암로 72-39까지 안내해줘`. Verify:
-- destination_query=`조암로 72-39`,
-- validation=VALID,
-- the exact address candidate resolves,
-- confirmation=REQUIRED before execution,
-- after saying `네`, real guidance starts to that address.
+Using installed v0.4.2, test both:
+1. `영주역 가줘`
+2. `풍기역 길 안내해줘`
 
-If all pass, close the address form without a rebuild. If any step fails, fix only the observed failure.
+For each command verify:
+- NAVIGATE_TO ActionSchema,
+- intended destination_query,
+- intended provider candidate proposed,
+- confirmation=REQUIRED,
+- answer `아니` and verify navigation does not start.
+
+If both pass, close standard-Korean variants without a rebuild and move to the next language-robustness slice.
