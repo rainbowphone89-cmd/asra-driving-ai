@@ -105,7 +105,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Securely place the existing DEV token and the deployed HTTPS base URL into the Windows user Gradle properties for Android v0.4.5, build/install it, then speak `영주역 좀 가줘` and verify proposal → local validator → real Kakao candidate → confirmation-required while withholding confirmation.
+Sync `C:\ASRA` with main, retrieve only `ASRA_BACKEND_DEV_TOKEN` from AWS Secrets Manager in the user's normal browser, then run `scripts\prepare-phase4-model-interpreter-android.ps1`. The helper health-checks the AWS endpoint, accepts the token through a hidden local PowerShell prompt, preserves existing Gradle secrets, writes only the deployed backend URL + DEV token to user Gradle properties, and builds v0.4.5. Install the APK and speak `영주역 좀 가줘`; verify MODEL_BACKEND → local validation → real Kakao candidate → confirmation-required while withholding confirmation.
 
 Android Phase1, Phase2, and the Android Phase3 baseline gate are closed. iOS catch-up remains deferred by D-017 until Android V1 is complete. Proceed with Android Phase4 structured natural-language actions; never execute free-form model output directly.
 
