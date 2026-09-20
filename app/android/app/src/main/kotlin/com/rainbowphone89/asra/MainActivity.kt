@@ -4,6 +4,9 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -72,6 +75,7 @@ class MainActivity : AppCompatActivity(),
     private lateinit var voiceView: TextView
     private lateinit var searchResults: LinearLayout
     private lateinit var locationController: DeviceLocationController
+    private lateinit var audioManager: AudioManager
 
     private var sdkInitialized = false
     private var naviView: KNNaviView? = null
@@ -92,6 +96,7 @@ class MainActivity : AppCompatActivity(),
     private var speechEndedAtNanos: Long? = null
     private var sttResultAtNanos: Long? = null
     private var currentVoiceUtteranceId: String? = null
+    private var asraTtsFocusRequest: AudioFocusRequest? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,6 +106,7 @@ class MainActivity : AppCompatActivity(),
             onLocation = ::showLocation,
             onError = ::showError,
         )
+        audioManager = getSystemService(AudioManager::class.java)
         setContentView(createDrivingShell())
         initializeTextToSpeech()
         if (hasFineLocationPermission()) {
@@ -153,6 +159,7 @@ class MainActivity : AppCompatActivity(),
         speechRecognizer?.destroy()
         speechRecognizer = null
         textToSpeech?.stop()
+        abandonAsraTtsAudioFocus()
         textToSpeech?.shutdown()
         textToSpeech = null
         super.onDestroy()
@@ -470,8 +477,9 @@ class MainActivity : AppCompatActivity(),
 
                     override fun onDone(utteranceId: String?) {
                         if (utteranceId == currentVoiceUtteranceId) {
+                            abandonAsraTtsAudioFocus()
                             runOnUiThread {
-                                statusView.text = "PHASE3 · TTS 완료 · latency sample 저장됨"
+                                statusView.text = "PHASE3 · TTS 완료 · audio focus 반환"
                             }
                         }
                     }
@@ -479,8 +487,9 @@ class MainActivity : AppCompatActivity(),
                     @Deprecated("Deprecated in TextToSpeech")
                     override fun onError(utteranceId: String?) {
                         if (utteranceId == currentVoiceUtteranceId) {
+                            abandonAsraTtsAudioFocus()
                             runOnUiThread {
-                                statusView.text = "PHASE3 · TTS 재생 오류"
+                                statusView.text = "PHASE3 · TTS 재생 오류 · audio focus 반환"
                             }
                         }
                     }
@@ -502,6 +511,7 @@ class MainActivity : AppCompatActivity(),
 
         if (textToSpeech?.isSpeaking == true) {
             textToSpeech?.stop()
+            abandonAsraTtsAudioFocus()
             currentVoiceUtteranceId = null
             voiceView.text = "ASRA TTS: 사용자 새 발화로 중단됨"
             Log.i(TAG, "ASRA TTS stopped for user barge-in")
@@ -643,6 +653,12 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
+        if (!requestAsraTtsAudioFocus()) {
+            statusView.text = "PHASE3 · TTS audio focus 획득 실패"
+            voiceView.text = voiceView.text.toString() + "\nTTS: audio focus denied"
+            return
+        }
+
         val utteranceId = "asra-phase3-voice-test-" + System.nanoTime()
         currentVoiceUtteranceId = utteranceId
 
@@ -654,10 +670,54 @@ class MainActivity : AppCompatActivity(),
         )
 
         statusView.text = if (result == TextToSpeech.SUCCESS) {
-            "PHASE3 · STT 인식됨 · TTS 재생 요청됨"
+            "PHASE3 · STT 인식됨 · TTS 재생 요청됨 · audio focus 획득"
         } else {
+            abandonAsraTtsAudioFocus()
             "PHASE3 · STT 확인 · TTS 재생 실패"
         }
+    }
+
+    private fun requestAsraTtsAudioFocus(): Boolean {
+        abandonAsraTtsAudioFocus()
+
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+            .setAcceptsDelayedFocusGain(false)
+            .setOnAudioFocusChangeListener { change ->
+                when (change) {
+                    AudioManager.AUDIOFOCUS_LOSS,
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                        if (textToSpeech?.isSpeaking == true) {
+                            textToSpeech?.stop()
+                            currentVoiceUtteranceId = null
+                        }
+                        runOnUiThread {
+                            statusView.text = "PHASE3 · 시스템 오디오 우선 · ASRA TTS 중단"
+                        }
+                    }
+                }
+            }
+            .build()
+
+        val granted = audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (granted) {
+            asraTtsFocusRequest = request
+        }
+        Log.i(TAG, "ASRA TTS audio focus granted=" + granted)
+        return granted
+    }
+
+    private fun abandonAsraTtsAudioFocus() {
+        val request = asraTtsFocusRequest ?: return
+        runCatching {
+            audioManager.abandonAudioFocusRequest(request)
+        }
+        asraTtsFocusRequest = null
     }
 
     private fun speechErrorLabel(error: Int): String =
@@ -1132,6 +1192,8 @@ class MainActivity : AppCompatActivity(),
 
         if (textToSpeech?.isSpeaking == true) {
             textToSpeech?.stop()
+            abandonAsraTtsAudioFocus()
+            currentVoiceUtteranceId = null
             voiceView.text = "ASRA TTS: 내비 안내 우선으로 중단됨"
             Log.i(TAG, "ASRA TTS stopped for navigation voice")
         }
