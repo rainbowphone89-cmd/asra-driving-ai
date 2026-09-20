@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 BASELINE PHYSICAL PASS / MILESTONE 3 NAV-AUDIO PREEMPTION PENDING**
+Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 BASELINE PASS / MILESTONE 3 NOT OBSERVED-DEFERRED / MILESTONE 4 LATENCY BASELINE IN PROGRESS**
 
 ## Phase 3 scope
 
@@ -76,6 +76,23 @@ This is only a coexistence/preemption baseline. Real driving overlap timing, Blu
 
 ## Milestone 3 — navigation-audio preemption physical gate
 
-Status: **NO NEW CODE / PHYSICAL OVERLAP TEST PENDING**
+Status: **NOT OBSERVED / DEFERRED TO REAL-DRIVING QA**
 
 The v0.3.1 code already implements the intended local priority rule. The remaining evidence gap is an actual provider overlap event. While guidance is active, start the ASRA voice I/O flow when a Kakao navigation prompt is likely to occur. PASS requires that an overlapping KNSDK voice prompt remains audible, ASRA SpeechRecognizer/TTS yields rather than competing, and ASRA voice input becomes available again after the KNSDK prompt ends. If no real overlap occurs, the result is simply NOT OBSERVED; do not infer PASS. If overlap occurs and fails, implement the smallest audio arbitration fix.
+
+
+## Milestone 4 — local voice latency baseline
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.3.2 adds callback-based timing instrumentation without changing voice behavior:
+- button tap → SpeechRecognizer ready,
+- end-of-speech → final STT result,
+- final STT result → TextToSpeech audible-start callback,
+- end-of-speech → audible TTS start.
+
+The values are shown in the existing status/voice UI and are intended for 3 quick physical-device samples. They are a local platform baseline only; they are not the final ASRA useful-response latency because no LLM, semantic validation, destination search, or navigation action is included yet. The M3 overlap/preemption event remains unobserved and deferred, not passed.
+
+## Next exact task
+
+Build/install v0.3.2, run three non-guidance Korean voice-I/O trials, and report the four displayed latency values for each trial plus whether STT/TTS still behave normally.
