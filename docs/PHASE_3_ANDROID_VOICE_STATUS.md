@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 BASELINE PASS / MILESTONE 3 NOT OBSERVED-DEFERRED / MILESTONE 4 LATENCY PASS / MILESTONE 5 BARGE-IN IN PROGRESS**
+Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 BASELINE PASS / MILESTONE 3 NOT OBSERVED-DEFERRED / MILESTONE 4 LATENCY PASS / MILESTONE 5 BARGE-IN PASS / MILESTONE 6 AUDIO FOCUS IN PROGRESS**
 
 ## Phase 3 scope
 
@@ -100,7 +100,7 @@ Physical baseline captured. User-reported speech-end→STT samples: 147, 123, 13
 
 ## Milestone 5 — user barge-in interruption
 
-Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **PHYSICAL PASS**
 
 v0.3.3 adds a narrow interruption behavior required by the Phase3 plan:
 - if ASRA local TTS is still speaking when the user initiates another voice test, the current TTS is stopped immediately,
@@ -113,4 +113,23 @@ Physical PASS requires: long first acknowledgement is audibly cut off by the sec
 
 ## Next exact task
 
-Build/install v0.3.3 and perform one barge-in test: trigger a long TTS acknowledgement, press voice I/O again before it finishes, speak a different phrase, and verify cut-off → new STT → new TTS.
+Physical PASS: while the first ASRA TTS was still speaking, a second voice-I/O action immediately stopped it, recognized a new sentence, and produced a new TTS acknowledgement.
+
+
+## Milestone 6 — Android audio focus baseline
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.3.4 adds explicit Android audio-focus ownership around ASRA TTS:
+- ASRA requests `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` immediately before speaking,
+- speech uses `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE` + `CONTENT_TYPE_SPEECH`,
+- focus is abandoned on TTS completion, TTS error, user barge-in, navigation-voice preemption, and Activity destruction,
+- permanent/transient focus loss stops ASRA TTS,
+- focus denial prevents ASRA from speaking over the current focus owner,
+- no speech-to-navigation execution and no LLM/API call is added.
+
+Physical PASS requires another media source on the phone to duck/lower while ASRA TTS speaks and recover when ASRA releases focus, plus normal ASRA TTS with no competing media.
+
+## Next exact task
+
+Build/install v0.3.4. Start background music/audio, return to ASRA without stopping it, run voice I/O, and verify media duck → ASRA TTS → media recovery. Then repeat once with no background media to confirm TTS remains normal.
