@@ -47,6 +47,10 @@ import com.kakaomobility.knsdk.guidance.knguidance.safetyguide.objects.KNSafety
 import com.kakaomobility.knsdk.guidance.knguidance.voiceguide.KNGuide_Voice
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
+import com.rainbowphone89.asra.action.LocalVoiceActionParser
+import com.rainbowphone89.asra.action.VoiceAction
+import com.rainbowphone89.asra.action.VoiceActionType
+import com.rainbowphone89.asra.action.VoiceActionValidator
 import com.rainbowphone89.asra.location.CanonicalLocation
 import com.rainbowphone89.asra.location.DeviceLocationController
 import com.rainbowphone89.asra.search.KakaoLocalSearchClient
@@ -227,7 +231,7 @@ class MainActivity : AppCompatActivity(),
             setPadding(0, dp(8), 0, dp(4))
         }
         voiceButton = Button(this).apply {
-            text = "PHASE3 · 음성 I/O 테스트"
+            text = "PHASE4 · 음성 명령 테스트"
             setOnClickListener { ensureMicrophoneAndStartVoiceTest() }
         }
         searchResults = LinearLayout(this).apply {
@@ -629,8 +633,14 @@ class MainActivity : AppCompatActivity(),
                     append("인식: ").append(recognized)
                     sttLatencyMs?.let { append("\n발화끝→STT ").append(it).append(" ms") }
                 }
-                statusView.text = "PHASE3 · STT 인식됨 · TTS 확인 중"
-                speakVoiceTestAcknowledgement(recognized)
+
+                val parsedAction = LocalVoiceActionParser.parse(recognized)
+                if (parsedAction != null) {
+                    handlePhase4ActionPreview(parsedAction)
+                } else {
+                    statusView.text = "PHASE4 · Action Schema 미생성 · 일반 음성 I/O"
+                    speakVoiceTestAcknowledgement(recognized)
+                }
             }
 
             override fun onPartialResults(partialResults: Bundle?) {
@@ -646,6 +656,41 @@ class MainActivity : AppCompatActivity(),
 
             override fun onEvent(eventType: Int, params: Bundle?) = Unit
         }
+
+    private fun handlePhase4ActionPreview(action: VoiceAction) {
+        val validation = VoiceActionValidator.validate(action)
+
+        if (!validation.valid) {
+            statusView.text = "PHASE4 · Action Schema REJECTED"
+            voiceView.text = buildString {
+                append("인식: ").append(action.rawTranscript)
+                append("\nAction: ").append(action.type.name)
+                append("\nDestination: ").append(action.destinationQuery)
+                append("\nValidation: REJECTED")
+                validation.reason?.let { append("\nReason: ").append(it) }
+            }
+            speakVoiceTestAcknowledgement("목적지를 다시 말씀해 주세요")
+            return
+        }
+
+        voiceView.text = buildString {
+            append("인식: ").append(action.rawTranscript)
+            append("\nActionSchema v").append(action.schemaVersion)
+            append("\ntype=").append(action.type.name)
+            append("\ndestination_query=").append(action.destinationQuery)
+            append("\nvalidation=VALID")
+            append("\nexecution=BLOCKED_M1")
+        }
+
+        statusView.text = when (action.type) {
+            VoiceActionType.NAVIGATE_TO ->
+                "PHASE4 · NAVIGATE_TO VALID · 실행 차단(M1)"
+        }
+
+        speakVoiceTestAcknowledgement(
+            "목적지 " + action.destinationQuery + "로 이해했습니다. 아직 실행하지 않습니다.",
+        )
+    }
 
     private fun speakVoiceTestAcknowledgement(recognized: String) {
         if (!ttsReady) {
