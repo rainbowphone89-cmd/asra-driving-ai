@@ -2,7 +2,7 @@
 
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 4 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 + PHASE3 BASELINE CLOSED PASS / PHASE4 M1-M6 PASS / M7 CONTEXTUAL QUALIFIER IN PROGRESS**
+Milestone: **ANDROID PHASE2 + PHASE3 BASELINE CLOSED PASS / PHASE4 M1-M7 PASS / M8 COLLOQUIAL SOFTENER IN PROGRESS**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,7 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.4.4, repeat `음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자`, and verify ActionSchema v1.1 destination_query=`풍기역`, locality_hint=`풍기`, search=RESOLVED, proposed_candidate=`풍기역`, confirmation=REQUIRED, execution=BLOCKED_M2. Do not confirm/start navigation.
+NEXT EXACT TASK: With installed v0.4.4, say `영주역 좀 가줘`. Record destination_query exactly, whether real 영주역 resolves, and whether confirmation=REQUIRED / execution=BLOCKED_M2 remain. Do not confirm/start navigation; rebuild only if `좀` handling fails.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
@@ -155,4 +155,5 @@ NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.4.4, repeat `음 그 �
 | Android Phase4 M4 address-form voice E2E | PASS — v0.4.2 physical evidence shows `조암로 72-39까지 안내해줘` parsed to destination_query=`조암로 72-39`, resolved exact `경북 영주시 조암로 72-39`, required confirmation, and `네` started real guidance to that address. |
 | Android Phase4 M5 standard-Korean command variants | PASS — v0.4.2 physical tests show both `영주역 가줘` and `풍기역 길 안내해줘` resolve the intended station candidate, remain confirmation-gated, and `아니` cancels without navigation. |
 | Android Phase4 M6 hesitation/filler robustness | PASS — v0.4.3 physical test of `음... 그... 풍기역으로 가자` normalized to destination_query=`풍기역`, resolved proposed_candidate=`풍기역`, and retained confirmation=REQUIRED / execution=BLOCKED_M2. |
-| Android Phase4 M7 contextual location qualifier | IN PROGRESS — extra stress test `음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자` produced a long destination string and NO_CANDIDATE. v0.4.4 adds optional ActionSchema v1.1 `locality_hint`, parses `X에 있는 Y` into destination_query=Y + locality_hint=X, and uses the hint only to rerank provider candidates; confirmation remains mandatory. |
+| Android Phase4 M7 contextual location qualifier | PASS — v0.4.4 physical evidence shows ActionSchema v1.1 with clean destination_query + locality_hint, search=RESOLVED, intended station proposed, confirmation=REQUIRED, and execution=BLOCKED_M2. |
+| Android Phase4 M8 colloquial softener robustness | IN PROGRESS / TEST FIRST — use existing v0.4.4 with `영주역 좀 가줘`; no code change unless `좀` leaks into destination_query or prevents the intended candidate from resolving. |
