@@ -59,6 +59,7 @@ class MainActivity : AppCompatActivity(),
     private lateinit var guideButton: Button
     private lateinit var searchInput: EditText
     private lateinit var searchButton: Button
+    private lateinit var waypointButton: Button
     private lateinit var searchResults: LinearLayout
     private lateinit var locationController: DeviceLocationController
 
@@ -67,6 +68,8 @@ class MainActivity : AppCompatActivity(),
     private var lastLocation: CanonicalLocation? = null
     private var guidanceActive = false
     private var activeDestinationName: String? = null
+    private var selectingWaypoint = false
+    private var pendingWaypoint: PlaceCandidate? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -167,6 +170,11 @@ class MainActivity : AppCompatActivity(),
             isEnabled = false
             setOnClickListener { searchDestinationCandidates() }
         }
+        waypointButton = Button(this).apply {
+            text = "경유지 설정 테스트"
+            isEnabled = false
+            setOnClickListener { toggleWaypointSelection() }
+        }
         searchResults = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
@@ -181,6 +189,7 @@ class MainActivity : AppCompatActivity(),
         panel.addView(locate)
         panel.addView(searchInput)
         panel.addView(searchButton)
+        panel.addView(waypointButton)
         panel.addView(searchResults)
         panel.addView(guideButton)
 
@@ -357,7 +366,32 @@ class MainActivity : AppCompatActivity(),
         val searchReady = navigationReady && !guidanceActive
         if (::guideButton.isInitialized) guideButton.isEnabled = navigationReady
         if (::searchButton.isInitialized) searchButton.isEnabled = searchReady
+        if (::waypointButton.isInitialized) waypointButton.isEnabled = searchReady
         if (::searchInput.isInitialized) searchInput.isEnabled = !guidanceActive
+    }
+
+    private fun toggleWaypointSelection() {
+        if (guidanceActive) return
+
+        if (pendingWaypoint != null) {
+            pendingWaypoint = null
+            selectingWaypoint = false
+            waypointButton.text = "경유지 설정 테스트"
+            statusView.text = "PHASE2 · 경유지 해제됨"
+            return
+        }
+
+        selectingWaypoint = !selectingWaypoint
+        waypointButton.text = if (selectingWaypoint) {
+            "경유지 선택 중 · 검색 후 후보 선택"
+        } else {
+            "경유지 설정 테스트"
+        }
+        statusView.text = if (selectingWaypoint) {
+            "PHASE2 · 경유지 검색어 입력 후 후보를 선택하세요"
+        } else {
+            "PHASE2 · 경유지 선택 취소"
+        }
     }
 
     private fun toggleGuidance() {
@@ -451,6 +485,17 @@ class MainActivity : AppCompatActivity(),
                     (if (address.isNotBlank()) "\n" + address else "")
                 setOnClickListener {
                     searchResults.removeAllViews()
+
+                    if (selectingWaypoint) {
+                        pendingWaypoint = candidate
+                        selectingWaypoint = false
+                        searchInput.setText("")
+                        waypointButton.text = "경유지: " + candidate.name + " · 눌러서 해제"
+                        statusView.text = "PHASE2 · 경유지 저장됨 · 이제 최종 목적지를 검색하세요"
+                        locationView.text = "경유지 · " + candidate.name
+                        return@setOnClickListener
+                    }
+
                     searchInput.setText(candidate.name)
                     startGuidanceToCandidate(candidate)
                 }
@@ -467,7 +512,26 @@ class MainActivity : AppCompatActivity(),
             goalKatec.y.toInt(),
             candidate.roadAddress.ifBlank { candidate.address },
         )
-        startGuidanceWithGoalPoi(candidate.name, goalPoi)
+
+        val waypoint = pendingWaypoint
+        val viaPois = waypoint?.let {
+            val viaKatec = WGS84ToKATEC(it.longitude, it.latitude)
+            mutableListOf(
+                KNPOI(
+                    it.name,
+                    viaKatec.x.toInt(),
+                    viaKatec.y.toInt(),
+                    it.roadAddress.ifBlank { it.address },
+                ),
+            )
+        }
+
+        startGuidanceWithGoalPoi(
+            destinationName = candidate.name,
+            goalPoi = goalPoi,
+            viaPois = viaPois,
+            waypointName = waypoint?.name,
+        )
     }
 
     private fun startDeterministicTestGuidance() {
@@ -480,7 +544,12 @@ class MainActivity : AppCompatActivity(),
         startGuidanceWithGoalPoi("강남역", goalPoi)
     }
 
-    private fun startGuidanceWithGoalPoi(destinationName: String, goalPoi: KNPOI) {
+    private fun startGuidanceWithGoalPoi(
+        destinationName: String,
+        goalPoi: KNPOI,
+        viaPois: MutableList<KNPOI>? = null,
+        waypointName: String? = null,
+    ) {
         val current = lastLocation
         val view = naviView
 
@@ -502,13 +571,17 @@ class MainActivity : AppCompatActivity(),
         activeDestinationName = destinationName
         guidanceActive = false
         updateInteractionState()
-        statusView.text = "PHASE2 · " + destinationName + " 경로 생성 중"
+        statusView.text = if (waypointName != null) {
+            "PHASE2 · 경유지 포함 경로 생성 중 · " + waypointName + " → " + destinationName
+        } else {
+            "PHASE2 · " + destinationName + " 경로 생성 중"
+        }
 
         Thread {
             KNSDK.makeTripWithStart(
                 startPoi,
                 goalPoi,
-                null,
+                viaPois,
                 null,
             ) { tripError, trip ->
                 if (tripError != null || trip == null) {
@@ -556,6 +629,12 @@ class MainActivity : AppCompatActivity(),
 
                         guidanceActive = true
                         guideButton.text = "길안내 종료 · " + destinationName
+                        if (waypointName != null) {
+                            pendingWaypoint = null
+                            selectingWaypoint = false
+                            waypointButton.text = "경유지 설정 테스트"
+                            Log.i(TAG, "Guidance started with waypoint=" + waypointName + " destination=" + destinationName)
+                        }
                         updateInteractionState()
 
                         val primary = routes.first()
