@@ -56,6 +56,8 @@ import com.rainbowphone89.asra.action.VoiceActionValidator
 import com.rainbowphone89.asra.action.VoiceConfirmationDecision
 import com.rainbowphone89.asra.location.CanonicalLocation
 import com.rainbowphone89.asra.location.DeviceLocationController
+import com.rainbowphone89.asra.search.DrivingEtaCandidate
+import com.rainbowphone89.asra.search.KakaoDrivingEtaClient
 import com.rainbowphone89.asra.search.KakaoLocalSearchClient
 import com.rainbowphone89.asra.search.PlaceCandidate
 import java.time.Instant
@@ -653,9 +655,11 @@ class MainActivity : AppCompatActivity(),
                 }
 
                 if (hasPendingCandidate) {
-                    statusView.text = "PHASE4 · 확인 응답 필요"
+                    val phaseLabel =
+                        if (pendingAction?.type == VoiceActionType.FIND_TOILET) "PHASE5" else "PHASE4"
+                    statusView.text = phaseLabel + " · 확인 응답 필요"
                     voiceView.text = voiceView.text.toString() +
-                        "\nconfirmation=UNKNOWN\nexecution=BLOCKED_M3"
+                        "\nconfirmation=UNKNOWN\nexecution=BLOCKED_CONFIRMATION"
                     speakVoiceTestAcknowledgement("네 또는 아니요로 확인해 주세요")
                     return
                 }
@@ -714,36 +718,60 @@ class MainActivity : AppCompatActivity(),
                 voiceButton.isEnabled = !navigationVoiceActive
 
                 result.onSuccess { interpretation ->
-                    if (
-                        interpretation.actionType == "NAVIGATE_TO" &&
-                        !interpretation.destinationQuery.isNullOrBlank()
-                    ) {
-                        handlePhase4ActionPreview(
-                            VoiceAction(
-                                schemaVersion = "1.1",
-                                type = VoiceActionType.NAVIGATE_TO,
-                                destinationQuery = interpretation.destinationQuery,
-                                localityHint = interpretation.localityHint,
-                                rawTranscript = transcript,
-                                interpreterSource = "MODEL_BACKEND",
-                                interpreterModel = interpretation.modelUsed,
-                                interpreterEscalated = interpretation.escalated,
-                                interpreterTotalTokens = interpretation.totalTokens,
-                            ),
-                        )
-                    } else {
-                        pendingVoiceAction = null
-                        pendingVoiceCandidates = emptyList()
-                        statusView.text = "PHASE4 · Model Interpreter 실행 불가 · 차단"
-                        voiceView.text = buildString {
-                            append("인식: ").append(transcript)
-                            append("\ninterpreter_source=MODEL_BACKEND")
-                            append("\nmodel=").append(interpretation.modelUsed)
-                            append("\naction_type=").append(interpretation.actionType)
-                            append("\nreason_code=").append(interpretation.reasonCode)
-                            append("\nexecution=BLOCKED_MODEL_UNSUPPORTED")
+                    when (interpretation.actionType) {
+                        "NAVIGATE_TO" -> {
+                            val destination = interpretation.destinationQuery
+                            if (destination.isNullOrBlank()) {
+                                pendingVoiceAction = null
+                                pendingVoiceCandidates = emptyList()
+                                statusView.text = "ASRA · Model Interpreter 목적지 누락 · 차단"
+                                voiceView.text = "execution=BLOCKED_MODEL_INVALID"
+                            } else {
+                                handlePhase4ActionPreview(
+                                    VoiceAction(
+                                        schemaVersion = interpretation.schemaVersion,
+                                        type = VoiceActionType.NAVIGATE_TO,
+                                        destinationQuery = destination,
+                                        localityHint = interpretation.localityHint,
+                                        rawTranscript = transcript,
+                                        interpreterSource = "MODEL_BACKEND",
+                                        interpreterModel = interpretation.modelUsed,
+                                        interpreterEscalated = interpretation.escalated,
+                                        interpreterTotalTokens = interpretation.totalTokens,
+                                    ),
+                                )
+                            }
                         }
-                        speakVoiceTestAcknowledgement("명령을 더 구체적으로 말씀해 주세요")
+
+                        "FIND_TOILET" -> {
+                            handlePhase4ActionPreview(
+                                VoiceAction(
+                                    schemaVersion = interpretation.schemaVersion,
+                                    type = VoiceActionType.FIND_TOILET,
+                                    destinationQuery = "화장실",
+                                    rawTranscript = transcript,
+                                    interpreterSource = "MODEL_BACKEND",
+                                    interpreterModel = interpretation.modelUsed,
+                                    interpreterEscalated = interpretation.escalated,
+                                    interpreterTotalTokens = interpretation.totalTokens,
+                                ),
+                            )
+                        }
+
+                        else -> {
+                            pendingVoiceAction = null
+                            pendingVoiceCandidates = emptyList()
+                            statusView.text = "ASRA · Model Interpreter 실행 불가 · 차단"
+                            voiceView.text = buildString {
+                                append("인식: ").append(transcript)
+                                append("\ninterpreter_source=MODEL_BACKEND")
+                                append("\nmodel=").append(interpretation.modelUsed)
+                                append("\naction_type=").append(interpretation.actionType)
+                                append("\nreason_code=").append(interpretation.reasonCode)
+                                append("\nexecution=BLOCKED_MODEL_UNSUPPORTED")
+                            }
+                            speakVoiceTestAcknowledgement("명령을 더 구체적으로 말씀해 주세요")
+                        }
                     }
                 }.onFailure { error ->
                     Log.w(TAG, "Model Interpreter failed; using deterministic fallback", error)
@@ -809,6 +837,7 @@ class MainActivity : AppCompatActivity(),
 
         when (action.type) {
             VoiceActionType.NAVIGATE_TO -> resolvePhase4NavigateToCandidates(action)
+            VoiceActionType.FIND_TOILET -> resolvePhase5ToiletScenario(action)
         }
     }
 
@@ -910,6 +939,169 @@ class MainActivity : AppCompatActivity(),
         }.start()
     }
 
+    private fun resolvePhase5ToiletScenario(action: VoiceAction) {
+        val current = lastLocation
+
+        if (!sdkInitialized || current == null || naviView == null) {
+            statusView.text = "PHASE5 · 화장실 탐색 불가 · 위치/지도 준비 필요"
+            voiceView.text = voiceView.text.toString() +
+                "\nscenario=TOILET_FASTEST" +
+                "\nsearch=BLOCKED_NOT_READY" +
+                "\nconfirmation=REQUIRED" +
+                "\nexecution=BLOCKED_P5_M1"
+            speakVoiceTestAcknowledgement("현재 위치와 지도를 먼저 준비해 주세요")
+            return
+        }
+
+        val restKey = BuildConfig.KAKAO_REST_API_KEY.trim()
+        if (restKey.isEmpty()) {
+            statusView.text = "PHASE5 · 화장실 탐색 불가 · Kakao REST 키 필요"
+            voiceView.text = voiceView.text.toString() +
+                "\nscenario=TOILET_FASTEST" +
+                "\nsearch=BLOCKED_NO_KEY" +
+                "\nconfirmation=REQUIRED" +
+                "\nexecution=BLOCKED_P5_M1"
+            return
+        }
+
+        searchResults.removeAllViews()
+        statusView.text = "PHASE5 · 주변 화장실 후보 검색 중"
+        voiceView.text = voiceView.text.toString() +
+            "\nscenario=TOILET_FASTEST" +
+            "\nsearch=PENDING" +
+            "\neta=PENDING" +
+            "\nexecution=BLOCKED_P5_M1"
+
+        Thread {
+            val result = runCatching {
+                val nearby = KakaoLocalSearchClient.searchNearbyKeyword(
+                    query = "화장실",
+                    originLongitude = current.x,
+                    originLatitude = current.y,
+                    radiusMeters = PHASE5_TOILET_PRIMARY_RADIUS_METERS,
+                    restApiKey = restKey,
+                )
+
+                val candidates =
+                    if (nearby.isNotEmpty()) nearby
+                    else KakaoLocalSearchClient.searchNearbyKeyword(
+                        query = "화장실",
+                        originLongitude = current.x,
+                        originLatitude = current.y,
+                        radiusMeters = PHASE5_TOILET_FALLBACK_RADIUS_METERS,
+                        restApiKey = restKey,
+                    )
+
+                if (candidates.isEmpty()) {
+                    emptyList()
+                } else {
+                    KakaoDrivingEtaClient.rankByDrivingEta(
+                        originLongitude = current.x,
+                        originLatitude = current.y,
+                        candidates = candidates.take(PHASE5_TOILET_MAX_CANDIDATES),
+                        restApiKey = restKey,
+                        radiusMeters = PHASE5_TOILET_FALLBACK_RADIUS_METERS,
+                    )
+                }
+            }
+
+            runOnUiThread {
+                result.onSuccess { ranked ->
+                    pendingVoiceCandidates = ranked.map { it.candidate }
+
+                    if (ranked.isEmpty()) {
+                        statusView.text = "PHASE5 · 운전 가능한 화장실 후보 없음 · 실행 차단"
+                        voiceView.text = buildString {
+                            append("ActionSchema v").append(action.schemaVersion)
+                            append("\ntype=").append(action.type.name)
+                            append("\nscenario=TOILET_FASTEST")
+                            append("\nvalidation=VALID")
+                            append("\nsearch=NO_ROUTEABLE_CANDIDATE")
+                            append("\nconfirmation=REQUIRED")
+                            append("\nexecution=BLOCKED_P5_M1")
+                        }
+                        speakVoiceTestAcknowledgement("운전 경로가 확인되는 화장실을 찾지 못했습니다")
+                        return@onSuccess
+                    }
+
+                    renderPhase5ToiletCandidates(ranked)
+
+                    val proposed = ranked.first()
+                    statusView.text = "PHASE5 · 가장 빠른 화장실 후보 확인 필요"
+                    voiceView.text = buildString {
+                        append("ActionSchema v").append(action.schemaVersion)
+                        append("\ntype=").append(action.type.name)
+                        append("\nscenario=TOILET_FASTEST")
+                        append("\ninterpreter_source=").append(action.interpreterSource)
+                        action.interpreterModel?.let { append("\nmodel=").append(it) }
+                        action.interpreterTotalTokens?.let { append("\nmodel_tokens=").append(it) }
+                        append("\nvalidation=VALID")
+                        append("\nsearch=RESOLVED")
+                        append("\neta=RESOLVED")
+                        append("\ncandidate_count=").append(ranked.size)
+                        append("\nproposed_candidate=").append(proposed.candidate.name)
+                        append("\nproposed_eta_seconds=").append(proposed.durationSeconds)
+                        append("\nproposed_route_distance_m=").append(proposed.routeDistanceMeters)
+                        append("\nconfirmation=REQUIRED")
+                        append("\nexecution=BLOCKED_P5_M1")
+                    }
+
+                    speakVoiceTestAcknowledgement(
+                        "가장 빠른 화장실 후보는 " + proposed.candidate.name +
+                            "이고 자동차로 약 " + etaMinutesLabel(proposed.durationSeconds) +
+                            "입니다. 이곳으로 안내할까요?",
+                    )
+                }.onFailure { error ->
+                    pendingVoiceCandidates = emptyList()
+                    statusView.text = "PHASE5 · 화장실 후보/ETA 조회 실패 · 실행 차단"
+                    voiceView.text = buildString {
+                        append("ActionSchema v").append(action.schemaVersion)
+                        append("\ntype=").append(action.type.name)
+                        append("\nscenario=TOILET_FASTEST")
+                        append("\nvalidation=VALID")
+                        append("\nsearch=ERROR")
+                        append("\nconfirmation=REQUIRED")
+                        append("\nexecution=BLOCKED_P5_M1")
+                    }
+                    Log.w(TAG, "Phase5 toilet search/ETA failed", error)
+                    speakVoiceTestAcknowledgement("화장실 후보의 운전 시간을 확인하지 못했습니다")
+                }
+            }
+        }.start()
+    }
+
+    private fun renderPhase5ToiletCandidates(candidates: List<DrivingEtaCandidate>) {
+        searchResults.removeAllViews()
+
+        candidates.forEachIndexed { index, scored ->
+            val candidate = scored.candidate
+            val address = candidate.roadAddress.ifBlank { candidate.address }
+
+            val preview = TextView(this).apply {
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                setPadding(0, dp(6), 0, dp(6))
+                text = buildString {
+                    append(index + 1).append(". ").append(candidate.name)
+                    append(" · ETA ").append(etaMinutesLabel(scored.durationSeconds))
+                    append(" · ").append(formatMeters(scored.routeDistanceMeters))
+                    if (address.isNotBlank()) append("\n").append(address)
+                    if (index == 0) append("\n[가장 빠른 후보 · 음성 확인 필요]")
+                }
+            }
+            searchResults.addView(preview)
+        }
+    }
+
+    private fun etaMinutesLabel(durationSeconds: Int): String {
+        val minutes = ((durationSeconds + 59) / 60).coerceAtLeast(1)
+        return "약 " + minutes + "분"
+    }
+
+    private fun formatMeters(meters: Int): String =
+        if (meters >= 1000) "%.1f km".format(meters / 1000.0)
+        else meters.toString() + " m"
+
     private fun handlePhase4Confirmation(
         decision: VoiceConfirmationDecision,
         rawConfirmation: String,
@@ -925,6 +1117,13 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
+        val phaseLabel =
+            if (action.type == VoiceActionType.FIND_TOILET) "PHASE5" else "PHASE4"
+        val acceptedExecution =
+            if (action.type == VoiceActionType.FIND_TOILET) "DISPATCHED_P5_M1" else "DISPATCHED_M3"
+        val cancelledExecution =
+            if (action.type == VoiceActionType.FIND_TOILET) "CANCELLED_P5_M1" else "CANCELLED_M3"
+
         when (decision) {
             VoiceConfirmationDecision.CONFIRM -> {
                 voiceView.text = buildString {
@@ -934,10 +1133,10 @@ class MainActivity : AppCompatActivity(),
                     append("\nproposed_candidate=").append(proposed.name)
                     append("\nconfirmation_input=").append(rawConfirmation)
                     append("\nconfirmation=ACCEPTED")
-                    append("\nexecution=DISPATCHED_M3")
+                    append("\nexecution=").append(acceptedExecution)
                 }
 
-                statusView.text = "PHASE4 · 확인됨 · " + proposed.name + " 길안내 시작"
+                statusView.text = phaseLabel + " · 확인됨 · " + proposed.name + " 길안내 시작"
                 pendingVoiceAction = null
                 pendingVoiceCandidates = emptyList()
                 searchResults.removeAllViews()
@@ -960,10 +1159,10 @@ class MainActivity : AppCompatActivity(),
                     append("\nproposed_candidate=").append(proposed.name)
                     append("\nconfirmation_input=").append(rawConfirmation)
                     append("\nconfirmation=CANCELLED")
-                    append("\nexecution=CANCELLED_M3")
+                    append("\nexecution=").append(cancelledExecution)
                 }
 
-                statusView.text = "PHASE4 · 음성 목적지 취소됨"
+                statusView.text = phaseLabel + " · 음성 제안 취소됨"
                 speakVoiceTestAcknowledgement("취소했습니다")
             }
 
@@ -1622,6 +1821,9 @@ class MainActivity : AppCompatActivity(),
         private val TEST_ROUTE_PRIORITY = KNRoutePriority.KNRoutePriority_Recommand
         private const val TEST_AVOID_OPTIONS = 0
         private const val MAX_SEARCH_RESULTS = 5
+        private const val PHASE5_TOILET_PRIMARY_RADIUS_METERS = 5_000
+        private const val PHASE5_TOILET_FALLBACK_RADIUS_METERS = 10_000
+        private const val PHASE5_TOILET_MAX_CANDIDATES = 15
         private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss")
     }
 }
