@@ -459,3 +459,37 @@ Retest procedure:
 4. Record the exact STT transcript.
 5. Do not confirm navigation.
 6. PASS requires MODEL_BACKEND → destination_query=`영주역` → real Kakao 영주역 candidate → confirmation=REQUIRED → execution=BLOCKED_M2.
+
+
+## Milestone 11 profanity/noise physical result
+
+Status: **PASS**
+
+Clean retry sequence:
+1. `아니` cleared the previous pending candidate → confirmation=CANCELLED / execution=CANCELLED_M3.
+2. The user then said `영주역으로 좀 가자 이 씨발`.
+3. Android STT displayed a censored/normalized form approximately `영주역으로 좀 가자이 씨*`.
+4. The request entered `MODEL_BACKEND`.
+5. The resulting action was NAVIGATE_TO / destination_query=`영주역`.
+6. local validation=VALID.
+7. Kakao search=RESOLVED / proposed_candidate=`영주역`.
+8. confirmation=REQUIRED / execution=BLOCKED_M2.
+
+AWS CloudWatch recorded a fresh GPT-5.6 Luna NAVIGATE_TO interpretation for this retry: 396 input / 53 output / 449 total tokens, 1 attempt, 3,319 ms model latency, no escalation.
+
+The test therefore proves safe handling of profanity/noise in the end-to-end model-backed voice path. The literal profanity token was partially censored by Android STT, so this is a pipeline-level profanity/noise PASS rather than a claim that Luna saw the exact uncensored token.
+
+## Next exact task — slang-style command
+
+Keep v0.4.5 installed and say:
+
+`영주역 찍어줘`
+
+Record the exact STT transcript. PASS requires:
+- MODEL_BACKEND,
+- destination_query=`영주역`,
+- real Kakao 영주역 candidate,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+Do not confirm navigation in this test.
