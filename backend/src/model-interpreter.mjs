@@ -1,0 +1,264 @@
+const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
+const DEFAULT_LUNA_MODEL = "gpt-5.6-luna";
+const DEFAULT_TERRA_MODEL = "gpt-5.6-terra";
+
+export const MODEL_ACTION_SCHEMA_VERSION = "1.0";
+
+const structuredOutputSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "schema_version",
+    "action_type",
+    "destination_query",
+    "locality_hint",
+    "needs_terra",
+    "reason_code",
+  ],
+  properties: {
+    schema_version: {
+      type: "string",
+      enum: [MODEL_ACTION_SCHEMA_VERSION],
+    },
+    action_type: {
+      type: "string",
+      enum: ["NAVIGATE_TO", "UNSUPPORTED"],
+    },
+    destination_query: {
+      anyOf: [{ type: "string" }, { type: "null" }],
+    },
+    locality_hint: {
+      anyOf: [{ type: "string" }, { type: "null" }],
+    },
+    needs_terra: {
+      type: "boolean",
+    },
+    reason_code: {
+      type: "string",
+      enum: [
+        "SIMPLE_NAVIGATION",
+        "COMPLEX_NAVIGATION",
+        "AMBIGUOUS_REFERENCE",
+        "UNSUPPORTED_INTENT",
+      ],
+    },
+  },
+};
+
+function systemInstructions(role) {
+  const common = [
+    "You are the natural-language interpreter for ASRA, a Korean voice-first driving assistant.",
+    "You ONLY propose a structured action. You never execute navigation, choose coordinates, authorize confirmation, or claim a provider candidate exists.",
+    "Never fabricate a destination. Extract only a destination the user actually said or clearly referred to in the same utterance.",
+    "Remove ordinary Korean discourse fillers and softeners when they are not part of the place name, e.g. 음, 어, 그, 저기, 있잖아, 좀.",
+    "For a phrase like '풍기에 있는 풍기역', destination_query is '풍기역' and locality_hint is '풍기'.",
+    "For '영주역 좀 가줘', destination_query is '영주역'.",
+    "For unclear references such as '거기로 가자' without usable context, return UNSUPPORTED and AMBIGUOUS_REFERENCE.",
+    "Do not place Kakao/provider data, coordinates, confirmation state, or execution state in the output.",
+  ];
+
+  if (role === "luna") {
+    common.push(
+      "Use NAVIGATE_TO only for a simple single-destination navigation request.",
+      "If the request has multiple conditions, waypoints, route-option reasoning, or other nontrivial planning, set action_type=UNSUPPORTED, needs_terra=true, reason_code=COMPLEX_NAVIGATION.",
+    );
+  } else {
+    common.push(
+      "You are the escalation interpreter for more complex Korean phrasing.",
+      "If one clear final destination can still be safely extracted, return NAVIGATE_TO.",
+      "If the request cannot be represented as the current single-destination NAVIGATE_TO contract, return UNSUPPORTED.",
+      "Set needs_terra=false because this is already the Terra escalation.",
+    );
+  }
+
+  return common.join("\n");
+}
+
+function normalizeInterpretation(value, modelUsed, escalated) {
+  if (!value || typeof value !== "object") {
+    throw new Error("Model interpreter returned a non-object result.");
+  }
+
+  const actionType = value.action_type;
+  if (actionType !== "NAVIGATE_TO" && actionType !== "UNSUPPORTED") {
+    throw new Error("Model interpreter returned an unsupported action_type.");
+  }
+
+  const destinationQuery =
+    typeof value.destination_query === "string"
+      ? value.destination_query.trim()
+      : null;
+
+  const localityHint =
+    typeof value.locality_hint === "string"
+      ? value.locality_hint.trim()
+      : null;
+
+  if (actionType === "NAVIGATE_TO" && !destinationQuery) {
+    throw new Error("NAVIGATE_TO requires a non-empty destination_query.");
+  }
+
+  return {
+    schema_version: MODEL_ACTION_SCHEMA_VERSION,
+    action_type: actionType,
+    destination_query: destinationQuery || null,
+    locality_hint: localityHint || null,
+    needs_terra: Boolean(value.needs_terra),
+    reason_code: String(value.reason_code || "UNSUPPORTED_INTENT"),
+    model_used: modelUsed,
+    escalated,
+  };
+}
+
+function usageFromResponse(response) {
+  const usage = response?.usage ?? {};
+  return {
+    input_tokens: Number(usage.input_tokens || 0),
+    output_tokens: Number(usage.output_tokens || 0),
+    total_tokens: Number(usage.total_tokens || 0),
+  };
+}
+
+function addUsage(a, b) {
+  return {
+    input_tokens: a.input_tokens + b.input_tokens,
+    output_tokens: a.output_tokens + b.output_tokens,
+    total_tokens: a.total_tokens + b.total_tokens,
+  };
+}
+
+async function callInterpreterModel({
+  model,
+  role,
+  transcript,
+  apiKey,
+  fetchImpl,
+}) {
+  const response = await fetchImpl(OPENAI_RESPONSES_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      store: false,
+      reasoning: {
+        effort: role === "luna" ? "low" : "medium",
+      },
+      max_output_tokens: 300,
+      input: [
+        {
+          role: "system",
+          content: [
+            {
+              type: "input_text",
+              text: systemInstructions(role),
+            },
+          ],
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "input_text",
+              text: transcript,
+            },
+          ],
+        },
+      ],
+      text: {
+        format: {
+          type: "json_schema",
+          name: "asra_model_action",
+          strict: true,
+          schema: structuredOutputSchema,
+        },
+      },
+    }),
+  });
+
+  const payload = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const code = payload?.error?.code || response.status;
+    const message = payload?.error?.message || "OpenAI Responses API request failed.";
+    throw new Error(`OpenAI error ${code}: ${message}`);
+  }
+
+  if (payload?.status !== "completed") {
+    throw new Error(
+      `OpenAI response did not complete: ${payload?.status || "unknown"}`,
+    );
+  }
+
+  const outputText = payload?.output_text;
+  if (typeof outputText !== "string" || outputText.trim() === "") {
+    throw new Error("OpenAI response did not contain output_text.");
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(outputText);
+  } catch {
+    throw new Error("OpenAI structured output was not valid JSON.");
+  }
+
+  return {
+    value: parsed,
+    usage: usageFromResponse(payload),
+  };
+}
+
+export async function interpretVoiceTranscript({
+  transcript,
+  apiKey,
+  fetchImpl = globalThis.fetch,
+  lunaModel = process.env.ASRA_LUNA_MODEL || DEFAULT_LUNA_MODEL,
+  terraModel = process.env.ASRA_TERRA_MODEL || DEFAULT_TERRA_MODEL,
+}) {
+  if (typeof fetchImpl !== "function") {
+    throw new Error("fetch implementation is unavailable.");
+  }
+
+  if (!apiKey || typeof apiKey !== "string") {
+    throw new Error("OPENAI_API_KEY is required.");
+  }
+
+  const normalizedTranscript = String(transcript || "").trim();
+  if (normalizedTranscript.length < 1 || normalizedTranscript.length > 500) {
+    throw new Error("Transcript length must be between 1 and 500 characters.");
+  }
+
+  const luna = await callInterpreterModel({
+    model: lunaModel,
+    role: "luna",
+    transcript: normalizedTranscript,
+    apiKey,
+    fetchImpl,
+  });
+
+  const lunaValue = normalizeInterpretation(luna.value, lunaModel, false);
+
+  if (!lunaValue.needs_terra) {
+    return {
+      ...lunaValue,
+      usage: luna.usage,
+      attempts: 1,
+    };
+  }
+
+  const terra = await callInterpreterModel({
+    model: terraModel,
+    role: "terra",
+    transcript: normalizedTranscript,
+    apiKey,
+    fetchImpl,
+  });
+
+  return {
+    ...normalizeInterpretation(terra.value, terraModel, true),
+    usage: addUsage(luna.usage, terra.usage),
+    attempts: 2,
+  };
+}
