@@ -15,8 +15,8 @@ android {
         applicationId = "com.rainbowphone89.asra"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.2.6"
+        versionCode = 14
+        versionName = "0.2.7"
 
         buildConfigField("String", "KAKAO_NATIVE_APP_KEY", "\"$kakaoNativeAppKey\"")
         buildConfigField("String", "KAKAO_USER_KEY", "\"$kakaoUserKey\"")
