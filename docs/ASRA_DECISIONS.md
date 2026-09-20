@@ -142,3 +142,21 @@ ASRA V1 remains an Android + iOS product, but implementation order changes to **
 Physical evidence note: KNSDK map rendering and the SDK's own current-location marker were observed on the Android device. This does not by itself prove ASRA canonical WGS84 is directly injected into KNSDK; that provider/coordinate boundary remains a Phase2 verification item.
 
 NEXT EXACT TASK: Android Phase2 deterministic destination → route → guidance-start path, without voice/LLM.
+
+
+## D-018 — 2026-09-20 — Phase4 Model Interpreter boundary
+
+Phase4 follows the existing MASTER contract exactly: **Natural Language → Structured Action Schema → Validation/Safety → Tool execution**. The deterministic Android parser used in v0.4.0–v0.4.4 is a fallback/fixture and will not be expanded phrase-by-phrase toward exhaustive Korean.
+
+Model Interpreter v1 is a **backend control-plane** component:
+- GPT-5.6 Luna is the default for simple intent/parameter extraction.
+- GPT-5.6 Terra is an escalation path for more complex navigation phrasing.
+- Responses API strict Structured Outputs constrain the model proposal.
+- Free-form model output never enters KNSDK.
+- Android local validation, provider candidate resolution, bound confirmation and device-local execution remain authoritative.
+- The OpenAI API key is server-side only and never embedded in Android.
+- v1 sends only the spoken-command transcript text to the model; raw audio, GPS coordinates, Kakao candidates/routes and KNSDK state remain excluded.
+- Model failure can fall back to the deterministic parser, visibly marked as fallback; ambiguity/unsupported output remains non-executing.
+- F20–F22 and external-beta data/permission/legal gates remain OPEN and unchanged.
+
+This decision implements, rather than changes, MASTER runtime roles: LOCAL/CODE for deterministic safety/execution, Luna for simple intent/parameters, Terra for multi-condition place/navigation reasoning. Sol/Astra are not used for ordinary single-destination commands.
