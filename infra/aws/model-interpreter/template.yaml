@@ -7,11 +7,27 @@ Parameters:
     Type: String
     Description: Secrets Manager ARN containing OPENAI_API_KEY and ASRA_BACKEND_DEV_TOKEN
 
+Globals:
+  Function:
+    Tags:
+      Project: ASRA
+      Environment: dev
+      Component: model-interpreter
+      ManagedBy: ChatGPTWork
+
 Resources:
   ModelInterpreterApi:
     Type: AWS::Serverless::HttpApi
     Properties:
       StageName: dev
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 5
+        ThrottlingRateLimit: 2
+      Tags:
+        Project: ASRA
+        Environment: dev
+        Component: model-interpreter
+        ManagedBy: ChatGPTWork
 
   ModelInterpreterFunction:
     Type: AWS::Serverless::Function
@@ -25,14 +41,20 @@ Resources:
         - x86_64
       MemorySize: 256
       Timeout: 20
+      ReservedConcurrentExecutions: 5
       Environment:
         Variables:
           ASRA_SECRET_ARN: !Ref SecretArn
           ASRA_LUNA_MODEL: gpt-5.6-luna
           ASRA_TERRA_MODEL: gpt-5.6-terra
       Policies:
-        - AWSSecretsManagerGetSecretValuePolicy:
-            SecretArn: !Ref SecretArn
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: ReadOnlyAsraModelInterpreterSecret
+              Effect: Allow
+              Action:
+                - secretsmanager:GetSecretValue
+              Resource: !Ref SecretArn
       Events:
         Health:
           Type: HttpApi
@@ -47,9 +69,26 @@ Resources:
             Path: /v1/interpret
             Method: POST
 
+  ModelInterpreterLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/asra-model-interpreter-dev
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: ASRA
+        - Key: Environment
+          Value: dev
+        - Key: Component
+          Value: model-interpreter
+        - Key: ManagedBy
+          Value: ChatGPTWork
+
 Outputs:
   ApiBaseUrl:
     Description: HTTPS base URL for Android ASRA_MODEL_INTERPRETER_URL
     Value: !Sub "https://${ModelInterpreterApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/dev"
   FunctionName:
     Value: !Ref ModelInterpreterFunction
+  SecretArn:
+    Value: !Ref SecretArn

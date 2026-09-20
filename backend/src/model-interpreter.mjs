@@ -127,6 +127,28 @@ function addUsage(a, b) {
   };
 }
 
+function outputTextFromResponse(payload) {
+  if (typeof payload?.output_text === "string" && payload.output_text.trim()) {
+    return payload.output_text;
+  }
+
+  for (const item of Array.isArray(payload?.output) ? payload.output : []) {
+    if (item?.type !== "message") continue;
+
+    for (const content of Array.isArray(item.content) ? item.content : []) {
+      if (content?.type === "refusal") {
+        throw new Error("OpenAI model refused the interpretation request.");
+      }
+      if (content?.type === "output_text" && typeof content.text === "string") {
+        const text = content.text.trim();
+        if (text) return text;
+      }
+    }
+  }
+
+  throw new Error("OpenAI response did not contain structured output text.");
+}
+
 async function callInterpreterModel({
   model,
   role,
@@ -187,15 +209,14 @@ async function callInterpreterModel({
   }
 
   if (payload?.status !== "completed") {
+    const reason = payload?.incomplete_details?.reason;
     throw new Error(
-      `OpenAI response did not complete: ${payload?.status || "unknown"}`,
+      `OpenAI response did not complete: ${payload?.status || "unknown"}` +
+        (reason ? ` (${reason})` : ""),
     );
   }
 
-  const outputText = payload?.output_text;
-  if (typeof outputText !== "string" || outputText.trim() === "") {
-    throw new Error("OpenAI response did not contain output_text.");
-  }
+  const outputText = outputTextFromResponse(payload);
 
   let parsed;
   try {

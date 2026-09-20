@@ -8,7 +8,17 @@ function fakeResponse(value, usage = { input_tokens: 20, output_tokens: 10, tota
     async json() {
       return {
         status: "completed",
-        output_text: JSON.stringify(value),
+        output: [
+          {
+            type: "message",
+            content: [
+              {
+                type: "output_text",
+                text: JSON.stringify(value),
+              },
+            ],
+          },
+        ],
         usage,
       };
     },
@@ -78,4 +88,29 @@ test("Luna escalation routes to Terra", async () => {
   assert.equal(result.model_used, "gpt-5.6-terra");
   assert.equal(result.escalated, true);
   assert.equal(result.attempts, 2);
+});
+
+test("model refusal fails closed", async () => {
+  await assert.rejects(
+    interpretVoiceTranscript({
+      transcript: "영주역으로 가자",
+      apiKey: "test",
+      fetchImpl: async () => ({
+        ok: true,
+        async json() {
+          return {
+            status: "completed",
+            output: [
+              {
+                type: "message",
+                content: [{ type: "refusal", refusal: "cannot comply" }],
+              },
+            ],
+            usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 },
+          };
+        },
+      }),
+    }),
+    /refused/,
+  );
 });
