@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 IMPLEMENTED, BUILD+PHYSICAL TEST PENDING**
 
 ## Phase 3 scope
 
@@ -52,8 +52,23 @@ Using v0.3.0 while guidance is not active:
 4. verify the recognized phrase appears on screen,
 5. verify TTS audibly says the acknowledgement containing the recognized phrase.
 
-PASS proves microphone permission + platform STT plumbing + TTS output on the physical Android device. It does not prove navigation command execution, which belongs to Phase4, nor audio coexistence during guidance, which is a later Phase3 milestone.
+Physical result: PASS. An initial transient input failure occurred, but retry recognized `풍기역으로 가자`; TTS audibly said the acknowledgement and the UI reported STT recognized / TTS playback requested. Faster delivery occasionally produced `풍경으로 가자`. This is retained as recognition-quality evidence for later robustness/100-scenario testing rather than patched with phrase-specific correction. M1 proves microphone permission + platform STT plumbing + TTS output on the physical Android device. It does not prove navigation command execution, which belongs to Phase4.
 
 ## Next exact task
 
-Sync C:\ASRA from main, build/install v0.3.0, perform the non-guidance Korean voice I/O physical test, and report the recognized phrase plus whether TTS was audible.
+Sync C:\ASRA from main, build/install v0.3.1, start guidance, then run the local voice I/O test while guidance stays active. Confirm STT+TTS work without ending guidance. If a navigation voice prompt overlaps, confirm navigation audio takes priority and ASRA voice can be used again after the prompt.
+
+
+## Milestone 2 — guidance voice coexistence baseline
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.3.1 keeps the existing local STT/TTS harness but allows it during active KNSDK guidance. It also adds a narrow native arbitration rule:
+- KNSDK `willPlayVoiceGuide` marks navigation voice active,
+- active ASRA TextToSpeech is stopped rather than competing with navigation speech,
+- active ASRA SpeechRecognizer listening is cancelled when navigation speech begins,
+- cancellation caused by navigation priority is not reported as a user-facing STT failure,
+- the ASRA voice-test button is re-enabled after `didFinishPlayVoiceGuide`,
+- speech still does not execute navigation actions and does not call an LLM.
+
+This is only a coexistence/preemption baseline. Real driving overlap timing, Bluetooth/HFP/A2DP, calls, background/screen-off, late audio chunks, and measured p50/p95 latency remain later Phase3/Phase8 evidence.
