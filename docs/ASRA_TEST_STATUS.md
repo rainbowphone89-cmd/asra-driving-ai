@@ -2,7 +2,7 @@
 
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 2 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 M2 PHYSICAL PASS / M3 REROUTE VALIDATION IN PROGRESS**
+Milestone: **ANDROID PHASE2 M2 PHYSICAL PASS / M3 FIELD CONFIRMATION DEFERRED / M4 STOP-RESTART IN PROGRESS**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,4 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.2.5, start guidance, safely deviate from the planned route, and verify off-route detection plus reroute application. Do not add voice/LLM yet; use a passenger or interact only while stopped.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.2.6, start guidance while stopped, request guidance stop with the active guidance button, verify clean end/recovery, then start guidance again. Do not add voice/LLM yet.
+
+| Android Phase2 M3 reroute field verification | PROVISIONAL / FIELD CONFIRMATION DEFERRED — current device observation suggests reroute behavior is working, but no moving-road physical PASS is claimed. User will report later if field behavior fails. |
+| Android Phase2 M4 explicit stop/restart build | IN PROGRESS — v0.2.6 reuses the guidance test button as an explicit stop control while guidance is active and relies on KNGuidance.stop() to end guidance before a fresh restart. |
