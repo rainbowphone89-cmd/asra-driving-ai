@@ -1,6 +1,8 @@
 val kakaoNativeAppKey = providers.gradleProperty("ASRA_KAKAO_NATIVE_APP_KEY").orElse("").get()
 val kakaoUserKey = providers.gradleProperty("ASRA_KAKAO_USER_KEY").orElse("asra-debug-user").get()
 val kakaoRestApiKey = providers.gradleProperty("ASRA_KAKAO_REST_API_KEY").orElse("").get()
+val modelInterpreterUrl = providers.gradleProperty("ASRA_MODEL_INTERPRETER_URL").orElse("").get()
+val modelInterpreterDevToken = providers.gradleProperty("ASRA_MODEL_INTERPRETER_DEV_TOKEN").orElse("").get()
 val manualDebugSigning = providers.gradleProperty("ASRA_MANUAL_DEBUG_SIGNING").orElse("false").get().toBoolean()
 
 plugins {
@@ -15,12 +17,14 @@ android {
         applicationId = "com.rainbowphone89.asra"
         minSdk = 26
         targetSdk = 36
-        versionCode = 27
-        versionName = "0.4.4"
+        versionCode = 28
+        versionName = "0.4.5"
 
         buildConfigField("String", "KAKAO_NATIVE_APP_KEY", "\"$kakaoNativeAppKey\"")
         buildConfigField("String", "KAKAO_USER_KEY", "\"$kakaoUserKey\"")
         buildConfigField("String", "KAKAO_REST_API_KEY", "\"$kakaoRestApiKey\"")
+        buildConfigField("String", "MODEL_INTERPRETER_URL", "\"$modelInterpreterUrl\"")
+        buildConfigField("String", "MODEL_INTERPRETER_DEV_TOKEN", "\"$modelInterpreterDevToken\"")
     }
 
     buildFeatures {
