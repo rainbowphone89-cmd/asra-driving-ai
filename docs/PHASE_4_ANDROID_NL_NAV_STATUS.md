@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1–5 PHYSICAL PASS / MILESTONE 6 HESITATION/FILLER ROBUSTNESS IN PROGRESS**
+Status: **MILESTONE 1–5 PHYSICAL PASS / MILESTONE 6 v0.4.2 FAIL → v0.4.3 FIX PENDING**
 
 ## Phase 4 contract
 
@@ -147,15 +147,30 @@ Status: **TEST FIRST / NO NEW CODE YET**
 
 The Phase4 plan explicitly requires hesitation handling. Before adding normalization rules, test the existing deterministic parser on a realistic filler-heavy command.
 
+## Milestone 6 physical finding
+
+FAIL on v0.4.2:
+- spoken form: `음... 그... 풍기역으로 가자`,
+- destination_query became `음 그 풍기역`,
+- validation remained VALID,
+- provider search returned NO_CANDIDATE,
+- confirmation stayed REQUIRED and execution stayed blocked, so the safety guard itself held.
+
+## v0.4.3 narrow fix
+
+v0.4.3 changes only deterministic pre-parse normalization:
+- repeated leading fillers such as `음`, `어`, `그`, `저기`, `있잖아`, `그러니까/그니까`, `뭐랄까` are stripped only when they occur at the beginning,
+- destination/action suffix parsing is otherwise unchanged,
+- validator, provider candidate resolution, confirmation requirement, and execution boundary are unchanged,
+- no LLM/API interpretation is added.
+
 ## Next exact task
 
-Using installed v0.4.2, say exactly:
+Build/install v0.4.3 and repeat `음... 그... 풍기역으로 가자`. PASS requires:
+- destination_query=`풍기역`,
+- search=RESOLVED,
+- proposed_candidate=`풍기역`,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
 
-`음... 그... 풍기역으로 가자`
-
-Report:
-- the displayed destination_query,
-- whether the real 풍기역 candidate resolves,
-- whether confirmation=REQUIRED remains in force.
-
-Do not say `네` in this test. If filler text leaks into destination_query or prevents correct candidate resolution, implement only a narrow filler-normalization layer in the next build.
+Do not confirm navigation in this retest.
