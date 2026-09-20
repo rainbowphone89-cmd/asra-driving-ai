@@ -14,7 +14,7 @@ $gradleVersion = '9.5.0'
 $gradleHome = Join-Path $toolRoot "gradle-$gradleVersion"
 $gradle = Join-Path $gradleHome 'bin\gradle.bat'
 
-$builtApk = Join-Path $androidRoot 'app\build\outputs\apk\debug\app-debug.apk'
+$builtApk = Join-Path $androidRoot 'app\build\outputs\apk\debug\app-debug-unsigned.apk'
 $outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.2.4.apk'
 $tempAlignedApk = Join-Path $asraLocalRoot 'ASRA-kakao-debug-v0.2.4-aligned.apk'
 
