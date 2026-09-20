@@ -1,8 +1,8 @@
 # ASRA TEST STATUS
 
 Updated: 2026-09-20  
-Current Phase: **ANDROID TRACK PHASE 3 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 CLOSED PASS / PHASE3 M1+M2+M4+M5 PASS / M3 DEFERRED / M6 AUDIO FOCUS IN PROGRESS**
+Current Phase: **ANDROID TRACK PHASE 4 IN PROGRESS / iOS DEFERRED**
+Milestone: **ANDROID PHASE2 + PHASE3 BASELINE CLOSED PASS / PHASE4 M1 SAFE ACTION SCHEMA IN PROGRESS**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,7 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.4, play background media, then trigger ASRA voice I/O. Verify media ducks during ASRA TTS and recovers when TTS finishes. Also confirm ordinary TTS still works with no background media.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.4.0, say `풍기역으로 가자`, and verify a VALID NAVIGATE_TO ActionSchema with destination_query=`풍기역` is displayed while execution remains blocked. No actual navigation should start from speech in M1.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
@@ -147,4 +147,6 @@ NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.4, play background m
 
 | Android Phase3 M5 user barge-in | PASS — v0.3.3 physical test confirmed active TTS stops immediately on a new voice action, the new phrase is recognized, and a new TTS acknowledgement plays. |
 
-| Android Phase3 M6 Android audio focus | IN PROGRESS — v0.3.4 requests transient-may-duck audio focus for ASRA speech, abandons focus on completion/error/barge-in/navigation preemption, and stops ASRA TTS on transient/permanent focus loss. |
+| Android Phase3 M6 Android audio focus | PASS — v0.3.4 physical test confirmed background media ducked during ASRA TTS, recovered afterward, and ASRA TTS remained normal without competing media. Android Phase3 baseline gate is closed; advanced BT/call/background/noisy-cabin cases remain deferred to Phase8. |
+
+| Android Phase4 M1 safe Action Schema | IN PROGRESS — v0.4.0 adds a local deterministic NAVIGATE_TO parser + validator for explicit Korean destination commands. Valid actions are previewed only; execution remains blocked in M1. |
