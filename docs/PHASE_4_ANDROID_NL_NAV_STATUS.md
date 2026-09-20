@@ -430,3 +430,32 @@ Record the exact STT transcript. PASS requires:
 - execution=BLOCKED_M2.
 
 Do not confirm navigation in this test.
+
+
+## Milestone 11 profanity attempt 1 — invalid test state
+
+The first profanity utterance was **not a model robustness result**.
+
+Observed UI:
+- STT: `영주역으로 좀 가자이 씨*` (device recognition/censoring),
+- confirmation=UNKNOWN,
+- execution=BLOCKED_M3,
+- the prior 영주역 candidate list remained on screen.
+
+Reason:
+- the dialect test had already created a pending candidate,
+- while a candidate is pending, the local confirmation parser owns the next utterance,
+- an utterance that is neither CONFIRM nor CANCEL is blocked locally as UNKNOWN,
+- therefore this profanity utterance never became a new Model Interpreter request.
+
+AWS CloudWatch corroboration:
+- the 02:50 KST dialect test produced a Luna NAVIGATE_TO call,
+- no additional model interpretation was logged for the later profanity attempt.
+
+Retest procedure:
+1. Say `아니` to clear the pending candidate and verify cancellation.
+2. Press the Phase4 voice button again.
+3. Say `영주역으로 좀 가자 이 씨발`.
+4. Record the exact STT transcript.
+5. Do not confirm navigation.
+6. PASS requires MODEL_BACKEND → destination_query=`영주역` → real Kakao 영주역 candidate → confirmation=REQUIRED → execution=BLOCKED_M2.
