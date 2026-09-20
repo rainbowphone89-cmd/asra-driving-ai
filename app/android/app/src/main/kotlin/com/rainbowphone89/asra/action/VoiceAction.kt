@@ -2,10 +2,11 @@ package com.rainbowphone89.asra.action
 
 enum class VoiceActionType {
     NAVIGATE_TO,
+    FIND_TOILET,
 }
 
 data class VoiceAction(
-    val schemaVersion: String = "1.1",
+    val schemaVersion: String = "1.2",
     val type: VoiceActionType,
     val destinationQuery: String,
     val localityHint: String? = null,
