@@ -105,7 +105,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Using the already-installed v0.4.5, test one remaining Phase4 language-coverage category without rebuilding: say `영주역으로 가이소`. Verify the STT transcript, model-backed destination_query=`영주역`, real Kakao 영주역 candidate, confirmation=REQUIRED, and execution remains blocked. Do not say `네` in this dialect robustness test.
+Using the already-installed v0.4.5, test one remaining model-backed robustness category that is less likely to be normalized away by STT: say `영주역으로 좀 가자 씨발`. Verify the exact STT transcript, model-backed destination_query=`영주역`, real Kakao 영주역 candidate, confirmation=REQUIRED, and execution remains blocked. Do not say `네`. The prior dialect utterance `영주역으로 가이소` was normalized by Android STT to `영주역으로 가세요`, so it proves the voice pipeline tolerated the dialect utterance but does not independently prove model-level dialect understanding.
 
 Android Phase1, Phase2, and the Android Phase3 baseline gate are closed. iOS catch-up remains deferred by D-017 until Android V1 is complete. Proceed with Android Phase4 structured natural-language actions; never execute free-form model output directly.
 
@@ -140,3 +140,12 @@ v0.4.5 physical-device PASS:
 - the guidance screen showed an active route to 영주역 (3.7 km / about 10 minutes in the captured state).
 
 No code or rebuild was required. The confirmation turn did not require a new model interpretation; CloudWatch showed no extra model call attributable to the local `네` confirmation turn. This proves the remote model proposal remains subordinate to the existing bound local confirmation/execution boundary.
+
+
+## Phase4 M11 dialect speech finding
+
+The physical dialect utterance `영주역으로 가이소` was recognized by Android STT as `영주역으로 가세요`. The model-backed pipeline then produced destination_query=`영주역`, resolved the real 영주역 candidate, and remained confirmation-gated.
+
+Classification:
+- speech-pipeline robustness: PASS,
+- model-interpreter dialect semantics: NOT INDEPENDENTLY PROVEN, because STT normalized the dialect before the backend received text.
