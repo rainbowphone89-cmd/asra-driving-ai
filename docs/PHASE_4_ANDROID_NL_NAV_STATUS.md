@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 + 2 + 3 + 4 PHYSICAL PASS / MILESTONE 5 STANDARD-KOREAN VARIANTS IN PROGRESS**
+Status: **MILESTONE 1–5 PHYSICAL PASS / MILESTONE 6 HESITATION/FILLER ROBUSTNESS IN PROGRESS**
 
 ## Phase 4 contract
 
@@ -133,17 +133,29 @@ Status: **TEST FIRST / NO NEW CODE YET**
 
 Before adding slang, dialect, hesitation or LLM-backed interpretation, test the existing deterministic parser across more ordinary Korean phrasings already in its supported grammar.
 
+## Milestone 5 physical result
+
+PASS on v0.4.2:
+- `영주역 가줘` produced destination_query=`영주역`, proposed the real 영주역 candidate, remained confirmation-gated, and `아니` cancelled without navigation.
+- `풍기역 길 안내해줘` produced destination_query=`풍기역`, proposed the real 풍기역 candidate, remained confirmation-gated, and `아니` cancelled without navigation.
+
+The observed behavior is correct: candidate/route recommendation can be prepared, but real navigation does not start until confirmation is accepted.
+
+## Milestone 6 — hesitation/filler robustness
+
+Status: **TEST FIRST / NO NEW CODE YET**
+
+The Phase4 plan explicitly requires hesitation handling. Before adding normalization rules, test the existing deterministic parser on a realistic filler-heavy command.
+
 ## Next exact task
 
-Using installed v0.4.2, test both:
-1. `영주역 가줘`
-2. `풍기역 길 안내해줘`
+Using installed v0.4.2, say exactly:
 
-For each command verify:
-- NAVIGATE_TO ActionSchema,
-- intended destination_query,
-- intended provider candidate proposed,
-- confirmation=REQUIRED,
-- answer `아니` and verify navigation does not start.
+`음... 그... 풍기역으로 가자`
 
-If both pass, close standard-Korean variants without a rebuild and move to the next language-robustness slice.
+Report:
+- the displayed destination_query,
+- whether the real 풍기역 candidate resolves,
+- whether confirmation=REQUIRED remains in force.
+
+Do not say `네` in this test. If filler text leaks into destination_query or prevents correct candidate resolution, implement only a narrow filler-normalization layer in the next build.
