@@ -17,14 +17,15 @@
     "usage"
   ],
   "properties": {
-    "schema_version": { "const": "1.0" },
-    "action_type": { "enum": ["NAVIGATE_TO", "UNSUPPORTED"] },
+    "schema_version": { "const": "1.2" },
+    "action_type": { "enum": ["NAVIGATE_TO", "FIND_TOILET", "UNSUPPORTED"] },
     "destination_query": { "type": ["string", "null"] },
     "locality_hint": { "type": ["string", "null"] },
     "needs_terra": { "type": "boolean" },
     "reason_code": {
       "enum": [
         "SIMPLE_NAVIGATION",
+        "TOILET_REQUEST",
         "COMPLEX_NAVIGATION",
         "AMBIGUOUS_REFERENCE",
         "UNSUPPORTED_INTENT"
