@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1–7 PHYSICAL PASS / M8 DETERMINISTIC PARSER BOUNDARY OBSERVED / MILESTONE 9 MODEL INTERPRETER V1 IN PROGRESS**
+Status: **MILESTONE 1–7 PHYSICAL PASS / M8 DETERMINISTIC PARSER BOUNDARY OBSERVED / MILESTONE 9 MODEL INTERPRETER V1 PHYSICAL PASS**
 
 ## Phase 4 contract
 
@@ -335,3 +335,36 @@ The OpenAI API key remains exclusively in AWS Secrets Manager and is never reque
 5. Say `영주역 좀 가줘`.
 6. PASS requires model-backed interpretation, destination_query=`영주역`, local validation=VALID, a real Kakao `영주역` proposed candidate, confirmation=REQUIRED, and execution still blocked.
 7. Do not say `네` in this first model-backed physical test.
+
+
+## Milestone 9 Android physical result
+
+Status: **PASS**
+
+v0.4.5 physical evidence confirms the model-backed Android path:
+- initial state: `interpreter_source=MODEL_BACKEND`, `interpretation=PENDING`, `execution=BLOCKED_MODEL_PENDING`,
+- resulting action: ActionSchema v1.1 / NAVIGATE_TO / destination_query=`영주역`,
+- local validation=VALID,
+- provider search=RESOLVED,
+- candidate_count=5,
+- proposed_candidate=`영주역`,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+No navigation was confirmed or executed in this gate.
+
+AWS CloudWatch at the same 02:33 KST physical-test window recorded two successful GPT-5.6 Luna NAVIGATE_TO interpretations, each with 393 input / 53 output / 446 total tokens and no escalation. Model latency was 2,840 ms and 2,121 ms respectively. This corroborates that the physical Android test reached the remote Luna interpreter rather than deterministic fallback.
+
+## Milestone 10 — model-backed confirmed navigation E2E
+
+Status: **TEST FIRST / NO NEW BUILD**
+
+The structured safety path has already been physically proven with deterministic commands in M3. M10 verifies that a remote-model proposal is bound to the same existing confirmation object before KNSDK execution.
+
+Next exact task:
+1. Keep v0.4.5 installed.
+2. Say `영주역 좀 가줘`.
+3. Wait until `proposed_candidate=영주역` and `confirmation=REQUIRED`.
+4. Say `네`.
+5. PASS requires real KNSDK guidance to start to the already-proposed 영주역 candidate.
+6. A second interpretation must not replace the pending candidate during the confirmation turn.
