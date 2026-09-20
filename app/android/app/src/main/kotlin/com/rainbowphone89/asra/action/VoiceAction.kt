@@ -5,9 +5,10 @@ enum class VoiceActionType {
 }
 
 data class VoiceAction(
-    val schemaVersion: String = "1.0",
+    val schemaVersion: String = "1.1",
     val type: VoiceActionType,
     val destinationQuery: String,
+    val localityHint: String? = null,
     val rawTranscript: String,
 )
 
@@ -17,7 +18,11 @@ object LocalVoiceActionParser {
     )
 
     private val leadingFillers = Regex(
-        """^(?:(?:음+|어+|그|저기|있잖아|그러니까|그니까|뭐랄까)[\s,.!?~…]*)+"""
+        """^(?:(?:음+|어+|응+|그|저기|있잖아|그러니까|그니까|뭐랄까)(?:[\s,.!?~…]+|$))+"""
+    )
+
+    private val localityQualifiedDestination = Regex(
+        """^(.+?)(?:에|에서|쪽에|근처에)\s*있는\s+(.+)$"""
     )
 
     fun parse(transcript: String): VoiceAction? {
@@ -33,16 +38,31 @@ object LocalVoiceActionParser {
 
         if (commandText.isEmpty()) return null
 
-        val destination = navigateSuffix
+        val rawDestination = navigateSuffix
             .replace(commandText, "")
             .trim()
             .trimEnd(',', '.', '!', '?', '~', '…')
 
-        if (destination.isEmpty() || destination == commandText) return null
+        if (rawDestination.isEmpty() || rawDestination == commandText) return null
+
+        val qualified = localityQualifiedDestination.matchEntire(rawDestination)
+        val localityHint = qualified
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+
+        val destination = qualified
+            ?.groupValues
+            ?.getOrNull(2)
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: rawDestination
 
         return VoiceAction(
             type = VoiceActionType.NAVIGATE_TO,
             destinationQuery = destination,
+            localityHint = localityHint,
             rawTranscript = transcript.trim(),
         )
     }
