@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 2/3/4 PHYSICAL PASS / MILESTONE 5 PROCESS-RESTART VALIDATION IN PROGRESS**
+Status: **MILESTONE 2/3/4/5 PHYSICAL PASS / MILESTONE 6 WAYPOINT VALIDATION IN PROGRESS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -146,7 +146,7 @@ Using installed v0.2.6, start guidance while stopped, force-stop ASRA from Andro
 
 ## Milestone 5 — process/cold-restart reconciliation
 
-Status: **TEST FIRST / NO NEW CODE YET**
+Status: **PHYSICAL PASS FOR CLEAN COLD-RESTART STATE**
 
 Purpose:
 - verify that an abrupt app process stop does not leave ASRA in a stale or contradictory navigation state after relaunch,
@@ -154,3 +154,21 @@ Purpose:
 - avoid implementing persistence/recovery behavior before observing the actual KNSDK/app restart boundary.
 
 Physical test uses the existing v0.2.6 build. Start guidance while stopped, force-stop the app from Android Settings, relaunch, inspect the state, then start a fresh route. If the state is coherent, no hotfix is required. If stale state, crash, or blocked navigation is observed, implement only the smallest reconciliation fix supported by the observed behavior.
+
+
+## Milestone 6 — waypoint primitive
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.2.7 adds a temporary Phase2 waypoint test harness without adding voice/LLM behavior:
+- normal destination search remains unchanged when no waypoint is selected,
+- the user can arm waypoint selection, search a place/address, and store one candidate as a waypoint,
+- the next normal destination selection converts both waypoint and goal from WGS84 to KATEC,
+- KNSDK.makeTripWithStart receives the waypoint through its vias list,
+- after guidance starts successfully, the temporary waypoint state is cleared.
+
+This validates the navigation provider primitive required later for voice commands such as adding a stopover. It is not the Phase4 natural-language action layer.
+
+## Next exact task
+
+Sync C:\ASRA from main, build/install v0.2.7, select one waypoint with the temporary waypoint control, then search/select a final destination and verify the route/guidance visibly goes through the waypoint before the final goal.
