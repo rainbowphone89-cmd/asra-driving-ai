@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 2 PHYSICAL PASS / M3 FIELD CONFIRMATION DEFERRED / M4 STOP-RESTART VALIDATION IN PROGRESS**
+Status: **MILESTONE 2/3/4 PHYSICAL PASS / MILESTONE 5 PROCESS-RESTART VALIDATION IN PROGRESS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -122,12 +122,12 @@ v0.2.5 adds user-visible/log observability for the existing KNSDK reroute lifecy
 - off-route detected,
 - new route applied.
 
-The moving-road physical gate remains deferred. Current device observation is sufficient to continue development, but no completed physical PASS is claimed until a later field test confirms a real off-route event and subsequent route-change application.
+Physical-device observation confirmed route recalculation and continuation on the new route. Milestone 3 is PASS.
 
 
 ## Milestone 4 — explicit guidance stop / restart
 
-Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **PHYSICAL PASS**
 
 v0.2.6 changes only the Phase2 test harness around active guidance:
 - the existing guidance button remains available while guidance is active,
@@ -141,4 +141,16 @@ This milestone validates the Phase2 stop/start state boundary before later proce
 
 ## Next exact task
 
-Sync C:\ASRA from main, build/install v0.2.6, start guidance while stopped, press the active guidance button to stop, verify the guidance UI ends and search controls recover, then start guidance again and verify a fresh guidance session starts normally.
+Using installed v0.2.6, start guidance while stopped, force-stop ASRA from Android Settings, relaunch it, and verify there is no stale active-guidance UI/state and that a new destination search and guidance session can start. Observe first; do not add process-recovery code unless this test exposes a failure.
+
+
+## Milestone 5 — process/cold-restart reconciliation
+
+Status: **TEST FIRST / NO NEW CODE YET**
+
+Purpose:
+- verify that an abrupt app process stop does not leave ASRA in a stale or contradictory navigation state after relaunch,
+- verify fresh destination search and guidance can start after relaunch,
+- avoid implementing persistence/recovery behavior before observing the actual KNSDK/app restart boundary.
+
+Physical test uses the existing v0.2.6 build. Start guidance while stopped, force-stop the app from Android Settings, relaunch, inspect the state, then start a fresh route. If the state is coherent, no hotfix is required. If stale state, crash, or blocked navigation is observed, implement only the smallest reconciliation fix supported by the observed behavior.
