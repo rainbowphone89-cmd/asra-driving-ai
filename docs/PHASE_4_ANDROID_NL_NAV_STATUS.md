@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1–6 PHYSICAL PASS / MILESTONE 7 CONTEXTUAL LOCATION QUALIFIER IN PROGRESS**
+Status: **MILESTONE 1–7 PHYSICAL PASS / MILESTONE 8 COLLOQUIAL SOFTENER ROBUSTNESS IN PROGRESS**
 
 ## Phase 4 contract
 
@@ -208,3 +208,36 @@ PASS requires:
 - execution=BLOCKED_M2.
 
 Do not say `네` in this retest.
+
+
+## Milestone 7 physical result
+
+PASS on v0.4.4:
+- ActionSchema v1.1 was displayed,
+- contextual location text was separated into a clean destination_query and locality_hint,
+- search=RESOLVED,
+- the intended station was proposed,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+The contextual hint did not authorize navigation by itself.
+
+## Milestone 8 — colloquial softener robustness
+
+Status: **TEST FIRST / NO NEW CODE YET**
+
+The Phase4 plan also requires everyday non-canonical Korean. Before adding more grammar, test a common softener that often appears between destination and command.
+
+## Next exact task
+
+Using installed v0.4.4, say:
+
+`영주역 좀 가줘`
+
+Report:
+- destination_query exactly as displayed,
+- whether the real 영주역 candidate resolves,
+- whether confirmation=REQUIRED,
+- whether execution remains BLOCKED_M2.
+
+Do not say `네`. If `좀` leaks into destination_query or breaks candidate resolution, implement only a narrow softener-normalization fix.
