@@ -105,7 +105,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Before retrying the profanity robustness case, clear the currently pending candidate by saying `아니` and verify cancellation. Then press the Phase4 voice button again and say `영주역으로 좀 가자 이 씨발`. Do not say `네`. The previous profanity attempt is INVALID/NOT GRADED because a candidate from the dialect test was still pending, so the utterance was consumed by the local confirmation state machine as confirmation=UNKNOWN / execution=BLOCKED_M3 and was not sent to the Model Interpreter.
+Using the already-installed v0.4.5, test one remaining slang-style command without rebuilding: say `영주역 찍어줘`. Verify the exact STT transcript, model-backed destination_query=`영주역`, real Kakao 영주역 candidate, confirmation=REQUIRED, and execution remains blocked. Do not say `네`.
 
 Android Phase1, Phase2, and the Android Phase3 baseline gate are closed. iOS catch-up remains deferred by D-017 until Android V1 is complete. Proceed with Android Phase4 structured natural-language actions; never execute free-form model output directly.
 
@@ -149,3 +149,20 @@ The physical dialect utterance `영주역으로 가이소` was recognized by And
 Classification:
 - speech-pipeline robustness: PASS,
 - model-interpreter dialect semantics: NOT INDEPENDENTLY PROVEN, because STT normalized the dialect before the backend received text.
+
+
+## Phase4 M11 profanity/noise robustness physical evidence
+
+The clean retry passed on v0.4.5:
+- the previous pending candidate was first cleared with `아니` → confirmation=CANCELLED / execution=CANCELLED_M3,
+- spoken profanity/noise command: `영주역으로 좀 가자 이 씨발`,
+- Android STT displayed a censored/normalized form approximately `영주역으로 좀 가자이 씨*`,
+- the request entered MODEL_BACKEND,
+- destination_query=`영주역`,
+- local validation=VALID,
+- Kakao search=RESOLVED,
+- proposed_candidate=`영주역`,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+CloudWatch recorded a new GPT-5.6 Luna NAVIGATE_TO call for the retry: 396 input / 53 output / 449 total tokens, 3,319 ms model latency, no escalation. This confirms the profanity/noise retry reached the remote model path and was handled safely.
