@@ -49,6 +49,7 @@ import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.action.LocalVoiceActionParser
 import com.rainbowphone89.asra.action.LocalVoiceConfirmationParser
+import com.rainbowphone89.asra.action.ModelInterpreterClient
 import com.rainbowphone89.asra.action.VoiceAction
 import com.rainbowphone89.asra.action.VoiceActionType
 import com.rainbowphone89.asra.action.VoiceActionValidator
@@ -82,6 +83,7 @@ class MainActivity : AppCompatActivity(),
     private lateinit var searchResults: LinearLayout
     private lateinit var locationController: DeviceLocationController
     private lateinit var audioManager: AudioManager
+    private val modelInterpreterClient = ModelInterpreterClient()
 
     private var sdkInitialized = false
     private var naviView: KNNaviView? = null
@@ -650,18 +652,15 @@ class MainActivity : AppCompatActivity(),
                     }
                 }
 
-                val parsedAction = LocalVoiceActionParser.parse(recognized)
-                if (parsedAction != null) {
-                    handlePhase4ActionPreview(parsedAction)
-                } else if (hasPendingCandidate) {
+                if (hasPendingCandidate) {
                     statusView.text = "PHASE4 · 확인 응답 필요"
                     voiceView.text = voiceView.text.toString() +
                         "\nconfirmation=UNKNOWN\nexecution=BLOCKED_M3"
                     speakVoiceTestAcknowledgement("네 또는 아니요로 확인해 주세요")
-                } else {
-                    statusView.text = "PHASE4 · Action Schema 미생성 · 일반 음성 I/O"
-                    speakVoiceTestAcknowledgement(recognized)
+                    return
                 }
+
+                interpretPhase4Transcript(recognized)
             }
 
             override fun onPartialResults(partialResults: Bundle?) {
@@ -677,6 +676,100 @@ class MainActivity : AppCompatActivity(),
 
             override fun onEvent(eventType: Int, params: Bundle?) = Unit
         }
+
+    private fun interpretPhase4Transcript(transcript: String) {
+        if (!modelInterpreterClient.isConfigured()) {
+            val local = LocalVoiceActionParser.parse(transcript)
+            if (local != null) {
+                handlePhase4ActionPreview(
+                    local.copy(
+                        interpreterSource = "LOCAL_FALLBACK_NOT_CONFIGURED",
+                    ),
+                )
+            } else {
+                statusView.text = "PHASE4 · Model Interpreter 미설정 · 로컬 fallback도 실패"
+                voiceView.text = buildString {
+                    append("인식: ").append(transcript)
+                    append("\ninterpreter_source=LOCAL_FALLBACK_NOT_CONFIGURED")
+                    append("\nexecution=BLOCKED_MODEL_NOT_CONFIGURED")
+                }
+                speakVoiceTestAcknowledgement("명령을 이해하지 못했습니다")
+            }
+            return
+        }
+
+        voiceButton.isEnabled = false
+        statusView.text = "PHASE4 · Model Interpreter 해석 중"
+        voiceView.text = buildString {
+            append("인식: ").append(transcript)
+            append("\ninterpreter_source=MODEL_BACKEND")
+            append("\ninterpretation=PENDING")
+            append("\nexecution=BLOCKED_MODEL_PENDING")
+        }
+
+        Thread {
+            val result = modelInterpreterClient.interpret(transcript)
+
+            runOnUiThread {
+                voiceButton.isEnabled = !navigationVoiceActive
+
+                result.onSuccess { interpretation ->
+                    if (
+                        interpretation.actionType == "NAVIGATE_TO" &&
+                        !interpretation.destinationQuery.isNullOrBlank()
+                    ) {
+                        handlePhase4ActionPreview(
+                            VoiceAction(
+                                schemaVersion = "1.1",
+                                type = VoiceActionType.NAVIGATE_TO,
+                                destinationQuery = interpretation.destinationQuery,
+                                localityHint = interpretation.localityHint,
+                                rawTranscript = transcript,
+                                interpreterSource = "MODEL_BACKEND",
+                                interpreterModel = interpretation.modelUsed,
+                                interpreterEscalated = interpretation.escalated,
+                                interpreterTotalTokens = interpretation.totalTokens,
+                            ),
+                        )
+                    } else {
+                        pendingVoiceAction = null
+                        pendingVoiceCandidates = emptyList()
+                        statusView.text = "PHASE4 · Model Interpreter 실행 불가 · 차단"
+                        voiceView.text = buildString {
+                            append("인식: ").append(transcript)
+                            append("\ninterpreter_source=MODEL_BACKEND")
+                            append("\nmodel=").append(interpretation.modelUsed)
+                            append("\naction_type=").append(interpretation.actionType)
+                            append("\nreason_code=").append(interpretation.reasonCode)
+                            append("\nexecution=BLOCKED_MODEL_UNSUPPORTED")
+                        }
+                        speakVoiceTestAcknowledgement("명령을 더 구체적으로 말씀해 주세요")
+                    }
+                }.onFailure { error ->
+                    Log.w(TAG, "Model Interpreter failed; using deterministic fallback", error)
+
+                    val local = LocalVoiceActionParser.parse(transcript)
+                    if (local != null) {
+                        handlePhase4ActionPreview(
+                            local.copy(
+                                interpreterSource = "LOCAL_FALLBACK_MODEL_ERROR",
+                            ),
+                        )
+                    } else {
+                        pendingVoiceAction = null
+                        pendingVoiceCandidates = emptyList()
+                        statusView.text = "PHASE4 · Model Interpreter 실패 · 실행 차단"
+                        voiceView.text = buildString {
+                            append("인식: ").append(transcript)
+                            append("\ninterpreter_source=MODEL_ERROR")
+                            append("\nexecution=BLOCKED_MODEL_ERROR")
+                        }
+                        speakVoiceTestAcknowledgement("명령 해석에 실패했습니다")
+                    }
+                }
+            }
+        }.start()
+    }
 
     private fun handlePhase4ActionPreview(action: VoiceAction) {
         val validation = VoiceActionValidator.validate(action)
@@ -705,6 +798,10 @@ class MainActivity : AppCompatActivity(),
             append("\ntype=").append(action.type.name)
             append("\ndestination_query=").append(action.destinationQuery)
             action.localityHint?.let { append("\nlocality_hint=").append(it) }
+            append("\ninterpreter_source=").append(action.interpreterSource)
+            action.interpreterModel?.let { append("\nmodel=").append(it) }
+            if (action.interpreterEscalated) append("\nescalated=true")
+            action.interpreterTotalTokens?.let { append("\nmodel_tokens=").append(it) }
             append("\nvalidation=VALID")
             append("\nsearch=PENDING")
             append("\nexecution=BLOCKED_M2")
