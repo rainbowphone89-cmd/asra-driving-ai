@@ -495,6 +495,18 @@ class MainActivity : AppCompatActivity(),
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     private fun ensureMicrophoneAndStartVoiceTest() {
+        if (navigationVoiceActive) {
+            statusView.text = "PHASE3 · 내비 음성 안내 중 · 잠시 후 다시 말해주세요"
+            return
+        }
+
+        if (textToSpeech?.isSpeaking == true) {
+            textToSpeech?.stop()
+            currentVoiceUtteranceId = null
+            voiceView.text = "ASRA TTS: 사용자 새 발화로 중단됨"
+            Log.i(TAG, "ASRA TTS stopped for user barge-in")
+        }
+
         if (!hasMicrophonePermission()) {
             requestPermissions(
                 arrayOf(Manifest.permission.RECORD_AUDIO),
