@@ -566,19 +566,26 @@ class MainActivity : AppCompatActivity(),
 
     override fun guidanceCheckingRouteChange(guidance: KNGuidance) {
         naviView?.guidanceCheckingRouteChange(guidance)
+        statusView.text = "PHASE2 · 경로 재탐색 확인 중"
+        Log.i(TAG, "Guidance checking route change")
     }
 
     override fun guidanceRouteUnchanged(guidance: KNGuidance) {
         naviView?.guidanceRouteUnchanged(guidance)
+        statusView.text = "PHASE2 · 기존 경로 유지"
+        Log.i(TAG, "Guidance route unchanged")
     }
 
     override fun guidanceRouteUnchangedWithError(guidance: KNGuidance, error: KNError) {
         naviView?.guidanceRouteUnchangedWithError(guidance, error)
+        statusView.text = "PHASE2 · 경로 재탐색 실패 · " + error.code
         Log.w(TAG, "Guidance route unchanged with error code=" + error.code + " message=" + error.msg)
     }
 
     override fun guidanceOutOfRoute(guidance: KNGuidance) {
         naviView?.guidanceOutOfRoute(guidance)
+        statusView.text = "PHASE2 · 경로 이탈 감지 · 재탐색 대기"
+        Log.i(TAG, "Guidance out of route")
     }
 
     override fun guidanceRouteChanged(
@@ -590,6 +597,8 @@ class MainActivity : AppCompatActivity(),
         changeReason: KNGuideRouteChangeReason,
     ) {
         naviView?.guidanceRouteChanged(guidance)
+        statusView.text = "PHASE2 · 경로 재탐색 적용됨"
+        Log.i(TAG, "Guidance route changed reason=" + changeReason)
     }
 
     override fun guidanceDidUpdateIndoorRoute(
