@@ -2,7 +2,7 @@
 
 Last Updated: 2026-09-20  
 Project: ASRA V1  
-Official Local Root: D:\ASRA  
+Official Local Root: C:\ASRA  
 GitHub: rainbowphone89-cmd/asra-driving-ai (Private)  
 Connection: 아스라 / rainbowphone89-cmd  
 Branch: main
@@ -12,7 +12,7 @@ Branch: main
 **ANDROID TRACK — PHASE 2 IN PROGRESS / MILESTONE 2 PHYSICAL PASS**  
 **iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-017)**
 
-Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 place/address search and real guidance are physically verified. v0.2.3 also proved the first non-guidance 현재 위치 확인 recenters to the correct current-location marker. A smaller repeat-action issue was found: after manually panning away while stationary, another button press may wait for a new location callback instead of returning immediately. Active-guidance tracking is separately healthy and returns to current-position tracking after manual pan/zoom idle. v0.2.4 immediately recenters from the already-known lastLocation before requesting a fresh fix, only when guidance is not active. GitHub Actions run 35459525105 passed. Local debug builds now use explicit post-build zipalign/apksigner signing to avoid repeating the previous packageDebug signing stall.
+Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 place/address search and real guidance are physically verified. v0.2.3 also proved the first non-guidance 현재 위치 확인 recenters to the correct current-location marker. A smaller repeat-action issue was found: after manually panning away while stationary, another button press may wait for a new location callback instead of returning immediately. Active-guidance tracking is separately healthy and returns to current-position tracking after manual pan/zoom idle. v0.2.4 immediately recenters from the already-known lastLocation before requesting a fresh fix, only when guidance is not active. GitHub Actions run 35459525105 passed. Local debug builds use explicit post-build zipalign/apksigner signing. The manual-signing path consumes app-debug-unsigned.apk. The official local workspace has moved from the removable D: drive to C:\ASRA after D: developed exFAT filesystem corruption; D: is retired from ASRA development.
 
 ## Commit references
 
@@ -92,11 +92,11 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Sync D:\ASRA with main, run scripts\build-android-kakao-debug.ps1 to produce the secret-injected v0.2.4 APK, install it, manually pan the non-guidance map away, then press "현재 위치 확인" and verify immediate return to the stored current-location marker. Do not add a separate non-guidance idle auto-follow timer or change search/guidance behavior in this check.
+Create/sync C:\ASRA from main, run scripts\build-android-kakao-debug.ps1 to produce the secret-injected v0.2.4 APK, install it, manually pan the non-guidance map away, then press "현재 위치 확인" and verify immediate return to the stored current-location marker. Do not add a separate non-guidance idle auto-follow timer or change search/guidance behavior in this check.
 
 Android Phase1 is closed. iOS Phase1 remains deferred by D-017. Start only the first Android Phase2 milestone; do not jump to voice/AI.
 
 ## Resume procedure
 
 Read MASTER → PHASE MODEL PLAN → HANDOFF → DECISIONS → TEST_STATUS → COST_LEDGER → FEASIBILITY → ADR → original AUDIT → AUDIT_CORRECTIONS.
-Inspect actual main HEAD. Inspect D:\ASRA only if a Windows connection exists; preserve dirty local work. Do not recreate bootstrap.
+Inspect actual main HEAD. Inspect C:\ASRA only if a Windows connection exists; preserve dirty local work. Do not use D: for ASRA development. Do not recreate bootstrap.
