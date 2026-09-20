@@ -108,4 +108,4 @@ Build-repair and physical evidence:
 
 ## Next exact task
 
-Sync D:\ASRA with main, build/install a fresh secret-injected v0.2.4 APK, manually pan the non-guidance map away, then press 현재 위치 확인 and verify immediate return to the already-known current-location marker. Preserve existing search/guidance behavior. Do not add a separate non-guidance idle auto-follow timer in this check.
+Create/sync C:\ASRA from main, build/install a fresh secret-injected v0.2.4 APK, manually pan the non-guidance map away, then press 현재 위치 확인 and verify immediate return to the already-known current-location marker. Preserve existing search/guidance behavior. Do not add a separate non-guidance idle auto-follow timer in this check.
