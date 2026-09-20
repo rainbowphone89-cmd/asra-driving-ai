@@ -37,7 +37,18 @@ async function loadSecret() {
 }
 
 function requestPath(event) {
-  return event?.rawPath || event?.requestContext?.http?.path || "/";
+  const path = event?.rawPath || event?.requestContext?.http?.path || "/";
+  const stage = String(event?.requestContext?.stage || "");
+  const stagePrefix = stage && stage !== "$default" ? `/${stage}` : "";
+
+  if (
+    stagePrefix &&
+    (path === stagePrefix || path.startsWith(`${stagePrefix}/`))
+  ) {
+    return path.slice(stagePrefix.length) || "/";
+  }
+
+  return path;
 }
 
 function requestMethod(event) {
