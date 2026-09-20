@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 2 PHYSICAL PASS / MILESTONE 3 REROUTE VALIDATION IN PROGRESS**
+Status: **MILESTONE 2 PHYSICAL PASS / M3 FIELD CONFIRMATION DEFERRED / M4 STOP-RESTART VALIDATION IN PROGRESS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -122,4 +122,23 @@ v0.2.5 adds user-visible/log observability for the existing KNSDK reroute lifecy
 - off-route detected,
 - new route applied.
 
-The physical gate is to observe a real off-route event and subsequent route-change application during guidance. This is a core Phase2 navigation requirement from the master execution plan, unlike the deferred non-guidance manual camera-recenter UX.
+The moving-road physical gate remains deferred. Current device observation is sufficient to continue development, but no completed physical PASS is claimed until a later field test confirms a real off-route event and subsequent route-change application.
+
+
+## Milestone 4 — explicit guidance stop / restart
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.2.6 changes only the Phase2 test harness around active guidance:
+- the existing guidance button remains available while guidance is active,
+- while active it becomes an explicit guidance-stop control,
+- stop requests call KNGuidance.stop(),
+- guidanceGuideEnded remains the single state-reset callback,
+- search controls are re-enabled only after guidance is no longer active,
+- a subsequent destination selection or deterministic regression route can start a fresh guidance session.
+
+This milestone validates the Phase2 stop/start state boundary before later process-death reconciliation. It does not add voice/LLM behavior.
+
+## Next exact task
+
+Sync C:\ASRA from main, build/install v0.2.6, start guidance while stopped, press the active guidance button to stop, verify the guidance UI ends and search controls recover, then start guidance again and verify a fresh guidance session starts normally.
