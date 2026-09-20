@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity(),
         guideButton = Button(this).apply {
             text = "회귀 테스트 길안내 · 강남역"
             isEnabled = false
-            setOnClickListener { startDeterministicTestGuidance() }
+            setOnClickListener { toggleGuidance() }
         }
         panel.addView(title)
         panel.addView(statusView)
@@ -353,10 +353,29 @@ class MainActivity : AppCompatActivity(),
 
 
     private fun updateInteractionState() {
-        val ready = sdkInitialized && naviView != null && lastLocation != null && !guidanceActive
-        if (::guideButton.isInitialized) guideButton.isEnabled = ready
-        if (::searchButton.isInitialized) searchButton.isEnabled = ready
+        val navigationReady = sdkInitialized && naviView != null && lastLocation != null
+        val searchReady = navigationReady && !guidanceActive
+        if (::guideButton.isInitialized) guideButton.isEnabled = navigationReady
+        if (::searchButton.isInitialized) searchButton.isEnabled = searchReady
         if (::searchInput.isInitialized) searchInput.isEnabled = !guidanceActive
+    }
+
+    private fun toggleGuidance() {
+        if (!guidanceActive) {
+            startDeterministicTestGuidance()
+            return
+        }
+
+        val guidance = KNSDK.sharedGuidance()
+        if (guidance == null) {
+            statusView.text = "PHASE2 · 길안내 종료 실패"
+            Log.w(TAG, "Guidance stop requested but sharedGuidance was null")
+            return
+        }
+
+        statusView.text = "PHASE2 · 길안내 종료 요청"
+        Log.i(TAG, "Guidance stop requested")
+        guidance.stop()
     }
 
     private fun searchDestinationCandidates() {
@@ -536,7 +555,7 @@ class MainActivity : AppCompatActivity(),
                         guidance.citsGuideDelegate = this@MainActivity
 
                         guidanceActive = true
-                        guideButton.text = "길안내 중 · " + destinationName
+                        guideButton.text = "길안내 종료 · " + destinationName
                         updateInteractionState()
 
                         val primary = routes.first()
