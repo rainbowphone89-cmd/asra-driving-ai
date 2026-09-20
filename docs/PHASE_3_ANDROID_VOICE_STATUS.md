@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 BASELINE PASS / MILESTONE 3 NOT OBSERVED-DEFERRED / MILESTONE 4 LATENCY BASELINE IN PROGRESS**
+Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 BASELINE PASS / MILESTONE 3 NOT OBSERVED-DEFERRED / MILESTONE 4 LATENCY PASS / MILESTONE 5 BARGE-IN IN PROGRESS**
 
 ## Phase 3 scope
 
@@ -83,7 +83,7 @@ The v0.3.1 code already implements the intended local priority rule. The remaini
 
 ## Milestone 4 — local voice latency baseline
 
-Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **PHYSICAL PASS**
 
 v0.3.2 adds callback-based timing instrumentation without changing voice behavior:
 - button tap → SpeechRecognizer ready,
@@ -95,4 +95,22 @@ The values are shown in the existing status/voice UI and are intended for 3 quic
 
 ## Next exact task
 
-Build/install v0.3.2, run three non-guidance Korean voice-I/O trials, and report the four displayed latency values for each trial plus whether STT/TTS still behave normally.
+Physical baseline captured. User-reported speech-end→STT samples: 147, 123, 138 ms. Three additional video-recorded samples: mic-ready 87/77/73 ms; speech-end→STT 111/142/130 ms; STT→TTS audible start 13/17/13 ms; speech-end→audible TTS 124/159/144 ms. Across all six STT samples, mean ≈132 ms with 111–147 ms range. These are local Android callback timings and are not the final ASRA end-to-end voice latency.
+
+
+## Milestone 5 — user barge-in interruption
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.3.3 adds a narrow interruption behavior required by the Phase3 plan:
+- if ASRA local TTS is still speaking when the user initiates another voice test, the current TTS is stopped immediately,
+- the previous utterance id is cleared,
+- the app then starts a fresh SpeechRecognizer cycle,
+- navigation voice still has higher priority than this user barge-in path,
+- no speech-to-navigation action and no LLM/API call is added.
+
+Physical PASS requires: long first acknowledgement is audibly cut off by the second voice-button press, the second spoken phrase is recognized, and a new acknowledgement is spoken.
+
+## Next exact task
+
+Build/install v0.3.3 and perform one barge-in test: trigger a long TTS acknowledgement, press voice I/O again before it finishes, speak a different phrase, and verify cut-off → new STT → new TTS.
