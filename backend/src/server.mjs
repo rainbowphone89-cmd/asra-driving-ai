@@ -1,5 +1,5 @@
 import http from "node:http";
-import { interpretVoiceTranscript } from "./model-interpreter.mjs";
+import { interpretVoiceTranscript, safeInterpreterError } from "./model-interpreter.mjs";
 
 const port = Number(process.env.PORT || 8787);
 const host = process.env.HOST || "127.0.0.1";
@@ -88,15 +88,17 @@ const server = http.createServer(async (req, res) => {
 
     sendJson(res, 200, result);
   } catch (error) {
+    const safe = safeInterpreterError(error);
     console.error(
       JSON.stringify({
         event: "model_interpretation_error",
-        message: error instanceof Error ? error.message : String(error),
+        code: safe.code,
       }),
     );
     sendJson(res, 400, {
       error: "interpretation_failed",
-      message: error instanceof Error ? error.message : String(error),
+      code: safe.code,
+      message: safe.message,
     });
   }
 });

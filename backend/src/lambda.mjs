@@ -1,9 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import { GetSecretValueCommand, SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
-import { interpretVoiceTranscript } from "./model-interpreter.mjs";
-
-const secrets = new SecretsManagerClient({});
-let cachedSecret = null;
+import { interpretVoiceTranscript, safeInterpreterError } from "./model-interpreter.mjs";
+import { loadRuntimeSecret } from "./runtime-secret.mjs";
 
 function jsonResponse(statusCode, body) {
   return {
@@ -20,20 +17,6 @@ function sameToken(expected, supplied) {
   const a = Buffer.from(String(expected || ""), "utf8");
   const b = Buffer.from(String(supplied || ""), "utf8");
   return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
-}
-
-async function loadSecret() {
-  if (cachedSecret) return cachedSecret;
-  const secretArn = process.env.ASRA_SECRET_ARN || "";
-  if (!secretArn) throw new Error("ASRA_SECRET_ARN is not configured.");
-  const response = await secrets.send(new GetSecretValueCommand({ SecretId: secretArn }));
-  if (!response.SecretString) throw new Error("ASRA model-interpreter secret has no SecretString.");
-  const parsed = JSON.parse(response.SecretString);
-  const apiKey = String(parsed.OPENAI_API_KEY || "").trim();
-  const devToken = String(parsed.ASRA_BACKEND_DEV_TOKEN || "").trim();
-  if (!apiKey || !devToken) throw new Error("Secret must contain OPENAI_API_KEY and ASRA_BACKEND_DEV_TOKEN.");
-  cachedSecret = { apiKey, devToken };
-  return cachedSecret;
 }
 
 function requestPath(event) {
@@ -79,13 +62,18 @@ export async function handler(event) {
   }
 
   try {
-    const secret = await loadSecret();
+    const secret = await loadRuntimeSecret();
     if (!sameToken(secret.devToken, bearerToken(event))) {
       return jsonResponse(401, { error: "unauthorized" });
     }
     const body = JSON.parse(event?.body || "{}");
     const transcript = typeof body.transcript === "string" ? body.transcript.trim() : "";
-    const result = await interpretVoiceTranscript({ transcript, apiKey: secret.apiKey });
+    const started = performance.now();
+    const result = await interpretVoiceTranscript({
+      transcript,
+      apiKey: secret.apiKey,
+      onModelCall: (metadata) => console.log(JSON.stringify({ event: "model_call", ...metadata })),
+    });
     console.log(JSON.stringify({
       event: "model_interpretation",
       model: result.model_used,
@@ -94,16 +82,20 @@ export async function handler(event) {
       input_tokens: result.usage.input_tokens,
       output_tokens: result.usage.output_tokens,
       total_tokens: result.usage.total_tokens,
+      attempts: result.attempts,
+      latency_ms: Math.round(performance.now() - started),
     }));
     return jsonResponse(200, result);
   } catch (error) {
+    const safe = safeInterpreterError(error);
     console.error(JSON.stringify({
       event: "model_interpretation_error",
-      message: error instanceof Error ? error.message : String(error),
+      code: safe.code,
     }));
     return jsonResponse(400, {
       error: "interpretation_failed",
-      message: error instanceof Error ? error.message : String(error),
+      code: safe.code,
+      message: safe.message,
     });
   }
 }

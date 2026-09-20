@@ -4,6 +4,19 @@ const DEFAULT_TERRA_MODEL = "gpt-5.6-terra";
 
 export const MODEL_ACTION_SCHEMA_VERSION = "1.0";
 
+class InterpreterError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+export function safeInterpreterError(error) {
+  return error instanceof InterpreterError
+    ? { code: error.code, message: error.message }
+    : { code: "interpretation_failed", message: "Model interpretation failed. Please retry." };
+}
+
 const structuredOutputSchema = {
   type: "object",
   additionalProperties: false,
@@ -67,6 +80,7 @@ function systemInstructions(role) {
       "You are the escalation interpreter for more complex Korean phrasing.",
       "If one clear final destination can still be safely extracted, return NAVIGATE_TO.",
       "If the request cannot be represented as the current single-destination NAVIGATE_TO contract, return UNSUPPORTED.",
+      "Never silently discard a requested waypoint, route option, or other constraint just to extract the final destination. Such requests are UNSUPPORTED in this contract.",
       "Set needs_terra=false because this is already the Terra escalation.",
     );
   }
@@ -75,8 +89,18 @@ function systemInstructions(role) {
 }
 
 function normalizeInterpretation(value, modelUsed, escalated) {
-  if (!value || typeof value !== "object") {
-    throw new Error("Model interpreter returned a non-object result.");
+  const required = structuredOutputSchema.required;
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).length !== required.length ||
+      !required.every((key) => Object.hasOwn(value, key)) ||
+      value.schema_version !== MODEL_ACTION_SCHEMA_VERSION ||
+      typeof value.needs_terra !== "boolean" ||
+      !structuredOutputSchema.properties.reason_code.enum.includes(value.reason_code) ||
+      !["string", "object"].includes(typeof value.destination_query) ||
+      (typeof value.destination_query === "object" && value.destination_query !== null) ||
+      !["string", "object"].includes(typeof value.locality_hint) ||
+      (typeof value.locality_hint === "object" && value.locality_hint !== null)) {
+    throw new InterpreterError("invalid_action_schema", "Model output failed the action schema.");
   }
 
   const actionType = value.action_type;
@@ -155,7 +179,9 @@ async function callInterpreterModel({
   transcript,
   apiKey,
   fetchImpl,
+  onModelCall,
 }) {
+  const started = performance.now();
   const response = await fetchImpl(OPENAI_RESPONSES_URL, {
     method: "POST",
     headers: {
@@ -203,17 +229,15 @@ async function callInterpreterModel({
   const payload = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const code = payload?.error?.code || response.status;
-    const message = payload?.error?.message || "OpenAI Responses API request failed.";
-    throw new Error(`OpenAI error ${code}: ${message}`);
+    const allowedCodes = ["invalid_api_key", "insufficient_quota", "rate_limit_exceeded", "model_not_found", "invalid_json_schema", "unsupported_parameter", "invalid_value"];
+    const code = allowedCodes.includes(payload?.error?.code) ? payload.error.code : `http_${response.status}`;
+    // Provider error messages may contain request text or credential fragments.
+    throw new InterpreterError(`openai_${code}`, `OpenAI Responses API request failed (${code}).`);
   }
 
   if (payload?.status !== "completed") {
-    const reason = payload?.incomplete_details?.reason;
-    throw new Error(
-      `OpenAI response did not complete: ${payload?.status || "unknown"}` +
-        (reason ? ` (${reason})` : ""),
-    );
+    const reason = payload?.incomplete_details?.reason === "max_output_tokens" ? "max_output_tokens" : "incomplete";
+    throw new InterpreterError(`openai_${reason}`, `OpenAI response did not complete (${reason}).`);
   }
 
   const outputText = outputTextFromResponse(payload);
@@ -225,9 +249,13 @@ async function callInterpreterModel({
     throw new Error("OpenAI structured output was not valid JSON.");
   }
 
+  const actualModel = typeof payload.model === "string" && /^[A-Za-z0-9._:-]{1,100}$/.test(payload.model) ? payload.model : model;
+  const usage = usageFromResponse(payload);
+  onModelCall({ model: actualModel, requested_model: model, role, ...usage, latency_ms: Math.round(performance.now() - started), retry_count: 0 });
   return {
     value: parsed,
-    usage: usageFromResponse(payload),
+    usage,
+    model_used: actualModel,
   };
 }
 
@@ -237,6 +265,7 @@ export async function interpretVoiceTranscript({
   fetchImpl = globalThis.fetch,
   lunaModel = process.env.ASRA_LUNA_MODEL || DEFAULT_LUNA_MODEL,
   terraModel = process.env.ASRA_TERRA_MODEL || DEFAULT_TERRA_MODEL,
+  onModelCall = () => {},
 }) {
   if (typeof fetchImpl !== "function") {
     throw new Error("fetch implementation is unavailable.");
@@ -257,9 +286,10 @@ export async function interpretVoiceTranscript({
     transcript: normalizedTranscript,
     apiKey,
     fetchImpl,
+    onModelCall,
   });
 
-  const lunaValue = normalizeInterpretation(luna.value, lunaModel, false);
+  const lunaValue = normalizeInterpretation(luna.value, luna.model_used, false);
 
   if (!lunaValue.needs_terra) {
     return {
@@ -275,10 +305,11 @@ export async function interpretVoiceTranscript({
     transcript: normalizedTranscript,
     apiKey,
     fetchImpl,
+    onModelCall,
   });
 
   return {
-    ...normalizeInterpretation(terra.value, terraModel, true),
+    ...normalizeInterpretation(terra.value, terra.model_used, true),
     usage: addUsage(luna.usage, terra.usage),
     attempts: 2,
   };

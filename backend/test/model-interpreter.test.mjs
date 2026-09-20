@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { interpretVoiceTranscript } from "../src/model-interpreter.mjs";
+import { interpretVoiceTranscript, safeInterpreterError } from "../src/model-interpreter.mjs";
 
 function fakeResponse(value, usage = { input_tokens: 20, output_tokens: 10, total_tokens: 30 }) {
   return {
@@ -113,4 +113,49 @@ test("model refusal fails closed", async () => {
     }),
     /refused/,
   );
+});
+
+test("provider errors never expose provider messages or credential fragments", async () => {
+  try {
+    await interpretVoiceTranscript({
+      transcript: "영주역으로 가자",
+      apiKey: "test",
+      fetchImpl: async () => ({
+        ok: false, status: 401,
+        json: async () => ({ error: { code: "invalid_api_key", message: "secret-fragment and private transcript" } }),
+      }),
+    });
+    assert.fail("Expected provider error");
+  } catch (error) {
+    assert.deepEqual(safeInterpreterError(error), {
+      code: "openai_invalid_api_key",
+      message: "OpenAI Responses API request failed (invalid_api_key).",
+    });
+  }
+  assert.equal(safeInterpreterError(new Error("private transcript")).code, "interpretation_failed");
+});
+
+test("unexpected model fields and incorrect schema version fail closed", async () => {
+  const valid = { schema_version: "1.0", action_type: "NAVIGATE_TO", destination_query: "영주역", locality_hint: null, needs_terra: false, reason_code: "SIMPLE_NAVIGATION" };
+  for (const value of [{ ...valid, execute: true }, { ...valid, schema_version: "2.0" }]) {
+    await assert.rejects(interpretVoiceTranscript({ transcript: "영주역 좀 가줘", apiKey: "test", fetchImpl: async () => fakeResponse(value) }), /action schema/);
+  }
+});
+
+test("actual provider model and content-free usage telemetry are preserved", async () => {
+  const metadata = [];
+  const result = await interpretVoiceTranscript({
+    transcript: "영주역 좀 가줘", apiKey: "test", onModelCall: (value) => metadata.push(value),
+    fetchImpl: async (_url, init) => {
+      const request = JSON.parse(init.body);
+      assert.equal(request.store, false);
+      assert.deepEqual(request.input[1], { role: "user", content: [{ type: "input_text", text: "영주역 좀 가줘" }] });
+      const response = fakeResponse({ schema_version: "1.0", action_type: "NAVIGATE_TO", destination_query: "영주역", locality_hint: null, needs_terra: false, reason_code: "SIMPLE_NAVIGATION" });
+      return { ok: true, json: async () => ({ ...await response.json(), model: "gpt-5.6-luna-2026-09-01" }) };
+    },
+  });
+  assert.equal(result.model_used, "gpt-5.6-luna-2026-09-01");
+  assert.equal(metadata[0].total_tokens, 30);
+  assert.equal(metadata[0].retry_count, 0);
+  assert.equal(JSON.stringify(metadata).includes("영주역"), false);
 });
