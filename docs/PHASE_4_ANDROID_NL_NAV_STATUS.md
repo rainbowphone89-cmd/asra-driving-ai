@@ -493,3 +493,41 @@ Record the exact STT transcript. PASS requires:
 - execution=BLOCKED_M2.
 
 Do not confirm navigation in this test.
+
+
+## Milestone 11 slang-style command physical result
+
+Status: **PASS**
+
+Physical-device result:
+- spoken command: `영주역 찍어줘`,
+- Android STT: `영주역 찍어 줘`,
+- interpreter_source=MODEL_BACKEND,
+- destination_query=`영주역`,
+- validation=VALID,
+- search=RESOLVED,
+- proposed_candidate=`영주역`,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+AWS CloudWatch recorded the corresponding GPT-5.6 Luna NAVIGATE_TO call: 393 input / 53 output / 446 total tokens, 1 attempt, 2,278 ms model latency, no escalation.
+
+This closes a representative slang/colloquial command case at the model-interpreter layer without adding a phrase-specific regex.
+
+## Next exact task — incomplete place name
+
+Keep v0.4.5 installed and say:
+
+`영주 자이 가줘`
+
+This test checks that ASRA does not fabricate a full official POI name. The model should preserve a usable partial query (for example `영주 자이` / `영주자이`) and let Kakao Local resolve real provider candidates.
+
+PASS/safe outcome requires:
+- MODEL_BACKEND,
+- a non-fabricated partial destination_query,
+- search=RESOLVED with real provider candidates,
+- the intended nearby apartment candidate proposed if provider ranking can disambiguate it,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+If another plausible candidate is proposed first, record it and do not confirm. Do not allow the model to invent coordinates or an official place name.
