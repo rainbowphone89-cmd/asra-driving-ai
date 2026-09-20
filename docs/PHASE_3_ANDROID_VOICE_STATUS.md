@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 IMPLEMENTED, BUILD+PHYSICAL TEST PENDING**
+Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 BASELINE PHYSICAL PASS / MILESTONE 3 NAV-AUDIO PREEMPTION PENDING**
 
 ## Phase 3 scope
 
@@ -61,7 +61,7 @@ Sync C:\ASRA from main, build/install v0.3.1, start guidance, then run the local
 
 ## Milestone 2 — guidance voice coexistence baseline
 
-Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **BASELINE PHYSICAL PASS / OVERLAP PREEMPTION PENDING**
 
 v0.3.1 keeps the existing local STT/TTS harness but allows it during active KNSDK guidance. It also adds a narrow native arbitration rule:
 - KNSDK `willPlayVoiceGuide` marks navigation voice active,
@@ -72,3 +72,10 @@ v0.3.1 keeps the existing local STT/TTS harness but allows it during active KNSD
 - speech still does not execute navigation actions and does not call an LLM.
 
 This is only a coexistence/preemption baseline. Real driving overlap timing, Bluetooth/HFP/A2DP, calls, background/screen-off, late audio chunks, and measured p50/p95 latency remain later Phase3/Phase8 evidence.
+
+
+## Milestone 3 — navigation-audio preemption physical gate
+
+Status: **NO NEW CODE / PHYSICAL OVERLAP TEST PENDING**
+
+The v0.3.1 code already implements the intended local priority rule. The remaining evidence gap is an actual provider overlap event. While guidance is active, start the ASRA voice I/O flow when a Kakao navigation prompt is likely to occur. PASS requires that an overlapping KNSDK voice prompt remains audible, ASRA SpeechRecognizer/TTS yields rather than competing, and ASRA voice input becomes available again after the KNSDK prompt ends. If no real overlap occurs, the result is simply NOT OBSERVED; do not infer PASS. If overlap occurs and fails, implement the smallest audio arbitration fix.
