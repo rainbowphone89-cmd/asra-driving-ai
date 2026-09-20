@@ -5,10 +5,14 @@ on:
     branches: [main]
     paths:
       - "app/android/**"
+      - "backend/**"
+      - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
   pull_request:
     paths:
       - "app/android/**"
+      - "backend/**"
+      - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
 
 permissions:
@@ -24,6 +28,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test model interpreter contracts
+        run: npm --prefix backend test
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
@@ -38,7 +47,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ASRA-debug-v0.4.4
+          name: ASRA-debug-v0.4.5
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
