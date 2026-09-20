@@ -2,7 +2,7 @@
 
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 2 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 M2 PHYSICAL PASS / CAMERA RECENTER FIX PENDING**
+Milestone: **ANDROID PHASE2 M2 PHYSICAL PASS / M3 REROUTE VALIDATION IN PROGRESS**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -28,7 +28,7 @@ Scope: documentation-only; no executable test files or prototype.
 | Android Phase2 M2 physical search/guidance | PASS — physical screenshots show 영주역 ranked first as the actual KTX station, candidate selection starts a 3.8 km / about 9 min route, and 조암로 72-39 exact address search starts a 4.8 km / about 10 min route. Search→candidate→route→guidance is physically verified. |
 | Android Phase2 v0.2.3 camera recenter compile | PASS in GitHub Actions run 35457776324 at commit ac8b2a8912e22c58e4013e9f1c3508cdd61aafeb after correcting the camera target from WGS84ToKATEC DoublePoint to FloatPoint via toFloatPoint(). |
 | Android Phase2 v0.2.3 camera recenter physical | PARTIAL PASS — recovered/signed v0.2.3 installed successfully; first 현재 위치 확인 recenters to the correct current-location marker. Repeated button press after manually panning away may not recenter immediately while stationary because recenter waited for a new location callback. During active guidance, KNNaviView current-position tracking and idle return after manual pan are physically observed working. |
-| Android Phase2 v0.2.4 repeated recenter build | PASS — commit 31d3a238d65bc94ff4a7d30c2e8602a98e6bc7de immediately recenters to stored lastLocation before requesting a fresh fix when not guiding. versionCode 11 / versionName 0.2.4. Final main CI run 35459525105 PASS. Physical repeated-button verification PENDING. |
+| Android Phase2 non-guidance manual recenter UX | DEFERRED / NON-BLOCKING — current-location acquisition and first recenter are proven; repeated manual-pan camera return is not a Phase2 core gate for the voice-first V1. Revisit in later UI/Phase8 driving QA if needed. |
 | iOS Phase1 gate | DEFERRED by D-017 until Android V1 track is complete |
 | Dual-platform Phase1 closure | PENDING; intentionally deferred, not required to advance the Android track |
 
@@ -127,4 +127,4 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Create/sync C:\ASRA with main, build/install a fresh secret-injected v0.2.4 APK, manually pan the non-guidance map away, and press 현재 위치 확인. Verify immediate return to the stored current-location marker. Do not change or re-test unrelated search/guidance behavior in this check.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.2.5, start guidance, safely deviate from the planned route, and verify off-route detection plus reroute application. Do not add voice/LLM yet; use a passenger or interact only while stopped.
