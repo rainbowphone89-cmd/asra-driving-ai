@@ -127,10 +127,10 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.2.8. First verify explicit active-guidance cancellation with `길안내 종료 · 목적지`; confirm the route ends and destination search is restored. Then continue with the M6 waypoint test in the same build. Do not add voice/LLM yet.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.2.9. Start guidance, cancel with `길안내 종료 · 목적지`, then search/select a different destination and verify new guidance starts from safe-driving mode. Only after this passes continue with M6 waypoint validation. Do not add voice/LLM yet.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
-| Android Phase2 M4 explicit stop/restart | CORRECTED / FIX PENDING PHYSICAL PASS — previous success was destination-arrival completion, not the explicit stop button. v0.2.6 custom stop button did not end guidance. v0.2.8 switches the button to KNNaviView.guideCancel() and resets ASRA UI state after successful cancellation. |
+| Android Phase2 M4 explicit stop/restart | PARTIAL PASS / RESTART FIX PENDING — v0.2.8 physically verified explicit route cancellation and search recovery, but a newly selected destination did not start guidance. v0.2.9 uses KNNaviView.guideNewDestinations(...) for the first route started from post-cancel safe-driving mode. |
 
 | Android Phase2 M5 cold-restart stale-state reconciliation | PASS — force-stop/relaunch returned to a clean non-guidance UI, destination search worked, and a new guidance session started normally. Previous-route resume is not claimed. |
 | Android Phase2 M6 waypoint primitive | IN PROGRESS — v0.2.8 includes the temporary Phase2 waypoint test control together with the corrected explicit guidance-cancel path. |
