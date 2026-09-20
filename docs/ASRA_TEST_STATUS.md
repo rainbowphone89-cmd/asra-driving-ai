@@ -2,7 +2,7 @@
 
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 4 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 + PHASE3 BASELINE CLOSED PASS / PHASE4 M1 PASS / M2 CANDIDATE+CONFIRMATION IN PROGRESS**
+Milestone: **ANDROID PHASE2 + PHASE3 BASELINE CLOSED PASS / PHASE4 M1+M2 PASS / M3 CONFIRMED EXECUTION IN PROGRESS**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,7 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.4.1, say `풍기역으로 가자`, and verify search=RESOLVED, candidate_count>0, proposed_candidate is shown, confirmation=REQUIRED, and execution=BLOCKED_M2. No navigation should start yet.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.4.2. Say `풍기역으로 가자`, then say `네` after candidate proposal. Verify confirmation=ACCEPTED, execution=DISPATCHED_M3, and real guidance starts to the proposed candidate. A `아니` response must cancel without navigation.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
@@ -150,4 +150,5 @@ NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.4.1, say `풍기역으
 | Android Phase3 M6 Android audio focus | PASS — v0.3.4 physical test confirmed background media ducked during ASRA TTS, recovered afterward, and ASRA TTS remained normal without competing media. Android Phase3 baseline gate is closed; advanced BT/call/background/noisy-cabin cases remain deferred to Phase8. |
 
 | Android Phase4 M1 safe Action Schema | PASS — v0.4.0 physical test showed ActionSchema v1.0, type=NAVIGATE_TO, destination_query=풍기역, validation=VALID, and no navigation started. |
-| Android Phase4 M2 candidate resolution + confirmation guard | IN PROGRESS — v0.4.1 resolves validated NAVIGATE_TO through Kakao Local, previews up to 5 candidates, proposes the first candidate, requires confirmation, and keeps execution blocked. |
+| Android Phase4 M2 candidate resolution + confirmation guard | PASS — v0.4.1 physical evidence shows search=RESOLVED, candidate_count=5, proposed_candidate=풍기역, confirmation=REQUIRED, execution=BLOCKED_M2, with real 풍기역 ranked first and no navigation started. |
+| Android Phase4 M3 confirmed navigation execution | IN PROGRESS — v0.4.2 accepts only explicit local confirmation/cancellation while a candidate is pending. Confirmation dispatches the bound first candidate into the existing navigation path; cancellation clears pending state without execution. |
