@@ -68,6 +68,7 @@ class MainActivity : AppCompatActivity(),
     private var lastLocation: CanonicalLocation? = null
     private var guidanceActive = false
     private var activeDestinationName: String? = null
+    private var safeDrivingAfterCancel = false
     private var selectingWaypoint = false
     private var pendingWaypoint: PlaceCandidate? = null
 
@@ -413,7 +414,8 @@ class MainActivity : AppCompatActivity(),
         runCatching {
             view.guideCancel()
         }.onSuccess {
-            resetGuidanceState("PHASE2 · 길안내 종료됨")
+            safeDrivingAfterCancel = true
+            resetGuidanceState("PHASE2 · 길안내 종료됨 · 안전운행 모드")
         }.onFailure { error ->
             statusView.text = "PHASE2 · 길안내 종료 실패"
             Log.e(TAG, "KNNaviView.guideCancel() failed", error)
@@ -661,12 +663,35 @@ class MainActivity : AppCompatActivity(),
                                 primary.totalTime / 60,
                             )
 
-                        view.initWithGuidance(
-                            guidance,
-                            trip,
-                            TEST_ROUTE_PRIORITY,
-                            TEST_AVOID_OPTIONS,
-                        )
+                        val startResult = runCatching {
+                            if (safeDrivingAfterCancel) {
+                                Log.i(TAG, "Starting new destination from safe-driving mode")
+                                view.guideNewDestinations(
+                                    trip,
+                                    TEST_ROUTE_PRIORITY,
+                                    TEST_AVOID_OPTIONS,
+                                )
+                            } else {
+                                view.initWithGuidance(
+                                    guidance,
+                                    trip,
+                                    TEST_ROUTE_PRIORITY,
+                                    TEST_AVOID_OPTIONS,
+                                )
+                            }
+                        }
+
+                        startResult.onSuccess {
+                            safeDrivingAfterCancel = false
+                        }.onFailure { error ->
+                            guidanceActive = false
+                            guideButton.text = "회귀 테스트 길안내 · 강남역"
+                            activeDestinationName = null
+                            statusView.text = "PHASE2 · 새 길안내 시작 실패"
+                            locationView.text = error.message ?: error::class.java.simpleName
+                            updateInteractionState()
+                            Log.e(TAG, "Guidance start failed", error)
+                        }
                     }
                 }
             }
