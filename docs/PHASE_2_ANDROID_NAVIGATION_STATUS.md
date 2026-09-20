@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 2/3/4/5 PHYSICAL PASS / MILESTONE 6 WAYPOINT VALIDATION IN PROGRESS**
+Status: **MILESTONE 2/3/5 PHYSICAL PASS / M4 STOP HOTFIX + M6 WAYPOINT VALIDATION IN PROGRESS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -127,17 +127,19 @@ Physical-device observation confirmed route recalculation and continuation on th
 
 ## Milestone 4 — explicit guidance stop / restart
 
-Status: **PHYSICAL PASS**
+Status: **CORRECTED — EXPLICIT BUTTON FAILED / v0.2.8 FIX PENDING PHYSICAL PASS**
 
-v0.2.6 changes only the Phase2 test harness around active guidance:
-- the existing guidance button remains available while guidance is active,
-- while active it becomes an explicit guidance-stop control,
-- stop requests call KNGuidance.stop(),
-- guidanceGuideEnded remains the single state-reset callback,
-- search controls are re-enabled only after guidance is no longer active,
-- a subsequent destination selection or deterministic regression route can start a fresh guidance session.
+Correction from physical testing:
+- the previously reported successful end was destination-arrival completion,
+- pressing ASRA's active `길안내 종료 · 목적지` button on v0.2.6 did not actually cancel guidance,
+- therefore the previous Milestone 4 PASS claim is withdrawn.
 
-This milestone validates the Phase2 stop/start state boundary before later process-death reconciliation. It does not add voice/LLM behavior.
+v0.2.8 changes the explicit stop path:
+- active ASRA stop requests call `KNNaviView.guideCancel()` instead of raw `KNGuidance.stop()`,
+- successful UI-SDK cancellation immediately clears ASRA's active-guidance state and restores search controls,
+- the existing `guidanceGuideEnded()` callback uses the same reset helper if the provider callback arrives.
+
+This remains a narrow Phase2 navigation fix; no voice/LLM behavior is added.
 
 ## Next exact task
 
@@ -171,4 +173,4 @@ This validates the navigation provider primitive required later for voice comman
 
 ## Next exact task
 
-Sync C:\ASRA from main, build/install v0.2.7, select one waypoint with the temporary waypoint control, then search/select a final destination and verify the route/guidance visibly goes through the waypoint before the final goal.
+Sync C:\ASRA from main, build/install v0.2.8. First verify the active `길안내 종료 · 목적지` button truly cancels the route and restores search. Then, in the same build, select one waypoint with the temporary waypoint control, search/select a final destination, and verify the route/guidance visibly goes through the waypoint before the final goal.
