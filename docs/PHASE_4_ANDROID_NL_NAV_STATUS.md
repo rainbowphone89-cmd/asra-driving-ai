@@ -308,3 +308,30 @@ The Terra case intentionally proves escalation and fail-closed behavior because 
 ## Next exact task
 
 On the Windows development PC, securely configure `ASRA_MODEL_INTERPRETER_URL` and `ASRA_MODEL_INTERPRETER_DEV_TOKEN` in the user Gradle properties, build/install Android v0.4.5, and run only `영주역 좀 가줘` through proposal → local validation → Kakao candidates → confirmation-required. Do not confirm navigation in this first physical test.
+
+
+## Android v0.4.5 secure local preparation helper
+
+A helper script is now available at:
+
+`scripts/prepare-phase4-model-interpreter-android.ps1`
+
+It:
+- checks the deployed AWS `/health` endpoint,
+- prompts locally and invisibly for only `ASRA_BACKEND_DEV_TOKEN`,
+- preserves existing Kakao/user Gradle properties,
+- writes `ASRA_MODEL_INTERPRETER_URL` and `ASRA_MODEL_INTERPRETER_DEV_TOKEN` to the Windows user Gradle properties,
+- never prints the DEV token,
+- invokes the existing signed v0.4.5 Android build script.
+
+The OpenAI API key remains exclusively in AWS Secrets Manager and is never requested by the Android helper.
+
+## Next exact task — Android physical M9
+
+1. Sync `C:\ASRA` to current main.
+2. In the user's normal AWS browser, retrieve only `ASRA_BACKEND_DEV_TOKEN` from `asra/model-interpreter/dev`.
+3. Run `powershell -ExecutionPolicy Bypass -File .\scripts\prepare-phase4-model-interpreter-android.ps1` and paste the DEV token only into the hidden local prompt.
+4. Install the generated `ASRA-kakao-debug-v0.4.5.apk`.
+5. Say `영주역 좀 가줘`.
+6. PASS requires model-backed interpretation, destination_query=`영주역`, local validation=VALID, a real Kakao `영주역` proposed candidate, confirmation=REQUIRED, and execution still blocked.
+7. Do not say `네` in this first model-backed physical test.
