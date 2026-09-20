@@ -127,7 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main and run `scripts\test-model-interpreter.ps1`. Enter the OpenAI API key only in the local secure prompt. Verify live Luna/Terra structured outputs for the simple colloquial and contextual hesitation fixtures. No OpenAI API key may enter the APK or Git repository.
+NEXT EXACT TASK: Sync C:\ASRA with main and run `scripts\deploy-model-interpreter-aws.ps1`. It must deploy the model interpreter to AWS API Gateway + Lambda, keep the OpenAI key in Secrets Manager, configure the local Android debug backend URL/token, and pass the two live interpreter checks. No OpenAI key may enter the APK or Git repository.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
