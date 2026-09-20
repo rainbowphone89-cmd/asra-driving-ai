@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 PHYSICAL PASS / MILESTONE 2 BASELINE PASS / MILESTONE 3 NOT OBSERVED-DEFERRED / MILESTONE 4 LATENCY PASS / MILESTONE 5 BARGE-IN PASS / MILESTONE 6 AUDIO FOCUS IN PROGRESS**
+Status: **ANDROID PHASE3 BASELINE CLOSED PASS / ADVANCED EDGE CASES DEFERRED**
 
 ## Phase 3 scope
 
@@ -118,7 +118,7 @@ Physical PASS: while the first ASRA TTS was still speaking, a second voice-I/O a
 
 ## Milestone 6 — Android audio focus baseline
 
-Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **PHYSICAL PASS**
 
 v0.3.4 adds explicit Android audio-focus ownership around ASRA TTS:
 - ASRA requests `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` immediately before speaking,
@@ -132,4 +132,11 @@ Physical PASS requires another media source on the phone to duck/lower while ASR
 
 ## Next exact task
 
-Build/install v0.3.4. Start background music/audio, return to ASRA without stopping it, run voice I/O, and verify media duck → ASRA TTS → media recovery. Then repeat once with no background media to confirm TTS remains normal.
+Physical PASS: background audio ducked while ASRA TTS was active, recovered after TTS ended, and ASRA TTS remained normal with no competing media. Android Phase3 baseline exit is complete. Navigation-prompt overlap remains NOT OBSERVED; Bluetooth/HFP/A2DP, calls, background/screen-off, noisy cabin, and other real-driving edge cases are deferred to later Phase8 regression rather than being falsely marked PASS.
+
+
+## Android Phase3 exit
+
+Status: **PASS — ANDROID BASELINE TRACK**
+
+Physical evidence covers microphone permission, Korean STT, TTS, guidance coexistence baseline, local latency, user barge-in, and Android audio focus/media ducking. M3 provider overlap was not observed and is deferred. Bluetooth/HFP/A2DP, calls, background/screen-off, noisy-cabin robustness, and large scenario benchmarking remain Phase8/late-Phase3 regression items. No LLM or speech-to-navigation execution occurred in Phase3.
