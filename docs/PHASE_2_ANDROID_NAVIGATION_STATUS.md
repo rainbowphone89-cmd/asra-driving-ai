@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 2/3/4/5/6 + ARRIVAL PHYSICAL PASS / MILESTONE 7 ROUTE-OPTION VALIDATION IN PROGRESS**
+Status: **ANDROID PHASE2 CLOSED PASS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -30,8 +30,7 @@ This is stronger than Phase1 map-only evidence.
 
 - User-entered place/address search and candidate selection.
 - General destination coordinates from Kakao Local.
-- Route-option changes.
-- Previous-route resume after process death is not claimed; clean cold-restart reconciliation is proven.
+- Previous-route resume after process death is not claimed; clean cold-restart reconciliation and fresh-session recovery are proven. This is deferred as non-blocking for the Android Phase2 exit gate.
 - Voice/AI command execution.
 - iOS parity.
 
@@ -183,7 +182,7 @@ An earlier physical-device test reached the destination and KNSDK ended guidance
 
 ## Milestone 7 — route-priority primitive
 
-Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **PHYSICAL PASS**
 
 v0.2.10 adds a temporary Phase2 route-priority selector without adding voice/LLM behavior:
 - options exposed for this test are 추천, 시간 우선, 거리 우선,
@@ -195,4 +194,11 @@ Kakao Mobility documents KNRoutePriority values for 추천, 시간 우선, 거�
 
 ## Next exact task
 
-Sync C:\ASRA from main, build/install v0.2.10, set `경로옵션` to 시간 우선 or 거리 우선, choose a destination, and verify the route summary shows that option and guidance starts normally. Then switch to another option and repeat once if practical.
+Physical-device verification completed with 시간 우선: the selected priority was displayed in the route summary and guidance started normally. Milestone 7 is PASS. Android Phase2 exit gate is closed; proceed to Android Phase3 voice/audio foundation.
+
+
+## Android Phase2 exit
+
+Status: **PASS — ANDROID TRACK**
+
+Physical evidence now covers current location, provider coordinate conversion, place/address search, candidate selection, route rendering, guidance start, off-route rerouting, explicit cancel/restart, clean process restart, waypoint routing, arrival completion, and route-priority selection. The repeated non-guidance manual camera recenter UX and previous-route resume after process death remain deferred/non-blocking. iOS parity remains deferred by D-017 and is not claimed.
