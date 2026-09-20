@@ -92,7 +92,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Sync C:\ASRA with main, then run `powershell -ExecutionPolicy Bypass -File .\scripts\test-model-interpreter.ps1`. Enter the OpenAI API key only into the secure local PowerShell prompt. Verify the live model smoke returns NAVIGATE_TO destination_query=`영주역` for `영주역 좀 가줘`, and a clean station destination/locality interpretation for the contextual hesitation case. Do not paste the API key into chat. Android v0.4.5 is wired to use the backend only when an HTTPS endpoint + dev token are configured; otherwise it explicitly falls back to the deterministic parser.
+Sync C:\ASRA with main and run `powershell -ExecutionPolicy Bypass -File .\scripts\deploy-model-interpreter-aws.ps1`. The script uses AWS API Gateway HTTP API + Lambda Node.js 24 + Secrets Manager in ap-northeast-2, securely prompts for the OpenAI Project API key, deploys the HTTPS interpreter, writes only the backend URL + temporary dev token to local Gradle properties, and runs two live Luna/Terra interpretation checks. Do not paste the OpenAI key or dev token into chat.
 
 Android Phase1, Phase2, and the Android Phase3 baseline gate are closed. iOS catch-up remains deferred by D-017 until Android V1 is complete. Proceed with Android Phase4 structured natural-language actions; never execute free-form model output directly.
 
