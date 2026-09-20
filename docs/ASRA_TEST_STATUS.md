@@ -2,7 +2,7 @@
 
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 2 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 M2/M3/M4 PHYSICAL PASS / M5 PROCESS-RESTART VALIDATION IN PROGRESS**
+Milestone: **ANDROID PHASE2 M2/M3/M4/M5 PHYSICAL PASS / M6 WAYPOINT VALIDATION IN PROGRESS**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,7 +127,10 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: With installed v0.2.6, start guidance while stopped, force-stop the app from Android Settings, relaunch, and verify the UI/state is coherent and a fresh search/guidance session can start. Test first; only implement reconciliation code if a failure is observed. Do not add voice/LLM yet.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.2.7, select one searched waypoint using the waypoint test control, then search/select the final destination. Verify route/guidance is built through the waypoint before the final goal. Do not add voice/LLM yet.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.6 physically verified guidance stop, destination-search recovery, and fresh guidance restart. Local build/signature also passed. |
+
+| Android Phase2 M5 cold-restart stale-state reconciliation | PASS — force-stop/relaunch returned to a clean non-guidance UI, destination search worked, and a new guidance session started normally. Previous-route resume is not claimed. |
+| Android Phase2 M6 waypoint primitive | IN PROGRESS — v0.2.7 adds a temporary Phase2 test control that stores one searched waypoint and passes it as KNSDK.makeTripWithStart(... vias ...), while preserving normal direct-destination behavior when no waypoint is selected. |
