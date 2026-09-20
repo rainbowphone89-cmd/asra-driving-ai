@@ -60,6 +60,7 @@ class MainActivity : AppCompatActivity(),
     private lateinit var searchInput: EditText
     private lateinit var searchButton: Button
     private lateinit var waypointButton: Button
+    private lateinit var routeOptionButton: Button
     private lateinit var searchResults: LinearLayout
     private lateinit var locationController: DeviceLocationController
 
@@ -69,6 +70,7 @@ class MainActivity : AppCompatActivity(),
     private var guidanceActive = false
     private var activeDestinationName: String? = null
     private var safeDrivingAfterCancel = false
+    private var currentRoutePriority = KNRoutePriority.KNRoutePriority_Recommand
     private var selectingWaypoint = false
     private var pendingWaypoint: PlaceCandidate? = null
 
@@ -176,6 +178,11 @@ class MainActivity : AppCompatActivity(),
             isEnabled = false
             setOnClickListener { toggleWaypointSelection() }
         }
+        routeOptionButton = Button(this).apply {
+            text = "경로옵션 · 추천"
+            isEnabled = false
+            setOnClickListener { cycleRoutePriority() }
+        }
         searchResults = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
@@ -191,6 +198,7 @@ class MainActivity : AppCompatActivity(),
         panel.addView(searchInput)
         panel.addView(searchButton)
         panel.addView(waypointButton)
+        panel.addView(routeOptionButton)
         panel.addView(searchResults)
         panel.addView(guideButton)
 
@@ -368,8 +376,32 @@ class MainActivity : AppCompatActivity(),
         if (::guideButton.isInitialized) guideButton.isEnabled = navigationReady
         if (::searchButton.isInitialized) searchButton.isEnabled = searchReady
         if (::waypointButton.isInitialized) waypointButton.isEnabled = searchReady
+        if (::routeOptionButton.isInitialized) routeOptionButton.isEnabled = searchReady
         if (::searchInput.isInitialized) searchInput.isEnabled = !guidanceActive
     }
+
+    private fun cycleRoutePriority() {
+        if (guidanceActive) return
+
+        currentRoutePriority = when (currentRoutePriority) {
+            KNRoutePriority.KNRoutePriority_Recommand -> KNRoutePriority.KNRoutePriority_Time
+            KNRoutePriority.KNRoutePriority_Time -> KNRoutePriority.KNRoutePriority_Distance
+            KNRoutePriority.KNRoutePriority_Distance -> KNRoutePriority.KNRoutePriority_Recommand
+            else -> KNRoutePriority.KNRoutePriority_Recommand
+        }
+
+        routeOptionButton.text = "경로옵션 · " + routePriorityLabel(currentRoutePriority)
+        statusView.text = "PHASE2 · 경로옵션 변경 · " + routePriorityLabel(currentRoutePriority)
+    }
+
+    private fun routePriorityLabel(priority: KNRoutePriority): String =
+        when (priority) {
+            KNRoutePriority.KNRoutePriority_Time -> "시간 우선"
+            KNRoutePriority.KNRoutePriority_Distance -> "거리 우선"
+            KNRoutePriority.KNRoutePriority_HighWay -> "고속도로 우선"
+            KNRoutePriority.KNRoutePriority_WideWay -> "큰 길 우선"
+            else -> "추천"
+        }
 
     private fun toggleWaypointSelection() {
         if (guidanceActive) return
@@ -589,10 +621,13 @@ class MainActivity : AppCompatActivity(),
         activeDestinationName = destinationName
         guidanceActive = false
         updateInteractionState()
+        val selectedRoutePriority = currentRoutePriority
+        val selectedRoutePriorityLabel = routePriorityLabel(selectedRoutePriority)
+
         statusView.text = if (waypointName != null) {
-            "PHASE2 · 경유지 포함 경로 생성 중 · " + waypointName + " → " + destinationName
+            "PHASE2 · " + selectedRoutePriorityLabel + " · 경유지 포함 경로 생성 중 · " + waypointName + " → " + destinationName
         } else {
-            "PHASE2 · " + destinationName + " 경로 생성 중"
+            "PHASE2 · " + selectedRoutePriorityLabel + " · " + destinationName + " 경로 생성 중"
         }
 
         Thread {
@@ -615,7 +650,7 @@ class MainActivity : AppCompatActivity(),
                 }
 
                 trip.routeWithPriority(
-                    TEST_ROUTE_PRIORITY,
+                    selectedRoutePriority,
                     TEST_AVOID_OPTIONS,
                 ) { routeError, routes ->
                     runOnUiThread {
@@ -656,9 +691,9 @@ class MainActivity : AppCompatActivity(),
                         updateInteractionState()
 
                         val primary = routes.first()
-                        statusView.text = "PHASE2 · 실제 길안내 시작 준비"
+                        statusView.text = "PHASE2 · " + selectedRoutePriorityLabel + " · 실제 길안내 시작 준비"
                         locationView.text =
-                            (destinationName + " · %.1f km · 약 %d분").format(
+                            (selectedRoutePriorityLabel + " · " + destinationName + " · %.1f km · 약 %d분").format(
                                 primary.totalDist / 1000.0,
                                 primary.totalTime / 60,
                             )
@@ -668,14 +703,14 @@ class MainActivity : AppCompatActivity(),
                                 Log.i(TAG, "Starting new destination from safe-driving mode")
                                 view.guideNewDestinations(
                                     trip,
-                                    TEST_ROUTE_PRIORITY,
+                                    selectedRoutePriority,
                                     TEST_AVOID_OPTIONS,
                                 )
                             } else {
                                 view.initWithGuidance(
                                     guidance,
                                     trip,
-                                    TEST_ROUTE_PRIORITY,
+                                    selectedRoutePriority,
                                     TEST_AVOID_OPTIONS,
                                 )
                             }
