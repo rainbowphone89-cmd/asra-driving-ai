@@ -2,7 +2,7 @@
 
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 3 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 CLOSED PASS / PHASE3 M1 VOICE I/O BUILD PENDING**
+Milestone: **ANDROID PHASE2 CLOSED PASS / PHASE3 M1 PHYSICAL PASS / M2 GUIDANCE VOICE COEXISTENCE IN PROGRESS**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,7 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.0, grant microphone permission, run the local Korean voice I/O test while not guiding, verify recognized text is shown, and verify TTS speaks the acknowledgement. Do not execute navigation or LLM actions from speech in this milestone.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.1, start KNSDK guidance, then run the voice I/O test while guidance remains active. Verify STT+TTS do not end navigation; if a navigation prompt overlaps, verify navigation voice preempts ASRA speech/listening and ASRA voice can be used again afterward. Do not connect speech to navigation actions or an LLM yet.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
@@ -138,4 +138,6 @@ NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.0, grant microphone 
 | Android Phase2 arrival completion | PASS — earlier physical-device test reached the destination and guidance ended automatically at arrival. |
 | Android Phase2 M7 route-priority primitive | PASS — physical-device test selected 시간 우선, displayed 시간 우선 in the route summary, and started guidance normally. Android Phase2 gate is closed PASS. |
 
-| Android Phase3 M1 local voice I/O harness | IMPLEMENTED / BUILD+PHYSICAL TEST PENDING — v0.3.0 adds RECORD_AUDIO permission, Android SpeechRecognizer Korean input, and local TextToSpeech acknowledgement. Speech is not connected to navigation or LLM actions. |
+| Android Phase3 M1 local voice I/O harness | PASS — v0.3.0 physical retry recognized `풍기역으로 가자`, TTS audibly repeated the acknowledgement, and UI reported STT recognized / TTS playback requested. Initial transient input failure recovered on retry. Fast speech occasionally misrecognized the destination (`풍경으로 가자`), recorded as a later robustness benchmark item. |
+
+| Android Phase3 M2 guidance voice coexistence | IN PROGRESS — v0.3.1 enables the local voice I/O harness while guidance is active and gives KNSDK voice callbacks priority by cancelling ASRA listening and stopping ASRA TTS when navigation speech begins. |
