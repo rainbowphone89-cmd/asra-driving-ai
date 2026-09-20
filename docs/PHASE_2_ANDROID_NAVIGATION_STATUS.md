@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 2/3/4/5 PHYSICAL PASS / MILESTONE 6 WAYPOINT VALIDATION IN PROGRESS**
+Status: **MILESTONE 2/3/4/5/6 + ARRIVAL PHYSICAL PASS / MILESTONE 7 ROUTE-OPTION VALIDATION IN PROGRESS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -30,12 +30,8 @@ This is stronger than Phase1 map-only evidence.
 
 - User-entered place/address search and candidate selection.
 - General destination coordinates from Kakao Local.
-- Waypoints.
 - Route-option changes.
-- Moving-vehicle reroute and recovery.
-- Off-route behavior.
-- Guidance stop/restart and process-death reconciliation.
-- Arrival completion.
+- Previous-route resume after process death is not claimed; clean cold-restart reconciliation is proven.
 - Voice/AI command execution.
 - iOS parity.
 
@@ -163,7 +159,7 @@ Physical test uses the existing v0.2.6 build. Start guidance while stopped, forc
 
 ## Milestone 6 — waypoint primitive
 
-Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+Status: **PHYSICAL PASS**
 
 v0.2.7 adds a temporary Phase2 waypoint test harness without adding voice/LLM behavior:
 - normal destination search remains unchanged when no waypoint is selected,
@@ -176,4 +172,27 @@ This validates the navigation provider primitive required later for voice comman
 
 ## Next exact task
 
-Using installed v0.2.9, run the M6 waypoint validation: arm `경유지 설정 테스트`, search/select one waypoint, then search/select a final destination and verify the route/guidance goes through the waypoint before the final goal.
+Sync C:\ASRA from main, build/install v0.2.10, change the temporary `경로옵션` selector from 추천 to 시간 우선 or 거리 우선, then search/select a destination and verify the selected option is shown in the route summary and guidance starts normally.
+
+
+## Arrival completion
+
+Status: **PHYSICAL PASS**
+
+An earlier physical-device test reached the destination and KNSDK ended guidance automatically on arrival. This is distinct from the later explicit-cancel tests and is recorded separately.
+
+## Milestone 7 — route-priority primitive
+
+Status: **IMPLEMENTED / BUILD+PHYSICAL TEST PENDING**
+
+v0.2.10 adds a temporary Phase2 route-priority selector without adding voice/LLM behavior:
+- options exposed for this test are 추천, 시간 우선, 거리 우선,
+- the selected KNRoutePriority is captured when a route request begins,
+- the same priority is passed to KNTrip.routeWithPriority(...), KNNaviView.initWithGuidance(...), and post-cancel KNNaviView.guideNewDestinations(...),
+- the selected option is shown in the route summary so the physical test can verify which provider option was used.
+
+Kakao Mobility documents KNRoutePriority values for 추천, 시간 우선, 거리 우선, 고속도로 우선, and 큰 길 우선; this milestone validates the provider primitive before Phase4 natural-language route-option commands.
+
+## Next exact task
+
+Sync C:\ASRA from main, build/install v0.2.10, set `경로옵션` to 시간 우선 or 거리 우선, choose a destination, and verify the route summary shows that option and guidance starts normally. Then switch to another option and repeat once if practical.
