@@ -1,9 +1,14 @@
 package com.rainbowphone89.asra
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -45,6 +50,7 @@ import com.rainbowphone89.asra.search.PlaceCandidate
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class MainActivity : AppCompatActivity(),
     KNGuidance_GuideStateDelegate,
@@ -61,6 +67,8 @@ class MainActivity : AppCompatActivity(),
     private lateinit var searchButton: Button
     private lateinit var waypointButton: Button
     private lateinit var routeOptionButton: Button
+    private lateinit var voiceButton: Button
+    private lateinit var voiceView: TextView
     private lateinit var searchResults: LinearLayout
     private lateinit var locationController: DeviceLocationController
 
@@ -73,6 +81,9 @@ class MainActivity : AppCompatActivity(),
     private var currentRoutePriority = KNRoutePriority.KNRoutePriority_Recommand
     private var selectingWaypoint = false
     private var pendingWaypoint: PlaceCandidate? = null
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var textToSpeech: TextToSpeech? = null
+    private var ttsReady = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,6 +94,7 @@ class MainActivity : AppCompatActivity(),
             onError = ::showError,
         )
         setContentView(createDrivingShell())
+        initializeTextToSpeech()
         if (hasFineLocationPermission()) {
             initializeKakaoNavigationSdk()
         } else {
@@ -126,6 +138,16 @@ class MainActivity : AppCompatActivity(),
         }
         Log.i(TAG, "Application stopped")
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        speechRecognizer?.cancel()
+        speechRecognizer?.destroy()
+        speechRecognizer = null
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
+        super.onDestroy()
     }
 
     private fun createDrivingShell(): View {
@@ -183,6 +205,16 @@ class MainActivity : AppCompatActivity(),
             isEnabled = false
             setOnClickListener { cycleRoutePriority() }
         }
+        voiceView = TextView(this).apply {
+            text = "음성: 확인 전"
+            setTextColor(Color.LTGRAY)
+            textSize = 14f
+            setPadding(0, dp(8), 0, dp(4))
+        }
+        voiceButton = Button(this).apply {
+            text = "PHASE3 · 음성 I/O 테스트"
+            setOnClickListener { ensureMicrophoneAndStartVoiceTest() }
+        }
         searchResults = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
@@ -199,6 +231,8 @@ class MainActivity : AppCompatActivity(),
         panel.addView(searchButton)
         panel.addView(waypointButton)
         panel.addView(routeOptionButton)
+        panel.addView(voiceView)
+        panel.addView(voiceButton)
         panel.addView(searchResults)
         panel.addView(guideButton)
 
@@ -329,6 +363,17 @@ class MainActivity : AppCompatActivity(),
             } else {
                 showError("카카오 내비 지도 사용에는 정확한 위치 권한이 필요합니다.")
             }
+            return
+        }
+
+        if (requestCode == MICROPHONE_PERMISSION_REQUEST) {
+            if (hasMicrophonePermission()) {
+                statusView.text = "PHASE3 · 마이크 권한 승인됨"
+                startVoiceTest()
+            } else {
+                statusView.text = "PHASE3 · 마이크 권한 필요"
+                voiceView.text = "음성 입력 테스트에는 마이크 권한이 필요합니다."
+            }
         }
     }
 
@@ -377,8 +422,167 @@ class MainActivity : AppCompatActivity(),
         if (::searchButton.isInitialized) searchButton.isEnabled = searchReady
         if (::waypointButton.isInitialized) waypointButton.isEnabled = searchReady
         if (::routeOptionButton.isInitialized) routeOptionButton.isEnabled = searchReady
+        if (::voiceButton.isInitialized) voiceButton.isEnabled = !guidanceActive
         if (::searchInput.isInitialized) searchInput.isEnabled = !guidanceActive
     }
+
+    private fun initializeTextToSpeech() {
+        textToSpeech = TextToSpeech(this) { status ->
+            if (status != TextToSpeech.SUCCESS) {
+                ttsReady = false
+                Log.w(TAG, "TextToSpeech initialization failed status=" + status)
+                return@TextToSpeech
+            }
+
+            val languageResult = textToSpeech?.setLanguage(Locale.KOREAN)
+            ttsReady =
+                languageResult != TextToSpeech.LANG_MISSING_DATA &&
+                    languageResult != TextToSpeech.LANG_NOT_SUPPORTED
+
+            Log.i(TAG, "TextToSpeech ready=" + ttsReady)
+        }
+    }
+
+    private fun hasMicrophonePermission(): Boolean =
+        checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun ensureMicrophoneAndStartVoiceTest() {
+        if (!hasMicrophonePermission()) {
+            requestPermissions(
+                arrayOf(Manifest.permission.RECORD_AUDIO),
+                MICROPHONE_PERMISSION_REQUEST,
+            )
+            return
+        }
+
+        startVoiceTest()
+    }
+
+    private fun startVoiceTest() {
+        if (guidanceActive) {
+            statusView.text = "PHASE3 · 길안내 중 음성 동시사용은 다음 검증 단계"
+            return
+        }
+
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            statusView.text = "PHASE3 · 음성 인식 서비스 사용 불가"
+            voiceView.text = "이 기기에서 Android SpeechRecognizer를 사용할 수 없습니다."
+            return
+        }
+
+        if (speechRecognizer == null) {
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+                setRecognitionListener(createRecognitionListener())
+            }
+        }
+
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+            )
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+        }
+
+        voiceButton.isEnabled = false
+        voiceView.text = "음성: 듣는 중..."
+        statusView.text = "PHASE3 · 마이크 입력 대기"
+        speechRecognizer?.startListening(intent)
+    }
+
+    private fun createRecognitionListener(): RecognitionListener =
+        object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {
+                statusView.text = "PHASE3 · 말씀하세요"
+            }
+
+            override fun onBeginningOfSpeech() {
+                voiceView.text = "음성: 인식 중..."
+            }
+
+            override fun onRmsChanged(rmsdB: Float) = Unit
+
+            override fun onBufferReceived(buffer: ByteArray?) = Unit
+
+            override fun onEndOfSpeech() {
+                statusView.text = "PHASE3 · 음성 처리 중"
+            }
+
+            override fun onError(error: Int) {
+                voiceButton.isEnabled = true
+                voiceView.text = "음성 인식 오류 · " + speechErrorLabel(error)
+                statusView.text = "PHASE3 · 음성 입력 실패"
+                Log.w(TAG, "SpeechRecognizer error=" + error)
+            }
+
+            override fun onResults(results: Bundle?) {
+                voiceButton.isEnabled = true
+                val recognized = results
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()
+                    ?.trim()
+                    .orEmpty()
+
+                if (recognized.isEmpty()) {
+                    voiceView.text = "음성: 인식 결과 없음"
+                    statusView.text = "PHASE3 · 음성 입력 결과 없음"
+                    return
+                }
+
+                voiceView.text = "인식: " + recognized
+                statusView.text = "PHASE3 · STT PASS 후보 · TTS 확인 중"
+                speakVoiceTestAcknowledgement(recognized)
+            }
+
+            override fun onPartialResults(partialResults: Bundle?) {
+                val partial = partialResults
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()
+                    ?.trim()
+                    .orEmpty()
+                if (partial.isNotEmpty()) {
+                    voiceView.text = "인식 중: " + partial
+                }
+            }
+
+            override fun onEvent(eventType: Int, params: Bundle?) = Unit
+        }
+
+    private fun speakVoiceTestAcknowledgement(recognized: String) {
+        if (!ttsReady) {
+            statusView.text = "PHASE3 · STT 확인 · TTS 준비 안 됨"
+            return
+        }
+
+        val result = textToSpeech?.speak(
+            "인식했습니다. " + recognized,
+            TextToSpeech.QUEUE_FLUSH,
+            null,
+            "asra-phase3-voice-test",
+        )
+
+        statusView.text = if (result == TextToSpeech.SUCCESS) {
+            "PHASE3 · STT 인식됨 · TTS 재생 요청됨"
+        } else {
+            "PHASE3 · STT 확인 · TTS 재생 실패"
+        }
+    }
+
+    private fun speechErrorLabel(error: Int): String =
+        when (error) {
+            SpeechRecognizer.ERROR_AUDIO -> "오디오"
+            SpeechRecognizer.ERROR_CLIENT -> "클라이언트"
+            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "마이크 권한"
+            SpeechRecognizer.ERROR_NETWORK -> "네트워크"
+            SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "네트워크 시간초과"
+            SpeechRecognizer.ERROR_NO_MATCH -> "일치 결과 없음"
+            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "인식기 사용 중"
+            SpeechRecognizer.ERROR_SERVER -> "음성 서비스"
+            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "음성 없음"
+            else -> "코드 " + error
+        }
 
     private fun cycleRoutePriority() {
         if (guidanceActive) return
@@ -862,6 +1066,7 @@ class MainActivity : AppCompatActivity(),
     companion object {
         private const val TAG = "ASRA.Lifecycle"
         private const val LOCATION_PERMISSION_REQUEST = 1001
+        private const val MICROPHONE_PERMISSION_REQUEST = 1002
         private const val TEST_GOAL_KATEC_X = 314217
         private const val TEST_GOAL_KATEC_Y = 544415
         private val TEST_ROUTE_PRIORITY = KNRoutePriority.KNRoutePriority_Recommand
