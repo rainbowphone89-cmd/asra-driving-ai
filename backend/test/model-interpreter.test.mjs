@@ -1,0 +1,81 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { interpretVoiceTranscript } from "../src/model-interpreter.mjs";
+
+function fakeResponse(value, usage = { input_tokens: 20, output_tokens: 10, total_tokens: 30 }) {
+  return {
+    ok: true,
+    async json() {
+      return {
+        status: "completed",
+        output_text: JSON.stringify(value),
+        usage,
+      };
+    },
+  };
+}
+
+test("simple Luna NAVIGATE_TO stays on Luna", async () => {
+  let calls = 0;
+  const result = await interpretVoiceTranscript({
+    transcript: "영주역 좀 가줘",
+    apiKey: "test",
+    fetchImpl: async () => {
+      calls += 1;
+      return fakeResponse({
+        schema_version: "1.0",
+        action_type: "NAVIGATE_TO",
+        destination_query: "영주역",
+        locality_hint: null,
+        needs_terra: false,
+        reason_code: "SIMPLE_NAVIGATION",
+      });
+    },
+  });
+
+  assert.equal(calls, 1);
+  assert.equal(result.action_type, "NAVIGATE_TO");
+  assert.equal(result.destination_query, "영주역");
+  assert.equal(result.model_used, "gpt-5.6-luna");
+  assert.equal(result.escalated, false);
+});
+
+test("Luna escalation routes to Terra", async () => {
+  const responses = [
+    {
+      schema_version: "1.0",
+      action_type: "UNSUPPORTED",
+      destination_query: null,
+      locality_hint: null,
+      needs_terra: true,
+      reason_code: "COMPLEX_NAVIGATION",
+    },
+    {
+      schema_version: "1.0",
+      action_type: "NAVIGATE_TO",
+      destination_query: "풍기역",
+      locality_hint: "풍기",
+      needs_terra: false,
+      reason_code: "SIMPLE_NAVIGATION",
+    },
+  ];
+
+  let calls = 0;
+  const result = await interpretVoiceTranscript({
+    transcript: "음 그 풍기에 있는 풍기역으로 좀 가자",
+    apiKey: "test",
+    fetchImpl: async () => {
+      const value = responses[calls];
+      calls += 1;
+      return fakeResponse(value);
+    },
+  });
+
+  assert.equal(calls, 2);
+  assert.equal(result.action_type, "NAVIGATE_TO");
+  assert.equal(result.destination_query, "풍기역");
+  assert.equal(result.locality_hint, "풍기");
+  assert.equal(result.model_used, "gpt-5.6-terra");
+  assert.equal(result.escalated, true);
+  assert.equal(result.attempts, 2);
+});
