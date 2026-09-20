@@ -60,18 +60,46 @@ object KakaoLocalSearchClient {
         return searchAddress(trimmed, restApiKey).take(RETURN_SIZE)
     }
 
+    fun searchNearbyKeyword(
+        query: String,
+        originLongitude: Double,
+        originLatitude: Double,
+        radiusMeters: Int,
+        restApiKey: String,
+    ): List<PlaceCandidate> {
+        require(query.isNotBlank()) { "검색어가 비어 있습니다." }
+        require(restApiKey.isNotBlank()) { "Kakao REST API 키가 비어 있습니다." }
+        require(radiusMeters in 1..20_000) { "검색 반경은 1~20000m 범위여야 합니다." }
+
+        return searchKeyword(
+            query = query.trim(),
+            originLongitude = originLongitude,
+            originLatitude = originLatitude,
+            restApiKey = restApiKey,
+            sort = "distance",
+            radiusMeters = radiusMeters,
+            size = KEYWORD_SIZE,
+        )
+    }
+
     private fun searchKeyword(
         query: String,
         originLongitude: Double,
         originLatitude: Double,
         restApiKey: String,
+        sort: String = "accuracy",
+        radiusMeters: Int? = null,
+        size: Int = KEYWORD_SIZE,
     ): List<PlaceCandidate> {
-        val url = KEYWORD_ENDPOINT +
-            "?query=" + encode(query) +
-            "&x=" + originLongitude +
-            "&y=" + originLatitude +
-            "&sort=accuracy" +
-            "&size=" + KEYWORD_SIZE
+        val url = buildString {
+            append(KEYWORD_ENDPOINT)
+            append("?query=").append(encode(query))
+            append("&x=").append(originLongitude)
+            append("&y=").append(originLatitude)
+            append("&sort=").append(sort)
+            append("&size=").append(size.coerceIn(1, KEYWORD_SIZE))
+            radiusMeters?.let { append("&radius=").append(it.coerceIn(1, 20_000)) }
+        }
 
         val root = getJson(url, restApiKey)
         val documents = root.getJSONArray("documents")
