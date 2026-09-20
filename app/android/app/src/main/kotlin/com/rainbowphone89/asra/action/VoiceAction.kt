@@ -10,6 +10,10 @@ data class VoiceAction(
     val destinationQuery: String,
     val localityHint: String? = null,
     val rawTranscript: String,
+    val interpreterSource: String = "LOCAL_DETERMINISTIC",
+    val interpreterModel: String? = null,
+    val interpreterEscalated: Boolean = false,
+    val interpreterTotalTokens: Int? = null,
 )
 
 object LocalVoiceActionParser {
