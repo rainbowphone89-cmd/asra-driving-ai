@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1–7 PHYSICAL PASS / M8 DETERMINISTIC PARSER BOUNDARY OBSERVED / MILESTONE 9 MODEL INTERPRETER V1 PHYSICAL PASS**
+Status: **MILESTONE 1–7 PHYSICAL PASS / M8 DETERMINISTIC PARSER BOUNDARY OBSERVED / MILESTONE 9–10 MODEL INTERPRETER PHYSICAL PASS**
 
 ## Phase 4 contract
 
@@ -357,7 +357,7 @@ AWS CloudWatch at the same 02:33 KST physical-test window recorded two successfu
 
 ## Milestone 10 — model-backed confirmed navigation E2E
 
-Status: **TEST FIRST / NO NEW BUILD**
+Status: **PASS**
 
 The structured safety path has already been physically proven with deterministic commands in M3. M10 verifies that a remote-model proposal is bound to the same existing confirmation object before KNSDK execution.
 
@@ -368,3 +368,32 @@ Next exact task:
 4. Say `네`.
 5. PASS requires real KNSDK guidance to start to the already-proposed 영주역 candidate.
 6. A second interpretation must not replace the pending candidate during the confirmation turn.
+
+
+## Milestone 10 physical result
+
+PASS on v0.4.5:
+- model-backed `영주역 좀 가줘` produced the real 영주역 proposed candidate,
+- `네` was handled by the existing local confirmation parser while that candidate was pending,
+- the bound candidate was dispatched through the existing navigation path,
+- real KNSDK guidance started to 영주역,
+- the captured route state showed 영주역 / 3.7 km / about 10 minutes.
+
+This closes the first complete physical Android proof of:
+
+`STT → AWS Model Interpreter (Luna) → strict Action proposal → Android local validator → Kakao candidate → local explicit confirmation → KNSDK guidance`
+
+The model still has no direct execution authority.
+
+## Milestone 11 — remaining model-backed Korean robustness coverage
+
+Status: **TEST FIRST / NO NEW BUILD**
+
+The Phase4 plan still calls for representative coverage of slang, profanity, dialect and incomplete place names. These are now model-interpreter tests, not regex-expansion work.
+
+Next exact task:
+1. Keep v0.4.5 installed.
+2. Say `영주역으로 가이소`.
+3. Record the STT transcript exactly as shown.
+4. PASS requires model-backed destination_query=`영주역`, real Kakao 영주역 candidate, confirmation=REQUIRED, and execution still blocked.
+5. Do not say `네` in this dialect test.
