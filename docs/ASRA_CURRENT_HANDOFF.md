@@ -9,10 +9,10 @@ Branch: main
 
 ## Current Phase
 
-**ANDROID TRACK — PHASE 2 IN PROGRESS / MILESTONE 6 WAYPOINT VALIDATION**  
+**ANDROID TRACK — PHASE 2 IN PROGRESS / M4 STOP HOTFIX + M6 WAYPOINT VALIDATION**  
 **iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-017)**
 
-Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 place/address search and real guidance are physically verified. The non-guidance manual-pan camera recenter issue discovered during device testing is now classified as a non-blocking UX item, because the V1 plan is voice-first and does not require a dedicated manual map-recenter control to advance Phase2. Active-guidance tracking is healthy and returns to current-position tracking after manual pan/zoom idle. Phase2 milestone 3 reroute is physically verified: the device announced route recalculation and applied a new route. Phase2 milestone 4 explicit guidance stop and clean restart is also physically verified: guidance ended, destination search recovered, and a fresh guidance session started normally. Phase2 milestone 5 cold-restart stale-state reconciliation is physically verified: force-stop/relaunch returned to a coherent non-guidance state, search worked, and a fresh guidance session started. Previous-route resume after process death is still not claimed. Phase2 milestone 6 now validates the provider waypoint primitive needed before later voice-driven waypoint commands. Local debug builds use explicit post-build zipalign/apksigner signing. The manual-signing path consumes app-debug-unsigned.apk. The official local workspace is C:\ASRA; removable D: is retired from ASRA development.
+Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 place/address search and real guidance are physically verified. The non-guidance manual-pan camera recenter issue discovered during device testing is now classified as a non-blocking UX item, because the V1 plan is voice-first and does not require a dedicated manual map-recenter control to advance Phase2. Active-guidance tracking is healthy and returns to current-position tracking after manual pan/zoom idle. Phase2 milestone 3 reroute is physically verified: the device announced route recalculation and applied a new route. Phase2 milestone 4 status is corrected: the previously observed successful end was destination-arrival completion, not the explicit ASRA stop button. On v0.2.6, pressing the active `길안내 종료 · 목적지` button did not actually cancel route guidance. v0.2.8 changes that button to use the KNNaviView UI-SDK cancellation path and immediately reconciles ASRA UI state after successful cancellation. Phase2 milestone 5 cold-restart stale-state reconciliation is physically verified: force-stop/relaunch returned to a coherent non-guidance state, search worked, and a fresh guidance session started. Previous-route resume after process death is still not claimed. Phase2 milestone 6 now validates the provider waypoint primitive needed before later voice-driven waypoint commands. Local debug builds use explicit post-build zipalign/apksigner signing. The manual-signing path consumes app-debug-unsigned.apk. The official local workspace is C:\ASRA; removable D: is retired from ASRA development.
 
 ## Commit references
 
@@ -92,7 +92,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Sync C:\ASRA with main, build/install v0.2.7, use the waypoint test control to select one searched waypoint, then search/select a final destination and verify the rendered route/guidance includes the waypoint before the final goal. Do not add voice/LLM yet.
+Sync C:\ASRA with main, build/install v0.2.8. First verify that pressing `길안내 종료 · 목적지` during active guidance actually cancels the route and restores destination search. If that passes, continue in the same build with the M6 waypoint test: select one searched waypoint, then a final destination, and verify the route/guidance goes through the waypoint. Do not add voice/LLM yet.
 
 Android Phase1 is closed. iOS Phase1 remains deferred by D-017. Start only the first Android Phase2 milestone; do not jump to voice/AI.
 
