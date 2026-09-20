@@ -48,9 +48,11 @@ import com.kakaomobility.knsdk.guidance.knguidance.voiceguide.KNGuide_Voice
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.action.LocalVoiceActionParser
+import com.rainbowphone89.asra.action.LocalVoiceConfirmationParser
 import com.rainbowphone89.asra.action.VoiceAction
 import com.rainbowphone89.asra.action.VoiceActionType
 import com.rainbowphone89.asra.action.VoiceActionValidator
+import com.rainbowphone89.asra.action.VoiceConfirmationDecision
 import com.rainbowphone89.asra.location.CanonicalLocation
 import com.rainbowphone89.asra.location.DeviceLocationController
 import com.rainbowphone89.asra.search.KakaoLocalSearchClient
@@ -636,9 +638,26 @@ class MainActivity : AppCompatActivity(),
                     sttLatencyMs?.let { append("\n발화끝→STT ").append(it).append(" ms") }
                 }
 
+                val pendingAction = pendingVoiceAction
+                val hasPendingCandidate =
+                    pendingAction != null && pendingVoiceCandidates.isNotEmpty()
+
+                if (hasPendingCandidate) {
+                    val decision = LocalVoiceConfirmationParser.parse(recognized)
+                    if (decision != VoiceConfirmationDecision.UNKNOWN) {
+                        handlePhase4Confirmation(decision, recognized)
+                        return
+                    }
+                }
+
                 val parsedAction = LocalVoiceActionParser.parse(recognized)
                 if (parsedAction != null) {
                     handlePhase4ActionPreview(parsedAction)
+                } else if (hasPendingCandidate) {
+                    statusView.text = "PHASE4 · 확인 응답 필요"
+                    voiceView.text = voiceView.text.toString() +
+                        "\nconfirmation=UNKNOWN\nexecution=BLOCKED_M3"
+                    speakVoiceTestAcknowledgement("네 또는 아니요로 확인해 주세요")
                 } else {
                     statusView.text = "PHASE4 · Action Schema 미생성 · 일반 음성 I/O"
                     speakVoiceTestAcknowledgement(recognized)
@@ -785,6 +804,67 @@ class MainActivity : AppCompatActivity(),
                 }
             }
         }.start()
+    }
+
+    private fun handlePhase4Confirmation(
+        decision: VoiceConfirmationDecision,
+        rawConfirmation: String,
+    ) {
+        val action = pendingVoiceAction
+        val proposed = pendingVoiceCandidates.firstOrNull()
+
+        if (action == null || proposed == null) {
+            pendingVoiceAction = null
+            pendingVoiceCandidates = emptyList()
+            statusView.text = "PHASE4 · 확인할 후보 없음"
+            voiceView.text = "confirmation=STALE\nexecution=BLOCKED_M3"
+            return
+        }
+
+        when (decision) {
+            VoiceConfirmationDecision.CONFIRM -> {
+                voiceView.text = buildString {
+                    append("ActionSchema v").append(action.schemaVersion)
+                    append("\ntype=").append(action.type.name)
+                    append("\ndestination_query=").append(action.destinationQuery)
+                    append("\nproposed_candidate=").append(proposed.name)
+                    append("\nconfirmation_input=").append(rawConfirmation)
+                    append("\nconfirmation=ACCEPTED")
+                    append("\nexecution=DISPATCHED_M3")
+                }
+
+                statusView.text = "PHASE4 · 확인됨 · " + proposed.name + " 길안내 시작"
+                pendingVoiceAction = null
+                pendingVoiceCandidates = emptyList()
+                searchResults.removeAllViews()
+
+                speakVoiceTestAcknowledgement(
+                    "확인했습니다. " + proposed.name + "으로 길안내를 시작합니다.",
+                )
+                startGuidanceToCandidate(proposed)
+            }
+
+            VoiceConfirmationDecision.CANCEL -> {
+                pendingVoiceAction = null
+                pendingVoiceCandidates = emptyList()
+                searchResults.removeAllViews()
+
+                voiceView.text = buildString {
+                    append("ActionSchema v").append(action.schemaVersion)
+                    append("\ntype=").append(action.type.name)
+                    append("\ndestination_query=").append(action.destinationQuery)
+                    append("\nproposed_candidate=").append(proposed.name)
+                    append("\nconfirmation_input=").append(rawConfirmation)
+                    append("\nconfirmation=CANCELLED")
+                    append("\nexecution=CANCELLED_M3")
+                }
+
+                statusView.text = "PHASE4 · 음성 목적지 취소됨"
+                speakVoiceTestAcknowledgement("취소했습니다")
+            }
+
+            VoiceConfirmationDecision.UNKNOWN -> Unit
+        }
     }
 
     private fun renderPhase4CandidatePreview(candidates: List<PlaceCandidate>) {
