@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1 + MILESTONE 2 PHYSICAL PASS / MILESTONE 3 IMPLEMENTED, BUILD+PHYSICAL TEST PENDING**
+Status: **MILESTONE 1 + 2 + 3 PHYSICAL PASS / MILESTONE 4 ADDRESS VOICE E2E IN PROGRESS**
 
 ## Phase 4 contract
 
@@ -102,6 +102,29 @@ v0.4.2 adds a deterministic local confirmation boundary:
 
 The safety boundary is now: speech command → ActionSchema → validator → provider candidate resolution → explicit confirmation → execution.
 
+## Milestone 3 physical result
+
+PASS on v0.4.2:
+- `풍기역으로 가자` resolved the real 풍기역 candidate,
+- `네` produced confirmed execution and started real guidance to 풍기역,
+- `아니` cancelled and did not start guidance.
+
+This is the first complete physical Android proof of:
+speech → ActionSchema → validator → provider candidate resolution → explicit confirmation → navigation execution.
+
+## Milestone 4 — address-form natural-language E2E
+
+Status: **TEST FIRST / NO NEW CODE YET**
+
+The current v0.4.2 parser already supports address-like commands ending in forms such as `까지 안내해줘`, and the existing Kakao Local client already prefers the address endpoint for address-looking input. Before changing code, verify that the complete Phase4 pipeline works with a real road address.
+
 ## Next exact task
 
-Build/install v0.4.2. Say `풍기역으로 가자`, wait for the proposed 풍기역 candidate, then say `네`. Verify `confirmation=ACCEPTED`, `execution=DISPATCHED_M3`, and real guidance starts to the proposed 풍기역. Then, if practical, repeat the command and answer `아니`; navigation must not start.
+Using installed v0.4.2, say `조암로 72-39까지 안내해줘`. Verify:
+- destination_query=`조암로 72-39`,
+- validation=VALID,
+- the exact address candidate resolves,
+- confirmation=REQUIRED before execution,
+- after saying `네`, real guidance starts to that address.
+
+If all pass, close the address form without a rebuild. If any step fails, fix only the observed failure.
