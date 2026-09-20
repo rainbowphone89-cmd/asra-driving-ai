@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 1–7 PHYSICAL PASS / MILESTONE 8 COLLOQUIAL SOFTENER ROBUSTNESS IN PROGRESS**
+Status: **MILESTONE 1–7 PHYSICAL PASS / M8 DETERMINISTIC PARSER BOUNDARY OBSERVED / MILESTONE 9 MODEL INTERPRETER V1 IN PROGRESS**
 
 ## Phase 4 contract
 
@@ -241,3 +241,62 @@ Report:
 - whether execution remains BLOCKED_M2.
 
 Do not say `네`. If `좀` leaks into destination_query or breaks candidate resolution, implement only a narrow softener-normalization fix.
+
+
+## Milestone 8 physical finding — deterministic parser boundary
+
+Status: **OBSERVED / NO PHRASE-SPECIFIC PATCH**
+
+On v0.4.4, `영주역 좀 가줘` produced:
+- destination_query=`영주역 좀`,
+- validation=VALID,
+- search=NO_CANDIDATE,
+- confirmation=REQUIRED,
+- execution=BLOCKED_M2.
+
+The safety boundary held: the app did not fabricate or execute a destination. This is intentionally **not** followed by a new `좀` regex. The MASTER and Phase4 plan require natural-language interpretation ahead of the safe ActionSchema, so the deterministic parser is frozen as fallback/fixture coverage rather than expanded toward exhaustive Korean.
+
+## Milestone 9 — Model Interpreter v1
+
+Status: **IMPLEMENTED / CONTRACT CI + LIVE MODEL SMOKE PENDING**
+
+Architecture:
+- Android STT transcript text enters the ASRA Model Interpreter control plane.
+- The Android app never contains the OpenAI API key.
+- The backend uses `gpt-5.6-luna` first for simple intent/parameters.
+- Luna may request escalation to `gpt-5.6-terra` for more complex navigation phrasing.
+- OpenAI Responses API Structured Outputs are constrained by a strict JSON schema.
+- The model returns only an action proposal: action_type, destination_query, optional locality_hint, escalation/reason metadata.
+- Model output does **not** contain execution authority, provider coordinates, confirmation state, or KNSDK objects.
+- Android converts a supported proposal to the existing VoiceAction and runs the same local VoiceActionValidator.
+- Kakao Local provider candidate resolution remains separate from model interpretation.
+- Explicit user confirmation remains mandatory before actual navigation execution.
+- Model errors fall back to the existing deterministic parser and remain visibly marked as fallback.
+- Unsupported/ambiguous model output is blocked; it is never passed directly to KNSDK.
+
+Data boundary for v1:
+- sent to OpenAI: spoken-command transcript text only,
+- not sent: raw audio, current GPS coordinates, precise driving trail, Kakao candidates, Kakao route objects, KNSDK state.
+- raw transcript is not logged by the backend implementation.
+- existing F20–F22 / external-beta data-rights gates remain OPEN; this development implementation does not claim legal or production clearance.
+
+Repository implementation:
+- `backend/src/model-interpreter.mjs` — Luna/Terra router + strict structured response,
+- `backend/src/server.mjs` — authenticated development HTTP boundary,
+- `shared/contracts/model-interpreter-response.schema.json`,
+- `ModelInterpreterClient.kt` — Android HTTPS backend client,
+- Android BuildConfig has optional backend URL/dev-token values only; no OpenAI secret,
+- `scripts/test-model-interpreter.ps1` securely prompts for the OpenAI key and runs two live backend-module smoke requests,
+- CI runs model-interpreter contract tests before Android build.
+
+## Next exact task
+
+Sync C:\ASRA from main and run:
+
+`powershell -ExecutionPolicy Bypass -File .\scripts\test-model-interpreter.ps1`
+
+Enter the OpenAI API key only into the local secure prompt. PASS requires the live model to return:
+1. `영주역 좀 가줘` → NAVIGATE_TO / destination_query=`영주역` using Luna unless escalation is justified.
+2. `음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자` → a safe structured station destination, with locality_hint when useful; no execution occurs in this smoke.
+
+After live model smoke passes, deploy the backend behind HTTPS and configure Android `ASRA_MODEL_INTERPRETER_URL` + temporary dev token for physical-device model-path verification.
