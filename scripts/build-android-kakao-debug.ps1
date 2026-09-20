@@ -15,8 +15,8 @@ $gradleHome = Join-Path $toolRoot "gradle-$gradleVersion"
 $gradle = Join-Path $gradleHome 'bin\gradle.bat'
 
 $builtApk = Join-Path $androidRoot 'app\build\outputs\apk\debug\app-debug-unsigned.apk'
-$outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.4.4.apk'
-$tempAlignedApk = Join-Path $asraLocalRoot 'ASRA-kakao-debug-v0.4.4-aligned.apk'
+$outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.4.5.apk'
+$tempAlignedApk = Join-Path $asraLocalRoot 'ASRA-kakao-debug-v0.4.5-aligned.apk'
 
 Write-Host "===== ASRA — KAKAO ANDROID DEBUG BUILD =====" -ForegroundColor Cyan
 
@@ -42,9 +42,19 @@ $restKeyLine = $propLines |
     Where-Object { $_ -match '^\s*ASRA_KAKAO_REST_API_KEY\s*=\s*\S+' } |
     Select-Object -First 1
 
+$modelInterpreterUrlLine = $propLines |
+    Where-Object { $_ -match '^\s*ASRA_MODEL_INTERPRETER_URL\s*=\s*\S+' } |
+    Select-Object -First 1
+
+$modelInterpreterTokenLine = $propLines |
+    Where-Object { $_ -match '^\s*ASRA_MODEL_INTERPRETER_DEV_TOKEN\s*=\s*\S+' } |
+    Select-Object -First 1
+
 $nativeKey = ($keyLine -split '=', 2)[1].Trim()
 $userKey = if ($userLine) { ($userLine -split '=', 2)[1].Trim() } else { 'asra-debug-user' }
 $restKey = if ($restKeyLine) { ($restKeyLine -split '=', 2)[1].Trim() } else { '' }
+$modelInterpreterUrl = if ($modelInterpreterUrlLine) { ($modelInterpreterUrlLine -split '=', 2)[1].Trim() } else { '' }
+$modelInterpreterToken = if ($modelInterpreterTokenLine) { ($modelInterpreterTokenLine -split '=', 2)[1].Trim() } else { '' }
 
 if ([string]::IsNullOrWhiteSpace($nativeKey)) {
     throw 'ASRA_KAKAO_NATIVE_APP_KEY is empty.'
@@ -77,11 +87,19 @@ $env:GRADLE_USER_HOME = $buildGradleHome
 $env:ORG_GRADLE_PROJECT_ASRA_KAKAO_NATIVE_APP_KEY = $nativeKey
 $env:ORG_GRADLE_PROJECT_ASRA_KAKAO_USER_KEY = $userKey
 $env:ORG_GRADLE_PROJECT_ASRA_KAKAO_REST_API_KEY = $restKey
+$env:ORG_GRADLE_PROJECT_ASRA_MODEL_INTERPRETER_URL = $modelInterpreterUrl
+$env:ORG_GRADLE_PROJECT_ASRA_MODEL_INTERPRETER_DEV_TOKEN = $modelInterpreterToken
 $env:ORG_GRADLE_PROJECT_ASRA_MANUAL_DEBUG_SIGNING = 'true'
+
+$modelInterpreterConfigured =
+    -not [string]::IsNullOrWhiteSpace($modelInterpreterUrl) -and
+    -not [string]::IsNullOrWhiteSpace($modelInterpreterToken)
 
 $nativeKey = $null
 $userKey = $null
 $restKey = $null
+$modelInterpreterUrl = $null
+$modelInterpreterToken = $null
 
 # Clean only the isolated journal in case a previous interrupted ASRA build left it damaged.
 $journal = Join-Path $buildGradleHome 'caches\journal-1'
@@ -160,6 +178,7 @@ try {
     Get-Item -LiteralPath $outApk | Select-Object FullName, Length, LastWriteTime
     Get-FileHash -Algorithm SHA256 -LiteralPath $outApk
     Write-Host "Kakao key values were not printed."
+    Write-Host "MODEL_INTERPRETER_CONFIGURED=$modelInterpreterConfigured"
     if (-not $restKeyLine) {
         Write-Host "NOTE: ASRA_KAKAO_REST_API_KEY is not configured; destination search will be disabled in this APK." -ForegroundColor Yellow
     }
@@ -169,5 +188,7 @@ finally {
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_NATIVE_APP_KEY -ErrorAction SilentlyContinue
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_USER_KEY -ErrorAction SilentlyContinue
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_KAKAO_REST_API_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_MODEL_INTERPRETER_URL -ErrorAction SilentlyContinue
+    Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_MODEL_INTERPRETER_DEV_TOKEN -ErrorAction SilentlyContinue
     Remove-Item Env:ORG_GRADLE_PROJECT_ASRA_MANUAL_DEBUG_SIGNING -ErrorAction SilentlyContinue
 }
