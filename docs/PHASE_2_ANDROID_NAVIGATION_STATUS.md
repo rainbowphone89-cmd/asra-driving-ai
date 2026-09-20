@@ -2,7 +2,7 @@
 
 Date: 2026-09-20
 Track: Android-first
-Status: **MILESTONE 2/3/5 PHYSICAL PASS / M4 STOP-RESTART HOTFIX + M6 WAYPOINT VALIDATION IN PROGRESS**
+Status: **MILESTONE 2/3/4/5 PHYSICAL PASS / MILESTONE 6 WAYPOINT VALIDATION IN PROGRESS**
 
 ## Milestone 1 — deterministic real navigation
 
@@ -127,7 +127,7 @@ Physical-device observation confirmed route recalculation and continuation on th
 
 ## Milestone 4 — explicit guidance stop / restart
 
-Status: **PARTIAL PASS — EXPLICIT CANCEL PASS / POST-CANCEL RESTART FAILED / v0.2.9 FIX PENDING**
+Status: **PHYSICAL PASS**
 
 Correction from physical testing:
 - the previously reported successful end was destination-arrival completion,
@@ -139,9 +139,10 @@ v0.2.8 changes the explicit stop path:
 - successful UI-SDK cancellation immediately clears ASRA's active-guidance state and restores search controls,
 - physical v0.2.8 testing confirmed cancellation and search recovery, but the next selected destination did not begin guidance,
 - v0.2.9 records that explicit cancellation leaves KNNaviView in safe-driving mode and uses `KNNaviView.guideNewDestinations(...)` for the next route; first-launch guidance still uses `initWithGuidance(...)`,
+- physical testing confirmed cancellation, search recovery, different-destination selection, and successful fresh guidance start,
 - the existing `guidanceGuideEnded()` callback uses the same reset helper if the provider callback arrives.
 
-This remains a narrow Phase2 navigation fix; no voice/LLM behavior is added.
+Milestone 4 is closed PASS. No voice/LLM behavior was added.
 
 ## Next exact task
 
@@ -175,4 +176,4 @@ This validates the navigation provider primitive required later for voice comman
 
 ## Next exact task
 
-Sync C:\ASRA from main, build/install v0.2.9. First verify a full stop/restart cycle: start guidance, cancel it with the active stop button, search/select a different destination, and confirm new guidance starts from safe-driving mode. Then, in the same build, continue with M6 waypoint validation.
+Using installed v0.2.9, run the M6 waypoint validation: arm `경유지 설정 테스트`, search/select one waypoint, then search/select a final destination and verify the route/guidance goes through the waypoint before the final goal.
