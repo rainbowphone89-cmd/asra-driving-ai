@@ -2,7 +2,7 @@
 
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 3 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 CLOSED PASS / PHASE3 M1+M2 PASS / M3 DEFERRED / M4 LATENCY PASS / M5 BARGE-IN IN PROGRESS**
+Milestone: **ANDROID PHASE2 CLOSED PASS / PHASE3 M1+M2+M4+M5 PASS / M3 DEFERRED / M6 AUDIO FOCUS IN PROGRESS**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -127,7 +127,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.3. While ASRA is audibly speaking a long TTS acknowledgement, press the voice-I/O button again and say a different phrase. Verify the first TTS stops, the new STT result appears, and a new TTS acknowledgement plays. No navigation action or LLM call is allowed in this milestone.
+NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.4, play background media, then trigger ASRA voice I/O. Verify media ducks during ASRA TTS and recovers when TTS finishes. Also confirm ordinary TTS still works with no background media.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
@@ -145,4 +145,6 @@ NEXT EXACT TASK: Sync C:\ASRA with main, build/install v0.3.3. While ASRA is aud
 | Android Phase3 M3 navigation-audio preemption | NOT OBSERVED / DEFERRED — no real overlap event was observed. No PASS or FAIL is inferred; revisit during later real-driving Phase3/Phase8 QA. |
 | Android Phase3 M4 local voice latency baseline | PASS — user samples: speech-end→STT 147/123/138 ms. Video samples: mic-ready 87/77/73 ms; speech-end→STT 111/142/130 ms; STT→TTS audible 13/17/13 ms; speech-end→audible TTS 124/159/144 ms. Six-sample STT mean ≈132 ms, range 111–147 ms. Local callback baseline only. |
 
-| Android Phase3 M5 user barge-in | IN PROGRESS — v0.3.3 stops active ASRA TTS when the user starts a new voice test, then begins a fresh STT cycle. |
+| Android Phase3 M5 user barge-in | PASS — v0.3.3 physical test confirmed active TTS stops immediately on a new voice action, the new phrase is recognized, and a new TTS acknowledgement plays. |
+
+| Android Phase3 M6 Android audio focus | IN PROGRESS — v0.3.4 requests transient-may-duck audio focus for ASRA speech, abandons focus on completion/error/barge-in/navigation preemption, and stops ASRA TTS on transient/permanent focus loss. |
