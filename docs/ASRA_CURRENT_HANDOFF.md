@@ -9,10 +9,10 @@ Branch: main
 
 ## Current Phase
 
-**ANDROID TRACK — PHASE 2 IN PROGRESS / MILESTONE 2 PHYSICAL PASS**  
+**ANDROID TRACK — PHASE 2 IN PROGRESS / MILESTONE 3 REROUTE VALIDATION**  
 **iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-017)**
 
-Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 place/address search and real guidance are physically verified. v0.2.3 also proved the first non-guidance 현재 위치 확인 recenters to the correct current-location marker. A smaller repeat-action issue was found: after manually panning away while stationary, another button press may wait for a new location callback instead of returning immediately. Active-guidance tracking is separately healthy and returns to current-position tracking after manual pan/zoom idle. v0.2.4 immediately recenters from the already-known lastLocation before requesting a fresh fix, only when guidance is not active. GitHub Actions run 35459525105 passed. Local debug builds use explicit post-build zipalign/apksigner signing. The manual-signing path consumes app-debug-unsigned.apk. The official local workspace has moved from the removable D: drive to C:\ASRA after D: developed exFAT filesystem corruption; D: is retired from ASRA development.
+Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 place/address search and real guidance are physically verified. The non-guidance manual-pan camera recenter issue discovered during device testing is now classified as a non-blocking UX item, because the V1 plan is voice-first and does not require a dedicated manual map-recenter control to advance Phase2. Active-guidance tracking is healthy and returns to current-position tracking after manual pan/zoom idle. Phase2 milestone 3 now validates real off-route detection and rerouting. v0.2.5 exposes KNSDK reroute lifecycle states in the ASRA status UI/log without changing route execution behavior. Local debug builds use explicit post-build zipalign/apksigner signing. The manual-signing path consumes app-debug-unsigned.apk. The official local workspace is C:\ASRA; removable D: is retired from ASRA development.
 
 ## Commit references
 
@@ -92,7 +92,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 
 ## NEXT EXACT TASK
 
-Create/sync C:\ASRA from main, run scripts\build-android-kakao-debug.ps1 to produce the secret-injected v0.2.4 APK, install it, manually pan the non-guidance map away, then press "현재 위치 확인" and verify immediate return to the stored current-location marker. Do not add a separate non-guidance idle auto-follow timer or change search/guidance behavior in this check.
+Sync C:\ASRA with main, build/install v0.2.5, start real guidance to a safe nearby destination, intentionally deviate from the planned route under safe test conditions, and verify KNSDK off-route detection followed by route-change application. Do not add voice/LLM yet. Do not operate the phone while driving; use a passenger or perform interaction while stopped.
 
 Android Phase1 is closed. iOS Phase1 remains deferred by D-017. Start only the first Android Phase2 milestone; do not jump to voice/AI.
 
