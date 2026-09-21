@@ -1,5 +1,13 @@
 # ASRA COST LEDGER
 
+## FUEL-G7-A offline implementation delta — 2026-09-21
+
+Offline Node/shared contract code and synthetic tests only. No authenticated provider request, account/key use, AWS resource/deployment, Secrets Manager read, durable DynamoDB ledger, provider cache, Android backend call, recommendation or navigation request was introduced.
+
+GitHub Actions run `35595802898` executed backend plus Android regression/build CI. CI runner charges, if any, remain separate. The offline cost core preserves KNOWN/PARTIAL/UNKNOWN/PENDING components, endpoint quota units, retries/timeouts/cache outcomes and AWS components without treating unknown provider fees as zero.
+
+Future provider tariffs, reset/failure-billing semantics, rights fees, account allocations, AWS rate-card amounts, durable ledger/log/secret/API costs and legal-retention liabilities remain OPEN until live gates are qualified.
+
 ## FUEL-G7 cloud/provider design delta — 2026-09-21
 
 [Full cost/meter contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md#11-cost-and-meter-model). Documentation/public official-source research and read-only AWS stack/Lambda verification only. No provider subscription/account/key, secret lookup, authenticated provider call, resource or deployment. Existing AWS costs continue; no new live fuel runtime spend introduced.
