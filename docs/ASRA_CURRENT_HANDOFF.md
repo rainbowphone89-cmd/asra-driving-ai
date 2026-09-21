@@ -1,20 +1,75 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G7 design frozen, 2026-09-21
+## Current authoritative handoff — FUEL-G7-A offline cloud contract core, 2026-09-21
 
-Read [FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md). Inspected main: 36de37dfa2e1b0787160570dffc3232e28fdf013. This header supersedes historical next tasks below.
+Read [FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md). The design remains frozen: model/transcript and deterministic provider planes are separated; secrets are server-side; rights, auth/replay, quota, cache, retention and cost accounting are independent gates.
 
-G7 freezes separate transcript/model and deterministic provider data planes, minimum operation fields, server-side provider secrets, rights/entitlement allow-lists, auth/replay boundary, durable atomic quota reservation with uncertain attempts counted, zero automatic retries until policy approval, cache/evidence expiry separation, ephemeral location/route handling and non-location cost meters. Minimal future topology includes an isolated provider Lambda and durable control ledger; no resources created.
+## FUEL-G7-A offline cloud contract core — CLOSED PASS
 
-Commercial/cache/derived/join permissions, actual entitlement/reset/failure billing, precise-location legal review, auth/rotation/retention policies, live durable-store conformance and calibrated G1–G6 evidence remain OPEN. No unknown fee is zero. No provider failure may mutate ongoing KNSDK guidance.
+Implemented:
+- `backend/src/providers/provider-cloud-contract.mjs`,
+- `backend/test/provider-cloud-contract.test.mjs`,
+- `shared/contracts/fuel-provider-cloud-evidence.schema.json`.
 
-Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2-A..G6-A offline CI PASS preserved. Run [35589672581](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35589672581): backend **287 PASS / 0 FAIL**, Android unit/build/upload PASS. Its head 1b98c113fe4d495cd1fae686f9dbbb2879d53da3 differs from inspected main only in docs. G7-T01..T72 are PLANNED, not implemented or run. This Work changes documentation only; path-filtered CI does not run for docs-only commits.
+Implemented boundaries:
+- live cloud registry hard-disabled,
+- strict per-operation device-field allow-lists and forbidden-field rejection,
+- provider projection that never accepts device-selected provider URL/header/key/secret references,
+- request size/depth/string/array bounds,
+- purpose/consent gate preserving existing navigation on denial,
+- typed simulated auth/proof verifier contract with principal/session/method/path/body/nonce/context binding,
+- pinned transport-policy checks for HTTPS/host/redirect/private-address boundaries,
+- explicit rights and entitlement admission with UNKNOWN/DENIED fail-closed behavior,
+- privacy-safe diagnostics and low-cardinality metrics with no coordinates/transcripts/station IDs/raw errors,
+- keyed opaque replay commitments and idempotent duplicate/mismatch/result-expired handling,
+- fake durable replay/quota stores for offline concurrency/crash tests,
+- account-wide worst-case quota/money reservation and all-or-nothing rollback,
+- fenced attempt states RESERVED → DISPATCH_COMMITTED → SETTLED_KNOWN/UNCERTAIN,
+- conservative crash/timeout/cancellation accounting with no automatic uncertain refund,
+- bounded retry/half-open probe/fan-out planning,
+- exact endpoint vector planning for baseline+N-via refresh,
+- cost status KNOWN/PARTIAL/UNKNOWN/PENDING without treating unknowns as zero,
+- cache partition/rights/evidence-expiry/revision checks,
+- retention/withdrawal application-access blocking,
+- provider failure isolation that never mutates active KNSDK guidance,
+- final admission remains simulated-only with dispatch_allowed=false and execution_authorized=false.
 
-G1 EMPTY; G2/G3/G4/G5/G6 live fuel providers/registries DISABLED. Real REACHABILITY UNKNOWN/UNVERIFIED; recommendation/confirmation/navigation disabled. No provider account/key creation, secret-value read, live provider call, Android change or AWS mutation. AWS read-only: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful, no VPC attached.
+G7-T01..G7-T72 are implemented and executable.
+
+Final GitHub Actions run `35595802898`: PASS.
+- backend/node tests: **359 PASS / 0 FAIL**,
+- G7-T01..G7-T72: PASS,
+- prior G6/G5/G4/G3/G2/G1/model regressions: PASS,
+- Android unit regressions: PASS,
+- Android debug build/upload: PASS.
+
+No AWS SDK persistence adapter, provider HTTP client/route, auth issuer, crypto protocol, secret resolver, Android wiring, provider cache, AWS template mutation, live account/key use, recommendation, confirmation or fuel navigation was introduced. All live fuel registries remain EMPTY/DISABLED.
+
+This closes **FUEL-G7-A offline engineering only**. G7-D/R/E/P/S/Q/C/O and G1–G6 live gates remain OPEN.
 
 ### NEXT EXACT TASK
 
-Use **GPT-5.6 Sol Medium in Work** for **FUEL-G7-A — offline cloud admission/privacy/quota/cost contract core + non-model schema + G7-T01..G7-T72**, exactly within section 15 of [FUEL-G7](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md). Run existing backend/Android CI. No AWS/provider/auth deployment, live client, secret resolution, Android wiring or fuel execution; all live registries remain EMPTY/DISABLED.
+Use **GPT-6 Astra Medium in Work** for **FUEL-G8 — Deployment Compatibility / Versioning / Old-Client Safety Contract design only**.
+
+Before any provider/cloud deployment, freeze:
+- fuel provider endpoint/version namespace and backward-compatible request/response envelope,
+- old Android v0.5.x clients that know only current Model Interpreter/FUEL-01/02 behavior,
+- schema negotiation and unknown-field/unknown-version fail-closed behavior,
+- server capability discovery without enabling live provider flow,
+- disabled-by-default rollout flags and environment/account scoping,
+- model-interpreter v1.3 isolation from new non-model G2–G7 contracts,
+- additive vs breaking schema-change rules,
+- old-client regression expectations when provider backend is absent/disabled,
+- rollback behavior if a newer backend is deployed then withdrawn,
+- replay/quota ledger version compatibility and migration rules,
+- rights/entitlement/policy epoch compatibility,
+- Android local evidence/consent invalidation across backend version changes,
+- staged DEV-only rollout prerequisites with no production activation,
+- compatibility matrix across Android versions and future iOS catch-up,
+- exact CI/contract-test matrix before any v1.4 or provider endpoint deployment,
+- one minimal Sol offline implementation slice.
+
+Do not deploy AWS, do not add live provider endpoints, do not change Android wire behavior, do not create keys/accounts, and do not enable recommendation/navigation. Preserve all prior PASS evidence and all live registries disabled.
 
 Everything below is preserved historical evidence; completed phases are not reopened.
 
