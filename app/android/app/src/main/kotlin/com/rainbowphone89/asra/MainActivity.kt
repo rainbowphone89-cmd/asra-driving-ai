@@ -81,6 +81,10 @@ private data class ToiletEvidenceCandidate(
 private data class ToiletScenarioResolution(
     val ranked: List<DrivingEtaCandidate>,
     val assessed: List<ToiletEvidenceCandidate>,
+    val localityLabel: String,
+    val officialLocalRows: Int,
+    val officialOpenRows: Int,
+    val coordinateResolvedCount: Int,
 )
 
 class MainActivity : AppCompatActivity(),
@@ -1042,32 +1046,72 @@ class MainActivity : AppCompatActivity(),
         }
 
         searchResults.removeAllViews()
-        statusView.text = "PHASE5 · 주변 화장실 후보 검색 중"
+        statusView.text = "PHASE5 · 공식 개방 화장실 후보 확인 중"
         voiceView.text = voiceView.text.toString() +
             "\nscenario=TOILET_FASTEST" +
-            "\naccess_policy=EXPLICIT_PUBLIC_OR_OPEN_TOILET_ONLY" +
-            "\navailability=HOURS_UNVERIFIED" +
+            "\naccess_policy=OFFICIAL_PUBLIC_PERMISSION_FREE" +
+            "\navailability=OFFICIAL_OPEN_NOW_REQUIRED" +
             "\nsearch=PENDING" +
             "\neta=PENDING" +
             "\nexecution=BLOCKED_P5_M1"
 
         Thread {
             val result = runCatching {
-                val nearby = KakaoLocalSearchClient.searchPublicToiletCandidates(
+                val scenario = action.scenarioPlan
+                    ?: error("Scenario plan is missing for restroom resolution.")
+
+                val locality = KakaoLocalSearchClient.resolveAdministrativeArea(
                     originLongitude = current.x,
                     originLatitude = current.y,
-                    radiusMeters = PHASE5_TOILET_PRIMARY_RADIUS_METERS,
                     restApiKey = restKey,
                 )
 
-                val candidates =
-                    if (nearby.isNotEmpty()) nearby
-                    else KakaoLocalSearchClient.searchPublicToiletCandidates(
-                        originLongitude = current.x,
-                        originLatitude = current.y,
-                        radiusMeters = PHASE5_TOILET_FALLBACK_RADIUS_METERS,
-                        restApiKey = restKey,
-                    )
+                val discovery = PublicRestroomEvidenceProvider.discoverCurrentlyOpen(
+                    locality = locality,
+                    maxRows = PHASE5_TOILET_OFFICIAL_MAX_ROWS,
+                )
+
+                val resolvedOfficial = discovery.candidates.mapNotNull { official ->
+                    val candidate = runCatching {
+                        KakaoLocalSearchClient.resolveOfficialRestroomCandidate(
+                            officialId = official.officialId,
+                            officialName = official.officialName,
+                            roadAddress = official.roadAddress,
+                            lotAddress = official.lotAddress,
+                            originLongitude = current.x,
+                            originLatitude = current.y,
+                            restApiKey = restKey,
+                        )
+                    }.getOrElse { error ->
+                        Log.w(TAG, "Official restroom Kakao coordinate resolution failed", error)
+                        null
+                    }
+
+                    if (
+                        candidate == null ||
+                        (candidate.distanceMeters ?: Int.MAX_VALUE) >
+                        PHASE5_TOILET_FALLBACK_RADIUS_METERS
+                    ) {
+                        null
+                    } else {
+                        candidate to official.evidence
+                    }
+                }
+
+                val primary = resolvedOfficial.filter { (candidate, _) ->
+                    (candidate.distanceMeters ?: Int.MAX_VALUE) <=
+                        PHASE5_TOILET_PRIMARY_RADIUS_METERS
+                }
+                val source = (if (primary.isNotEmpty()) primary else resolvedOfficial)
+                    .sortedBy { (candidate, _) ->
+                        candidate.distanceMeters ?: Int.MAX_VALUE
+                    }
+                    .take(PHASE5_TOILET_MAX_CANDIDATES)
+
+                val officialEvidenceByCandidateId = source.associate { (candidate, evidence) ->
+                    candidate.id to evidence
+                }
+                val candidates = source.map { it.first }
 
                 val ranked =
                     if (candidates.isEmpty()) {
@@ -1076,29 +1120,16 @@ class MainActivity : AppCompatActivity(),
                         KakaoDrivingEtaClient.rankByDrivingEta(
                             originLongitude = current.x,
                             originLatitude = current.y,
-                            candidates = candidates.take(PHASE5_TOILET_MAX_CANDIDATES),
+                            candidates = candidates,
                             restApiKey = restKey,
                             radiusMeters = PHASE5_TOILET_FALLBACK_RADIUS_METERS,
                         )
                     }
 
-                val scenario = action.scenarioPlan
-                    ?: error("Scenario plan is missing for restroom resolution.")
-
-                var officialProviderAvailable = true
                 val assessed = ranked.map { scored ->
                     val officialEvidence =
-                        if (officialProviderAvailable) {
-                            runCatching {
-                                PublicRestroomEvidenceProvider.verify(scored.candidate)
-                            }.getOrElse { error ->
-                                officialProviderAvailable = false
-                                Log.w(TAG, "Official restroom evidence provider failed", error)
-                                PublicRestroomEvidenceResult(matched = false)
-                            }
-                        } else {
-                            PublicRestroomEvidenceResult(matched = false)
-                        }
+                        officialEvidenceByCandidateId[scored.candidate.id]
+                            ?: PublicRestroomEvidenceResult(matched = false)
 
                     val evidence = ScenarioEvidenceBroker.assess(
                         scenario = scenario,
@@ -1122,6 +1153,10 @@ class MainActivity : AppCompatActivity(),
                 ToiletScenarioResolution(
                     ranked = ranked,
                     assessed = assessed,
+                    localityLabel = discovery.localityLabel,
+                    officialLocalRows = discovery.localRowCount,
+                    officialOpenRows = discovery.openEligibleRowCount,
+                    coordinateResolvedCount = resolvedOfficial.size,
                 )
             }
 
@@ -1140,6 +1175,10 @@ class MainActivity : AppCompatActivity(),
                             append("\nscenario=TOILET_FASTEST")
                             append("\nvalidation=VALID")
                             append("\nsearch=NO_ROUTEABLE_CANDIDATE")
+                            append("\nofficial_locality=").append(resolution.localityLabel)
+                            append("\nofficial_local_rows=").append(resolution.officialLocalRows)
+                            append("\nofficial_open_rows=").append(resolution.officialOpenRows)
+                            append("\ncoordinate_resolved_count=").append(resolution.coordinateResolvedCount)
                             append("\nconfirmation=NOT_ALLOWED")
                             append("\nexecution=BLOCKED_SCENARIO_NO_CANDIDATE")
                         }
@@ -1165,6 +1204,10 @@ class MainActivity : AppCompatActivity(),
                             append("\nsearch=RESOLVED")
                             append("\neta=RESOLVED")
                             append("\ncandidate_count=").append(assessed.size)
+                            append("\nofficial_locality=").append(resolution.localityLabel)
+                            append("\nofficial_local_rows=").append(resolution.officialLocalRows)
+                            append("\nofficial_open_rows=").append(resolution.officialOpenRows)
+                            append("\ncoordinate_resolved_count=").append(resolution.coordinateResolvedCount)
                             append("\nproposed_candidate=").append(proposed.scored.candidate.name)
                             append("\nproposed_eta_seconds=").append(proposed.scored.durationSeconds)
                             append("\nproposed_route_distance_m=").append(proposed.scored.routeDistanceMeters)
@@ -1204,6 +1247,10 @@ class MainActivity : AppCompatActivity(),
                         append("\nsearch=RESOLVED")
                         append("\neta=RESOLVED")
                         append("\nverified_candidate_count=").append(eligible.size)
+                        append("\nofficial_locality=").append(resolution.localityLabel)
+                        append("\nofficial_local_rows=").append(resolution.officialLocalRows)
+                        append("\nofficial_open_rows=").append(resolution.officialOpenRows)
+                        append("\ncoordinate_resolved_count=").append(resolution.coordinateResolvedCount)
                         append("\nproposed_candidate=").append(proposed.candidate.name)
                         append("\nproposed_eta_seconds=").append(proposed.durationSeconds)
                         append("\nproposed_route_distance_m=").append(proposed.routeDistanceMeters)
@@ -2174,6 +2221,7 @@ class MainActivity : AppCompatActivity(),
         private const val PHASE5_TOILET_PRIMARY_RADIUS_METERS = 5_000
         private const val PHASE5_TOILET_FALLBACK_RADIUS_METERS = 10_000
         private const val PHASE5_TOILET_MAX_CANDIDATES = 15
+        private const val PHASE5_TOILET_OFFICIAL_MAX_ROWS = 40
         private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss")
     }
 }

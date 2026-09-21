@@ -6,6 +6,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 data class PlaceCandidate(
     val id: String,
@@ -21,9 +26,23 @@ data class PlaceCandidate(
     val providerRank: Int = Int.MAX_VALUE,
 )
 
+data class AdministrativeArea(
+    val region1: String,
+    val region2: String,
+    val region3: String,
+    val regionType: String,
+) {
+    val label: String
+        get() = listOf(region1, region2, region3)
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+}
+
 object KakaoLocalSearchClient {
     private const val KEYWORD_ENDPOINT = "https://dapi.kakao.com/v2/local/search/keyword.json"
     private const val ADDRESS_ENDPOINT = "https://dapi.kakao.com/v2/local/search/address.json"
+    private const val COORD_TO_REGION_ENDPOINT =
+        "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"
     private const val KEYWORD_SIZE = 15
     private const val RETURN_SIZE = 5
 
@@ -92,6 +111,104 @@ object KakaoLocalSearchClient {
         }
 
         return searchAddress(trimmed, restApiKey).take(RETURN_SIZE)
+    }
+
+    fun resolveAdministrativeArea(
+        originLongitude: Double,
+        originLatitude: Double,
+        restApiKey: String,
+    ): AdministrativeArea {
+        require(restApiKey.isNotBlank()) { "Kakao REST API 키가 비어 있습니다." }
+
+        val url = buildString {
+            append(COORD_TO_REGION_ENDPOINT)
+            append("?x=").append(originLongitude)
+            append("&y=").append(originLatitude)
+        }
+        val documents = getJson(url, restApiKey).getJSONArray("documents")
+        if (documents.length() == 0) {
+            throw IOException("Kakao coordinate-to-region returned no administrative area.")
+        }
+
+        val selected = (0 until documents.length())
+            .map { documents.getJSONObject(it) }
+            .firstOrNull { it.optString("region_type") == "H" }
+            ?: documents.getJSONObject(0)
+
+        return AdministrativeArea(
+            region1 = selected.optString("region_1depth_name").trim(),
+            region2 = selected.optString("region_2depth_name").trim(),
+            region3 = selected.optString("region_3depth_name").trim(),
+            regionType = selected.optString("region_type").trim(),
+        )
+    }
+
+    fun resolveOfficialRestroomCandidate(
+        officialId: String,
+        officialName: String,
+        roadAddress: String,
+        lotAddress: String,
+        originLongitude: Double,
+        originLatitude: Double,
+        restApiKey: String,
+    ): PlaceCandidate? {
+        require(officialName.isNotBlank()) { "공식 화장실명이 비어 있습니다." }
+        require(restApiKey.isNotBlank()) { "Kakao REST API 키가 비어 있습니다." }
+
+        val officialAddresses = listOf(roadAddress, lotAddress)
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+
+        officialAddresses.forEach { address ->
+            val resolved = searchAddress(address, restApiKey)
+                .firstOrNull { candidate ->
+                    val actualAddresses = listOf(candidate.roadAddress, candidate.address)
+                        .filter { it.isNotBlank() }
+                    actualAddresses.any { actual ->
+                        officialAddresses.any { expected ->
+                            addressesCompatible(actual, expected)
+                        }
+                    }
+                }
+
+            if (resolved != null) {
+                return resolved.withOfficialRestroomIdentity(
+                    officialId = officialId,
+                    officialName = officialName,
+                    originLongitude = originLongitude,
+                    originLatitude = originLatitude,
+                )
+            }
+        }
+
+        val keywordCandidates = searchKeyword(
+            query = officialName,
+            originLongitude = originLongitude,
+            originLatitude = originLatitude,
+            restApiKey = restApiKey,
+            sort = "distance",
+            radiusMeters = 20_000,
+            size = KEYWORD_SIZE,
+        )
+
+        val strongKeywordMatch = keywordCandidates.firstOrNull { candidate ->
+            namesCompatible(candidate.name, officialName) &&
+                listOf(candidate.roadAddress, candidate.address)
+                    .filter { it.isNotBlank() }
+                    .any { actual ->
+                        officialAddresses.any { expected ->
+                            addressesCompatible(actual, expected)
+                        }
+                    }
+        }
+
+        return strongKeywordMatch?.withOfficialRestroomIdentity(
+            officialId = officialId,
+            officialName = officialName,
+            originLongitude = originLongitude,
+            originLatitude = originLatitude,
+        )
     }
 
     fun searchNearbyKeyword(
@@ -296,6 +413,71 @@ object KakaoLocalSearchClient {
                 compact.contains("면") ||
                 compact.contains("리")
         return hasNumber && hasAddressToken
+    }
+
+    private fun PlaceCandidate.withOfficialRestroomIdentity(
+        officialId: String,
+        officialName: String,
+        originLongitude: Double,
+        originLatitude: Double,
+    ): PlaceCandidate =
+        copy(
+            id = "official:" + officialId.ifBlank { id },
+            name = officialName,
+            distanceMeters = straightLineDistanceMeters(
+                originLongitude = originLongitude,
+                originLatitude = originLatitude,
+                destinationLongitude = longitude,
+                destinationLatitude = latitude,
+            ),
+            categoryName = listOf("행안부 공식 공중화장실", categoryName)
+                .filter { it.isNotBlank() }
+                .joinToString(" · "),
+        )
+
+    private fun namesCompatible(left: String, right: String): Boolean {
+        val normalizedLeft = normalizeFacility(left)
+        val normalizedRight = normalizeFacility(right)
+        if (normalizedLeft == normalizedRight) return true
+        if (minOf(normalizedLeft.length, normalizedRight.length) < 5) return false
+        return normalizedLeft.contains(normalizedRight) ||
+            normalizedRight.contains(normalizedLeft)
+    }
+
+    private fun addressesCompatible(left: String, right: String): Boolean {
+        val normalizedLeft = normalizeAddress(left)
+        val normalizedRight = normalizeAddress(right)
+        if (normalizedLeft == normalizedRight) return true
+        val shorter = minOf(normalizedLeft.length, normalizedRight.length)
+        if (shorter < 12) return false
+        return normalizedLeft.contains(normalizedRight) ||
+            normalizedRight.contains(normalizedLeft)
+    }
+
+    private fun normalizeFacility(value: String): String =
+        value.lowercase()
+            .replace(Regex("[^가-힣a-z0-9]"), "")
+
+    private fun normalizeAddress(value: String): String =
+        value.lowercase()
+            .replace(Regex("[^가-힣a-z0-9]"), "")
+
+    private fun straightLineDistanceMeters(
+        originLongitude: Double,
+        originLatitude: Double,
+        destinationLongitude: Double,
+        destinationLatitude: Double,
+    ): Int {
+        val earthRadiusMeters = 6_371_000.0
+        val lat1 = Math.toRadians(originLatitude)
+        val lat2 = Math.toRadians(destinationLatitude)
+        val deltaLat = Math.toRadians(destinationLatitude - originLatitude)
+        val deltaLon = Math.toRadians(destinationLongitude - originLongitude)
+        val sinLat = sin(deltaLat / 2.0)
+        val sinLon = sin(deltaLon / 2.0)
+        val a = sinLat * sinLat + cos(lat1) * cos(lat2) * sinLon * sinLon
+        val c = 2.0 * atan2(sqrt(a), sqrt((1.0 - a).coerceAtLeast(0.0)))
+        return (earthRadiusMeters * c).roundToInt()
     }
 
     private fun isExplicitPublicToiletCandidate(candidate: PlaceCandidate): Boolean {

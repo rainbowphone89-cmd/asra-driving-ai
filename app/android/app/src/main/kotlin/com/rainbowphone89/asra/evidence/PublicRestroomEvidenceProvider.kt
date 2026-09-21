@@ -3,6 +3,7 @@ package com.rainbowphone89.asra.evidence
 import com.rainbowphone89.asra.action.ScenarioEvidenceRecord
 import com.rainbowphone89.asra.action.ScenarioEvidenceRequirement
 import com.rainbowphone89.asra.action.ScenarioEvidenceStatus
+import com.rainbowphone89.asra.search.AdministrativeArea
 import com.rainbowphone89.asra.search.PlaceCandidate
 import java.net.HttpURLConnection
 import java.net.URL
@@ -20,6 +21,24 @@ data class PublicRestroomEvidenceResult(
     val openTimeCategory: String? = null,
     val openTimeDetail: String? = null,
     val records: List<ScenarioEvidenceRecord> = emptyList(),
+)
+
+data class OfficialPublicRestroomCandidate(
+    val officialId: String,
+    val officialName: String,
+    val officialType: String,
+    val roadAddress: String,
+    val lotAddress: String,
+    val openTimeCategory: String,
+    val openTimeDetail: String,
+    val evidence: PublicRestroomEvidenceResult,
+)
+
+data class PublicRestroomDiscoveryResult(
+    val localityLabel: String,
+    val localRowCount: Int,
+    val openEligibleRowCount: Int,
+    val candidates: List<OfficialPublicRestroomCandidate>,
 )
 
 object PublicRestroomEvidenceProvider {
@@ -64,54 +83,64 @@ object PublicRestroomEvidenceProvider {
         val matched = findStrongMatch(candidate, rows)
             ?: return unverified("공식 공중화장실 데이터에서 강한 이름+주소 일치를 찾지 못했습니다.")
 
-        val observedAt = System.currentTimeMillis()
-        val accessSatisfied =
-            matched.type.contains("공중화장실") ||
-                matched.type.contains("개방화장실") ||
-                matched.type.contains("공용화장실")
+        return evidenceForRow(matched, now)
+    }
 
-        val accessRecord = ScenarioEvidenceRecord(
-            requirement = ScenarioEvidenceRequirement.ACCESS_POLICY,
-            status = if (accessSatisfied) {
-                ScenarioEvidenceStatus.VERIFIED
-            } else {
-                ScenarioEvidenceStatus.UNVERIFIED
-            },
-            source = "MOIS_PUBLIC_RESTROOM_CSV",
-            observedAtEpochMillis = observedAt,
-            satisfied = if (accessSatisfied) true else null,
-            detail = buildString {
-                append("구분명=").append(matched.type.ifBlank { "UNKNOWN" })
-                matched.managementAgency.takeIf { it.isNotBlank() }?.let {
-                    append(";관리기관=").append(it)
-                }
-                matched.dataReferenceDate.takeIf { it.isNotBlank() }?.let {
-                    append(";데이터기준일자=").append(it)
-                }
-            },
-        )
+    fun discoverCurrentlyOpen(
+        locality: AdministrativeArea,
+        now: ZonedDateTime = ZonedDateTime.now(seoulZone),
+        maxRows: Int = 40,
+    ): PublicRestroomDiscoveryResult {
+        require(maxRows in 1..100) { "공식 화장실 후보 제한은 1~100 범위여야 합니다." }
 
-        val openEvaluation = evaluateOpenNow(
-            category = matched.openTimeCategory,
-            detail = matched.openTimeDetail,
-            now = now,
-        )
-        val openRecord = ScenarioEvidenceRecord(
-            requirement = ScenarioEvidenceRequirement.OPEN_NOW,
-            status = openEvaluation.status,
-            source = "MOIS_PUBLIC_RESTROOM_CSV",
-            observedAtEpochMillis = observedAt,
-            satisfied = openEvaluation.satisfied,
-            detail = openEvaluation.detail,
-        )
+        val region = inferRegion(locality.region1)
+            ?: return PublicRestroomDiscoveryResult(
+                localityLabel = locality.label,
+                localRowCount = 0,
+                openEligibleRowCount = 0,
+                candidates = emptyList(),
+            )
 
-        return PublicRestroomEvidenceResult(
-            matched = true,
-            officialName = matched.name,
-            officialType = matched.type,
-            openTimeCategory = matched.openTimeCategory,
-            openTimeDetail = matched.openTimeDetail,
-            records = listOf(accessRecord, openRecord),
+        val localRows = loadRegionRows(region.code)
+            .filter { rowMatchesLocality(it, locality) }
+            .sortedWith(
+                compareBy<OfficialRestroomRow> {
+                    if (rowMatchesRegion3(it, locality.region3)) 0 else 1
+                }.thenBy { it.name },
+            )
+
+        val eligible = localRows.mapNotNull { row ->
+            val evidence = evidenceForRow(row, now)
+            val accessVerified = evidence.records.any {
+                it.requirement == ScenarioEvidenceRequirement.ACCESS_POLICY &&
+                    it.status == ScenarioEvidenceStatus.VERIFIED &&
+                    it.satisfied == true
+            }
+            val openVerified = evidence.records.any {
+                it.requirement == ScenarioEvidenceRequirement.OPEN_NOW &&
+                    it.status == ScenarioEvidenceStatus.VERIFIED &&
+                    it.satisfied == true
+            }
+
+            if (!accessVerified || !openVerified) return@mapNotNull null
+
+            OfficialPublicRestroomCandidate(
+                officialId = row.id,
+                officialName = row.name,
+                officialType = row.type,
+                roadAddress = row.roadAddress,
+                lotAddress = row.lotAddress,
+                openTimeCategory = row.openTimeCategory,
+                openTimeDetail = row.openTimeDetail,
+                evidence = evidence,
+            )
+        }
+
+        return PublicRestroomDiscoveryResult(
+            localityLabel = locality.label,
+            localRowCount = localRows.size,
+            openEligibleRowCount = eligible.size,
+            candidates = eligible.take(maxRows),
         )
     }
 
@@ -131,7 +160,7 @@ object PublicRestroomEvidenceProvider {
             readTimeout = 20_000
             setRequestProperty("Accept", "text/csv,text/plain,*/*")
             setRequestProperty("Referer", INFO_PAGE)
-            setRequestProperty("User-Agent", "ASRA-Android/0.5.4")
+            setRequestProperty("User-Agent", "ASRA-Android/0.5.5")
         }
 
         val bytes = try {
@@ -232,6 +261,93 @@ object PublicRestroomEvidenceProvider {
             openTimeDetail = row["개방시간상세"].orEmpty(),
             dataReferenceDate = row["데이터기준일자"].orEmpty(),
         )
+    }
+
+    private fun evidenceForRow(
+        row: OfficialRestroomRow,
+        now: ZonedDateTime,
+    ): PublicRestroomEvidenceResult {
+        val observedAt = System.currentTimeMillis()
+        val accessSatisfied = isPublicAccessType(row.type)
+
+        val accessRecord = ScenarioEvidenceRecord(
+            requirement = ScenarioEvidenceRequirement.ACCESS_POLICY,
+            status = if (accessSatisfied) {
+                ScenarioEvidenceStatus.VERIFIED
+            } else {
+                ScenarioEvidenceStatus.UNVERIFIED
+            },
+            source = "MOIS_PUBLIC_RESTROOM_CSV",
+            observedAtEpochMillis = observedAt,
+            satisfied = if (accessSatisfied) true else null,
+            detail = buildString {
+                append("구분명=").append(row.type.ifBlank { "UNKNOWN" })
+                row.managementAgency.takeIf { it.isNotBlank() }?.let {
+                    append(";관리기관=").append(it)
+                }
+                row.dataReferenceDate.takeIf { it.isNotBlank() }?.let {
+                    append(";데이터기준일자=").append(it)
+                }
+            },
+        )
+
+        val openEvaluation = evaluateOpenNow(
+            category = row.openTimeCategory,
+            detail = row.openTimeDetail,
+            now = now,
+        )
+        val openRecord = ScenarioEvidenceRecord(
+            requirement = ScenarioEvidenceRequirement.OPEN_NOW,
+            status = openEvaluation.status,
+            source = "MOIS_PUBLIC_RESTROOM_CSV",
+            observedAtEpochMillis = observedAt,
+            satisfied = openEvaluation.satisfied,
+            detail = openEvaluation.detail,
+        )
+
+        return PublicRestroomEvidenceResult(
+            matched = true,
+            officialName = row.name,
+            officialType = row.type,
+            openTimeCategory = row.openTimeCategory,
+            openTimeDetail = row.openTimeDetail,
+            records = listOf(accessRecord, openRecord),
+        )
+    }
+
+    private fun isPublicAccessType(type: String): Boolean =
+        type.contains("공중화장실") ||
+            type.contains("개방화장실") ||
+            type.contains("공용화장실")
+
+    private fun rowMatchesLocality(
+        row: OfficialRestroomRow,
+        locality: AdministrativeArea,
+    ): Boolean {
+        val addresses = listOf(row.roadAddress, row.lotAddress)
+            .filter { it.isNotBlank() }
+            .map(::normalizeAddress)
+        if (addresses.isEmpty()) return false
+
+        val region1 = normalizeAddress(locality.region1)
+        val region2 = normalizeAddress(locality.region2)
+
+        return addresses.any { address ->
+            (region1.isBlank() || address.contains(region1)) &&
+                (region2.isBlank() || address.contains(region2))
+        }
+    }
+
+    private fun rowMatchesRegion3(
+        row: OfficialRestroomRow,
+        region3: String,
+    ): Boolean {
+        if (region3.isBlank()) return false
+        val normalizedRegion3 = normalizeAddress(region3)
+        return listOf(row.roadAddress, row.lotAddress)
+            .filter { it.isNotBlank() }
+            .map(::normalizeAddress)
+            .any { it.contains(normalizedRegion3) }
     }
 
     private fun findStrongMatch(
