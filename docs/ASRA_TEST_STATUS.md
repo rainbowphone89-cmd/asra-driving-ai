@@ -1,6 +1,23 @@
 # ASRA TEST STATUS
 
 
+## G8-C archive/golden provenance subset — CLOSED PASS, 2026-09-22
+
+No new executable test run was needed for this archive-only task.
+
+Actual CI artifact evidence from run `35623630208`:
+- GitHub archive digest verified: `885d91ab285bea53b0f62087a26efa0d2909cf1fa6518efe4268c566f1acee2c`
+- inner APK SHA-256: `d8111bce40cd7840dc92995ce08c370409189d05f1f230e789efeb0dbdfe84ea`
+- compiled APK identity: `com.rainbowphone89.asra`, versionName `0.5.11`, versionCode `40`
+- signing certificate SHA-256: `19d8bcc279f398bd49a6a587c37846ae9b42d5c122d66179dbade259ad474e0c`
+- exact source/workflow/parser/schema blob provenance pinned in `PHASE_5_G8C_ANDROID_V0_5_11_CI_PROVENANCE.md`
+
+The artifact was preserved in private persistent Library storage and re-retrieved/re-hashed successfully. Repository-local binary upload was unavailable through the current GitHub connector and is recorded as a tooling limitation, not silently claimed complete.
+
+This is **not** a new Android runtime PASS and does not prove the CI APK equals any earlier physically installed FUEL-01/FUEL-02 APK. Full G8-C and G8-X remain OPEN. Existing 479 PASS / 0 FAIL and Android unit/build evidence remain preserved, not rerun.
+
+
+
 ## D-045 active-trip Fuel product contract — docs only / NOT IMPLEMENTED, 2026-09-22
 
 D-045 changes the primary Phase 5 Fuel target from standalone station-destination navigation to active-trip waypoint insertion with original-destination preservation and conversational voice confirmation.
