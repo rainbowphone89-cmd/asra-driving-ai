@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-037 — 2026-09-21 — FUEL-G8-A offline compatibility PASS does not authorize deployment
+
+Implement G8 as a separate non-model offline compatibility evaluator. Preserve /v1/interpret and Model Interpreter schema 1.3 exactly; provider capability/wire versions remain independent exact identifiers.
+
+Offline compatibility may select a simulated certified bundle but never grants dispatch or execution. Missing/unknown versions, flags, ledger states or capability epochs fail closed. Rollback advances epochs and may not reset replay/quota or restore pre-spend state. Old/new client lifecycle changes invalidate provider evidence/proposal/consent but never reset server budget.
+
+G8-T01..G8-T80 pass in CI run 35605214142. The Android unknown-enum golden is source emulation, not archived APK compatibility proof. G8-W/C/N/F/L/R/T/D/X plus all live source/privacy/rights/calibration gates remain OPEN. No live endpoint, AWS deployment, Android/iOS provider client or fuel execution is authorized.
+
 ## D-036 — 2026-09-21 — FUEL-G8 negotiates exact provider contracts and preserves spend across rollback
 
 Freeze [FUEL-G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md). Preserve existing /v1/interpret and model schema 1.3; provider bootstrap/wire/evidence/ledger/meter versions are independent. Current old Android parser tolerance is not forward safety. Unknown critical fields/enums/versions block new provider flow; harmless extensions never carry safety/cost authority.
