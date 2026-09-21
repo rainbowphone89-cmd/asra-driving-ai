@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-042 — 2026-09-21 — G1-B requires an independent scoped numerical reference
+
+[G1 §15](PHASE_5_FUEL_REACHABILITY_POLICY.md) records **G1-B OPEN / no sufficient applicable OEM numeric bound obtained** for the already-closed physical Kia YP 2.2 diesel display scope. Legacy manual access failures and a login-protected service portal are evidence limitations, not proof that Kia has no internal specification. Other-model estimate warnings and display/refill thresholds cannot be transferred.
+
+A future B must bound one-sided overstatement against an independently justified usable-range reference under a declared future duty. No dashboard delta, nominal capacity, average economy, arbitrary margin or small-sample maximum qualifies. A controlled calibration proposal must establish safe independent inventory/endpoint, fuel and distance metrology, pairing/uncertainty, relevant operating envelope and prespecified statistical coverage/confidence/holdout. It remains a proposal, not closure or approval to test.
+
+No run-to-empty, intentional warning entry, unsafe road trial, user fuel-system work or OBD product expansion. Source/reference uncertainty, since-report depletion, route uncertainty and reserve must remain distinct without hidden overlap. G1-C/D/E/F/G stay OPEN; no numbers, sample count or risk target approved. The next evidence action is only the missing primary manual packet specified in CURRENT_HANDOFF.
+
+G1-A narrow CLOSED and D-041/461-test/Android/physical PASS preserved. 58 live gates OPEN; all live fuel providers/registries disabled; REACHABILITY UNKNOWN/UNVERIFIED. No implementation, AWS action, provider call, vendor communication or live activation.
+
 ## D-041 — 2026-09-21 — Operating evidence is claim-dependent for bounded ordinary fuel navigation
 
 Adopt [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md): **OPEN_NOW optional-or-unknown / OPEN_AT_ARRIVAL optional-or-unknown** only for a non-urgent ordinary standalone station-destination flow with all other applicable evidence, rights and execution gates satisfied. Explicit current/arrival operating conditions remain independently mandatory. Active-trip, cheapest/price-constrained and urgent/unsupported contexts gain no exception.

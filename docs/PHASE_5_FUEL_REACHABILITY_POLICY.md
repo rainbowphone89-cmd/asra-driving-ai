@@ -1,5 +1,9 @@
 # PHASE 5 — FUEL-G1 Reachability Policy & Freshness Contract v1
 
+## Current G1-B feasibility result — D-042
+
+**G1-B OPEN: no sufficient applicable OEM numeric overestimate bound obtained.** See §15 for primary-source access limits, exact missing evidence and a proposed safe independent-reference calibration protocol. Methodology is not calibration closure. G1-A remains CLOSED; B..G OPEN; live registry EMPTY. D-041 offline core/461-test PASS preserved; no runtime change.
+
 ## D-041 applicability clarification — no numerical policy change
 
 [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) allows optional/unknown operating evidence only for a future certified ordinary non-urgent standalone station-destination branch. The older universal opening-floor sentence below remains applicable to existing code/strict branches and historical tests. REACHABILITY is still mandatory and cannot be replaced by disclosure or consent.
@@ -211,7 +215,7 @@ Inject clock, policy registry and evidence providers. Numerical fixtures are syn
 
 ## 10. Calibration evidence plan
 
-No vehicle-specific OEM material or empirical calibration is supplied for the actual user vehicle. An illustrative Mazda manual describes DTE as approximate, dependent on fuel-economy information, and says low-fuel warnings take precedence over an apparently sufficient display. This supports treating DTE as conditional; it gives ASRA no transferable numeric margin. [Official 2020 CX-30 manual, Distance-to-empty](https://www.mazdausa.com/static/manuals/2020/cx-30/contents/05020810.html).
+Historical pre-G1-A design context: no matched vehicle material or empirical calibration had been supplied. G1-A is now narrowly CLOSED; empirical numerical calibration remains absent. Current G1-B findings and primary references are in §15; the unrelated example below is not numerical closure evidence. An illustrative Mazda manual describes DTE as approximate, dependent on fuel-economy information, and says low-fuel warnings take precedence over an apparently sufficient display. This supports treating DTE as conditional; it gives ASRA no transferable numeric margin. [Official 2020 CX-30 manual, Distance-to-empty](https://www.mazdausa.com/static/manuals/2020/cx-30/contents/05020810.html).
 
 | Evidence needed | Collection / acceptance requirement |
 |---|---|
@@ -291,3 +295,137 @@ Observed:
 Therefore FUEL-02 is CLOSED PASS. This does not close G1-A..G1-G; no live numeric profile exists.
 
 The next project slice moves to FUEL-G2 source-contract design. It may define Opinet/provider semantics but must not use price data as opening-hours evidence or enable execution before the remaining gates are satisfied.
+
+## 15. G1-B source-overestimate feasibility decision — D-042
+
+Date: 2026-09-21. Inspected main: `5741d82b9684424db3eae495ef4600914a482f4f`.
+**Verdict B: NO SUFFICIENT AUTHORITATIVE NUMERIC BOUND FOUND. G1-B OPEN.**
+No numerical B, calibration dataset or profile is approved. This is an evidence-access/qualification finding, not proof that no internal Kia specification exists.
+
+### 15.1 Frozen subject and exact unanswered question
+
+Keep G1-A CLOSED for the same physical Kia The New Carnival YP 2.2 diesel instance, supplied `YP9ABF-T-9`, supplied 2019 type/model label and 2018 year descriptor. Do not resolve that pair by guessing a different model year. The numeric km fuel-pump-linked display remains USER_REPORTED, vehicle_sensor_verified=false.
+
+Required B is a one-sided upper allowance for the difference between the truthful report at observation and an independently justified usable remaining-distance reference within a declared future operating domain. It is not display resolution, tank capacity, average fuel economy, a dashboard-to-dashboard difference or an unrestricted real-world guarantee.
+
+No applicable OEM number with all of vehicle/display applicability, reference endpoint, units, operating envelope, one-sided meaning and validation coverage was established. An OEM two-sided engineering limit could only support its positive side if its exact measurand/reference/domain truly match; a mean error, RMS, confidence interval of the mean, typical accuracy or unrelated percentage cannot be upgraded to that claim.
+
+### 15.2 Primary-source evidence and access ledger
+
+Public document retrieval only; no authenticated service access, account/key, vendor enquiry or vehicle test. Reviewed 2026-09-21.
+
+| Primary source / exact locator | Result in this review | What it supports / does not support |
+|---|---|---|
+| [Kia Korea customer support](https://www.kia.com/kr/customer-service/center/default), “사용 설명서 다운로드” | Official page inspected; links to official manual portal | Establishes the legitimate owner-manual access route, no DTE accuracy specification |
+| [Official manual portal](https://ownersmanual.kia.com/) | No usable manual body exposed to this research tool | Access limitation, not proof that the manual lacks a bound |
+| Previously recorded 2018 locator: [9a63d340… / OM_FULL](https://ownersmanual.kia.com/docview/download/pdf/9a63d340-e198-4b62-ae51-daeac839776e/OM_FULL) | Tool reports inaccessible; PDF body not inspected | Retain as an inherited lead, not a newly verified edition/page or numeric source |
+| Previously recorded 2019 locator: [38580ed0… / OM_FULL](https://ownersmanual.kia.com/docview/download/pdf/38580ed0-49b3-47b6-88e1-165feb7947e1/OM_FULL) | Tool reports inaccessible; PDF body not inspected | Same limit; no page-specific values imported |
+| G1-A's [prior Kia webhelp semantics locator](https://ownersmanual.kia.com/docview/webhelp/doc/d01577c9-7b0c-4916-ab44-2c4522c54b90/topics/chapter3_14_8.html) | Returned 404 in this review | Historical G1-A record preserved; not claimed freshly reverified |
+| [Kia Global Service Way](https://gsw.kia.com/kmc/login.tiles) | Official login/OTP screen; no technical body obtained | Publicly readable service specification not established; no sign-in, application or access-control bypass attempted |
+| [Kia Australia manual selector](https://www.kia.com/au/owners/manual.html) | Official model/year/engine selector inspected; rendered content left template placeholders, no selected YP manual | No Australian/Korean equivalence or usable numeric bound established; no VIN supplied |
+| [Kia MQ4A 2026 US DTE page](https://ownersmanual.kia.com/full_webhelp/MQ4A/2026/en_US/topics/t00229.html) | Official body inspected: estimated distance, dependence on driving/vehicle conditions; display/refill-related numbers also present | Explicitly **different vehicle/market/year**. Excluded from YP numerical closure. No transfer of its thresholds; estimate warning is not an error bound |
+| [NIST tolerance-interval guidance §7.2.6.3](https://www.itl.nist.gov/div898/handbook/prc/section2/prc263.htm) | Distinguishes population-content tolerance limits from confidence limits on parameters; covers one-sided limits | Methodological authority only. It supplies no Kia data, approved risk target or normality assumption |
+| [BIPM/JCGM publication catalogue](https://www.bipm.org/en/committees/jc/jcgm/publications) | Lists JCGM 100 uncertainty guide, 106 conformity assessment and GUM-6 measurement-model guidance | References for a qualified measurement uncertainty dossier, not an automotive test approval or numeric B |
+
+Official-source searches also attempted Korean Carnival/DTE and English Carnival/manual/accuracy leads. Search results included unrelated vehicles and nonofficial pages; no blog, forum or search snippet was accepted as closure evidence. Retrieval failures make the review incomplete for legacy source contents; do not claim those contents were exhaustively searched or contain no specification.
+
+### 15.3 Exact missing evidence
+
+Either an applicable manufacturer-authoritative bound with the §15.1 meanings and coverage, **or** all of the following qualified calibration evidence is missing:
+
+- a traceable independent usable-fuel/distance reference for the actual instance, with an explicit safe endpoint and uncertainty;
+- paired DTE/reference observations over a documented support envelope and relevant DTE learning/history states;
+- a defensible one-sided statistical/physical bound with prespecified coverage/confidence, independent validation and change control;
+- assessor-approved applicability and provenance, without assuming fuel can be bought at the target.
+
+The proposed protocol below is not empirical evidence, and cannot close G1-B. G1-C/D/E/F/G remain separately OPEN. The existing numeric registry remains EMPTY even if a future G1-B dossier is accepted.
+
+### 15.4 Minimum safe qualified calibration protocol — design, NOT authorized execution
+
+**Independent reference and endpoint.** Remaining capability is conditional on future duty, not a single intrinsic tank number. Define a restricted future driving domain H and an independently measured fuel inventory at the same observation time. The reference is conservative distance support to a documented **safe retained-fuel endpoint**, before warnings/starvation, under H. The endpoint must be justified by applicable manufacturer/qualified engineering evidence, not chosen in km to make samples pass. A stop imposed by an unknown endpoint yields censored/insufficient evidence.
+
+This reference may deliberately be more conservative than distance-to-empty; document the measurand change. It does not replace G1-E's separate reserve objective. Maintain a component allocation showing which retained fuel/uncertainty is already excluded in B's reference and which additional reserve Q applies; no hidden double counting or omission. D-041 forbids assuming successful refuelling at the destination.
+
+**Absolute usable fuel without dashboard dependence.** A qualified automotive test/metrology facility must demonstrate a legitimate, vehicle-compatible method for establishing fuel inventory and its uncertainty independently of DTE and its fuel sender/ECU estimate. Potential instrumentation is calibrated gravimetric/volumetric accounting under an approved facility procedure, with a known starting inventory and net additions/consumption. Actual practicability for this YP instance is unproven. A method must keep the vehicle safely fueled throughout; no user tank draining, fuel-line intervention, improvised apparatus, intentional warning entry or run-to-empty. If a safe independent inventory cannot be established, no usable reference and no B can be approved.
+
+Account for inaccessible/nonusable fuel, pickup/grade effects, diesel density/temperature if converting mass and volume, return-flow/thermal recirculation in net-consumption measurement, instrument drift/leaks and synchronization. A fuel-level sender value or OBD-reported fuel value is not independent merely because another screen/tool displays it. No OBD integration or V1 feature is introduced.
+
+**Fuel use, distance and refill controls.**
+- Measure net fuel consumed with traceable instruments appropriate to the system and an uncertainty budget. Do not equate the fall in dashboard km with fuel use.
+- Establish travelled distance using calibrated independent distance instrumentation or a surveyed controlled course; validate odometer/tire circumference effects against it. A route API's predicted distance is not measured travel truth. Document starts/stops, actual path/grade, timing and uncertainty without putting private trip traces in Git.
+- Refuel before any low-fuel condition, following an approved safe endpoint. Metered refill quantity/receipt is supplementary evidence of fuel added, not proof of starting residual fuel or available distance.
+- Full-to-full records require a justified repeatable fill endpoint, nozzle/foam/tilt/temperature errors, meter calibration and fuel losses; ordinary pump shutoff and nominal tank capacity do not identify absolute usable inventory. No topping-off/overfilling for repeatability.
+- Interrupted runs/refuelling censor the remaining-distance outcome. Do not pretend the observed leg reached the reference endpoint or multiply a short-run mean economy by nominal remaining liters.
+
+**Restricted envelope — must be specified and evidenced before measurement.**
+
+| Dimension | Required control/record; unsupported if absent |
+|---|---|
+| Speed and driving pattern | Bounded speeds, accelerations, stop/start mix and prior driving-history effects on DTE; steady cruising cannot certify urban congestion |
+| Road type | Enumerated road/duty classes; measured/surveyed distance and surface; no transfer to untested classes |
+| Temperature/weather | Ambient and relevant vehicle/fuel temperature, cold/hot starts, wind/rain/snow when material; include tested bounds and exclusions |
+| Load | Actual vehicle/occupant/cargo mass and permissible configuration; no assumed empty-load equivalence or towing |
+| HVAC/accessories | Defined operating modes and measurable accessory demand; an HVAC-off sample does not cover unrestricted demand |
+| Idling | Bound stationary duration and measured fuel cost separately; unlimited idling permits no positive finite distance guarantee |
+| Elevation/grade | Qualified grade/ascent/descent and pickup accessibility; no averaging uphill and downhill to hide a worst-case condition |
+| Vehicle state | Tires/pressure, engine/fuel-system condition, approved diesel specification, relevant software/cluster configuration and DTE learning/reset history |
+
+Scope restrictions must later be observable/enforceable without adding an excluded V1 feature. If runtime cannot establish required context, the profile is unsupported; broadening its margin without data is forbidden. No numerical envelope, TTL, stop quantity or sample count is fixed here.
+
+**Observation pairing.** At a safely parked, level, stabilized observation under the approved method, capture the actual DTE km display and original user transcription/readback, engine state and time interval; synchronize independent fuel/reference measurement at that instant. Include display rounding/resolution and capture-delay uncertainty. Any intervening engine use/refuel must be measured/bounded or the pair rejected. Repeated photos from the same tank/trip are correlated, not independent trials. Truthful transcription remains a condition; readback does not bound deliberate/mistaken arbitrary input. No phone manipulation while driving.
+
+**Conservative calculation (method, not a calibrated model).** Let d_i be the reported DTE in meters at t_i. Let R_ref,L,i(H) be a defensible lower reference for the remaining supported driving capability at t_i under H. Then the per-pair upper estimate of overstatement is:
+
+```text
+e_U,i = max(0, d_i - R_ref,L,i(H))
+```
+
+Any upward report/capture uncertainty not already included must be conservatively allocated before using e_U,i. If distance is reconstructed from measured fuel, a possible measurement-model form is:
+
+```text
+R_ref,L(H) = sup { d >= 0 : F_use,U(d, H) <= F_usable,L }
+```
+
+F_usable,L is independently supported fuel above the qualified retained-fuel endpoint; F_use,U is an independently validated upper fuel-use function including movement and the bounded associated idle/accessory duty. Monotonicity/domain/unit/uncertainty must be justified. If either is unknown, R_ref,L is unknown, not fabricated from average economy. A simple liters-per-distance formula is only admissible if its consumption envelope actually bounds the declared duty; zero-distance idling cannot disappear in a ratio.
+
+This model is not automatically physical ground truth: both measurement and model discrepancy require qualification. If only a safely completed partial leg is available, that leg can at most support a one-sided censored observation under its realized conditions. It does not measure the untravelled remainder or prove future-domain coverage. Do not extrapolate the missing endpoint.
+
+### 15.5 Statistical coverage, confidence and holdout requirements
+
+Before data collection, an accountable qualified reviewer must specify:
+- target population/domain H and what “one observation” means;
+- required population coverage p, confidence gamma, risk allocation between measurement/reference/model uncertainty, and acceptance/failure rules;
+- independent sampling unit, strata and within-tank/trip correlation treatment, sample-size/power plan, and holdout split;
+- candidate model/constant/function selection rules and limits on extrapolation.
+
+No numeric p/gamma or sample count is approved in this Work. These risk choices remain G1-G work; no safety target is inferred from a generic statistics reference.
+
+Estimate a **one-sided upper tolerance/prediction envelope with the selected coverage meaning**, not a confidence interval around mean DTE error. A normal-based method needs justified distribution/tail assumptions; a distribution-free method still needs representative independent sampling and sufficient sample size. For illustration only, if errors were genuinely i.i.d. continuous and a sample maximum were used as an upper tolerance limit, its population-p coverage confidence is 1 - p^n. Thus even this conservative construction needs prespecified p/gamma and sufficient independent n; the largest error in a small convenient sample is not a guarantee. Correlated dashboard readings cannot inflate n. The formula is a mathematical illustration, not an approval to use that estimator.
+
+Holdout must include separate tank/trip/time blocks and relevant envelope boundaries, including changes from economical history to more demanding future duty. Keep holdout untouched during fitting; post-hoc tuning requires fresh validation. Prespecify failure handling, missing/censored samples and multiplicity across strata rather than discarding inconvenient cases. Propagate reference/instrument/systematic uncertainty and model discrepancy; statistical residual coverage alone does not cover an incorrect reference.
+
+Approval dossier must show raw redacted provenance, instrument traceability/uncertainty, reference measurand, each pair, train/holdout separation, bound calculation and units/rounding, failures/exclusions, assessor and validity/revocation. A statistical bound has stated residual risk, not universal guaranteed coverage. If ASRA requires a deterministic bound over all admissible conditions, finite empirical samples alone are insufficient: corresponding physical/OEM support is necessary. B may be a qualified context-dependent function, never an unbounded-context constant.
+
+### 15.6 Unsupported conditions and recalibration
+
+Unsupported: low-fuel/warning/nonnumeric/abnormal-recognition states; other vehicle instances/powertrains; unbounded idling; unmeasured heavy load/towing, severe weather/grade or duty; missing independent inventory/endpoint; unqualified software/learning state; fuel-system fault/leak; or runtime context that cannot be established.
+
+Invalidate the applicable B profile on cluster/DTE algorithm/ECU software or calibration change, relevant fuel sender/tank/pump/injector/engine repair or replacement, tire/distance-system changes, material aging/drift beyond approved scope, fuel specification change, or a holdout/monitoring exceedance. Battery disconnect/display reset or a different recent-use history invalidates applicability unless its recovery/adaptation behavior is already qualified. Freeze the profile until engineering impact review determines whether limited revalidation or full recalibration is required; no favorable automatic retuning.
+
+Invalidating/requalifying B is not closing or implementing C/D/E/F/G. Their same-time freshness, depletion, route allowance, reserve and aggregate approval remain separately required.
+
+### 15.7 Smallest next real evidence action — exactly one
+
+Obtain **one primary-manual evidence packet** from the actual vehicle's existing official owner manual: cover/edition/publication identification plus the DTE explanation and directly associated caution pages. A safely stationary photograph or existing PDF excerpt is sufficient; no new dashboard value, VIN, registration, location, driving, refuelling experiment or vendor contact is needed.
+
+Why this first: the two inherited legacy locators were inaccessible, and generic/current manuals cannot establish exact numerical applicability. Agent will inspect the packet's provenance/edition and whether any statement is a true B specification; this does not reopen G1-A. A warning-only packet leaves G1-B OPEN. It is not a calibration run or promised closure. The physical/local document is the sole item the connected tools cannot obtain in this review; agent handles interpretation and Git documentation.
+
+Qualified calibration remains a proposed later route only. No lab booking, quote, contact, test execution or expense is authorized here.
+
+### 15.8 Verification and preserved state
+
+Fresh main matched expected 5741d82b9684424db3eae495ef4600914a482f4f. Read required docs in order; no AGENTS.md found. [CI 35616843404](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35616843404) rechecked SUCCESS at implementation baseline 0db97f9057b04fc828ef27289d64b730b00a5aa3. Comparison to starting main contains only four docs changes. Recorded backend 461 PASS/0 FAIL and Android regression/build remain applicable to unchanged code; no new test/calibration/physical PASS is claimed.
+
+D-041 offline core CLOSED PASS and toilet/FUEL-01/FUEL-02 and G2–G8 PASS preserved. G1-A narrow scope CLOSED; G1-B..G OPEN; 58 live gates OPEN; G3-S OPEN/NONE and KNOC enquiry HOLD/NOT SENT. Model schema 1.3 and POST /v1/interpret unchanged. No Fuel endpoint/ledger or live account/key created. G1 registry EMPTY; all live providers DISABLED; REACHABILITY UNKNOWN/UNVERIFIED and recommendation/confirmation/navigation disabled.
+
+Docs only. AWS operations/change NONE; live provider calls/vendor contact NONE; secret access NONE; live activation NONE. Existing AWS charges are not asserted zero. CURRENT_HANDOFF owns the single next task.

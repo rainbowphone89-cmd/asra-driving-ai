@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-041 offline applicability core CLOSED PASS, 2026-09-21
+## Current authoritative handoff — G1-B feasibility OPEN, 2026-09-21
+
+Reviewed main: `5741d82b9684424db3eae495ef4600914a482f4f`.
+[G1 reachability policy §15](PHASE_5_FUEL_REACHABILITY_POLICY.md) is the current evidence decision/proposed calibration protocol.
+
+- **G1-B OPEN. No sufficient applicable OEM numeric source-overestimate bound found.** Legacy 2018/2019 official manual bodies could not be accessed; the technical portal requires login. This is not proof no private OEM specification exists.
+- No percentage/km B is adopted. Kia estimate caveats, tank capacity, certified mean economy and unrelated models do not supply this bound.
+- Proposed future calibration needs independent usable-fuel inventory/safe endpoint, measured fuel/distance with uncertainty, a bounded future-duty domain, synchronized DTE/reference pairs, prespecified one-sided coverage/confidence and independent holdout. No calibration was performed or approved.
+- G1-A remains CLOSED for the same narrow physical YP 2.2 diesel instance/display only. No scope reopening. G1-B..G OPEN; registry EMPTY, REACHABILITY UNKNOWN/UNVERIFIED.
+- D-041 offline applicability core CLOSED PASS at 0db97f9057b04fc828ef27289d64b730b00a5aa3 preserved. CI 35616843404 SUCCESS verified; recorded 461 backend PASS/0 FAIL and Android regression/build preserved. Docs-only change; no new CI/test/physical PASS.
+- Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2–G8 offline PASS preserved. 58 live gates OPEN; G3-S OPEN/NONE; all live fuel providers/registries and recommendation/confirmation/navigation DISABLED.
+- Model schema 1.3 and POST /v1/interpret unchanged. No Fuel endpoint/ledger introduced. AWS operations/change NONE; live provider calls/vendor contact NONE; secret access NONE.
+- KNOC enquiry HOLD/NOT SENT. No account/key action, calibration road test, low-fuel/warning trial, OBD feature or lab engagement.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra Medium — G1-B의 미확보 OEM 원문 증거 1건 확보·판독.** 사용자가 현재 차량의 공식 사용설명서에서 표지/발행정보와 주행가능거리 설명·관련 주의사항 페이지를 한 묶음으로 제공하면, agent가 판본·적용 범위·수치의 의미를 검사한다. 이미 CLOSED인 G1-A를 재심사하지 않는다. VIN/등록증/위치/새 주행값은 불필요하며, 주행·주유 실험·정비·업체 문의 없이 진행한다. 단순 경고 문구뿐이면 G1-B OPEN을 유지한다.
+
+Exactly one next evidence action; no successor task started. Historical sections below retain their original evidence/status dates.
+
+## Historical handoff — D-041 offline applicability core CLOSED PASS, 2026-09-21
 
 Implementation baseline: `0db97f9057b04fc828ef27289d64b730b00a5aa3`.
 
@@ -18,7 +38,7 @@ Implementation baseline: `0db97f9057b04fc828ef27289d64b730b00a5aa3`.
 - Live inventory remains **58 OPEN**; G1-A narrow Kia YP 2.2 diesel scope CLOSED, G1-B..G OPEN, G3-S OPEN/NONE. Recommendation/confirmation/navigation remain runtime DISABLED.
 - KNOC enquiry remains HOLD / NOT SENT. AWS unchanged.
 
-### NEXT EXACT TASK
+### Historical next task — completed feasibility review; G1-B stays OPEN
 
 **GPT-6 Astra Medium in Work — G1-B source-overestimate-bound feasibility/evidence only for the already-closed narrow Kia The New Carnival YP 2.2 diesel display scope.**
 

@@ -1,5 +1,11 @@
 # ASRA TEST STATUS
 
+## G1-B feasibility review — OPEN / docs only, 2026-09-21
+
+[G1 §15](PHASE_5_FUEL_REACHABILITY_POLICY.md): no applicable numeric B obtained, no independent calibration dataset, no physical measurement/test or new runtime PASS. The protocol is proposed only. G1-A CLOSED preserved; B..G OPEN; 58 live gates OPEN; registry EMPTY.
+
+CI 35616843404 rechecked completed/success at 0db97f9057b04fc828ef27289d64b730b00a5aa3. Its implementation-to-starting-main comparison (5741d82b9684424db3eae495ef4600914a482f4f) contains docs only. Recorded 461 PASS/0 FAIL plus Android regression/build remain unchanged; no suite rerun for this documentation update. D-041 offline core and all prior physical CLOSED PASS preserved. No runtime/API/AWS/secret/activation action.
+
 ## D-041 offline operating applicability core — CLOSED PASS, 2026-09-21
 
 Implementation baseline: `0db97f9057b04fc828ef27289d64b730b00a5aa3`.
