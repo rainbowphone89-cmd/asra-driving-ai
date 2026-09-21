@@ -1,5 +1,11 @@
 # ASRA COST LEDGER
 
+## FUEL-G3-A offline implementation delta — 2026-09-21
+
+Offline Node/shared contract code and synthetic tests only. No station-hours/operator account, provider subscription, credentialed request, AWS resource/deployment, new network egress/cache, model call, Android provider call or persistent operational-status polling was introduced.
+
+GitHub Actions run `35577277958` executed backend and Android regression/build CI. CI runner charges, if any, remain separate from provider/runtime usage. Future operator-feed fees, holiday/calendar quotas, refresh/change subscriptions, proxy/log/cache costs and privacy-review costs remain UNKNOWN until a concrete live source is qualified.
+
 ## FUEL-G3 operating availability design delta — 2026-09-21
 
 Documentation/public-source review and AWS Core read-only metadata checks only. No new AWS resources, subscriptions, source applications/contact, credentialed API calls, provider keys, model calls or deployments. Existing infrastructure costs continue.
