@@ -1,20 +1,79 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G8 design frozen, 2026-09-21
+## Current authoritative handoff — FUEL-G8-A offline compatibility evaluator, 2026-09-21
 
-Read [FUEL-G8 deployment compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md). Inspected main: fafb6f2bc1f1ce233372e90b1e29fc264432ba0e. This header supersedes all historical next tasks below.
+Read [FUEL-G8 deployment compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md). G8 remains the deployment/versioning safety boundary and does not close any live source, rights, privacy or execution gate.
 
-G8 freezes independent model/provider version domains, exact bundle negotiation, old-client isolation, OFF-by-default flags, immutable deployment revisions and monotonic rollout epochs, ledger/replay reader-writer compatibility, rollback without resetting spend, and proposal/consent invalidation. /v1/interpret and schema 1.3 remain unchanged. Capability discovery is not activation or execution authority. Unknown versions/states fail closed.
+## FUEL-G8-A offline compatibility evaluator — CLOSED PASS
 
-Current Android v0.5.11 parser does not establish strict future-schema safety: unknown evidence/ranking enums can be dropped; schemaVersion is parsed/displayed without a validator version gate. New semantics must not be emitted through legacy 1.3; future provider-aware broker validation remains OPEN. No Android fix is made in this design Work.
+Implemented:
+- `backend/src/providers/deployment-compatibility-contract.mjs`,
+- `backend/test/deployment-compatibility-contract.test.mjs`,
+- `shared/contracts/fuel-deployment-compatibility.schema.json`,
+- synthetic compatibility fixtures under `backend/test/fixtures/fuel-compatibility/`.
 
-Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2-A..G7-A offline PASS preserved. CI [35595802898](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35595802898) at 7138306676d00def6a17add2ea9df08b2995ea6d: **359 backend PASS / 0 FAIL**, Android unit/build/upload PASS. Comparison to inspected main is docs-only. G8-T01..T80 PLANNED, not executed. This docs-only Work does not trigger current workflow.
+Implemented boundaries:
+- existing `POST /v1/interpret` and Model Interpreter schema **1.3** explicitly preserved and kept separate from provider wire contracts,
+- exact capability/bundle negotiation with no implicit-latest behavior,
+- server preference selection only from client-offered exact versions,
+- build/environment/account-scope compatibility checks,
+- feature flags/control missing → OFF,
+- strict provider request/response envelope and metadata-extension semantics,
+- schema-evolution classifier for additive/breaking changes,
+- 404/410/409/426/503/5xx fail-closed provider-flow semantics with no station-negative inference,
+- deployment manifest qualification rejecting `$LATEST`/alias-only identity,
+- mixed deployment/generation bundle rejection,
+- explicit canary affinity qualification,
+- monotonically advancing rollback epochs,
+- rollback prohibition on quota/replay reset, pre-spend restore or ledger delete/recreate,
+- ledger reader/writer compatibility and writer fencing,
+- deployment/credential-independent stable budget key,
+- cross-version replay dedup/mismatch semantics,
+- in-flight migration rewrite prohibition and settlement-only handling,
+- idempotent terminal migration checkpoint model,
+- revocation persistence across rollback,
+- exact G1/G3/G4/G5/G6 evidence-version checks,
+- proposal/ranking/consent invalidation on backend/rollout/profile/app/evidence changes,
+- client downgrade/reinstall/restart state discard without server budget reset,
+- telemetry consumer compatibility that never maps unknown monetary components to zero,
+- payload-free compatibility diagnostics,
+- all-default runtime remains DISABLED with dispatch/execution false.
 
-G1 EMPTY; G2–G7 live fuel registries/providers DISABLED; actual REACHABILITY UNKNOWN/UNVERIFIED; recommendation/confirmation/navigation disabled. AWS read-only Seoul metadata: stack UPDATE_COMPLETE, Lambda Active/Successful, no existing model aliases. No secret-value/log read, invocation, resource mutation, provider account/key or implementation. G8 wire/client/ledger/rollback/telemetry/deployment/execution gates and all applicable G1–G7 live gates remain OPEN.
+Golden fixtures:
+- model 1.3 NAVIGATE_TO / toilet RESOLVE_SCENARIO / UNSUPPORTED are synthetic contract goldens matching the current frozen schema,
+- Android v0.5.11 unknown-enum behavior is explicitly labelled **CURRENT_SOURCE_EMULATION**, not archived-APK/physical compatibility proof,
+- FUEL-01/FUEL-02 fixture records the already documented physical safe-block behavior without claiming a new device run.
+
+G8-T01..G8-T80 are implemented and executable.
+
+Final GitHub Actions run `35605214142`: PASS.
+- backend/node tests: **439 PASS / 0 FAIL**,
+- G8-T01..G8-T80: PASS,
+- prior G7/G6/G5/G4/G3/G2/G1/model regressions: PASS,
+- Android unit regressions: PASS,
+- Android debug build/upload: PASS.
+
+No endpoint registration, Android/iOS decoder change, AWS adapter/template/deployment, migration job, secret resolver, live auth, rollout flag service or provider activation was introduced. Model schema 1.3 remains unchanged. Every live fuel registry/provider remains DISABLED.
+
+This closes **FUEL-G8-A offline engineering only**. G8-W/C/N/F/L/R/T/D/X and all applicable G1–G7 live gates remain OPEN. Historical APK decoder provenance and remote-control-vs-local-execution race remain explicit release gates.
 
 ### NEXT EXACT TASK
 
-Use **GPT-5.6 Sol Medium in Work** for **FUEL-G8-A — offline deployment/wire compatibility evaluator + non-model schema + G8-T01..G8-T80 and synthetic golden fixtures**, exactly within section 16 of [FUEL-G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md), then run existing backend/Android CI. No endpoints, Android/iOS changes, AWS deployment/migration, credentials or live flags; preserve model 1.3 and all live registries DISABLED.
+Use **GPT-6 Astra Medium in Work** for a **PHASE 5 FUEL LIVE-GATE CLOSURE SEQUENCING AUDIT** only.
+
+Goal: now that G1–G8 design and their authorized offline slices are complete, determine the exact dependency-ordered path to the first real Android fuel scenario PASS without reopening completed offline work.
+
+The audit must:
+- read G1–G8 OPEN gates and dependencies,
+- distinguish gates requiring provider/account/vendor/legal/user action from gates ASRA can close by code/tests,
+- identify the earliest live gate that can actually be closed next,
+- identify any user action that is truly unavoidable (for example provider application/contract/legal approval) and do not ask for actions that can be done via connected tools,
+- prevent live provider deployment until G7/G8 prerequisites are met,
+- preserve G1 EMPTY and all live provider registries DISABLED unless the specific activation gate is explicitly closed,
+- produce one ordered critical path with blockers, closure evidence and one NEXT EXACT TASK,
+- update handoff/decision docs only; do not implement, deploy, create accounts/keys, read secrets or call live providers.
+
+Do not invent a FUEL-G9 feature gate. This is a sequencing/audit step within Phase 5, because the Phase 5 Android gate still requires a real fuel scenario PASS.
 
 Everything below is preserved historical evidence; completed work is not reopened.
 
