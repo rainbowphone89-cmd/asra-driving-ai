@@ -160,7 +160,7 @@ object PublicRestroomEvidenceProvider {
             readTimeout = 20_000
             setRequestProperty("Accept", "text/csv,text/plain,*/*")
             setRequestProperty("Referer", INFO_PAGE)
-            setRequestProperty("User-Agent", "ASRA-Android/0.5.9")
+            setRequestProperty("User-Agent", "ASRA-Android/0.5.10")
         }
 
         val bytes = try {
