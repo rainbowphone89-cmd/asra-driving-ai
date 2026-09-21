@@ -1,6 +1,20 @@
 # ASRA DECISIONS
 
 
+## D-046 — 2026-09-22 — Preserve actual v0.5.11 CI bytes separately from historical physical APK claims
+
+Close only the G8-C archive/golden-provenance subset for GitHub Actions run `35623630208` after downloading the actual artifact, verifying the outer archive digest, independently hashing the inner APK, extracting compiled package/version/signing-certificate identity, pinning exact source/workflow/parser/schema blobs and re-verifying a durable private preserved copy.
+
+Do not equate this CI-built v0.5.11 with historical FUEL-01/FUEL-02 physically installed APKs absent byte-level evidence. The CI APK uses a debug signing identity and is evidence for this exact workflow run only.
+
+Current GitHub connector tooling does not expose binary release-asset/file-reference upload. Preserve the exact ZIP bytes in the user's private persistent Library and keep the provenance manifest in the private repository. This satisfies the bounded preservation task without falsely claiming a repo-local binary. A future supported binary/LFS path may copy the preserved original; rebuilding is not equivalent archival evidence.
+
+Full G8-C remains OPEN, including historical-device binary match and D-045 active-trip client certification. G8-X remains OPEN. No runtime/AWS/provider/live activation change.
+
+After this parallel archive prerequisite, return to the serial source frontier: G2-E/R/W for the minimum Opinet station/product source, before G4 live identity/entrance qualification.
+
+
+
 ## D-045 — 2026-09-22 — Fuel's primary V1 behavior is voice-driven active-trip waypoint insertion
 
 ASRA's Phase 5 fuel scenario is aligned with the product principle **"운전 중에는 화면을 조작하지 않는다. ASRA에게 말한다."** The primary fuel action occurs while guidance is already active: a natural fuel request causes ASRA to evaluate a fuel stop, insert the selected station as the next waypoint, and preserve the original final destination.
