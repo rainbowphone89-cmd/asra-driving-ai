@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-053 — 2026-09-22 — Qualify Opinet KATEC empirically; never alias it to Kakao KTM/TM by name
+
+Opinet's published interfaces label station x/y as KATEC but do not provide enough datum/projection/axis parameters to certify a transform. Kakao Local's official conversion API has KTM/TM and other enums but no KATEC enum.
+
+Do not equate them by name.
+
+Use multiple Opinet-published address+KATEC control points across different regions and Kakao's official address/coordinate APIs to measure each supported Kakao input-coordinate candidate against WGS84. Require one consistent candidate and quantified residuals before any CRS relationship can be considered for live G4.
+
+This is an evidence-acquisition step under the existing G4 contract, not a new architecture or route authorization.
+
 ## D-052 — 2026-09-22 — Bounded Opinet live source path is ready for G4
 
 Accept the issued general-key Opinet source as sufficiently wire-qualified for the private DEV evidence path after real positive `aroundAll.do` results for both B027 and D047: 54 rows each, all with `UNI_ID`, and observed `DISTANCE/GIS_X_COOR/GIS_Y_COOR/OS_NM/POLL_DIV_CD/PRICE/UNI_ID` fields.
