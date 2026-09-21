@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## Current verification — FUEL-G7-A offline cloud core, 2026-09-21
+
+| Check | Result / limitation |
+|---|---|
+| Preserved baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A..G6-A CI PASS preserved |
+| G7 design | Cloud/provider contract remains frozen |
+| G7 matrix | G7-T01..G7-T72 IMPLEMENTED |
+| Final backend CI | Run 35595802898: 359 tests PASS / 0 FAIL |
+| Android regression | PASS |
+| Live provider | DISABLED |
+| AWS | No mutation |
+
 ## Current verification — FUEL-G7 design only, 2026-09-21
 
 [Cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) frozen. G7-T01..G7-T72 PLANNED / NOT EXECUTED. No code/schema/template/workflow/Android change in this Work. Prior CI 35589672581 SUCCESS at 1b98c113fe4d495cd1fae686f9dbbb2879d53da3: 287 backend PASS / 0 FAIL and Android unit/build/upload PASS. GitHub comparison to inspected main 36de37dfa2e1b0787160570dffc3232e28fdf013 changes docs only. Docs-only workflow filtering means no fresh G7 CI PASS is claimed.
