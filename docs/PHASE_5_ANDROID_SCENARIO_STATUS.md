@@ -156,3 +156,58 @@ Build/install Android v0.5.0, then:
 After that first slice passes, a separate confirmation test may say `네` and verify real KNSDK navigation to the bound fastest candidate.
 
 Do not start the fuel milestone until this toilet scenario is physically verified.
+
+
+## M1 physical finding — private-place false positive
+
+The first v0.5.0 physical test exposed a semantic safety bug.
+
+Spoken request:
+- `화장실이 급해`
+
+Observed:
+- Model Interpreter correctly returned FIND_TOILET.
+- Provider/ETA pipeline returned one routeable keyword candidate.
+- The proposed candidate was `아카데미모텔`.
+- confirmation remained required and execution remained blocked, so navigation did not auto-start.
+
+Classification: **FAIL for toilet-access semantics / PASS for execution safety**.
+
+Root cause:
+The discovery layer used the broad Kakao keyword `화장실` and treated every matched place as though its restroom were permission-free. Kakao Local keyword responses identify places and categories but do not prove public restroom access or current opening hours. A lodging business can therefore match the keyword without being a safe default restroom destination.
+
+## v0.5.1 access-policy hotfix
+
+v0.5.1 changes the candidate contract:
+
+- search explicit restroom phrases: `공중화장실`, `개방화장실`, `공용화장실`, then `화장실`,
+- reject private-access/business matches such as motel/hotel/lodging, restaurant/cafe/bar, karaoke, massage/beauty, academy and clinic/hospital,
+- require an explicit restroom signal in the provider place name/category,
+- deduplicate and distance-sort only surviving public/open-restroom-like candidates,
+- only those candidates proceed to real driving ETA comparison,
+- UI/TTS explicitly mark opening hours as **unverified** instead of pretending the place is 24-hour,
+- a gas station is not accepted merely because it is a gas station; it must have explicit public/open restroom evidence or later authoritative availability verification.
+
+This prevents the observed motel recommendation.
+
+### Remaining availability gate
+
+The hotfix does **not** yet establish 24-hour/open-now availability.
+
+Kakao Local place search does not return public-restroom permission or opening hours. The Ministry of the Interior and Safety public-restroom data does provide opening-time information, but the current standard/API no longer provides WGS84 coordinates after the source-policy change announced in 2025. A production-quality open-now/24h filter therefore requires a hybrid verification layer: provider coordinates for spatial discovery plus official public-restroom facility/address/opening-time data for eligibility verification.
+
+Until that layer exists, Phase5 M1 must not be marked fully closed for the user's "permission-free, actually usable now" requirement.
+
+## Next exact physical test
+
+Build/install v0.5.1 and repeat `화장실이 급해`.
+
+PASS for this hotfix slice requires:
+- no motel/hotel/private-business candidate,
+- every displayed result has an explicit restroom/public-open signal,
+- real driving ETA ranking still works,
+- confirmation=REQUIRED,
+- execution=BLOCKED_P5_M1,
+- availability=HOURS_UNVERIFIED is visible.
+
+Do not confirm navigation yet.
