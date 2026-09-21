@@ -16,9 +16,13 @@ Read [G3-S source feasibility evidence](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVID
 
 ### NEXT EXACT TASK
 
-**GPT-6 Astra Medium — G3-S 한국석유공사 맞춤 API 공식 채널에 대한 단일 기술문의 발송 승인 결정.** [G3-S dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md)의 미발송 초안으로 source-owner 증거만 요청한다. 외부 발송은 별도 명시적 승인 전 금지하며, 계정/key 신청·계약 수락·live API 호출·구현·배포는 포함하지 않는다.
+**G3-S 한국석유공사 맞춤 API 기술문의 1건 — 사용자 발송 승인 완료 / 실제 전송 대기.** 사용자 명시적 승인 문구: `한국석유공사 맞춤 API 기술문의 1건 발송 승인`.
 
-Exactly one active next task. The source inquiry is prepared, not sent. All sections below are historical evidence.
+공식 Opinet 채널에서 확인된 데이터/API 문의 이메일은 `price@knoc.co.kr`이며, G3-S dossier의 기존 제목/본문을 1회만 발송한다. 계정/key 신청·계약 수락·live API 호출·구현·배포는 포함하지 않는다.
+
+현재 ChatGPT 세션에는 outbound email connector가 연결되어 있지 않아 실제 메일 전송은 아직 발생하지 않았다. 이메일 connector 연결 후 동일 초안을 변경 없이 1회 전송하고, 전송 성공 evidence를 기록한 뒤 회신 대기 상태로 전환한다.
+
+Exactly one active task. Approval is complete; dispatch is pending connector availability. All sections below are historical evidence.
 
 ## Historical handoff — G1-A narrow vehicle scope CLOSED, 2026-09-21
 
