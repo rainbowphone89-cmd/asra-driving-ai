@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Inspected main: 559acb9e20466493b54c3c5daaacf379981a1056
-Status: **DESIGN FROZEN / NUMERIC POLICY UNAPPROVED / FUEL-G1 LIVE GATE OPEN**
+Status: **DESIGN FROZEN / FUEL-02 IMPLEMENTED + CI PASS / NUMERIC POLICY UNAPPROVED / LIVE GATE OPEN**
 Role: Astra Medium architecture, subsequent Sol Medium implementation per execution plan. This is not runtime model attestation.
 
 ## 1. Scope and decision
@@ -230,3 +230,26 @@ The next implementable slice is the fail-closed local evaluator and freshness/in
 ## 12. Verification boundary
 
 This is a design review, not calibration, new CI execution or a physical FUEL-02 PASS. Existing code CI run 35563700306 succeeded at a3d24f2ba0272bcd7e85913cb20f154c93f4e6c8; comparison to inspected main shows documentation-only differences. Current workflow excludes docs-only changes. AWS Core metadata check found the existing Seoul DEV stack UPDATE_COMPLETE and Lambda Active/Successful. No AWS mutation, model invocation, log/secret-value retrieval or new resources.
+
+## 13. FUEL-02 implementation verification
+
+Android v0.5.11 implements the non-executing evaluator/freshness/invalidation slice authorized by this contract.
+
+Runtime:
+- approved policy registry is EMPTY,
+- no live vehicle/profile numeric policy exists,
+- actual USER_REPORTED input cannot yield positive REACHABILITY,
+- no recommendation/navigation authority is added.
+
+Tests:
+- the full G1-T01..G1-T36 synthetic matrix is implemented,
+- one initial T19 fixture error was corrected so both evaluation instants are temporally valid and the synthetic depletion actually crosses the support boundary,
+- no evaluator rule was relaxed to make the test pass,
+- final GitHub Actions run `35570681032` PASS.
+
+Packaging:
+- Android v0.5.11 / versionCode 40,
+- artifact `ASRA-debug-v0.5.11`,
+- SHA-256 `c8a8514eca7983abea1bb571e8030e9c8867ba311406711202358cff01ef2571`.
+
+Physical safe-block verification remains pending. Numeric gates G1-A..G1-G remain OPEN and unchanged.
