@@ -1,18 +1,50 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G1 policy design, 2026-09-21
+## Current authoritative handoff — FUEL-02 implementation, 2026-09-21
 
-**TOILET CLOSED PASS / FUEL-01 v0.5.10 CLOSED PASS preserved. FUEL-G1 design frozen; numeric calibration and live reachability gate OPEN.**
+**TOILET CLOSED PASS / FUEL-01 CLOSED PASS preserved. FUEL-02 v0.5.11 IMPLEMENTED + CI PASS / LIVE POLICY REGISTRY EMPTY / PHYSICAL SAFE-BLOCK PENDING.**
 
-Inspected main: 559acb9e20466493b54c3c5daaacf379981a1056. Read [reachability/freshness contract](PHASE_5_FUEL_REACHABILITY_POLICY.md), which specializes the existing FUEL architecture. USER_REPORTED acknowledges the report only. An empty approved policy registry means actual REACHABILITY remains UNVERIFIED; no recommendation or navigation.
+FUEL-G1 reachability/freshness design remains frozen in [PHASE_5_FUEL_REACHABILITY_POLICY.md](PHASE_5_FUEL_REACHABILITY_POLICY.md). Numeric calibration remains OPEN: no vehicle-specific live profile, universal margin, reserve or TTL has been approved.
 
-Design freezes source/depletion/route/reserve evidence, conditional predicate states, monotonic freshness and dependency invalidation, calibration plan and 36 planned tests. No universal margin or TTL is approved. The actual vehicle profile and all numeric calibration gates remain OPEN. This Work changes docs only; no Android, Opinet, backend or AWS implementation.
+FUEL-02 implementation now provides:
+- a deterministic local reachability evaluator with `UNKNOWN / NOT_SUPPORTED_BY_ESTIMATE / SUPPORTED_BY_ESTIMATE`,
+- explicit `UNVERIFIED / STALE / CONFLICT / VERIFIED` evidence mapping,
+- separate B/C/U/Q inputs with no null-to-zero fallback,
+- monotonic elapsed-time freshness and earliest-deadline handling,
+- report revision / route context / clock-session binding,
+- motion/continuity/context invalidation,
+- runtime `EmptyFuelReachabilityPolicyRegistry`,
+- synthetic-policy positive/negative fixtures restricted to unit tests,
+- broker integration while preserving the full mandatory FUEL evidence floor.
 
-AWS Core read-only: Seoul existing stack UPDATE_COMPLETE; Lambda Active/Successful. No secret values read. Existing CI run 35563700306 SUCCESS; executable code matches that run (subsequent changes are docs). Docs-only changes do not trigger the current workflow; no new test run or FUEL-02 physical PASS claimed.
+The live Android path cannot produce positive REACHABILITY because the approved runtime registry is intentionally EMPTY. Recommendation, confirmation and fuel navigation remain blocked. No Opinet integration, model wire-schema change or AWS deployment was made.
+
+CI chronology:
+- run `35569733203` initially failed one synthetic T19 fixture because its early evaluation timestamp preceded confirmation and its distance did not cross the support threshold,
+- the fixture was corrected without weakening evaluator behavior,
+- run `35570355827`: PASS,
+- final packaged v0.5.11 run `35570681032`: PASS,
+- backend contract tests: PASS,
+- Android unit contracts including the 36-case reachability matrix: PASS,
+- debug APK build/upload: PASS,
+- artifact `ASRA-debug-v0.5.11`,
+- artifact SHA-256 `c8a8514eca7983abea1bb571e8030e9c8867ba311406711202358cff01ef2571`.
 
 ### NEXT EXACT TASK
 
-**Sol Medium — implement FUEL-02's non-executing local reachability evaluator and freshness/invalidation contract from PHASE_5_FUEL_REACHABILITY_POLICY.md, using an empty approved live policy registry and synthetic unit/contract fixtures.** Connect safe UNKNOWN/STALE/CONFLICT diagnostics to the existing FUEL adapter, retain USER_REPORTED provenance, add revision/context/clock invalidation and the specified regression tests. Keep actual REACHABILITY UNVERIFIED, confirmation NOT_ALLOWED and execution BLOCKED_SCENARIO_EVIDENCE. Do not integrate Opinet/live stations, approve numeric defaults, enable recommendation/navigation, change model wire schema or deploy AWS. Stop after implementation/CI evidence and updated handoff.
+Physical Android FUEL-02 empty-policy safe-block gate only. Sync/build/install v0.5.11 using the established manual APK workflow. Trigger a natural fuel request and confirm a USER_REPORTED range/fuel input. Verify the final diagnostics show:
+- `fuel_phase=FUEL_02_LOCAL_EVALUATOR`,
+- `live_policy_registry=EMPTY`,
+- `reachability_state=UNKNOWN`,
+- `reachability_status=UNVERIFIED`,
+- `reachability_satisfied=null`,
+- `reachability_reasons=APPROVED_POLICY_REGISTRY_EMPTY`,
+- `evidence_verified=RANGE_INPUT` only for the new fuel facts,
+- REACHABILITY and provider facts still missing,
+- `confirmation=NOT_ALLOWED`,
+- `execution=BLOCKED_SCENARIO_EVIDENCE`.
+
+Do not integrate Opinet, recommend a station, navigate, approve numeric policy or change AWS.
 
 Everything below is preserved historical context; prior next-task directions are superseded.
 
