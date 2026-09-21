@@ -1,5 +1,11 @@
 # ASRA COST LEDGER
 
+## FUEL-G2-A offline implementation delta — 2026-09-21
+
+Offline backend/shared contract code and synthetic tests only. No Opinet account/key, credentialed call, subscription, provider quota consumption, AWS resource/deployment, new egress/NAT, model call, Android provider call or persistent provider cache was introduced.
+
+GitHub Actions run `35574456315` executed backend + Android regression/build CI. CI runner cost, if any, remains separate from provider usage and is not treated as zero. Live Opinet cost/quota and server-side budget enforcement remain unactivated OPEN gates.
+
 ## FUEL-G2 source-contract design delta — 2026-09-21
 
 No new resources, Opinet applications/subscriptions, credentialed provider calls, model runtime calls, deployments or calibration collection. AWS Core metadata reads only; existing infrastructure costs continue.
