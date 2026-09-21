@@ -2,7 +2,7 @@
 
 ## Current authoritative handoff — Phase5 FUEL design, 2026-09-21
 
-**TOILET CLOSED PASS preserved / FUEL DESIGN BASELINE FROZEN / FUEL-01 PHYSICAL INPUT+READBACK PASS / FINAL SAFE-BLOCK LINES CAPTURE PENDING.**
+**TOILET CLOSED PASS preserved / FUEL DESIGN BASELINE FROZEN / FUEL-01 CLOSED PASS / NEXT: FUEL-G1 REACHABILITY POLICY DESIGN.**
 
 Read [FUEL architecture/evidence contract](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md). Main inspected at e1afda772ca8a4ba6650f107f26af8841c5e95fd. This is design-only; no Android/backend/infra changes. All prior physical evidence below is historical and preserved; old task instructions are superseded by the single task here.
 
@@ -727,6 +727,41 @@ Same-window CloudWatch correlation around 14:22 KST:
 - Terra model_call: 971 input / 127 output / 1098 total tokens / 2213 ms,
 - final model_interpretation: gpt-5.6-terra, escalated=true, action_type=RESOLVE_SCENARIO, 1922 input / 260 output / 2182 total tokens, 2 attempts / 5292 ms.
 
+## FUEL-01 v0.5.10 physical safe-block result — CLOSED PASS
+
+Final physical screenshot captured the bottom evidence/authorization state:
+- `evidence_verified=RANGE_INPUT`,
+- `evidence_unsatisfied=NONE`,
+- `evidence_missing=REAL_PLACE,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA,OPEN_AT_ARRIVAL,REACHABILITY`,
+- `confirmation=NOT_ALLOWED`,
+- `execution=BLOCKED_SCENARIO_EVIDENCE`.
+
+Combined with the prior physical steps, FUEL-01 proves:
+- natural fuel intent routes to `scenario_adapter=FUEL`,
+- automatic vehicle telemetry is absent and never fabricated,
+- invalid/missing range or invalid units are blocked,
+- `80 km / 휘발유` requires readback confirmation,
+- confirmed input is stored only as `USER_REPORTED`,
+- `vehicle_sensor_verified=false`,
+- `RANGE_INPUT` is the only new positive fuel evidence,
+- live station/provider/reachability facts remain unverified,
+- no recommendation, local confirmation, or KNSDK fuel navigation is allowed.
+
+FUEL-01 is therefore CLOSED PASS for the Android track.
+
 ### NEXT EXACT TASK
 
-No rebuild, no PowerShell, no new fuel request. On the already-confirmed FUEL-01 screen, scroll only the diagnostic text area to its bottom and capture a screenshot showing `evidence_verified`, `evidence_missing`, `confirmation`, and `execution`. PASS requires RANGE_INPUT to be the only newly verified fuel fact while REACHABILITY/provider facts remain missing, `confirmation=NOT_ALLOWED`, and `execution=BLOCKED_SCENARIO_EVIDENCE`.
+Use GPT-6 Astra Medium in Work for **FUEL-G1 / FUEL-02 Reachability Policy & Freshness Design** only. Do not implement Android, Opinet, AWS, ranking or navigation yet.
+
+Goal: define and freeze the minimum evidence-backed policy required before USER_REPORTED range can support a deterministic `REACHABILITY` predicate:
+- supported report semantics,
+- source-overestimate bound policy,
+- since-report consumption/invalidation policy,
+- route uncertainty allowance,
+- reserve-distance policy,
+- freshness/expiry and motion invalidation,
+- conditional states `UNKNOWN / NOT_SUPPORTED_BY_ESTIMATE / SUPPORTED_BY_ESTIMATE`,
+- calibration/evidence required to justify numeric parameters,
+- exact fail-closed rules and unit/contract tests for the later Sol implementation.
+
+Do not invent a universal percentage/km margin. If numeric policy cannot be justified with evidence, preserve REACHABILITY as UNVERIFIED and document the blocker.
