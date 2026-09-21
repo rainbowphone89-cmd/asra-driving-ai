@@ -1,5 +1,10 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
+## Current state — FUEL-G5 design, 2026-09-21
+
+Toilet/FUEL-01/FUEL-02 CLOSED PASS preserved. G2-A/G3-A/G4-A offline CI PASS (159 backend tests, including G4's 54) preserved. [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) DESIGN FROZEN; 64 G5 cases planned, no implementation or physical test. No Android/APK change. G1 EMPTY; Opinet/G3/G4 live sources DISABLED; actual reachability UNKNOWN/UNVERIFIED and fuel recommendation/confirmation/navigation blocked. Follow CURRENT_HANDOFF. Prior design-time descriptions below are historical, including G4's formerly planned matrix.
+
+
 ## Current state — FUEL-G4 design, 2026-09-21
 
 Toilet/FUEL-01/FUEL-02 CLOSED PASS preserved. G2-A and G3-A offline CI PASS preserved (G3 52 cases, total backend 105 PASS). [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) is DESIGN FROZEN with 54 planned synthetic cases; no implementation/physical G4 PASS. Identity/CRS/entrance live gates remain OPEN. No Android change; Opinet and G3 sources DISABLED, G1 registry EMPTY, actual fuel recommendation/confirmation/navigation blocked. Follow only CURRENT_HANDOFF.

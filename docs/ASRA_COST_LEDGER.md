@@ -1,5 +1,12 @@
 # ASRA COST LEDGER
 
+## FUEL-G5 price-contract design delta — 2026-09-21
+
+Official public-document research, GitHub documentation commit and AWS Core read-only metadata verification only. No authenticated Opinet/other provider or model call, key access, subscription, deployment, new resource, Android wiring or polling introduced. Existing AWS charges continue.
+
+Future endpoint semantic clarification, authorized change/unchanged-price/lag evidence collection, rights for derived comparisons, shared quota enforcement, coherent coverage refresh and cache/log retention have unresolved effort/cost. No freshness TTL implies an approved polling budget. Candidate completeness cannot justify unlimited detail calls or bypass G2 quota. G5-A offline test slice needs no live key/resource; any CI runner charges are separate. [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) records the gates.
+
+
 ## FUEL-G4-A offline implementation delta — 2026-09-21
 
 Offline Node/shared contract code and synthetic tests only. No live Opinet/Kakao request, coordinate-transform service, geocoding/routing request, survey/control dataset, provider credentials, AWS resource/deployment, Android provider call or persistent identity cache was introduced.

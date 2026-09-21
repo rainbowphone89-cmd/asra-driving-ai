@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## Current refinement — FUEL-G5, 2026-09-21
+
+[FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) specializes price/time/payment basis, comparison coverage, ceiling/cheapest semantics and bundle invalidation. Individual PRICE never proves opening/reachability/ETA/detour. Unknown source-time semantics/basis/TTL blocks live qualification; no numeric defaults approved. G2-A/G3-A/G4-A offline PASS and physical CLOSED PASS preserved; G1 EMPTY and all live fuel sources disabled. CURRENT_HANDOFF owns the sole next task.
+
+
 ## Current refinement — FUEL-G4, 2026-09-21
 
 [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) specializes G4 identity/CRS/entrance requirements. Facility identity is distinct from routeable vehicle entry and directed approach; only a complete qualified binding can attach price/open/ETA to a fuel route candidate. No guessed CRS alias, address-only join, proximity-only join or numerical threshold approved. G4 live gates remain OPEN; G1 EMPTY and G2/G3 sources DISABLED. Existing physical and offline PASS results preserved. CURRENT_HANDOFF owns the single next task.

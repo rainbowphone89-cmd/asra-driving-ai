@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## Continuity — FUEL-G5 design, 2026-09-21
+
+G4-A implementation and G4-T01..G4-T54 CI PASS in §15 remain authoritative. [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) consumes the full G4 subject/incarnation/product/identity/address/coordinate/operator/entrance revision contract. MATCHED alone cannot qualify a price attachment. Identity/lifecycle changes invalidate bound price/coverage/ranking/consent; no raw price transfer to a new incarnation. G4 live registry remains EMPTY/DISABLED; no new identity implementation or provider proof. CURRENT_HANDOFF owns the next task.
+
+
 Date: 2026-09-21
 Inspected main: 8b0df301f71584d358c70a4121065800b5b1fdce
 Status: **DESIGN FROZEN / LIVE QUALIFICATION OPEN / NO IMPLEMENTATION**

@@ -1,5 +1,14 @@
 # ASRA DECISIONS
 
+## D-030 — 2026-09-21 — Qualified fuel price and complete-domain optimization are separate
+
+Freeze [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md). A reference timestamp or recent fetch is not a verified price observation time. Require exact product/decimal/currency/unit and qualified full payment/service/tax basis, evidenced source-time/freshness policy and current G4 binding. No default TTL, conditional discount, missing-price zero or cross-basis comparison.
+
+Separate individual ceiling truth from request-level coverage; both initial cheapest and ceiling recommendation assessments retain complete declared coverage. Unknown eligibility or missing relevant price blocks optimization, not silently removes a candidate. No cheapest→nearest fallback. Price/open/reachability/route/detour remain separate; updates and revisions invalidate price-bearing ranking/consent.
+
+Select G5-A offline evaluator/schema/64-case matrix only for subsequent Sol Medium. Preserve all prior PASS results and disabled live registries. No implementation or execution enabled here; CURRENT_HANDOFF owns the one next task.
+
+
 ## D-029 — 2026-09-21 — FUEL-G4-A offline identity evaluator has no live cross-provider authority
 
 Implement the frozen G4 identity/CRS/entrance semantics as a separate non-model offline evaluator with an EMPTY/DISABLED live identity registry. Synthetic crosswalks, CRS profiles, control reports, entrance policies and route-terminal observations are test-only and cannot establish live authority.

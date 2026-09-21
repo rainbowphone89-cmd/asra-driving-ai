@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## Continuity — FUEL-G5 design, 2026-09-21
+
+[FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) specializes §§6–8 and price update/coverage rules. Official reference-time labels/cadence still do not certify source event, timezone, unchanged-price behavior or freshness. Normal-price publication context does not automatically qualify every endpoint/product payment/service basis.
+
+G5 separates per-candidate ceiling truth from request-level completeness, retains G2's conservative complete-coverage gate for initial price-constrained recommendation, and freezes full basis/revision/time checks. G2-A's existing simple helpers/tests remain preserved offline scaffolding; they are not live G5 certificates. No transport, numeric policy or runtime wiring change. Follow CURRENT_HANDOFF only.
+
+
 ## Continuity — FUEL-G4 design, 2026-09-21
 
 [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) now specializes cross-provider identity, address equivalence, qualified CRS/control points, vehicle entrance/directed approach and revision binding. Existing offline core and CI PASS remain unchanged. G4 design does not qualify a real station association: all live sources remain DISABLED, numerical spatial/time policies unapproved and G1 registry EMPTY. Apply G4's dependency contract before any future live price/operating/route association. Prior implementation descriptions below retain their historical scope; CURRENT_HANDOFF owns the only active next task.

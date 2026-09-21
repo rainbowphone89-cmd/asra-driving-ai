@@ -1,6 +1,23 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G4-A offline identity evaluator, 2026-09-21
+## Current authoritative handoff — FUEL-G5 design, 2026-09-21
+
+**FUEL-G5 DESIGN FROZEN / LIVE PRICE SEMANTICS, BASIS, FRESHNESS AND COVERAGE OPEN.** Inspected main: 940ca6c27565db51338b7e4bd045e3b93119d265. Read [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md).
+
+Provider reference time is not proven sale/report/publication time. Freeze source/retrieval separation, exact decimal/product/basis, conservative time intervals, no refetch freshness reset, conflict/update ordering, G4 revision binding, independent ceiling/cheapest predicates and complete-domain coverage. No numeric TTL/future skew, payment equivalence or live freshness approved.
+
+Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A offline CI PASS preserved. G4's 54 cases are implemented, not pending. CI 35583326083 SUCCESS with 159 backend tests plus Android regression/build; executable content unchanged since that run. G5-T01..G5-T64 are PLANNED only. Docs-only commit does not trigger current workflow.
+
+G1 registry EMPTY, real REACHABILITY UNKNOWN/UNVERIFIED, Opinet/G3/G4 live providers/registries DISABLED. No recommendation/confirmation/fuel navigation. AWS Core read-only metadata: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful. No implementation, Android/AWS mutation, secret/log reads or provider/model invocation.
+
+### NEXT EXACT TASK
+
+Use **GPT-5.6 Sol Medium** for **FUEL-G5-A offline price qualification/cohort/coverage evaluator + non-model schema + G5-T01..G5-T64 tests**, exactly as §15 of the G5 contract. Reuse safe pure helpers while preserving G2/G3/G4 existing tests/semantics; inject typed observations, full revision-bound identity certificates, clocks and synthetic profiles. Keep live registry empty/disabled and authorization=false. Run existing backend and Android regression/build CI, update evidence/handoff and stop. No live transport, wire decoder, secrets, model schema, Android/AWS wiring or recommendation/navigation.
+
+Everything below is preserved historical context; prior next tasks and pre-implementation statements are superseded by this header and the corresponding later implementation-verification sections.
+
+
+## Historical handoff — FUEL-G4-A offline identity evaluator, 2026-09-21
 
 **TOILET / FUEL-01 / FUEL-02 CLOSED PASS and G2-A/G3-A PASS preserved. FUEL-G4 DESIGN FROZEN. FUEL-G4-A OFFLINE CORE + G4-T01..G4-T54 CI PASS. LIVE IDENTITY/CRS/ENTRANCE QUALIFICATION STILL OPEN.** Inspected main: 8b0df301f71584d358c70a4121065800b5b1fdce. Read [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md).
 
@@ -51,7 +68,7 @@ No real CRS transform, control-point survey, provider/geocoder/router call, HTTP
 
 This closes **FUEL-G4-A offline engineering only**. Live G4-ID/ADDR/CRS/CONTROL/ENTRY/ROUTE/TIME/RIGHTS gates remain OPEN. No Opinet CRS alias, live distance threshold, official address crosswalk, entrance dataset or directed road proof is claimed.
 
-### NEXT EXACT TASK
+### Historical task (superseded)
 
 Use **GPT-6 Astra Medium in Work** for **FUEL-G5 — Price Qualification / Freshness / Comparable-Basis / Optimization Evidence Contract design only**.
 
