@@ -1,5 +1,18 @@
 # ASRA DECISIONS
 
+## D-043 — 2026-09-22 — G1 numeric calibration is claim-dependent for bounded ordinary fuel navigation
+
+For an ordinary non-urgent standalone fuel-destination request, G1-B..G remain OPEN but are no longer a universal blocker to a **range-informed navigation fallback**. They remain mandatory for any affirmative `REACHABILITY` / `SUPPORTED_BY_ESTIMATE` claim.
+
+The fallback may use only a current-request confirmed USER_REPORTED DTE from the already-supported G1-A scope plus a qualified directed road route. It may test only `route_distance <= reported_DTE` as `WITHIN_USER_REPORTED_DTE`. This is not reachability evidence, not a safety margin and not a guarantee. A route outside the displayed estimate is excluded from the fallback without claiming physical impossibility; a route inside it remains `REACHABILITY UNKNOWN/UNVERIFIED`.
+
+Require explicit disclosure that the dashboard value is an estimate and ASRA has not verified actual reachability, followed by generation-bound local confirmation. Do not say or imply "갈 수 있다", "안전하게 도달", "연료 충분" or equivalent. Prefer the shortest driving ETA/distance among otherwise qualified in-estimate candidates; price cannot justify extra distance. D-041 operating UNKNOWN disclosure composes independently.
+
+The exception does not apply to explicit reachability questions, urgent/low-fuel-warning/abnormal/nonnumeric or recalled DTE, unsupported scope, active-trip detour, cheapest/ceiling/price-constrained requests, successful-refuelling assumptions, or qualified G1 negative/conflict evidence. No arbitrary percentage/km buffer is introduced.
+
+This preserves MASTER's range-informed fuel-navigation intent without manufacturing OEM accuracy. G1-B/C/D/E/F/G stay OPEN, live G1 registry stays EMPTY, 58 live gates remain OPEN. Existing Android strict blocking remains until a separate Sol offline policy core and later G8-certified client implementation are proven. No AWS/provider/live activation change.
+
+
 ## D-042 — 2026-09-21 — G1-B requires an independent scoped numerical reference
 
 **Official-manual reading addendum:** [G1 §16](PHASE_5_FUEL_REACHABILITY_POLICY.md) supersedes the prior body-access limitation for current Korean YP portal copies. Directly read 2019 4-78 (PDF 171) and 2018 4-87 (PDF 185), with following context. The 1–9999 km display range, below-1-km dashes and 6 L refuelling recognition are not numerical overestimate limits. Qualitative low-voltage/driving-condition caveats do not supply B. G1-B remains OPEN. Original cover/printing-edition/physical-instance publication match remains unverified; no absence claim for private OEM specifications. No numeric policy or scope expansion. Current handoff narrows the remaining packet action to cover/publication identification only. The original feasibility record below is historical where access is concerned.
