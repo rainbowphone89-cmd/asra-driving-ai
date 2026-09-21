@@ -22,6 +22,14 @@ Do not transmit this policy through an ignored enum, optional metadata extension
 
 G8-C/X retain physical warning/confirmation and old-client acceptance work; offline tests do not close them. G3 source-free UNKNOWN makes no G3 provider call/rights grant. G1/G2/G4/G5/G6/G7/G8 live gates, all OFF defaults, /v1/interpret and model schema 1.3 are unchanged. No runtime implementation, new bundle registration, endpoint or ledger is created here.
 
+## D-043 offline compatibility verification — 2026-09-22
+
+`fuel-range-fallback-applicability.v1` is now implemented and CI-tested as an offline policy contract only. It distinguishes the non-evidence `WITHIN_USER_REPORTED_DTE` diagnostic from true G1 REACHABILITY, fails closed on unknown policy/client controls, binds disclosure/confirmation to revisions/generation, and never emits execution authority.
+
+GitHub Actions `35623630208` passed at `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`: backend **479 PASS / 0 FAIL**, Android unit PASS, debug build/upload PASS.
+
+This does not register a live bundle or change old-client behavior. G8-C/X and all live deployment/activation gates remain OPEN.
+
 Status: DESIGN FROZEN / FUEL-G8-A OFFLINE EVALUATOR CI PASS / LIVE DEPLOYMENT AND ACTIVATION BLOCKED.
 Baseline main: fafb6f2bc1f1ce233372e90b1e29fc264432ba0e; reviewed 2026-09-21.
 Astra Medium design; subsequent Sol Medium offline implementation. Not runtime model attestation.
