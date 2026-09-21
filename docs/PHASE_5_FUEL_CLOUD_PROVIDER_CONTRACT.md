@@ -1,6 +1,6 @@
 # PHASE 5 — FUEL-G7 Cloud / Provider Privacy, Rights, Security, Quota and Cost Contract
 
-Status: DESIGN FROZEN / LIVE ACCEPTANCE OPEN / NO IMPLEMENTATION OR DEPLOYMENT.
+Status: DESIGN FROZEN / FUEL-G7-A OFFLINE CORE CI PASS / LIVE ACCEPTANCE OPEN / NO DEPLOYMENT.
 Reviewed 2026-09-21 at main 36de37dfa2e1b0787160570dffc3232e28fdf013.
 Astra Medium design; subsequent Sol Medium offline implementation per phase execution plan. This is not runtime model attestation.
 
@@ -323,3 +323,23 @@ Keep module live_enabled=false and execution_authorized=false. Approved live pro
 Reuse existing Node test runner and compatible G2–G6 utilities; no new framework. Run existing backend+Android CI after this later implementation; update evidence without relabeling live gates as PASS. Numeric synthetic limits are test fixtures, not provider policies or approved production privacy horizons.
 
 CURRENT_HANDOFF owns exactly one active NEXT EXACT TASK. This Work stops after committing documentation.
+
+## 16. FUEL-G7-A implementation verification
+
+The authorized offline admission/privacy/quota/cost slice is implemented without AWS/provider deployment.
+
+Executable artifacts:
+- `backend/src/providers/provider-cloud-contract.mjs`,
+- `backend/test/provider-cloud-contract.test.mjs`,
+- `shared/contracts/fuel-provider-cloud-evidence.schema.json`.
+
+Runtime live cloud admission remains disabled. Synthetic auth/rights/entitlement/quota/cost profiles and fake transactional stores are test-only and cannot establish live authority.
+
+Implemented contract behavior covers operation-field minimization, forbidden payload rejection, purpose/consent, simulated auth/proof binding, pinned transport policy, rights/entitlement gates, privacy-safe diagnostics, replay/idempotency, atomic quota reservation, fenced attempt transitions, uncertain-attempt accounting, retries/fan-out, endpoint-vector cost accounting, cache partition/expiry, retention/withdrawal and active-navigation failure isolation.
+
+G7-T01..G7-T72 are executable. Final CI run `35595802898` passed:
+- 359 backend tests / 359 pass / 0 fail,
+- all existing Android unit regressions,
+- Android debug build/upload.
+
+This closes **FUEL-G7-A offline engineering only**. It does not close provider commercial/data rights, actual entitlement/reset/failure billing, production auth/replay/crypto, legal location review, durable AWS transaction/deletion conformance, live tariff/cost bounds or any G1–G6 source/calibration gate. No live HTTP route/client, credentials, AWS mutation or fuel execution is claimed.
