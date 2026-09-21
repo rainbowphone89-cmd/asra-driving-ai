@@ -1,5 +1,65 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-055 — sample Opinet↔Kakao facility identity bounded PASS; entrance remains OPEN, 2026-09-22
+
+A live sanitized identity probe was performed for official sample Opinet station `A0010207`.
+
+Observed Opinet detail:
+- UNI_ID: `A0010207`
+- name: `SK서광주유소`
+- road address: `서울 강남구 역삼로 142`
+- lot address: `서울 강남구 역삼동 834-47`
+
+Kakao official address search:
+- exactly one result for the road address;
+- canonical road address remained `서울 강남구 역삼로 142`.
+
+Kakao fuel-place keyword/category search around the KTM-transformed Opinet point:
+- exactly one candidate;
+- Kakao place ID `16471499`;
+- place name `서광주유소`;
+- road address exact match;
+- lot address exact match;
+- category includes `SK주유소`;
+- KTM candidate-point residual: **0.2 m**.
+
+### Name compatibility decision
+
+Literal name equality is false because Opinet includes the brand prefix `SK` in `SK서광주유소` while Kakao exposes the place name as `서광주유소` and independently carries the SK brand in category metadata.
+
+Under the frozen G4 rule requiring **compatible name/branch/brand evidence**, this is not treated as a conflicting-name case:
+- base facility name is compatible,
+- brand evidence is present and consistent,
+- both road and lot addresses are exact,
+- geometry strongly corroborates the same premises,
+- the Kakao fuel candidate is unique in the bounded search.
+
+Therefore the sample relation:
+
+`OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`
+
+is accepted as a **bounded sample facility-identity PASS**.
+
+This does not establish a universal provider crosswalk, ID lifetime guarantee, production tolerance, or global G4-ID/ADDR/CRS/CONTROL closure.
+
+### Entrance / route boundary
+
+The Kakao place coordinate is still only a place/POI coordinate. The probe did not establish:
+- vehicle entrance,
+- ingress/egress direction,
+- carriageway,
+- legal/restricted access,
+- pump-access geometry,
+- route terminal snap,
+- KNSDK route-target preservation.
+
+Therefore:
+- sample FACILITY_IDENTITY = PASS (bounded evidence only)
+- G4-ENTRY = OPEN
+- G4-ROUTE = OPEN
+- ROUTE_AUTHORIZED = false
+- Fuel execution remains OFF.
+
 ## D-054 — KATEC→KTM empirical candidate discrimination PASS; G4-CRS/CONTROL remain OPEN, 2026-09-22
 
 A sanitized local control-point probe was executed against five Opinet-published address+KATEC controls spanning Seoul, Chungju and Gumi. The existing Kakao REST key was loaded locally without exposure.
