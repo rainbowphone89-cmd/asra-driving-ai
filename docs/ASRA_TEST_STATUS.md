@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-049 Opinet credential readiness — PASS; wire probe pending, 2026-09-22
+
+AWS Secrets Manager `asra/fuel/opinet/dev` has a non-empty Opinet key and `credential_state=READY`.
+
+No provider request has yet succeeded from the connected agent environment because arbitrary external HTTP is blocked from AWS Core and the ephemeral-probe creation attempt was safety-blocked.
+
+No CI, Android, APK, provider, navigation or physical PASS is claimed. G2-E/R/W remain OPEN.
+
 ## D-048 Opinet DEV secret shell — infrastructure metadata only, 2026-09-22
 
 Created one dedicated Secrets Manager secret shell for Opinet DEV credential storage.
