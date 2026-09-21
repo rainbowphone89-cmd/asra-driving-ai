@@ -6,51 +6,49 @@
   "additionalProperties": false,
   "required": [
     "contract_version",
+    "source_kind",
+    "provider_subject",
+    "route_candidate_subject",
     "facility",
     "entrance",
     "approach",
-    "composite",
-    "authorization"
+    "composite"
   ],
   "properties": {
     "contract_version": { "const": "fuel-station-identity-evidence.v1" },
+    "source_kind": { "enum": ["AUTHENTICATED_PROVIDER", "SYNTHETIC_TEST"] },
+    "provider_subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "route_candidate_subject": { "type": "string", "minLength": 1, "maxLength": 200 },
     "facility": { "$ref": "#/$defs/identity" },
-    "entrance": { "$ref": "#/$defs/layer" },
-    "approach": { "$ref": "#/$defs/layer" },
-    "composite": { "$ref": "#/$defs/identity" },
-    "authorization": { "const": false }
+    "entrance": { "$ref": "#/$defs/identity" },
+    "approach": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["state", "status"],
+      "properties": {
+        "state": { "enum": ["SUPPORTED", "NOT_SUPPORTED", "UNKNOWN", "CONFLICT"] },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] }
+      }
+    },
+    "composite": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["state", "status", "authorization"],
+      "properties": {
+        "state": { "enum": ["MATCHED", "UNMATCHED", "AMBIGUOUS", "CONFLICT"] },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] },
+        "authorization": { "const": false }
+      }
+    }
   },
   "$defs": {
     "identity": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["state","status","satisfied","authorization","reasons"],
+      "required": ["state", "status"],
       "properties": {
-        "state": { "enum": ["MATCHED","UNMATCHED","AMBIGUOUS","CONFLICT"] },
-        "status": { "enum": ["VERIFIED","UNVERIFIED","STALE","CONFLICT"] },
-        "satisfied": { "type": ["boolean","null"] },
-        "authorization": { "const": false },
-        "reasons": {
-          "type": "array",
-          "maxItems": 40,
-          "items": { "type": "string", "maxLength": 160 }
-        }
-      }
-    },
-    "layer": {
-      "type": "object",
-      "additionalProperties": true,
-      "required": ["state","status","satisfied","authorization","reasons"],
-      "properties": {
-        "state": { "enum": ["SUPPORTED","NOT_SUPPORTED","UNKNOWN"] },
-        "status": { "enum": ["VERIFIED","UNVERIFIED","STALE","CONFLICT"] },
-        "satisfied": { "type": ["boolean","null"] },
-        "authorization": { "const": false },
-        "reasons": {
-          "type": "array",
-          "maxItems": 40,
-          "items": { "type": "string", "maxLength": 160 }
-        }
+        "state": { "enum": ["MATCHED", "UNMATCHED", "AMBIGUOUS", "CONFLICT"] },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] }
       }
     }
   }

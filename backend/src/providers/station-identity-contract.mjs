@@ -5,7 +5,6 @@ export const LIVE_IDENTITY_REGISTRY = Object.freeze({
   approvedAddressProfiles: Object.freeze([]),
   approvedCrsProfiles: Object.freeze([]),
   approvedEntranceProfiles: Object.freeze([]),
-  approvedApproachProfiles: Object.freeze([]),
 });
 
 export const IdentityState = Object.freeze({
@@ -15,12 +14,6 @@ export const IdentityState = Object.freeze({
   CONFLICT: "CONFLICT",
 });
 
-export const LayerState = Object.freeze({
-  SUPPORTED: "SUPPORTED",
-  NOT_SUPPORTED: "NOT_SUPPORTED",
-  UNKNOWN: "UNKNOWN",
-});
-
 export const EvidenceStatus = Object.freeze({
   VERIFIED: "VERIFIED",
   UNVERIFIED: "UNVERIFIED",
@@ -28,421 +21,577 @@ export const EvidenceStatus = Object.freeze({
   CONFLICT: "CONFLICT",
 });
 
-function isObject(v) {
-  return v !== null && typeof v === "object" && !Array.isArray(v);
-}
+export const ApproachState = Object.freeze({
+  SUPPORTED: "SUPPORTED",
+  NOT_SUPPORTED: "NOT_SUPPORTED",
+  UNKNOWN: "UNKNOWN",
+  CONFLICT: "CONFLICT",
+});
 
-function normalizeText(v) {
-  return typeof v === "string" ? v.normalize("NFC").replace(/\s+/g, " ").trim() : null;
+const SAFE_ERROR_CODES = new Set([
+  "SOURCE_UNAVAILABLE",
+  "IDENTITY_UNAVAILABLE",
+  "ADDRESS_UNAVAILABLE",
+  "CRS_UNAVAILABLE",
+  "ENTRANCE_UNAVAILABLE",
+  "ROUTE_UNAVAILABLE",
+  "STALE_CONTEXT",
+  "CONFLICT",
+]);
+
+function plainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 function unique(values) {
   return [...new Set(values)];
 }
 
-function result(state, status, satisfied, reasons = [], extra = {}) {
-  return {
-    state,
-    status,
-    satisfied,
-    reasons: unique(reasons),
-    authorization: false,
-    ...extra,
-  };
-}
-
-function unmatched(reasons, extra={}) {
-  return result(IdentityState.UNMATCHED, EvidenceStatus.UNVERIFIED, null, reasons, extra);
-}
-
-function ambiguous(reasons, extra={}) {
-  return result(IdentityState.AMBIGUOUS, EvidenceStatus.UNVERIFIED, null, reasons, extra);
-}
-
-function conflict(reasons, extra={}) {
-  return result(IdentityState.CONFLICT, EvidenceStatus.CONFLICT, null, reasons, extra);
-}
-
-function matched(extra={}) {
-  return result(IdentityState.MATCHED, EvidenceStatus.VERIFIED, true, [], extra);
-}
-
-function layerUnknown(reasons, status=EvidenceStatus.UNVERIFIED, extra={}) {
-  return result(LayerState.UNKNOWN, status, null, reasons, extra);
-}
-
-function layerUnsupported(reasons, extra={}) {
-  return result(LayerState.NOT_SUPPORTED, EvidenceStatus.VERIFIED, false, reasons, extra);
-}
-
-function layerSupported(extra={}) {
-  return result(LayerState.SUPPORTED, EvidenceStatus.VERIFIED, true, [], extra);
+function normalizeText(value) {
+  if (typeof value !== "string") return null;
+  return value.normalize("NFC").trim().replace(/\s+/gu, " ");
 }
 
 export function namespacedSubject(namespace, id) {
-  if (typeof namespace !== "string" || !namespace || typeof id !== "string" || !id) {
+  const ns = normalizeText(namespace);
+  const rawId = typeof id === "string" ? id : "";
+  if (!ns || !rawId || rawId.length > 160 || /[\u0000-\u001f]/u.test(rawId)) {
     throw new Error("Invalid namespaced subject.");
   }
-  if (/[\u0000-\u001f]/u.test(namespace) || /[\u0000-\u001f]/u.test(id)) {
-    throw new Error("Invalid namespaced subject.");
-  }
-  return namespace + ":" + id;
+  return ns + ":" + rawId;
 }
 
 export function normalizeTypedAddress(address) {
-  if (!isObject(address)) return null;
-  return {
-    type: address.type ?? null,
-    country: normalizeText(address.country),
-    province: normalizeText(address.province),
-    city: normalizeText(address.city),
-    district: normalizeText(address.district),
-    legal_dong: normalizeText(address.legal_dong),
-    administrative_dong: normalizeText(address.administrative_dong),
+  if (!plainObject(address)) return { valid: false, reasons: ["ADDRESS_NOT_OBJECT"] };
+  const kind = address.kind;
+  if (!["ROAD", "LOT"].includes(kind)) {
+    return { valid: false, reasons: ["ADDRESS_KIND_INVALID"] };
+  }
+
+  const normalized = {
+    kind,
+    admin_code: normalizeText(address.admin_code),
+    legal_dong_code: normalizeText(address.legal_dong_code),
+    admin_dong_code: normalizeText(address.admin_dong_code),
+    road_code: normalizeText(address.road_code),
     road_name: normalizeText(address.road_name),
-    building_main: address.building_main ?? null,
-    building_sub: address.building_sub ?? null,
+    main_number: address.main_number ?? null,
+    sub_number: address.sub_number ?? null,
     lot_main: address.lot_main ?? null,
     lot_sub: address.lot_sub ?? null,
-    mountain: address.mountain ?? null,
-    underground: address.underground ?? null,
+    mountain: address.mountain === true ? true : address.mountain === false ? false : null,
+    underground: address.underground === true ? true : address.underground === false ? false : null,
     raw: typeof address.raw === "string" ? address.raw : null,
+  };
+
+  const reasons = [];
+  if (!normalized.admin_code) reasons.push("ADMIN_CODE_MISSING");
+  if (kind === "ROAD") {
+    if (!normalized.road_code || normalized.main_number == null) reasons.push("ROAD_COMPONENT_MISSING");
+  } else {
+    if (!normalized.legal_dong_code || normalized.lot_main == null) reasons.push("LOT_COMPONENT_MISSING");
+  }
+  return { valid: reasons.length === 0, value: normalized, reasons };
+}
+
+function sameNullableStrict(a, b) {
+  return a === b;
+}
+
+export function compareSameTypeAddress(leftRaw, rightRaw) {
+  const left = normalizeTypedAddress(leftRaw);
+  const right = normalizeTypedAddress(rightRaw);
+  if (!left.valid || !right.valid) {
+    return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: unique([...left.reasons, ...right.reasons]) };
+  }
+  if (left.value.kind !== right.value.kind) {
+    return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: ["ADDRESS_KIND_DIFFERENT"] };
+  }
+
+  const a = left.value;
+  const b = right.value;
+  const common = a.admin_code === b.admin_code;
+  if (!common) return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: ["ADMIN_CODE_DIFFERENT"] };
+
+  if (a.kind === "ROAD") {
+    const eq =
+      a.road_code === b.road_code &&
+      a.main_number === b.main_number &&
+      sameNullableStrict(a.sub_number, b.sub_number) &&
+      sameNullableStrict(a.underground, b.underground);
+    return {
+      equivalent: eq,
+      status: eq ? EvidenceStatus.VERIFIED : EvidenceStatus.UNVERIFIED,
+      reasons: eq ? [] : ["ROAD_COMPONENT_DIFFERENT"],
+    };
+  }
+
+  const eq =
+    a.legal_dong_code === b.legal_dong_code &&
+    a.lot_main === b.lot_main &&
+    sameNullableStrict(a.lot_sub, b.lot_sub) &&
+    sameNullableStrict(a.mountain, b.mountain);
+  return {
+    equivalent: eq,
+    status: eq ? EvidenceStatus.VERIFIED : EvidenceStatus.UNVERIFIED,
+    reasons: eq ? [] : ["LOT_COMPONENT_DIFFERENT"],
   };
 }
 
-export function compareSameTypeAddress(a, b) {
-  const left=normalizeTypedAddress(a), right=normalizeTypedAddress(b);
-  if (!left || !right) return { equivalent:false, reasons:["ADDRESS_MISSING"] };
-  if (left.type !== right.type) return { equivalent:false, reasons:["ADDRESS_TYPE_DIFFERS"] };
-  const fields = left.type === "ROAD"
-    ? ["country","province","city","district","legal_dong","road_name","building_main","building_sub","underground"]
-    : ["country","province","city","district","legal_dong","lot_main","lot_sub","mountain"];
-  const reasons=[];
-  for (const key of fields) {
-    if (left[key] == null || right[key] == null) {
-      reasons.push("ADDRESS_COMPONENT_MISSING:" + key);
-      continue;
-    }
-    if (String(left[key]) !== String(right[key])) reasons.push("ADDRESS_COMPONENT_DIFFERS:" + key);
-  }
-  return { equivalent:reasons.length===0, reasons, left, right };
-}
-
-export function assessAddressEquivalence({
+export function assessOfficialAddressRelation({
   left,
   right,
-  officialRelation=null,
-  allowSynthetic=false,
+  relation,
+  nowEpochMs,
+  allowSynthetic = false,
 }) {
-  const sameType=compareSameTypeAddress(left,right);
-  if (sameType.equivalent) return layerSupported({ basis:"SAME_TYPE_COMPONENT_EQUALITY" });
-  if (left?.type === right?.type) return layerUnknown(sameType.reasons);
-
-  if (!officialRelation) return layerUnknown(["OFFICIAL_ROAD_LOT_RELATION_MISSING"]);
-  if (
-    officialRelation.approved !== true ||
-    (officialRelation.origin === "SYNTHETIC_TEST" && !allowSynthetic)
-  ) return layerUnknown(["ADDRESS_RELATION_UNAPPROVED"]);
-  if (officialRelation.ambiguous === true || officialRelation.one_to_many === true) {
-    return { ...layerUnknown(["ADDRESS_RELATION_AMBIGUOUS"]), state:IdentityState.AMBIGUOUS };
+  const l = normalizeTypedAddress(left);
+  const r = normalizeTypedAddress(right);
+  if (!l.valid || !r.valid) {
+    return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: ["ADDRESS_UNQUALIFIED"] };
   }
-  if (officialRelation.equivalent !== true) return layerUnsupported(["OFFICIAL_RELATION_DISTINCT"]);
 
-  return layerSupported({
-    basis:"OFFICIAL_ROAD_LOT_RELATION",
-    relation_id:officialRelation.relation_id ?? null,
-    valid_until_epoch_ms:officialRelation.valid_until_epoch_ms ?? null,
-  });
+  if (l.value.kind === r.value.kind) return compareSameTypeAddress(left, right);
+
+  if (
+    !plainObject(relation) ||
+    relation.approved !== true ||
+    (relation.origin === "SYNTHETIC_TEST" && !allowSynthetic)
+  ) {
+    return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: ["OFFICIAL_ADDRESS_RELATION_MISSING"] };
+  }
+  if (
+    relation.left_kind !== l.value.kind ||
+    relation.right_kind !== r.value.kind ||
+    relation.one_to_one !== true ||
+    relation.scope_complete !== true
+  ) {
+    return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: ["OFFICIAL_ADDRESS_RELATION_AMBIGUOUS"] };
+  }
+  if (
+    Number.isFinite(relation.valid_from_epoch_ms) &&
+    nowEpochMs < relation.valid_from_epoch_ms
+  ) {
+    return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: ["OFFICIAL_ADDRESS_RELATION_NOT_EFFECTIVE"] };
+  }
+  if (
+    Number.isFinite(relation.valid_until_epoch_ms) &&
+    nowEpochMs >= relation.valid_until_epoch_ms
+  ) {
+    return { equivalent: false, status: EvidenceStatus.STALE, reasons: ["OFFICIAL_ADDRESS_RELATION_STALE"] };
+  }
+  return { equivalent: true, status: EvidenceStatus.VERIFIED, reasons: [], relation_id: relation.relation_id ?? null };
 }
 
-export function validateCoordinateObservation(obs) {
-  if (!isObject(obs)) return { valid:false, reasons:["COORDINATE_MISSING"] };
-  const reasons=[];
-  if (!Number.isFinite(obs.x) || !Number.isFinite(obs.y)) reasons.push("COORDINATE_NONFINITE");
-  if (!obs.provider_crs_label) reasons.push("CRS_LABEL_MISSING");
-  if (!obs.point_role) reasons.push("POINT_ROLE_MISSING");
-  if (obs.axis_order !== "XY") reasons.push("AXIS_ORDER_UNQUALIFIED");
-  if (obs.unit && !["METER","DEGREE"].includes(obs.unit)) reasons.push("UNIT_UNSUPPORTED");
-  return { valid:reasons.length===0, reasons };
+export function assessAdminAlias({
+  oldCode,
+  newCode,
+  crosswalk,
+  nowEpochMs,
+  allowSynthetic = false,
+}) {
+  if (oldCode === newCode) return { equivalent: true, status: EvidenceStatus.VERIFIED, reasons: [] };
+  if (
+    !plainObject(crosswalk) ||
+    crosswalk.approved !== true ||
+    (crosswalk.origin === "SYNTHETIC_TEST" && !allowSynthetic) ||
+    crosswalk.old_code !== oldCode ||
+    crosswalk.new_code !== newCode
+  ) {
+    return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: ["ADMIN_CROSSWALK_MISSING"] };
+  }
+  if (Number.isFinite(crosswalk.effective_from_epoch_ms) && nowEpochMs < crosswalk.effective_from_epoch_ms) {
+    return { equivalent: false, status: EvidenceStatus.UNVERIFIED, reasons: ["ADMIN_CROSSWALK_NOT_EFFECTIVE"] };
+  }
+  return { equivalent: true, status: EvidenceStatus.VERIFIED, reasons: [] };
 }
 
-export function qualifyCrsProfile(profile,{allowSynthetic=false}={}) {
-  if (!isObject(profile) || profile.approved !== true) return layerUnknown(["CRS_PROFILE_UNAPPROVED"]);
-  if (profile.origin==="SYNTHETIC_TEST" && !allowSynthetic) return layerUnknown(["SYNTHETIC_CRS_PROFILE_NOT_LIVE"]);
-  const required=["datum","ellipsoid","projection","unit","axis_order","operation_version","supported_area","control_report_id"];
-  const missing=required.filter((k)=>profile[k]==null);
-  if (missing.length) return layerUnknown(missing.map((k)=>"CRS_FIELD_MISSING:"+k));
-  if (!["METER","DEGREE"].includes(profile.unit)) return layerUnknown(["CRS_UNIT_UNSUPPORTED"]);
-  return layerSupported({ profile_id:profile.profile_id ?? null });
+export function validateGeometryObservation(observation) {
+  if (!plainObject(observation)) return { valid: false, reasons: ["GEOMETRY_MISSING"] };
+  const reasons = [];
+  if (!Number.isFinite(observation.x) || !Number.isFinite(observation.y)) reasons.push("GEOMETRY_NONFINITE");
+  if (!observation.axis_order) reasons.push("AXIS_ORDER_MISSING");
+  if (!observation.unit) reasons.push("UNIT_MISSING");
+  if (!observation.crs_definition_id) reasons.push("CRS_DEFINITION_MISSING");
+  if (Math.abs(observation.x ?? 0) > 1e12 || Math.abs(observation.y ?? 0) > 1e12) reasons.push("GEOMETRY_OVERFLOW");
+  return { valid: reasons.length === 0, reasons };
 }
 
-export function validateControlReport(report,{allowSynthetic=false}={}) {
-  if (!isObject(report) || report.approved !== true) return layerUnknown(["CONTROL_REPORT_UNAPPROVED"]);
-  if (report.origin==="SYNTHETIC_TEST" && !allowSynthetic) return layerUnknown(["SYNTHETIC_CONTROL_REPORT_NOT_LIVE"]);
-  const reasons=[];
-  if (!Number.isSafeInteger(report.reference_count) || report.reference_count < 1) reasons.push("CONTROL_REFERENCE_SET_MISSING");
-  if (!Number.isSafeInteger(report.holdout_count) || report.holdout_count < 1) reasons.push("CONTROL_HOLDOUT_SET_MISSING");
-  if (report.independent_sources !== true) reasons.push("CONTROL_INDEPENDENCE_MISSING");
-  if (report.same_source_circular === true) reasons.push("CONTROL_CIRCULAR");
-  if (report.domain_coverage_complete !== true) reasons.push("CONTROL_DOMAIN_GAP");
-  if (report.unexplained_outliers === true) reasons.push("CONTROL_OUTLIER_UNRESOLVED");
-  if (!Number.isFinite(report.horizontal_rmse_m)) reasons.push("CONTROL_RMSE_INVALID");
-  if (!Number.isFinite(report.max_residual_m)) reasons.push("CONTROL_MAX_RESIDUAL_INVALID");
-  if (!Number.isFinite(report.bias_e_m) || !Number.isFinite(report.bias_n_m)) reasons.push("CONTROL_BIAS_INVALID");
-  if (report.acceptance_policy_approved !== true) reasons.push("CONTROL_THRESHOLD_POLICY_UNAPPROVED");
-  if (reasons.length) return layerUnknown(reasons);
-  return layerSupported({
-    report_id:report.report_id ?? null,
-    horizontal_rmse_m:report.horizontal_rmse_m,
-    max_residual_m:report.max_residual_m,
-  });
+export function qualifyCrsTransform({
+  sourceGeometry,
+  targetGeometry,
+  profile,
+  controlReport,
+  nowEpochMs,
+  allowSynthetic = false,
+}) {
+  const source = validateGeometryObservation(sourceGeometry);
+  const target = validateGeometryObservation(targetGeometry);
+  if (!source.valid || !target.valid) {
+    return { qualified: false, status: EvidenceStatus.UNVERIFIED, reasons: unique([...source.reasons, ...target.reasons]) };
+  }
+
+  if (
+    !plainObject(profile) ||
+    profile.approved !== true ||
+    (profile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
+  ) {
+    return { qualified: false, status: EvidenceStatus.UNVERIFIED, reasons: ["CRS_PROFILE_UNAPPROVED"] };
+  }
+
+  const required = ["source_datum","source_projection","source_unit","source_axis_order","target_crs","operation_version"];
+  const missing = required.filter((key) => !profile[key]);
+  if (missing.length > 0) {
+    return { qualified: false, status: EvidenceStatus.UNVERIFIED, reasons: ["CRS_DEFINITION_INCOMPLETE"] };
+  }
+
+  if (
+    sourceGeometry.unit !== profile.source_unit ||
+    sourceGeometry.axis_order !== profile.source_axis_order ||
+    sourceGeometry.crs_definition_id !== profile.source_crs_definition_id
+  ) {
+    return { qualified: false, status: EvidenceStatus.CONFLICT, reasons: ["SOURCE_GEOMETRY_PROFILE_CONFLICT"] };
+  }
+  if (targetGeometry.crs_definition_id !== profile.target_crs) {
+    return { qualified: false, status: EvidenceStatus.CONFLICT, reasons: ["TARGET_GEOMETRY_PROFILE_CONFLICT"] };
+  }
+  if (
+    plainObject(profile.domain) &&
+    (
+      sourceGeometry.x < profile.domain.min_x ||
+      sourceGeometry.x > profile.domain.max_x ||
+      sourceGeometry.y < profile.domain.min_y ||
+      sourceGeometry.y > profile.domain.max_y
+    )
+  ) {
+    return { qualified: false, status: EvidenceStatus.UNVERIFIED, reasons: ["SOURCE_OUTSIDE_APPROVED_DOMAIN"] };
+  }
+
+  if (
+    !plainObject(controlReport) ||
+    controlReport.approved !== true ||
+    controlReport.operation_version !== profile.operation_version ||
+    controlReport.independent_controls !== true ||
+    controlReport.held_out_count < 1 ||
+    controlReport.circular_source === true
+  ) {
+    return { qualified: false, status: EvidenceStatus.UNVERIFIED, reasons: ["CONTROL_REPORT_UNQUALIFIED"] };
+  }
+
+  if (
+    !Number.isFinite(controlReport.max_residual_m) ||
+    !Number.isFinite(controlReport.rmse_m) ||
+    !Number.isFinite(controlReport.max_bias_m) ||
+    !Number.isFinite(controlReport.approved_max_residual_m) ||
+    !Number.isFinite(controlReport.approved_max_rmse_m) ||
+    !Number.isFinite(controlReport.approved_max_bias_m)
+  ) {
+    return { qualified: false, status: EvidenceStatus.UNVERIFIED, reasons: ["CONTROL_THRESHOLD_UNAPPROVED"] };
+  }
+
+  if (controlReport.domain_gap === true || controlReport.outlier_unresolved === true) {
+    return { qualified: false, status: EvidenceStatus.UNVERIFIED, reasons: ["CONTROL_REPORT_DOMAIN_OR_OUTLIER_GAP"] };
+  }
+  if (
+    controlReport.max_residual_m > controlReport.approved_max_residual_m ||
+    controlReport.rmse_m > controlReport.approved_max_rmse_m ||
+    Math.abs(controlReport.max_bias_m) > controlReport.approved_max_bias_m
+  ) {
+    return { qualified: false, status: EvidenceStatus.UNVERIFIED, reasons: ["CONTROL_REPORT_THRESHOLD_FAILED"] };
+  }
+
+  if (Number.isFinite(profile.valid_until_epoch_ms) && nowEpochMs >= profile.valid_until_epoch_ms) {
+    return { qualified: false, status: EvidenceStatus.STALE, reasons: ["CRS_PROFILE_STALE"] };
+  }
+
+  return {
+    qualified: true,
+    status: EvidenceStatus.VERIFIED,
+    reasons: [],
+    transform_evidence_id: controlReport.report_id ?? null,
+    residual_report: {
+      signed_dx_m: controlReport.signed_dx_m ?? null,
+      signed_dy_m: controlReport.signed_dy_m ?? null,
+      rmse_m: controlReport.rmse_m,
+      max_residual_m: controlReport.max_residual_m,
+    },
+  };
 }
 
 export function assessFacilityIdentity({
-  requestedProviderSubject,
-  returnedProviderSubject,
-  leftAddress,
-  rightAddress,
-  officialAddressRelation=null,
-  addressAllowSynthetic=false,
-  businessScopeCompatible=false,
-  productScopeCompatible=false,
-  branchDirectionCompatible=false,
-  geometryObservation=null,
-  crsProfile=null,
-  controlReport=null,
-  allowSyntheticGeometry=false,
-  plausibleCandidateCount=0,
-  lifecycle=null,
-  nowEpochMs=Date.now(),
+  requestedSubject,
+  returnedSubject,
+  addressEvidence,
+  crsEvidence,
+  uniqueCandidateCount,
+  coverageComplete,
+  incarnationMatches = true,
+  operatorMatches = true,
+  productScopeMatches = true,
 }) {
-  if (!requestedProviderSubject || !returnedProviderSubject) return unmatched(["PROVIDER_SUBJECT_MISSING"]);
-  if (requestedProviderSubject !== returnedProviderSubject) return conflict(["PROVIDER_SUBJECT_MISMATCH"]);
-  if (lifecycle?.revoked===true) return unmatched(["STATION_INCARCERATION_REVOKED"]);
-  if (Number.isFinite(lifecycle?.expires_at_epoch_ms) && nowEpochMs >= lifecycle.expires_at_epoch_ms) {
-    return result(IdentityState.UNMATCHED,EvidenceStatus.STALE,null,["IDENTITY_EXPIRED"]);
+  if (!requestedSubject || !returnedSubject) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons: ["PROVIDER_ID_MISSING"] };
   }
-  if (lifecycle?.relocated===true || lifecycle?.id_reused===true || lifecycle?.operator_changed===true) {
-    return unmatched(["STATION_LIFECYCLE_REQUALIFICATION_REQUIRED"]);
+  if (requestedSubject !== returnedSubject) {
+    return { state: IdentityState.CONFLICT, status: EvidenceStatus.CONFLICT, reasons: ["PROVIDER_ID_MISMATCH"] };
   }
-  if (plausibleCandidateCount > 1) return ambiguous(["MULTIPLE_PLAUSIBLE_FACILITIES"]);
-  if (plausibleCandidateCount < 1) return unmatched(["NO_UNIQUE_FACILITY_CANDIDATE"]);
-
-  const address=assessAddressEquivalence({
-    left:leftAddress,right:rightAddress,officialRelation:officialAddressRelation,allowSynthetic:addressAllowSynthetic
-  });
-  if (address.state===IdentityState.AMBIGUOUS) return ambiguous(address.reasons);
-  if (address.status!==EvidenceStatus.VERIFIED || address.satisfied!==true) return unmatched(address.reasons);
-
-  if (!businessScopeCompatible) return unmatched(["BUSINESS_SCOPE_UNQUALIFIED"]);
-  if (!productScopeCompatible) return unmatched(["PRODUCT_SCOPE_UNQUALIFIED"]);
-  if (!branchDirectionCompatible) return unmatched(["BRANCH_DIRECTION_UNQUALIFIED"]);
-
-  const geometry=validateCoordinateObservation(geometryObservation);
-  if (!geometry.valid) return unmatched(geometry.reasons);
-  const crs=qualifyCrsProfile(crsProfile,{allowSynthetic:allowSyntheticGeometry});
-  if (crs.status!==EvidenceStatus.VERIFIED) return unmatched(crs.reasons);
-  const controls=validateControlReport(controlReport,{allowSynthetic:allowSyntheticGeometry});
-  if (controls.status!==EvidenceStatus.VERIFIED) return unmatched(controls.reasons);
-
-  return matched({
-    layer:"FACILITY",
-    facility_generation:lifecycle?.generation ?? null,
-    address_basis:address.basis ?? null,
-    crs_profile_id:crs.profile_id ?? null,
-    control_report_id:controls.report_id ?? null,
-  });
+  if (coverageComplete !== true) {
+    return { state: IdentityState.AMBIGUOUS, status: EvidenceStatus.UNVERIFIED, reasons: ["CANDIDATE_COVERAGE_INCOMPLETE"] };
+  }
+  if (!Number.isInteger(uniqueCandidateCount) || uniqueCandidateCount < 1) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons: ["NO_CANDIDATE"] };
+  }
+  if (uniqueCandidateCount > 1) {
+    return { state: IdentityState.AMBIGUOUS, status: EvidenceStatus.UNVERIFIED, reasons: ["MULTIPLE_PLAUSIBLE_CANDIDATES"] };
+  }
+  if (!incarnationMatches || !operatorMatches || !productScopeMatches) {
+    return { state: IdentityState.CONFLICT, status: EvidenceStatus.CONFLICT, reasons: ["INCARNATION_OPERATOR_OR_PRODUCT_CONFLICT"] };
+  }
+  if (addressEvidence?.status !== EvidenceStatus.VERIFIED || addressEvidence?.equivalent !== true) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons: ["ADDRESS_NOT_VERIFIED"] };
+  }
+  if (crsEvidence?.status !== EvidenceStatus.VERIFIED || crsEvidence?.qualified !== true) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons: ["COORDINATE_NOT_VERIFIED"] };
+  }
+  return { state: IdentityState.MATCHED, status: EvidenceStatus.VERIFIED, reasons: [] };
 }
 
-export function assessEntranceBinding({
-  facility,
+export function assessVehicleEntrance({
+  facilityIdentity,
   entrance,
-  requestedProduct,
-  requestedAccessMode,
-  allowSynthetic=false,
+  policy,
+  allowSynthetic = false,
 }) {
-  if (facility?.state!==IdentityState.MATCHED || facility?.status!==EvidenceStatus.VERIFIED) {
-    return layerUnknown(["FACILITY_NOT_MATCHED"]);
+  if (facilityIdentity?.state !== IdentityState.MATCHED || facilityIdentity?.status !== EvidenceStatus.VERIFIED) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons: ["FACILITY_IDENTITY_NOT_MATCHED"] };
   }
-  if (!isObject(entrance)) return layerUnknown(["ENTRANCE_EVIDENCE_MISSING"]);
-  if (entrance.origin==="SYNTHETIC_TEST" && !allowSynthetic) return layerUnknown(["SYNTHETIC_ENTRANCE_NOT_LIVE"]);
-  if (entrance.approved!==true) return layerUnknown(["ENTRANCE_PROFILE_UNAPPROVED"]);
-  if (!["VEHICLE_ENTRY","VEHICLE_ENTRY_EXIT"].includes(entrance.point_role)) {
-    return layerUnknown(["POINT_ROLE_NOT_VEHICLE_ENTRY"]);
+  if (!plainObject(entrance)) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons: ["ENTRANCE_MISSING"] };
   }
-  if (entrance.product!==requestedProduct) return layerUnknown(["ENTRANCE_PRODUCT_SCOPE_MISMATCH"]);
-  if (entrance.access_mode!==requestedAccessMode) return layerUnknown(["ENTRANCE_ACCESS_SCOPE_MISMATCH"]);
-  if (!entrance.entrance_id || !entrance.directed_road_id || !entrance.carriageway_id) {
-    return layerUnknown(["ENTRANCE_TOPOLOGY_INCOMPLETE"]);
+  if (entrance.point_type !== "VEHICLE_ENTRANCE") {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons: ["ENTRANCE_POINT_TYPE_UNQUALIFIED"] };
   }
-  if (entrance.exit_only===true) return layerUnsupported(["ENTRANCE_EXIT_ONLY"]);
-  if (entrance.barrier_closed===true) return layerUnsupported(["ENTRANCE_BARRIER_CLOSED"]);
-  if (entrance.public_access===false) return layerUnsupported(["ENTRANCE_PUBLIC_ACCESS_DENIED"]);
-  if (entrance.vehicle_supported===false) return layerUnsupported(["VEHICLE_CLASS_UNSUPPORTED"]);
-  if (entrance.current_carriageway_accessible===false) return layerUnsupported(["CURRENT_CARRIAGEWAY_INACCESSIBLE"]);
-  if (entrance.direction_scope_qualified!==true) return layerUnknown(["DIRECTION_SCOPE_UNQUALIFIED"]);
-  if (!Number.isFinite(entrance.lon) || !Number.isFinite(entrance.lat)) return layerUnknown(["ENTRANCE_COORDINATE_INVALID"]);
-
-  return layerSupported({
-    entrance_id:entrance.entrance_id,
-    entrance_revision:entrance.revision ?? null,
-    carriageway_id:entrance.carriageway_id,
-  });
-}
-
-export function assessApproachBinding({
-  facility,
-  entrance,
-  approach,
-  allowSynthetic=false,
-}) {
-  if (facility?.state!==IdentityState.MATCHED) return layerUnknown(["FACILITY_NOT_MATCHED"]);
-  if (entrance?.state!==LayerState.SUPPORTED) return layerUnknown(["ENTRANCE_NOT_SUPPORTED"]);
-  if (!isObject(approach)) return layerUnknown(["APPROACH_EVIDENCE_MISSING"]);
-  if (approach.origin==="SYNTHETIC_TEST" && !allowSynthetic) return layerUnknown(["SYNTHETIC_APPROACH_NOT_LIVE"]);
-  if (approach.approved!==true) return layerUnknown(["APPROACH_PROFILE_UNAPPROVED"]);
-  if (approach.route_success_summary_only===true) return layerUnknown(["ROUTE_SUMMARY_INSUFFICIENT"]);
-  if (approach.origin_angle_used_as_destination_heading===true) return layerUnknown(["ORIGIN_ANGLE_NOT_DESTINATION_HEADING"]);
-  if (approach.requested_entrance_id!==entrance.entrance_id) return layerUnknown(["ROUTE_TARGET_ENTRANCE_MISMATCH"]);
-  if (approach.returned_terminal_entrance_id!==entrance.entrance_id) return layerUnsupported(["ROUTE_TERMINAL_WRONG_ENTRANCE"]);
-  if (approach.crossed_divider===true) return layerUnsupported(["ROUTE_CROSSES_DIVIDER"]);
-  if (approach.illegal_turn===true) return layerUnsupported(["ROUTE_ILLEGAL_APPROACH"]);
-  if (approach.barrier_violation===true) return layerUnsupported(["ROUTE_BARRIER_VIOLATION"]);
-  const required=["request_generation","route_revision","origin_revision","options_revision","vehicle_revision","map_revision"];
-  if (required.some((k)=>!approach[k])) return layerUnknown(["APPROACH_GENERATION_INCOMPLETE"]);
-  if (approach.terminal_connectivity_verified!==true) return layerUnknown(["TERMINAL_CONNECTIVITY_UNVERIFIED"]);
-  return layerSupported({
-    route_revision:approach.route_revision,
-    requested_entrance_id:approach.requested_entrance_id,
-  });
-}
-
-export function composeStationBinding({
-  facility,
-  entrance,
-  approach,
-  uniquenessComplete=true,
-  coverageComplete=true,
-}) {
-  if (facility?.state===IdentityState.CONFLICT) return conflict(facility.reasons);
-  if (facility?.state===IdentityState.AMBIGUOUS) return ambiguous(facility.reasons);
-  if (!coverageComplete) return ambiguous(["CANDIDATE_COVERAGE_INCOMPLETE"]);
-  if (!uniquenessComplete) return ambiguous(["FACILITY_UNIQUENESS_UNPROVEN"]);
-  if (facility?.state!==IdentityState.MATCHED) return unmatched(facility?.reasons ?? ["FACILITY_UNMATCHED"]);
-  if (entrance?.state===LayerState.NOT_SUPPORTED) return unmatched(entrance.reasons,{facility_state:facility.state});
-  if (entrance?.state!==LayerState.SUPPORTED) return unmatched(entrance?.reasons ?? ["ENTRANCE_UNKNOWN"]);
-  if (approach?.state===LayerState.NOT_SUPPORTED) return unmatched(approach.reasons,{facility_state:facility.state});
-  if (approach?.state!==LayerState.SUPPORTED) return unmatched(approach?.reasons ?? ["APPROACH_UNKNOWN"]);
-  return matched({
-    layer:"COMPOSITE",
-    entrance_id:entrance.entrance_id ?? null,
-    route_revision:approach.route_revision ?? null,
-  });
-}
-
-export function dependencySnapshot({
-  facilityGeneration,
-  addressRevision,
-  coordinateRevision,
-  crsProfileRevision,
-  controlReportRevision,
-  entranceRevision,
-  routeRevision,
-  originRevision,
-  headingRevision,
-  optionsRevision,
-  vehicleRevision,
-  requestGeneration,
-  product,
-  accessMode,
-}) {
-  return Object.freeze({
-    facilityGeneration,addressRevision,coordinateRevision,crsProfileRevision,controlReportRevision,
-    entranceRevision,routeRevision,originRevision,headingRevision,optionsRevision,vehicleRevision,
-    requestGeneration,product,accessMode,
-  });
-}
-
-export function compareDependencySnapshot(previous,current) {
-  if (!previous || !current) return { reusable:false, invalidated:["SNAPSHOT_MISSING"] };
-  const invalidated=[];
-  for (const key of Object.keys(previous)) {
-    if (previous[key]!==current[key]) invalidated.push(key);
+  if (
+    !plainObject(policy) ||
+    policy.approved !== true ||
+    (policy.origin === "SYNTHETIC_TEST" && !allowSynthetic)
+  ) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons: ["ENTRANCE_POLICY_UNAPPROVED"] };
   }
-  return { reusable:invalidated.length===0, invalidated };
-}
-
-export function canAttachDependentFact({
-  binding,
-  factType,
-  factSnapshot,
-  currentSnapshot,
-}) {
-  if (binding?.state!==IdentityState.MATCHED || binding?.status!==EvidenceStatus.VERIFIED) {
-    return { allowed:false,reasons:["COMPOSITE_BINDING_NOT_MATCHED"] };
-  }
-  const cmp=compareDependencySnapshot(factSnapshot,currentSnapshot);
-  if (!cmp.reusable) return { allowed:false,reasons:["DEPENDENCY_REVISION_MISMATCH"],invalidated:cmp.invalidated };
-  if (!["PRICE","OPEN_NOW","OPEN_AT_ARRIVAL","DRIVING_ETA","REACHABILITY","DETOUR"].includes(factType)) {
-    return { allowed:false,reasons:["DEPENDENT_FACT_TYPE_UNSUPPORTED"] };
-  }
-  return { allowed:true,reasons:[] };
-}
-
-export function reconcileIdentityObservation(previous,next) {
-  if (!previous) return { state:"ACCEPT",observation:next,reasons:[] };
-  if (!next) return { state:"REJECT",observation:previous,reasons:["NEXT_OBSERVATION_MISSING"] };
-  if (previous.subject!==next.subject) return { state:"REJECT",observation:previous,reasons:["SUBJECT_CHANGED"] };
-  if (next.revision < previous.revision) return { state:"OBSOLETE",observation:previous,reasons:["OLDER_REVISION"] };
-  if (next.revision===previous.revision && JSON.stringify(next.payload)!==JSON.stringify(previous.payload)) {
-    return { state:"CONFLICT",observation:null,reasons:["EQUAL_REVISION_PAYLOAD_CONFLICT"] };
-  }
-  if (next.supersedes_revision!=null && next.supersedes_revision!==previous.revision) {
-    return { state:"REJECT",observation:previous,reasons:["SUPERSESSION_CHAIN_INVALID"] };
-  }
-  return { state:"ACCEPT",observation:next,reasons:[] };
-}
-
-export function sanitizeIdentityError(errorLike) {
-  const safeCodes=new Set([
-    "IDENTITY_UNAVAILABLE","CRS_UNAVAILABLE","ADDRESS_RELATION_UNAVAILABLE",
-    "ENTRANCE_UNAVAILABLE","ROUTE_TOPOLOGY_UNAVAILABLE","SOURCE_REVOKED",
-    "SCHEMA_INVALID","BUDGET_UNAVAILABLE"
-  ]);
-  const code=safeCodes.has(errorLike?.code)?errorLike.code:"IDENTITY_UNAVAILABLE";
-  return { code, message:"Station identity evidence unavailable ("+code+").", retryable:false };
-}
-
-export function normalizeTrustedIdentityRecord(raw,{trustedAdapter=false,sourceKind="SYNTHETIC_TEST"}={}) {
-  if (!trustedAdapter) {
-    return { trusted:false,source_kind:"UNTRUSTED",authority_verified:false,reasons:["CALLER_CANNOT_ASSERT_AUTHORITY"] };
+  const reasons=[];
+  if (entrance.station_subject !== policy.station_subject) reasons.push("ENTRANCE_STATION_MISMATCH");
+  if (entrance.product !== policy.product) reasons.push("ENTRANCE_PRODUCT_MISMATCH");
+  if (entrance.directed_road_segment_id !== policy.directed_road_segment_id) reasons.push("DIRECTION_BINDING_MISMATCH");
+  if (entrance.access_mode !== policy.access_mode) reasons.push("ACCESS_MODE_MISMATCH");
+  if (entrance.exit_only === true) reasons.push("EXIT_ONLY");
+  if (entrance.barrier_restricted === true) reasons.push("BARRIER_RESTRICTED");
+  if (entrance.vehicle_supported !== true) reasons.push("VEHICLE_UNSUPPORTED");
+  if (reasons.length > 0) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, reasons };
   }
   return {
-    trusted:true,
-    source_kind:sourceKind,
-    authority_verified:sourceKind==="AUTHENTICATED_PROVIDER",
-    record:raw,
-    reasons:[],
+    state: IdentityState.MATCHED,
+    status: EvidenceStatus.VERIFIED,
+    entrance_id: entrance.entrance_id,
+    reasons: [],
   };
 }
 
-export function evaluateOfflineStationBinding(input) {
-  if (!LIVE_IDENTITY_REGISTRY.enabled && input?.allowSynthetic!==true) {
+export function assessDirectedApproach({
+  entranceIdentity,
+  routeObservation,
+  expectedEntranceId,
+  expectedDirectedRoadSegmentId,
+  currentCarriagewayCompatible,
+}) {
+  if (entranceIdentity?.state !== IdentityState.MATCHED) {
+    return { state: ApproachState.UNKNOWN, status: EvidenceStatus.UNVERIFIED, reasons: ["ENTRANCE_NOT_MATCHED"] };
+  }
+  if (!plainObject(routeObservation) || routeObservation.route_success !== true) {
+    return { state: ApproachState.UNKNOWN, status: EvidenceStatus.UNVERIFIED, reasons: ["TERMINAL_PATH_EVIDENCE_MISSING"] };
+  }
+  if (
+    routeObservation.terminal_entrance_id !== expectedEntranceId ||
+    routeObservation.terminal_directed_road_segment_id !== expectedDirectedRoadSegmentId
+  ) {
+    return { state: ApproachState.NOT_SUPPORTED, status: EvidenceStatus.VERIFIED, reasons: ["TERMINAL_PATH_WRONG_ENTRANCE_OR_DIRECTION"] };
+  }
+  if (routeObservation.crosses_divider === true || routeObservation.illegal_maneuver === true) {
+    return { state: ApproachState.NOT_SUPPORTED, status: EvidenceStatus.VERIFIED, reasons: ["ILLEGAL_OR_DIVIDER_CROSSING_APPROACH"] };
+  }
+  if (routeObservation.used_origin_angle_as_destination_heading === true) {
+    return { state: ApproachState.UNKNOWN, status: EvidenceStatus.UNVERIFIED, reasons: ["DESTINATION_HEADING_PROOF_UNSUPPORTED"] };
+  }
+  if (currentCarriagewayCompatible !== true) {
+    return { state: ApproachState.NOT_SUPPORTED, status: EvidenceStatus.VERIFIED, reasons: ["CURRENT_CARRIAGEWAY_INCOMPATIBLE"] };
+  }
+  return { state: ApproachState.SUPPORTED, status: EvidenceStatus.VERIFIED, reasons: [] };
+}
+
+export function evaluateCompositeBinding({
+  allowSynthetic = false,
+  authorityProfile,
+  facilityIdentity,
+  entranceIdentity,
+  approach,
+  dependencies,
+  nowEpochMs,
+  currentRevisions,
+  consentRevision = null,
+  requestCancelled = false,
+}) {
+  if (!LIVE_IDENTITY_REGISTRY.enabled && !allowSynthetic) {
     return {
-      contract_version:STATION_IDENTITY_CONTRACT_VERSION,
-      facility:unmatched(["APPROVED_IDENTITY_REGISTRY_EMPTY"]),
-      entrance:layerUnknown(["APPROVED_ENTRANCE_REGISTRY_EMPTY"]),
-      approach:layerUnknown(["APPROVED_APPROACH_REGISTRY_EMPTY"]),
-      composite:unmatched(["APPROVED_IDENTITY_REGISTRY_EMPTY"]),
-      authorization:false,
+      state: IdentityState.UNMATCHED,
+      status: EvidenceStatus.UNVERIFIED,
+      authorization: false,
+      reasons: ["APPROVED_IDENTITY_REGISTRY_EMPTY"],
     };
   }
-  const facility=assessFacilityIdentity(input.facilityInput);
-  const entrance=assessEntranceBinding({ facility, ...input.entranceInput });
-  const approach=assessApproachBinding({ facility, entrance, ...input.approachInput });
-  const composite=composeStationBinding({facility,entrance,approach,...(input.compositeOptions??{})});
+  if (
+    !plainObject(authorityProfile) ||
+    authorityProfile.approved !== true ||
+    (authorityProfile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
+  ) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, authorization: false, reasons: ["AUTHORITY_PROFILE_UNAPPROVED"] };
+  }
+  if (authorityProfile.rights_revoked === true) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, authorization: false, reasons: ["AUTHORITY_RIGHTS_REVOKED"] };
+  }
+  if (requestCancelled) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, authorization: false, reasons: ["REQUEST_CANCELLED"] };
+  }
+  if (Number.isFinite(authorityProfile.valid_until_epoch_ms) && nowEpochMs >= authorityProfile.valid_until_epoch_ms) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.STALE, authorization: false, reasons: ["AUTHORITY_PROFILE_STALE"] };
+  }
+
+  const dep = dependencies ?? {};
+  const revisions = currentRevisions ?? {};
+  const revisionPairs = [
+    ["address_revision","address_revision"],
+    ["coordinate_revision","coordinate_revision"],
+    ["detail_revision","detail_revision"],
+    ["entrance_revision","entrance_revision"],
+    ["route_revision","route_revision"],
+    ["origin_revision","origin_revision"],
+    ["heading_revision","heading_revision"],
+    ["options_revision","options_revision"],
+    ["product_revision","product_revision"],
+    ["incarnation_revision","incarnation_revision"],
+  ];
+  for (const [keyA,keyB] of revisionPairs) {
+    if (dep[keyA] != null && revisions[keyB] != null && dep[keyA] !== revisions[keyB]) {
+      return { state: IdentityState.UNMATCHED, status: EvidenceStatus.STALE, authorization: false, reasons: ["DEPENDENCY_REVISION_CHANGED"] };
+    }
+  }
+
+  const deadlines = Array.isArray(dep.deadlines_epoch_ms)
+    ? dep.deadlines_epoch_ms.filter(Number.isFinite)
+    : [];
+  if (deadlines.length === 0) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, authorization: false, reasons: ["DEPENDENCY_DEADLINE_UNKNOWN"] };
+  }
+  if (nowEpochMs >= Math.min(...deadlines)) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.STALE, authorization: false, reasons: ["DEPENDENCY_STALE"] };
+  }
+
+  if (dep.clock_session_ok !== true) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, authorization: false, reasons: ["CLOCK_SESSION_UNQUALIFIED"] };
+  }
+  if (facilityIdentity?.status === EvidenceStatus.CONFLICT) {
+    return { state: IdentityState.CONFLICT, status: EvidenceStatus.CONFLICT, authorization: false, reasons: ["FACILITY_CONFLICT"] };
+  }
+  if (facilityIdentity?.state === IdentityState.AMBIGUOUS) {
+    return { state: IdentityState.AMBIGUOUS, status: EvidenceStatus.UNVERIFIED, authorization: false, reasons: ["FACILITY_AMBIGUOUS"] };
+  }
+  if (
+    facilityIdentity?.state !== IdentityState.MATCHED ||
+    entranceIdentity?.state !== IdentityState.MATCHED ||
+    approach?.state !== ApproachState.SUPPORTED
+  ) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.UNVERIFIED, authorization: false, reasons: ["FACILITY_ENTRANCE_APPROACH_INCOMPLETE"] };
+  }
+
+  if (consentRevision != null && dep.identity_revision != null && consentRevision !== dep.identity_revision) {
+    return { state: IdentityState.UNMATCHED, status: EvidenceStatus.STALE, authorization: false, reasons: ["CONSENT_IDENTITY_REVISION_STALE"] };
+  }
+
   return {
-    contract_version:STATION_IDENTITY_CONTRACT_VERSION,
-    facility,entrance,approach,composite,authorization:false,
+    state: IdentityState.MATCHED,
+    status: EvidenceStatus.VERIFIED,
+    authorization: false,
+    identity_revision: dep.identity_revision ?? null,
+    reasons: [],
+  };
+}
+
+export function bindDependentEvidence({
+  composite,
+  priceSubject,
+  openSubject,
+  routeSubject,
+  expectedSubject,
+  productRevisionMatches = true,
+  incarnationRevisionMatches = true,
+}) {
+  if (
+    composite?.state !== IdentityState.MATCHED ||
+    composite?.status !== EvidenceStatus.VERIFIED ||
+    priceSubject !== expectedSubject ||
+    openSubject !== expectedSubject ||
+    routeSubject !== expectedSubject ||
+    productRevisionMatches !== true ||
+    incarnationRevisionMatches !== true
+  ) {
+    return { bound: false, reasons: ["DEPENDENT_EVIDENCE_SUBJECT_OR_REVISION_MISMATCH"] };
+  }
+  return { bound: true, reasons: [] };
+}
+
+export function reconcileIdentityRecord(previous, next) {
+  if (!previous) return { state: "ACCEPT", record: next, reasons: [] };
+  if (!next) return { state: "REJECT", record: previous, reasons: ["NEXT_RECORD_MISSING"] };
+  if (previous.subject !== next.subject) return { state: "REJECT", record: previous, reasons: ["SUBJECT_CHANGED"] };
+
+  if (next.revision < previous.revision) {
+    return { state: "OBSOLETE", record: previous, reasons: ["OLDER_REVISION"] };
+  }
+  if (next.revision === previous.revision) {
+    const comparable = JSON.stringify({ ...previous, received_at: null }) === JSON.stringify({ ...next, received_at: null });
+    if (!comparable) return { state: "CONFLICT", record: null, reasons: ["EQUAL_REVISION_CONFLICT"] };
+  }
+  if (next.supersedes_revision != null && next.supersedes_revision !== previous.revision) {
+    return { state: "REJECT", record: previous, reasons: ["SUPERSESSION_CHAIN_INVALID"] };
+  }
+  return { state: "ACCEPT", record: next, reasons: [] };
+}
+
+export function sanitizeIdentityError(errorLike) {
+  const code = SAFE_ERROR_CODES.has(errorLike?.code) ? errorLike.code : "IDENTITY_UNAVAILABLE";
+  return {
+    code,
+    message: "Station identity evidence unavailable (" + code + ").",
+    retryable: false,
+  };
+}
+
+export function normalizeTrustedIdentityObservation(raw, {
+  trustedAdapter = false,
+  sourceKind = "SYNTHETIC_TEST",
+}) {
+  if (!trustedAdapter) {
+    return {
+      trusted: false,
+      source_kind: "UNTRUSTED",
+      authority_verified: false,
+      reasons: ["CALLER_CANNOT_ASSERT_IDENTITY_AUTHORITY"],
+    };
+  }
+  return {
+    trusted: true,
+    source_kind: sourceKind,
+    authority_verified: sourceKind === "AUTHENTICATED_PROVIDER",
+    record: raw,
+    reasons: [],
   };
 }
