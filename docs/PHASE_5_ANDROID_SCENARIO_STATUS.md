@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **v0.5.6 AUTHORITATIVE RESTROOM POSITIVE PRE-CONFIRMATION GATE PASS / CONFIRMED NAVIGATION PENDING**
+Status: **v0.5.6 RESTROOM POSITIVE GATE PASS / CONFIRMATION UI BLOCKER FIXED IN v0.5.7 / CI PENDING**
 
 ## Phase 5 contract
 
@@ -728,3 +728,16 @@ CloudWatch correlation:
 - final RESOLVE_SCENARIO 2164 total tokens / 5620 ms / 2 attempts.
 
 NEXT EXACT TASK: on the same installed v0.5.6 and same pending proposal, say `네` and verify real KNSDK guidance starts to `대박시장 내 화장실`. No rebuild.
+
+## v0.5.7 confirmation-control accessibility fix
+
+The v0.5.6 positive evidence screen was too tall for the current non-scrollable developer panel. The voice-test button was below the long diagnostic TextView, and swipe gestures affected the underlying KNSDK map instead of exposing the button. This prevented the required `네` confirmation test.
+
+v0.5.7 changes only the test UI:
+- voice action button is placed before diagnostic text,
+- diagnostics are limited to 11 visible lines,
+- diagnostics become vertically scrollable themselves.
+
+No ScenarioPlan, Evidence Broker, official-restroom provider, Kakao candidate/ETA ranking, confirmation parser or KNSDK execution rule changes.
+
+NEXT EXACT TASK: v0.5.7 physical confirmation gate after CI PASS.
