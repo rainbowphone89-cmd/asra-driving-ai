@@ -1,8 +1,8 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G5 design, 2026-09-21
+## Current authoritative handoff — FUEL-G5-A offline price evaluator, 2026-09-21
 
-**FUEL-G5 DESIGN FROZEN / LIVE PRICE SEMANTICS, BASIS, FRESHNESS AND COVERAGE OPEN.** Inspected main: 940ca6c27565db51338b7e4bd045e3b93119d265. Read [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md).
+**TOILET / FUEL-01 / FUEL-02 CLOSED PASS and G2-A/G3-A/G4-A PASS preserved. FUEL-G5 DESIGN FROZEN. FUEL-G5-A OFFLINE CORE + G5-T01..G5-T64 CI PASS. LIVE PRICE QUALIFICATION STILL OPEN/DISABLED.** Inspected main: 940ca6c27565db51338b7e4bd045e3b93119d265. Read [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md).
 
 Provider reference time is not proven sale/report/publication time. Freeze source/retrieval separation, exact decimal/product/basis, conservative time intervals, no refetch freshness reset, conflict/update ordering, G4 revision binding, independent ceiling/cheapest predicates and complete-domain coverage. No numeric TTL/future skew, payment equivalence or live freshness approved.
 
@@ -10,9 +10,76 @@ Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A offline CI PASS preserved. G4
 
 G1 registry EMPTY, real REACHABILITY UNKNOWN/UNVERIFIED, Opinet/G3/G4 live providers/registries DISABLED. No recommendation/confirmation/fuel navigation. AWS Core read-only metadata: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful. No implementation, Android/AWS mutation, secret/log reads or provider/model invocation.
 
+## FUEL-G5-A offline price evaluator — CLOSED PASS
+
+Implemented:
+- `backend/src/providers/price-qualification-contract.mjs`,
+- `backend/test/price-qualification-contract.test.mjs`,
+- `shared/contracts/fuel-price-qualification-evidence.schema.json`.
+
+Implemented boundaries:
+- live price registry hard-disabled/empty,
+- exact positive-decimal parsing/comparison reused from G2,
+- qualified source-time intervals separated from retrieval time,
+- PUBLISHED/REPORTED source times require an explicit observation-lag bound,
+- explicit zone/precision mapping and future-time conflict handling,
+- conservative source-age/retrieval/dependency earliest-deadline freshness,
+- no refetch/cache/retry source-age reset,
+- exact product-code binding,
+- full payment/service/tax/quantity basis tuple qualification,
+- no cross-basis comparison and no user/card-terminal discount inference,
+- full G4 certificate subject/incarnation/product/entrance/identity revision binding,
+- immutable price-stream reducer with duplicate/obsolete/conflict/correction semantics,
+- per-candidate exact PRICE_CEILING evaluation,
+- declared D/E/X/U coverage certificate with exclusion proof and count reconciliation,
+- complete-domain time-coherence checks,
+- cheapest/ceiling/combined-intent diagnostics with no nearest fallback,
+- exact-price tie handling with qualified route metrics only,
+- price-vs-detour vector output without arbitrary weighted score,
+- price/routing/input/identity/policy refresh invalidation and atomic-dispatch diagnostic,
+- bounded sanitized errors and untrusted-authority rejection,
+- authorization always false in this offline slice.
+
+G5-T01..G5-T64 are implemented and executable.
+
+CI chronology:
+- run `35587252450` initially failed G5-T10 and G5-T12 because those fixtures intended to isolate the source-age deadline while the shorter synthetic retrieval deadline was correctly the earliest deadline,
+- the fixtures were corrected by making the source-age deadline actually earliest; production freshness logic was not weakened,
+- final GitHub Actions run `35587350090`: PASS,
+- backend/node tests: **223 PASS / 0 FAIL**,
+- G5-T01..G5-T64: PASS,
+- prior G4/G3/G2/G1/model regressions: PASS,
+- Android unit regressions: PASS,
+- Android debug build/upload: PASS.
+
+No live Opinet transport, credential/key access, wire decoder, model-schema change, Android wiring, AWS mutation, recommendation, confirmation or fuel navigation was introduced. No numeric live freshness TTL, timezone, payment-basis equivalence or domain-completeness policy is approved.
+
+This closes **FUEL-G5-A offline engineering only**. G5-S/B/F/C/U/I/R and existing G1/G2/G3/G4/G7 live gates remain OPEN.
+
 ### NEXT EXACT TASK
 
-Use **GPT-5.6 Sol Medium** for **FUEL-G5-A offline price qualification/cohort/coverage evaluator + non-model schema + G5-T01..G5-T64 tests**, exactly as §15 of the G5 contract. Reuse safe pure helpers while preserving G2/G3/G4 existing tests/semantics; inject typed observations, full revision-bound identity certificates, clocks and synthetic profiles. Keep live registry empty/disabled and authorization=false. Run existing backend and Android regression/build CI, update evidence/handoff and stop. No live transport, wire decoder, secrets, model schema, Android/AWS wiring or recommendation/navigation.
+Use **GPT-6 Astra Medium in Work** for **FUEL-G6 — Active-Trip Detour / Baseline-vs-Via Route / Destination-Preservation Evidence Contract design only**.
+
+Freeze before implementation:
+- active-navigation baseline route snapshot identity and freshness,
+- via-station route construction and exact station entrance binding,
+- baseline-vs-via compatibility requirements,
+- added drive time/distance semantics and deterministic subtraction,
+- destination-preservation proof,
+- current origin/heading/options/traffic-context revision binding,
+- route recalculation/reroute invalidation,
+- route provider timestamp/freshness and ETA uncertainty,
+- no geometric distance or station distance masquerading as DETOUR,
+- handling when no active trip exists,
+- ordinary refuel vs explicit detour-sensitive request semantics,
+- equal/negative/unknown detour results,
+- independent PRICE/REACHABILITY/OPEN_NOW/OPEN_AT_ARRIVAL preservation,
+- refresh/ranking/consent invalidation,
+- fail-closed behavior for partial route batches/timeouts/provider mismatch,
+- synthetic test matrix,
+- one minimum Sol offline implementation slice.
+
+Do not implement live routing mutations, waypoint insertion, KNSDK destination changes, provider calls, Android/AWS wiring, recommendation/navigation or guessed route thresholds. Preserve all prior PASS evidence and keep G1/G2/G3/G4/G5 live registries/transport disabled.
 
 Everything below is preserved historical context; prior next tasks and pre-implementation statements are superseded by this header and the corresponding later implementation-verification sections.
 
