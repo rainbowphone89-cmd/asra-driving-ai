@@ -220,13 +220,14 @@ test("G3-T10 unknown timezone blocks regardless of phone locale", () => {
 test("G3-T11 multiple intervals preserve a closed break", () => {
   const monday = new Date(BASE_NOW + 9 * 3600_000).getUTCDay();
   assert.equal(monday, 1);
+  const noonThirty = Date.UTC(2026, 8, 21, 3, 30, 0); // 12:30 KST
   const schedule = weekdaySchedule({
+    source_as_of_epoch_ms: noonThirty - 1000,
     weekly_intervals: [
       { weekday: 1, mode: "INTERVAL", open: "06:00", close: "12:00", end_day_offset: 0 },
       { weekday: 1, mode: "INTERVAL", open: "13:00", close: "23:00", end_day_offset: 0 },
     ],
   });
-  const noonThirty = Date.UTC(2026, 8, 21, 3, 30, 0); // 12:30 KST
   const result = evaluateOpenNow({
     ...nowArgs(),
     schedule,
@@ -246,8 +247,12 @@ test("G3-T12 opening is inclusive and closing is exclusive", () => {
   const interval = normalizeScheduleInterval("2026-09-21", {
     mode: "INTERVAL", open: "06:00", close: "23:00", end_day_offset: 0,
   }, "Asia/Seoul");
+  const boundarySchedule = weekdaySchedule({
+    source_as_of_epoch_ms: interval.startEpochMs - 1000,
+  });
   const atOpen = evaluateOpenNow({
     ...nowArgs(),
+    schedule: boundarySchedule,
     nowLowerEpochMs: interval.startEpochMs,
     nowUpperEpochMs: interval.startEpochMs,
     nowEpochMs: interval.startEpochMs,
@@ -259,6 +264,7 @@ test("G3-T12 opening is inclusive and closing is exclusive", () => {
   });
   const atClose = evaluateOpenNow({
     ...nowArgs(),
+    schedule: boundarySchedule,
     nowLowerEpochMs: interval.endEpochMs,
     nowUpperEpochMs: interval.endEpochMs,
     nowEpochMs: interval.endEpochMs,
@@ -292,13 +298,14 @@ test("G3-T14 overnight Friday to Saturday is bounded, not all Saturday", () => {
 });
 
 test("G3-T15 full-day holiday closure clips overnight spillover", () => {
+  const saturday0100 = Date.UTC(2026, 8, 18, 16, 0, 0);
   const schedule = weekdaySchedule({
+    source_as_of_epoch_ms: saturday0100 - 1000,
     weekly_intervals: [
       { weekday: 5, mode: "INTERVAL", open: "22:00", close: "02:00", end_day_offset: 1 },
     ],
     exceptions: [{ date: "2026-09-19", type: "CLOSED_ALL_DAY" }],
   });
-  const saturday0100 = Date.UTC(2026, 8, 18, 16, 0, 0);
   const result = evaluateOpenNow({
     ...nowArgs(),
     schedule,
