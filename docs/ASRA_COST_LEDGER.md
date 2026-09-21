@@ -1,5 +1,12 @@
 # ASRA COST LEDGER
 
+## FUEL-G6 design delta — 2026-09-21
+
+Public official-document research, GitHub documentation commit and AWS Core read-only stack/Lambda metadata only. No authenticated routing/provider call, subscription, live key access, model call, polling, cache, Android or AWS mutation introduced. Existing AWS charges continue; no new runtime resource cost introduced by this Work.
+
+Future coherent baseline plus candidate-via refresh may multiply route requests and quota use. Provider/SDK entitlement, derived-comparison/display and retention rights, authorized topology/traffic/uncertainty calibration, location-data handling and bounded retries/refresh costs remain OPEN in [FUEL-G6](PHASE_5_FUEL_DETOUR_CONTRACT.md). No polling interval or spend cap is invented. G6-A offline slice requires no live key/resource; any future CI runner cost is separate.
+
+
 ## FUEL-G5-A offline implementation delta — 2026-09-21
 
 Offline Node/shared contract code and synthetic tests only. No authenticated Opinet request, provider key lookup, price polling, AWS resource/deployment, Android provider call, persistent price cache, recommendation or navigation request was introduced.

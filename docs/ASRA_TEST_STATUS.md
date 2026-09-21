@@ -1,5 +1,12 @@
 # ASRA TEST STATUS
 
+## Current verification — FUEL-G6 design only, 2026-09-21
+
+[FUEL-G6 contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) frozen; G6-T01..G6-T64 PLANNED / NOT EXECUTED. No new evaluator or test code in this Work. Existing run 35587350090 SUCCESS at b3541c94936ce17702ce868eedeae45ec79f3792 verifies 223 backend tests and Android regression/build/upload. GitHub comparison to baseline main a6ea5ac513a56c33f0f447d8d4e5bdc01c542074 changes only docs; executable baseline preserved. Docs-only commits do not trigger the existing workflow; no fresh G6 CI PASS is claimed.
+
+Toilet/FUEL-01/FUEL-02 CLOSED PASS and all G2-A through G5-A results preserved. All live gates remain OPEN/disabled. AWS read-only stack UPDATE_COMPLETE, Lambda Active/Successful; no resource or secret changes.
+
+
 ## Current verification — FUEL-G5-A offline evaluator, 2026-09-21
 
 | Check | Result / limitation |

@@ -1,5 +1,10 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
+## FUEL-G6 design update — 2026-09-21
+
+[FUEL-G6 active-trip detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) is DESIGN FROZEN only. No Android/KNSDK/provider implementation, active-trip waypoint mutation, recommendation or fuel navigation. Current candidate-only ETA is not DETOUR evidence. Existing toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2-A/G3-A/G4-A/G5-A offline CI PASS remain unchanged. Actual reachability stays UNKNOWN/UNVERIFIED; all live registries remain EMPTY/DISABLED. Next work is the single offline task in CURRENT_HANDOFF.
+
+
 ## Current state — FUEL-G5 design, 2026-09-21
 
 Toilet/FUEL-01/FUEL-02 CLOSED PASS preserved. G2-A/G3-A/G4-A offline CI PASS (159 backend tests, including G4's 54) preserved. [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) DESIGN FROZEN; 64 G5 cases planned, no implementation or physical test. No Android/APK change. G1 EMPTY; Opinet/G3/G4 live sources DISABLED; actual reachability UNKNOWN/UNVERIFIED and fuel recommendation/confirmation/navigation blocked. Follow CURRENT_HANDOFF. Prior design-time descriptions below are historical, including G4's formerly planned matrix.

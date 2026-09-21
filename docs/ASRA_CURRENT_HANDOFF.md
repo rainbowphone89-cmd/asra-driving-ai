@@ -1,6 +1,22 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G5-A offline price evaluator, 2026-09-21
+## Current authoritative handoff — FUEL-G6 design frozen, 2026-09-21
+
+Read [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md). Baseline main: a6ea5ac513a56c33f0f447d8d4e5bdc01c542074. This header supersedes historical next tasks and pre-implementation counts below.
+
+FUEL-G6 freezes active-route lineage, complete remaining baseline/via totals, exact destination/stops/entrance preservation, same traffic/options context, signed deltas, expiry/revisions, independent evidence and vector ranking. No guessed TTL/tolerance; negative deltas require review, never clamp. No active trip means NOT_APPLICABLE/null. Live traffic equivalence, active SDK baseline, egress and atomic mutation remain OPEN.
+
+Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A/G5-A offline CI PASS preserved. G5-T01..T64 are implemented. Backend **223 PASS / 0 FAIL**, Android unit/build/upload PASS in run [35587350090](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35587350090); compare from its head b3541c94936ce17702ce868eedeae45ec79f3792 to inspected main changes docs only. G6-T01..T64 are PLANNED, not executed. This Work changes docs only; existing workflow excludes docs-only changes.
+
+G1 EMPTY; G2 transport and G3/G4/G5 live registries DISABLED; G6 live qualification EMPTY/DISABLED by design. Real REACHABILITY UNKNOWN/UNVERIFIED. Recommendation/confirmation/fuel navigation remain disabled. No implementation or secret reads. AWS Core read-only Seoul metadata: stack asra-model-interpreter-dev UPDATE_COMPLETE; Lambda Active/Successful. No AWS mutation.
+
+### NEXT EXACT TASK
+
+Use **GPT-5.6 Sol Medium in Work** to implement **FUEL-G6-A — offline baseline/via detour evaluator, shared non-model schema and G6-T01..G6-T64**, exactly within section 14 of [FUEL-G6](PHASE_5_FUEL_DETOUR_CONTRACT.md), then run existing backend/Android CI. Keep live registries EMPTY/DISABLED and execution_authorized=false. No provider transport, Android wiring, SDK mutation, AWS deployment or recommendation/navigation.
+
+Everything below is retained historical evidence; it does not reopen completed work.
+
+## Historical handoff — FUEL-G5-A offline price evaluator, 2026-09-21
 
 **TOILET / FUEL-01 / FUEL-02 CLOSED PASS and G2-A/G3-A/G4-A PASS preserved. FUEL-G5 DESIGN FROZEN. FUEL-G5-A OFFLINE CORE + G5-T01..G5-T64 CI PASS. LIVE PRICE QUALIFICATION STILL OPEN/DISABLED.** Inspected main: 940ca6c27565db51338b7e4bd045e3b93119d265. Read [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md).
 
@@ -56,7 +72,7 @@ No live Opinet transport, credential/key access, wire decoder, model-schema chan
 
 This closes **FUEL-G5-A offline engineering only**. G5-S/B/F/C/U/I/R and existing G1/G2/G3/G4/G7 live gates remain OPEN.
 
-### NEXT EXACT TASK
+### Historical next task — completed by FUEL-G6 design
 
 Use **GPT-6 Astra Medium in Work** for **FUEL-G6 — Active-Trip Detour / Baseline-vs-Via Route / Destination-Preservation Evidence Contract design only**.
 

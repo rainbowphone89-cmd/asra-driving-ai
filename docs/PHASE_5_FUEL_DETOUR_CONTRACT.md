@@ -1,0 +1,269 @@
+# PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
+
+Status: DESIGN FROZEN / IMPLEMENTATION NOT STARTED / LIVE QUALIFICATION OPEN.
+Design baseline: a6ea5ac513a56c33f0f447d8d4e5bdc01c542074. Reviewed 2026-09-21.
+Work allocation: Astra Medium design; subsequent Sol Medium offline implementation.
+Normative companion to G1/G2/G3/G4/G5; does not replace their predicates.
+
+## 1. Scope and preserved boundaries
+
+DETOUR means the additional **remaining driving** seconds/meters to the existing final destination when a fuel stop is inserted. It is not current-to-station distance, geometric proximity, queue/refuelling duration, guaranteed arrival delay, or net financial savings.
+
+Toilet/FUEL-01/FUEL-02 CLOSED PASS and G2-A/G3-A/G4-A/G5-A offline PASS remain intact. G1 registry EMPTY; G2 transport and G3/G4/G5 registries DISABLED. Real REACHABILITY remains UNKNOWN/UNVERIFIED. G6 live qualification registry is also EMPTY/DISABLED by design. Recommendation, confirmation and fuel navigation remain disabled. All offline results have execution_authorized=false.
+
+Existing generic RESOLVE_SCENARIO/Evidence Broker and Android local safety ownership remain. Neither model output nor a user assertion certifies routes, traffic, destination preservation or DETOUR. The existing minimal V1 standalone execution scope is not expanded to active-trip mutation by this design.
+
+## 2. Authority and capability inventory
+
+Public sources rechecked on 2026-09-21; documentation is design research, not evidence that any actual route is valid.
+
+| Source | Documented capability / bounded conclusion | Remaining qualification |
+|---|---|---|
+| [Kakao automobile directions](https://developers.kakaomobility.com/guide/navi-api/directions.html) | Origin/destination, ordered waypoints, priority and driving options; response route summaries and sections. | Does not establish equivalence to ASRA's active SDK route or approved route-age/error policy. |
+| [Kakao multi-waypoint directions](https://developers.kakaomobility.com/guide/navi-api/waypoints.html) | POST route with origin, final destination and waypoints; origin angle, priority/avoid/road-event and vehicle settings; summary plus optional road details. | Passing a waypoint is not proof of service access, legal exit or preserved destination entrance. |
+| [Kakao multi-destination directions](https://developers.kakaomobility.com/guide/navi-api/destinations.html) | Candidate-directed route summaries. | Separate candidate destinations are not a complete station-via-final-destination route. |
+| Current KakaoDrivingEtaClient.kt | Uses multi-destination API; ranks successful candidate summaries by duration/distance/provider rank. | No active-trip baseline/via pair or final-destination proof. Preserve toilet implementation; do not reuse this ranking as G6 certification. |
+| Current G1/G3/G4/G5 offline contracts | Typed range, arrival, identity/entrance, price and revisions. | Synthetic certificates have no live authority. |
+
+In these inspected public REST contracts, no qualified shared immutable traffic snapshot, computation-source-time/freshness guarantee, SDK/REST active-path equivalence or atomic SDK mutation capability was established. This is an evidence gap, not a claim that no provider/private capability exists. A request correlation ID, app-generated hash, response proximity in time or a shared batch ID does not prove traffic equivalence. Obtain versioned provider documentation and authorized conformance evidence before enabling live use.
+
+## 3. Typed records and trust boundary
+
+Records are immutable, versioned and non-model. IDs are namespace-qualified; hashes bind content, not authority. Reject missing/unknown required fields rather than substituting defaults.
+
+| Record | Required binding |
+|---|---|
+| A: ActiveTripSnapshot | navigation session/trip ID; active route ID+revision; route-progress revision; capture clock/epoch; destination subject+revision; exact final target/entrance/access constraints; ordered remaining stops+revisions; origin sample+revision, heading/map-match/carriageway; options/vehicle revisions; route lineage |
+| B: BaselineRouteEvidence | A digest; baseline route ID/revision; comparison generation; complete remaining-route totals; decoded path/legs; destination/stops proof; origin/options/context; source/computation time and retrieval interval; qualified authority/policy references; expiry |
+| V: ViaRouteEvidence | Same A/generation/context; G4 station incarnation/identity/entrance/approach revisions; insertion index; preserved remaining stops/D; connected ingress/service/egress path proof; complete totals and pre-fuel prefix; own response/time/expiry |
+| C: ComparisonContext | provider/product/API/decoder/profile versions; routing engine/map version or qualified equivalence certificate; traffic mode/dataset/model/context certificate; common departure epoch; all effective route options; vehicle/heading; numerical-unit/rounding policy |
+| Q: DetourAssessment | immutable B/V/C references; applicability; comparison status; evidence status+reason codes; signed diagnostic deltas; qualified estimate/intervals if permitted; evaluation time/deadline; dependency and request revision set |
+| Bundle | Q plus independent G1/G3/G4/G5 evidence, candidate coverage/ranking/request revisions and future local consent binding |
+
+Authority comes from an approved registry outside the untrusted payload. Self-declared VERIFIED, profile IDs, route hashes, user text and model/web summaries cannot register authority. Test profiles are explicit injected fixtures; no route transport or live registry admission belongs in G6-A.
+
+## 4. Baseline identity and applicability
+
+A is the actual current local guidance snapshot. B is a fresh, qualified estimate of the **remaining active route**, from the current origin through all unvisited existing stops to D, not the trip's original full length.
+
+A newly computed route to the same destination is not automatically B: it may select another road/path. Require an authoritative active-route lineage/path-preservation or qualified remaining-route equivalence proof. If only a newly optimized baseline is available, classify CURRENT_ROUTE_BASELINE_UNPROVEN. Rebaselining requires a separately accepted active reroute and new A; no silent replacement.
+
+| Trip state | DETOUR applicability | Evidence / value |
+|---|---|---|
+| Positively confirmed no active trip | NOT_APPLICABLE | UNVERIFIED; numeric value null, never zero |
+| Active trip but A/B absent, stale or unsupported | APPLICABLE | UNKNOWN/UNVERIFIED |
+| Active-state observation missing/ambiguous | UNKNOWN | UNKNOWN/UNVERIFIED, not NOT_APPLICABLE |
+| Active valid comparable pair | APPLICABLE | Evaluate remaining gates; existence alone is insufficient |
+
+No active D plus an explicit detour request requires clarification, not a fabricated baseline. Never subtract an old KNSDK remaining ETA or original-trip total from a fresh REST via total.
+
+## 5. Via route and destination-preservation proof
+
+Minimum frozen plan: insert fuel as the **next stop**, then retain every remaining original stop in exact order, then the original D. General insertion/reordering/stop removal is outside the minimum slice. Stop count/provider limits must be checked by a future adapter; inability to represent the plan blocks it, never truncates it.
+
+V must be a complete connected route O→S→remaining-stops→D. The via target is G4's qualified vehicle entrance with station incarnation, access point and direction binding; never the station/POI centroid by assumption. The service access and legal egress/continuation after refuelling must also be evidenced. A route passing the frontage road is insufficient. Unknown exit connectivity remains OPEN even with qualified ingress.
+
+Destination proof compares:
+- same namespace-qualified destination subject and revision;
+- same original final arrival target/entrance, directed approach and explicit access constraints;
+- authoritative request-to-response snapping/target binding;
+- all remaining stops, roles/order and route-progress revision;
+- V's terminal leg actually reaches that target.
+
+Same place name, facility ID, address or nearby coordinates alone cannot prove identical arrival. A different entrance/opposite carriageway is CONFLICT unless an approved equivalence certificate explicitly covers the original arrival constraints. No distance tolerance is invented. Illegal U-turn, inaccessible carriageway, disconnected sections or unknown terminal access block qualification.
+
+One complete qualified via route is the chosen minimum. Independently adding O→S and S→D requests is NOT supported: it can lose arrival heading, connector distance, downstream departure time, stops and traffic coherence. Future stitching requires a separate temporal/topological composition qualification.
+
+## 6. Same-context requirement
+
+B and every candidate V must share C and the same origin revision and departure epoch. Exact effective option binding includes priority, traffic mode, toll/highway/avoid settings, road-event handling, vehicle type/restrictions/fuel/Hi-Pass, heading and map-match, alternatives selection and provider/model/map versions. Resolve documented defaults explicitly under a qualified version; omitted/unproven defaults cannot establish equality. Equal request JSON alone does not prove the provider applied the settings.
+
+B/V may traverse different roads and reach segments at different times. Same context means a qualified common traffic dataset/model and departure semantics, not identical segment arrival times. A time-dependent model must consistently propagate each route's travel time. Different traffic snapshots are INCOMPARABLE unless a separately approved equivalence policy proves coverage; none is approved now. Simultaneous calls, similar traffic speeds or short elapsed intervals are insufficient.
+
+Transport request start/finish and retrieval time are recorded separately from provider computation/source time. Do not relabel retrieval as traffic-source time. No numeric request skew, traffic tolerance, TTL or map-snap threshold is approved.
+
+## 7. Totals, arithmetic and uncertainty
+
+B.total_seconds / B.total_meters cover the complete **remaining** active baseline O through remaining stops to D.
+V.total_seconds / V.total_meters cover the complete corresponding plan including S and continuation to D.
+Both use the same qualified provider driving-duration/distance semantics, units, precision and rounding. Require successful complete route results and ordered connected legs with reconciled totals under a documented rounding policy. Missing sections necessary for preservation/access proof cannot be inferred from summary success.
+
+Use exact safe arithmetic after validation; reject NaN, infinity, negative input totals, overflow, units mismatch and undocumented rounding discrepancy. Zero input legs are permitted only with explicit qualified zero-length/co-location semantics; missing is never zero.
+
+detour_seconds = V.total_seconds - B.total_seconds
+detour_distance_m = V.total_meters - B.total_meters
+
+A point delta is a conditional route estimate, not a promise of real-world delay. Retain seconds and meters separately. Queue, service dwell, parking and refuelling are not silently added to or hidden in driving totals. A drive-only counterfactual is labelled as such. Real elapsed arrival delay, including dwell-induced downstream traffic changes, requires a separately qualified model and service-time evidence; it is OPEN.
+
+If either signed delta is negative: retain it only in sanitized diagnostics, set NEGATIVE_DELTA_REVIEW_REQUIRED and UNVERIFIED; no zero clamp, savings claim, positive ranking or automatic absolute value. A negative distance with positive time may be plausible under routing objectives and is not by itself proof of provider fraud/conflict. Requery a complete new pair and inspect lineage/options/context. G6-A does not approve negative-delta qualification.
+
+Uncertainty policy must identify source, coverage, rounding and joint/correlated assumptions. With approved simultaneous bounds B=[bL,bU] and V=[vL,vU], conservative delta bounds are [vL-bU, vU-bL]; no independence assumption, arbitrary epsilon or guessed percentage. Bounds absent/unqualified → uncertainty UNKNOWN. VERIFIED point-estimate arithmetic requires an approved comparison policy that explicitly permits its claim scope; without that policy Q remains UNVERIFIED. A hard upper detour limit or robust “less additional time” claim requires approved bounds and the relevant upper/worst-case comparison. Equality to an inclusive upper budget passes only when its qualified upper bound is within budget. A point estimate cannot stand in for such a guarantee.
+
+Pre-fuel cumulative V prefix, not full V length and not B, is supplied to independent G1 assessment; G3 station arrival uses that same prefix, departure and G4 entrance. Price does not establish any route fact.
+
+## 8. Freshness and asynchronous ordering
+
+An approved freshness profile must cover computation/source age, traffic/departure compatibility, retrieval delay, active-route progress/origin continuity and clock uncertainty. Policies/thresholds remain OPEN until documented/calibrated. Conservative assessment deadline is the earliest applicable source, retrieval, context, identity and dependency deadline. At the deadline, expired; no grace default. Unknown deadline/clock continuity/profile means UNVERIFIED.
+
+Refetch/cache/retry never renews source age. Record UTC instants plus monotonic local elapsed-time anchors and clock epoch; rollback/restart/unknown drift invalidates eligibility. Unspecified timezone/precision is not silently converted.
+
+Refresh begins by invalidating the published assessment, ranking and pending consent. Only a complete successful B/V pair under the newest generation can publish atomically. Late responses may remain historical diagnostics but cannot overwrite newer state or resurrect expired evidence. Pairing one new route with an old successful route is forbidden.
+
+## 9. State machine and failures
+
+Keep applicability, comparison status and evidence status separate.
+
+| Comparison status | Condition | Evidence |
+|---|---|---|
+| NOT_APPLICABLE | Confirmed no active trip | UNVERIFIED; null |
+| UNKNOWN | Missing authority/baseline/route/access/freshness/uncertainty policy | UNVERIFIED |
+| PENDING | Initial evaluation or refresh in flight | UNVERIFIED |
+| INCOMPARABLE | Unproven/different options, traffic, origins or total semantics | UNVERIFIED |
+| CONFLICT | Contradictory same-revision records or failed destination/stop/access preservation | UNVERIFIED |
+| STALE | Expired time/context or changed bound revision | UNVERIFIED |
+| ERROR | Auth/quota/network/timeout/provider/partial response failure | UNVERIFIED |
+| NEGATIVE_DELTA_REVIEW_REQUIRED | Either delta negative | UNVERIFIED |
+| QUALIFIED_ESTIMATE | Every required authority, preservation, pair/context, freshness and approved claim-policy gate passes | VERIFIED only for named estimate scope; never execution authority |
+
+Malformed input or a contradiction cannot be masked by another missing field. Return all bounded reason codes; blocking precedence is CONFLICT, ERROR, STALE, INCOMPARABLE, NEGATIVE_DELTA_REVIEW_REQUIRED, UNKNOWN, PENDING, then qualification. NOT_APPLICABLE requires positively known trip state and no contradictory active snapshot.
+
+Baseline succeeds / via fails → ERROR, no delta. Via succeeds / baseline stale → STALE, no delta. Partial candidate batches retain failures as unknown coverage; do not remove candidates to assert least detour. Auth/quota/network errors never reuse expired pairs or produce a geometric fallback. A failure is not proof the station is unreachable. Independent valid historical observations may survive, but no current bundle authorization survives.
+
+## 10. Revision graph, consent and local atomic recheck
+
+Raw immutable route records and mathematical diagnostics are distinct from a currently usable bound assessment. This prevents dependency cycles: V prefix informs G1/G3; G1/G3/G5 results do not manufacture V.
+
+| Change | Required invalidation |
+|---|---|
+| Active reroute/session/end/start, destination or remaining-stop edits/progress | A/B/V/Q, coverage/ranking, pending consent |
+| Origin movement/new sample, heading/carriageway/map-match change or unknown continuity | Current B/V/Q and bundle; no arbitrary movement tolerance |
+| Options/vehicle/provider/map/traffic/departure/profile revision | Pair/Q and all consumers |
+| G4 incarnation/identity/entrance/approach revision or revocation | V/access/prefix/Q plus bound price/open/reachability/ranking/consent |
+| G1 input/report/policy/reachability revision | Bound request/Q bundle, ranking/consent; raw route history may remain |
+| G3 OPEN_AT_ARRIVAL/window/source revision | Bound Q bundle/ranking/consent; raw route history may remain |
+| G5 price/basis/coverage/ranking revision, including identical-price refresh | Price-bearing bundle/ranking/consent; no route recomputation claim solely from price |
+| B/V refresh even same totals | New pair generation; old ranking/confirmation invalid |
+| Provider timeout, expiry, policy revocation or clock epoch change | Current eligible bundle and consent |
+
+A future pre-KNSDK local atomic recheck must compare a single immutable revision set:
+request/objective/fuel/range input; session/trip/A/route-progress; destination target+remaining stops; origin+heading+continuity; options+vehicle; map/provider/traffic/departure; G4 station/incarnation/entrance/approach; B/V/C/pair generation and policies/deadlines; G1 report/policy/assessment; G3 arrival assessment/window; G5 price/basis/coverage; candidate set/ranking/proposal and explicit consent revision; clock epoch.
+
+Any mismatch/expiry or refresh in progress rejects the command and requires reevaluation plus new explicit local confirmation. A previously spoken yes is not reusable. The SDK must support a qualified serialization/check-and-apply boundary without a race that changes destination between validation and mutation; otherwise execution remains blocked. G6 does not implement or prove that boundary. Trip mutation/failure recovery/rollback and preserved original guidance require a later separate contract.
+
+## 11. Objective, coverage and ranking semantics
+
+| Request | DETOUR requirement |
+|---|---|
+| Ordinary standalone “주유소 찾아줘”, no active trip proven | NOT_APPLICABLE; independent driving ETA/distance can be used under existing contracts |
+| Active-trip refuel preserving current destination | Mandatory in this contract; no nearest/straight-line substitute |
+| Explicit least-detour, additional-time/distance ceiling or “가는 길에” | Mandatory; no active baseline → clarify/block |
+| Price-detour tradeoff | Both qualified G5 price and G6 metrics mandatory, all other evidence floors unchanged |
+
+Explicitly abandoning the original destination is a different user-confirmed action and outside G6; it cannot repair a failed preservation check automatically.
+
+Retain vector (qualified price/basis, added driving seconds, added road meters, uncertainty/coverage) and feasible set/Pareto frontier. No invented weights, monetized time, assumed fuel quantity/consumption or net-savings score. Unknown evidence is not zero and cannot dominate a known candidate.
+
+Deterministic ranking is permitted only with an explicit objective/lexicographic preference, complete declared candidate coverage, all mandatory G1/G3/G4/G5 gates, same cohort B/C/origin/generation, current comparable metrics and an approved ranking/uncertainty claim scope. For least reported added drive time: seconds then added road meters; for equal qualified metrics retain ties and use namespace-qualified stable ID only for deterministic display order, never to imply superiority. G5's exact equal-price tie may use qualified DETOUR; unavailable detour yields an unresolved tie, not automatic nearest.
+
+Robust superiority requires non-overlapping approved intervals in the relevant direction. Overlap retains an unresolved set for that claim; do not invent a tie tolerance. Declared estimate-only ordering must be labelled and authorized by a separate policy, not presented as guaranteed shortest delay. Partial/unknown route eligibility blocks whole-domain optimum claims in the same manner as G5 price coverage. Rebaseline changes the entire comparison cohort; mixed generations cannot rank.
+
+## 12. Qualification evidence and unresolved gates
+
+| Gate | Evidence required before live qualification | Current |
+|---|---|---|
+| G6-ACTIVE | Versioned SDK snapshot/remaining-path/stop-progress semantics, atomic origin capture and validated SDK↔route-provider lineage binding | OPEN |
+| G6-DEST | Authoritative requested-to-resolved final target/entrance/direction and stop-preservation proof; snapping qualification without guessed distance | OPEN |
+| G6-CONTEXT | Provider evidence for coherent traffic/departure/model/map/option semantics across B/V and candidate cohort | OPEN |
+| G6-TIME | Source/computation timestamp semantics, clock precision and justified freshness/expiry policy | OPEN |
+| G6-ACCESS | G4 entrance/approach plus service access and lawful egress/continuation topology | OPEN |
+| G6-NUMERIC | Units/rounding/complete total reconciliation and calibrated estimate uncertainty/claim policy | OPEN |
+| G6-RANK | Complete feasible candidate domain; explicit objective and uncertainty-aware comparison policy | OPEN |
+| G6-EXEC | Atomic local snapshot recheck, destination-preserving SDK mutation and recovery tests | OPEN; outside minimum |
+| G6-RIGHTS | Entitlement for route caching/comparison/derived display, location handling and bounded query cost | OPEN |
+
+Evidence collection plan: obtain official versioned provider/SDK statements and authorized decoded fixtures; independently verify ordered paths and entry/exit/terminal targets; exercise reroutes, moving origins, traffic refreshes, stop edits and partial failures; compare predictions to consented timestamped reference journeys across declared road/traffic/vehicle domains. Derive uncertainty coverage and expiry proposals from those records, evaluate held-out scenarios, document exclusions and obtain explicit policy approval. No universal numeric threshold is inferred from a few samples. Fixtures must strip keys and minimize location retention; real journeys are not collected in this Work.
+
+No location, route, Kakao object or driving trace is sent to the language model. Future authoritative routing data flow is separate from STT-only model interpretation. Exact positions/paths and consent contents are not default logs; diagnostics use bounded reason codes/revisions with approved retention. No new provider subscription/calls/polling/cache/AWS resource is authorized. Query multiplication for B plus candidate vias, retries and refresh needs a bounded entitlement/quota/cost plan before live work. Current AWS resources continue existing costs.
+
+## 13. Synthetic contract matrix — PLANNED, not executed
+
+Each test asserts status/reasons, null vs signed diagnostics, bound revisions and execution_authorized=false. All positive fixtures use explicitly synthetic qualification profiles, never production authority.
+
+| ID | Fixture | Expected |
+|---|---|---|
+| G6-T01 | Complete qualified pair | QUALIFIED_ESTIMATE; exact separate deltas |
+| G6-T02 | Confirmed no active trip | NOT_APPLICABLE; null, not zero |
+| G6-T03 | Unknown active state | UNKNOWN; not NOT_APPLICABLE |
+| G6-T04 | Active trip missing A | UNKNOWN |
+| G6-T05 | Original whole-trip baseline | Reject remaining-total semantics |
+| G6-T06 | Fresh alternate path same D without lineage | CURRENT_ROUTE_BASELINE_UNPROVEN |
+| G6-T07 | Different trip/session/route progress | STALE |
+| G6-T08 | Different final destination ID | CONFLICT |
+| G6-T09 | Same facility different final entrance | CONFLICT absent equivalence authority |
+| G6-T10 | Different final approach/carriageway | CONFLICT |
+| G6-T11 | Omitted existing stop | CONFLICT |
+| G6-T12 | Reordered existing stops | CONFLICT |
+| G6-T13 | Unqualified arbitrary insertion index | UNKNOWN/unsupported |
+| G6-T14 | Missing station-to-D continuation | CONFLICT/incomplete route |
+| G6-T15 | Only current-to-station summary | UNKNOWN; no DETOUR |
+| G6-T16 | Geometric distance input | Reject authority/semantics |
+| G6-T17 | POI centroid as vehicle entry | UNKNOWN |
+| G6-T18 | G4 qualified ingress but unknown egress | UNKNOWN |
+| G6-T19 | Opposite carriageway/illegal turn | CONFLICT/access blocked |
+| G6-T20 | Disconnected via sections | CONFLICT |
+| G6-T21 | Unproven target snap equivalence | UNKNOWN |
+| G6-T22 | Different priority | INCOMPARABLE |
+| G6-T23 | Different toll/highway/avoid | INCOMPARABLE (parameterized) |
+| G6-T24 | Different road-event/traffic mode | INCOMPARABLE |
+| G6-T25 | Different vehicle/fuel/Hi-Pass | INCOMPARABLE |
+| G6-T26 | Different heading/origin revision | STALE |
+| G6-T27 | Unknown effective defaults | INCOMPARABLE |
+| G6-T28 | Different provider/map/model without equivalence | INCOMPARABLE |
+| G6-T29 | Different traffic snapshots | INCOMPARABLE |
+| G6-T30 | Same request time/batch/hash only | UNKNOWN context authority |
+| G6-T31 | Qualified time-dependent common context | Allows different segment arrival times |
+| G6-T32 | Retrieval substituted for source time | UNKNOWN |
+| G6-T33 | Missing approved freshness policy | UNKNOWN |
+| G6-T34 | Exact expiry deadline | STALE |
+| G6-T35 | Refetch same source snapshot | No freshness reset |
+| G6-T36 | Clock rollback/restart/unknown drift | STALE/UNKNOWN |
+| G6-T37 | Via succeeds baseline stale | STALE; no qualified delta |
+| G6-T38 | Baseline succeeds via timeout | ERROR; no qualified delta |
+| G6-T39 | Auth/quota/network/provider errors | ERROR; no fallback (parameterized) |
+| G6-T40 | Partial candidate batch | Coverage incomplete; optimum blocked |
+| G6-T41 | Late previous-generation success | No current-state overwrite |
+| G6-T42 | Mixed pair generations | Reject; no publish |
+| G6-T43 | Refresh starts with pending consent | PENDING; consent invalid |
+| G6-T44 | Refresh completes same totals | New generation; new consent required |
+| G6-T45 | Wrong seconds/meters units | Reject |
+| G6-T46 | NaN/infinity/negative totals/overflow | Reject (parameterized) |
+| G6-T47 | Qualified zero-length leg | Allow zero input; never fill missing |
+| G6-T48 | Total vs sections discrepancy | CONFLICT unless qualified rounding accounts for it |
+| G6-T49 | Positive/zero exact signed deltas | No arbitrary rounding/clamp |
+| G6-T50 | Negative seconds only | NEGATIVE_DELTA_REVIEW_REQUIRED |
+| G6-T51 | Negative meters only or both | Retain signed diagnostics; review required |
+| G6-T52 | Missing uncertainty claim policy | UNVERIFIED; no robust claim |
+| G6-T53 | Approved joint intervals | Conservative subtraction bounds |
+| G6-T54 | Hard inclusive detour ceiling | Use approved upper bound; equality allowed |
+| G6-T55 | Dwell/queue hidden as driving delay | Reject claim-scope mismatch |
+| G6-T56 | G1 prefix vs full via route | Use pre-fuel prefix only |
+| G6-T57 | G1/G3 revision update | Invalidate bound bundle/consent; preserve raw history |
+| G6-T58 | G4 incarnation/entrance change | Invalidate via/Q and downstream evidence |
+| G6-T59 | G5 identical-price refresh/ranking revision | Invalidate bound price-bearing consent |
+| G6-T60 | Active reroute/motion/destination edit | Invalidate pair and ranking (parameterized) |
+| G6-T61 | Price-detour tradeoff | Vector/Pareto set; no weighted score |
+| G6-T62 | Equal metrics/overlapping uncertainty | Tied or unresolved set; ID is display-only |
+| G6-T63 | Incomplete coverage/different cohort baseline | Block whole-domain ranking; no candidate deletion |
+| G6-T64 | Self-issued authority/live path/atomic recheck mismatch | Reject authority or execution; authorization always false |
+
+## 14. Selected minimum implementation slice (not implemented here)
+
+**FUEL-G6-A: pure offline baseline/via detour evaluator + non-model shared schema + G6-T01..G6-T64.** Subsequent GPT-5.6 Sol Medium implements only:
+
+- `backend/src/providers/detour-contract.mjs`: immutable decoded synthetic records, strict validators, applicability/preservation/context/freshness checks, exact signed arithmetic, uncertainty diagnostics, revision invalidation and deterministic comparison diagnostics.
+- `shared/contracts/fuel-detour-evidence.schema.json`: non-model evidence and reason-code shape; no model action authority change.
+- `backend/test/detour-contract.test.mjs`: matrix above, parameterized variants and explicit permanently false execution authorization.
+
+Inject clock/profile fixtures; keep live registry EMPTY/DISABLED and no public API to enroll payload-supplied authority. Reuse compatible existing non-model revision/decimal conventions without weakening G1–G5. No wire decoder, transport, credentials, SDK bridge, Android wiring, waypoint mutation, AWS deployment or runtime recommendation. Run existing backend and Android CI regressions after that implementation and preserve all prior PASS records. Offline PASS will close engineering only, not any live gate in section 12.
+
+The authoritative single NEXT EXACT TASK is in [CURRENT_HANDOFF](ASRA_CURRENT_HANDOFF.md). This design Work stops after the documentation commit.

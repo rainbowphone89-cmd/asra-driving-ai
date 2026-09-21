@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G5 Price Qualification / Freshness / Comparable Basis / Optimization Contract v1
 
+## FUEL-G6 dependency clarification — 2026-09-21
+
+See frozen [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) for active-route lineage, complete baseline/via comparison, destination/remaining-stop preservation, traffic context and refresh/consent invalidation. This does not grant live authority or reopen completed offline tests.
+
+Active-trip price tie/tradeoff uses qualified G6 DETOUR in a common baseline cohort, never station distance. Keep price/detour vectors separate; missing/partial route evidence cannot silently remove candidates or choose nearest. Price refresh invalidates price-bearing ranking/consent even if the raw route history is unchanged.
+
+
 Date: 2026-09-21
 Inspected main: 940ca6c27565db51338b7e4bd045e3b93119d265
 Status: **DESIGN FROZEN / FUEL-G5-A OFFLINE EVALUATOR CI PASS / LIVE PRICE QUALIFICATION OPEN**

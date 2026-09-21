@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## FUEL-G6 dependency clarification — 2026-09-21
+
+See frozen [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) for active-route lineage, complete baseline/via comparison, destination/remaining-stop preservation, traffic context and refresh/consent invalidation. This does not grant live authority or reopen completed offline tests.
+
+Active-trip refuelling preserving the destination requires qualified DETOUR; standalone no-active-trip DETOUR is NOT_APPLICABLE/null. G6 does not expand the minimum standalone execution slice or authorize SDK waypoint mutation. Existing G1/G3/G4/G5 predicates remain independent.
+
+
 ## Current refinement — FUEL-G5, 2026-09-21
 
 [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) specializes price/time/payment basis, comparison coverage, ceiling/cheapest semantics and bundle invalidation. Individual PRICE never proves opening/reachability/ETA/detour. Unknown source-time semantics/basis/TTL blocks live qualification; no numeric defaults approved. G2-A/G3-A/G4-A offline PASS and physical CLOSED PASS preserved; G1 EMPTY and all live fuel sources disabled. CURRENT_HANDOFF owns the sole next task.

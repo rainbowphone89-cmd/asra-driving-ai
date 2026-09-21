@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G3 Station Operating Availability Contract v1
 
+## FUEL-G6 dependency clarification — 2026-09-21
+
+See frozen [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) for active-route lineage, complete baseline/via comparison, destination/remaining-stop preservation, traffic context and refresh/consent invalidation. This does not grant live authority or reopen completed offline tests.
+
+OPEN_AT_ARRIVAL binds the same G6 via pre-fuel prefix, departure and G4 entrance. Route refresh invalidates arrival-bearing bundles; OPEN_NOW remains independent. G3 revision changes invalidate the bound G6 request bundle without fabricating new raw route observations.
+
+
 ## Continuity — FUEL-G4 design, 2026-09-21
 
 [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) now specializes cross-provider identity, address equivalence, qualified CRS/control points, vehicle entrance/directed approach and revision binding. Existing offline core and CI PASS remain unchanged. G4 design does not qualify a real station association: all live sources remain DISABLED, numerical spatial/time policies unapproved and G1 registry EMPTY. Apply G4's dependency contract before any future live price/operating/route association. Prior implementation descriptions below retain their historical scope; CURRENT_HANDOFF owns the only active next task.

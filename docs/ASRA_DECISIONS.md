@@ -1,5 +1,14 @@
 # ASRA DECISIONS
 
+## D-032 — 2026-09-21 — Active-trip DETOUR requires a preserved destination and comparable complete route pair
+
+Freeze [FUEL-G6](PHASE_5_FUEL_DETOUR_CONTRACT.md). Separate active SDK snapshot from qualified fresh remaining-route baseline and station-via-final-destination route. Preserve destination entrance/direction and remaining stop order. Same destination alone does not prove active-path baseline; same request time alone does not prove common traffic context. Require qualified G4 ingress plus service/egress continuation.
+
+Compute signed seconds/meters independently; negative results require review, never clamp. No active trip gives NOT_APPLICABLE/null. No numerical freshness/traffic/error defaults or weighted price-detour score. Revision/refresh changes invalidate current bundles and pending consent; future SDK execution requires local atomic recheck and separate mutation qualification.
+
+Select only subsequent Sol Medium FUEL-G6-A offline evaluator/schema/64-case matrix. Live authority remains disabled and all previous PASS evidence survives. No implementation or Android/AWS mutation in this design Work. CURRENT_HANDOFF owns the one active next task.
+
+
 ## D-031 — 2026-09-21 — FUEL-G5-A offline price evaluator has no live optimization authority
 
 Implement the frozen G5 source-time, basis, freshness, coverage and optimization semantics as a separate non-model offline evaluator with an EMPTY/DISABLED live price registry. Synthetic source/basis/freshness/identity/coverage profiles are test-only.
