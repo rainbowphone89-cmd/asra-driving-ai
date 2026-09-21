@@ -274,7 +274,10 @@ test("G4-T28 exit-only/barrier/restricted/unsupported vehicle blocks approach",(
 
 test("G4-T29 same facility but inaccessible carriageway retains facility and blocks composite",()=>{
   const f=matchedFacility(); const e=supportedEntrance(f,{current_carriageway_accessible:false});
-  const c=composeStationBinding({facility:f,entrance:e,approach:layerUnknown([])});
+  const unknownApproach={
+    state:LayerState.UNKNOWN,status:EvidenceStatus.UNVERIFIED,satisfied:null,reasons:[],authorization:false
+  };
+  const c=composeStationBinding({facility:f,entrance:e,approach:unknownApproach});
   assert.equal(f.state,IdentityState.MATCHED);
   assert.equal(c.state,IdentityState.UNMATCHED);
 });
