@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-051 — 2026-09-22 — Opinet empty OIL is ambiguous, never negative business evidence
+
+Treat the observed JSON shape `HTTP 200 + {"RESULT":{"OIL":[]}}` as **AMBIGUOUS_EMPTY**.
+
+The same shape was observed for both:
+1. a valid issued key querying a deliberately nonexistent station ID; and
+2. a dummy invalid credential querying the nationwide-average endpoint.
+
+Therefore ASRA must never interpret that wire shape as proof of valid authentication, no station, no diesel, no price, or closed service. Only a positive structurally valid response may establish provider-backed facts.
+
+Bounded avg/detail G2-W DEV decoder semantics are now sufficiently evidenced. One live `aroundAll.do` success using the empirically qualified `code` credential parameter remains the serial source-discovery proof before G4 live candidate qualification.
+
 ## D-050 — 2026-09-22 — Trust Opinet live `code` parameter only for the empirically qualified general-key adapter
 
 The issued general Opinet key successfully returned authenticated JSON from `avgAllPrice.do` and `detailById.do` when passed as `code`. The same key passed under the public-document name `certkey` returned HTTP 200 with an empty `RESULT.OIL` array.
