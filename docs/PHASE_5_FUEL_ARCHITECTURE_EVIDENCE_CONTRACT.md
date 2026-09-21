@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## FUEL-G8-A implementation refinement — 2026-09-21
+
+[FUEL-G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) offline compatibility evaluator/schema, synthetic goldens and G8-T01..G8-T80 are implemented. Final CI run `35605214142` passes 439 backend tests plus Android regression/build. /v1/interpret and Model Interpreter schema 1.3 remain unchanged; all live fuel registries remain disabled. This closes offline engineering only, not deployment/client/live acceptance.
+
+
 ## FUEL-G8 compatibility refinement — 2026-09-21
 
 [FUEL-G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) freezes separate model 1.3/provider wire versions, exact capability negotiation, old-client safety, scoped OFF flags, rollback/state compatibility and pending consent invalidation. This neither changes the evidence floor nor permits deployment/activation. G2-A..G7-A offline PASS and all physical CLOSED PASS preserved; all live registries remain disabled.
