@@ -84,6 +84,8 @@ private data class ToiletScenarioResolution(
     val localityLabel: String,
     val officialLocalRows: Int,
     val officialOpenRows: Int,
+    val officialProbeRows: Int,
+    val coordinateLookupCount: Int,
     val coordinateResolvedCount: Int,
 )
 
@@ -1071,7 +1073,7 @@ class MainActivity : AppCompatActivity(),
                     maxRows = PHASE5_TOILET_OFFICIAL_MAX_ROWS,
                 )
 
-                val resolvedOfficial = discovery.candidates.mapNotNull { official ->
+                val coordinateLookups = discovery.candidates.mapNotNull { official ->
                     val candidate = runCatching {
                         KakaoLocalSearchClient.resolveOfficialRestroomCandidate(
                             officialId = official.officialId,
@@ -1087,15 +1089,16 @@ class MainActivity : AppCompatActivity(),
                         null
                     }
 
-                    if (
-                        candidate == null ||
-                        (candidate.distanceMeters ?: Int.MAX_VALUE) >
-                        PHASE5_TOILET_FALLBACK_RADIUS_METERS
-                    ) {
+                    if (candidate == null) {
                         null
                     } else {
                         candidate to official.evidence
                     }
+                }
+
+                val resolvedOfficial = coordinateLookups.filter { (candidate, _) ->
+                    (candidate.distanceMeters ?: Int.MAX_VALUE) <=
+                        PHASE5_TOILET_FALLBACK_RADIUS_METERS
                 }
 
                 val primary = resolvedOfficial.filter { (candidate, _) ->
@@ -1156,6 +1159,8 @@ class MainActivity : AppCompatActivity(),
                     localityLabel = discovery.localityLabel,
                     officialLocalRows = discovery.localRowCount,
                     officialOpenRows = discovery.openEligibleRowCount,
+                    officialProbeRows = discovery.candidates.size,
+                    coordinateLookupCount = coordinateLookups.size,
                     coordinateResolvedCount = resolvedOfficial.size,
                 )
             }
@@ -1178,6 +1183,8 @@ class MainActivity : AppCompatActivity(),
                             append("\nofficial_locality=").append(resolution.localityLabel)
                             append("\nofficial_local_rows=").append(resolution.officialLocalRows)
                             append("\nofficial_open_rows=").append(resolution.officialOpenRows)
+                            append("\nofficial_probe_rows=").append(resolution.officialProbeRows)
+                            append("\ncoordinate_lookup_count=").append(resolution.coordinateLookupCount)
                             append("\ncoordinate_resolved_count=").append(resolution.coordinateResolvedCount)
                             append("\nconfirmation=NOT_ALLOWED")
                             append("\nexecution=BLOCKED_SCENARIO_NO_CANDIDATE")
@@ -1207,6 +1214,8 @@ class MainActivity : AppCompatActivity(),
                             append("\nofficial_locality=").append(resolution.localityLabel)
                             append("\nofficial_local_rows=").append(resolution.officialLocalRows)
                             append("\nofficial_open_rows=").append(resolution.officialOpenRows)
+                            append("\nofficial_probe_rows=").append(resolution.officialProbeRows)
+                            append("\ncoordinate_lookup_count=").append(resolution.coordinateLookupCount)
                             append("\ncoordinate_resolved_count=").append(resolution.coordinateResolvedCount)
                             append("\nproposed_candidate=").append(proposed.scored.candidate.name)
                             append("\nproposed_eta_seconds=").append(proposed.scored.durationSeconds)
@@ -1250,6 +1259,8 @@ class MainActivity : AppCompatActivity(),
                         append("\nofficial_locality=").append(resolution.localityLabel)
                         append("\nofficial_local_rows=").append(resolution.officialLocalRows)
                         append("\nofficial_open_rows=").append(resolution.officialOpenRows)
+                        append("\nofficial_probe_rows=").append(resolution.officialProbeRows)
+                        append("\ncoordinate_lookup_count=").append(resolution.coordinateLookupCount)
                         append("\ncoordinate_resolved_count=").append(resolution.coordinateResolvedCount)
                         append("\nproposed_candidate=").append(proposed.candidate.name)
                         append("\nproposed_eta_seconds=").append(proposed.durationSeconds)

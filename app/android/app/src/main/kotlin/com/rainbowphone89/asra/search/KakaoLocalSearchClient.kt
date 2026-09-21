@@ -458,9 +458,18 @@ object KakaoLocalSearchClient {
         value.lowercase()
             .replace(Regex("[^가-힣a-z0-9]"), "")
 
-    private fun normalizeAddress(value: String): String =
-        value.lowercase()
+    private fun normalizeAddress(value: String): String {
+        var normalized = value.trim()
+        ADDRESS_ALIASES.forEach { (short, full) ->
+            if (normalized.startsWith(short)) {
+                normalized = full + normalized.removePrefix(short)
+                return@forEach
+            }
+        }
+
+        return normalized.lowercase()
             .replace(Regex("[^가-힣a-z0-9]"), "")
+    }
 
     private fun straightLineDistanceMeters(
         originLongitude: Double,
@@ -527,4 +536,27 @@ object KakaoLocalSearchClient {
 
     private fun encode(value: String): String =
         URLEncoder.encode(value, StandardCharsets.UTF_8.name())
+
+    private val ADDRESS_ALIASES = linkedMapOf(
+        "서울 " to "서울특별시 ",
+        "부산 " to "부산광역시 ",
+        "대구 " to "대구광역시 ",
+        "인천 " to "인천광역시 ",
+        "광주 " to "광주광역시 ",
+        "대전 " to "대전광역시 ",
+        "울산 " to "울산광역시 ",
+        "세종 " to "세종특별자치시 ",
+        "경기 " to "경기도 ",
+        "강원도 " to "강원특별자치도 ",
+        "강원 " to "강원특별자치도 ",
+        "충북 " to "충청북도 ",
+        "충남 " to "충청남도 ",
+        "전라북도 " to "전북특별자치도 ",
+        "전북 " to "전북특별자치도 ",
+        "전남 " to "전라남도 ",
+        "경북 " to "경상북도 ",
+        "경남 " to "경상남도 ",
+        "제주도 " to "제주특별자치도 ",
+        "제주 " to "제주특별자치도 ",
+    )
 }
