@@ -312,7 +312,14 @@ test("G4-T38 entrance/route/origin/heading/options changes require recompute",()
 });
 
 test("G4-T39 refetch old source or missing TTL does not reset age",()=>{
-  assert.equal(facility({deadlines:[]}).status,EvidenceStatus.UNVERIFIED);
+  const a=addressMatch();
+  const t=transformMatch();
+  delete a.expires_at_epoch_ms;
+  delete t.expires_at_epoch_ms;
+  assert.equal(
+    facility({deadlines:[],addressEvidence:a,transformEvidence:t}).status,
+    EvidenceStatus.UNVERIFIED,
+  );
 });
 
 test("G4-T40 at earliest deadline is STALE",()=>{
