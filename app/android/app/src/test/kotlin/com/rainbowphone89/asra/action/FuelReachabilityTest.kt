@@ -312,15 +312,15 @@ class FuelReachabilityTest {
         val early = evaluate(
             p,
             input(
-                now = 1_100L,
-                route = route(distanceMeters = 7_300.0),
+                now = 1_300L,
+                route = route(distanceMeters = 7_600.0),
             ),
         )
         val later = evaluate(
             p,
             input(
                 now = 1_900L,
-                route = route(distanceMeters = 7_300.0),
+                route = route(distanceMeters = 7_600.0),
             ),
         )
 
