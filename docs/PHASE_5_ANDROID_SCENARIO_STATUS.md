@@ -881,3 +881,21 @@ CI run `35563700306`: PASS, including Android unit contracts and restroom regres
 Artifact `ASRA-debug-v0.5.10`, SHA-256 `01985c699fa12fd1aed22482c60f37695f2661526a4b03a3dbc3810476aac84b`.
 
 NEXT EXACT TASK: physical v0.5.10 FUEL-01 safe-block gate only.
+
+## FUEL-01 v0.5.10 physical attempt 1
+
+Status: **PARTIAL PASS — INPUT/READBACK/PROVENANCE PASS / FINAL SAFE-BLOCK TEXT CAPTURE PENDING**
+
+Physical device evidence confirms:
+- natural fuel request → RESOLVE_SCENARIO / FUEL,
+- automatic vehicle telemetry is absent and declared NONE,
+- invalid missing/incorrect range-unit inputs are blocked,
+- 80 km + 휘발유 reaches readback pending,
+- second unchanged confirmation binds the user report,
+- final state reports CONFIRMED_USER_REPORTED / USER_REPORTED / 80000 m / vehicle_sensor_verified=false,
+- no station recommendation/navigation occurred.
+
+Still required to close FUEL-01 physical gate:
+capture the bottom diagnostic fields proving RANGE_INPUT is the only positive new evidence and execution remains blocked by missing REACHABILITY/provider evidence.
+
+NEXT EXACT TASK: no rebuild; scroll the existing confirmed diagnostic TextView to the bottom and capture the blocker fields.
