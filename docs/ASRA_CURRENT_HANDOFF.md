@@ -1,6 +1,37 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-043 offline range fallback CLOSED PASS, 2026-09-22
+## Current authoritative handoff — D-044 post-D-041/D-043 critical-path audit complete
+
+Audited repository main: `a8df641f45215b5774b6b8b1b6d170b7e4924daf`. This docs-only successor records the result; it does not change the implementation baseline.
+
+- [Current live sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md) defines the shortest dependency path to the first **bounded ordinary Android fuel navigation-start PASS** and its exact physical test. No test was performed here.
+- Selected minimum candidate topology: Opinet general station/product + existing Kakao Local/Routing/KNSDK capabilities, with the already-frozen separate G7/G8 provider boundary. Public fields do not yet close requested-product currentness, cross-provider identity, CRS/control, qualified entrance or SDK terminal binding. No extra provider is selected and no new Kakao account is presumed necessary.
+- **58 live gates remain OPEN.** For this topology, 28 gate families have applicable blocking proof and 30 remain OPEN but non-blocking for claims not made: G1-B..G, seven G3 positive-source gates, G2-P monetary semantics, seven G5 price gates and nine G6 active-trip/detour gates. This classification is not closure and does not waive shared route/rights/security or negative/conflict vetoes.
+- D-041 and D-043 offline implementations remain CLOSED PASS. Current implementation `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`; Actions [35623630208](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35623630208) rechecked SUCCESS at that SHA. Recorded **479 backend PASS / 0 FAIL**, Android unit/build PASS preserved. Main differs from that implementation only in docs. No new CI/runtime/physical PASS is claimed.
+- G1-A CLOSED only for the narrow physical Kia YP 2.2 diesel display; G1-B..G OPEN; live G1 registry EMPTY; real REACHABILITY UNKNOWN/UNVERIFIED. DTE is USER_REPORTED, not vehicle-sensor verification. No OEM margin or manual packet is required for this bounded branch.
+- G3-S/R/I/C/O/F/A OPEN; qualified operating source NONE. Separate UNKNOWN disclosures and qualified negative/conflict HOLD/EXCLUDE remain. KNOC enquiry HOLD / NOT SENT.
+- All live fuel providers/registries and fuel recommendation/confirmation/navigation runtime DISABLED. Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and prior G2–G8 offline PASS preserved.
+- Model schema 1.3 and POST /v1/interpret unchanged. AWS Core read only scoped existing model-stack metadata: UPDATE_COMPLETE, health/interpret routes only, no Fuel endpoint or ledger in that stack. No account-wide absence or runtime readiness claim.
+- AWS change NONE; live provider API calls NONE; vendor contact/account/key/secret-value actions NONE. Public documentation and metadata reads only.
+
+### NEXT EXACT TASK
+
+**GPT-5.6 Sol Medium — G8-C의 기존 Android v0.5.11 실제 CI APK를 만료 전에 보존하고 archive/golden provenance manifest만 확정한다. run 35623630208 / artifact 10650184913을 직접 내려받아 archive digest와 내부 APK SHA-256·package/version·서명 인증서 지문·source/schema/parser blob을 대조하고, 같은 private GitHub 저장소의 지속 보존 위치에 보존한다. 이전 FUEL-01/FUEL-02 실기기 APK와 동일하다고 추정하지 않으며 미확보 행은 OPEN으로 기록한다. 기존 offline evaluator 재구현, Android/backend 변경, AWS/provider 호출·배포·활성화 없이 종료한다.**
+
+This is the existing **G8-C archive/golden-provenance subset**, not a new gate or a rerun of G8-A. The archive is a necessary parallel compatibility prerequisite; G2/G4 source qualification remains the serial source frontier.
+
+Artifact metadata: ID `10650184913`, run `35623630208`, expired=false at this audit, expires `2026-09-28T16:10:09Z`; reported archive digest `sha256:885d91ab285bea53b0f62087a26efa0d2909cf1fa6518efe4268c566f1acee2c`. This audit did not download/archive the bytes. Do not call this digest the inner APK hash.
+
+Success requires durable private GitHub preservation plus retrieval/hash verification, actual APK identity and pinned source/parser/schema provenance. It closes only that bounded archive evidence subset, not G8-C overall or physical compatibility. No rebuilding an old APK and presenting it as an original, credential extraction, SDK reverse engineering or public redistribution. If access/rights/bytes fail, record the exact limitation. No unavoidable user action is identified for this task.
+
+Exactly one active successor. STOP after the current audit documentation commit.
+
+## Historical handoffs — superseded task selections
+
+The historical records below retain earlier evidence; their obsolete manual acquisition/calibration/source-enquiry tasks are not active. The current next task above is authoritative.
+
+
+## Historical authoritative handoff — D-043 offline range fallback CLOSED PASS, 2026-09-22
 
 Implementation head: `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
 
@@ -19,7 +50,7 @@ Implementation head: `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
 - Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and all prior offline PASS remain preserved.
 - Model schema 1.3 and `POST /v1/interpret` unchanged. AWS/provider/live changes NONE.
 
-### NEXT EXACT TASK
+### Historical next task — superseded
 
 **GPT-6 Astra Medium in Work — Phase 5 FUEL post-D-041/D-043 live critical-path refresh only.**
 
@@ -53,7 +84,7 @@ Reviewed main: `03b7896e766ffc01a704d42f6e3e646374cf2b28`.
 - Model schema 1.3 and POST /v1/interpret unchanged. No Fuel endpoint/ledger. AWS operations/change NONE; live provider API calls/vendor contact/secret/account/key actions NONE. Public OEM document reading only.
 - KNOC enquiry HOLD/NOT SENT; no future send approval inferred.
 
-### NEXT EXACT TASK
+### Historical next task — superseded
 
 **GPT-6 Astra Medium — 실차 보관 공식 사용설명서의 표지·판권/발행정보·모델 식별 부분 한 묶음을 받아, 이번에 확보한 온라인 YP 2018/2019 판본과의 일치 여부만 대조한다.** 기존 PDF 또는 안전하게 정차한 상태의 문서 사진이면 된다. 이미 읽은 DTE 페이지나 새 계기판 값, VIN/등록증은 요구하지 않는다. 판본 일치만으로 G1-B를 닫지 않으며 G1-A는 재심사하지 않는다. 주행·주유·고갈 시험, 업체 문의, 구현·배포·활성화는 하지 않는다.
 

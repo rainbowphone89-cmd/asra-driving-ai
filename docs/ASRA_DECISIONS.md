@@ -1,5 +1,22 @@
 # ASRA DECISIONS
 
+## D-044 — Post-D-041/D-043 bounded first-navigation sequencing
+
+Audited main `a8df641f45215b5774b6b8b1b6d170b7e4924daf`; [live sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md) is the detailed authority for applicability, owners, dependency stages and the first physical test.
+
+The first target is ordinary non-urgent standalone **range-informed station-destination navigation**, with actual station/product/identity/qualified entrance/directed route, current confirmed USER_REPORTED DTE, separate reachability and operating uncertainty disclosures and new generation-bound local confirmation. It is not true reachability, operating availability, successful purchase, cheapest or active-trip PASS. D-041/D-043 are applied; their policy exceptions are not widened.
+
+Inventory remains 58 OPEN / G1-A narrow scope CLOSED. Under the selected Opinet-general + Kakao candidate topology, 28 existing gate families require applicable bounded proof: G2-E/R/W, all eight G4, all eight G7 and all nine G8. The other 30 remain OPEN but claim-specific/non-blocking: G1-B..G, all seven G3 positive-source gates, G2-P monetary semantics, all seven G5 and all nine G6 detour gates. Shared product/route/time/rights obligations and qualified negative/conflict vetoes remain mandatory. Scope-specific proof is not global gate closure.
+
+Public Kakao Local station category does not establish requested diesel; Opinet product/ID fields do not establish a qualified cross-provider identity, vehicle entrance or legal terminal approach. G2 product semantics/currentness and G4 CRS/control/entrance/source authority remain unresolved. No new provider is selected; reuse existing permitted Kakao account/capabilities before considering account creation. Source/rights qualification precedes access acquisition and live transport; no assumed entitlement from free API labels.
+
+Sequence: source/rights/privacy preflight → scoped access/control approval → disabled provider/client implementation and isolated DEV verification → capped real evidence collection with execution OFF → qualified bundle/local race checks → explicitly authorized physical confirmation/navigation-start test. This audit authorizes none of those later runtime actions. G7/G8's durable quota/replay ledger and server-side REST credential boundaries remain; existing model runtime is preserved.
+
+First finite tool-accessible successor is **G8-C actual v0.5.11 CI APK archival/provenance**, because GitHub artifact 10650184913 from successful run 35623630208 is presently unexpired and expires 2026-09-28T16:10:09Z. Agent must preserve/verify actual bytes and identify source/schema/parser/build provenance without claiming it is the historical physical APK. This is a parallel compatibility prerequisite, not a substitute for the serial G2/G4 source blockers. Sol Medium; one bounded archive task only. Full G8-C/G8-X remain OPEN.
+
+No new FUEL-G9, implementation, test PASS, AWS modification, provider call, secret access, account action, vendor contact or activation. KNOC enquiry HOLD / NOT SENT. The recorded 479 backend PASS and Android unit/build/physical historical results remain unchanged.
+
+
 ## D-043 — 2026-09-22 — G1 numeric calibration is claim-dependent for bounded ordinary fuel navigation
 
 For an ordinary non-urgent standalone fuel-destination request, G1-B..G remain OPEN but are no longer a universal blocker to a **range-informed navigation fallback**. They remain mandatory for any affirmative `REACHABILITY` / `SUPPORTED_BY_ESTIMATE` claim.
