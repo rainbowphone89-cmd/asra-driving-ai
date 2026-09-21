@@ -1,5 +1,19 @@
 # ASRA DECISIONS
 
+## D-038 — 2026-09-21 — Live-gate closure follows external evidence, not offline test count
+
+[Sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md) extracts 59 OPEN G1–G8 live subgates. Offline engineering is complete; no additional FUEL-G9 or repeat offline slice is introduced.
+
+Select existing **G1-A vehicle/display/domain** as the first bounded closure target. The actual vehicle configuration is not recorded; user factual identification is unavoidable. Agent verifies the matching official OEM source and records only a scoped evidence verdict. Scope closure does not supply numeric source/depletion/route/reserve/freshness bounds, approve a live policy, or establish reachability. G1-B..G remain OPEN.
+
+G3-S source authority/access is a separate existential blocker. A public price/POI feed cannot establish actual pump availability or arrival support. G4 CRS/address/entrance, G5 price semantics/freshness, G6 active SDK/context/mutation, G7 rights/privacy/security/quota/cost and G8 archived-client/ledger/rollback/execution gates stay OPEN. No entitlement or source acquisition is assumed successful.
+
+The minimum first positive test is explicitly scoped ordinary standalone fuel, preserving all mandatory predicates and explicit local confirmation. Missing PRICE is disclosed with no price claim; confirmed absence of active trip makes DETOUR NOT_APPLICABLE/null. This does not downgrade cheapest/ceiling/active-trip requests and does not close all Phase5/MASTER/iOS scope.
+
+Distinguish preflight approval, isolated disabled runtime verification, authorized evidence-only acquisition, and final local execution acceptance. Composite gates cannot be declared closed after documentary preparation. Rollback never resets quota/replay liabilities. No implementation, AWS deployment, accounts, secrets, provider traffic or activation in this audit.
+
+Existing CLOSED PASS/CI evidence preserved. Sole next task is G1-A evidence qualification as defined by CURRENT_HANDOFF.
+
 ## D-037 — 2026-09-21 — FUEL-G8-A offline compatibility PASS does not authorize deployment
 
 Implement G8 as a separate non-model offline compatibility evaluator. Preserve /v1/interpret and Model Interpreter schema 1.3 exactly; provider capability/wire versions remain independent exact identifiers.
@@ -23,7 +37,7 @@ Implement the frozen G7 minimization/privacy/rights/security/quota/cost semantic
 
 Device requests are operation allow-listed; provider URL/headers/keys/secrets cannot come from the client. Provider/location/route payloads never enter model envelopes. Rights/entitlement/auth/replay/quota/cost/retention each fail closed independently. Dispatched or uncertain provider attempts never receive automatic quota refunds. Cache hits cannot reset evidence freshness. Provider failure must not mutate active KNSDK guidance.
 
-G7-T01..G7-T72 pass in CI run 35595802898, but this closes offline engineering only. G7-D/R/E/P/S/Q/C/O plus all G1–G6 live gates remain OPEN. No AWS provider endpoint, credential resolver, live account, Android wiring, recommendation, confirmation or navigation is authorized.
+G7-T01..G7-T72 pass in CI run 35595902898, but this closes offline engineering only. G7-D/R/E/P/S/Q/C/O plus all G1–G6 live gates remain OPEN. No AWS provider endpoint, credential resolver, live account, Android wiring, recommendation, confirmation or navigation is authorized.
 
 ## D-034 — 2026-09-21 — FUEL-G7 isolates provider data and reserves uncertain spend before dispatch
 
@@ -40,7 +54,7 @@ Implement the frozen G6 baseline/via comparison semantics as a separate non-mode
 
 DETOUR is computed only from complete remaining baseline and complete destination-preserving via-route totals under the same qualified context. Current-to-station/geometric distance is never DETOUR. Destination/stops/entrance/direction must remain preserved. Negative signed deltas are retained for review and never clamped. Price and detour remain separate; no arbitrary weighted score.
 
-G6-T01..G6-T64 pass in final CI run 35589672581, but this closes offline engineering only. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live routing transport, Android SDK mutation, AWS deployment, recommendation, confirmation or navigation is authorized.
+G6-T01..G6-T64 pass in final CI run 35599672591, but this closes offline engineering only. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live routing transport, Android SDK mutation, AWS deployment, recommendation, confirmation or navigation is authorized.
 
 ## D-032 — 2026-09-21 — Active-trip DETOUR requires a preserved destination and comparable complete route pair
 
@@ -57,7 +71,7 @@ Implement the frozen G5 source-time, basis, freshness, coverage and optimization
 
 A recent retrieval is never source time. Price comparison requires exact product and fully qualified basis tuple, current G4 certificate, qualified source-time interval and freshness. Missing/stale/conflicting price cannot become zero or disappear from a cheapest domain. Cheapest/ceiling claims require the declared coverage contract; no automatic cheapest→nearest fallback or arbitrary price-detour score is allowed.
 
-G5-T01..G5-T64 pass in final CI run 35587350090, but this closes offline engineering only. G5-S/B/F/C/U/I/R and existing live fuel gates remain OPEN. No live transport, credentials, Android/AWS wiring, recommendation, confirmation or navigation is authorized.
+G5-T01..G5-T64 pass in final CI run 35597350090, but this closes offline engineering only. G5-S/B/F/C/U/I/R and existing live fuel gates remain OPEN. No live transport, credentials, Android/AWS wiring, recommendation, confirmation or navigation is authorized.
 
 ## D-030 — 2026-09-21 — Qualified fuel price and complete-domain optimization are separate
 
@@ -74,7 +88,7 @@ Implement the frozen G4 identity/CRS/entrance semantics as a separate non-model 
 
 Cross-provider facility identity requires qualified provider subject, authoritative address relation, qualified coordinate transform/control evidence, unique candidate coverage and matching operator/product/incarnation. A vehicle entrance is distinct from a POI centroid and directed legal approach is independently required. Name/brand/phone/address proximity alone cannot create a live match.
 
-G4-T01..G4-T54 pass in CI run 35583326083, but this closes offline engineering only. G4-ID/ADDR/CRS/CONTROL/ENTRY/ROUTE/TIME/RIGHTS remain OPEN. No live transform, threshold, provider call, entrance dataset, Android wiring, AWS deployment, recommendation or navigation is authorized.
+G4-T01..G4-T54 pass in CI run 35593326083, but this closes offline engineering only. G4-ID/ADDR/CRS/CONTROL/ENTRY/ROUTE/TIME/RIGHTS remain OPEN. No live transform, threshold, provider call, entrance dataset, Android wiring, AWS deployment, recommendation or navigation is authorized.
 
 ## D-028 — 2026-09-21 — Fuel station identity does not imply vehicle entrance or approach
 
@@ -89,7 +103,7 @@ Implement the frozen G3 schedule/operational/arrival semantics as a separate non
 
 OPEN_NOW and OPEN_AT_ARRIVAL remain independent. Published schedule alone cannot satisfy either positive predicate; positive OPEN_NOW additionally requires qualified operational coverage, and positive OPEN_AT_ARRIVAL requires a fully bounded arrival/service window plus future operational coverage. Price, POI, model/web/user text and bare 24-hour labels never become operating authority.
 
-G3-T01..G3-T52 pass in final CI run 35577277958, but this closes offline engineering only. No live source/access, rights, identity, calendar completeness, operational freshness, ETA uncertainty/service bounds, provider client, Android wiring, AWS deployment, recommendation or navigation is authorized.
+G3-T01..G3-T52 pass in final CI run 35577277959, but this closes offline engineering only. No live source/access, rights, identity, calendar completeness, operational freshness, ETA uncertainty/service bounds, provider client, Android wiring, AWS deployment, recommendation or navigation is authorized.
 
 ## D-026 — 2026-09-21 — Fuel schedule, live service and arrival availability remain separate
 

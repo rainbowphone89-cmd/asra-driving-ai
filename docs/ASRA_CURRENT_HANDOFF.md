@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G8-A offline compatibility evaluator, 2026-09-21
+## Current authoritative handoff — live-gate sequencing audit, 2026-09-21
+
+Read [Phase5 FUEL live-gate sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md). This is an audit within existing G1–G8, not FUEL-G9 or implementation authorization.
+
+- Audited main: `243e204b91cd3f45ab746149d1136eac5bfe53e9`; extracted all **59 existing OPEN live subgates** with owners, prerequisite evidence and collection/acceptance stages.
+- First selected closure target: **G1-A supported vehicle/display/domain**. Actual test vehicle/display evidence is missing. One nonsecret user configuration input is unavoidable; OEM research and GitHub work belong to the agent.
+- No gate was closed by this audit. G1-A scope closure would not approve G1-B..G numerical policy or populate the runtime registry.
+- **G3-S actual operating source remains an independent existential blocker.** Buying an Opinet key or adding another synthetic suite would not solve it.
+- Minimum ordinary standalone path retains the complete local evidence floor. PRICE can be omitted only without a price claim; DETOUR is NOT_APPLICABLE only when no active trip is positively established. Cheapest/ceiling and active-trip gates remain OPEN, not waived.
+- G7/G8 preflight → disabled DEV verification → authorized evidence-only collection → local atomic confirmation/device proof are separate future authorization/acceptance stages. No implementation/deployment/acquisition is authorized by this audit.
+- Existing toilet/FUEL-01/FUEL-02 CLOSED PASS, 439 backend PASS/0 FAIL and Android regression/build preserved. CI run 35605214142 success was rechecked; its code matches audited main (docs-only difference). No new test or physical PASS claimed.
+- All live fuel registries/providers stay EMPTY/DISABLED; actual REACHABILITY UNKNOWN/UNVERIFIED; recommendation/confirmation/fuel navigation disabled. Model 1.3 and /v1/interpret unchanged.
+- AWS Core metadata-only: Seoul existing stack UPDATE_COMPLETE, model Lambda aliases empty. No resource writes, secrets/log reads, invocations or provider/account actions. No new cost commitment; existing account charges and unknown future costs are not treated as zero.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra Medium — G1-A 실제 차량/display/support-domain 증거 확인만 수행한다.** 사용자에게 실제 시험 차량의 제조사·모델·연식·동력계/세부형식과 보고하는 계기판 주행가능거리 표시를 확인받고, agent가 해당 공식 OEM 문서의 적용성과 표시 의미를 검증하여 scope evidence verdict를 커밋한다. 정보가 불충분하면 G1-A OPEN을 유지한다. 수치 margin/calibration/provider 신청/구현/배포/registry 활성화는 하지 않는다.
+
+Only unavoidable immediate user input is the configuration/display fact above; no VIN, location, secret, new dashboard range value, account application or driving is needed. An ambiguous display can be clarified by a safely parked/redacted label or manual-page image. Exactly one active task; all tasks below are historical.
+
+## Historical handoff — FUEL-G8-A offline compatibility evaluator, 2026-09-21
 
 Read [FUEL-G8 deployment compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md). G8 remains the deployment/versioning safety boundary and does not close any live source, rights, privacy or execution gate.
 
@@ -57,7 +77,7 @@ No endpoint registration, Android/iOS decoder change, AWS adapter/template/deplo
 
 This closes **FUEL-G8-A offline engineering only**. G8-W/C/N/F/L/R/T/D/X and all applicable G1–G7 live gates remain OPEN. Historical APK decoder provenance and remote-control-vs-local-execution race remain explicit release gates.
 
-### NEXT EXACT TASK
+### Historical next task — completed by live-gate sequencing audit
 
 Use **GPT-6 Astra Medium in Work** for a **PHASE 5 FUEL LIVE-GATE CLOSURE SEQUENCING AUDIT** only.
 
@@ -113,7 +133,7 @@ Implemented boundaries:
 
 G7-T01..G7-T72 are implemented and executable.
 
-Final GitHub Actions run `35595802898`: PASS.
+Final GitHub Actions run `35595902898`: PASS.
 - backend/node tests: **359 PASS / 0 FAIL**,
 - G7-T01..G7-T72: PASS,
 - prior G6/G5/G4/G3/G2/G1/model regressions: PASS,
@@ -186,10 +206,10 @@ Implemented boundaries:
 G6-T01..G6-T64 are implemented and executable.
 
 CI chronology:
-- run `35589538303` exposed synthetic test-fixture omissions: default baseline/via fixtures lacked `source_time_proven=true`, so the evaluator correctly returned UNKNOWN for cases intended to test later gates,
-- run `35589608902` then exposed two helper-fixture issues where explicit null policies were silently replaced by defaults through JavaScript `??`,
+- run `35599538303` exposed synthetic test-fixture omissions: default baseline/via fixtures lacked `source_time_proven=true`, so the evaluator correctly returned UNKNOWN for cases intended to test later gates,
+- run `35599608902` then exposed two helper-fixture issues where explicit null policies were silently replaced by defaults through JavaScript `??`,
 - fixtures/helpers were corrected without weakening production evaluator behavior,
-- final GitHub Actions run `35589672581`: PASS,
+- final GitHub Actions run `35599672591`: PASS,
 - backend/node tests: **287 PASS / 0 FAIL**,
 - G6-T01..G6-T64: PASS,
 - prior G5/G4/G3/G2/G1/model regressions: PASS,
@@ -236,7 +256,7 @@ Everything below is retained historical evidence; it does not reopen completed w
 
 Provider reference time is not proven sale/report/publication time. Freeze source/retrieval separation, exact decimal/product/basis, conservative time intervals, no refetch freshness reset, conflict/update ordering, G4 revision binding, independent ceiling/cheapest predicates and complete-domain coverage. No numeric TTL/future skew, payment equivalence or live freshness approved.
 
-Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A offline CI PASS preserved. G4's 54 cases are implemented, not pending. CI 35583326083 SUCCESS with 159 backend tests plus Android regression/build; executable content unchanged since that run. G5-T01..G5-T64 are PLANNED only. Docs-only commit does not trigger current workflow.
+Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A offline CI PASS preserved. G4's 54 cases are implemented, not pending. CI 35593326083 SUCCESS with 159 backend tests plus Android regression/build; executable content unchanged since that run. G5-T01..G5-T64 are PLANNED only. Docs-only commit does not trigger current workflow.
 
 G1 registry EMPTY, real REACHABILITY UNKNOWN/UNVERIFIED, Opinet/G3/G4 live providers/registries DISABLED. No recommendation/confirmation/fuel navigation. AWS Core read-only metadata: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful. No implementation, Android/AWS mutation, secret/log reads or provider/model invocation.
 
@@ -273,9 +293,9 @@ Implemented boundaries:
 G5-T01..G5-T64 are implemented and executable.
 
 CI chronology:
-- run `35587252450` initially failed G5-T10 and G5-T12 because those fixtures intended to isolate the source-age deadline while the shorter synthetic retrieval deadline was correctly the earliest deadline,
+- run `35597252450` initially failed G5-T10 and G5-T12 because those fixtures intended to isolate the source-age deadline while the shorter synthetic retrieval deadline was correctly the earliest deadline,
 - the fixtures were corrected by making the source-age deadline actually earliest; production freshness logic was not weakened,
-- final GitHub Actions run `35587350090`: PASS,
+- final GitHub Actions run `35597350090`: PASS,
 - backend/node tests: **223 PASS / 0 FAIL**,
 - G5-T01..G5-T64: PASS,
 - prior G4/G3/G2/G1/model regressions: PASS,
@@ -316,13 +336,13 @@ Everything below is preserved historical context; prior next tasks and pre-imple
 
 ## Historical handoff — FUEL-G4-A offline identity evaluator, 2026-09-21
 
-**TOILET / FUEL-01 / FUEL-02 CLOSED PASS and G2-A/G3-A PASS preserved. FUEL-G4 DESIGN FROZEN. FUEL-G4-A OFFLINE CORE + G4-T01..G4-T54 CI PASS. LIVE IDENTITY/CRS/ENTRANCE QUALIFICATION STILL OPEN.** Inspected main: 8b0df301f71584d358c70a4121065800b5b1fdce. Read [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md).
+**TOILET / FUEL-01 / FUEL-02 CLOSED PASS and G2-A/G3-A PASS preserved. FUEL-G4 DESIGN FROZEN. FUEL-G4-A OFFLINE CORE + G4-T01..G4-T54 CI PASS. LIVE IDENTITY/CRS/ENTRANCE QUALIFICATION STILL OPEN.** Inspected main: 8b0df301f71594d359c70a4121065900b5b1fdce. Read [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md).
 
 Freeze layered facility identity, vehicle entrance and directed route approach; authoritative road/lot equivalence; explicit CRS/operation qualification; independent control-point/residual approval; lifecycle, expiry and cross-fact invalidation. No Opinet KATEC alias or numerical distance threshold/TTL approved. Existing multi-destination ETA summary cannot prove the final vehicle approach.
 
 Preserve toilet/FUEL-01/FUEL-02 CLOSED PASS and G2-A/G3-A offline CI PASS. G1 registry EMPTY, real REACHABILITY UNKNOWN/UNVERIFIED, Opinet DISABLED, G3 source DISABLED. Fuel recommendation/confirmation/navigation remain disabled. No code, Android or AWS changes.
 
-CI 35577277958 confirmed SUCCESS; executable content unchanged since that run. G4-T01..G4-T54 are PLANNED only. Docs-only workflow filters do not trigger new CI. AWS Core metadata: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no secrets/log reads or invocations.
+CI 35577277959 confirmed SUCCESS; executable content unchanged since that run. G4-T01..G4-T54 are PLANNED only. Docs-only workflow filters do not trigger new CI. AWS Core metadata: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no secrets/log reads or invocations.
 
 ## FUEL-G4-A offline identity/entrance evaluator — CLOSED PASS
 
@@ -354,7 +374,7 @@ Implemented boundaries:
 
 G4-T01..G4-T54 are implemented and executable.
 
-Final GitHub Actions run `35583326083`: PASS.
+Final GitHub Actions run `35593326083`: PASS.
 - backend/node tests: **159 PASS / 0 FAIL**,
 - G4-T01..G4-T54: PASS,
 - prior G3/G2/G1/model regressions: PASS,
@@ -429,7 +449,7 @@ The offline core now contains:
 
 G3-T01..G3-T52 are implemented and executable. Initial CI run `35577200975` found three synthetic fixture timing mistakes in G3-T11/T12/T15: those historical-time tests used the default schedule source_as_of from a later instant, so the evaluator correctly returned UNKNOWN instead of evaluating the intended break/opening/holiday boundary. Fixtures were aligned to source times preceding the synthetic evaluation; production evaluator semantics were not relaxed.
 
-Final GitHub Actions run `35577277958`: PASS.
+Final GitHub Actions run `35577277959`: PASS.
 - backend/node tests: **105 PASS / 0 FAIL**,
 - G3-T01..G3-T52: PASS,
 - prior G2/G1/model regressions: PASS,
@@ -554,13 +574,13 @@ The live Android path cannot produce positive REACHABILITY because the approved 
 CI chronology:
 - run `35569733203` initially failed one synthetic T19 fixture because its early evaluation timestamp preceded confirmation and its distance did not cross the support threshold,
 - the fixture was corrected without weakening evaluator behavior,
-- run `35570355827`: PASS,
+- run `35570355927`: PASS,
 - final packaged v0.5.11 run `35570681032`: PASS,
 - backend contract tests: PASS,
 - Android unit contracts including the 36-case reachability matrix: PASS,
 - debug APK build/upload: PASS,
 - artifact `ASRA-debug-v0.5.11`,
-- artifact SHA-256 `c8a8514eca7983abea1bb571e8030e9c8867ba311406711202358cff01ef2571`.
+- artifact SHA-256 `c8a8514eca7983abea1bb571e8030e9c8867ba311406711202359cff01ef2571`.
 
 ## FUEL-02 v0.5.11 physical empty-policy safe-block — CLOSED PASS
 
@@ -671,7 +691,7 @@ Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically 
 ## Commit references
 
 - Bootstrap: 4b0dd1955b52c407d8900944bc9271b46e83c231.
-- Original Phase0 publication: 429fb69f737a49812e7c5fddbe0a4a3a2cd81585.
+- Original Phase0 publication: 429fb69f737a49812e7c5fddbe0a4a3a2cd81595.
 - Audit publication / correction start HEAD: d56e2c9e54feb366217d9fff1ad133f9d078bfd2.
 - Correction publication / normalization start HEAD: f82dd3f2713830a4540318ee512234f77d4d852c.
 - Normalization publication: the commit containing this handoff revision.
@@ -741,7 +761,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 - Kakao: Android documentation example 1.12.7 and release 1.12.8-hotfix02 observed. ASRA now pins com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02 and GitHub Actions resolved/compiled it successfully. iOS official SPM main 1.12.19 observed; iOS pin/runtime still pending.
 - Android source creates KNNaviView only after successful KNSDK initialization. Physical-device Kakao map rendering PASS is evidenced.
 - New physical-device evidence: after zooming the map, the KNSDK current-location marker was observed at the correct real location corresponding to the device-local area. This proves the SDK's own current-location rendering pipeline is functioning. It does **not** by itself prove that ASRA's canonical WGS84 object is being injected into KNSDK; the two location paths remain logically separate until explicitly bridged/tested in Phase2.
-- D:\ASRA was user-verified clean and synced at start SHA 439f1396c1b925807aca75a192f636087bf7b229. This Work session did not access it after publication.
+- D:\ASRA was user-verified clean and synced at start SHA 439f1396c1b925907aca75a192f636087bf7b229. This Work session did not access it after publication.
 - Full evidence and file scope: PHASE_1_FOUNDATION_STATUS.md.
 
 ## Phase4 M9 AWS live deployment
@@ -752,7 +772,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 - Secret: `asra/model-interpreter/dev`, AWSCURRENT present; values were never returned to Work or logs.
 - `/health`: 200. Missing DEV token: 401.
 - Luna simple: `영주역 좀 가줘` → NAVIGATE_TO / `영주역`; 392 in, 53 out, 445 total; 3,625 ms HTTPS E2E; no retry.
-- Luna contextual: long 풍기 phrase → NAVIGATE_TO / `풍기역`, locality_hint=`풍기`; 404/54/458 tokens; 1,444 ms; no retry.
+- Luna contextual: long 풍기 phrase → NAVIGATE_TO / `풍기역`, locality_hint=`풍기`; 404/54/459 tokens; 1,444 ms; no retry.
 - Terra escalation: waypoint phrase → Luna→Terra → UNSUPPORTED; 836/99/935 combined tokens; 4,525 ms; no retry. This is the correct fail-closed result for the single-destination schema.
 - Security: no raw transcript/destination/address/coordinates or secret material in operational model logs; no OpenAI key in Lambda environment, GitHub, or Android. No navigation was executed.
 - CI: GitHub Actions run 35524035129 PASS for code commit `7e1e52fd4bc1117765967b0a712e3a325f998674`.
@@ -1090,7 +1110,7 @@ Android v0.5.6 / versionCode 35 fixes the bridge without weakening evidence rule
 
 Implementation commits:
 - `ea82d211062b1c76a2b331c7d0fb8749c7aee3bb` — address canonicalization + v0.5.6 diagnostics/version,
-- `db190ce11fd31ed00c47458343bda5311609c216` — provider User-Agent alignment.
+- `db190ce11fd31ed00c47459343bda5311609c216` — provider User-Agent alignment.
 
 GitHub Actions run `35557716916`: PASS.
 Artifact: `ASRA-debug-v0.5.6`.
@@ -1271,7 +1291,7 @@ Implemented as the next bounded voice robustness slice:
 
 Android target: v0.5.9 / versionCode 38.
 Implementation commits begin at `f0a44993fcf8290f3bb38685a793cd06c6167363`.
-GitHub Actions run `35561330364`: PASS. Artifact `ASRA-debug-v0.5.9`, SHA-256 `6d55b32edd2f1f3c1dc4f9a472f030e4d8f85888780abf1fc958847ae08556a4`.
+GitHub Actions run `35561330364`: PASS. Artifact `ASRA-debug-v0.5.9`, SHA-256 `6d55b32edd2f1f3c1dc4f9a472f030e4d8f85988780abf1fc959847ae08556a4`.
 
 Historical next task (superseded): sync/build/install signed v0.5.9 using the established manual APK workflow. Recreate the restroom proposal, then use the prompted longer phrase `안내해줘` once as the primary confirmation test. Record first-attempt success/failure. `네` remains supported but is no longer the only confirmation phrase being benchmarked.
 
