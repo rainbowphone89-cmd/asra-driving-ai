@@ -9,6 +9,7 @@
     "action_type",
     "destination_query",
     "locality_hint",
+    "scenario",
     "needs_terra",
     "reason_code",
     "model_used",
@@ -17,15 +18,63 @@
     "usage"
   ],
   "properties": {
-    "schema_version": { "const": "1.2" },
-    "action_type": { "enum": ["NAVIGATE_TO", "FIND_TOILET", "UNSUPPORTED"] },
+    "schema_version": { "const": "1.3" },
+    "action_type": { "enum": ["NAVIGATE_TO", "RESOLVE_SCENARIO", "UNSUPPORTED"] },
     "destination_query": { "type": ["string", "null"] },
     "locality_hint": { "type": ["string", "null"] },
+    "scenario": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "goal",
+            "need",
+            "place_query",
+            "features",
+            "access_policy",
+            "open_now_required",
+            "near_current_location",
+            "evidence_required",
+            "ranking"
+          ],
+          "properties": {
+            "goal": { "enum": ["FIND_PLACE_AND_NAVIGATE", "SATISFY_NEED"] },
+            "need": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "place_query": { "type": ["string", "null"] },
+            "features": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+            },
+            "access_policy": { "enum": ["ANY", "CUSTOMER_ACCESS", "PUBLIC_PERMISSION_FREE"] },
+            "open_now_required": { "type": "boolean" },
+            "near_current_location": { "type": "boolean" },
+            "evidence_required": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "enum": ["REAL_PLACE", "ACCESS_POLICY", "OPEN_NOW", "FEATURE_MATCH", "DRIVING_ETA", "QUALITY"]
+              }
+            },
+            "ranking": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 4,
+              "items": { "enum": ["DRIVING_ETA", "QUALITY", "DISTANCE"] }
+            }
+          }
+        }
+      ]
+    },
     "needs_terra": { "type": "boolean" },
     "reason_code": {
       "enum": [
         "SIMPLE_NAVIGATION",
-        "TOILET_REQUEST",
+        "SCENARIO_REQUEST",
         "COMPLEX_NAVIGATION",
         "AMBIGUOUS_REFERENCE",
         "UNSUPPORTED_INTENT"
