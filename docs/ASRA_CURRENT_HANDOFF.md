@@ -384,3 +384,15 @@ GitHub Actions run `35556259871`: PASS.
 Artifact: `ASRA-debug-v0.5.5`, SHA-256 `52e10752e3e97cf231a8965073864613813c5089a2ad20a991528c92c9604b84`.
 
 NEXT EXACT TASK: sync `C:\ASRA` to main, build/install v0.5.5 with the existing local secret-injection build path, then say `화장실 급해`. Do not say `네` until the full result is visible. PASS for the positive path requires official_match=true and evidence_missing=NONE before confirmation=REQUIRED. If no verified official/open/routeable facility exists, fail-closed blocking remains the correct safe outcome.
+
+### Physical Android install workflow — user-operated manual APK install
+
+For ASRA physical-device testing, do not assume ADB/USB installation. The user's established workflow is:
+1. build the signed APK on Windows using `scripts/build-android-kakao-debug.ps1`,
+2. output the APK to the Windows Downloads folder,
+3. manually copy the APK to the Android phone's Downloads folder,
+4. install the APK directly on the phone,
+5. run the physical voice test and return screenshots/results.
+
+ADB/USB may be used only if the user explicitly chooses it later. The current v0.5.5 gate therefore requires local sync/build only; installation remains manual on-device.
+
