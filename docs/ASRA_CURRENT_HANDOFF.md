@@ -1,37 +1,44 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-054 KTM candidate discrimination PASS → G4 live station identity probe, 2026-09-22
+## Current authoritative handoff — D-055 sample facility identity PASS → G4 terminal-approach probe, 2026-09-22
 
 - Bounded G2 Opinet live source/wire prerequisite remains PASS.
 - G2-R production/commercial/cross-provider rights remain OPEN.
-- D-053 control-point task completed with five Opinet-published address+KATEC controls across Seoul/Chungju/Gumi.
-- Kakao address search returned exactly one result for all five road-address controls.
-- Kakao transcoord candidate comparison:
-  - KTM: 5/5 valid, mean residual 5.9 m, max 7.8 m.
-  - WKTM: mean 363.0 m, max 369.3 m.
-  - WTM/TM ~149 km; CONGNAMUL variants ~226 km; UTM variants ~3,622 km; WGS84 thousands of km.
-  - BESSEL produced invalid/NaN geometry and is rejected.
-- Per-control KTM residuals: 4.6 / 7.0 / 7.8 / 4.9 / 5.0 m.
-- **KTM empirical transform-candidate discrimination = PASS.**
-- **G4-CRS remains OPEN** because authoritative KNOC CRS definition/exact operation mapping is absent.
-- **G4-CONTROL remains OPEN** because these are provider-published controls, not independent surveyed/held-out controls, and no approved live threshold exists.
-- Do not state KATEC=KTM as an official equivalence and do not adopt 7.8 m as a production tolerance.
-- Fuel execution remains OFF; no runtime adapter/Android/AWS deployment change occurred.
+- KTM empirical transform-candidate discrimination remains PASS only; G4-CRS/G4-CONTROL remain globally OPEN.
+- Live sample station identity probe for Opinet `A0010207`:
+  - Opinet name `SK서광주유소`;
+  - road address `서울 강남구 역삼로 142`;
+  - lot address `서울 강남구 역삼동 834-47`;
+  - Kakao address lookup count = 1;
+  - Kakao fuel candidate count = 1;
+  - Kakao place id `16471499`;
+  - Kakao place name `서광주유소`;
+  - road address exact = true;
+  - lot address exact = true;
+  - Kakao category independently carries SK brand;
+  - KTM point residual = 0.2 m.
+- Literal name equality is false only because the provider places the SK brand in different fields. Under the frozen compatible name/branch/brand rule, the sample relation `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499` is accepted as a **bounded facility-identity PASS**.
+- This does not establish a universal crosswalk, ID lifetime, production tolerance or global G4-ID/ADDR/CRS/CONTROL closure.
+- **G4-ENTRY = OPEN.**
+- **G4-ROUTE = OPEN.**
+- `ENTRANCE_VERIFIED=NO`, `ROUTE_AUTHORIZED=NO`.
+- Fuel execution remains OFF.
 
-### NEXT EXACT TASK — one real Opinet↔Kakao station identity probe
+### NEXT EXACT TASK — sample station terminal-approach evidence only
 
-Use official sample Opinet station ID `A0010207` and:
-1. fetch its current Opinet detail with the issued real key using qualified `code`;
-2. read only UNI_ID / OS_NM / NEW_ADR / VAN_ADR / GIS_X_COOR / GIS_Y_COOR and nonsecret station metadata;
-3. transform the Opinet coordinate through Kakao `input_coord=KTM` to WGS84;
-4. canonicalize NEW_ADR through Kakao address search;
-5. search Kakao Local fuel category around the transformed point using the Opinet station name;
-6. print candidate Kakao place ID, name, road/lot address, category, coordinate residual and exact-address/name flags;
-7. determine whether exactly one candidate is consistent across name + road address + geometry.
+Use the same sample station and existing Kakao REST key to:
+1. fetch current Opinet detail and derive the KTM-candidate WGS84 point;
+2. create several non-user test origins around the sample facility;
+3. call Kakao automobile directions with `summary=false` to the sample destination;
+4. inspect only bounded terminal evidence: final road name, final road vertices, final guide name/type/guidance/coordinates, distance from returned terminal point to the Kakao POI point, and whether different origins converge to the same terminal road/point;
+5. do not call a successful route an entrance proof.
 
-No arbitrary distance threshold is allowed to create identity. Geometry is corroboration only. Do not retain keys/raw provider payloads. No entrance or navigation claim yet.
+Purpose:
+- qualify a **terminal-approach candidate** and route-snap behavior;
+- determine whether Kakao routing consistently terminates on the same adjacent road geometry;
+- keep G4-ENTRY OPEN unless independent entrance authority is later obtained.
 
-After this output, decide bounded G4 facility identity evidence for the sample station. Only then proceed to vehicle entrance/route-target binding.
+No user/current location, no KNSDK mutation, no recommendation/navigation activation, no persistent raw route geometry.
 
 Exactly one active task.
 
