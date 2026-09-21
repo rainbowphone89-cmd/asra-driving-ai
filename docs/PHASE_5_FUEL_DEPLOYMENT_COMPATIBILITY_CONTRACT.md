@@ -1,6 +1,29 @@
 # PHASE 5 — FUEL-G8 Deployment Compatibility / Versioning / Old-Client Safety Contract
 
 
+## G8-C archive/golden provenance subset — CLOSED PASS, 2026-09-22
+
+See [G8-C Android v0.5.11 CI provenance](PHASE_5_G8C_ANDROID_V0_5_11_CI_PROVENANCE.md).
+
+The actual GitHub Actions artifact from run `35623630208` / artifact `10650184913` was downloaded before expiry and verified against GitHub's archive digest. The inner APK was independently hashed and its compiled package/version/signing-certificate identity was extracted. Exact workflow/source/parser/schema blobs were pinned at workflow head `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
+
+Verified identities:
+- archive SHA-256 `885d91ab285bea53b0f62087a26efa0d2909cf1fa6518efe4268c566f1acee2c`;
+- APK SHA-256 `d8111bce40cd7840dc92995ce08c370409189d05f1f230e789efeb0dbdfe84ea`;
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.11`, versionCode `40`;
+- debug signing certificate SHA-256 `19d8bcc279f398bd49a6a587c37846ae9b42d5c122d66179dbade259ad474e0c`.
+
+The exact ZIP bytes were preserved in the user's private persistent Library at `/ASRA/G8-C-Archive/ASRA-G8C-v0.5.11-CI-35623630208.zip`, then re-retrieved and re-hashed to the same archive digest.
+
+Current GitHub connector tooling has no supported binary release-asset/file-reference upload path, so the repository stores the provenance manifest rather than falsely claiming the 48 MB ZIP / 70 MB APK is repo-local. If a future supported binary asset/LFS path is available, copy the preserved original bytes; do not rebuild and substitute.
+
+This closes only the **archive/golden-provenance subset**. Full G8-C remains OPEN because historical physically installed FUEL-01/FUEL-02 APK byte identity is not established and D-045 active-trip client behavior is not implemented/certified. G8-X remains OPEN.
+
+No Android/backend behavior, AWS resource, provider interaction or live activation changed.
+
+
+
 ## D-045 active-trip policy compatibility amendment — docs only
 
 D-045 extends the bounded Fuel applicability contract from standalone navigation into active-trip waypoint mutation. This is a **breaking local-policy/client behavior change** and is not covered by the existing standalone D-041/D-043 offline PASS.
