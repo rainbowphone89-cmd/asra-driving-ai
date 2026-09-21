@@ -40,25 +40,9 @@ enum class ScenarioAdapter {
 
 data class ScenarioExecutionPlan(
     val adapter: ScenarioAdapter?,
-    val locallyVerifiableEvidence: Set<ScenarioEvidenceRequirement>,
-    val missingEvidence: Set<ScenarioEvidenceRequirement>,
-) {
-    val executable: Boolean
-        get() = adapter != null && missingEvidence.isEmpty()
-}
+)
 
 object ScenarioExecutionPlanner {
-    private val publicRestroomCapabilities = setOf(
-        ScenarioEvidenceRequirement.REAL_PLACE,
-        ScenarioEvidenceRequirement.FEATURE_MATCH,
-        ScenarioEvidenceRequirement.DRIVING_ETA,
-    )
-
-    private val genericPlaceCapabilities = setOf(
-        ScenarioEvidenceRequirement.REAL_PLACE,
-        ScenarioEvidenceRequirement.DRIVING_ETA,
-    )
-
     fun plan(scenario: ScenarioPlan): ScenarioExecutionPlan {
         val normalizedFeatures = scenario.features
             .map { it.lowercase().replace(" ", "_") }
@@ -75,18 +59,8 @@ object ScenarioExecutionPlanner {
             else -> null
         }
 
-        val capabilities = when (adapter) {
-            ScenarioAdapter.PUBLIC_RESTROOM -> publicRestroomCapabilities
-            ScenarioAdapter.GENERIC_PLACE_SEARCH -> genericPlaceCapabilities
-            null -> emptySet()
-        }
-
-        val missing = scenario.evidenceRequired - capabilities
-
         return ScenarioExecutionPlan(
             adapter = adapter,
-            locallyVerifiableEvidence = capabilities,
-            missingEvidence = missing,
         )
     }
 }
