@@ -26,6 +26,9 @@ data class FuelInputDraft(
     val normalizedMeters: Double,
     val fuelProduct: FuelProduct,
     val observedAtEpochMillis: Long,
+    val observationEarliestElapsedRealtimeMillis: Long? = null,
+    val stagedAtElapsedRealtimeMillis: Long? = null,
+    val clockSessionId: String? = null,
 )
 
 data class FuelInputSnapshot(
@@ -38,6 +41,10 @@ data class FuelInputSnapshot(
     val observedAtEpochMillis: Long,
     val confirmedAtEpochMillis: Long,
     val expiresAtEpochMillis: Long? = null,
+    val observationEarliestElapsedRealtimeMillis: Long? = null,
+    val stagedAtElapsedRealtimeMillis: Long? = null,
+    val confirmedAtElapsedRealtimeMillis: Long? = null,
+    val clockSessionId: String? = null,
 ) {
     fun isCurrent(nowEpochMillis: Long): Boolean =
         expiresAtEpochMillis?.let { nowEpochMillis < it } ?: true
@@ -69,6 +76,9 @@ class FuelInputSession {
         rangeUnitText: String,
         fuelTypeText: String,
         nowEpochMillis: Long = System.currentTimeMillis(),
+        observationEarliestElapsedRealtimeMillis: Long? = null,
+        nowElapsedRealtimeMillis: Long? = null,
+        clockSessionId: String? = null,
     ): FuelInputStageResult {
         val parsedValue = rangeValueText.trim().toDoubleOrNull()
             ?: return invalid("남은 주행가능거리는 숫자로 입력해 주세요.")
@@ -97,6 +107,10 @@ class FuelInputSession {
             normalizedMeters = normalizedMeters,
             fuelProduct = product,
             observedAtEpochMillis = nowEpochMillis,
+            observationEarliestElapsedRealtimeMillis =
+                observationEarliestElapsedRealtimeMillis,
+            stagedAtElapsedRealtimeMillis = nowElapsedRealtimeMillis,
+            clockSessionId = clockSessionId,
         )
         draft = next
 
@@ -110,6 +124,8 @@ class FuelInputSession {
         expectedRevision: Long,
         nowEpochMillis: Long = System.currentTimeMillis(),
         expiresAtEpochMillis: Long? = null,
+        nowElapsedRealtimeMillis: Long? = null,
+        clockSessionId: String? = null,
     ): FuelInputConfirmResult {
         val current = draft
             ?: return FuelInputConfirmResult(
@@ -140,6 +156,11 @@ class FuelInputSession {
             observedAtEpochMillis = current.observedAtEpochMillis,
             confirmedAtEpochMillis = nowEpochMillis,
             expiresAtEpochMillis = expiresAtEpochMillis,
+            observationEarliestElapsedRealtimeMillis =
+                current.observationEarliestElapsedRealtimeMillis,
+            stagedAtElapsedRealtimeMillis = current.stagedAtElapsedRealtimeMillis,
+            confirmedAtElapsedRealtimeMillis = nowElapsedRealtimeMillis,
+            clockSessionId = current.clockSessionId ?: clockSessionId,
         )
         confirmedSnapshot = snapshot
 
