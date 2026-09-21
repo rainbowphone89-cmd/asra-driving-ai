@@ -79,7 +79,6 @@ const structuredOutputSchema = {
             },
             features: {
               type: "array",
-              uniqueItems: true,
               maxItems: 8,
               items: {
                 type: "string",
@@ -95,7 +94,6 @@ const structuredOutputSchema = {
             near_current_location: { type: "boolean" },
             evidence_required: {
               type: "array",
-              uniqueItems: true,
               maxItems: 8,
               items: {
                 type: "string",
@@ -111,7 +109,6 @@ const structuredOutputSchema = {
             },
             ranking: {
               type: "array",
-              uniqueItems: true,
               maxItems: 4,
               items: {
                 type: "string",
@@ -250,6 +247,20 @@ function normalizeInterpretation(value, modelUsed, escalated) {
       throw new InterpreterError(
         "invalid_action_schema",
         "Scenario plan fields do not match the contract.",
+      );
+    }
+
+    if (
+      !Array.isArray(scenario.features) ||
+      !Array.isArray(scenario.evidence_required) ||
+      !Array.isArray(scenario.ranking) ||
+      new Set(scenario.features).size !== scenario.features.length ||
+      new Set(scenario.evidence_required).size !== scenario.evidence_required.length ||
+      new Set(scenario.ranking).size !== scenario.ranking.length
+    ) {
+      throw new InterpreterError(
+        "invalid_action_schema",
+        "Scenario plan arrays must contain unique values.",
       );
     }
   }
