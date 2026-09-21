@@ -274,3 +274,20 @@ v0.5.2 physical tests confirm the generic architecture works end-to-end.
 CloudWatch confirms four live RESOLVE_SCENARIO calls in the test window, including one Terra escalation and three Luna-only calls.
 
 NEXT EXACT TASK: implement the reusable Evidence Broker foundation. Do not add another hard-coded user need. Evidence Broker must consume ScenarioPlan.evidence_required, gather tool-backed facts with provenance/freshness, and keep confirmation/navigation blocked until every required fact is VERIFIED.
+
+
+## Evidence Broker foundation / v0.5.3
+
+The Generic Scenario Resolver physical gate is PASS. The next implementation is now committed:
+
+- `ScenarioEvidenceBroker` owns VERIFIED / UNVERIFIED / STALE / CONFLICT evidence state.
+- Evidence records carry requirement, source/provenance and observation time.
+- `ScenarioExecutionPlanner` now only selects an adapter; it no longer pretends adapter capability equals verified evidence.
+- Toilet and generic-place flows call the Evidence Broker after real provider/ETA results.
+- Required evidence missing from the broker prevents confirmation/navigation.
+- Current public-restroom evidence intentionally verifies only REAL_PLACE, FEATURE_MATCH and DRIVING_ETA; ACCESS_POLICY and OPEN_NOW remain UNVERIFIED.
+- Current generic-place evidence verifies REAL_PLACE and DRIVING_ETA only; OPEN_NOW / FEATURE_MATCH / QUALITY remain UNVERIFIED.
+
+Android version for the first Evidence Broker physical gate: **v0.5.3 / versionCode 32**.
+
+NEXT EXACT TASK: sync/build/install v0.5.3 and say `화장실이 급해`. Do not confirm. PASS requires `evidence_verified=REAL_PLACE,FEATURE_MATCH,DRIVING_ETA`, `evidence_missing=ACCESS_POLICY,OPEN_NOW`, confirmation NOT_ALLOWED and execution BLOCKED_SCENARIO_EVIDENCE.
