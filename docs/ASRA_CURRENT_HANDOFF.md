@@ -1,18 +1,82 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G6 design frozen, 2026-09-21
+## Current authoritative handoff — FUEL-G6-A offline detour evaluator, 2026-09-21
 
-Read [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md). Baseline main: a6ea5ac513a56c33f0f447d8d4e5bdc01c542074. This header supersedes historical next tasks and pre-implementation counts below.
+Read [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md). The design remains frozen: DETOUR is additional remaining driving seconds/meters from a qualified baseline/via pair, not geometric distance, station distance, dwell or a weighted price score.
 
-FUEL-G6 freezes active-route lineage, complete remaining baseline/via totals, exact destination/stops/entrance preservation, same traffic/options context, signed deltas, expiry/revisions, independent evidence and vector ranking. No guessed TTL/tolerance; negative deltas require review, never clamp. No active trip means NOT_APPLICABLE/null. Live traffic equivalence, active SDK baseline, egress and atomic mutation remain OPEN.
+## FUEL-G6-A offline detour evaluator — CLOSED PASS
 
-Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A/G5-A offline CI PASS preserved. G5-T01..T64 are implemented. Backend **223 PASS / 0 FAIL**, Android unit/build/upload PASS in run [35587350090](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35587350090); compare from its head b3541c94936ce17702ce868eedeae45ec79f3792 to inspected main changes docs only. G6-T01..T64 are PLANNED, not executed. This Work changes docs only; existing workflow excludes docs-only changes.
+Implemented:
+- `backend/src/providers/detour-contract.mjs`,
+- `backend/test/detour-contract.test.mjs`,
+- `shared/contracts/fuel-detour-evidence.schema.json`.
 
-G1 EMPTY; G2 transport and G3/G4/G5 live registries DISABLED; G6 live qualification EMPTY/DISABLED by design. Real REACHABILITY UNKNOWN/UNVERIFIED. Recommendation/confirmation/fuel navigation remain disabled. No implementation or secret reads. AWS Core read-only Seoul metadata: stack asra-model-interpreter-dev UPDATE_COMPLETE; Lambda Active/Successful. No AWS mutation.
+Implemented boundaries:
+- live detour registry hard-disabled/empty,
+- active-trip applicability with NOT_APPLICABLE vs UNKNOWN separation,
+- current remaining-route baseline lineage checks,
+- exact final destination/entrance/approach and remaining-stop preservation,
+- G4 vehicle-entrance target plus ingress/egress/access checks,
+- complete connected via-route requirement,
+- full same-context comparison across traffic/options/vehicle/origin/heading/provider/map settings,
+- source-time/retrieval/clock-session freshness with earliest deadline,
+- safe nonnegative route-total and section reconciliation,
+- exact signed seconds/meters detour arithmetic,
+- negative delta retained as diagnostic and blocked for qualification,
+- conservative uncertainty subtraction bounds,
+- hard inclusive detour ceiling using qualified upper bounds,
+- pre-fuel prefix extraction for independent G1/G3 use,
+- pair/comparison generation and revision invalidation,
+- candidate-coverage and least-detour diagnostics,
+- overlapping uncertainty left unresolved,
+- price-detour tradeoff retained as vector/set with no arbitrary score,
+- local atomic execution recheck remains permanently non-authorizing in this offline slice,
+- sanitized errors and caller authority escalation rejection.
+
+G6-T01..G6-T64 are implemented and executable.
+
+CI chronology:
+- run `35589538303` exposed synthetic test-fixture omissions: default baseline/via fixtures lacked `source_time_proven=true`, so the evaluator correctly returned UNKNOWN for cases intended to test later gates,
+- run `35589608902` then exposed two helper-fixture issues where explicit null policies were silently replaced by defaults through JavaScript `??`,
+- fixtures/helpers were corrected without weakening production evaluator behavior,
+- final GitHub Actions run `35589672581`: PASS,
+- backend/node tests: **287 PASS / 0 FAIL**,
+- G6-T01..G6-T64: PASS,
+- prior G5/G4/G3/G2/G1/model regressions: PASS,
+- Android unit regressions: PASS,
+- Android debug build/upload: PASS.
+
+G1 registry remains EMPTY; G2 transport and G3/G4/G5/G6 live registries remain DISABLED. No provider transport, credential access, SDK waypoint/destination mutation, Android wiring, AWS mutation, recommendation, confirmation or fuel navigation was introduced. Live G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS gates remain OPEN.
+
+This closes **FUEL-G6-A offline engineering only**.
 
 ### NEXT EXACT TASK
 
-Use **GPT-5.6 Sol Medium in Work** to implement **FUEL-G6-A — offline baseline/via detour evaluator, shared non-model schema and G6-T01..G6-T64**, exactly within section 14 of [FUEL-G6](PHASE_5_FUEL_DETOUR_CONTRACT.md), then run existing backend/Android CI. Keep live registries EMPTY/DISABLED and execution_authorized=false. No provider transport, Android wiring, SDK mutation, AWS deployment or recommendation/navigation.
+Use **GPT-6 Astra Medium in Work** for **FUEL-G7 — New Cloud/Provider Data Flow, Privacy, Rights, Security, Quota and Cost Contract design only**.
+
+Before any live provider/proxy implementation, freeze:
+- exact device → ASRA backend → provider data-flow boundaries for G2/G3/G4/G5/G6,
+- which precise location/route/station/request fields may leave the device and for which purpose,
+- data minimization, purpose limitation and prohibition on sending route/location payloads to the language model,
+- provider keys/credentials server-side ownership, secret storage and log/query redaction,
+- provider commercial/display/cache/derived-comparison/redistribution rights and unresolved contractual gates,
+- precise location and trip-history retention rules, ephemeral vs durable state, deletion and crash-recovery boundaries,
+- pseudonymous request/session IDs and prohibition on fabricating provider IDs,
+- authenticated client↔backend request contract and abuse/rate-limit/replay controls,
+- shared Opinet/provider quota reservation/settlement and uncertain-attempt accounting,
+- route-call fan-out bounds for baseline/via/candidate refresh,
+- retry/backoff/circuit-breaker rules without unlimited retries,
+- AWS topology options and minimum resources, with no deployment in the design task,
+- egress/NAT/static-IP requirements only where evidence requires them,
+- per-provider request/usage/cost telemetry with secrets/coordinates/transcripts excluded from cost logs,
+- quota exhaustion behavior that fails closed without killing already-running navigation,
+- cache legality/freshness and partitioning by provider subject/context,
+- privacy/data-rights/legal-review OPEN gates,
+- cost model for discovery/detail/opening/route refresh fan-out without treating unknowns as zero,
+- synthetic security/privacy/quota/cost test matrix,
+- one minimal Sol offline implementation slice.
+
+Do not create provider accounts/keys, do not read secret values, do not deploy AWS, do not add live HTTP routes/clients, do not wire Android, and do not enable recommendation/navigation. Preserve all prior PASS evidence and keep all live fuel registries disabled.
 
 Everything below is retained historical evidence; it does not reopen completed work.
 
