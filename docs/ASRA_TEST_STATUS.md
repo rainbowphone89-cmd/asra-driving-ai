@@ -1,5 +1,16 @@
 # ASRA TEST STATUS
 
+## D-052 Opinet live nearby discovery — PASS (bounded DEV), 2026-09-22
+
+Sanitized user-run real provider probe:
+- B027: HTTP 200, 54 station rows, 54 with UNI_ID.
+- D047: HTTP 200, 54 station rows, 54 with UNI_ID.
+- observed row fields include DISTANCE, GIS_X_COOR, GIS_Y_COOR, OS_NM, POLL_DIV_CD, PRICE, UNI_ID.
+
+This completes the bounded real Opinet discovery wire evidence needed before G4 identity qualification.
+
+No raw key/provider payload was committed. No code, CI, Android, AWS deployment, recommendation, navigation or Fuel activation changed.
+
 ## D-051 Opinet negative live wire fixtures — PASS (bounded), 2026-09-22
 
 Sanitized user-run provider probes captured:
