@@ -429,3 +429,48 @@ First evidence capabilities to add:
 5. later PRICE and other domain-specific evidence.
 
 Sol/web-backed evidence and Astra multi-step planning remain future router/tool capabilities rather than replacements for the evidence gate.
+
+
+## Evidence Broker foundation — v0.5.3
+
+The next reusable layer is implemented.
+
+`ScenarioEvidenceBroker` creates evidence records with:
+- requirement,
+- status: VERIFIED / UNVERIFIED / STALE / CONFLICT,
+- provenance source,
+- observed timestamp for verified facts.
+
+Execution is allowed only when every ScenarioPlan.required evidence item is VERIFIED.
+
+Current provider-backed evidence mapping:
+
+PUBLIC_RESTROOM:
+- REAL_PLACE → VERIFIED from Kakao Local candidate,
+- FEATURE_MATCH → VERIFIED from ASRA explicit-restroom candidate filter,
+- DRIVING_ETA → VERIFIED from Kakao Mobility ETA,
+- ACCESS_POLICY → UNVERIFIED,
+- OPEN_NOW → UNVERIFIED.
+
+GENERIC_PLACE_SEARCH:
+- REAL_PLACE → VERIFIED,
+- DRIVING_ETA → VERIFIED,
+- OPEN_NOW / QUALITY / access evidence → UNVERIFIED,
+- FEATURE_MATCH remains UNVERIFIED until a stronger evidence provider is integrated.
+
+This is intentionally conservative. A model interpretation, keyword match, or plausible category is not promoted to evidence automatically.
+
+### v0.5.3 physical gate
+
+Say `화장실이 급해`.
+
+Expected:
+- ActionSchema v1.3 / RESOLVE_SCENARIO,
+- scenario_adapter=PUBLIC_RESTROOM,
+- real candidate/ETA resolved,
+- `evidence_verified=REAL_PLACE,FEATURE_MATCH,DRIVING_ETA` (order may vary),
+- `evidence_missing=ACCESS_POLICY,OPEN_NOW`,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
+
+After that PASS, the next engineering task is to integrate the first authoritative Evidence Provider for public-restroom access/opening-hours rather than adding another scenario-specific Action.
