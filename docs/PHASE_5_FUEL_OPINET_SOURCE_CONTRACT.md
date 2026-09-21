@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Inspected main: ae6e814d1cf627a9fa80b13454adfdcaaa76b476
-Status: **DESIGN FROZEN / LIVE ENTITLEMENT AND EVIDENCE GATES OPEN**
+Status: **DESIGN FROZEN / FUEL-G2-A OFFLINE CORE CI PASS / LIVE ENTITLEMENT AND EVIDENCE GATES OPEN**
 Design role: Astra Medium per phase execution plan; this document is not model-execution attestation.
 
 ## 1. Scope and preserved boundary
@@ -306,3 +306,23 @@ The decoder boundary must label fixtures synthetic and never claim authenticated
 Ordered requested documents read at supplied main. Repository tree and relevant FuelReachability/EvidenceBroker/backend/workflow inspected; no AGENTS.md found. Existing CI 35570681032 is SUCCESS at f8fc2d8495d7c18a562be7d516ad8256dd8968c8; comparison to inspected main is docs-only. This design's tests are planned, not run. Docs-only changes do not trigger the current path-filtered workflow.
 
 Official public sources above were reviewed on 2026-09-21; selected credentialed endpoints were not invoked. No rights/legal clearance, actual key entitlement, live freshness or station join is claimed. AWS Core made successful read-only identity/stack/function metadata calls only; no secret-value/log retrieval, invocation or mutation. All executable blobs and physical evidence are preserved.
+
+## 14. FUEL-G2-A implementation verification
+
+The authorized offline slice is implemented without live provider access.
+
+Executable artifacts:
+- `backend/src/providers/opinet-contract.mjs`,
+- `backend/test/opinet-contract.test.mjs`,
+- `shared/contracts/fuel-station-price-evidence.schema.json`.
+
+The core contains no Opinet URL/fetch client and runtime provider enablement is hard-disabled. Synthetic positive identity/time/freshness fixtures require explicit test-only approval and cannot promote runtime authority.
+
+G2-T01..G2-T42 are executable. Final CI run `35574456315` passed:
+- 53 backend tests / 53 pass / 0 fail,
+- all existing Android unit regressions,
+- Android debug build/upload.
+
+One earlier run, `35574387796`, exposed only a G2-T20 fixture construction error: a shorter retrieval deadline preempted the intended source-age boundary. The test was corrected to make source-age the actual earliest deadline. Contract behavior remained conservative and unchanged.
+
+This closes **FUEL-G2-A offline engineering only**. It does not close any live gate in §12. No authenticated wire format, entitlement, price timezone/basis/freshness, station join, opening evidence or provider rights are claimed.
