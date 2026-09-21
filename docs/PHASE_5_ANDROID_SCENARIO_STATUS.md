@@ -362,3 +362,70 @@ Fix:
 - Lambda: Active / successful.
 
 No Android code change is required for this correction. The already-installed v0.5.2 can be retested against the updated backend.
+
+
+## v0.5.2 Generic Scenario Resolver physical result
+
+Status: **PHYSICAL PASS — GENERIC PLAN + EVIDENCE GATE**
+
+Representative physical utterances:
+
+1. `화장실이 급해`
+- ActionSchema v1.3 / RESOLVE_SCENARIO,
+- scenario_need=restroom,
+- scenario_adapter=PUBLIC_RESTROOM,
+- real provider candidate/ETA resolved,
+- proposed candidate: `장수고속주유소 화장실`,
+- evidence_missing=ACCESS_POLICY,OPEN_NOW,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
+
+2. `감자탕이 먹고 싶어`
+- ActionSchema v1.3 / RESOLVE_SCENARIO,
+- scenario_need=food,
+- scenario_query=감자탕,
+- scenario_adapter=GENERIC_PLACE_SEARCH,
+- 5 real provider candidates with driving ETA,
+- proposed candidate: `명동감자탕`,
+- evidence_missing=OPEN_NOW,FEATURE_MATCH,QUALITY,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
+
+3. `똥 마려워`
+4. `오줌 마려 죽겠다`
+
+Both colloquial bodily-need utterances were interpreted as restroom scenarios rather than requiring phrase-specific Android code. The final restroom result again remained evidence-gated with ACCESS_POLICY and OPEN_NOW missing.
+
+CloudWatch during the physical-test window recorded four RESOLVE_SCENARIO interpretations:
+- one Luna→Terra escalation: 2,166 total tokens / 5,961 ms,
+- three Luna-only calls: 1,078 tokens / 1,503 ms, 1,073 / 1,811 ms, 1,074 / 2,095 ms.
+
+This physically proves the intended scalable architecture:
+- natural-language variations are absorbed by the model layer,
+- the model emits a generic plan rather than an executable destination,
+- real provider/ETA tools gather facts,
+- missing required evidence blocks confirmation/navigation.
+
+The Generic Scenario Resolver physical gate is therefore PASS.
+
+## Next architecture milestone — Evidence Broker
+
+The next work is not another phrase-specific scenario. It is a reusable Evidence Broker / Tool capability layer.
+
+The broker must:
+- accept ScenarioPlan.evidence_required,
+- query only allow-listed evidence providers,
+- attach provenance/freshness/confidence to each fact,
+- distinguish VERIFIED / UNVERIFIED / CONFLICT / STALE,
+- never treat model reasoning as proof of OPEN_NOW, ACCESS_POLICY, QUALITY, PRICE or FEATURE_MATCH,
+- release a candidate to confirmation only when all REQUIRED evidence is VERIFIED,
+- preserve current local KNSDK execution boundary.
+
+First evidence capabilities to add:
+1. public-restroom ACCESS_POLICY + OPEN_NOW,
+2. generic-place OPEN_NOW,
+3. generic-place FEATURE_MATCH,
+4. QUALITY evidence,
+5. later PRICE and other domain-specific evidence.
+
+Sol/web-backed evidence and Astra multi-step planning remain future router/tool capabilities rather than replacements for the evidence gate.
