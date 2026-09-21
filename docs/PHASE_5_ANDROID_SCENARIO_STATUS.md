@@ -1,6 +1,6 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
-## Current status — FUEL-02 v0.5.11 CI PASS, 2026-09-21
+## Current status — FUEL-02 v0.5.11 CLOSED PASS, 2026-09-21
 
 Toilet and FUEL-01 remain CLOSED PASS. FUEL-G1 design is frozen and FUEL-02's local evaluator/freshness/invalidation implementation is complete.
 
@@ -8,7 +8,7 @@ Runtime policy registry is EMPTY. Therefore live USER_REPORTED range can still v
 
 GitHub Actions run `35570681032`: PASS, including backend contracts, Android unit contracts, debug APK build and artifact upload. Artifact: `ASRA-debug-v0.5.11`, SHA-256 `c8a8514eca7983abea1bb571e8030e9c8867ba311406711202358cff01ef2571`. No AWS/provider/model-wire deployment change.
 
-Physical FUEL-02 empty-policy safe-block verification is the only current gate. CURRENT_HANDOFF owns the exact test steps.
+Physical FUEL-02 empty-policy safe-block verification is CLOSED PASS. Runtime policy registry remains EMPTY, so live REACHABILITY is still intentionally unavailable. CURRENT_HANDOFF now owns the FUEL-G2 Opinet source-contract design task.
 
 
 ## Historical FUEL baseline design status — 2026-09-21
@@ -919,7 +919,7 @@ Historical task (superseded): FUEL-G1/FUEL-02 reachability-policy architecture/e
 
 ## FUEL-02 v0.5.11 — local reachability evaluator
 
-Status: **IMPLEMENTED / CI PASS / PHYSICAL SAFE-BLOCK PENDING**
+Status: **CLOSED PASS — CI + PHYSICAL EMPTY-POLICY SAFE-BLOCK VERIFIED**
 
 Implemented:
 - empty approved runtime policy registry,
@@ -940,4 +940,13 @@ No live numeric policy is packaged. No Opinet, station routing, ranking, recomme
 CI `35570681032`: PASS.
 Artifact `ASRA-debug-v0.5.11`.
 
-NEXT EXACT TASK: physical empty-policy safe-block gate only.
+Physical gate result:
+- live_policy_registry=EMPTY,
+- reachability_state=UNKNOWN / status=UNVERIFIED / satisfied=null,
+- reason=APPROVED_POLICY_REGISTRY_EMPTY,
+- evidence_verified=RANGE_INPUT only,
+- provider/reachability floor remains missing,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
+
+NEXT EXACT TASK: FUEL-G2 Opinet Live Station/Price Source & Evidence Contract design in Astra Medium Work; no implementation yet.
