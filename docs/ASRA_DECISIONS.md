@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-055 — 2026-09-22 — Brand-prefix name difference is compatible when independently corroborated
+
+For sample station `A0010207`, do not require literal name equality between Opinet `SK서광주유소` and Kakao `서광주유소`.
+
+Kakao's category independently identifies the candidate as an SK station, road and lot addresses match exactly, the candidate is unique, and the KTM-transformed Opinet point is 0.2 m from the Kakao POI point.
+
+Treat this as a bounded facility-identity PASS under the existing compatible-name/branch/brand rule, not as fuzzy-name permission or a general normalization shortcut.
+
+No entrance, route approach or execution authority follows from this facility match.
+
 ## D-054 — 2026-09-22 — Use KTM only as the empirically qualified KATEC transform candidate
 
 Five Opinet-published KATEC/address controls were independently resolved through Kakao address search and tested against every Kakao transcoord input enum.
