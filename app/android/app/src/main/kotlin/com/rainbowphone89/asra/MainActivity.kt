@@ -50,6 +50,9 @@ import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.action.LocalVoiceActionParser
 import com.rainbowphone89.asra.action.LocalVoiceConfirmationParser
 import com.rainbowphone89.asra.action.ModelInterpreterClient
+import com.rainbowphone89.asra.action.ScenarioAdapter
+import com.rainbowphone89.asra.action.ScenarioEvidenceRequirement
+import com.rainbowphone89.asra.action.ScenarioExecutionPlanner
 import com.rainbowphone89.asra.action.VoiceAction
 import com.rainbowphone89.asra.action.VoiceActionType
 import com.rainbowphone89.asra.action.VoiceActionValidator
@@ -656,7 +659,7 @@ class MainActivity : AppCompatActivity(),
 
                 if (hasPendingCandidate) {
                     val phaseLabel =
-                        if (pendingAction?.type == VoiceActionType.FIND_TOILET) "PHASE5" else "PHASE4"
+                        if (pendingAction?.type == VoiceActionType.RESOLVE_SCENARIO) "PHASE5" else "PHASE4"
                     statusView.text = phaseLabel + " · 확인 응답 필요"
                     voiceView.text = voiceView.text.toString() +
                         "\nconfirmation=UNKNOWN\nexecution=BLOCKED_CONFIRMATION"
@@ -743,19 +746,28 @@ class MainActivity : AppCompatActivity(),
                             }
                         }
 
-                        "FIND_TOILET" -> {
-                            handlePhase4ActionPreview(
-                                VoiceAction(
-                                    schemaVersion = interpretation.schemaVersion,
-                                    type = VoiceActionType.FIND_TOILET,
-                                    destinationQuery = "화장실",
-                                    rawTranscript = transcript,
-                                    interpreterSource = "MODEL_BACKEND",
-                                    interpreterModel = interpretation.modelUsed,
-                                    interpreterEscalated = interpretation.escalated,
-                                    interpreterTotalTokens = interpretation.totalTokens,
-                                ),
-                            )
+                        "RESOLVE_SCENARIO" -> {
+                            val scenario = interpretation.scenarioPlan
+                            if (scenario == null) {
+                                pendingVoiceAction = null
+                                pendingVoiceCandidates = emptyList()
+                                statusView.text = "PHASE5 · Scenario plan 누락 · 실행 차단"
+                                voiceView.text = "execution=BLOCKED_SCENARIO_INVALID"
+                            } else {
+                                handlePhase4ActionPreview(
+                                    VoiceAction(
+                                        schemaVersion = interpretation.schemaVersion,
+                                        type = VoiceActionType.RESOLVE_SCENARIO,
+                                        destinationQuery = scenario.placeQuery ?: scenario.need,
+                                        scenarioPlan = scenario,
+                                        rawTranscript = transcript,
+                                        interpreterSource = "MODEL_BACKEND",
+                                        interpreterModel = interpretation.modelUsed,
+                                        interpreterEscalated = interpretation.escalated,
+                                        interpreterTotalTokens = interpretation.totalTokens,
+                                    ),
+                                )
+                            }
                         }
 
                         else -> {
@@ -826,6 +838,15 @@ class MainActivity : AppCompatActivity(),
             append("\ntype=").append(action.type.name)
             append("\ndestination_query=").append(action.destinationQuery)
             action.localityHint?.let { append("\nlocality_hint=").append(it) }
+            action.scenarioPlan?.let { scenario ->
+                append("\nscenario_goal=").append(scenario.goal)
+                append("\nscenario_need=").append(scenario.need)
+                append("\nscenario_query=").append(scenario.placeQuery ?: "null")
+                append("\naccess_policy=").append(scenario.accessPolicy.name)
+                append("\nopen_now_required=").append(scenario.openNowRequired)
+                append("\nevidence_required=").append(formatEvidenceSet(scenario.evidenceRequired))
+                append("\nranking=").append(scenario.ranking.joinToString(",") { it.name })
+            }
             append("\ninterpreter_source=").append(action.interpreterSource)
             action.interpreterModel?.let { append("\nmodel=").append(it) }
             if (action.interpreterEscalated) append("\nescalated=true")
@@ -837,7 +858,7 @@ class MainActivity : AppCompatActivity(),
 
         when (action.type) {
             VoiceActionType.NAVIGATE_TO -> resolvePhase4NavigateToCandidates(action)
-            VoiceActionType.FIND_TOILET -> resolvePhase5ToiletScenario(action)
+            VoiceActionType.RESOLVE_SCENARIO -> resolveGenericScenario(action)
         }
     }
 
@@ -939,7 +960,49 @@ class MainActivity : AppCompatActivity(),
         }.start()
     }
 
-    private fun resolvePhase5ToiletScenario(action: VoiceAction) {
+    private fun resolveGenericScenario(action: VoiceAction) {
+        val scenario = action.scenarioPlan
+        if (scenario == null) {
+            pendingVoiceAction = null
+            pendingVoiceCandidates = emptyList()
+            statusView.text = "PHASE5 · Scenario plan 없음 · 실행 차단"
+            voiceView.text = voiceView.text.toString() +
+                "\nscenario_router=BLOCKED_INVALID_PLAN" +
+                "\nexecution=BLOCKED_SCENARIO_INVALID"
+            return
+        }
+
+        val executionPlan = ScenarioExecutionPlanner.plan(scenario)
+
+        voiceView.text = voiceView.text.toString() +
+            "\nscenario_adapter=" + (executionPlan.adapter?.name ?: "NONE") +
+            "\nevidence_missing=" + formatEvidenceSet(executionPlan.missingEvidence)
+
+        when (executionPlan.adapter) {
+            ScenarioAdapter.PUBLIC_RESTROOM ->
+                resolvePhase5ToiletScenario(action, executionPlan.missingEvidence)
+
+            ScenarioAdapter.GENERIC_PLACE_SEARCH ->
+                resolvePhase5GenericPlaceScenario(action, executionPlan.missingEvidence)
+
+            null -> {
+                pendingVoiceAction = null
+                pendingVoiceCandidates = emptyList()
+                statusView.text = "PHASE5 · 필요한 Tool/Evidence 미지원 · 실행 차단"
+                voiceView.text = voiceView.text.toString() +
+                    "\nconfirmation=NOT_ALLOWED" +
+                    "\nexecution=BLOCKED_SCENARIO_TOOL_GAP"
+                speakVoiceTestAcknowledgement(
+                    "요청은 이해했지만 필요한 현실 확인 도구가 아직 연결되지 않았습니다",
+                )
+            }
+        }
+    }
+
+    private fun resolvePhase5ToiletScenario(
+        action: VoiceAction,
+        missingEvidence: Set<ScenarioEvidenceRequirement>,
+    ) {
         val current = lastLocation
 
         if (!sdkInitialized || current == null || naviView == null) {
@@ -1007,9 +1070,8 @@ class MainActivity : AppCompatActivity(),
 
             runOnUiThread {
                 result.onSuccess { ranked ->
-                    pendingVoiceCandidates = ranked.map { it.candidate }
-
                     if (ranked.isEmpty()) {
+                        pendingVoiceCandidates = emptyList()
                         statusView.text = "PHASE5 · 운전 가능한 화장실 후보 없음 · 실행 차단"
                         voiceView.text = buildString {
                             append("ActionSchema v").append(action.schemaVersion)
@@ -1027,6 +1089,34 @@ class MainActivity : AppCompatActivity(),
                     renderPhase5ToiletCandidates(ranked)
 
                     val proposed = ranked.first()
+
+                    if (missingEvidence.isNotEmpty()) {
+                        pendingVoiceAction = null
+                        pendingVoiceCandidates = emptyList()
+                        statusView.text = "PHASE5 · 후보 발견 · 필수 근거 미검증으로 실행 차단"
+                        voiceView.text = buildString {
+                            append("ActionSchema v").append(action.schemaVersion)
+                            append("\ntype=").append(action.type.name)
+                            append("\nscenario_need=").append(action.scenarioPlan?.need ?: "unknown")
+                            append("\nscenario_adapter=PUBLIC_RESTROOM")
+                            append("\nvalidation=VALID")
+                            append("\nsearch=RESOLVED")
+                            append("\neta=RESOLVED")
+                            append("\ncandidate_count=").append(ranked.size)
+                            append("\nproposed_candidate=").append(proposed.candidate.name)
+                            append("\nproposed_eta_seconds=").append(proposed.durationSeconds)
+                            append("\nproposed_route_distance_m=").append(proposed.routeDistanceMeters)
+                            append("\nevidence_missing=").append(formatEvidenceSet(missingEvidence))
+                            append("\nconfirmation=NOT_ALLOWED")
+                            append("\nexecution=BLOCKED_SCENARIO_EVIDENCE")
+                        }
+                        speakVoiceTestAcknowledgement(
+                            "후보는 찾았지만 지금 이용 가능 여부와 접근 권한을 확인하지 못해 길안내를 시작하지 않습니다",
+                        )
+                        return@onSuccess
+                    }
+
+                    pendingVoiceCandidates = ranked.map { it.candidate }
                     statusView.text = "PHASE5 · 가장 빠른 화장실 후보 확인 필요"
                     voiceView.text = buildString {
                         append("ActionSchema v").append(action.schemaVersion)
@@ -1071,6 +1161,150 @@ class MainActivity : AppCompatActivity(),
             }
         }.start()
     }
+
+    private fun resolvePhase5GenericPlaceScenario(
+        action: VoiceAction,
+        missingEvidence: Set<ScenarioEvidenceRequirement>,
+    ) {
+        val scenario = action.scenarioPlan
+        val current = lastLocation
+        val query = scenario?.placeQuery?.trim().orEmpty()
+
+        if (!sdkInitialized || current == null || naviView == null || query.isBlank()) {
+            pendingVoiceAction = null
+            pendingVoiceCandidates = emptyList()
+            statusView.text = "PHASE5 · Generic place scenario 준비 불가 · 실행 차단"
+            voiceView.text = voiceView.text.toString() +
+                "\nsearch=BLOCKED_NOT_READY" +
+                "\nexecution=BLOCKED_SCENARIO_INVALID"
+            return
+        }
+
+        val restKey = BuildConfig.KAKAO_REST_API_KEY.trim()
+        if (restKey.isEmpty()) {
+            pendingVoiceAction = null
+            pendingVoiceCandidates = emptyList()
+            statusView.text = "PHASE5 · Kakao REST 키 필요 · 실행 차단"
+            voiceView.text = voiceView.text.toString() +
+                "\nsearch=BLOCKED_NO_KEY" +
+                "\nexecution=BLOCKED_SCENARIO_TOOL_GAP"
+            return
+        }
+
+        searchResults.removeAllViews()
+        statusView.text = "PHASE5 · " + query + " 실제 후보/ETA 확인 중"
+
+        Thread {
+            val result = runCatching {
+                val candidates = KakaoLocalSearchClient.search(
+                    query = query,
+                    originLongitude = current.x,
+                    originLatitude = current.y,
+                    restApiKey = restKey,
+                )
+
+                if (candidates.isEmpty()) emptyList()
+                else KakaoDrivingEtaClient.rankByDrivingEta(
+                    originLongitude = current.x,
+                    originLatitude = current.y,
+                    candidates = candidates.take(PHASE5_TOILET_MAX_CANDIDATES),
+                    restApiKey = restKey,
+                    radiusMeters = PHASE5_TOILET_FALLBACK_RADIUS_METERS,
+                )
+            }
+
+            runOnUiThread {
+                result.onSuccess { ranked ->
+                    if (ranked.isEmpty()) {
+                        pendingVoiceAction = null
+                        pendingVoiceCandidates = emptyList()
+                        statusView.text = "PHASE5 · 실제/운전가능 후보 없음 · 실행 차단"
+                        voiceView.text = voiceView.text.toString() +
+                            "\nsearch=NO_ROUTEABLE_CANDIDATE" +
+                            "\nexecution=BLOCKED_SCENARIO_NO_CANDIDATE"
+                        return@onSuccess
+                    }
+
+                    renderPhase5GenericCandidates(ranked)
+                    val proposed = ranked.first()
+
+                    if (missingEvidence.isNotEmpty()) {
+                        pendingVoiceAction = null
+                        pendingVoiceCandidates = emptyList()
+                        statusView.text = "PHASE5 · 후보 발견 · 필요한 근거 부족으로 실행 차단"
+                        voiceView.text = buildString {
+                            append("ActionSchema v").append(action.schemaVersion)
+                            append("\ntype=").append(action.type.name)
+                            append("\nscenario_need=").append(scenario?.need ?: "unknown")
+                            append("\nscenario_query=").append(query)
+                            append("\nscenario_adapter=GENERIC_PLACE_SEARCH")
+                            append("\nsearch=RESOLVED")
+                            append("\neta=RESOLVED")
+                            append("\ncandidate_count=").append(ranked.size)
+                            append("\nproposed_candidate=").append(proposed.candidate.name)
+                            append("\nevidence_missing=").append(formatEvidenceSet(missingEvidence))
+                            append("\nconfirmation=NOT_ALLOWED")
+                            append("\nexecution=BLOCKED_SCENARIO_EVIDENCE")
+                        }
+                        speakVoiceTestAcknowledgement(
+                            "실제 후보는 찾았지만 요청에 필요한 근거를 모두 확인하지 못해 추천이나 길안내를 확정하지 않습니다",
+                        )
+                        return@onSuccess
+                    }
+
+                    pendingVoiceCandidates = ranked.map { it.candidate }
+                    statusView.text = "PHASE5 · Scenario 후보 확인 필요"
+                    voiceView.text = buildString {
+                        append("ActionSchema v").append(action.schemaVersion)
+                        append("\ntype=").append(action.type.name)
+                        append("\nscenario_need=").append(scenario?.need ?: "unknown")
+                        append("\nscenario_query=").append(query)
+                        append("\nscenario_adapter=GENERIC_PLACE_SEARCH")
+                        append("\nsearch=RESOLVED")
+                        append("\neta=RESOLVED")
+                        append("\nproposed_candidate=").append(proposed.candidate.name)
+                        append("\nconfirmation=REQUIRED")
+                        append("\nexecution=BLOCKED_SCENARIO_CONFIRMATION")
+                    }
+                    speakVoiceTestAcknowledgement(
+                        "실제 후보를 찾았습니다. " + proposed.candidate.name + "으로 안내할까요?",
+                    )
+                }.onFailure { error ->
+                    pendingVoiceAction = null
+                    pendingVoiceCandidates = emptyList()
+                    statusView.text = "PHASE5 · Scenario provider 조회 실패 · 실행 차단"
+                    voiceView.text = voiceView.text.toString() +
+                        "\nsearch=ERROR" +
+                        "\nexecution=BLOCKED_SCENARIO_PROVIDER_ERROR"
+                    Log.w(TAG, "Phase5 generic scenario failed", error)
+                }
+            }
+        }.start()
+    }
+
+    private fun renderPhase5GenericCandidates(candidates: List<DrivingEtaCandidate>) {
+        searchResults.removeAllViews()
+
+        candidates.forEachIndexed { index, scored ->
+            val candidate = scored.candidate
+            val address = candidate.roadAddress.ifBlank { candidate.address }
+            val preview = TextView(this).apply {
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                setPadding(0, dp(6), 0, dp(6))
+                text = buildString {
+                    append(index + 1).append(". ").append(candidate.name)
+                    append(" · ETA ").append(etaMinutesLabel(scored.durationSeconds))
+                    append(" · ").append(formatMeters(scored.routeDistanceMeters))
+                    if (address.isNotBlank()) append("\n").append(address)
+                }
+            }
+            searchResults.addView(preview)
+        }
+    }
+
+    private fun formatEvidenceSet(values: Set<ScenarioEvidenceRequirement>): String =
+        if (values.isEmpty()) "NONE" else values.joinToString(",") { it.name }
 
     private fun renderPhase5ToiletCandidates(candidates: List<DrivingEtaCandidate>) {
         searchResults.removeAllViews()
@@ -1123,11 +1357,11 @@ class MainActivity : AppCompatActivity(),
         }
 
         val phaseLabel =
-            if (action.type == VoiceActionType.FIND_TOILET) "PHASE5" else "PHASE4"
+            if (action.type == VoiceActionType.RESOLVE_SCENARIO) "PHASE5" else "PHASE4"
         val acceptedExecution =
-            if (action.type == VoiceActionType.FIND_TOILET) "DISPATCHED_P5_M1" else "DISPATCHED_M3"
+            if (action.type == VoiceActionType.RESOLVE_SCENARIO) "DISPATCHED_SCENARIO" else "DISPATCHED_M3"
         val cancelledExecution =
-            if (action.type == VoiceActionType.FIND_TOILET) "CANCELLED_P5_M1" else "CANCELLED_M3"
+            if (action.type == VoiceActionType.RESOLVE_SCENARIO) "CANCELLED_SCENARIO" else "CANCELLED_M3"
 
         when (decision) {
             VoiceConfirmationDecision.CONFIRM -> {
