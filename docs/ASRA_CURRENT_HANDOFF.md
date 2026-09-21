@@ -1,24 +1,25 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — live-gate sequencing audit, 2026-09-21
+## Current authoritative handoff — G1-A narrow vehicle scope CLOSED, 2026-09-21
 
-Read [Phase5 FUEL live-gate sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md). This is an audit within existing G1–G8, not FUEL-G9 or implementation authorization.
+Read [G1-A vehicle scope evidence](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md) and [Phase5 FUEL live-gate sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md).
 
-- Audited main: `243e204b91cd3f45ab746149d1136eac5bfe53e9`; extracted all **59 existing OPEN live subgates** with owners, prerequisite evidence and collection/acceptance stages.
-- First selected closure target: **G1-A supported vehicle/display/domain**. Actual test vehicle/display evidence is missing. One nonsecret user configuration input is unavoidable; OEM research and GitHub work belong to the agent.
-- No gate was closed by this audit. G1-A scope closure would not approve G1-B..G numerical policy or populate the runtime registry.
-- **G3-S actual operating source remains an independent existential blocker.** Buying an Opinet key or adding another synthetic suite would not solve it.
-- Minimum ordinary standalone path retains the complete local evidence floor. PRICE can be omitted only without a price claim; DETOUR is NOT_APPLICABLE only when no active trip is positively established. Cheapest/ceiling and active-trip gates remain OPEN, not waived.
-- G7/G8 preflight → disabled DEV verification → authorized evidence-only collection → local atomic confirmation/device proof are separate future authorization/acceptance stages. No implementation/deployment/acquisition is authorized by this audit.
-- Existing toilet/FUEL-01/FUEL-02 CLOSED PASS, 439 backend PASS/0 FAIL and Android regression/build preserved. CI run 35605214142 success was rechecked; its code matches audited main (docs-only difference). No new test or physical PASS claimed.
-- All live fuel registries/providers stay EMPTY/DISABLED; actual REACHABILITY UNKNOWN/UNVERIFIED; recommendation/confirmation/fuel navigation disabled. Model 1.3 and /v1/interpret unchanged.
-- AWS Core metadata-only: Seoul existing stack UPDATE_COMPLETE, model Lambda aliases empty. No resource writes, secrets/log reads, invocations or provider/account actions. No new cost commitment; existing account charges and unknown future costs are not treated as zero.
+- **G1-A CLOSED — narrow physical test-vehicle/display domain only.**
+- Owner-supplied test configuration: Kia The New Carnival YP, `YP9ABF-T-9`, 2.2 diesel, 2019 type/model label with 2018 year descriptor.
+- Physical parked display evidence: fuel-pump cue + numeric `469 km` remaining-driving-distance value.
+- Official Kia sources match the YP Carnival family and Kia's combustion-vehicle `주행 가능 거리` semantics: distance estimated from fuel remaining in the tank, variable with driving conditions and not guaranteed actual distance.
+- Supported scope is intentionally instance-narrow: numeric km display while safely stopped/parked, manually transcribed, requested product DIESEL, USER_REPORTED, sensor-unverified.
+- Low-fuel/nonnumeric/warning/abnormal recognition states, other powertrains, other vehicle instances and all numeric accuracy/margin/reserve/TTL conclusions remain out of scope.
+- G1-B..G remain OPEN; runtime reachability policy registry remains EMPTY; actual REACHABILITY remains UNKNOWN/UNVERIFIED.
+- G3-S authoritative station-operating source remains the independent existential blocker.
+- Existing toilet/FUEL-01/FUEL-02 CLOSED PASS and backend 439 PASS/0 FAIL + Android regression/build remain preserved. This G1-A evidence update is docs-only; no new CI/device PASS is claimed.
+- No provider application/key, secret read, live call, Android/AWS implementation or registry activation occurred.
 
 ### NEXT EXACT TASK
 
-**GPT-6 Astra Medium — G1-A 실제 차량/display/support-domain 증거 확인만 수행한다.** 사용자에게 실제 시험 차량의 제조사·모델·연식·동력계/세부형식과 보고하는 계기판 주행가능거리 표시를 확인받고, agent가 해당 공식 OEM 문서의 적용성과 표시 의미를 검증하여 scope evidence verdict를 커밋한다. 정보가 불충분하면 G1-A OPEN을 유지한다. 수치 margin/calibration/provider 신청/구현/배포/registry 활성화는 하지 않는다.
+**GPT-6 Astra Medium — G3-S authoritative station-operating source feasibility/authority evidence only.** Determine from official/operator/public material whether any defensible source can provide station-specific fuel-service schedule plus current closure/reopen/exception state with enough provenance/coverage to support later OPEN_NOW/OPEN_AT_ARRIVAL qualification. Record source authority/access/coverage/semantics and blockers. Do not apply, contact vendors, scrape, implement, deploy or make live calls.
 
-Only unavoidable immediate user input is the configuration/display fact above; no VIN, location, secret, new dashboard range value, account application or driving is needed. An ambiguous display can be clarified by a safely parked/redacted label or manual-page image. Exactly one active task; all tasks below are historical.
+Exactly one active task; all sections below are historical evidence.
 
 ## Historical handoff — FUEL-G8-A offline compatibility evaluator, 2026-09-21
 
