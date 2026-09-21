@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **TOILET E2E PASS / v0.5.8 SHORT-CONFIRMATION STT ROBUSTNESS IMPLEMENTED / CI PENDING**
+Status: **TOILET E2E PASS / v0.5.8 SHORT-CONFIRMATION STT ROBUSTNESS CI PASS / PHYSICAL RECHECK PENDING**
 
 ## Phase 5 contract
 
@@ -799,5 +799,6 @@ Implementation:
 
 The safety/execution contract is unchanged.
 
-CI: pending.
-NEXT PHYSICAL GATE after CI: compare first-try/clean-retry `네` behavior without changing the proven restroom evidence/navigation path.
+GitHub Actions run `35560501535`: PASS. Artifact `ASRA-debug-v0.5.8`, SHA-256 `2db29ea692c3679de989fc34d742ca478c0303049bd1bebae805abd2503cb701`.
+
+NEXT PHYSICAL GATE: compare first-try/clean-retry `네` behavior without changing the proven restroom evidence/navigation path.
