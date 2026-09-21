@@ -1,5 +1,21 @@
 # ASRA TEST STATUS
 
+## Current verification — FUEL-G4 design, 2026-09-21
+
+| Check | Result / limitation |
+|---|---|
+| Source | main 8b0df301f71584d358c70a4121065800b5b1fdce confirmed; ordered documents and relevant identity/ETA/workflow code inspected |
+| Design | [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) frozen; G4-T01..G4-T54 PLANNED, not executed |
+| Real CRS/identity/entrance | NOT qualified; no aliases, residual thresholds or live TTL approved |
+| Existing CI | 35577277958 completed SUCCESS at 279fc0038cfb2359249d9f9d9f2381f3e104a018; differences to inspected main are docs-only |
+| Existing evidence | 105 backend tests including G3 52 and G2 42, Android unit/build PASS preserved; physical CLOSED PASS not repeated |
+| This change | Docs only; no new workflow run expected under existing path filters; no new test PASS claimed |
+| Runtime | G1 EMPTY, actual reachability UNKNOWN/UNVERIFIED; Opinet and operating sources DISABLED |
+| AWS Core | Successful read-only identity/stack/Lambda metadata; Seoul UPDATE_COMPLETE / Active / Successful |
+| Excluded | Secret/log values, live provider/model calls, implementation, Android wiring, AWS mutation, recommendation/navigation |
+
+
+
 ## Current verification — FUEL-G3-A offline evaluator, 2026-09-21
 
 | Check | Result / limitation |

@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL-G3 Station Operating Availability Contract v1
 
+## Continuity — FUEL-G4 design, 2026-09-21
+
+[FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) now specializes cross-provider identity, address equivalence, qualified CRS/control points, vehicle entrance/directed approach and revision binding. Existing offline core and CI PASS remain unchanged. G4 design does not qualify a real station association: all live sources remain DISABLED, numerical spatial/time policies unapproved and G1 registry EMPTY. Apply G4's dependency contract before any future live price/operating/route association. Prior implementation descriptions below retain their historical scope; CURRENT_HANDOFF owns the only active next task.
+
+
 Date: 2026-09-21
 Inspected main: 9aec185e4f91662fa299dbe4d6185cf385c4405e
 Status: **DESIGN FROZEN / FUEL-G3-A OFFLINE EVALUATOR CI PASS / AUTHORITATIVE LIVE SOURCE NOT QUALIFIED / G3 LIVE GATE OPEN**

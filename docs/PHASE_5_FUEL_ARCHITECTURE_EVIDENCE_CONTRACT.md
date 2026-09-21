@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## Current refinement — FUEL-G4, 2026-09-21
+
+[FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) specializes G4 identity/CRS/entrance requirements. Facility identity is distinct from routeable vehicle entry and directed approach; only a complete qualified binding can attach price/open/ETA to a fuel route candidate. No guessed CRS alias, address-only join, proximity-only join or numerical threshold approved. G4 live gates remain OPEN; G1 EMPTY and G2/G3 sources DISABLED. Existing physical and offline PASS results preserved. CURRENT_HANDOFF owns the single next task.
+
+
 ## Current refinement — FUEL-G3, 2026-09-21
 
 [FUEL-G3 operating availability](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) specializes the OPEN_NOW/OPEN_AT_ARRIVAL rows and G3 gate below. Schedule-open alone is insufficient for actual fuel-service availability: a qualified operational source and complete exceptions are required for positive evidence; arrival additionally needs an evidenced uncertainty/service window and future support horizon.

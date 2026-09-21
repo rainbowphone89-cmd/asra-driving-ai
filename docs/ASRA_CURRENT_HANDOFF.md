@@ -1,6 +1,23 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G3-A offline availability evaluator, 2026-09-21
+## Current authoritative handoff — FUEL-G4 design, 2026-09-21
+
+**FUEL-G4 DESIGN FROZEN / LIVE IDENTITY, CRS AND ENTRANCE QUALIFICATION OPEN.** Inspected main: 8b0df301f71584d358c70a4121065800b5b1fdce. Read [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md).
+
+Freeze layered facility identity, vehicle entrance and directed route approach; authoritative road/lot equivalence; explicit CRS/operation qualification; independent control-point/residual approval; lifecycle, expiry and cross-fact invalidation. No Opinet KATEC alias or numerical distance threshold/TTL approved. Existing multi-destination ETA summary cannot prove the final vehicle approach.
+
+Preserve toilet/FUEL-01/FUEL-02 CLOSED PASS and G2-A/G3-A offline CI PASS. G1 registry EMPTY, real REACHABILITY UNKNOWN/UNVERIFIED, Opinet DISABLED, G3 source DISABLED. Fuel recommendation/confirmation/navigation remain disabled. No code, Android or AWS changes.
+
+CI 35577277958 confirmed SUCCESS; executable content unchanged since that run. G4-T01..G4-T54 are PLANNED only. Docs-only workflow filters do not trigger new CI. AWS Core metadata: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no secrets/log reads or invocations.
+
+### NEXT EXACT TASK
+
+Use **GPT-5.6 Sol Medium** for **FUEL-G4-A offline identity/entrance binding evaluator + non-model schema + G4-T01..G4-T54 tests**, exactly as §13 of the G4 contract. Implement pure typed validation/state/invalidation using test-only precomputed coordinate/route observations; keep live registries empty/disabled. Run existing backend and Android regression CI, update evidence/handoff and stop. No live transform/provider client, Android wiring, AWS deployment, recommendation, confirmation or fuel navigation.
+
+Everything below is preserved historical context; prior task directions are superseded.
+
+
+## Historical handoff — FUEL-G3-A offline availability evaluator, 2026-09-21
 
 **TOILET / FUEL-01 / FUEL-02 CLOSED PASS and FUEL-G2-A PASS preserved. FUEL-G3 DESIGN FROZEN. FUEL-G3-A OFFLINE CORE + 52 SYNTHETIC CASES CI PASS. LIVE OPERATING SOURCE STILL UNQUALIFIED/DISABLED.**
 
@@ -47,7 +64,7 @@ No live station-hours/provider client, raw-web parser, HTTP route, credentials, 
 
 Live G3 gates remain OPEN: authoritative source/access, rights/cost, identity binding, complete schedule/calendar semantics, operational-status lifecycle, freshness/update coverage and justified arrival uncertainty/service bounds.
 
-### NEXT EXACT TASK
+### Historical task (superseded)
 
 Use GPT-6 Astra Medium in Work for **FUEL-G4 — Cross-Provider Station Identity / Coordinate / Entrance Binding Contract design only**.
 

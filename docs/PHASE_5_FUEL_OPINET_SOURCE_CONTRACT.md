@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## Continuity — FUEL-G4 design, 2026-09-21
+
+[FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) now specializes cross-provider identity, address equivalence, qualified CRS/control points, vehicle entrance/directed approach and revision binding. Existing offline core and CI PASS remain unchanged. G4 design does not qualify a real station association: all live sources remain DISABLED, numerical spatial/time policies unapproved and G1 registry EMPTY. Apply G4's dependency contract before any future live price/operating/route association. Prior implementation descriptions below retain their historical scope; CURRENT_HANDOFF owns the only active next task.
+
+
 ## Continuity — FUEL-G3 design, 2026-09-21
 
 Section 14's FUEL-G2-A offline implementation/42-case CI PASS is preserved. [G3 availability contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) now specializes opening/arrival evidence and their separate source gates. Selected Opinet APIs were rechecked: no documented operating-hours/current-open field qualifies G3. Premium/custom offerings are not proof of such entitlement.

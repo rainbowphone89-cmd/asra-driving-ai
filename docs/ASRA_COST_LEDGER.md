@@ -1,5 +1,12 @@
 # ASRA COST LEDGER
 
+## FUEL-G4 identity design delta — 2026-09-21
+
+Public official-document research and GitHub/AWS Core read-only verification; documentation updates only. No new resources, deployment, paid agreement, source application/contact, credentialed provider/model call, key access, surveying or calibration collection. Existing AWS costs continue.
+
+Future official address relations, cross-provider rights, licensed entrance/topology, independent controls/survey, coordinate/geocode/routing requests and change monitoring have unqualified terms/cost. No fee, quota, polling budget or fixed-cost resource approved. G4-A offline tests need no live provider key/resource; CI costs are separate. [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) records the OPEN gates.
+
+
 ## FUEL-G3-A offline implementation delta — 2026-09-21
 
 Offline Node/shared contract code and synthetic tests only. No station-hours/operator account, provider subscription, credentialed request, AWS resource/deployment, new network egress/cache, model call, Android provider call or persistent operational-status polling was introduced.

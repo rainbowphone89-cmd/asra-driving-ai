@@ -1,5 +1,12 @@
 # ASRA DECISIONS
 
+## D-028 — 2026-09-21 — Fuel station identity does not imply vehicle entrance or approach
+
+Freeze [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md). Require independent scoped facility, entrance and route-approach proof, official address equivalence and fully qualified coordinate operations with independent control-point validation. No name/address/proximity-only match, no inferred Opinet KATEC/KTM/EPSG alias and no universal distance tolerance. Same facility with inaccessible approach remains non-executing.
+
+Identity/incarnation/address/coordinate/entrance changes invalidate bound price/open/route/ranking/consent. Current summary ETA cannot attest the terminal approach. All live qualification gates remain OPEN; select only the G4-A offline evaluator/schema/54-case matrix for subsequent Sol Medium implementation. Preserve all CLOSED PASS and G2/G3 CI evidence, G1 registry EMPTY, live sources DISABLED and local explicit-confirmation boundary. CURRENT_HANDOFF owns the single next task.
+
+
 ## D-027 — 2026-09-21 — FUEL-G3-A offline evaluator has no live operating authority
 
 Implement the frozen G3 schedule/operational/arrival semantics as a separate non-model offline evaluator with an EMPTY/DISABLED live registry. Synthetic source profiles and positive availability fixtures are test-only.

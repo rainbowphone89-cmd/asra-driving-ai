@@ -1,0 +1,269 @@
+# PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
+
+Date: 2026-09-21
+Inspected main: 8b0df301f71584d358c70a4121065800b5b1fdce
+Status: **DESIGN FROZEN / LIVE QUALIFICATION OPEN / NO IMPLEMENTATION**
+Design role: Astra Medium per execution plan; not a runtime model-execution attestation.
+
+## 1. Scope and frozen decision
+
+Specialize [FUEL architecture](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md), [G2](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) identity and [G3](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) binding. Preserve generic RESOLVE_SCENARIO and local Evidence Broker. Toilet/FUEL-01/FUEL-02 CLOSED PASS, G2-A offline PASS and G3-A G3-T01..G3-T52 PASS remain unchanged.
+
+A station record, physical site, operating business, product service, vehicle entrance and directed route approach are different subjects. Freeze separate **facility identity**, **entrance binding**, and **route approach** assessments. Only their complete qualified composition is a route-bound station identity. An internal facility match cannot be exported as G2's route-candidate MATCHED while entrance/approach is unresolved.
+
+No identity authority, CRS alias, numeric distance tolerance, live TTL or route-snap tolerance is approved by this design. G1 registry remains EMPTY, real REACHABILITY UNKNOWN/UNVERIFIED, Opinet transport DISABLED, operating source DISABLED. Recommendation, confirmation and fuel navigation remain disabled. No provider/Android/AWS implementation.
+
+## 2. Official findings versus open qualification
+
+Public documentation reviewed on the date above; no credentialed provider requests or control-point measurements performed. Findings below concern published interfaces, not authenticated ASRA entitlement.
+
+| Source | Verified finding | Qualification limit |
+|---|---|---|
+| [Opinet detail](https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1) | UNI_ID station code; VAN_ADR lot address; NEW_ADR road address; GIS_X_COOR/GIS_Y_COOR labeled KATEC; LPG_YN distinguishes station/charging/combined | This page does not specify datum, ellipsoid, projection parameters, axis directions or units sufficiently to certify a transform. No lifetime ID guarantee, operator crosswalk or vehicle entrance field established |
+| [Kakao Local](https://developers.kakao.com/docs/ko/local/dev-guide) | Place id is a string. Address responses pair road/lot objects with structured number/mountain/underground fields. transcoord accepts named input/output systems, including KTM and WGS84, but not KATEC; angular x/y are longitude/latitude | Provider address pairing is not an official operator crosswalk. A KTM enum does not prove equivalence to Opinet KATEC. Place coordinates have no documented vehicle-entrance guarantee |
+| [Kakao multi-destination routing](https://developers.kakaomobility.com/guide/navi-api/destinations.html) | POST /v1/destinations/directions accepts destination x longitude, y latitude, and caller-defined key. Response identifies key, result and distance/duration summary | key is request correlation, not Kakao place ID. Published response lacks terminal road/entrance proof; success cannot qualify last-meter approach |
+| [Kakao single-destination routing](https://developers.kakaomobility.com/guide/navi-api/directions.html) | Destination is coordinate pair with optional name. Origin angle specifies initial heading; detailed roads/guides are available when summary=false | Origin heading is not destination entry direction. Detailed route data is a qualification candidate, not an attestation of legal/physical pump access |
+| [Address-based industry support service](https://business.juso.go.kr/) | Official address service is an acquisition candidate; root retrieved but detailed API guide routes were not retrievable in this review | Current field dictionary, official road/lot relations, effective dates, building identifiers, coordinate semantics, entitlement and rights remain OPEN. No unverified Juso field or entrance claim adopted |
+
+The old Mobility /docs/navi-api/directions/ link returned 404; current official navigation links led to the /guide/ pages above. Failed address-guide retrieval does not prove a service absent. Do not fill gaps with blogs, web summaries, model-generated aliases or a best-looking map overlay. Website documentation is authority for interface semantics only, never a station-specific identity observation.
+
+## 3. Subjects, namespaces and typed evidence
+
+Proposed non-model records; not executable schemas in this Work.
+
+| Record | Required semantics |
+|---|---|
+| ProviderSubject | provider namespace, opaque provider ID string, record/incarnation revision; preserve case and leading zeros; OPINET and KAKAO_LOCAL are disjoint |
+| StationSnapshot | subject, raw and typed name/brand/branch/address, product/operator/site scope, coordinate observation, source/retrieval times, source revision or explicitly local observed-content revision |
+| AddressEquivalence | both complete typed addresses, official relation/source record, effective interval, normalization/crosswalk version, scope (building/parcel/address relation), ambiguity/completeness |
+| CoordinateObservation | raw numeric representation, provider CRS label, qualified CRS profile reference or null, point-role, source accuracy/precision basis, coordinate revision |
+| FacilityIdentity | both provider subjects/incarnations, station/operator/product scope, address equivalence and geometry dependencies, uniqueness proof, lifecycle/time/policy references, state/status/reasons |
+| EntranceBinding | entrance subject/revision, bound facility and service, qualified vehicle entry point/geometry, ingress/egress, connected directed road/carriageway, restrictions/effective times, source authority and spatial error basis |
+| ApproachBinding | entrance revision, origin/heading uncertainty, route/provider/map/options/vehicle/request generations, requested target, returned terminal-path evidence, allowed direction/connectivity, freshness |
+| BindingAssessment | contract/policy version, facility/entrance/approach states, composite state, status/satisfied, dependency IDs/revisions, evaluated time, expires_at, reasons, authorization=false |
+
+Use trusted adapter/registry provenance; a JSON field saying VERIFIED or AUTHENTICATED is not proof. Source revision and local content hash are distinct: a hash detects received change, not authoritative chronology, completeness or absence of unseen change. Missing source revision requires a qualified alternative change/freshness protocol.
+
+UNI_ID is the price subject; Kakao place ID identifies its POI record. Neither is a legal business identifier or an entrance ID. Do not convert one into the other, strip namespace, parse IDs as numbers, or assume persistence across closure/relocation. Internal site IDs only index proved associations, never create authority.
+
+A relation can be many-to-many at a physical site. Multiple independent operators/products at the same address remain separate businesses. A combined Opinet station record or one broad Kakao POI is insufficient to allocate a price or hours record to a particular concession without explicit source scope. If that scope cannot be uniquely bound, return AMBIGUOUS.
+
+## 4. Address canonicalization and equivalence
+
+DESIGN: retain original source strings alongside lossless typed components. Canonicalization never invents an address or supplies missing specificity.
+
+- Apply Unicode NFC and bounded whitespace normalization for comparison. Do not erase punctuation that separates numbers, branch names or direction.
+- Preserve country, province/metropolitan region, city/district, legal dong/ri, administrative dong when supplied, road identity/name, building main/sub number, lot main/sub number, mountain flag, underground flag and detailed building/unit scope.
+- Road building number and lot number are distinct types, even when their digits coincide. Main/sub order is significant; 12-3 differs from 123 and 12-30.
+- Missing, unknown, explicitly absent and numeric zero are separate. Normalize empty sub-number only according to a pinned provider field contract; never turn unknown mountain/underground into false.
+- Preserve raw number spelling; typed numeric equivalence requires a documented parser and no loss of sub-number or identifier semantics. Reject malformed/overflow fields.
+- Province abbreviations/administrative renames require an authoritative versioned, effective-dated crosswalk. Do not copy toilet-specific aliases into fuel as blanket proof. Legal and administrative dong codes are not interchangeable.
+- Postal code, phone, building name and brand are corroboration only. Missing name/branch data blocks compatibility where necessary; conflicting branch/direction cannot be deleted as a stop word.
+
+Selected authority for road↔lot equivalence: a qualified Korean address-administration relation supplied by the address authority or its licensed official distribution, bound to both full addresses and an effective version. Obtain current official schema and provenance before approval. Building/parcel relations can be one-to-many; an official paired relation proves only that relation, not that every business on the parcel is one station.
+
+Kakao paired address responses and Opinet road/lot fields may corroborate or nominate the official relation. They do not self-certify administrative equivalence or operator identity. Reverse-geocoding both points to one address is not an independent proof. Without the approved official relation, different address types cannot positively join. Same-type canonical equality is necessary address support, but never sufficient station identity.
+
+For exact same addresses, still require independently qualified geometry, consistent current business/product/branch scope and a unique disambiguated association. Name/brand similarity, identical phone, one address, proximity, first search result or user selection cannot independently or jointly bypass missing mandatory proof.
+
+## 5. CRS and transformation qualification
+
+Current raw profile: **OPINET_KATEC_UNQUALIFIED**. Datum, projection, axis directions and units are UNKNOWN for ASRA approval. Do not select an EPSG code from the word KATEC, number magnitude, common Internet examples or a successful round trip. No KTM/KATEC, UTM-K/KATEC, WTM/TM alias is approved.
+
+A live CRSProfile must pin:
+
+1. Provider endpoint/schema and written authoritative CRS definition/version.
+2. Reference frame/datum realization, ellipsoid, coordinate epoch when applicable (or evidenced not applicable).
+3. Projection method and all parameters: origin/central meridian, latitude origin, scale, false easting/northing and relevant zone; angular/linear units.
+4. Provider field-to-axis order, axis directions, dimension, numerical precision, missing-value conventions and supported area.
+5. Target CRS definition and endpoint axis convention; never infer API order from EPSG axis order.
+6. Coordinate operation/version, parameter/grid provenance, library/data version/checksums, area/accuracy limits and unsupported transformations. No ballpark fallback.
+7. Independent control-point report, reviewed residual/error policy, approval owner/date/expiry and revocation.
+
+Official possible path: once KNOC's actual definition and Kakao's accepted input definition are proven equivalent, use Kakao Local transcoord with that explicitly qualified enum and explicit output_coord=WGS84. Otherwise require a separately qualified transformation from the actual Opinet CRS to the target. **No complete Opinet→Kakao path is approved today.** Official availability of transcoord alone does not close the missing source definition.
+
+ASRA's proposed geographic interchange uses explicit WGS84 longitude/latitude decimal degrees, with endpoint-specific serialization and range/finite checks. Pin exact provider interpretation/accuracy before live use. Retain raw coordinates and provenance; do not relabel untransformed KATEC as geographic or swap axes heuristically. Test negative/zero values according to qualified domain, not generic “positive coordinate” rules. Out-of-area, unknown epoch/grid, unsupported operation or invalid values block the geometry dependency.
+
+## 6. Independent control points and residual validation
+
+This is a collection/approval plan, not completed calibration.
+
+- First acquire the provider CRS definition. Qualify a geographically distributed reference set with both coordinates referring to the SAME physical control point in independently established frames. Suitable evidence may include licensed official geodetic records or a qualified survey tied to documented control, with measured uncertainty, epoch and acquisition procedure.
+- Provider POI coordinates versus a phone marker are not geodetic controls. Geocoding the same address twice, two wrappers using the same transform, screenshots and hand-picked “looks right” points are not independent ground truth.
+- Separate transform qualification from provider point-quality validation and from entrance survey. A centroid-to-entrance offset is not transform error.
+- Predeclare supported area, sampling/coverage rationale and acceptance criteria. Include spatial extremes and relevant island/region boundaries; do not extrapolate into untested regions. Keep tuning/reference and held-out validation sets separate. Test adversarial close facilities/opposite carriageways for identity/access discrimination.
+- Forward tests compare transformed source controls to independent target controls. Inverse tests compare independently supplied target controls to independent source controls. Round-trip tests cover serialization/order/unit/numerical stability but can pass with the same wrong datum both ways.
+- At each point report signed east/north residual, horizontal magnitude, reference uncertainty, source precision and domain. Summaries include count, spatial distribution, bias, horizontal RMSE, prespecified quantiles, maximum and uncertainty/confidence coverage. Reject unexplained outliers; never silently trim them.
+- Use a qualified metric evaluation frame/geodesic computation; never compare degree differences against meter limits. Version computation method and arithmetic precision.
+
+For residuals eE_i/eN_i: r_i = sqrt(eE_i² + eN_i²), horizontal_RMSE = sqrt(sum(r_i²)/n). These are diagnostics, not automatic safety bounds. Finite sample maximum or RMSE is not a universal worst-case error.
+
+Approval must distinguish transformation error, provider point uncertainty, feature-role offset, entrance measurement uncertainty and routing map/snap error, including dependencies/correlation and quantization. Do not sum unrelated confidence radii as a proven bound or let a huge radius hide the wrong site.
+
+The threshold policy needs a stated false-association risk/coverage target, independent holdout evidence, supported geometry types and a reviewer-approved error budget consistent with actual facility/carriageway separation. Overlapping plausible associations remain AMBIGUOUS even inside a threshold. A tolerance may reject an association; proximity passing it never proves identity. No 50 m/100 m/universal distance, sample count, confidence target or TTL is approved here. Until approval the live geometry evaluator cannot return qualified.
+
+## 7. Vehicle entrance, carriageway and actual routing target
+
+Entrance evidence must identify a vehicle-usable entry serving the matched business/product, its surveyed/licensed geometry and CRS/accuracy, source authority, effective dates, ingress versus egress, public/customer restrictions, connected road and directed carriageway, permitted turns, barrier/gate restrictions and relevant vehicle/time scope. Qualified sources may be station/operator plans plus road-authority or licensed routing topology; both private-site and public-road authority must cover their portions. No actual feed is qualified.
+
+A POI centroid, parcel centroid, building door, pedestrian entrance, geocoded address or recent price cannot satisfy this contract. A provider calling a field “entrance” still requires vehicle/service/direction semantics. Do not assume an address-service entrance is a car access point.
+
+Highway direction must bind to explicit road/carriageway and branch identity, not a guessed interpretation of 상행/하행 labels. The two sides may have related names and one mailing address. Prevent opposite-side pumping sites, exit-only ramps, staff access roads and illegal median crossing from becoming eligible. The same station may have several valid entrances: select only an evidenced route-compatible entrance; unresolved alternatives remain ambiguous.
+
+**Proposed future route target:** qualified vehicle-entry/access coordinate, serialized as destination x=longitude and y=latitude; preserve the Kakao place ID separately in the local binding. The current multi-destination key must correlate uniquely to the request generation, station and entrance snapshot; index reuse across requests is not identity.
+
+Current Android KakaoDrivingEtaClient sends PlaceCandidate coordinates and receives summary distance/time. That proven toilet path is unchanged and does not supply fuel entrance proof. Future fuel must not pass the Opinet raw point or an unqualified Kakao centroid through this helper as an entrance.
+
+A future detailed route must prove the terminal directed path connects legally to the bound entrance under the same origin/heading/options/vehicle/time context. Preserve requested target and returned destination/path separately; even identical coordinates do not prove connectivity. No snap-to-nearest assumption. Missing direction, topology, terminal coverage or unknown snap semantics yields unresolved approach. Public single-route road details are a candidate, not currently qualified proof of this requirement.
+
+If the route ends across a divider, behind a barrier, on an exit-only point or at another service concession, reject approach. A known inaccessible approach does not prove the facility is a different station: retain internal facility result, mark route approach NOT_SUPPORTED and composite UNMATCHED. Unknown access yields approach UNKNOWN. An alternative legal route needs fresh distance/ETA/G1/G3 evaluation and new confirmation; no silent target/waypoint substitution.
+
+No destination-angle guarantee is inferred from origin angle. If provider/API/SDK cannot preserve or attest the required target/approach, the live fuel execution gate remains OPEN. Future KNSDK handoff must qualify that the accepted route-target/approach survives its routing semantics; a replan or changed entrance invalidates pre-dispatch consent. No SDK wiring here.
+
+## 8. Lifecycle, freshness and invalidation
+
+Each observation carries source record/version, source_as_of interval, retrieved_at, effective interval, approved age/change-coverage policy and bounded clock mapping. Receipt time is not source time; unchanged refetch cannot extend age. No identity/entrance TTL default is approved. Deadline is the earliest required dependency deadline; now >= deadline is stale. Unknown deadline/clock/source semantics gives UNVERIFIED, not infinite validity.
+
+| Event | Required invalidation |
+|---|---|
+| Relocation or coordinate/address correction | Revoke old association; new station-detail/address/coordinate generation; full requalification even if IDs unchanged |
+| Permanent closure / ID retirement | Tombstone old incarnation within approved retention; no transfer to a same-name nearby record |
+| Operator/brand ownership change | Invalidate operating-business/product/price/hours and composite binding; unchanged site does not prove continuity |
+| ID reused, merged or split | New incarnation only after authoritative lifecycle evidence; conflicting history remains blocked |
+| Administrative address rename | Require effective-dated official equivalence; rebind all dependents before reuse, never assume relocation or continuity |
+| Entrance/carriageway/topology/restriction change | Revoke entrance/approach and route-bound facts; facility evidence may survive independently |
+| CRS/transform/control-point/threshold policy changed or revoked | Requalify all derived geometry and affected bindings; no old approved flag reuse |
+| New product, origin, heading, movement, route/options or vehicle revision | Invalidate route approach, combined eligibility and consent; independently valid station observations remain historical |
+| Request cancel/reset/process death, policy/source authority/rights revocation | Clear active binding and consent; late callbacks cannot restore them |
+| Equal-version conflicting payload / version gap / partial source stream | Conflict or unknown coverage; receipt order cannot choose a winner |
+
+A source-level authoritative supersession/reconciliation is required to clear qualified conflict; a newer retrieval or user “yes” cannot. Reject out-of-order responses against request, incarnation and dependency generations. If a provider lacks authoritative revision ordering, use its approved complete-snapshot and freshness protocol; never fabricate a sequence.
+
+## 9. Dependency contract and atomic evaluation
+
+Frozen binding key B consists of provider subjects/incarnations + facility/address/coordinate revisions + CRS/operation/policy revisions + entrance/carriageway revision. Route key R adds origin/heading/options/vehicle/route/map/time/request generations. Product/access mode and observation IDs are explicit.
+
+| Dependent fact | Binding required / effect of change |
+|---|---|
+| PRICE | Exact Opinet incarnation/product/price basis and B for attachment to Kakao candidate. Identity change invalidates bound price; immutable original Opinet observation may remain unbound |
+| OPEN_NOW | Exact station incarnation/product/service/access/entrance and B; identity change invalidates attachment and assessment. Price never supplies it |
+| OPEN_AT_ARRIVAL | B + R + bounded arrival/service window and G3 source/policy revisions; route change invalidates |
+| DRIVING_ETA | B + R + requested target and qualified approach; summary for another/unknown entrance is unusable |
+| REACHABILITY / DETOUR | New qualified pre-refuelling route and current G1/report/context; no G4 result changes EMPTY G1 registry |
+| Ranking / local confirmation | Complete immutable evidence bundle plus B/R/report/request generation; any relevant change destroys pending consent |
+
+No circular proof: geometry/address establishes facility; authoritative entrance binds facility to road; route approach qualifies route; ETA then feeds G1 and G3 arrival. Reachability is not a prerequisite to proving identity. Price/operating facts cannot vote identity into existence.
+
+A later broker must check exact dependency versions and current time atomically before presenting and again before dispatch. Equal IDs without equal revisions are insufficient. Losing one required dependency makes the composed binding unusable. Never join facts from different incarnations into a favorable snapshot. This design grants no confirmation or navigation permission.
+
+## 10. Fail-closed state machine
+
+Apply the four states at facility and composite layers with layer/reason explicit; entrance/approach use SUPPORTED / NOT_SUPPORTED / UNKNOWN diagnostics.
+
+| State | Meaning | Current evidence projection |
+|---|---|---|
+| MATCHED | Exactly one fully qualified association for the declared layer/scope, fresh complete proof, no contradiction | VERIFIED / true for that scoped identity only |
+| UNMATCHED | No qualified association, missing evidence, proven distinct subject, or unusable approach; retain distinct reason | UNVERIFIED / null; STALE / null when previously usable evidence expired. Does not assert station nonexistent |
+| AMBIGUOUS | Multiple plausible associations or unresolved co-location/product/entrance/direction scope | UNVERIFIED / null |
+| CONFLICT | Relevant qualified records contradict ID/address/geometry/lifecycle/branch/direction and no authoritative resolution | CONFLICT / null |
+
+Evaluation order: validate input/provenance → collect relevant qualified contradictions → check multiplicity/scope → require complete approved dependencies → fresh unique MATCHED. Retain all reasons; CONFLICT dominates AMBIGUOUS, then UNMATCHED. Invalid/untrusted text is rejected, not promoted into an authoritative conflict. Known wrong pairs do not become ambiguous merely because many were searched.
+
+All states are recomputed from a versioned snapshot. MATCHED immediately transitions to a blocked state on invalidation; no sticky positive cache. Recovery requires full evidence under a new generation. Expired/conflicting proof cannot become current just because the rival source disappeared. Incomplete search/disambiguation coverage blocks positive uniqueness; “one returned candidate” is not proof no competing business exists.
+
+Do not add a global navigation authorization field to model output. Offline assessment authorization is always false, including synthetic MATCHED. Future local broker would still require the entire fuel floor and explicit consent.
+
+## 11. Synthetic contract matrix — PLANNED, NOT EXECUTED
+
+Use fictitious IDs/addresses/geometries and explicitly test-only policies. Numerical fixture values demonstrate mechanics only; no real station, city, current coordinate, CRS alias or live tolerance is packaged.
+
+| ID | Case | Expected result |
+|---|---|---|
+| G4-T01 | Empty live authority/CRS/identity/entrance registries | Composite UNMATCHED/UNVERIFIED; authorization false |
+| G4-T02 | Same text ID in different namespaces; leading zeros | Distinct subjects; strings preserved |
+| G4-T03 | Missing ID or requested/returned provider ID mismatch | Missing blocks; qualified mismatch CONFLICT |
+| G4-T04 | NFC/whitespace only variation | Lossless typed equivalence; raw retained |
+| G4-T05 | Main/sub building or lot number differs | No canonical collapse |
+| G4-T06 | Mountain/underground true, false, absent, unknown | Remain distinct; missing never false |
+| G4-T07 | Road number equals lot digits | No cross-type identity |
+| G4-T08 | Admin alias/rename with vs without effective official crosswalk | Qualified relation only / blocked |
+| G4-T09 | Legal dong vs administrative dong | No code interchange |
+| G4-T10 | Same address/name/phone/brand only | No positive join |
+| G4-T11 | Official full road-lot relation plus remaining qualified proof | Synthetic facility MATCHED |
+| G4-T12 | Kakao paired response/reverse geocode alone | No official equivalence or station proof |
+| G4-T13 | One-to-many parcel/building relation | Ambiguous until exact scope resolved |
+| G4-T14 | Co-located operators/gasoline-LPG split | No price/hours transfer |
+| G4-T15 | Same name/brand but opposite motorway branch | No direction collapse |
+| G4-T16 | Guessed KATEC=KTM/EPSG alias | CRS unqualified |
+| G4-T17 | Missing datum/projection/unit/axis/epoch applicability | Qualification rejected |
+| G4-T18 | Swapped axes, degree-meter mismatch, nonfinite/overflow | Invalid geometry; no heuristic repair |
+| G4-T19 | Out-of-area, missing grid, operation version changed | No fallback transform |
+| G4-T20 | Round trip succeeds but independent controls fail | Qualification rejected |
+| G4-T21 | Forward and inverse independent synthetic controls | Correct signed residual/metric report |
+| G4-T22 | Held-out set missing, same-source circular controls | Approval rejected |
+| G4-T23 | Bias/outlier/domain gap hidden by low RMSE | Cannot qualify |
+| G4-T24 | Threshold/policy absent or empirical max only | Live approval remains unavailable |
+| G4-T25 | Two plausible stations overlap uncertainty region | AMBIGUOUS, not nearest |
+| G4-T26 | Centroid/parcel/building/pedestrian point labeled entrance | Vehicle binding rejected |
+| G4-T27 | Qualified vehicle entry + business/product/directed road scope | Synthetic entrance support |
+| G4-T28 | Exit-only, barrier, restricted access, unsupported vehicle | Approach NOT_SUPPORTED or UNKNOWN; no authorization |
+| G4-T29 | Same facility, inaccessible current carriageway | Facility retained; composite blocked |
+| G4-T30 | Route success summary only | Terminal approach UNKNOWN |
+| G4-T31 | Origin angle treated as destination heading | Reject unsupported proof |
+| G4-T32 | Route terminal path snaps across divider/other entrance | Composite blocked |
+| G4-T33 | Full synthetic unique facility/entrance/legal approach proof | Composite MATCHED/VERIFIED; authorization false |
+| G4-T34 | Changed requested target or reused key from another request | Reject stale association |
+| G4-T35 | Relocation with unchanged IDs | Revoke association and all bound dependents |
+| G4-T36 | Closure/reopening/operator change/ID reuse | New lifecycle proof required; old incarnation unusable |
+| G4-T37 | Address/coordinate/detail revision changes | Bound price/open/route/consent invalidated |
+| G4-T38 | Entrance/route/origin/heading/options changes | Recompute approach/arrival/reachability/bundle |
+| G4-T39 | Refetch same old source; unknown source time/TTL | No age reset; unknown blocks |
+| G4-T40 | Just before / at / after earliest deadline | Other gates still apply / STALE / STALE |
+| G4-T41 | Clock rollback/reboot/unbounded time mapping | Invalidate active binding |
+| G4-T42 | Equal revision incompatible records; newer receipt only | CONFLICT; no convenient winner |
+| G4-T43 | Authoritative supersession vs unqualified user override | Reevaluate new generation / reject |
+| G4-T44 | Source rights/profile revoked; late callback after cancel | Discard; cannot restore binding |
+| G4-T45 | Mixed product/incarnation/B/R evidence bundle | No price/open/ETA attachment |
+| G4-T46 | Identity changes after consent before dispatch | Consent invalid; dispatch blocked |
+| G4-T47 | Model/web/user sets MATCHED/authenticated flags | No authority promotion |
+| G4-T48 | Synthetic policy submitted to runtime | Runtime remains disabled/empty |
+| G4-T49 | Invalid/untrusted record alongside qualified evidence | Reject input without inventing authoritative contradiction |
+| G4-T50 | Partial candidate coverage / hidden second business | Uniqueness unresolved |
+| G4-T51 | Secret/location/raw-error canaries | Only bounded redacted reasons |
+| G4-T52 | G2/G3 positive fixture while G1 EMPTY | Actual reachability unknown; fuel execution blocked |
+| G4-T53 | Existing G2 42/G3 52 cases and Android regressions | Preserve existing contracts |
+| G4-T54 | No credentials/network; import offline core | Tests complete offline; no provider/route registration |
+
+## 12. Unresolved gates and evidence collection
+
+| Gate | Closure evidence; current state |
+|---|---|
+| G4-ID | Provider ID lifecycle and branch/operator/product crosswalk, unique binding and update coverage; OPEN |
+| G4-ADDR | Current authoritative road/lot schema, effective crosswalk, scoped relation, entitlement/rights; OPEN |
+| G4-CRS | KNOC exact CRS definition and proven target/operation mapping; OPEN, no alias selected |
+| G4-CONTROL | Independent surveyed controls, held-out results, reviewed domain/accuracy/error budget and thresholds; OPEN, no measurements |
+| G4-ENTRY | Licensed/operator/road-authority vehicle entrance and directed carriageway/restriction evidence; OPEN |
+| G4-ROUTE | Provider terminal-path/snap semantics, legal connectivity and future KNSDK target preservation; OPEN |
+| G4-TIME | ID/address/coordinate/entrance source-time/change/expiry/reconciliation policy; OPEN, no numeric TTL |
+| G4-RIGHTS | Cross-provider association/derived data/cache/display/retention and actual quotas/fees; OPEN |
+| Existing G1/G2/G3/G5/G7 | All live gates remain OPEN; no synthetic suite can close them |
+
+Later acquisition must collect source-authorized redacted documentation/fixtures, verified official address relations and independently acquired control/entrance/topology evidence. No provider contact, application, contract acceptance, paid work, surveying or live API request in this Work. User confirmation cannot substitute for any missing source authority.
+
+Potential costs: licensed crosswalk/topology, survey/calibration, provider transformations/routing/geocoding, source change monitoring and CI. Amounts unknown; no subscription or resource authorized. Existing AWS costs continue. Future location/provider data flow needs G7 review; no extra user GPS/trail sent to models or stored in diagnostics. Do not publish proprietary datasets or keys with calibration evidence; use permissioned artifacts and nonsecret provenance references. Operational logs expose bounded reason/version/count metrics, not raw address/coordinates/route/secret.
+
+## 13. One minimum Sol implementation slice
+
+Select **FUEL-G4-A offline identity/entrance binding evaluator + non-model schema + G4-T01..G4-T54** using the existing Node test framework.
+
+Suggested files: backend/src/providers/station-identity-contract.mjs, backend/test/station-identity-contract.test.mjs, shared/contracts/fuel-station-identity-evidence.schema.json.
+
+Implement typed already-decoded evidence validation, conservative address component comparison, evidence-backed equivalence references, CRS/control-report qualification checks, layered facility/entrance/approach state machine, dependency/expiry/lifecycle invalidation and sanitized reasons. Consume precomputed transform/terminal-path observations from injected test fixtures; do not implement real transformation, geocoding, surveying or provider transport. Approval registry empty and live path disabled. Synthetic approval is opt-in test-only; caller-supplied approval booleans cannot confer authority.
+
+Keep this module separate from current G2/G3 runtime interfaces. Their existing boolean/synthetic identity inputs are test scaffolding, not live G4 certificates. Test projections/adapters with fakes where useful, without activating production wiring or weakening old tests. No model schema, Android, AWS, credentials, HTTP routes, recommendation/confirmation/navigation. Run G4 matrix and existing backend/Android regression CI in the later Sol Work; no physical test is needed for this pure offline slice. CURRENT_HANDOFF owns the sole active next task.
+
+## 14. Verification record
+
+Supplied main confirmed; requested documents fetched in order; tree, G2/G3 identity boundaries, Android ETA helper and workflow inspected. No AGENTS.md found. GitHub Actions 35577277958 completed SUCCESS at 279fc0038cfb2359249d9f9d9f2381f3e104a018; comparison to inspected main changes docs only. Existing 105-backend-test and Android regression/build PASS evidence preserved. G4's 54 cases are PLANNED, not executed. Docs-only changes do not trigger the path-filtered workflow.
+
+AWS Core successfully read identity/stack/function metadata only: account 068542298465, ap-northeast-2, existing asra-model-interpreter-dev UPDATE_COMPLETE, Lambda Active/Successful. No secrets/log values, invocations, AWS changes, provider implementation or deployments.
