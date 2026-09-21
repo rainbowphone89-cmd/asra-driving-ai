@@ -1,23 +1,19 @@
 export const PROVIDER_CLOUD_CONTRACT_VERSION = "fuel-provider-cloud-evidence.v1";
 
 export const LIVE_CLOUD_REGISTRY = Object.freeze({
-  enabled: false,
-  approvedProfiles: Object.freeze([]),
+  live_enabled: false,
+  approved_profiles: Object.freeze([]),
 });
 
-export const CloudDecision = Object.freeze({
-  ADMITTED_OFFLINE: "ADMITTED_OFFLINE",
-  BLOCKED: "BLOCKED",
-  UNKNOWN: "UNKNOWN",
-  DISABLED: "DISABLED",
-});
-
-export const CostStatus = Object.freeze({
-  KNOWN: "KNOWN",
-  ESTIMATED_WITH_APPROVED_BOUND: "ESTIMATED_WITH_APPROVED_BOUND",
-  UNKNOWN: "UNKNOWN",
+export const Decision = Object.freeze({
+  ADMIT_SIMULATED: "ADMIT_SIMULATED",
+  DENY: "DENY",
+  REPLAY_STATUS: "REPLAY_STATUS",
+  REQUEST_MISMATCH: "REQUEST_MISMATCH",
+  RESULT_EXPIRED: "RESULT_EXPIRED",
+  QUOTA_UNAVAILABLE: "QUOTA_UNAVAILABLE",
+  COST_UNKNOWN: "COST_UNKNOWN",
   PARTIAL: "PARTIAL",
-  PENDING_RECONCILIATION: "PENDING_RECONCILIATION",
 });
 
 export const AttemptState = Object.freeze({
@@ -29,957 +25,417 @@ export const AttemptState = Object.freeze({
   RELEASED: "RELEASED",
 });
 
-export const ProviderOperation = Object.freeze({
-  OPINET_NEARBY: "OPINET_NEARBY",
-  OPINET_DETAIL: "OPINET_DETAIL",
-  KAKAO_FUEL_SEARCH: "KAKAO_FUEL_SEARCH",
-  IDENTITY_RESOLUTION: "IDENTITY_RESOLUTION",
-  OPERATING_STATUS: "OPERATING_STATUS",
-  ROUTE_OBSERVATION: "ROUTE_OBSERVATION",
-  CANCEL_STATUS: "CANCEL_STATUS",
+const OPS = Object.freeze({
+  OPINET_NEARBY: {
+    device: new Set(["schema_version","operation","nonce","context_generation","purpose","point","accuracy_m","sample_age_ms","origin_revision","product","search_scope"]),
+    provider: new Set(["katec_x","katec_y","radius","product","sort","format"]),
+  },
+  OPINET_DETAIL: {
+    device: new Set(["schema_version","operation","nonce","context_generation","purpose","station_handles","product"]),
+    provider: new Set(["uni_ids","format"]),
+  },
+  G3_OPERATING: {
+    device: new Set(["schema_version","operation","nonce","context_generation","purpose","station_handle","product","date_scope"]),
+    provider: new Set(["station_id","product","date_scope"]),
+  },
+  G4_TRANSFORM: {
+    device: new Set(["schema_version","operation","nonce","context_generation","purpose","station_handle","address_or_crs_tuple"]),
+    provider: new Set(["address_or_crs_tuple"]),
+  },
+  G6_ROUTE: {
+    device: new Set(["schema_version","operation","nonce","context_generation","purpose","origin","heading","origin_age_ms","station_ingress","station_egress","final_destination","remaining_stops","route_options","pair_revision"]),
+    provider: new Set(["origin","destination","waypoints","route_options","departure_context"]),
+  },
+  STATUS: {
+    device: new Set(["schema_version","operation","nonce","context_generation","purpose","request_handle"]),
+    provider: new Set([]),
+  },
 });
 
-const COMMON_KEYS = new Set([
-  "schema_version",
-  "operation",
-  "nonce",
-  "context_generation",
-  "purpose",
+const FORBIDDEN_FIELDS = new Set([
+  "transcript","raw_audio","audio","user_range","knsdk_state","full_sdk_object","travelled_trace",
+  "provider_url","provider_headers","provider_key","certkey","secret_arn","authorization",
+  "retry_policy","billing_count","raw_provider_response","model_payload","route_history",
 ]);
 
-const OPERATION_KEYS = Object.freeze({
-  OPINET_NEARBY: new Set([
-    "point",
-    "accuracy_m",
-    "sample_age_ms",
-    "origin_revision",
-    "product",
-    "search_radius_m",
-    "search_scope",
-  ]),
-  OPINET_DETAIL: new Set([
-    "station_handles",
-    "product",
-  ]),
-  KAKAO_FUEL_SEARCH: new Set([
-    "point",
-    "accuracy_m",
-    "sample_age_ms",
-    "origin_revision",
-    "product",
-    "search_radius_m",
-    "search_scope",
-    "query_enum",
-  ]),
-  IDENTITY_RESOLUTION: new Set([
-    "candidate_address",
-    "crs_tuple",
-    "station_handle",
-  ]),
-  OPERATING_STATUS: new Set([
-    "station_handle",
-    "product",
-    "date_from",
-    "date_to",
-  ]),
-  ROUTE_OBSERVATION: new Set([
-    "origin",
-    "heading",
-    "origin_sample_age_ms",
-    "station_ingress",
-    "station_egress",
-    "destination",
-    "remaining_stops",
-    "route_options",
-    "pair_revision",
-    "request_generation",
-  ]),
-  CANCEL_STATUS: new Set([
-    "request_handle",
-    "request_generation",
-  ]),
-});
-
-const REQUIRED_KEYS = Object.freeze({
-  OPINET_NEARBY: ["point","accuracy_m","sample_age_ms","origin_revision","product","search_radius_m","search_scope"],
-  OPINET_DETAIL: ["station_handles","product"],
-  KAKAO_FUEL_SEARCH: ["point","accuracy_m","sample_age_ms","origin_revision","product","search_radius_m","search_scope","query_enum"],
-  IDENTITY_RESOLUTION: ["candidate_address","crs_tuple","station_handle"],
-  OPERATING_STATUS: ["station_handle","product","date_from","date_to"],
-  ROUTE_OBSERVATION: ["origin","heading","origin_sample_age_ms","station_ingress","station_egress","destination","remaining_stops","route_options","pair_revision","request_generation"],
-  CANCEL_STATUS: ["request_handle","request_generation"],
-});
-
-const FORBIDDEN_KEYS = new Set([
-  "transcript",
-  "raw_audio",
-  "range",
-  "range_input",
-  "knsdk_state",
-  "full_sdk_object",
-  "travelled_trace",
-  "travelled_path",
-  "route_path",
-  "provider_url",
-  "url",
-  "host",
-  "headers",
-  "authorization",
-  "api_key",
-  "certkey",
-  "secret",
-  "secret_arn",
-  "provider_secret",
-  "model_payload",
-  "provider_payload",
-  "source_authority",
-  "quota_override",
-  "cost_override",
-  "entitlement_override",
+const RIGHTS_ACTIONS = ["commercial","display","cache","derived","join","redistribution","retention"];
+const SAFE_REASONS = new Set([
+  "PROVIDER_DISABLED","AUTH_REQUIRED","REPLAY_REJECTED","REQUEST_MISMATCH","PURPOSE_DENIED",
+  "RIGHTS_UNKNOWN","ENTITLEMENT_UNKNOWN","INPUT_LIMIT","FANOUT_LIMIT","QUOTA_UNAVAILABLE",
+  "QUOTA_EXHAUSTED","ATTEMPT_UNCERTAIN","CIRCUIT_OPEN","PROVIDER_TIMEOUT","PROVIDER_SCHEMA",
+  "CACHE_EXPIRED","EVIDENCE_STALE","COST_UNKNOWN","CONTEXT_CHANGED","RESULT_EXPIRED",
+  "RIGHTS_DENIED","RETENTION_UNAPPROVED","LIVE_REGISTRY_EMPTY","AUTH_INVALID","TERMS_REVOKED",
 ]);
 
-const DIAGNOSTIC_KEYS = new Set([
-  "event",
-  "operation",
-  "environment",
-  "logical_request_id",
-  "session_alias",
-  "policy_epoch",
-  "adapter_epoch",
-  "reason",
-  "status",
-  "attempt_index",
-  "reserved_units",
-  "attempted_units",
-  "settled_units",
-  "cache_outcome",
-  "latency_ms",
-  "response_bytes",
-  "cost_status",
-  "endpoint_alias",
-]);
-
-const LOW_CARDINAL_METRIC_KEYS = new Set([
-  "provider",
-  "operation",
-  "environment",
-  "status",
-  "reason",
-  "cost_status",
-  "cache_outcome",
-]);
-
-const SAFE_ERROR_CODES = new Set([
-  "PROVIDER_DISABLED",
-  "AUTH_REQUIRED",
-  "REPLAY_REJECTED",
-  "REQUEST_MISMATCH",
-  "PURPOSE_DENIED",
-  "RIGHTS_UNKNOWN",
-  "ENTITLEMENT_UNKNOWN",
-  "INPUT_LIMIT",
-  "FANOUT_LIMIT",
-  "QUOTA_UNAVAILABLE",
-  "QUOTA_EXHAUSTED",
-  "ATTEMPT_UNCERTAIN",
-  "CIRCUIT_OPEN",
-  "PROVIDER_TIMEOUT",
-  "PROVIDER_SCHEMA",
-  "CACHE_EXPIRED",
-  "EVIDENCE_STALE",
-  "COST_UNKNOWN",
-  "CONTEXT_CHANGED",
-  "RESULT_EXPIRED",
-  "SOURCE_UNAVAILABLE",
-  "NETWORK_ERROR",
-  "AUTH_DENIED",
-  "RATE_LIMITED",
-]);
-
-function plainObject(v) {
-  return v !== null && typeof v === "object" && !Array.isArray(v);
-}
-
-function uniq(v) {
-  return [...new Set(v)];
-}
-
-function block(reasons, extra = {}) {
+function plain(v){ return v!==null && typeof v==="object" && !Array.isArray(v); }
+function uniq(a){ return [...new Set(a)]; }
+function safeReason(r){ return SAFE_REASONS.has(r)?r:"PROVIDER_SCHEMA"; }
+function deny(reason, extra={}) {
   return {
-    decision: CloudDecision.BLOCKED,
+    contract_version: PROVIDER_CLOUD_CONTRACT_VERSION,
+    decision: Decision.DENY,
     dispatch_allowed: false,
     execution_authorized: false,
-    reasons: uniq(reasons),
+    reasons: [safeReason(reason)],
     ...extra,
   };
 }
-
-function admitted(extra = {}) {
+function admitted(extra={}) {
   return {
-    decision: CloudDecision.ADMITTED_OFFLINE,
+    contract_version: PROVIDER_CLOUD_CONTRACT_VERSION,
+    decision: Decision.ADMIT_SIMULATED,
     dispatch_allowed: false,
     execution_authorized: false,
     reasons: [],
     ...extra,
   };
 }
+function depth(value, level=0){
+  if(level>64) return level;
+  if(Array.isArray(value)) return value.reduce((m,v)=>Math.max(m,depth(v,level+1)),level);
+  if(plain(value)) return Object.values(value).reduce((m,v)=>Math.max(m,depth(v,level+1)),level);
+  return level;
+}
+function stringTooLong(value,max){
+  if(typeof value==="string") return [...value].length>max;
+  if(Array.isArray(value)) return value.some(v=>stringTooLong(v,max));
+  if(plain(value)) return Object.values(value).some(v=>stringTooLong(v,max));
+  return false;
+}
+function arrayTooLong(value,max){
+  if(Array.isArray(value)){
+    if(value.length>max) return true;
+    return value.some(v=>arrayTooLong(v,max));
+  }
+  if(plain(value)) return Object.values(value).some(v=>arrayTooLong(v,max));
+  return false;
+}
+function containsForbidden(value){
+  if(!plain(value)) return false;
+  for(const [k,v] of Object.entries(value)){
+    if(FORBIDDEN_FIELDS.has(k)) return true;
+    if(plain(v)&&containsForbidden(v)) return true;
+    if(Array.isArray(v)&&v.some(x=>plain(x)&&containsForbidden(x))) return true;
+  }
+  return false;
+}
+function stable(value){
+  if(Array.isArray(value)) return "["+value.map(stable).join(",")+"]";
+  if(plain(value)) return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stable(value[k])).join(",")+"}";
+  return JSON.stringify(value);
+}
+export function opaqueCommitment(value, keyedAlias="test-key-alias"){
+  const s=keyedAlias+"|"+stable(value);
+  let h=2166136261;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return "kc:"+((h>>>0).toString(16).padStart(8,"0"));
+}
 
-function unknown(reasons, extra = {}) {
+export function projectDeviceRequest(input, limits){
+  if(!plain(input)) return deny("PROVIDER_SCHEMA");
+  const op=OPS[input.operation];
+  if(!op) return deny("PROVIDER_SCHEMA");
+  const keys=Object.keys(input);
+  if(keys.some(k=>FORBIDDEN_FIELDS.has(k))) return deny("PROVIDER_SCHEMA");
+  if(keys.some(k=>!op.device.has(k))) return deny("PROVIDER_SCHEMA");
+  if(containsForbidden(input)) return deny("PROVIDER_SCHEMA");
+  if(!plain(limits) || !Number.isInteger(limits.max_bytes) || !Number.isInteger(limits.max_depth) || !Number.isInteger(limits.max_array) || !Number.isInteger(limits.max_string)){
+    return deny("INPUT_LIMIT");
+  }
+  const bytes=Buffer.byteLength(JSON.stringify(input));
+  if(bytes>limits.max_bytes || depth(input)>limits.max_depth || stringTooLong(input,limits.max_string) || arrayTooLong(input,limits.max_array)){
+    return deny("INPUT_LIMIT");
+  }
+  if(!input.purpose) return deny("PURPOSE_DENIED");
+  const projected={};
+  for(const key of op.device) if(key in input) projected[key]=input[key];
+  return admitted({operation:input.operation,device_projection:projected});
+}
+
+export function buildProviderProjection(operation, normalized){
+  const op=OPS[operation];
+  if(!op) return deny("PROVIDER_SCHEMA");
+  const projected={};
+  for(const k of op.provider) if(k in normalized) projected[k]=normalized[k];
+  return admitted({operation,provider_projection:projected});
+}
+
+export function validatePurposeConsent({purposeProfile,userAllowed=true}){
+  if(!plain(purposeProfile) || purposeProfile.approved!==true) return deny("PURPOSE_DENIED");
+  if(userAllowed!==true) return deny("PURPOSE_DENIED",{preserve_existing_navigation:true});
+  return admitted({purpose_profile_version:purposeProfile.version??null});
+}
+
+export function validateAuthProof(proof, expected){
+  if(!plain(proof) || proof.static_dev_token===true) return deny("AUTH_REQUIRED");
+  const fields=["issuer","audience","signature_valid","not_expired","scope","principal","session","method","path","body_commitment","nonce","context_generation"];
+  if(fields.some(k=>proof[k]==null)) return deny("AUTH_INVALID");
+  if(
+    proof.issuer!==expected.issuer || proof.audience!==expected.audience ||
+    proof.signature_valid!==true || proof.not_expired!==true ||
+    proof.scope!==expected.scope || proof.principal!==expected.principal ||
+    proof.session!==expected.session || proof.method!==expected.method ||
+    proof.path!==expected.path || proof.body_commitment!==expected.body_commitment ||
+    proof.nonce!==expected.nonce || proof.context_generation!==expected.context_generation
+  ) return deny("AUTH_INVALID");
+  return admitted({principal_alias:expected.principal,session_alias:expected.session});
+}
+
+export function validatePinnedTransport(request, policy){
+  if(!plain(policy) || policy.approved!==true) return deny("PROVIDER_DISABLED");
+  if(!plain(request)) return deny("PROVIDER_SCHEMA");
+  if(request.client_supplied_url || request.client_supplied_headers || request.client_supplied_secret_ref) return deny("PROVIDER_SCHEMA");
+  if(request.scheme!=="https" || request.redirected===true || request.host!==policy.host || request.port!==443) return deny("PROVIDER_SCHEMA");
+  if(request.private_address===true || request.loopback===true || request.link_local===true || request.dns_rebinding===true) return deny("PROVIDER_SCHEMA");
+  return admitted({endpoint_alias:policy.endpoint_alias});
+}
+
+export function evaluateRights(rights, action, nowEpochMs){
+  if(!plain(rights) || rights.approved!==true || rights.revoked===true) return deny("RIGHTS_UNKNOWN");
+  if(Number.isFinite(rights.valid_until_epoch_ms) && nowEpochMs>=rights.valid_until_epoch_ms) return deny("TERMS_REVOKED");
+  if(!RIGHTS_ACTIONS.includes(action)) return deny("RIGHTS_UNKNOWN");
+  const state=rights.permissions?.[action];
+  if(state==="ALLOWED") return admitted({rights_profile_version:rights.version??null});
+  if(state==="DENIED") return deny("RIGHTS_DENIED");
+  return deny("RIGHTS_UNKNOWN");
+}
+
+export function evaluateEntitlement(entitlement, operation){
+  if(!plain(entitlement) || entitlement.approved!==true || entitlement.revoked===true) return deny("ENTITLEMENT_UNKNOWN");
+  if(!Array.isArray(entitlement.operations) || !entitlement.operations.includes(operation)) return deny("ENTITLEMENT_UNKNOWN");
+  if(entitlement.reset_semantics_known!==true || entitlement.failure_accounting_known!==true) return deny("ENTITLEMENT_UNKNOWN");
+  return admitted({entitlement_epoch:entitlement.epoch});
+}
+
+export function sanitizeDiagnostic(input={}){
+  const reason=safeReason(input.reason??"PROVIDER_SCHEMA");
   return {
-    decision: CloudDecision.UNKNOWN,
-    dispatch_allowed: false,
-    execution_authorized: false,
-    reasons: uniq(reasons),
-    ...extra,
+    event: typeof input.event==="string"?input.event.slice(0,64):"PROVIDER_EVENT",
+    operation: typeof input.operation==="string"?input.operation.slice(0,64):null,
+    environment: typeof input.environment==="string"?input.environment.slice(0,32):null,
+    logical_request_id: typeof input.logical_request_id==="string"?input.logical_request_id.slice(0,80):null,
+    session_ref: typeof input.session_ref==="string"?input.session_ref.slice(0,80):null,
+    policy_epoch: typeof input.policy_epoch==="string"?input.policy_epoch.slice(0,64):null,
+    reason,
+    attempt_index: Number.isInteger(input.attempt_index)?input.attempt_index:null,
+    reserved_units: Number.isInteger(input.reserved_units)?input.reserved_units:null,
+    attempted_units: Number.isInteger(input.attempted_units)?input.attempted_units:null,
+    settled_units: Number.isInteger(input.settled_units)?input.settled_units:null,
+    cache_outcome: ["HIT","MISS","BYPASS",null].includes(input.cache_outcome)?input.cache_outcome:null,
+    cost_status: ["KNOWN","ESTIMATED_WITH_APPROVED_BOUND","UNKNOWN","PENDING_RECONCILIATION","PARTIAL",null].includes(input.cost_status)?input.cost_status:null,
   };
 }
 
-function jsonByteLength(value) {
-  return Buffer.byteLength(JSON.stringify(value), "utf8");
-}
-
-function maxDepth(value, depth = 0) {
-  if (value === null || typeof value !== "object") return depth;
-  const next = depth + 1;
-  if (Array.isArray(value)) {
-    return value.reduce((m, v) => Math.max(m, maxDepth(v, next)), next);
-  }
-  return Object.values(value).reduce((m, v) => Math.max(m, maxDepth(v, next)), next);
-}
-
-function inspectBounds(value, profile, state = { arrays: 0, strings: 0 }) {
-  if (typeof value === "string") {
-    if (value.length > profile.max_string_chars) state.strings += 1;
-    return state;
-  }
-  if (Array.isArray(value)) {
-    if (value.length > profile.max_array_items) state.arrays += 1;
-    for (const item of value) inspectBounds(item, profile, state);
-    return state;
-  }
-  if (plainObject(value)) {
-    for (const item of Object.values(value)) inspectBounds(item, profile, state);
-  }
-  return state;
-}
-
-function scanForbidden(value, path = "$", hits = []) {
-  if (Array.isArray(value)) {
-    value.forEach((v, i) => scanForbidden(v, path + "[" + i + "]", hits));
-    return hits;
-  }
-  if (!plainObject(value)) return hits;
-  for (const [key, val] of Object.entries(value)) {
-    if (FORBIDDEN_KEYS.has(key)) hits.push(path + "." + key);
-    scanForbidden(val, path + "." + key, hits);
-  }
-  return hits;
-}
-
-function commonEnvelopeValid(envelope) {
-  return (
-    envelope.schema_version === PROVIDER_CLOUD_CONTRACT_VERSION &&
-    typeof envelope.nonce === "string" &&
-    envelope.nonce.length > 0 &&
-    Number.isSafeInteger(envelope.context_generation) &&
-    envelope.context_generation >= 0 &&
-    typeof envelope.purpose === "string" &&
-    envelope.purpose.length > 0
-  );
-}
-
-function allowedKeysForOperation(operation) {
-  const op = OPERATION_KEYS[operation];
-  if (!op) return null;
-  return new Set([...COMMON_KEYS, ...op]);
-}
-
-export function projectProviderRequest(envelope, profile, { allowSynthetic = false } = {}) {
-  if (!plainObject(envelope)) return block(["REQUEST_NOT_OBJECT"]);
-  if (!Object.values(ProviderOperation).includes(envelope.operation)) return block(["OPERATION_UNKNOWN"]);
-  if (!commonEnvelopeValid(envelope)) return block(["COMMON_ENVELOPE_INVALID"]);
-  if (
-    !plainObject(profile) ||
-    profile.approved !== true ||
-    (profile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
-  ) return unknown(["REQUEST_PROFILE_UNAPPROVED"]);
-  if (
-    !Number.isSafeInteger(profile.max_body_bytes) ||
-    !Number.isSafeInteger(profile.max_depth) ||
-    !Number.isSafeInteger(profile.max_array_items) ||
-    !Number.isSafeInteger(profile.max_string_chars) ||
-    !Number.isSafeInteger(profile.max_fanout)
-  ) return unknown(["REQUEST_LIMIT_POLICY_UNCONFIGURED"]);
-
-  if (envelope.compressed === true) return block(["COMPRESSED_BODY_REJECTED"]);
-  if (jsonByteLength(envelope) > profile.max_body_bytes) return block(["INPUT_LIMIT"]);
-  if (maxDepth(envelope) > profile.max_depth) return block(["INPUT_LIMIT"]);
-
-  const bounded = inspectBounds(envelope, profile);
-  if (bounded.arrays > 0 || bounded.strings > 0) return block(["INPUT_LIMIT"]);
-
-  const forbidden = scanForbidden(envelope);
-  if (forbidden.length > 0) return block(["FORBIDDEN_FIELD"]);
-
-  const allowed = allowedKeysForOperation(envelope.operation);
-  const unexpected = Object.keys(envelope).filter((k) => !allowed.has(k));
-  if (unexpected.length > 0) return block(["UNEXPECTED_FIELD"]);
-
-  const required = REQUIRED_KEYS[envelope.operation];
-  if (required.some((k) => envelope[k] == null)) return block(["REQUIRED_FIELD_MISSING"]);
-
-  if (Array.isArray(envelope.station_handles) && envelope.station_handles.length > profile.max_fanout) {
-    return block(["FANOUT_LIMIT"]);
-  }
-  if (Array.isArray(envelope.remaining_stops) && envelope.remaining_stops.length > profile.max_fanout) {
-    return block(["FANOUT_LIMIT"]);
-  }
-
-  const providerPayload = {};
-  switch (envelope.operation) {
-    case ProviderOperation.OPINET_NEARBY:
-      Object.assign(providerPayload, {
-        point: envelope.point,
-        product: envelope.product,
-        search_radius_m: envelope.search_radius_m,
-        search_scope: envelope.search_scope,
-      });
-      break;
-    case ProviderOperation.OPINET_DETAIL:
-      Object.assign(providerPayload, {
-        station_handles: envelope.station_handles,
-        product: envelope.product,
-      });
-      break;
-    case ProviderOperation.KAKAO_FUEL_SEARCH:
-      Object.assign(providerPayload, {
-        point: envelope.point,
-        product: envelope.product,
-        search_radius_m: envelope.search_radius_m,
-        search_scope: envelope.search_scope,
-        query_enum: envelope.query_enum,
-      });
-      break;
-    case ProviderOperation.IDENTITY_RESOLUTION:
-      Object.assign(providerPayload, {
-        candidate_address: envelope.candidate_address,
-        crs_tuple: envelope.crs_tuple,
-        station_handle: envelope.station_handle,
-      });
-      break;
-    case ProviderOperation.OPERATING_STATUS:
-      Object.assign(providerPayload, {
-        station_handle: envelope.station_handle,
-        product: envelope.product,
-        date_from: envelope.date_from,
-        date_to: envelope.date_to,
-      });
-      break;
-    case ProviderOperation.ROUTE_OBSERVATION:
-      Object.assign(providerPayload, {
-        origin: envelope.origin,
-        heading: envelope.heading,
-        station_ingress: envelope.station_ingress,
-        station_egress: envelope.station_egress,
-        destination: envelope.destination,
-        remaining_stops: envelope.remaining_stops,
-        route_options: envelope.route_options,
-        pair_revision: envelope.pair_revision,
-      });
-      break;
-    case ProviderOperation.CANCEL_STATUS:
-      Object.assign(providerPayload, {
-        request_handle: envelope.request_handle,
-        request_generation: envelope.request_generation,
-      });
-      break;
-  }
-
-  return admitted({
-    operation: envelope.operation,
-    provider_payload: providerPayload,
-    purpose: envelope.purpose,
-    context_generation: envelope.context_generation,
-    nonce: envelope.nonce,
-  });
-}
-
-export function validateInterpreterEnvelope(envelope) {
-  if (!plainObject(envelope)) return block(["MODEL_ENVELOPE_INVALID"]);
-  const forbidden = scanForbidden(envelope);
-  const explicit = ["point","origin","destination","route","evidence","station","provider_response","range_input","knsdk_state"];
-  const hits = [...forbidden, ...explicit.filter((k) => Object.prototype.hasOwnProperty.call(envelope, k))];
-  if (hits.length > 0) return block(["MODEL_DATA_PLANE_VIOLATION"]);
-  if (typeof envelope.transcript !== "string") return block(["MODEL_TRANSCRIPT_MISSING"]);
-  return admitted({ model_payload: { transcript: envelope.transcript } });
-}
-
-export function validateProviderTarget(target, approved) {
-  if (!plainObject(target) || !plainObject(approved)) return block(["PROVIDER_TARGET_UNAPPROVED"]);
-  if (target.scheme !== "https") return block(["PLAINTEXT_OR_SCHEME_REJECTED"]);
-  if (target.redirect === true) return block(["REDIRECT_REJECTED"]);
-  if (target.host !== approved.host) return block(["HOST_NOT_ALLOWLISTED"]);
-  if (target.port != null && target.port !== 443) return block(["PORT_NOT_ALLOWLISTED"]);
-  if (target.userinfo || target.fragment) return block(["URL_COMPONENT_REJECTED"]);
-  if (["PRIVATE","LOOPBACK","LINK_LOCAL"].includes(target.ip_class)) return block(["PRIVATE_TARGET_REJECTED"]);
-  return admitted({ endpoint_alias: approved.endpoint_alias });
-}
-
-export function validateAuthProof(proof, expected, nowEpochMs) {
-  if (!plainObject(proof) || !plainObject(expected)) return block(["AUTH_REQUIRED"]);
-  if (proof.token_type === "STATIC_DEV") return block(["AUTH_REQUIRED"]);
-  if (proof.verified !== true) return block(["AUTH_REQUIRED"]);
-  if (
-    proof.issuer !== expected.issuer ||
-    proof.audience !== expected.audience ||
-    proof.scope !== expected.scope ||
-    proof.principal !== expected.principal ||
-    proof.session !== expected.session
-  ) return block(["AUTH_REQUIRED"]);
-  if (!Number.isFinite(proof.expires_at_epoch_ms) || nowEpochMs >= proof.expires_at_epoch_ms) return block(["AUTH_REQUIRED"]);
-  return admitted({ principal: proof.principal, session: proof.session });
-}
-
-export function validateBoundProof(proof, expected) {
-  if (!plainObject(proof) || proof.verified !== true) return block(["REPLAY_REJECTED"]);
-  const keys = ["method","path","body_commitment","nonce","context_generation","principal","session"];
-  if (keys.some((k) => proof[k] !== expected[k])) return block(["REQUEST_MISMATCH"]);
-  return admitted();
-}
-
-export function validateKeyedCommitment(record) {
-  if (!plainObject(record)) return block(["REPLAY_REJECTED"]);
-  if (record.keyed !== true || typeof record.commitment !== "string" || !record.commitment) return block(["REPLAY_REJECTED"]);
-  if (record.plain_coordinate_digest === record.commitment) return block(["REPLAY_REJECTED"]);
-  if ("coordinates" in record || "point" in record || "route" in record) return block(["REPLAY_REJECTED"]);
-  return admitted();
+export function lowCardinalityMetricLabels(input={}){
+  return {
+    provider_alias: typeof input.provider_alias==="string"?input.provider_alias.slice(0,40):null,
+    endpoint_alias: typeof input.endpoint_alias==="string"?input.endpoint_alias.slice(0,40):null,
+    outcome: typeof input.outcome==="string"?input.outcome.slice(0,40):null,
+    environment: typeof input.environment==="string"?input.environment.slice(0,20):null,
+  };
 }
 
 export class FakeReplayStore {
-  constructor({ available = true } = {}) {
-    this.available = available;
-    this.records = new Map();
+  constructor(){ this.map=new Map(); this.available=true; }
+  checkAndPut({key,commitment,session,principal,status="PENDING"}){
+    if(!this.available) return {ok:false,reason:"REPLAY_REJECTED"};
+    const old=this.map.get(key);
+    if(!old){ const rec={commitment,session,principal,status}; this.map.set(key,rec); return {ok:true,state:"NEW",record:rec}; }
+    if(old.commitment!==commitment) return {ok:false,reason:"REQUEST_MISMATCH"};
+    if(old.session!==session || old.principal!==principal) return {ok:false,reason:"REPLAY_REJECTED"};
+    return {ok:true,state:"DUPLICATE",record:old};
   }
+  complete(key,resultRetained=true){ const r=this.map.get(key); if(r){r.status="COMPLETE";r.result_retained=resultRetained;} }
+}
 
-  begin({ principal, session, nonce, body_commitment, context_generation, method, path }) {
-    if (!this.available) return block(["REPLAY_STORE_UNAVAILABLE"]);
-    const key = principal + "|" + nonce;
-    const existing = this.records.get(key);
-    const next = { principal, session, nonce, body_commitment, context_generation, method, path, status: "PENDING" };
-    if (!existing) {
-      this.records.set(key, next);
-      return admitted({ replay_state: "NEW", new_reservation_allowed: true });
+export function replayDecision(store,args){
+  if(!store?.available) return deny("REPLAY_REJECTED");
+  const r=store.checkAndPut(args);
+  if(!r.ok) return r.reason==="REQUEST_MISMATCH"
+    ? {...deny("REQUEST_MISMATCH"),decision:Decision.REQUEST_MISMATCH}
+    : deny("REPLAY_REJECTED");
+  if(r.state==="DUPLICATE"){
+    if(r.record.status==="COMPLETE" && r.record.result_retained===false) return {...deny("RESULT_EXPIRED"),decision:Decision.RESULT_EXPIRED};
+    return {
+      contract_version:PROVIDER_CLOUD_CONTRACT_VERSION,decision:Decision.REPLAY_STATUS,
+      dispatch_allowed:false,execution_authorized:false,reasons:[],status:r.record.status,
+    };
+  }
+  return admitted({replay_state:"NEW"});
+}
+
+export class FakeQuotaLedger {
+  constructor(){ this.windows=new Map(); this.attempts=new Map(); this.available=true; this.ownerCounter=0; }
+  configureWindow(key,{remaining,reset_known=true,timezone_known=true,burst_known=true,external_usage_known=true,money_remaining=null}){
+    this.windows.set(key,{remaining,reset_known,timezone_known,burst_known,external_usage_known,money_remaining});
+  }
+  reserve({attempt_id,window_key,units,money_bound=0,session_budget=null,session_used=0,owner=null}){
+    if(!this.available) return {ok:false,reason:"QUOTA_UNAVAILABLE"};
+    if(this.attempts.has(attempt_id)) return {ok:true,duplicate:true,attempt:this.attempts.get(attempt_id)};
+    const w=this.windows.get(window_key);
+    if(!w || !w.reset_known || !w.timezone_known || !w.burst_known || !w.external_usage_known) return {ok:false,reason:"QUOTA_UNAVAILABLE"};
+    if(!Number.isInteger(units)||units<0 || !Number.isFinite(money_bound)||money_bound<0) return {ok:false,reason:"QUOTA_UNAVAILABLE"};
+    if(w.remaining<units) return {ok:false,reason:"QUOTA_EXHAUSTED"};
+    if(w.money_remaining!=null && w.money_remaining<money_bound) return {ok:false,reason:"COST_UNKNOWN"};
+    if(session_budget!=null && session_used+money_bound>session_budget) return {ok:false,reason:"COST_UNKNOWN"};
+    w.remaining-=units;
+    if(w.money_remaining!=null) w.money_remaining-=money_bound;
+    const attempt={attempt_id,window_key,units,money_bound,state:AttemptState.RESERVED,owner:owner??("owner-"+(++this.ownerCounter)),fence:this.ownerCounter,settled:false};
+    this.attempts.set(attempt_id,attempt);
+    return {ok:true,attempt};
+  }
+  dispatchCommit(attempt_id,owner){
+    const a=this.attempts.get(attempt_id);
+    if(!a || a.owner!==owner || a.state!==AttemptState.RESERVED) return {ok:false,reason:"ATTEMPT_UNCERTAIN"};
+    a.state=AttemptState.DISPATCH_COMMITTED;
+    return {ok:true,attempt:a};
+  }
+  settleKnown(attempt_id,{charged_units,cost_amount_decimal=null}={}){
+    const a=this.attempts.get(attempt_id);
+    if(!a) return {ok:false};
+    if(a.settled) return {ok:true,duplicate:true,attempt:a};
+    a.state=AttemptState.SETTLED_KNOWN;a.settled=true;a.charged_units=charged_units;a.cost_amount_decimal=cost_amount_decimal;
+    return {ok:true,attempt:a};
+  }
+  settleUncertain(attempt_id){
+    const a=this.attempts.get(attempt_id);
+    if(!a) return {ok:false};
+    if(a.settled) return {ok:true,duplicate:true,attempt:a};
+    a.state=AttemptState.SETTLED_UNCERTAIN;a.settled=true;return {ok:true,attempt:a};
+  }
+  release(attempt_id,owner){
+    const a=this.attempts.get(attempt_id), w=a?this.windows.get(a.window_key):null;
+    if(!a || a.owner!==owner || a.state!==AttemptState.RESERVED) return {ok:false,reason:"ATTEMPT_UNCERTAIN"};
+    a.state=AttemptState.RELEASED;
+    if(w){w.remaining+=a.units;if(w.money_remaining!=null)w.money_remaining+=a.money_bound;}
+    return {ok:true,attempt:a};
+  }
+}
+
+export function reservePlanAtomically(ledger,plan){
+  if(!ledger?.available) return deny("QUOTA_UNAVAILABLE");
+  const reservations=[];
+  for(const item of plan){
+    const r=ledger.reserve(item);
+    if(!r.ok){
+      for(const prev of reservations) ledger.release(prev.attempt.attempt_id,prev.attempt.owner);
+      return deny(r.reason);
     }
-    const sameBody = existing.body_commitment === body_commitment && existing.method === method && existing.path === path;
-    if (!sameBody) return block(["REQUEST_MISMATCH"]);
-    if (existing.session !== session || existing.context_generation !== context_generation) return block(["REPLAY_REJECTED"]);
-    return admitted({ replay_state: "DUPLICATE", new_reservation_allowed: false, status_only: true });
+    reservations.push(r);
   }
-
-  complete(principal, nonce, status = "COMPLETED") {
-    const key = principal + "|" + nonce;
-    const existing = this.records.get(key);
-    if (existing) existing.status = status;
-  }
-
-  exportDurable() {
-    return [...this.records.values()].map(({ body_commitment, ...rest }) => ({
-      ...rest,
-      body_commitment,
-    }));
-  }
+  return admitted({reservations:reservations.map(r=>({attempt_id:r.attempt.attempt_id,units:r.attempt.units,money_bound:r.attempt.money_bound}))});
 }
 
-export function evaluatePurposeConsent(profile, purpose) {
-  if (!plainObject(profile) || profile.approved !== true) return block(["PURPOSE_DENIED"]);
-  if (profile.user_decision !== "ALLOW") return block(["PURPOSE_DENIED"]);
-  if (!Array.isArray(profile.allowed_purposes) || !profile.allowed_purposes.includes(purpose)) return block(["PURPOSE_DENIED"]);
-  return admitted({ purpose_profile_version: profile.version ?? null });
+export function handleCrashState(ledger,attempt_id,phase){
+  const a=ledger.attempts.get(attempt_id);
+  if(!a) return deny("ATTEMPT_UNCERTAIN");
+  if(phase==="BEFORE_DISPATCH_COMMIT" && a.state===AttemptState.RESERVED) return {action:"RELEASE_ALLOWED",execution_authorized:false};
+  if([AttemptState.DISPATCH_COMMITTED,AttemptState.SETTLED_UNCERTAIN].includes(a.state)) return {action:"HOLD_UNCERTAIN",execution_authorized:false,reasons:["ATTEMPT_UNCERTAIN"]};
+  return {action:"RECONCILE",execution_authorized:false,reasons:["ATTEMPT_UNCERTAIN"]};
 }
 
-export function evaluateRights(profile, action, { allowSynthetic = false } = {}) {
-  if (
-    !plainObject(profile) ||
-    profile.approved !== true ||
-    profile.authority_verified !== true ||
-    profile.revoked === true ||
-    (profile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
-  ) return unknown(["RIGHTS_UNKNOWN"]);
-  const value = profile.permissions?.[action];
-  if (value !== "ALLOWED") return value === "DENIED" ? block(["RIGHTS_DENIED"]) : unknown(["RIGHTS_UNKNOWN"]);
-  if (action === "DISPLAY" && profile.attribution_required === true && profile.attribution_present !== true) {
-    return block(["ATTRIBUTION_REQUIRED"]);
-  }
-  return admitted({ rights_epoch: profile.epoch ?? null });
+export function planRetry({retryProfile,previousAttempt,nowEpochMs}){
+  if(!plain(retryProfile)||retryProfile.approved!==true) return deny("CIRCUIT_OPEN");
+  if(!Number.isInteger(retryProfile.max_total_attempts)||retryProfile.max_total_attempts<1) return deny("CIRCUIT_OPEN");
+  if(previousAttempt.index>=retryProfile.max_total_attempts) return deny("CIRCUIT_OPEN");
+  if(nowEpochMs>=retryProfile.deadline_epoch_ms) return deny("CIRCUIT_OPEN");
+  if(previousAttempt.error_class==="AUTH" || previousAttempt.error_class==="RIGHTS" || previousAttempt.error_class==="SCHEMA") return deny("CIRCUIT_OPEN");
+  return admitted({retry_index:previousAttempt.index+1,new_reservation_required:true});
 }
 
-export function evaluateEntitlement(profile, operation, { allowSynthetic = false } = {}) {
-  if (
-    !plainObject(profile) ||
-    profile.approved !== true ||
-    profile.authority_verified !== true ||
-    profile.issued_to_asra !== true ||
-    profile.revoked === true ||
-    (profile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
-  ) return unknown(["ENTITLEMENT_UNKNOWN"]);
-  if (!Array.isArray(profile.allowed_operations) || !profile.allowed_operations.includes(operation)) return block(["ENTITLEMENT_UNKNOWN"]);
+export function planHalfOpenProbe({circuit,probeAlreadyReserved=false}){
+  if(circuit!=="HALF_OPEN") return deny("CIRCUIT_OPEN");
+  if(probeAlreadyReserved) return deny("CIRCUIT_OPEN");
+  return admitted({single_probe:true,new_reservation_required:true});
+}
+
+export function planFanout({discovery=0,detail=0,local_search=0,transform=0,operating=0,baseline=0,via=0,refresh_generations=1,max_candidates,limits}){
+  const vals=[discovery,detail,local_search,transform,operating,baseline,via,refresh_generations,max_candidates];
+  if(vals.some(v=>!Number.isInteger(v)||v<0) || !plain(limits)) return deny("FANOUT_LIMIT");
+  if(via>max_candidates || max_candidates>limits.max_candidates) return deny("FANOUT_LIMIT");
+  const route_calls=(baseline+via)*refresh_generations;
+  if(route_calls>limits.max_route_calls || detail>limits.max_detail_calls || discovery>limits.max_discovery_calls) return deny("FANOUT_LIMIT");
   return admitted({
-    entitlement_epoch: profile.epoch ?? null,
-    ip_requirement: profile.ip_requirement ?? "UNKNOWN",
+    vector:{DISCOVERY:discovery,DETAIL:detail,LOCAL_SEARCH:local_search,TRANSFORM:transform,OPERATING:operating,ROUTE_BASELINE:baseline*refresh_generations,ROUTE_VIA:via*refresh_generations},
+    partial_domain: via<max_candidates,
   });
 }
 
-export function inferStaticEgressRequirement(entitlementProfile) {
-  if (entitlementProfile?.approved === true && entitlementProfile?.issued_to_asra === true && entitlementProfile?.ip_requirement === "STATIC_REQUIRED") {
-    return { required: true, reason: "ISSUED_ENTITLEMENT_REQUIRES_STATIC_EGRESS" };
+export function costRecord({components,aws_components=[]}){
+  let known=0; let anyUnknown=false; let anyPending=false;
+  const out=[];
+  for(const c of [...components,...aws_components]){
+    if(!plain(c) || !["KNOWN","UNKNOWN","PENDING_RECONCILIATION","ESTIMATED_WITH_APPROVED_BOUND"].includes(c.status)){anyUnknown=true;continue;}
+    out.push({meter:c.meter,status:c.status,amount_decimal:c.amount_decimal??null,currency:c.currency??null,units:c.units??null});
+    if(c.status==="KNOWN" && c.amount_decimal!=null) known+=Number(c.amount_decimal);
+    else if(c.status==="UNKNOWN") anyUnknown=true;
+    else if(c.status==="PENDING_RECONCILIATION") anyPending=true;
   }
-  return { required: false, reason: "NOT_INFERRED" };
+  const status=anyUnknown?"PARTIAL":anyPending?"PENDING_RECONCILIATION":"KNOWN";
+  return {status,known_subtotal_decimal:String(known),components:out,total_decimal:status==="KNOWN"?String(known):null,execution_authorized:false};
 }
 
-export function credentialEpochCheck(workerEpoch, currentEpoch, revoked = false) {
-  if (revoked) return block(["AUTH_REQUIRED"]);
-  if (workerEpoch !== currentEpoch) return block(["CONTEXT_CHANGED"]);
-  return admitted({ credential_epoch: currentEpoch });
-}
-
-export class FakeCircuit {
-  constructor() {
-    this.state = "CLOSED";
-    this.halfOpenOwner = null;
-  }
-  open(reason = "CIRCUIT_OPEN") {
-    this.state = "OPEN";
-    this.reason = reason;
-  }
-  halfOpen() {
-    this.state = "HALF_OPEN";
-    this.halfOpenOwner = null;
-  }
-  reserveProbe(owner) {
-    if (this.state !== "HALF_OPEN") return block(["CIRCUIT_OPEN"]);
-    if (this.halfOpenOwner && this.halfOpenOwner !== owner) return block(["CIRCUIT_OPEN"]);
-    this.halfOpenOwner = owner;
-    return admitted({ probe_owner: owner });
-  }
-}
-
-function addMap(target, key, amount) {
-  target.set(key, (target.get(key) ?? 0) + amount);
-}
-
-function cloneMap(map) {
-  return new Map(map);
-}
-
-export class FakeAtomicQuotaLedger {
-  constructor({
-    accountLimits = {},
-    sessionLimit = Number.MAX_SAFE_INTEGER,
-    moneyLimitMinor = Number.MAX_SAFE_INTEGER,
-    available = true,
-    snapshot = null,
-  } = {}) {
-    this.accountLimits = { ...accountLimits };
-    this.sessionLimit = sessionLimit;
-    this.moneyLimitMinor = moneyLimitMinor;
-    this.available = available;
-    this.accountUsed = snapshot?.accountUsed ? new Map(snapshot.accountUsed) : new Map();
-    this.sessionUsed = snapshot?.sessionUsed ? new Map(snapshot.sessionUsed) : new Map();
-    this.moneyUsed = snapshot?.moneyUsed ?? 0;
-    this.attempts = snapshot?.attempts ? new Map(snapshot.attempts.map(([k,v]) => [k,{...v,units:{...v.units}}])) : new Map();
-  }
-
-  reserve({ attempt_id, owner, session_id, units, money_minor = 0, window_id = "default" }) {
-    if (!this.available) return block(["QUOTA_UNAVAILABLE"]);
-    if (!attempt_id || !owner || !session_id || !plainObject(units)) return block(["QUOTA_UNAVAILABLE"]);
-    const existing = this.attempts.get(attempt_id);
-    if (existing) {
-      if (existing.owner !== owner) return block(["ATTEMPT_FENCE_OWNED"]);
-      return admitted({ reservation_state: existing.state, duplicate: true, fence_token: existing.fence_token });
-    }
-    const entries = Object.entries(units);
-    if (entries.some(([,v]) => !Number.isSafeInteger(v) || v < 0)) return block(["QUOTA_UNAVAILABLE"]);
-    if (!Number.isSafeInteger(money_minor) || money_minor < 0) return block(["COST_UNKNOWN"]);
-
-    const nextAccount = cloneMap(this.accountUsed);
-    let totalUnits = 0;
-    for (const [endpoint, amount] of entries) {
-      const key = window_id + "|" + endpoint;
-      const current = nextAccount.get(key) ?? 0;
-      const limit = this.accountLimits[endpoint];
-      if (!Number.isSafeInteger(limit)) return block(["QUOTA_UNAVAILABLE"]);
-      if (current + amount > limit) return block(["QUOTA_EXHAUSTED"]);
-      nextAccount.set(key, current + amount);
-      totalUnits += amount;
-    }
-    const currentSession = this.sessionUsed.get(session_id) ?? 0;
-    if (currentSession + totalUnits > this.sessionLimit) return block(["QUOTA_EXHAUSTED"]);
-    if (this.moneyUsed + money_minor > this.moneyLimitMinor) return block(["COST_UNKNOWN"]);
-
-    this.accountUsed = nextAccount;
-    addMap(this.sessionUsed, session_id, totalUnits);
-    this.moneyUsed += money_minor;
-    const fence_token = attempt_id + "::" + owner;
-    const record = {
-      attempt_id,
-      owner,
-      session_id,
-      units: { ...units },
-      money_minor,
-      window_id,
-      total_units: totalUnits,
-      state: AttemptState.RESERVED,
-      fence_token,
-      settled_units: null,
-    };
-    this.attempts.set(attempt_id, record);
-    return admitted({ reservation_state: record.state, fence_token, duplicate: false });
-  }
-
-  dispatchCommit(attempt_id, fence_token) {
-    const r = this.attempts.get(attempt_id);
-    if (!r || r.fence_token !== fence_token || r.state !== AttemptState.RESERVED) return block(["ATTEMPT_FENCE_OWNED"]);
-    r.state = AttemptState.DISPATCH_COMMITTED;
-    return admitted({ attempt_state: r.state });
-  }
-
-  releaseUndispatched(attempt_id, fence_token, proved_unsent = false) {
-    const r = this.attempts.get(attempt_id);
-    if (!r || r.fence_token !== fence_token) return block(["ATTEMPT_FENCE_OWNED"]);
-    if (r.state !== AttemptState.RESERVED || proved_unsent !== true) return block(["ATTEMPT_UNCERTAIN"]);
-    for (const [endpoint, amount] of Object.entries(r.units)) {
-      const key = r.window_id + "|" + endpoint;
-      this.accountUsed.set(key, (this.accountUsed.get(key) ?? 0) - amount);
-    }
-    this.sessionUsed.set(r.session_id, (this.sessionUsed.get(r.session_id) ?? 0) - r.total_units);
-    this.moneyUsed -= r.money_minor;
-    r.state = AttemptState.RELEASED;
-    return admitted({ attempt_state: r.state });
-  }
-
-  settleKnown(attempt_id, charged_units) {
-    const r = this.attempts.get(attempt_id);
-    if (!r) return block(["QUOTA_UNAVAILABLE"]);
-    if ([AttemptState.SETTLED_KNOWN,AttemptState.SETTLED_UNCERTAIN,AttemptState.RELEASED].includes(r.state)) {
-      return admitted({ attempt_state: r.state, idempotent: true });
-    }
-    if (r.state !== AttemptState.DISPATCH_COMMITTED) return block(["ATTEMPT_UNCERTAIN"]);
-    r.state = AttemptState.SETTLED_KNOWN;
-    r.settled_units = charged_units;
-    return admitted({ attempt_state: r.state, idempotent: false });
-  }
-
-  settleUncertain(attempt_id) {
-    const r = this.attempts.get(attempt_id);
-    if (!r) return block(["QUOTA_UNAVAILABLE"]);
-    if (r.state === AttemptState.SETTLED_UNCERTAIN) return admitted({ attempt_state: r.state, idempotent: true });
-    if (r.state !== AttemptState.DISPATCH_COMMITTED) return block(["ATTEMPT_UNCERTAIN"]);
-    r.state = AttemptState.SETTLED_UNCERTAIN;
-    return admitted({ attempt_state: r.state });
-  }
-
-  cancel(attempt_id, fence_token) {
-    const r = this.attempts.get(attempt_id);
-    if (!r) return block(["QUOTA_UNAVAILABLE"]);
-    if (r.state === AttemptState.RESERVED) return this.releaseUndispatched(attempt_id, fence_token, true);
-    if (r.state === AttemptState.DISPATCH_COMMITTED) return this.settleUncertain(attempt_id);
-    return admitted({ attempt_state: r.state, idempotent: true });
-  }
-
-  leaseExpired(attempt_id) {
-    const r = this.attempts.get(attempt_id);
-    if (!r) return block(["QUOTA_UNAVAILABLE"]);
-    if (r.state === AttemptState.DISPATCH_COMMITTED) return this.settleUncertain(attempt_id);
-    return block(["ATTEMPT_UNCERTAIN"]);
-  }
-
-  snapshot() {
-    return {
-      accountUsed: [...this.accountUsed.entries()],
-      sessionUsed: [...this.sessionUsed.entries()],
-      moneyUsed: this.moneyUsed,
-      attempts: [...this.attempts.entries()].map(([k,v]) => [k,{...v,units:{...v.units}}]),
-    };
-  }
-}
-
-export function validateQuotaProfile(profile, { allowSynthetic = false } = {}) {
-  if (
-    !plainObject(profile) ||
-    profile.approved !== true ||
-    (profile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
-  ) return unknown(["QUOTA_UNAVAILABLE"]);
-  if (
-    !profile.reset_semantics_known ||
-    !profile.reset_timezone_known ||
-    !profile.failure_accounting_known ||
-    !profile.burst_semantics_known ||
-    !profile.external_usage_known
-  ) return unknown(["QUOTA_UNAVAILABLE"]);
-  return admitted({ quota_profile_epoch: profile.epoch ?? null });
-}
-
-export function evaluateWindowReservation(plan, profile) {
-  if (!plainObject(plan) || !plainObject(profile)) return block(["QUOTA_UNAVAILABLE"]);
-  if (plan.straddles_reset === true && profile.straddle_policy !== "RESERVE_ALL_POSSIBLE_WINDOWS") {
-    return block(["QUOTA_UNAVAILABLE"]);
-  }
-  return admitted({ window_count: plan.straddles_reset ? 2 : 1 });
-}
-
-export function authorizeRetry({
-  retryProfile,
-  previousAttemptCount,
-  nowEpochMs,
-  deadlineEpochMs,
-  errorCode,
-}, { allowSynthetic = false } = {}) {
-  if (
-    !plainObject(retryProfile) ||
-    retryProfile.approved !== true ||
-    (retryProfile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
-  ) return block(["RETRY_NOT_AUTHORIZED"]);
-  if (!Number.isSafeInteger(retryProfile.max_total_attempts) || retryProfile.max_total_attempts < 1) return block(["RETRY_NOT_AUTHORIZED"]);
-  if (!Array.isArray(retryProfile.retryable_errors) || !retryProfile.retryable_errors.includes(errorCode)) return block(["RETRY_NOT_AUTHORIZED"]);
-  if (previousAttemptCount >= retryProfile.max_total_attempts) return block(["RETRY_NOT_AUTHORIZED"]);
-  if (!Number.isFinite(deadlineEpochMs) || nowEpochMs >= deadlineEpochMs) return block(["RETRY_NOT_AUTHORIZED"]);
-  return admitted({ requires_new_reservation: true, next_attempt_index: previousAttemptCount + 1 });
-}
-
-export function planFanout({
-  discovery_pages = 0,
-  detail_count = 0,
-  local_search_count = 0,
-  transform_count = 0,
-  operating_count = 0,
-  via_count = 0,
-  refresh_generations = 0,
-  retry_units = {},
-  candidate_cap,
-}) {
-  const ints = [discovery_pages,detail_count,local_search_count,transform_count,operating_count,via_count,refresh_generations,candidate_cap];
-  if (ints.some((v) => !Number.isSafeInteger(v) || v < 0)) return block(["FANOUT_LIMIT"]);
-  if (via_count > candidate_cap || detail_count > candidate_cap) return block(["FANOUT_LIMIT"]);
-  const generations = 1 + refresh_generations;
-  const vector = {
-    DISCOVERY: discovery_pages,
-    DETAIL: detail_count,
-    LOCAL_SEARCH: local_search_count,
-    TRANSFORM: transform_count,
-    OPERATING: operating_count,
-    ROUTE_BASELINE: generations,
-    ROUTE_VIA: generations * via_count,
-  };
-  for (const [endpoint, units] of Object.entries(retry_units)) {
-    if (!Number.isSafeInteger(units) || units < 0) return block(["FANOUT_LIMIT"]);
-    vector[endpoint] = (vector[endpoint] ?? 0) + units;
-  }
-  return admitted({ reservation_vector: vector, candidate_cap });
-}
-
-export function evaluateCoverageAfterProviderWork({
-  candidate_cap_applied = false,
-  detail_failures = 0,
-  route_failures = 0,
-  pending = 0,
-}) {
-  const complete = !candidate_cap_applied && detail_failures === 0 && route_failures === 0 && pending === 0;
+export function meterEvent(input){
   return {
-    complete,
-    optimum_claim_allowed: false,
-    execution_authorized: false,
-    reasons: complete ? [] : ["COVERAGE_INCOMPLETE"],
+    event_id: input.event_id,
+    logical_request_id: input.logical_request_id,
+    attempt_id: input.attempt_id,
+    provider_alias: input.provider_alias,
+    endpoint_alias: input.endpoint_alias,
+    quota_units_reserved: input.quota_units_reserved??0,
+    quota_units_charged: input.quota_units_charged??null,
+    quota_units_uncertain: input.quota_units_uncertain??null,
+    billable_units: input.billable_units??null,
+    billing_status: input.billing_status??"UNKNOWN",
+    cache_outcome: input.cache_outcome??"MISS",
+    retry_index: input.retry_index??0,
+    duration_ms: input.duration_ms??null,
   };
 }
 
-function parseDecimal(value) {
-  if (typeof value !== "string" || !/^(0|[1-9]\d*)(?:\.\d+)?$/.test(value)) return null;
-  const [whole, frac = ""] = value.split(".");
-  return { whole: BigInt(whole), frac, scale: frac.length };
+export function evaluateCacheEntry(entry,{nowEpochMs,rightsProfile,currentPartitions,currentRevisions}){
+  if(!plain(entry)) return deny("CACHE_EXPIRED");
+  if(!plain(rightsProfile)||rightsProfile.approved!==true||rightsProfile.permissions?.cache!=="ALLOWED") return deny("RIGHTS_UNKNOWN");
+  if(entry.partition_provider!==currentPartitions.provider || entry.partition_account!==currentPartitions.account || entry.partition_terms!==currentPartitions.terms || entry.partition_product!==currentPartitions.product) return deny("CONTEXT_CHANGED");
+  if(nowEpochMs>=entry.application_expiry_epoch_ms || nowEpochMs>=entry.evidence_expiry_epoch_ms || nowEpochMs>=entry.rights_expiry_epoch_ms) return deny("CACHE_EXPIRED");
+  if(entry.identity_revision!==currentRevisions.identity || entry.route_revision!==currentRevisions.route || entry.price_revision!==currentRevisions.price) return deny("CONTEXT_CHANGED");
+  if(entry.source_time_known!==true) return deny("EVIDENCE_STALE");
+  return admitted({cache_hit:true,upstream_attempts:0});
 }
 
-function decimalAdd(values) {
-  const parsed = values.map(parseDecimal);
-  if (parsed.some((v) => !v)) return null;
-  const scale = Math.max(0, ...parsed.map((v) => v.scale));
-  let total = 0n;
-  for (const v of parsed) total += v.whole * 10n ** BigInt(scale) + BigInt((v.frac + "0".repeat(scale)).slice(0,scale) || "0");
-  const s = total.toString().padStart(scale + 1, "0");
-  if (scale === 0) return s;
-  const whole = s.slice(0,-scale);
-  const frac = s.slice(-scale).replace(/0+$/,"");
-  return frac ? whole + "." + frac : whole;
+export function retentionDecision({policy,record,nowEpochMs,withdrawn=false}){
+  if(!plain(policy)||policy.approved!==true) return deny("RETENTION_UNAPPROVED");
+  if(withdrawn && record.category==="ELIGIBLE_LINK") return {action:"DELETE_NOW",accessible:false,execution_authorized:false};
+  if(nowEpochMs>=record.application_expiry_epoch_ms) return {action:"BLOCK_ACCESS_AND_PURGE",accessible:false,execution_authorized:false};
+  return {action:"RETAIN_UNTIL_APPROVED_HORIZON",accessible:true,execution_authorized:false};
 }
 
-export function assessCost(components) {
-  if (!Array.isArray(components) || components.length === 0) {
-    return { status: CostStatus.UNKNOWN, amount_decimal: null, known_subtotal_decimal: null, reasons: ["COST_UNKNOWN"] };
-  }
-  const known = [];
-  let hasUnknown = false;
-  for (const c of components) {
-    if (!plainObject(c)) { hasUnknown = true; continue; }
-    if (c.status === CostStatus.KNOWN || c.status === CostStatus.ESTIMATED_WITH_APPROVED_BOUND) {
-      if (parseDecimal(c.amount_decimal)) known.push(c.amount_decimal);
-      else hasUnknown = true;
-    } else {
-      hasUnknown = true;
-    }
-  }
-  const subtotal = known.length ? decimalAdd(known) : null;
-  if (hasUnknown) {
-    return {
-      status: subtotal == null ? CostStatus.UNKNOWN : CostStatus.PARTIAL,
-      amount_decimal: null,
-      known_subtotal_decimal: subtotal,
-      reasons: ["COST_UNKNOWN"],
-    };
-  }
-  return { status: CostStatus.KNOWN, amount_decimal: subtotal, known_subtotal_decimal: subtotal, reasons: [] };
-}
-
-export function meterProviderDataUnits({
-  http_attempts,
-  billable_units,
-  billable_unit_known,
-}) {
-  if (!Number.isSafeInteger(http_attempts) || http_attempts < 0) return unknown(["METER_INVALID"]);
-  if (billable_unit_known !== true || !Number.isSafeInteger(billable_units) || billable_units < 0) {
-    return unknown(["COST_UNKNOWN"], { http_attempts, billable_units: null });
-  }
-  return admitted({ http_attempts, billable_units });
-}
-
-export function evaluateCacheEntry(entry, current, nowEpochMs) {
-  if (!plainObject(entry) || !plainObject(current)) return block(["CACHE_EXPIRED"]);
-  const partitionKeys = ["provider","account_alias","terms_revision","product","basis","station_incarnation"];
-  if (partitionKeys.some((k) => entry[k] !== current[k])) return block(["CACHE_PARTITION_MISMATCH"]);
-  if (!Number.isFinite(entry.app_expiry_epoch_ms) || nowEpochMs >= entry.app_expiry_epoch_ms) return block(["CACHE_EXPIRED"]);
-  if (entry.rights_current !== true) return block(["RIGHTS_UNKNOWN"]);
-  if (entry.evidence_fresh !== true) return block(["EVIDENCE_STALE"]);
-  return admitted({ cache_hit: true, upstream_attempts: 0, source_age_reset: false });
-}
-
-export function invalidateFuelBundle(bundle, event) {
-  if (!plainObject(bundle)) return { active:false, consent_valid:false, reasons:["BUNDLE_MISSING"] };
-  const invalidating = new Set([
-    "IDENTITY_REVISION_CHANGED",
-    "ROUTE_REVISION_CHANGED",
-    "PRICE_REVISION_CHANGED",
-    "RIGHTS_REVOKED",
-    "TERMS_CHANGED",
-    "CONTEXT_CHANGED",
-    "WITHDRAWAL",
-    "CACHE_EXPIRED",
-  ]);
-  if (!invalidating.has(event)) return { ...bundle, active:false, consent_valid:false, reasons:["UNKNOWN_INVALIDATION_EVENT"] };
-  return { ...bundle, active:false, consent_valid:false, reasons:["BOUND_BUNDLE_INVALIDATED"] };
-}
-
-export function processWithdrawal(records, legalPolicy) {
-  const result = [];
-  for (const record of Array.isArray(records) ? records : []) {
-    if (record.kind === "ACCOUNTING_MINIMUM" && legalPolicy?.retain_accounting_minimum === true) {
-      const kept = {
-        kind: "ACCOUNTING_MINIMUM",
-        amount_decimal: record.amount_decimal ?? null,
-        meter: record.meter ?? null,
-        linkable_user: null,
-        coordinates: undefined,
-      };
-      result.push({ action:"RETAIN_MINIMUM", record: kept });
-    } else {
-      result.push({ action:"DELETE", record_id: record.record_id ?? null });
-    }
-  }
-  return { new_processing_allowed:false, records:result, execution_authorized:false };
-}
-
-export function providerFailureIsolation() {
+export function providerFailureIsolation({activeNavigation,providerFailure}){
   return {
     fuel_enrichment_active:false,
     pending_fuel_consent_valid:false,
-    navigation_command:null,
-    stop_guidance:false,
-    replace_destination:false,
-    clear_route:false,
+    navigation_command: activeNavigation ? "NO_MUTATION" : "NONE",
+    provider_failure:providerFailure,
     execution_authorized:false,
-    reasons:["PROVIDER_FAILURE_ISOLATED"],
   };
 }
 
-export function projectDiagnostic(input) {
-  if (!plainObject(input)) return {};
-  const out = {};
-  for (const [k,v] of Object.entries(input)) {
-    if (DIAGNOSTIC_KEYS.has(k)) out[k]=v;
+export function qualifyAdmission({
+  live=false,
+  allowSynthetic=false,
+  auth,
+  purpose,
+  rights,
+  entitlement,
+  quota,
+  cost,
+  retention,
+}){
+  if(live && LIVE_CLOUD_REGISTRY.live_enabled!==true) return deny("LIVE_REGISTRY_EMPTY");
+  if(!live && !allowSynthetic) return deny("PROVIDER_DISABLED");
+  for(const check of [auth,purpose,rights,entitlement,quota,retention]){
+    if(check?.decision!==Decision.ADMIT_SIMULATED) return deny(check?.reasons?.[0]??"PROVIDER_DISABLED");
   }
-  return out;
-}
-
-export function validateMetricDimensions(dimensions) {
-  if (!plainObject(dimensions)) return block(["METRIC_DIMENSION_INVALID"]);
-  const bad = Object.keys(dimensions).filter((k) => !LOW_CARDINAL_METRIC_KEYS.has(k));
-  if (bad.length) return block(["METRIC_DIMENSION_HIGH_CARDINALITY"]);
-  return admitted();
-}
-
-export function sanitizeCloudError(errorLike) {
-  const code = SAFE_ERROR_CODES.has(errorLike?.code) ? errorLike.code : "SOURCE_UNAVAILABLE";
-  return {
-    code,
-    message: "Fuel provider unavailable (" + code + ").",
-    retryable: false,
-  };
-}
-
-export function makeOpaqueIds({
-  logical_request_id,
-  attempt_id,
-  session_alias,
-  provider_request_id = null,
-}) {
-  return {
-    logical_request_id,
-    attempt_id,
-    session_alias,
-    provider_request_id,
-    internal_is_provider_id: false,
-  };
-}
-
-export function evaluateCloudAdmission({
-  live = false,
-  allowSynthetic = false,
-  requestProjection,
-  purposeDecision,
-  rightsDecision,
-  entitlementDecision,
-  authDecision,
-  replayDecision,
-  quotaDecision,
-  costDecision,
-  retentionConfigured,
-}) {
-  if (live && LIVE_CLOUD_REGISTRY.enabled !== true) {
-    return {
-      decision: CloudDecision.DISABLED,
-      dispatch_allowed:false,
-      execution_authorized:false,
-      reasons:["PROVIDER_DISABLED"],
-    };
-  }
-  if (!live && !allowSynthetic) return unknown(["SYNTHETIC_PROFILE_NOT_ALLOWED"]);
-
-  const decisions=[requestProjection,purposeDecision,rightsDecision,entitlementDecision,authDecision,replayDecision,quotaDecision];
-  if (decisions.some((d)=>d?.decision===CloudDecision.BLOCKED)) return block(["ADMISSION_GATE_BLOCKED"]);
-  if (decisions.some((d)=>!d || d.decision!==CloudDecision.ADMITTED_OFFLINE)) return unknown(["ADMISSION_GATE_UNKNOWN"]);
-  if (!costDecision || ![CostStatus.KNOWN,CostStatus.ESTIMATED_WITH_APPROVED_BOUND].includes(costDecision.status)) return unknown(["COST_UNKNOWN"]);
-  if (retentionConfigured!==true) return unknown(["RETENTION_POLICY_UNCONFIGURED"]);
-
-  return admitted({
-    plan_admitted:true,
-    dispatch_allowed:false,
-    execution_authorized:false,
-  });
+  if(cost?.status==="PARTIAL" || cost?.status==="UNKNOWN") return {...deny("COST_UNKNOWN"),decision:Decision.COST_UNKNOWN};
+  return admitted({admission_only:true});
 }
