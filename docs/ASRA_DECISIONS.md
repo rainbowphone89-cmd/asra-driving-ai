@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-039 — 2026-09-21 — G1-A closes only one physical diesel display scope
+
+Close G1-A only for the specific physical Kia The New Carnival YP 2.2 diesel test vehicle described in [G1-A evidence](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md). The observed numeric km field with fuel-pump cue is accepted as the user's transcription source for Kia's fuel-tank remaining-driving-distance estimate.
+
+Do not generalize this scope to every Carnival YP/type code/model year or to gasoline/LPG/hybrid/EV. Nonnumeric/low-fuel/warning/abnormal-recognition states remain out of domain. No OEM accuracy guarantee, source overestimate bound, depletion model, route allowance, reserve or freshness value is inferred from the display/manual semantics.
+
+Therefore USER_REPORTED provenance and `vehicle_sensor_verified=false` remain unchanged; G1-B..G stay OPEN, runtime policy registry stays EMPTY and live REACHABILITY remains UNKNOWN/UNVERIFIED.
+
+With G1-A closed, prioritize G3-S official operating-source feasibility next because it is an independent existential blocker for any positive fuel route. Research may use public/official material only; no provider account/application/contact/live traffic is authorized.
+
 ## D-038 — 2026-09-21 — Live-gate closure follows external evidence, not offline test count
 
 [Sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md) extracts 59 OPEN G1–G8 live subgates. Offline engineering is complete; no additional FUEL-G9 or repeat offline slice is introduced.
