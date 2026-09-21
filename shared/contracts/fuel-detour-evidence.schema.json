@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asra.local/contracts/fuel-detour-evidence.schema.json",
+  "title": "ASRA Fuel Detour Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "comparison_status",
+    "evidence_status",
+    "detour_seconds",
+    "detour_distance_m",
+    "execution_authorized",
+    "reasons"
+  ],
+  "properties": {
+    "contract_version": { "const": "fuel-detour-evidence.v1" },
+    "comparison_status": {
+      "enum": [
+        "NOT_APPLICABLE","UNKNOWN","PENDING","INCOMPARABLE","CONFLICT",
+        "STALE","ERROR","NEGATIVE_DELTA_REVIEW_REQUIRED","QUALIFIED_ESTIMATE"
+      ]
+    },
+    "evidence_status": {
+      "enum": ["VERIFIED","UNVERIFIED","STALE","CONFLICT","ERROR"]
+    },
+    "detour_seconds": { "type": ["integer","null"] },
+    "detour_distance_m": { "type": ["integer","null"] },
+    "detour_seconds_bounds": {
+      "type": ["object","null"],
+      "additionalProperties": false,
+      "required": ["low","high"],
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" }
+      }
+    },
+    "detour_distance_m_bounds": {
+      "type": ["object","null"],
+      "additionalProperties": false,
+      "required": ["low","high"],
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" }
+      }
+    },
+    "pair_generation": { "type": ["integer","string","null"] },
+    "comparison_generation": { "type": ["integer","string","null"] },
+    "deadline_epoch_ms": { "type": ["integer","null"] },
+    "execution_authorized": { "const": false },
+    "reasons": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "maxLength": 160 }
+    }
+  }
+}
