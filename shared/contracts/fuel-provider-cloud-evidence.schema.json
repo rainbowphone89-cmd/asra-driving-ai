@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asra.local/contracts/fuel-provider-cloud-evidence.schema.json",
+  "title": "ASRA Fuel Provider Cloud Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "decision",
+    "operation",
+    "dispatch_allowed",
+    "execution_authorized",
+    "reasons",
+    "meters"
+  ],
+  "properties": {
+    "contract_version": { "const": "fuel-provider-cloud-evidence.v1" },
+    "decision": { "enum": ["ADMITTED_OFFLINE","BLOCKED","UNKNOWN","DISABLED"] },
+    "operation": {
+      "enum": [
+        "OPINET_NEARBY","OPINET_DETAIL","KAKAO_FUEL_SEARCH",
+        "IDENTITY_RESOLUTION","OPERATING_STATUS","ROUTE_OBSERVATION","CANCEL_STATUS"
+      ]
+    },
+    "dispatch_allowed": { "const": false },
+    "execution_authorized": { "const": false },
+    "reasons": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "maxLength": 160 }
+    },
+    "meters": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["endpoint_alias","quota_units_reserved","quota_units_settled","cost_status"],
+        "properties": {
+          "endpoint_alias": { "type": "string", "maxLength": 80 },
+          "quota_units_reserved": { "type": "integer", "minimum": 0 },
+          "quota_units_settled": { "type": ["integer","null"], "minimum": 0 },
+          "cost_status": {
+            "enum": ["KNOWN","ESTIMATED_WITH_APPROVED_BOUND","UNKNOWN","PARTIAL","PENDING_RECONCILIATION"]
+          }
+        }
+      }
+    }
+  }
+}
