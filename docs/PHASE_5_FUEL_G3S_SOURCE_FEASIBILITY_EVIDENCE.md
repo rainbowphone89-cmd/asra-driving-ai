@@ -106,14 +106,14 @@ This work creates no resource or cost commitment. Existing AWS charges can conti
 
 ## Send approval status
 
-User explicitly approved exactly one outbound technical enquiry on 2026-09-21 with the instruction: `한국석유공사 맞춤 API 기술문의 1건 발송 승인`.
+The user initially approved one outbound enquiry, but interrupted before transmission to question whether it is necessary. Transmission is therefore on HOLD.
 
 Official Opinet contact evidence identifies `price@knoc.co.kr` as the data/API enquiry email. The prepared subject/body in §7 remains the approved message. Approval does not authorize account/key application, contract acceptance, provider calls or implementation.
 
-Actual transmission has **not yet occurred** because this ChatGPT session currently has no connected outbound email connector. The next action is a single unchanged send after connector availability, followed by provider-attributable send evidence and reply tracking. Until then G3-S remains OPEN / qualified source NONE.
+Actual transmission has **not occurred**. The next action is a single unchanged send after connector availability, followed by provider-attributable send evidence and reply tracking. Until then G3-S remains OPEN / qualified source NONE.
 
 ## NEXT EXACT TASK
 
-Send the already-approved §7 enquiry exactly once to the official Opinet data/API enquiry email after outbound email connectivity is available. Record delivery evidence only; do not broaden scope.
+Reassess whether G3 OPEN_NOW/OPEN_AT_ARRIVAL must remain a mandatory V1 execution gate versus a disclosed optional/unknown field using public Opinet/data.go.kr/Kakao sources. Do not send the prepared enquiry unless the user explicitly re-approves it after that decision.
 
 STOP.
