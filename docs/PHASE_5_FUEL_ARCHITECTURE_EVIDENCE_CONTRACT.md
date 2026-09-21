@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D-043 range-informed fallback amendment — docs only
+
+The existing strict REACHABILITY floor remains authoritative for affirmative "reachable" claims. For a future separately certified ordinary non-urgent standalone fallback, `REACHABILITY` may remain UNKNOWN/non-blocking only when the policy in [G1 D-043](PHASE_5_FUEL_REACHABILITY_POLICY.md) applies.
+
+That branch requires a same-request confirmed USER_REPORTED DTE, qualified station/fuel/identity/entrance/directed-route facts, route distance within the raw reported DTE, shortest-route objective, explicit "actual reachability not verified" disclosure and new local confirmation. It may not invent B/C/U/Q or relabel `WITHIN_USER_REPORTED_DTE` as VERIFIED REACHABILITY. Explicit reachability, urgent/warning, active-trip and price-constrained branches remain strict.
+
+D-041 operating-availability UNKNOWN disclosure composes independently. Existing Android behavior does not implement this amendment; recommendation/confirmation/navigation remain disabled. G1-B..G stay OPEN and the live gate count remains 58.
+
+
 ## Current applicability amendment — D-041 (docs only)
 
 [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) supersedes the universal OPEN_NOW/OPEN_AT_ARRIVAL floor below **only** for a future certified ordinary non-urgent standalone station-destination flow. Its mandatory floor remains REAL_PLACE, FEATURE_MATCH, RANGE_INPUT, DRIVING_ETA, REACHABILITY, with applicable access/rights/compatibility requirements. Both operating predicates remain explicit optional UNKNOWN unless separately required; qualified closures/unresolved negative/conflict holds exclude candidates. Explicit operating, cheapest/price-constrained, active-trip and unsupported urgent contexts gain no automatic relaxation.
