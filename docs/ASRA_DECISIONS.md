@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-025 — 2026-09-21 — FUEL-G2-A offline contract core has no live provider authority
+
+Implement the FUEL-G2 source semantics as a separate non-model backend/shared contract with synthetic tests while keeping runtime Opinet disabled. Synthetic identity/time/freshness approvals are test-only and cannot establish live provider authority.
+
+No price record may imply OPEN_NOW or OPEN_AT_ARRIVAL. No missing price becomes zero, no unknown-price cheapest request downgrades to nearest, and no unqualified Opinet↔Kakao station association may bind price to a route candidate. Provider errors remain sanitized and offline budget tests count uncertain attempts conservatively.
+
+G2-T01..G2-T42 pass in CI, but this closes only offline engineering. G2 entitlement/rights/authenticated-wire/price-basis/time-freshness, G3 opening, G4 identity, G7 privacy/cost and G1 numeric reachability remain OPEN. No live client, credentials, Android wiring, AWS deployment, recommendation or navigation is authorized.
+
 ## D-024 — 2026-09-21 — Opinet source evidence separated from opening and execution
 
 Adopt [FUEL-G2 source contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md). Select nearby+detail as the documented provider path; all live transport remains disabled pending applicable entitlement/rights/wire/semantic gates. Freeze namespaced station identity with strict address/qualified-coordinate/branch/entrance association, exact fuel enums, explicit decimal price basis and source-time freshness. No price→OPEN_NOW/OPEN_AT_ARRIVAL inference, no name-only join, missing-price zero, or cheapest→nearest fallback.
