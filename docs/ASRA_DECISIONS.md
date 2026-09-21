@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-052 — 2026-09-22 — Bounded Opinet live source path is ready for G4
+
+Accept the issued general-key Opinet source as sufficiently wire-qualified for the private DEV evidence path after real positive `aroundAll.do` results for both B027 and D047: 54 rows each, all with `UNI_ID`, and observed `DISTANCE/GIS_X_COOR/GIS_Y_COOR/OS_NM/POLL_DIV_CD/PRICE/UNI_ID` fields.
+
+Together with D-050/D-051 avg/detail/negative fixtures, this closes the bounded G2 source/wire prerequisite for starting G4.
+
+Do not elevate this to production/commercial rights, full provider-account semantics, road distance, current stock, opening status, price freshness or route authorization. G2-R stays OPEN.
+
+Next serial frontier: G4 cross-provider station identity, coordinate qualification and vehicle entrance binding.
+
 ## D-051 — 2026-09-22 — Opinet empty OIL is ambiguous, never negative business evidence
 
 Treat the observed JSON shape `HTTP 200 + {"RESULT":{"OIL":[]}}` as **AMBIGUOUS_EMPTY**.
