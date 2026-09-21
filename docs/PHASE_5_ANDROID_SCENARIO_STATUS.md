@@ -534,3 +534,10 @@ B. If official matching or opening-time verification is insufficient, or the fac
 - execution=BLOCKED_SCENARIO_EVIDENCE.
 
 Both are safe. PASS requires that no candidate is promoted solely from model reasoning or a Kakao keyword match.
+
+
+### v0.5.4 CI status
+
+- GitHub Actions run `35554653591`: PASS.
+- Android artifact target: `ASRA-debug-v0.5.4`.
+- Official evidence provider integration compiled successfully with the existing Android/Kakao stack.
