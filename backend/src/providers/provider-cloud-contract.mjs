@@ -501,6 +501,7 @@ export function evaluateRights(profile, action, { allowSynthetic = false } = {})
   if (
     !plainObject(profile) ||
     profile.approved !== true ||
+    profile.authority_verified !== true ||
     profile.revoked === true ||
     (profile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
   ) return unknown(["RIGHTS_UNKNOWN"]);
@@ -516,6 +517,7 @@ export function evaluateEntitlement(profile, operation, { allowSynthetic = false
   if (
     !plainObject(profile) ||
     profile.approved !== true ||
+    profile.authority_verified !== true ||
     profile.issued_to_asra !== true ||
     profile.revoked === true ||
     (profile.origin === "SYNTHETIC_TEST" && !allowSynthetic)
