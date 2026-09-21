@@ -1,5 +1,25 @@
 # ASRA TEST STATUS
 
+## D-041 offline operating applicability core — CLOSED PASS, 2026-09-21
+
+Implementation baseline: `0db97f9057b04fc828ef27289d64b730b00a5aa3`.
+
+Implemented:
+- `backend/src/providers/operating-applicability-policy.mjs`
+- `backend/test/operating-applicability-policy.test.mjs`
+- `shared/contracts/fuel-operating-applicability.schema.json`
+
+Coverage includes the G3 §17.7 bounded ordinary branch: unknown/unknown disclosures, independently required NOW/ARRIVAL, verified-open plus unknown, qualified closure/conflict/negative-history vetoes, stale-positive downgrade to UNKNOWN, wrong-subject negative isolation, mandatory G1/identity/route preservation, urgency/active-trip/price-branch exclusion, extra validated requirement preservation, warning delivery, generation-bound confirmation, revision/restart invalidation, isolated optional source failures versus auth/rights/control blockers, old-client/policy fail-closed behavior, no price/POI/route promotion, per-target exclusion and all-default runtime OFF.
+
+GitHub Actions run `35616843404`: **SUCCESS**.
+- backend Node tests: **461 PASS / 0 FAIL**
+- Android unit regressions: PASS
+- Android debug build: PASS
+- artifact upload: PASS
+
+All new policy outputs remain `execution_authorized=false`. No Android source wiring, model schema 1.3 change, endpoint, AWS resource, live provider request, live registry activation or physical fuel PASS occurred. Existing 58 OPEN live gates remain OPEN.
+
+
 ## D-041 operating applicability decision — docs-only / NOT IMPLEMENTED, 2026-09-21
 
 [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) defines the future bounded ordinary UNKNOWN-operating branch and planned offline acceptance cases. Those cases are **NOT EXECUTED**; current Android fuel floor still requires both opening predicates. Existing toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2–G8 offline engineering PASS remain valid for their recorded versions.
