@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asra.local/contracts/fuel-station-identity-evidence.schema.json",
+  "title": "ASRA Fuel Station Identity Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "opinet_subject",
+    "kakao_subject",
+    "facility",
+    "entrance",
+    "approach",
+    "composite"
+  ],
+  "properties": {
+    "contract_version": { "const": "fuel-station-identity-evidence.v1" },
+    "opinet_subject": { "$ref": "#/$defs/subject" },
+    "kakao_subject": { "$ref": "#/$defs/subject" },
+    "facility": { "$ref": "#/$defs/identity" },
+    "entrance": { "$ref": "#/$defs/support" },
+    "approach": { "$ref": "#/$defs/support" },
+    "composite": { "$ref": "#/$defs/identity" }
+  },
+  "$defs": {
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "id", "incarnation", "key"],
+      "properties": {
+        "namespace": { "enum": ["OPINET", "KAKAO_LOCAL", "INTERNAL_SITE"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "incarnation": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "key": { "type": "string", "minLength": 1, "maxLength": 360 }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["state", "status", "satisfied", "authorization"],
+      "properties": {
+        "state": { "enum": ["MATCHED", "UNMATCHED", "AMBIGUOUS", "CONFLICT"] },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] },
+        "satisfied": { "type": ["boolean", "null"] },
+        "authorization": { "const": false },
+        "reasons": { "type": "array", "items": { "type": "string" }, "maxItems": 64 }
+      }
+    },
+    "support": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["state", "status", "satisfied", "authorization"],
+      "properties": {
+        "state": { "enum": ["SUPPORTED", "NOT_SUPPORTED", "UNKNOWN"] },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] },
+        "satisfied": { "type": ["boolean", "null"] },
+        "authorization": { "const": false },
+        "reasons": { "type": "array", "items": { "type": "string" }, "maxItems": 64 }
+      }
+    }
+  }
+}
