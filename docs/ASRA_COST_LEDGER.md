@@ -1,5 +1,11 @@
 # ASRA COST LEDGER
 
+## FUEL-G6-A offline implementation delta — 2026-09-21
+
+Offline Node/shared contract code and synthetic tests only. No live Kakao route request, active-SDK route extraction, waypoint mutation, provider key lookup, AWS resource/deployment, Android route call, persistent route cache, recommendation or navigation request was introduced.
+
+GitHub Actions run `35589672581` executed backend plus Android regression/build CI. CI runner charges, if any, remain separate from provider/runtime use. Future baseline+via fan-out, traffic refresh, route quota, SDK/REST lineage validation, route retention/privacy review and live comparison/display rights remain UNKNOWN-cost OPEN gates.
+
 ## FUEL-G6 design delta — 2026-09-21
 
 Public official-document research, GitHub documentation commit and AWS Core read-only stack/Lambda metadata only. No authenticated routing/provider call, subscription, live key access, model call, polling, cache, Android or AWS mutation introduced. Existing AWS charges continue; no new runtime resource cost introduced by this Work.
