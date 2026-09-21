@@ -1,7 +1,7 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
 Date: 2026-09-21
-Status: **DESIGN BASELINE FROZEN / FUEL IMPLEMENTATION NOT STARTED / LIVE RECOMMENDATION BLOCKED**
+Status: **DESIGN BASELINE FROZEN / FUEL-01 IMPLEMENTED + CI PASS / LIVE RECOMMENDATION BLOCKED**
 Inspected main: e1afda772ca8a4ba6650f107f26af8841c5e95fd
 Development role: Astra Medium design; subsequent implementation belongs to Sol Medium per PHASE MODEL PLAN. This document is not model-execution attestation.
 
@@ -150,7 +150,7 @@ Future Opinet proxy is deterministic and separately allow-listed; the Model Inte
 
 ## 9. Minimal Android slice decision — FUEL-01, non-executing
 
-Selected next implementation scope, NOT implemented by this design Work:
+Selected minimal implementation scope. FUEL-01 is now implemented in Android v0.5.10; live recommendation remains blocked:
 
 - Add a bounded fuel input/evidence session to the existing generic resolver/broker.
 - Typed USER_REPORTED range + units + requested fuel type, explicit readback confirmation, revision/expiry invalidation; stationary DEV input harness acceptable, no simulated vehicle source.
@@ -162,6 +162,12 @@ Selected next implementation scope, NOT implemented by this design Work:
 Required tests for that slice: missing/ambiguous/zero/negative range; km/m conversion; liters/percent rejected as distance; unknown fuel; fabricated model value not confirmed; user report not sensor VERIFIED; missing margin policy; model omits mandatory predicate; null satisfied; stale/CONFLICT/closed; candidate/product mismatch; input edit/process restart/late callback; existing restroom regression. Future fixtures additionally cover exact threshold, signed detour anomaly, stale price/no cheapest, quota failure and confirmation expiry.
 
 No fuel live/provider/device PASS is claimed. FUEL-01 can be implemented with current gaps because its success is explicit safe blocking; positive navigation remains blocked.
+
+### FUEL-01 implementation verification
+
+Android v0.5.10 implements the device-local input/evidence slice only. GitHub Actions run `35563700306` passed backend contracts, Android unit/regression contracts, APK build and artifact upload. No AWS deployment or provider integration occurred.
+
+The implementation explicitly keeps `confirmation=NOT_ALLOWED` and `execution=BLOCKED_SCENARIO_EVIDENCE` after confirmed USER_REPORTED input because FUEL-G1/G2/G3/G4 remain open. Physical device safe-block verification is still pending.
 
 ## 10. Open gates and closure evidence
 
