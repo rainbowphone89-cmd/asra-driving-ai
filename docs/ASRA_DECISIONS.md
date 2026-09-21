@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-035 — 2026-09-21 — FUEL-G7-A offline cloud core has no live provider authority
+
+Implement the frozen G7 minimization/privacy/rights/security/quota/cost semantics as a pure offline contract with fake transactional stores and synthetic verifier results. Live cloud/provider registry remains disabled.
+
+Device requests are operation allow-listed; provider URL/headers/keys/secrets cannot come from the client. Provider/location/route payloads never enter model envelopes. Rights/entitlement/auth/replay/quota/cost/retention each fail closed independently. Dispatched or uncertain provider attempts never receive automatic quota refunds. Cache hits cannot reset evidence freshness. Provider failure must not mutate active KNSDK guidance.
+
+G7-T01..G7-T72 pass in CI run 35595802898, but this closes offline engineering only. G7-D/R/E/P/S/Q/C/O plus all G1–G6 live gates remain OPEN. No AWS provider endpoint, credential resolver, live account, Android wiring, recommendation, confirmation or navigation is authorized.
+
 ## D-034 — 2026-09-21 — FUEL-G7 isolates provider data and reserves uncertain spend before dispatch
 
 Freeze [FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md). Provider/location/route evidence never enters the language-model plane. New fuel REST credentials remain server-side; native SDK app identifiers are distinct. Minimize fields by operation and retain exact location/route only transiently, subject to unresolved legal-record duties.
