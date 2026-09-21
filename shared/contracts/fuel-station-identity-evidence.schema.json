@@ -4,58 +4,36 @@
   "title": "ASRA Fuel Station Identity Evidence",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "contract_version",
-    "opinet_subject",
-    "kakao_subject",
-    "facility",
-    "entrance",
-    "approach",
-    "composite"
-  ],
+  "required": ["contract_version","facility","entrance","approach","composite","authorization"],
   "properties": {
     "contract_version": { "const": "fuel-station-identity-evidence.v1" },
-    "opinet_subject": { "$ref": "#/$defs/subject" },
-    "kakao_subject": { "$ref": "#/$defs/subject" },
-    "facility": { "$ref": "#/$defs/identity" },
-    "entrance": { "$ref": "#/$defs/support" },
-    "approach": { "$ref": "#/$defs/support" },
-    "composite": { "$ref": "#/$defs/identity" }
+    "facility": { "$ref": "#/$defs/matchAssessment" },
+    "entrance": { "$ref": "#/$defs/matchAssessment" },
+    "approach": { "$ref": "#/$defs/approachAssessment" },
+    "composite": { "$ref": "#/$defs/matchAssessment" },
+    "authorization": { "const": false }
   },
   "$defs": {
-    "subject": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["namespace", "id", "incarnation", "key"],
-      "properties": {
-        "namespace": { "enum": ["OPINET", "KAKAO_LOCAL", "INTERNAL_SITE"] },
-        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
-        "incarnation": { "type": "string", "minLength": 1, "maxLength": 120 },
-        "key": { "type": "string", "minLength": 1, "maxLength": 360 }
-      }
-    },
-    "identity": {
+    "matchAssessment": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["state", "status", "satisfied", "authorization"],
+      "required": ["state","status","satisfied","authorization"],
       "properties": {
-        "state": { "enum": ["MATCHED", "UNMATCHED", "AMBIGUOUS", "CONFLICT"] },
-        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] },
-        "satisfied": { "type": ["boolean", "null"] },
-        "authorization": { "const": false },
-        "reasons": { "type": "array", "items": { "type": "string" }, "maxItems": 64 }
+        "state": { "enum": ["MATCHED","UNMATCHED","AMBIGUOUS","CONFLICT"] },
+        "status": { "enum": ["VERIFIED","UNVERIFIED","STALE","CONFLICT"] },
+        "satisfied": { "type": ["boolean","null"] },
+        "authorization": { "const": false }
       }
     },
-    "support": {
+    "approachAssessment": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["state", "status", "satisfied", "authorization"],
+      "required": ["state","status","satisfied","authorization"],
       "properties": {
-        "state": { "enum": ["SUPPORTED", "NOT_SUPPORTED", "UNKNOWN"] },
-        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] },
-        "satisfied": { "type": ["boolean", "null"] },
-        "authorization": { "const": false },
-        "reasons": { "type": "array", "items": { "type": "string" }, "maxItems": 64 }
+        "state": { "enum": ["SUPPORTED","NOT_SUPPORTED","UNKNOWN"] },
+        "status": { "enum": ["VERIFIED","UNVERIFIED","STALE","CONFLICT"] },
+        "satisfied": { "type": ["boolean","null"] },
+        "authorization": { "const": false }
       }
     }
   }
