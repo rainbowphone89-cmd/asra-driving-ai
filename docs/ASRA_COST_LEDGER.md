@@ -1,5 +1,11 @@
 # ASRA COST LEDGER
 
+## Opinet DEV secret shell cost delta — 2026-09-22
+
+One additional AWS Secrets Manager secret resource was created for `asra/fuel/opinet/dev`. This can incur normal Secrets Manager storage/API charges even while Fuel execution remains disabled.
+
+No Lambda, API Gateway, DynamoDB, NAT, provider request, model request or polling resource was added in this step. No zero-cost claim is made.
+
 ## FUEL-G8-A offline implementation delta — 2026-09-21
 
 Offline Node/shared compatibility code, schema and synthetic/source-emulation fixtures only. No provider request, AWS deployment, ledger migration, capability endpoint, flag-service call, secret read, Android backend call or live fuel execution was introduced.
