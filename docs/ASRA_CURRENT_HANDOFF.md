@@ -636,6 +636,20 @@ Observed:
 
 This closes the v0.5.9 explicit-confirmation physical gate. The one-syllable `네` remains supported but is no longer required as the primary confirmation phrase.
 
+Submitted physical sequence shows no intervening confirmation failure before `confirmation_input=안내해 줘`; this v0.5.9 `안내해줘` trial is recorded as a first-attempt success for this sample. This is one physical sample, not a statistical 100% recognition claim.
+
+Same-window CloudWatch correlation at about 13:38 KST:
+- gpt-5.6-luna,
+- 956 input / 131 output / 1087 total tokens,
+- model_call latency 3639 ms,
+- model_interpretation latency 3659 ms,
+- action_type=RESOLVE_SCENARIO,
+- escalated=false,
+- attempts=1.
+
+The confirmation turn remained local; no second model interpretation is required for `안내해줘`.
+
+
 Phase5 toilet scenario status: CLOSED PASS for the Android track.
 
 The next Phase5 domain defined by the master execution plan is FUEL:
