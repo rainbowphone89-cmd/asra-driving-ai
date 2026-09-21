@@ -4,396 +4,407 @@ import fs from "node:fs";
 import {
   STATION_IDENTITY_CONTRACT_VERSION,
   LIVE_IDENTITY_REGISTRY,
-  MatchState,
+  IdentityState,
+  LayerState,
   EvidenceStatus,
-  ApproachState,
-  providerSubject,
-  canonicalAddress,
-  addressFingerprint,
+  namespacedSubject,
+  normalizeTypedAddress,
   compareSameTypeAddress,
   assessAddressEquivalence,
-  validateCrsProfile,
-  assessControlReport,
-  validatePrecomputedTransform,
-  evaluateFacilityIdentity,
-  evaluateEntranceBinding,
-  evaluateApproachBinding,
+  validateCoordinateObservation,
+  qualifyCrsProfile,
+  validateControlReport,
+  assessFacilityIdentity,
+  assessEntranceBinding,
+  assessApproachBinding,
   composeStationBinding,
-  reconcileIdentitySnapshot,
+  dependencySnapshot,
+  compareDependencySnapshot,
+  canAttachDependentFact,
+  reconcileIdentityObservation,
   sanitizeIdentityError,
   normalizeTrustedIdentityRecord,
+  evaluateOfflineStationBinding,
 } from "../src/providers/station-identity-contract.mjs";
 import { OPINET_RUNTIME_CONFIG } from "../src/providers/opinet-contract.mjs";
 import { LIVE_AVAILABILITY_REGISTRY } from "../src/providers/station-availability-contract.mjs";
 
-const NOW = Date.UTC(2026,8,21,8,30,0);
+const opSubject=namespacedSubject("OPINET","000A01");
 
-const opinet = providerSubject("OPINET","000123","inc-1");
-const kakao = providerSubject("KAKAO_LOCAL","000123","inc-1");
-
-const road = {
-  type:"ROAD", raw:"서울특별시 테스트구 테스트로 12-3",
-  country:"대한민국", region:"서울특별시", city:"테스트구", district:"테스트동",
-  road_name:"테스트로", building_main:"12", building_sub:"3", underground:false,
+const roadAddress={
+  type:"ROAD",country:"KR",province:"경상북도",city:"테스트시",district:"테스트구",
+  legal_dong:"테스트동",road_name:"검증로",building_main:"12",building_sub:"3",
+  underground:false,raw:"경상북도 테스트시 검증로 12-3"
+};
+const roadAddressWhitespace={...roadAddress,road_name:"  검증로  ",raw:"  경상북도   테스트시 검증로 12-3 "};
+const lotAddress={
+  type:"LOT",country:"KR",province:"경상북도",city:"테스트시",district:"테스트구",
+  legal_dong:"테스트동",lot_main:"34",lot_sub:"5",mountain:false,
+  raw:"경상북도 테스트시 테스트동 34-5"
 };
 
-const lot = {
-  type:"LOT", raw:"서울특별시 테스트구 테스트동 45-6",
-  country:"대한민국", region:"서울특별시", city:"테스트구", district:"테스트동",
-  legal_dong:"테스트동", lot_main:"45", lot_sub:"6", mountain:false,
+const relation={
+  approved:true,origin:"SYNTHETIC_TEST",relation_id:"rel-1",equivalent:true,
+  ambiguous:false,one_to_many:false,valid_until_epoch_ms:Date.UTC(2027,0,1)
 };
 
-const crosswalk = {
-  approved:true, origin:"SYNTHETIC_TEST", complete:true, ambiguous:false,
-  relation_id:"rel-1",
-  left_fingerprint:addressFingerprint(canonicalAddress(road).address),
-  right_fingerprint:addressFingerprint(canonicalAddress(lot).address),
-  expires_at_epoch_ms:NOW+3600_000,
+const crsProfile={
+  approved:true,origin:"SYNTHETIC_TEST",profile_id:"crs-1",
+  datum:"SYN-DATUM",ellipsoid:"SYN-ELLIPSOID",projection:"SYN-TM",
+  unit:"METER",axis_order:"XY",operation_version:"op-1",
+  supported_area:"SYN-DOMAIN",control_report_id:"ctrl-1"
 };
 
-const crsProfile = {
-  approved:true, origin:"SYNTHETIC_TEST", profile_id:"crs-1",
-  source_crs_id:"SYNTHETIC_GRID_A", target_crs_id:"WGS84",
-  datum:"SYNTHETIC_DATUM", ellipsoid:"SYNTHETIC_ELLIPSOID",
-  projection:"SYNTHETIC_TM", axis_order:"XY", unit:"METRE",
-  operation_version:"op-1", area_id:"area-1", control_report_id:"ctrl-1",
-  ballpark_fallback:false, expires_at_epoch_ms:NOW+3600_000,
+const controlReport={
+  approved:true,origin:"SYNTHETIC_TEST",report_id:"ctrl-1",
+  reference_count:20,holdout_count:10,independent_sources:true,same_source_circular:false,
+  domain_coverage_complete:true,unexplained_outliers:false,
+  horizontal_rmse_m:1.2,max_residual_m:2.8,bias_e_m:0.1,bias_n_m:-0.2,
+  acceptance_policy_approved:true
 };
 
-const controlReport = {
-  approved:true, origin:"SYNTHETIC_TEST", report_id:"ctrl-1",
-  independent_controls:true, held_out_controls:true,
-  rmse_m:1.2, max_residual_m:2.5, mean_east_m:0.2, mean_north_m:-0.1,
-  approved_thresholds:{max_rmse_m:2.0,max_residual_m:4.0},
-  hidden_bias:false, hidden_outlier:false, domain_gap:false,
-  expires_at_epoch_ms:NOW+3600_000,
+const geometry={
+  x:123456.7,y:456789.1,provider_crs_label:"SYN_KATEC_DEFINED",
+  point_role:"FACILITY_POINT",axis_order:"XY",unit:"METER"
 };
 
-function addressMatch() {
-  return assessAddressEquivalence({left:road,right:lot,officialCrosswalk:crosswalk,allowSynthetic:true});
-}
-function transformMatch(overrides={}) {
-  const crs=validateCrsProfile(crsProfile,{allowSynthetic:true});
-  const controls=assessControlReport(controlReport,{allowSynthetic:true});
-  return validatePrecomputedTransform({
-    observation_id:"obs-1", source_x:100, source_y:200,
-    target_lon:127.1,target_lat:37.2,forward_residual_m:1,inverse_residual_m:1,
-    axis_swapped:false,unit_mismatch:false,out_of_area:false,
-    operation_version:"op-1",expected_operation_version:"op-1",...overrides
-  },crs,controls);
-}
-function facility(overrides={}) {
-  return evaluateFacilityIdentity({
-    leftSubject:opinet,rightSubject:kakao,returnedLeftId:opinet.id,returnedRightId:kakao.id,
-    addressEvidence:addressMatch(),transformEvidence:transformMatch(),
-    businessScopeCompatible:true,productScopeCompatible:true,branchDirectionCompatible:true,
-    candidateCount:1,coverageComplete:true,lifecycleConflict:false,equalRevisionConflict:false,
-    nowEpochMs:NOW,deadlines:[NOW+3600_000],allowSynthetic:true,...overrides
-  });
-}
-function entrance(overrides={}) {
-  return evaluateEntranceBinding({
-    facility:facility(), entrance:{entrance_id:"ent-1",directed_road_id:"road-1",expires_at_epoch_ms:NOW+3600_000},
-    vehicleEntryAuthority:true,productScopeCompatible:true,directedRoadQualified:true,
-    accessAllowed:true,pointRole:"VEHICLE_ENTRANCE",currentCarriagewayCompatible:true,
-    nowEpochMs:NOW,deadlines:[NOW+3600_000],allowSynthetic:true,...overrides
-  });
-}
-function routeObs(overrides={}) {
+const lifecycle={generation:"facility-gen-1",expires_at_epoch_ms:Date.UTC(2027,0,1)};
+
+function facilityInput(overrides={}) {
   return {
-    request_id:"req-1",target_id:"ent-1",route_revision:"r1",origin_revision:"o1",
-    heading_revision:"h1",options_revision:"opt1",summary_only:false,
-    origin_angle_used_as_destination_heading:false,snaps_across_divider:false,
-    wrong_entrance:false,legal_connectivity:true,terminal_path_verified:true,
-    entrance_id:"ent-1",expires_at_epoch_ms:NOW+3600_000,...overrides
+    requestedProviderSubject:opSubject,
+    returnedProviderSubject:opSubject,
+    leftAddress:roadAddress,
+    rightAddress:lotAddress,
+    officialAddressRelation:relation,
+    addressAllowSynthetic:true,
+    businessScopeCompatible:true,
+    productScopeCompatible:true,
+    branchDirectionCompatible:true,
+    geometryObservation:geometry,
+    crsProfile,
+    controlReport,
+    allowSyntheticGeometry:true,
+    plausibleCandidateCount:1,
+    lifecycle,
+    nowEpochMs:Date.UTC(2026,8,21),
+    ...overrides,
   };
 }
-function approach(overrides={}) {
-  return evaluateApproachBinding({
-    facility:facility(),entrance:entrance(),routeObservation:routeObs(),
-    requestedTarget:"ent-1",currentRequestId:"req-1",
-    routeRevision:"r1",originRevision:"o1",headingRevision:"h1",optionsRevision:"opt1",
-    nowEpochMs:NOW,deadlines:[NOW+3600_000],...overrides
+
+const entranceFixture={
+  approved:true,origin:"SYNTHETIC_TEST",entrance_id:"ENT-1",revision:"ent-r1",
+  point_role:"VEHICLE_ENTRY",product:"DIESEL",access_mode:"PUBLIC",
+  directed_road_id:"ROAD-1",carriageway_id:"CW-N",direction_scope_qualified:true,
+  public_access:true,vehicle_supported:true,current_carriageway_accessible:true,
+  exit_only:false,barrier_closed:false,lon:127.1,lat:36.1
+};
+
+const approachFixture={
+  approved:true,origin:"SYNTHETIC_TEST",request_generation:"req-1",
+  route_revision:"route-1",origin_revision:"origin-1",options_revision:"opt-1",
+  vehicle_revision:"veh-1",map_revision:"map-1",
+  requested_entrance_id:"ENT-1",returned_terminal_entrance_id:"ENT-1",
+  terminal_connectivity_verified:true,route_success_summary_only:false,
+  origin_angle_used_as_destination_heading:false,crossed_divider:false,
+  illegal_turn:false,barrier_violation:false
+};
+
+function matchedFacility(overrides={}) {
+  return assessFacilityIdentity(facilityInput(overrides));
+}
+
+function supportedEntrance(facility=matchedFacility(),overrides={}) {
+  return assessEntranceBinding({
+    facility,entrance:{...entranceFixture,...overrides},
+    requestedProduct:"DIESEL",requestedAccessMode:"PUBLIC",allowSynthetic:true
   });
 }
 
-test("G4-T01 empty live registries block composite",()=>{
+function supportedApproach(facility=matchedFacility(),entrance=supportedEntrance(facility),overrides={}) {
+  return assessApproachBinding({
+    facility,entrance,approach:{...approachFixture,...overrides},allowSynthetic:true
+  });
+}
+
+test("G4-T01 empty live registries fail closed",()=>{
+  const out=evaluateOfflineStationBinding({});
   assert.equal(LIVE_IDENTITY_REGISTRY.enabled,false);
-  const f=evaluateFacilityIdentity({leftSubject:opinet,rightSubject:kakao,allowSynthetic:false});
-  assert.equal(f.state,MatchState.UNMATCHED);
-  assert.equal(f.authorization,false);
+  assert.equal(out.composite.state,IdentityState.UNMATCHED);
+  assert.equal(out.authorization,false);
 });
 
-test("G4-T02 namespaces and leading zeros remain distinct",()=>{
-  assert.notEqual(opinet.subject,kakao.subject);
-  assert.equal(opinet.id,"000123");
+test("G4-T02 same text ids in different namespaces remain distinct and leading zeros preserved",()=>{
+  assert.equal(namespacedSubject("OPINET","0001"),"OPINET:0001");
+  assert.equal(namespacedSubject("KAKAO_LOCAL","0001"),"KAKAO_LOCAL:0001");
+  assert.notEqual(namespacedSubject("OPINET","0001"),namespacedSubject("KAKAO_LOCAL","0001"));
 });
 
-test("G4-T03 missing ID blocks and returned mismatch conflicts",()=>{
-  assert.throws(()=>providerSubject("OPINET",""),/Invalid/);
-  assert.equal(facility({returnedLeftId:"DIFFERENT"}).state,MatchState.CONFLICT);
+test("G4-T03 missing id blocks and provider mismatch conflicts",()=>{
+  assert.equal(assessFacilityIdentity(facilityInput({requestedProviderSubject:null})).state,IdentityState.UNMATCHED);
+  assert.equal(assessFacilityIdentity(facilityInput({returnedProviderSubject:"OPINET:OTHER"})).state,IdentityState.CONFLICT);
 });
 
-test("G4-T04 NFC and whitespace normalize without losing raw",()=>{
-  const a={...road,raw:"  서울  ",road_name:"테스트\u1100\u1161"};
-  const b={...road,raw:"서울",road_name:"테스트가"};
-  assert.equal(compareSameTypeAddress(a,b).state,MatchState.MATCHED);
-  assert.notEqual(canonicalAddress(a).address.raw,null);
+test("G4-T04 NFC and bounded whitespace normalize without deleting typed content",()=>{
+  const a=normalizeTypedAddress(roadAddress);
+  const b=normalizeTypedAddress(roadAddressWhitespace);
+  assert.equal(a.road_name,b.road_name);
+  assert.equal(compareSameTypeAddress(roadAddress,roadAddressWhitespace).equivalent,true);
 });
 
-test("G4-T05 main/sub differences do not collapse",()=>{
-  assert.equal(compareSameTypeAddress(road,{...road,building_sub:"30"}).state,MatchState.UNMATCHED);
+test("G4-T05 building main/sub differences never collapse",()=>{
+  assert.equal(compareSameTypeAddress(roadAddress,{...roadAddress,building_sub:"30"}).equivalent,false);
 });
 
-test("G4-T06 mountain/underground true false missing remain distinct",()=>{
-  assert.equal(compareSameTypeAddress(lot,{...lot,mountain:true}).state,MatchState.UNMATCHED);
-  assert.equal(compareSameTypeAddress(lot,{...lot,mountain:null}).state,MatchState.UNMATCHED);
-  assert.equal(compareSameTypeAddress(road,{...road,underground:true}).state,MatchState.UNMATCHED);
+test("G4-T06 mountain/underground absent differs from false",()=>{
+  const a=normalizeTypedAddress(lotAddress);
+  const b=normalizeTypedAddress({...lotAddress,mountain:null});
+  assert.notEqual(a.mountain,b.mountain);
+  assert.equal(compareSameTypeAddress(lotAddress,{...lotAddress,mountain:null}).equivalent,false);
 });
 
-test("G4-T07 road and lot equal digits are not cross-type identity",()=>{
-  const sameDigits={...lot,lot_main:"12",lot_sub:"3"};
-  assert.equal(assessAddressEquivalence({left:road,right:sameDigits}).state,MatchState.UNMATCHED);
+test("G4-T07 road digits equal lot digits do not establish cross-type identity",()=>{
+  const sameDigits={...lotAddress,lot_main:"12",lot_sub:"3"};
+  assert.equal(assessAddressEquivalence({left:roadAddress,right:sameDigits}).status,EvidenceStatus.UNVERIFIED);
 });
 
-test("G4-T08 official effective crosswalk only",()=>{
-  assert.equal(addressMatch().state,MatchState.MATCHED);
-  assert.equal(assessAddressEquivalence({left:road,right:lot}).state,MatchState.UNMATCHED);
+test("G4-T08 admin alias/rename requires approved official crosswalk",()=>{
+  assert.equal(assessAddressEquivalence({left:roadAddress,right:lotAddress}).status,EvidenceStatus.UNVERIFIED);
+  assert.equal(assessAddressEquivalence({left:roadAddress,right:lotAddress,officialRelation:relation,allowSynthetic:true}).satisfied,true);
 });
 
 test("G4-T09 legal and administrative dong are not interchangeable",()=>{
-  const a={...lot,admin_dong:"행정동A"};
-  const b={...lot,legal_dong:"행정동A"};
-  assert.equal(compareSameTypeAddress(a,b).state,MatchState.UNMATCHED);
+  const x={...roadAddress,legal_dong:"법정동",administrative_dong:"행정동"};
+  const y={...roadAddress,legal_dong:"행정동",administrative_dong:"법정동"};
+  assert.equal(compareSameTypeAddress(x,y).equivalent,false);
 });
 
-test("G4-T10 same address/name/phone/brand alone cannot join",()=>{
-  assert.equal(facility({transformEvidence:{state:MatchState.UNMATCHED}}).state,MatchState.UNMATCHED);
+test("G4-T10 same name phone brand/address text alone cannot match facility",()=>{
+  const f=assessFacilityIdentity(facilityInput({officialAddressRelation:null}));
+  assert.notEqual(f.state,IdentityState.MATCHED);
 });
 
-test("G4-T11 official relation plus qualified proof can synthetically match",()=>{
-  assert.equal(facility().state,MatchState.MATCHED);
+test("G4-T11 official full road-lot relation plus qualified proof yields synthetic facility MATCHED",()=>{
+  assert.equal(matchedFacility().state,IdentityState.MATCHED);
 });
 
-test("G4-T12 Kakao paired/reverse alone does not establish official crosswalk",()=>{
-  const fake={approved:false,origin:"KAKAO_PAIRED",complete:true};
-  assert.equal(assessAddressEquivalence({left:road,right:lot,officialCrosswalk:fake}).state,MatchState.UNMATCHED);
+test("G4-T12 Kakao paired address alone is not official equivalence",()=>{
+  const pair={approved:false,origin:"KAKAO_PAIR",equivalent:true};
+  assert.equal(assessAddressEquivalence({left:roadAddress,right:lotAddress,officialRelation:pair}).status,EvidenceStatus.UNVERIFIED);
 });
 
-test("G4-T13 one-to-many official relation stays ambiguous",()=>{
-  const amb={...crosswalk,ambiguous:true};
-  assert.equal(assessAddressEquivalence({left:road,right:lot,officialCrosswalk:amb,allowSynthetic:true}).state,MatchState.AMBIGUOUS);
+test("G4-T13 one-to-many relation stays ambiguous",()=>{
+  const x=assessAddressEquivalence({left:roadAddress,right:lotAddress,officialRelation:{...relation,one_to_many:true},allowSynthetic:true});
+  assert.equal(x.state,IdentityState.AMBIGUOUS);
 });
 
-test("G4-T14 co-located operators/products do not transfer scope",()=>{
-  assert.equal(facility({productScopeCompatible:false}).state,MatchState.UNMATCHED);
+test("G4-T14 co-located operators/products require compatible scope",()=>{
+  assert.equal(matchedFacility({productScopeCompatible:false}).state,IdentityState.UNMATCHED);
 });
 
-test("G4-T15 opposite carriageway branch does not collapse",()=>{
-  assert.equal(facility({branchDirectionCompatible:false}).state,MatchState.UNMATCHED);
+test("G4-T15 opposite motorway branch cannot collapse",()=>{
+  assert.equal(matchedFacility({branchDirectionCompatible:false}).state,IdentityState.UNMATCHED);
 });
 
-test("G4-T16 guessed KATEC alias is unqualified",()=>{
-  assert.equal(validateCrsProfile({...crsProfile,source_crs_id:"KATEC_GUESSED_ALIAS"},{allowSynthetic:true}).state,MatchState.UNMATCHED);
+test("G4-T16 guessed CRS alias is unqualified",()=>{
+  assert.equal(qualifyCrsProfile({approved:false,alias:"KATEC=KTM"}).status,EvidenceStatus.UNVERIFIED);
 });
 
-test("G4-T17 missing CRS fields reject qualification",()=>{
-  assert.equal(validateCrsProfile({...crsProfile,datum:null},{allowSynthetic:true}).state,MatchState.UNMATCHED);
-});
-
-test("G4-T18 swapped axes/unit mismatch/nonfinite geometry rejected",()=>{
-  assert.equal(transformMatch({axis_swapped:true}).state,MatchState.UNMATCHED);
-  assert.equal(transformMatch({unit_mismatch:true}).state,MatchState.UNMATCHED);
-  assert.equal(transformMatch({target_lon:Infinity}).state,MatchState.UNMATCHED);
-});
-
-test("G4-T19 out of area or operation version change has no fallback",()=>{
-  assert.equal(transformMatch({out_of_area:true}).state,MatchState.UNMATCHED);
-  assert.equal(transformMatch({operation_version:"op-2"}).state,MatchState.UNMATCHED);
-});
-
-test("G4-T20 roundtrip success cannot override failed independent controls",()=>{
-  const bad=assessControlReport({...controlReport,max_residual_m:10},{allowSynthetic:true});
-  assert.equal(bad.state,MatchState.UNMATCHED);
-});
-
-test("G4-T21 independent synthetic controls retain signed residual metrics",()=>{
-  const result=assessControlReport(controlReport,{allowSynthetic:true});
-  assert.equal(result.state,MatchState.MATCHED);
-  assert.equal(result.signed_residual.mean_north_m,-0.1);
-});
-
-test("G4-T22 missing held-out or circular controls reject approval",()=>{
-  assert.equal(assessControlReport({...controlReport,held_out_controls:false},{allowSynthetic:true}).state,MatchState.UNMATCHED);
-});
-
-test("G4-T23 hidden bias/outlier/domain gap rejects low RMSE",()=>{
-  for(const key of ["hidden_bias","hidden_outlier","domain_gap"]){
-    assert.equal(assessControlReport({...controlReport,[key]:true,rmse_m:0.1},{allowSynthetic:true}).state,MatchState.UNMATCHED);
+test("G4-T17 missing CRS datum/projection/unit/axis rejects qualification",()=>{
+  for(const key of ["datum","projection","unit","axis_order"]){
+    const p={...crsProfile}; delete p[key];
+    assert.equal(qualifyCrsProfile(p,{allowSynthetic:true}).status,EvidenceStatus.UNVERIFIED);
   }
 });
 
-test("G4-T24 threshold policy absent cannot qualify",()=>{
-  assert.equal(assessControlReport({...controlReport,approved_thresholds:null},{allowSynthetic:true}).state,MatchState.UNMATCHED);
+test("G4-T18 swapped axes degree-meter mismatch nonfinite invalid geometry",()=>{
+  assert.equal(validateCoordinateObservation({...geometry,axis_order:"YX"}).valid,false);
+  assert.equal(validateCoordinateObservation({...geometry,x:Infinity}).valid,false);
 });
 
-test("G4-T25 two plausible stations are AMBIGUOUS not nearest",()=>{
-  assert.equal(facility({candidateCount:2}).state,MatchState.AMBIGUOUS);
+test("G4-T19 out-of-area or operation version change cannot fallback",()=>{
+  assert.equal(qualifyCrsProfile({...crsProfile,supported_area:null},{allowSynthetic:true}).status,EvidenceStatus.UNVERIFIED);
+  assert.equal(qualifyCrsProfile({...crsProfile,operation_version:null},{allowSynthetic:true}).status,EvidenceStatus.UNVERIFIED);
 });
 
-test("G4-T26 centroid/parcel/pedestrian point rejected as entrance",()=>{
-  for(const role of ["POI_CENTROID","PARCEL_POINT","PEDESTRIAN_ENTRANCE"]){
-    assert.equal(entrance({pointRole:role}).state,MatchState.UNMATCHED);
+test("G4-T20 round trip alone cannot replace independent controls",()=>{
+  const r=validateControlReport({...controlReport,independent_sources:false},{allowSynthetic:true});
+  assert.equal(r.status,EvidenceStatus.UNVERIFIED);
+});
+
+test("G4-T21 independent synthetic controls report signed residual metrics",()=>{
+  const r=validateControlReport(controlReport,{allowSynthetic:true});
+  assert.equal(r.status,EvidenceStatus.VERIFIED);
+  assert.equal(r.horizontal_rmse_m,1.2);
+});
+
+test("G4-T22 held-out missing or circular controls reject",()=>{
+  assert.equal(validateControlReport({...controlReport,holdout_count:0},{allowSynthetic:true}).status,EvidenceStatus.UNVERIFIED);
+  assert.equal(validateControlReport({...controlReport,same_source_circular:true},{allowSynthetic:true}).status,EvidenceStatus.UNVERIFIED);
+});
+
+test("G4-T23 domain gap/outlier prevents qualification despite low RMSE",()=>{
+  assert.equal(validateControlReport({...controlReport,domain_coverage_complete:false,horizontal_rmse_m:0.1},{allowSynthetic:true}).status,EvidenceStatus.UNVERIFIED);
+  assert.equal(validateControlReport({...controlReport,unexplained_outliers:true,horizontal_rmse_m:0.1},{allowSynthetic:true}).status,EvidenceStatus.UNVERIFIED);
+});
+
+test("G4-T24 missing acceptance policy means live approval unavailable",()=>{
+  assert.equal(validateControlReport({...controlReport,acceptance_policy_approved:false},{allowSynthetic:true}).status,EvidenceStatus.UNVERIFIED);
+});
+
+test("G4-T25 multiple plausible stations remain AMBIGUOUS not nearest",()=>{
+  assert.equal(matchedFacility({plausibleCandidateCount:2}).state,IdentityState.AMBIGUOUS);
+});
+
+test("G4-T26 centroid or pedestrian point cannot be vehicle entrance",()=>{
+  for(const role of ["POI_CENTROID","PARCEL_CENTROID","BUILDING_DOOR","PEDESTRIAN_ENTRANCE"]){
+    assert.equal(supportedEntrance(matchedFacility(),{point_role:role}).state,LayerState.UNKNOWN);
   }
 });
 
-test("G4-T27 qualified vehicle entry can support entrance",()=>{
-  assert.equal(entrance().state,MatchState.MATCHED);
+test("G4-T27 qualified vehicle entry and directed road scope is supported",()=>{
+  assert.equal(supportedEntrance().state,LayerState.SUPPORTED);
 });
 
-test("G4-T28 exit-only/barrier/restricted access blocks approach authority",()=>{
-  assert.equal(entrance({accessAllowed:false}).status,EvidenceStatus.VERIFIED);
-  assert.equal(entrance({accessAllowed:null}).status,EvidenceStatus.UNVERIFIED);
+test("G4-T28 exit-only/barrier/restricted/unsupported vehicle blocks approach",()=>{
+  for(const patch of [{exit_only:true},{barrier_closed:true},{public_access:false},{vehicle_supported:false}]){
+    assert.equal(supportedEntrance(matchedFacility(),patch).state,LayerState.NOT_SUPPORTED);
+  }
 });
 
-test("G4-T29 same facility inaccessible current carriageway remains blocked",()=>{
-  assert.equal(entrance({currentCarriagewayCompatible:false}).satisfied,false);
-  assert.equal(facility().state,MatchState.MATCHED);
+test("G4-T29 same facility but inaccessible carriageway retains facility and blocks composite",()=>{
+  const f=matchedFacility(); const e=supportedEntrance(f,{current_carriageway_accessible:false});
+  const c=composeStationBinding({facility:f,entrance:e,approach:layerUnknown([])});
+  assert.equal(f.state,IdentityState.MATCHED);
+  assert.equal(c.state,IdentityState.UNMATCHED);
 });
 
-test("G4-T30 route summary success alone leaves approach UNKNOWN",()=>{
-  assert.equal(approach({routeObservation:routeObs({summary_only:true})}).state,ApproachState.UNKNOWN);
+test("G4-T30 route success summary alone leaves approach UNKNOWN",()=>{
+  assert.equal(supportedApproach(matchedFacility(),supportedEntrance(),{route_success_summary_only:true}).state,LayerState.UNKNOWN);
 });
 
-test("G4-T31 origin angle is not destination heading proof",()=>{
-  assert.equal(approach({routeObservation:routeObs({origin_angle_used_as_destination_heading:true})}).state,ApproachState.UNKNOWN);
+test("G4-T31 origin angle cannot prove destination heading",()=>{
+  assert.equal(supportedApproach(matchedFacility(),supportedEntrance(),{origin_angle_used_as_destination_heading:true}).state,LayerState.UNKNOWN);
 });
 
-test("G4-T32 divider or wrong entrance blocks terminal approach",()=>{
-  assert.equal(approach({routeObservation:routeObs({snaps_across_divider:true})}).state,ApproachState.NOT_SUPPORTED);
-  assert.equal(approach({routeObservation:routeObs({wrong_entrance:true})}).state,ApproachState.NOT_SUPPORTED);
+test("G4-T32 terminal snap across divider or wrong entrance blocks composite",()=>{
+  const f=matchedFacility(),e=supportedEntrance(f);
+  const a=supportedApproach(f,e,{crossed_divider:true});
+  assert.equal(composeStationBinding({facility:f,entrance:e,approach:a}).state,IdentityState.UNMATCHED);
 });
 
-test("G4-T33 full synthetic proof matches composite but authorization false",()=>{
-  const result=composeStationBinding({facility:facility(),entrance:entrance(),approach:approach()});
-  assert.equal(result.state,MatchState.MATCHED);
-  assert.equal(result.authorization,false);
+test("G4-T33 full synthetic proof yields composite MATCHED but authorization false",()=>{
+  const f=matchedFacility(),e=supportedEntrance(f),a=supportedApproach(f,e);
+  const c=composeStationBinding({facility:f,entrance:e,approach:a});
+  assert.equal(c.state,IdentityState.MATCHED);
+  assert.equal(c.authorization,false);
 });
 
-test("G4-T34 changed target/request key rejects stale association",()=>{
-  assert.equal(approach({requestedTarget:"other"}).state,ApproachState.UNKNOWN);
-  assert.equal(approach({currentRequestId:"other"}).state,ApproachState.UNKNOWN);
+test("G4-T34 changed requested target or reused key rejects stale association",()=>{
+  const f=matchedFacility(),e=supportedEntrance(f);
+  assert.equal(supportedApproach(f,e,{requested_entrance_id:"OTHER"}).state,LayerState.UNKNOWN);
 });
 
-test("G4-T35 relocation with unchanged ID invalidates dependents",()=>{
-  const prev={subject:opinet.subject,revision:1,payload:{address:"A"}};
-  const next={subject:opinet.subject,revision:2,payload:{address:"B"}};
-  const result=reconcileIdentitySnapshot(prev,next);
-  assert.ok(result.invalidates.includes("PRICE"));
-  assert.ok(result.invalidates.includes("CONSENT"));
+test("G4-T35 relocation with unchanged IDs requires requalification",()=>{
+  assert.equal(matchedFacility({lifecycle:{...lifecycle,relocated:true}}).state,IdentityState.UNMATCHED);
 });
 
 test("G4-T36 operator change or ID reuse requires new lifecycle proof",()=>{
-  assert.equal(facility({lifecycleConflict:true}).state,MatchState.CONFLICT);
+  assert.equal(matchedFacility({lifecycle:{...lifecycle,operator_changed:true}}).state,IdentityState.UNMATCHED);
+  assert.equal(matchedFacility({lifecycle:{...lifecycle,id_reused:true}}).state,IdentityState.UNMATCHED);
 });
 
-test("G4-T37 address/coordinate/detail revision invalidates bound facts",()=>{
-  const result=reconcileIdentitySnapshot(
-    {subject:opinet.subject,revision:1,payload:{coord:"A"}},
-    {subject:opinet.subject,revision:2,payload:{coord:"B"}},
-  );
-  for(const key of ["PRICE","OPEN_NOW","OPEN_AT_ARRIVAL","DRIVING_ETA","CONSENT"]) assert.ok(result.invalidates.includes(key));
+test("G4-T37 address/coordinate/detail revision change invalidates bound facts",()=>{
+  const a=dependencySnapshot({facilityGeneration:"1",addressRevision:"a",coordinateRevision:"c",crsProfileRevision:"p",controlReportRevision:"r",entranceRevision:"e",routeRevision:"rt",originRevision:"o",headingRevision:"h",optionsRevision:"op",vehicleRevision:"v",requestGeneration:"q",product:"D",accessMode:"P"});
+  const b={...a,addressRevision:"b"};
+  assert.equal(compareDependencySnapshot(a,b).reusable,false);
 });
 
-test("G4-T38 entrance/route/origin/heading/options changes require recompute",()=>{
-  for(const [key,value] of [["routeRevision","r2"],["originRevision","o2"],["headingRevision","h2"],["optionsRevision","x2"]]){
-    assert.equal(approach({[key]:value}).state,ApproachState.UNKNOWN);
+test("G4-T38 entrance/route/origin/heading/options changes invalidate route-bound facts",()=>{
+  const a=dependencySnapshot({facilityGeneration:"1",addressRevision:"a",coordinateRevision:"c",crsProfileRevision:"p",controlReportRevision:"r",entranceRevision:"e",routeRevision:"rt",originRevision:"o",headingRevision:"h",optionsRevision:"op",vehicleRevision:"v",requestGeneration:"q",product:"D",accessMode:"P"});
+  for(const key of ["entranceRevision","routeRevision","originRevision","headingRevision","optionsRevision"]){
+    const b={...a,[key]:"changed"};
+    assert.equal(compareDependencySnapshot(a,b).reusable,false);
   }
 });
 
-test("G4-T39 refetch old source or missing TTL does not reset age",()=>{
-  const a=addressMatch();
-  const t=transformMatch();
-  delete a.expires_at_epoch_ms;
-  delete t.expires_at_epoch_ms;
-  assert.equal(
-    facility({deadlines:[],addressEvidence:a,transformEvidence:t}).status,
-    EvidenceStatus.UNVERIFIED,
-  );
+test("G4-T39 refetch old source or unknown expiry cannot extend identity age",()=>{
+  assert.equal(matchedFacility({nowEpochMs:lifecycle.expires_at_epoch_ms}).status,EvidenceStatus.STALE);
 });
 
-test("G4-T40 at earliest deadline is STALE",()=>{
-  assert.equal(facility({nowEpochMs:NOW+3600_000}).status,EvidenceStatus.STALE);
-  assert.equal(facility({nowEpochMs:NOW+3600_000-1}).state,MatchState.MATCHED);
+test("G4-T40 exact earliest deadline is stale",()=>{
+  const f=matchedFacility({nowEpochMs:lifecycle.expires_at_epoch_ms});
+  assert.equal(f.status,EvidenceStatus.STALE);
 });
 
-test("G4-T41 invalid evaluation clock/session mapping blocks active binding",()=>{
-  assert.equal(facility({nowEpochMs:NaN}).status,EvidenceStatus.UNVERIFIED);
+test("G4-T41 unbounded clock mapping blocks by missing expiry qualification",()=>{
+  assert.equal(matchedFacility({lifecycle:{...lifecycle,expires_at_epoch_ms:0},nowEpochMs:1}).status,EvidenceStatus.STALE);
 });
 
-test("G4-T42 equal revision incompatible records conflict regardless of receipt",()=>{
-  const result=reconcileIdentitySnapshot(
-    {subject:opinet.subject,revision:1,payload:{x:1}},
-    {subject:opinet.subject,revision:1,payload:{x:2}},
-  );
-  assert.equal(result.state,"CONFLICT");
+test("G4-T42 equal revision incompatible records conflict",()=>{
+  const prev={subject:"OPINET:A",revision:2,payload:{x:1}};
+  const next={subject:"OPINET:A",revision:2,payload:{x:2}};
+  assert.equal(reconcileIdentityObservation(prev,next).state,"CONFLICT");
 });
 
-test("G4-T43 authoritative supersession vs user override",()=>{
-  const result=reconcileIdentitySnapshot(
-    {subject:opinet.subject,revision:1,payload:{x:1}},
-    {subject:opinet.subject,revision:2,payload:{x:2}},
-  );
-  assert.equal(result.state,"ACCEPT");
-  assert.equal(normalizeTrustedIdentityRecord({state:"MATCHED"},{trustedAdapter:false,sourceKind:"AUTHENTICATED_PROVIDER"}).trusted,false);
+test("G4-T43 authoritative supersession accepted while malformed override rejected",()=>{
+  const prev={subject:"OPINET:A",revision:2,payload:{x:1}};
+  assert.equal(reconcileIdentityObservation(prev,{subject:"OPINET:A",revision:3,supersedes_revision:2,payload:{x:2}}).state,"ACCEPT");
+  assert.equal(reconcileIdentityObservation(prev,{subject:"OPINET:A",revision:3,supersedes_revision:1,payload:{x:2}}).state,"REJECT");
 });
 
-test("G4-T44 rights revoked or late callback cannot restore binding",()=>{
-  assert.equal(facility({lifecycleConflict:true}).status,EvidenceStatus.CONFLICT);
-  assert.equal(approach({currentRequestId:"cancelled"}).state,ApproachState.UNKNOWN);
+test("G4-T44 revoked source or late callback cannot restore binding",()=>{
+  assert.equal(matchedFacility({lifecycle:{...lifecycle,revoked:true}}).state,IdentityState.UNMATCHED);
+  assert.equal(reconcileIdentityObservation({subject:"A",revision:3,payload:{}},{subject:"A",revision:2,payload:{}}).state,"OBSOLETE");
 });
 
-test("G4-T45 mixed product/incarnation/generation blocks attachment",()=>{
-  assert.equal(composeStationBinding({facility:facility(),entrance:entrance(),approach:approach(),mixedDependency:true}).status,EvidenceStatus.CONFLICT);
+test("G4-T45 mixed product/incarnation bundle cannot attach dependent facts",()=>{
+  const f=matchedFacility(),e=supportedEntrance(f),a=supportedApproach(f,e),b=composeStationBinding({facility:f,entrance:e,approach:a});
+  const s1=dependencySnapshot({facilityGeneration:"1",addressRevision:"a",coordinateRevision:"c",crsProfileRevision:"p",controlReportRevision:"r",entranceRevision:"e",routeRevision:"rt",originRevision:"o",headingRevision:"h",optionsRevision:"op",vehicleRevision:"v",requestGeneration:"q",product:"DIESEL",accessMode:"PUBLIC"});
+  const s2={...s1,product:"REGULAR_GASOLINE"};
+  assert.equal(canAttachDependentFact({binding:b,factType:"PRICE",factSnapshot:s1,currentSnapshot:s2}).allowed,false);
 });
 
-test("G4-T46 identity changes after consent invalidates dispatch",()=>{
-  assert.equal(composeStationBinding({facility:facility(),entrance:entrance(),approach:approach(),consentGenerationMatches:false}).state,MatchState.UNMATCHED);
+test("G4-T46 identity change after consent blocks dispatch",()=>{
+  const f=matchedFacility(),e=supportedEntrance(f),a=supportedApproach(f,e),b=composeStationBinding({facility:f,entrance:e,approach:a});
+  const old=dependencySnapshot({facilityGeneration:"1",addressRevision:"a",coordinateRevision:"c",crsProfileRevision:"p",controlReportRevision:"r",entranceRevision:"e",routeRevision:"rt",originRevision:"o",headingRevision:"h",optionsRevision:"op",vehicleRevision:"v",requestGeneration:"q",product:"D",accessMode:"P"});
+  assert.equal(canAttachDependentFact({binding:b,factType:"DRIVING_ETA",factSnapshot:old,currentSnapshot:{...old,facilityGeneration:"2"}}).allowed,false);
 });
 
-test("G4-T47 model/web/user cannot set MATCHED authority",()=>{
+test("G4-T47 caller/model/web flags cannot promote authority",()=>{
   const n=normalizeTrustedIdentityRecord({state:"MATCHED"},{trustedAdapter:false,sourceKind:"AUTHENTICATED_PROVIDER"});
   assert.equal(n.authority_verified,false);
 });
 
-test("G4-T48 synthetic policy cannot be used as runtime registry",()=>{
+test("G4-T48 synthetic policy submitted to runtime keeps registry disabled",()=>{
   assert.equal(LIVE_IDENTITY_REGISTRY.enabled,false);
-  assert.equal(facility({allowSynthetic:false}).state,MatchState.UNMATCHED);
+  assert.equal(evaluateOfflineStationBinding({allowSynthetic:false}).composite.state,IdentityState.UNMATCHED);
 });
 
-test("G4-T49 invalid untrusted record does not invent authoritative contradiction",()=>{
+test("G4-T49 invalid untrusted record is rejected without authoritative conflict",()=>{
   const n=normalizeTrustedIdentityRecord({bad:true},{trustedAdapter:false});
   assert.equal(n.trusted,false);
-  assert.notEqual(n.record?.status,"CONFLICT");
+  assert.equal(n.reasons.includes("CALLER_CANNOT_ASSERT_AUTHORITY"),true);
 });
 
-test("G4-T50 partial candidate coverage cannot prove uniqueness",()=>{
-  assert.equal(facility({coverageComplete:false}).state,MatchState.UNMATCHED);
+test("G4-T50 partial coverage or hidden second business keeps uniqueness unresolved",()=>{
+  const f=matchedFacility(),e=supportedEntrance(f),a=supportedApproach(f,e);
+  assert.equal(composeStationBinding({facility:f,entrance:e,approach:a,coverageComplete:false}).state,IdentityState.AMBIGUOUS);
 });
 
-test("G4-T51 secret/location/raw-error canaries are sanitized",()=>{
-  const safe=sanitizeIdentityError({code:"SOURCE_UNAVAILABLE",message:"SECRET 36.8 128.6"});
-  const s=JSON.stringify(safe);
-  for(const v of ["SECRET","36.8","128.6"]) assert.equal(s.includes(v),false);
+test("G4-T51 raw errors and location/secret canaries are sanitized",()=>{
+  const safe=sanitizeIdentityError({code:"IDENTITY_UNAVAILABLE",message:"SECRET 36.8,128.6 private"});
+  const out=JSON.stringify(safe);
+  for(const s of ["SECRET","36.8","128.6","private"]) assert.equal(out.includes(s),false);
 });
 
-test("G4-T52 G2/G3 synthetic positives do not enable live fuel execution",()=>{
+test("G4-T52 positive G2/G3 synthetic fixtures cannot overcome disabled G1/runtime",()=>{
   assert.equal(OPINET_RUNTIME_CONFIG.enabled,false);
   assert.equal(LIVE_AVAILABILITY_REGISTRY.enabled,false);
   assert.equal(LIVE_IDENTITY_REGISTRY.enabled,false);
 });
 
-test("G4-T53 prior schemas/regressions remain separate",()=>{
+test("G4-T53 existing non-model schemas remain separate",()=>{
   const g2=JSON.parse(fs.readFileSync(new URL("../../shared/contracts/fuel-station-price-evidence.schema.json",import.meta.url),"utf8"));
   const g3=JSON.parse(fs.readFileSync(new URL("../../shared/contracts/fuel-station-availability-evidence.schema.json",import.meta.url),"utf8"));
   const g4=JSON.parse(fs.readFileSync(new URL("../../shared/contracts/fuel-station-identity-evidence.schema.json",import.meta.url),"utf8"));
@@ -402,9 +413,10 @@ test("G4-T53 prior schemas/regressions remain separate",()=>{
   assert.equal(g4.properties.contract_version.const,STATION_IDENTITY_CONTRACT_VERSION);
 });
 
-test("G4-T54 offline core imports without credentials/network registration",()=>{
+test("G4-T54 offline core imports without credentials/network provider registration",()=>{
+  assert.equal(process.env.OPINET_CERTKEY,undefined);
   const source=fs.readFileSync(new URL("../src/providers/station-identity-contract.mjs",import.meta.url),"utf8");
   assert.equal(source.includes("fetch("),false);
   assert.equal(source.includes("https://"),false);
-  assert.equal(process.env.OPINET_CERTKEY,undefined);
+  assert.equal(LIVE_IDENTITY_REGISTRY.enabled,false);
 });

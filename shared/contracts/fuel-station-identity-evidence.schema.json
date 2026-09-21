@@ -4,36 +4,53 @@
   "title": "ASRA Fuel Station Identity Evidence",
   "type": "object",
   "additionalProperties": false,
-  "required": ["contract_version","facility","entrance","approach","composite","authorization"],
+  "required": [
+    "contract_version",
+    "facility",
+    "entrance",
+    "approach",
+    "composite",
+    "authorization"
+  ],
   "properties": {
     "contract_version": { "const": "fuel-station-identity-evidence.v1" },
-    "facility": { "$ref": "#/$defs/matchAssessment" },
-    "entrance": { "$ref": "#/$defs/matchAssessment" },
-    "approach": { "$ref": "#/$defs/approachAssessment" },
-    "composite": { "$ref": "#/$defs/matchAssessment" },
+    "facility": { "$ref": "#/$defs/identity" },
+    "entrance": { "$ref": "#/$defs/layer" },
+    "approach": { "$ref": "#/$defs/layer" },
+    "composite": { "$ref": "#/$defs/identity" },
     "authorization": { "const": false }
   },
   "$defs": {
-    "matchAssessment": {
+    "identity": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["state","status","satisfied","authorization"],
+      "required": ["state","status","satisfied","authorization","reasons"],
       "properties": {
         "state": { "enum": ["MATCHED","UNMATCHED","AMBIGUOUS","CONFLICT"] },
         "status": { "enum": ["VERIFIED","UNVERIFIED","STALE","CONFLICT"] },
         "satisfied": { "type": ["boolean","null"] },
-        "authorization": { "const": false }
+        "authorization": { "const": false },
+        "reasons": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "type": "string", "maxLength": 160 }
+        }
       }
     },
-    "approachAssessment": {
+    "layer": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["state","status","satisfied","authorization"],
+      "required": ["state","status","satisfied","authorization","reasons"],
       "properties": {
         "state": { "enum": ["SUPPORTED","NOT_SUPPORTED","UNKNOWN"] },
         "status": { "enum": ["VERIFIED","UNVERIFIED","STALE","CONFLICT"] },
         "satisfied": { "type": ["boolean","null"] },
-        "authorization": { "const": false }
+        "authorization": { "const": false },
+        "reasons": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "type": "string", "maxLength": 160 }
+        }
       }
     }
   }
