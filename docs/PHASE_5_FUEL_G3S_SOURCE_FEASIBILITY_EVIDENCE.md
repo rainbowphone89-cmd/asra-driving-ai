@@ -104,8 +104,16 @@ GitHub CI [35605214142](https://github.com/rainbowphone89-cmd/asra-driving-ai/ac
 
 This work creates no resource or cost commitment. Existing AWS charges can continue; account-wide cost is not asserted zero. No AWS state was reverified by this source-only research.
 
+## Send approval status
+
+User explicitly approved exactly one outbound technical enquiry on 2026-09-21 with the instruction: `한국석유공사 맞춤 API 기술문의 1건 발송 승인`.
+
+Official Opinet contact evidence identifies `price@knoc.co.kr` as the data/API enquiry email. The prepared subject/body in §7 remains the approved message. Approval does not authorize account/key application, contract acceptance, provider calls or implementation.
+
+Actual transmission has **not yet occurred** because this ChatGPT session currently has no connected outbound email connector. The next action is a single unchanged send after connector availability, followed by provider-attributable send evidence and reply tracking. Until then G3-S remains OPEN / qualified source NONE.
+
 ## NEXT EXACT TASK
 
-**GPT-6 Astra Medium — G3-S 한국석유공사 맞춤 API 공식 채널에 대한 위 단일 기술문의의 발송 승인 결정.** 사용자가 외부 발송을 명시적으로 승인하기 전에는 발송하지 않는다. 승인 후에도 계정/key 신청·계약 수락·live API 호출 없이 source-owner 문서 증거만 확보·평가한다. G3-S OPEN/NONE 및 모든 비활성 경계를 유지한다.
+Send the already-approved §7 enquiry exactly once to the official Opinet data/API enquiry email after outbound email connectivity is available. Record delivery evidence only; do not broaden scope.
 
-STOP. This work does not send the enquiry or start its successor task.
+STOP.
