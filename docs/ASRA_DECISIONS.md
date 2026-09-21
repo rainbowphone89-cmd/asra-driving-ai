@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-033 — 2026-09-21 — FUEL-G6-A offline detour evaluator has no live route authority
+
+Implement the frozen G6 baseline/via comparison semantics as a separate non-model offline evaluator with an EMPTY/DISABLED live detour registry. Synthetic route/freshness/uncertainty/numeric profiles are test-only.
+
+DETOUR is computed only from complete remaining baseline and complete destination-preserving via-route totals under the same qualified context. Current-to-station/geometric distance is never DETOUR. Destination/stops/entrance/direction must remain preserved. Negative signed deltas are retained for review and never clamped. Price and detour remain separate; no arbitrary weighted score.
+
+G6-T01..G6-T64 pass in final CI run 35589672581, but this closes offline engineering only. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live routing transport, Android SDK mutation, AWS deployment, recommendation, confirmation or navigation is authorized.
+
 ## D-032 — 2026-09-21 — Active-trip DETOUR requires a preserved destination and comparable complete route pair
 
 Freeze [FUEL-G6](PHASE_5_FUEL_DETOUR_CONTRACT.md). Separate active SDK snapshot from qualified fresh remaining-route baseline and station-via-final-destination route. Preserve destination entrance/direction and remaining stop order. Same destination alone does not prove active-path baseline; same request time alone does not prove common traffic context. Require qualified G4 ingress plus service/egress continuation.
