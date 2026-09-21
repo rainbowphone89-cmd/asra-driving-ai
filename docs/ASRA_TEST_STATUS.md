@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## D-043 offline range fallback core — CLOSED PASS, 2026-09-22
+
+Implementation head: `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
+
+Implemented:
+- `backend/src/providers/range-fallback-applicability.mjs`
+- `backend/test/range-fallback-applicability.test.mjs`
+- `shared/contracts/fuel-range-fallback-applicability.schema.json`
+
+GitHub Actions run `35623630208`: **SUCCESS**.
+- backend Node tests: **479 PASS / 0 FAIL**
+- Android unit regressions: PASS
+- Android debug build: PASS
+- artifact upload: PASS
+
+The new core proves only offline D-043 applicability/disclosure behavior. `REACHABILITY` remains UNKNOWN unless the existing calibrated G1 evaluator independently verifies it. All new decisions remain `execution_authorized=false`. G1-B..G remain OPEN; live registry EMPTY; no Android runtime wiring, AWS/provider call, live activation or physical fuel navigation.
+
+
 ## D-043 range-informed fallback decision — docs only / NOT IMPLEMENTED, 2026-09-22
 
 Architecture only. No Android/backend runtime implementation, no new CI run and no physical PASS.
