@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asra.local/contracts/fuel-range-fallback-applicability.schema.json",
+  "title": "ASRA Fuel Range Fallback Offline Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "reasons",
+    "diagnostic_proposal_eligible",
+    "consent_eligible",
+    "execution_authorized"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "fuel-range-fallback-applicability.v1"
+    },
+    "status": {
+      "enum": ["ELIGIBLE_DIAGNOSTIC", "BLOCKED", "EXCLUDED"]
+    },
+    "reasons": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 96 },
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "diagnostic_proposal_eligible": { "type": "boolean" },
+    "within_user_reported_dte": { "type": "boolean" },
+    "reported_dte_m": { "type": "number", "exclusiveMinimum": 0 },
+    "route_distance_m": { "type": "number", "exclusiveMinimum": 0 },
+    "reachability_state": { "const": "UNKNOWN" },
+    "reachability_verified": { "const": false },
+    "disclosures_required": {
+      "type": "array",
+      "items": {
+        "enum": ["DTE_IS_ESTIMATE", "ACTUAL_REACHABILITY_NOT_VERIFIED"]
+      },
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "ranking_objective": {
+      "const": "SHORTEST_DRIVING_ETA_DISTANCE"
+    },
+    "strict_reachability_available": { "type": "boolean" },
+    "physical_unreachable_claim": { "const": false },
+    "consent_eligible": { "type": "boolean" },
+    "confirmation_accepted_offline": { "type": "boolean" },
+    "execution_authorized": { "const": false }
+  }
+}
