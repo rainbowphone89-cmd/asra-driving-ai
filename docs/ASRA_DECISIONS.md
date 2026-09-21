@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-027 — 2026-09-21 — FUEL-G3-A offline evaluator has no live operating authority
+
+Implement the frozen G3 schedule/operational/arrival semantics as a separate non-model offline evaluator with an EMPTY/DISABLED live registry. Synthetic source profiles and positive availability fixtures are test-only.
+
+OPEN_NOW and OPEN_AT_ARRIVAL remain independent. Published schedule alone cannot satisfy either positive predicate; positive OPEN_NOW additionally requires qualified operational coverage, and positive OPEN_AT_ARRIVAL requires a fully bounded arrival/service window plus future operational coverage. Price, POI, model/web/user text and bare 24-hour labels never become operating authority.
+
+G3-T01..G3-T52 pass in final CI run 35577277958, but this closes offline engineering only. No live source/access, rights, identity, calendar completeness, operational freshness, ETA uncertainty/service bounds, provider client, Android wiring, AWS deployment, recommendation or navigation is authorized.
+
 ## D-026 — 2026-09-21 — Fuel schedule, live service and arrival availability remain separate
 
 Freeze [FUEL-G3 operating availability contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md). Authoritative schedule-open is not current pump/product service. Positive OPEN_NOW needs qualified identity, schedule/exceptions and operational coverage; OPEN_AT_ARRIVAL additionally needs evidenced ETA/departure/access/queue/service bounds and a qualified future horizon. Neither implies the other or authorizes navigation alone.
