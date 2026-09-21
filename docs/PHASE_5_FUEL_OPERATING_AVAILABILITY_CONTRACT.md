@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Inspected main: 9aec185e4f91662fa299dbe4d6185cf385c4405e
-Status: **DESIGN FROZEN / AUTHORITATIVE LIVE SOURCE NOT QUALIFIED / G3 LIVE GATE OPEN**
+Status: **DESIGN FROZEN / FUEL-G3-A OFFLINE EVALUATOR CI PASS / AUTHORITATIVE LIVE SOURCE NOT QUALIFIED / G3 LIVE GATE OPEN**
 Design role: Astra Medium per execution plan; not a runtime model-execution attestation.
 
 ## 1. Scope and decision
@@ -284,3 +284,22 @@ Implement typed, already-decoded schedule/status/exception input validation, exp
 Latest main matched supplied 9aec185. Requested documents read in order; repository tree, G2 core/non-model schema and CI workflow inspected, no AGENTS.md present. Existing CI run 35574456315 SUCCESS at 0e04e2ec1879a2be2c0384ab6eaf2b96ec69d76e; differences to inspected main are documentation-only. Current path-filtered workflow will not run for this docs-only change. G3 tests above are PLANNED, not executed or physical PASS.
 
 AWS Core read-only: account 068542298465, ap-northeast-2, existing asra-model-interpreter-dev stack UPDATE_COMPLETE, Lambda Active/Successful. Successful identity/stack/function metadata API calls only. No secret values/logs, model/provider invocation, infrastructure mutation or new resources.
+
+## 15. FUEL-G3-A implementation verification
+
+The authorized offline evaluator slice is implemented without live provider access.
+
+Executable artifacts:
+- `backend/src/providers/station-availability-contract.mjs`,
+- `backend/test/station-availability-contract.test.mjs`,
+- `shared/contracts/fuel-station-availability-evidence.schema.json`.
+
+The live availability registry is hard-disabled/empty. Synthetic source/profile approval must be explicitly enabled by tests and never grants runtime authority.
+
+Implemented contract behavior includes typed schedules, explicit civil-time intervals, holidays/exceptions, operational observations, closure/reopening/conflict lifecycle, independent OPEN_NOW/OPEN_AT_ARRIVAL, arrival/service-window bounds, freshness/expiry and station/service/entrance binding.
+
+G3-T01..G3-T52 are executable. Final CI run `35577277958` passes 105 backend tests total with 0 failures, plus existing Android unit/build regressions.
+
+Earlier run `35577200975` exposed three fixture-only historical-time mistakes (T11/T12/T15) where the synthetic schedule source timestamp was later than the synthetic evaluation instant. The fixtures were corrected; evaluator safety/freshness logic was not weakened.
+
+This closes **FUEL-G3-A offline engineering only**. G3-S/R/I/C/O/F/A live gates remain OPEN. No actual operating source, nationwide coverage, current-open assertion or arrival guarantee is claimed.
