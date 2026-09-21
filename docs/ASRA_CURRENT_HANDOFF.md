@@ -252,3 +252,12 @@ This directly implements MASTER's `Situation/request → ASRA determines destina
 - Lambda `asra-model-interpreter-dev`: Active / successful.
 - Runtime contract: ActionSchema v1.3 / RESOLVE_SCENARIO.
 - Next gate is physical Android evidence only; no additional code is required before that test.
+
+
+## v0.5.2 first physical attempt / backend hotfix
+
+The first v0.5.2 device calls for `화장실이 급해` and `감자탕 먹고 싶다` reached MODEL_BACKEND but returned MODEL_ERROR. CloudWatch proved the cause was `openai_invalid_json_schema`, not Android/STT/Kakao logic.
+
+The provider-facing ScenarioPlan schema incorrectly used unsupported `uniqueItems`. This has been removed from Structured Outputs and replaced by backend deterministic uniqueness validation. CI runs 35550057709 and 35550081017 PASS. AWS DEV has been redeployed and is UPDATE_COMPLETE.
+
+NEXT EXACT TASK: do not rebuild. On the already-installed v0.5.2, retry `화장실이 급해`. If the generic ScenarioPlan returns successfully, then retry `감자탕 먹고 싶다`. Do not confirm navigation in either test.
