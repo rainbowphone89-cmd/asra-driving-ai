@@ -47,6 +47,22 @@ Planned cases must include:
 
 **G1-B OPEN: no sufficient applicable OEM numeric overestimate bound obtained.** §16 records newly readable official YP 2018/2019 DTE originals, page-specific non-B numbers and the remaining cover/edition limitation. §15's earlier inaccessible-body finding is historical; its independent-reference calibration proposal remains unexecuted. G1-A remains CLOSED; B..G OPEN; live registry EMPTY. D-041 offline core/461-test PASS preserved; no runtime change.
 
+## D-043 offline range-fallback core implementation verification — 2026-09-22
+
+Implemented:
+- `backend/src/providers/range-fallback-applicability.mjs`
+- `backend/test/range-fallback-applicability.test.mjs`
+- `shared/contracts/fuel-range-fallback-applicability.schema.json`
+
+The offline core implements only the D-043 applicability/disclosure decision. It keeps true REACHABILITY UNKNOWN unless the existing calibrated G1 evaluator independently verifies it. It accepts only current-request confirmed USER_REPORTED numeric DTE, requires verified station/fuel/identity/route facts, applies the raw `route_distance <= reported_DTE` screen without a safety-margin claim, excludes stronger G1 negative/conflict evidence, blocks explicit reachability/urgent/warning/active-trip/price-constrained branches, and binds disclosure/confirmation to revisions/generation. Every output remains `execution_authorized=false`.
+
+GitHub Actions run `35623630208`: **SUCCESS**.
+- backend Node tests: **479 PASS / 0 FAIL**
+- Android unit regressions: PASS
+- Android debug build/upload: PASS
+
+This closes the **D-043 offline engineering slice only**. It does not close G1-B..G or populate the live reachability registry. No Android runtime wiring, AWS/provider endpoint, live registry activation or physical fuel navigation occurred.
+
 ## D-041 applicability clarification — no numerical policy change
 
 [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) allows optional/unknown operating evidence only for a future certified ordinary non-urgent standalone station-destination branch. The older universal opening-floor sentence below remains applicable to existing code/strict branches and historical tests. REACHABILITY is still mandatory and cannot be replaced by disclosure or consent.
