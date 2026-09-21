@@ -17,6 +17,14 @@ AWS Core read only existing Seoul stack metadata and model Lambda aliases: asra-
 
 This audit uses frozen source findings as dependency evidence, not renewed claims of current commercial entitlement. No legal clearance, provider availability or guaranteed acquisition date is asserted.
 
+## Post-audit closure update — G1-A, 2026-09-21
+
+G1-A is now **CLOSED for one narrow physical test-vehicle/display domain**. The owner supplied Kia The New Carnival YP / `YP9ABF-T-9`, 2.2 diesel, 2019 type/model label with 2018 year descriptor, and a parked dashboard observation showing a fuel-pump-linked numeric `469 km` remaining-driving-distance display. Official Kia source matching and explicit exclusions are recorded in [G1-A vehicle scope evidence](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md).
+
+This reduces the current OPEN inventory from 59 to **58**. It does not close G1-B..G, populate the runtime registry or qualify REACHABILITY.
+
+The next project-critical existential check is **G3-S actual authoritative station-operating source feasibility/authority evidence**. It can be researched from public/official sources without provider activation. No account/key/application or live call is authorized.
+
 ## 2. What is and is not closable now
 
 **First selected existing gate: G1-A — supported vehicle/display/domain.** It is the earliest bounded prerequisite that can be pursued without buying provider access, enabling transport, designing another offline evaluator, or collecting numerical safety margins. The actual vehicle/display is absent from repository evidence; tools cannot truthfully infer it. One minimal factual user input is unavoidable (section 7). OEM document matching and evidence recording are agent work.
@@ -44,7 +52,7 @@ Agent drafts, researches public official documentation, extracts exact grants, p
 
 | Existing gate | Class | Remaining closure evidence | Owner / concrete action | Prerequisite or shared evidence |
 |---|---|---|---|---|
-| G1-A | U,T | 실제 차량/연식·세부형식/동력계·display 확인 | 사용자는 비밀이 아닌 실제 구성만 확인; agent는 해당 OEM 문서와 energy scope/경고/지원-domain 매칭 | 없음 |
+| G1-A | **CLOSED** | Narrow physical test-vehicle/display scope matched and documented | See [G1-A evidence dossier](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md); no numeric reachability policy | 없음 |
 | G1-B | V,C | 독립 reference와 source overestimate bound | OEM 검증 specification 또는 자격 있는 calibration 수행·검토; 단순 DTE 차이 금지 | G1-A, G7-P/C |
 | G1-C | C,T | stationary depletion·continuity 근거 | 시험 담당이 조건별 소비/관찰 단절 근거 수집; agent가 재현 분석 | G1-A, G7-P/C |
 | G1-D | V,C | 실제 drivable route/access 오차 bound | route 권한/독립 측정과 qualified entrance에 대한 오차 검증 | G4-CRS/CONTROL/ENTRY/ROUTE, G7-R/E/P |
@@ -221,4 +229,4 @@ No other user action is requested now. Future provider acceptance/MFA/private cr
 
 ## NEXT EXACT TASK
 
-**GPT-6 Astra Medium — close G1-A actual vehicle/display/support-domain evidence only:** obtain the one missing nonsecret configuration fact from the user, then verify the applicable official OEM source and commit the scoped evidence verdict. No numeric margins, calibration, provider acquisition, implementation, deployment, registry enablement or navigation. If the source cannot establish a match, record the exact blocker and STOP.
+**GPT-6 Astra Medium — G3-S authoritative station-operating source feasibility/authority evidence only.** Search official/operator/public documentation for a source that can prove station-specific fuel-service schedule/current closure/reopen/exception state with provenance and coverage. Record candidate authority, access path, coverage, semantics and exact unresolved rights/entitlement blockers. Do not apply for an account/key, contact a vendor, scrape, implement, deploy or call a live provider. If no defensible source is found, record G3-S as the existential blocker and STOP.
