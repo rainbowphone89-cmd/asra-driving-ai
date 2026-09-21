@@ -167,7 +167,7 @@ No fuel live/provider/device PASS is claimed. FUEL-01 can be implemented with cu
 
 Android v0.5.10 implements the device-local input/evidence slice only. GitHub Actions run `35563700306` passed backend contracts, Android unit/regression contracts, APK build and artifact upload. No AWS deployment or provider integration occurred.
 
-The implementation explicitly keeps `confirmation=NOT_ALLOWED` and `execution=BLOCKED_SCENARIO_EVIDENCE` after confirmed USER_REPORTED input because FUEL-G1/G2/G3/G4 remain open. Physical device safe-block verification is still pending.
+The implementation explicitly keeps `confirmation=NOT_ALLOWED` and `execution=BLOCKED_SCENARIO_EVIDENCE` after confirmed USER_REPORTED input because FUEL-G1/G2/G3/G4 remain open. Physical device verification is now CLOSED PASS: RANGE_INPUT alone is VERIFIED while REAL_PLACE/OPEN_NOW/FEATURE_MATCH/DRIVING_ETA/OPEN_AT_ARRIVAL/REACHABILITY remain missing, and no fuel recommendation/navigation is authorized.
 
 ## 10. Open gates and closure evidence
 
