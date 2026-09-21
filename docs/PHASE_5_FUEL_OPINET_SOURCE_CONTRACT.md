@@ -1,5 +1,55 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## D-047 — G2-E/R/W bounded source evidence review, 2026-09-22
+
+Reviewed authoritative project baseline: `2399bd37da3b62bf935d2cb28368912faec8faaa`.
+
+### Verdict
+
+- **G2-E entitlement: OPEN.** Opinet's current public service page states that general API use requires a KNOC-issued Key; the general path is free, auto-approved with immediate key issuance, and documented at 300 calls/day. No ASRA-issued Opinet key, entitlement record, account-specific terms, quota/reset/burst/error evidence or Opinet configuration is present in the current repository/AWS metadata.
+- **G2-R rights: OPEN.** Public Opinet copyright/member terms do not establish production/commercial/cross-provider rights for ASRA. They require prior consent/arrangement for commercial use or monetized benefit and prohibit unauthorized copying/distribution/commercial use. A future private DEV probe must remain noncommercial, nonredistributed and narrowly transient; that is not external-beta/production legal clearance.
+- **G2-W wire/product: OPEN, with public semantics materially narrowed.** Official nearby search requires `prodcd` and documents `D047=경유`. Official station detail returns repeated `OIL_PRICE` records with `PRODCD`, `PRICE`, `TRADE_DT`, and `TRADE_TM`. This supports a bounded future fact: **"the authenticated current Opinet response listed D047 for this station"**. It does not prove current stock, pump operation, successful purchase, or OPEN_NOW/OPEN_AT_ARRIVAL.
+- Full G2-W still requires an **authorized sanitized real success/empty/error wire fixture** from the actually issued key, because public documentation advertises XML/JSON but does not prove the chosen authenticated wire envelope, multiplicity/error semantics or all actual spellings. The public XML example itself uses `POLL_DIV_CO` while the field table names `POLL_DIV_CD`, so live decoder qualification cannot be inferred from documentation alone.
+
+### Official source semantics relevant to FEATURE_MATCH
+
+Selected first-test product is DIESEL / `D047`.
+
+1. `aroundAll.do` requires a product code and can discover stations under `prodcd=D047`; its distance is provider geometric/search distance, not driving detour.
+2. `detailById.do` binds the observation to provider station `UNI_ID` and may return an `OIL_PRICE` row whose `PRODCD=D047`.
+3. Opinet explains that station product selling-price data is collected from card-terminal product unit prices or direct seller reporting and published into the Opinet database.
+4. Published update timing says card-terminal price data is reflected at 01:00, 02:00, 09:00, 12:00, 16:00 and 19:00; direct website/ARS reports are reflected immediately after input/modification.
+5. Therefore D047 presence in an authenticated current detail response can later support **provider-listed diesel product compatibility**. `TRADE_DT/TM` remains the provider's reported price reference and must not be converted into a stock/opening guarantee. No arbitrary product TTL is approved here.
+
+A missing D047 row remains UNKNOWN for the selected station, not proof that diesel is permanently unavailable. A recent D047 row is stronger product-listing evidence but is not a fuel-stock sensor.
+
+### Current ASRA entitlement/configuration inspection
+
+Read-only AWS inspection in `ap-northeast-2` found:
+- one Lambda: `asra-model-interpreter-dev`, Active / update Successful;
+- environment **names only**: `ASRA_LUNA_MODEL`, `ASRA_SECRET_ARN`, `ASRA_TERRA_MODEL`;
+- one Secrets Manager metadata entry: `asra/model-interpreter/dev`;
+- no SSM parameters;
+- one stack: `asra-model-interpreter-dev`.
+
+No secret value was read. No Opinet-named resource/configuration was found in that scoped runtime inspection. Repository source also contains only the disabled offline Opinet contract core and no live HTTP client/key resolver/route.
+
+### Exact missing evidence
+
+**G2-E:** actual issued general API entitlement/key plus the issued/account terms applicable to nearby+detail; bounded quota/account semantics sufficient for the first DEV flow.
+
+**G2-R:** rights disposition for the actual intended scope. Private internal DEV evidence acquisition can be kept noncommercial/transient, but external beta/commercial use, redistribution/display and cross-provider derived use must not be claimed permitted without applicable approval/terms evidence.
+
+**G2-W:** credential-safe authenticated fixtures for the pinned output format: one success with a D047 row, one empty/missing-product case, and one provider error/auth failure; record exact envelope/field spellings and sanitize key/location/raw private values from Git.
+
+### Smallest next action — exactly one
+
+**Obtain one Opinet general/free API key through the official free API application flow.** This is now the first unavoidable user-authenticated action because the official page requires login/membership and ASRA has no existing entitlement. General API application is publicly described as auto-approved with immediate key issuance.
+
+Do **not** paste the issued key into chat or commit it. Key acquisition alone does not close G2-R production/commercial rights and does not authorize live Fuel activation. After issuance, the next task will be secure secret onboarding plus a separately authorized minimal sanitized wire probe; no such probe is performed here.
+
+No Android/backend implementation, provider call, account application, key issuance, terms acceptance, AWS mutation, secret-value read or live activation occurred in D-047. Existing G2-A offline PASS and all recorded CI/physical evidence are unchanged.
+
 ## FUEL-G7 cloud-boundary refinement — 2026-09-21
 
 [FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) now freezes operation-level minimization, model/provider separation, secret/auth/rights/quota/retention/cost boundaries. Live acceptance remains OPEN; existing G1–G6 semantics and offline PASS are preserved. No implementation or provider activation here.
