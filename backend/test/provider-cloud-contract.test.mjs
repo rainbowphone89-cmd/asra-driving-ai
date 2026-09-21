@@ -89,8 +89,8 @@ function route(extra={}){
 }
 
 const purpose={approved:true,user_decision:"ALLOW",allowed_purposes:["FUEL_ASSISTANCE"],version:"p1"};
-const rights={approved:true,origin:"SYNTHETIC_TEST",revoked:false,permissions:{DISPLAY:"ALLOWED",CACHE:"ALLOWED",JOIN:"ALLOWED",REDISTRIBUTE:"DENIED"},attribution_required:false,epoch:"r1"};
-const entitlement={approved:true,origin:"SYNTHETIC_TEST",issued_to_asra:true,revoked:false,allowed_operations:Object.values(ProviderOperation),epoch:"e1",ip_requirement:"UNKNOWN"};
+const rights={approved:true,authority_verified:true,origin:"SYNTHETIC_TEST",revoked:false,permissions:{DISPLAY:"ALLOWED",CACHE:"ALLOWED",JOIN:"ALLOWED",REDISTRIBUTE:"DENIED"},attribution_required:false,epoch:"r1"};
+const entitlement={approved:true,authority_verified:true,origin:"SYNTHETIC_TEST",issued_to_asra:true,revoked:false,allowed_operations:Object.values(ProviderOperation),epoch:"e1",ip_requirement:"UNKNOWN"};
 const auth={verified:true,issuer:"iss",audience:"aud",scope:"fuel",principal:"u1",session:"s1",expires_at_epoch_ms:2000,token_type:"OIDC"};
 const expectedAuth={issuer:"iss",audience:"aud",scope:"fuel",principal:"u1",session:"s1"};
 const quotaProfile={approved:true,origin:"SYNTHETIC_TEST",reset_semantics_known:true,reset_timezone_known:true,failure_accounting_known:true,burst_semantics_known:true,external_usage_known:true,epoch:"q1"};
@@ -248,8 +248,8 @@ test("G7-T24 replay store unavailable blocks dispatch",()=>{
 });
 
 test("G7-T25 self-issued rights/entitlement authority rejected",()=>{
-  assert.equal(evaluateRights({approved:true,origin:"CLIENT",permissions:{DISPLAY:"ALLOWED"}},"DISPLAY",{allowSynthetic:true}).decision,CloudDecision.ADMITTED_OFFLINE);
-  assert.equal(evaluateEntitlement({approved:true,origin:"CLIENT",issued_to_asra:false,allowed_operations:[ProviderOperation.OPINET_NEARBY]},ProviderOperation.OPINET_NEARBY,{allowSynthetic:true}).decision,CloudDecision.UNKNOWN);
+  assert.equal(evaluateRights({approved:true,authority_verified:false,origin:"CLIENT",permissions:{DISPLAY:"ALLOWED"}},"DISPLAY",{allowSynthetic:true}).decision,CloudDecision.UNKNOWN);
+  assert.equal(evaluateEntitlement({approved:true,authority_verified:false,origin:"CLIENT",issued_to_asra:true,allowed_operations:[ProviderOperation.OPINET_NEARBY]},ProviderOperation.OPINET_NEARBY,{allowSynthetic:true}).decision,CloudDecision.UNKNOWN);
 });
 
 test("G7-T26 internal and provider IDs remain distinct namespaces",()=>{
@@ -286,7 +286,7 @@ test("G7-T32 public free label alone leaves rights unresolved",()=>{
 });
 
 test("G7-T33 premium fee/IP statement without issued agreement is no entitlement",()=>{
-  assert.equal(evaluateEntitlement({approved:true,issued_to_asra:false,ip_requirement:"STATIC_REQUIRED",allowed_operations:[ProviderOperation.OPINET_DETAIL]},ProviderOperation.OPINET_DETAIL).decision,CloudDecision.UNKNOWN);
+  assert.equal(evaluateEntitlement({approved:true,authority_verified:false,issued_to_asra:false,ip_requirement:"STATIC_REQUIRED",allowed_operations:[ProviderOperation.OPINET_DETAIL]},ProviderOperation.OPINET_DETAIL).decision,CloudDecision.UNKNOWN);
 });
 
 test("G7-T34 general plan without issued IP requirement does not infer NAT",()=>{
