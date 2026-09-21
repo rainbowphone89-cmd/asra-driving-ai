@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **v0.5.6 RESTROOM POSITIVE GATE PASS / v0.5.7 CONFIRMATION UI FIX CI PASS / PHYSICAL CONFIRMATION PENDING**
+Status: **v0.5.7 CONFIRMATION CONTROL PHYSICAL PASS / FIRST CONFIRMATION STT ERROR / RETRY PENDING**
 
 ## Phase 5 contract
 
@@ -743,3 +743,25 @@ No ScenarioPlan, Evidence Broker, official-restroom provider, Kakao candidate/ET
 GitHub Actions run `35559268208`: PASS. Artifact `ASRA-debug-v0.5.7`, SHA-256 `7c30459225f5d7755139427ca9085ab13d8fd32240a2f4fbb75d64707943810a`.
 
 NEXT EXACT TASK: v0.5.7 physical confirmation gate.
+
+## v0.5.7 physical confirmation attempt 1
+
+The UI reachability blocker is closed:
+- voice button stays visible after long Phase5 output,
+- diagnostics are bounded/scrollable,
+- the evidence-complete restroom proposal remains visible.
+
+Observed proposal state before confirmation:
+- proposed_candidate=`대박시장 내 화장실`,
+- ETA about 6 minutes,
+- route distance about 1.8 km,
+- official_match=true,
+- evidence_missing=NONE,
+- confirmation=REQUIRED,
+- execution=BLOCKED_SCENARIO_CONFIRMATION.
+
+Attempt 1 to say `네` ended with Android `PHASE3 · 음성 입력 실패` before a recognized confirmation result.
+
+This does not clear the pending proposal in current code. No rebuild is required.
+
+NEXT EXACT TASK: press the existing visible voice button again and say only `네`; verify local confirmation dispatch and real KNSDK guidance. If STT repeatedly fails across clean retries, open a new Phase3 voice-input robustness blocker instead of changing Phase5 evidence/navigation logic.
