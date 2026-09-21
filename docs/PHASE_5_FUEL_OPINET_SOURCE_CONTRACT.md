@@ -1,5 +1,45 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## D-051 — negative Opinet wire fixtures captured; empty JSON is auth/data ambiguous
+
+User-run sanitized negative probes completed with no secret exposure.
+
+Observed with **valid issued key + deliberately nonexistent station ID** on `detailById.do`:
+- HTTP 200
+- top-level key: `RESULT`
+- RESULT key: `OIL`
+- OIL count: 0
+
+Observed with **dummy invalid key** on `avgAllPrice.do`:
+- HTTP 200
+- top-level key: `RESULT`
+- RESULT key: `OIL`
+- OIL count: 0
+
+The wire shape is therefore identical for at least these two semantically different conditions. The provider does not expose a distinguishable auth/error code in this observed JSON path.
+
+### Frozen runtime rule
+
+For the qualified JSON adapter:
+- **Positive structural witness** is required for SUCCESS: expected endpoint payload plus expected station/product rows under the tested live `code` credential parameter.
+- `HTTP 200 + RESULT.OIL=[]` is **AMBIGUOUS_EMPTY**, not authenticated EMPTY, not "station does not exist", not "product absent", and not "auth success".
+- `AMBIGUOUS_EMPTY` must fail closed as UNKNOWN/UNAVAILABLE for evidence purposes and cannot satisfy REAL_PLACE, FEATURE_MATCH, PRICE, OPEN or REACHABILITY.
+- No retry/key guessing, alias fallback or negative business inference is allowed from this shape.
+- A positive detail response with `PRODCD=D047` may satisfy only the provider-listed diesel FEATURE_MATCH predicate once its station identity is independently qualified by G4.
+
+### G2-W status
+
+The **avg/detail JSON success + negative/ambiguous-empty wire behavior is CLOSED PASS for bounded DEV decoder semantics**:
+- live success fixture observed,
+- live valid-key nonexistent-subject fixture observed,
+- live invalid-key fixture observed,
+- actual OIL_PRICE multiplicity and field names observed,
+- D047 observed in authenticated success.
+
+The selected first Fuel path still requires one authenticated `aroundAll.do` discovery success with `code` before the live source discovery portion is considered ready for G4 candidate qualification. Public docs specify nearby response fields, but the earlier `certkey` probe yielded only an empty array and does not qualify the current live discovery path.
+
+G2-E remains globally OPEN beyond the bounded DEV entitlement slice because quota reset/burst/account/error semantics are not fully qualified. G2-R remains OPEN for production/commercial/cross-provider rights.
+
 ## D-050 — authenticated Opinet live success wire captured; docs/service credential-name divergence recorded, 2026-09-22
 
 User-run sanitized probes produced the first real authenticated Opinet evidence for ASRA's issued general/free key.
