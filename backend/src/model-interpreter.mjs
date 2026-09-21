@@ -2,7 +2,7 @@ const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
 const DEFAULT_LUNA_MODEL = "gpt-5.6-luna";
 const DEFAULT_TERRA_MODEL = "gpt-5.6-terra";
 
-export const MODEL_ACTION_SCHEMA_VERSION = "1.2";
+export const MODEL_ACTION_SCHEMA_VERSION = "1.3";
 
 class InterpreterError extends Error {
   constructor(code, message) {
@@ -25,6 +25,7 @@ const structuredOutputSchema = {
     "action_type",
     "destination_query",
     "locality_hint",
+    "scenario",
     "needs_terra",
     "reason_code",
   ],
@@ -35,13 +36,91 @@ const structuredOutputSchema = {
     },
     action_type: {
       type: "string",
-      enum: ["NAVIGATE_TO", "FIND_TOILET", "UNSUPPORTED"],
+      enum: ["NAVIGATE_TO", "RESOLVE_SCENARIO", "UNSUPPORTED"],
     },
     destination_query: {
       anyOf: [{ type: "string" }, { type: "null" }],
     },
     locality_hint: {
       anyOf: [{ type: "string" }, { type: "null" }],
+    },
+    scenario: {
+      anyOf: [
+        { type: "null" },
+        {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "goal",
+            "need",
+            "place_query",
+            "features",
+            "access_policy",
+            "open_now_required",
+            "near_current_location",
+            "evidence_required",
+            "ranking",
+          ],
+          properties: {
+            goal: {
+              type: "string",
+              enum: ["FIND_PLACE_AND_NAVIGATE", "SATISFY_NEED"],
+            },
+            need: {
+              type: "string",
+              minLength: 1,
+              maxLength: 80,
+            },
+            place_query: {
+              anyOf: [
+                { type: "string", minLength: 1, maxLength: 80 },
+                { type: "null" },
+              ],
+            },
+            features: {
+              type: "array",
+              uniqueItems: true,
+              maxItems: 8,
+              items: {
+                type: "string",
+                minLength: 1,
+                maxLength: 40,
+              },
+            },
+            access_policy: {
+              type: "string",
+              enum: ["ANY", "CUSTOMER_ACCESS", "PUBLIC_PERMISSION_FREE"],
+            },
+            open_now_required: { type: "boolean" },
+            near_current_location: { type: "boolean" },
+            evidence_required: {
+              type: "array",
+              uniqueItems: true,
+              maxItems: 8,
+              items: {
+                type: "string",
+                enum: [
+                  "REAL_PLACE",
+                  "ACCESS_POLICY",
+                  "OPEN_NOW",
+                  "FEATURE_MATCH",
+                  "DRIVING_ETA",
+                  "QUALITY",
+                ],
+              },
+            },
+            ranking: {
+              type: "array",
+              uniqueItems: true,
+              maxItems: 4,
+              items: {
+                type: "string",
+                enum: ["DRIVING_ETA", "QUALITY", "DISTANCE"],
+              },
+            },
+          },
+        },
+      ],
     },
     needs_terra: {
       type: "boolean",
@@ -50,7 +129,7 @@ const structuredOutputSchema = {
       type: "string",
       enum: [
         "SIMPLE_NAVIGATION",
-        "TOILET_REQUEST",
+        "SCENARIO_REQUEST",
         "COMPLEX_NAVIGATION",
         "AMBIGUOUS_REFERENCE",
         "UNSUPPORTED_INTENT",
@@ -67,7 +146,11 @@ function systemInstructions(role) {
     "Remove ordinary Korean discourse fillers and softeners when they are not part of the place name, e.g. 음, 어, 그, 저기, 있잖아, 좀.",
     "For a phrase like '풍기에 있는 풍기역', destination_query is '풍기역' and locality_hint is '풍기'.",
     "For '영주역 좀 가줘', destination_query is '영주역'.",
-    "For a current-driving-context request to find a toilet/restroom, such as '화장실 가고 싶어', '화장실 급해', or '근처 화장실 찾아줘', return FIND_TOILET with destination_query=null, locality_hint=null, needs_terra=false, reason_code=TOILET_REQUEST. Never invent or name a toilet; the device will resolve real provider candidates and driving ETA.",
+    "For a situational need, return RESOLVE_SCENARIO with destination_query=null and locality_hint=null. The scenario is a generic goal/constraint/evidence plan, not an executed destination.",
+    "Never invent a specific venue inside scenario.place_query. place_query may contain only a category, cuisine, facility type, or other search phrase implied by the user.",
+    "Example: '화장실 급해' => goal=SATISFY_NEED, need=restroom, place_query=공중화장실, features=[toilet], access_policy=PUBLIC_PERMISSION_FREE, open_now_required=true, near_current_location=true, evidence_required=[REAL_PLACE,ACCESS_POLICY,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA], ranking=[DRIVING_ETA].",
+    "Example: '손 씻고 싶어' => goal=SATISFY_NEED, need=hand_washing, place_query=null, features=[sink,running_water], access_policy=PUBLIC_PERMISSION_FREE, open_now_required=true, near_current_location=true, evidence_required=[REAL_PLACE,ACCESS_POLICY,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA], ranking=[DRIVING_ETA].",
+    "Example: '근처에 감자탕 잘하는 곳 없냐' => goal=FIND_PLACE_AND_NAVIGATE, need=food, place_query=감자탕, features=[restaurant,gamjatang], access_policy=CUSTOMER_ACCESS, open_now_required=true, near_current_location=true, evidence_required=[REAL_PLACE,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA,QUALITY], ranking=[QUALITY,DRIVING_ETA].",
     "For unclear references such as '거기로 가자' without usable context, return UNSUPPORTED and AMBIGUOUS_REFERENCE.",
     "Do not place Kakao/provider data, coordinates, confirmation state, or execution state in the output.",
   ];
@@ -75,14 +158,15 @@ function systemInstructions(role) {
   if (role === "luna") {
     common.push(
       "Use NAVIGATE_TO only for a simple single-destination navigation request.",
-      "Use FIND_TOILET for a simple current-location toilet/restroom need. Do not escalate that simple scenario just because the user sounds urgent.",
-      "If the request has multiple conditions, waypoints, route-option reasoning, or other nontrivial planning, set action_type=UNSUPPORTED, needs_terra=true, reason_code=COMPLEX_NAVIGATION.",
+      "Use RESOLVE_SCENARIO for simple situational needs or place discovery requests that can be represented by the generic scenario object. Do not escalate just because the wording sounds urgent.",
+      "If the request contains multiple navigation mutations, waypoints, route-option reasoning, or planning that does not fit one generic scenario, set action_type=UNSUPPORTED, needs_terra=true, reason_code=COMPLEX_NAVIGATION.",
     );
   } else {
     common.push(
       "You are the escalation interpreter for more complex Korean phrasing.",
       "If one clear final destination can still be safely extracted, return NAVIGATE_TO.",
-      "If the request cannot be represented as the current single-destination NAVIGATE_TO contract, return UNSUPPORTED.",
+      "If a complex need/place request can be represented safely by the generic scenario object, return RESOLVE_SCENARIO.",
+      "If the request cannot be represented as NAVIGATE_TO or one generic scenario, return UNSUPPORTED.",
       "Never silently discard a requested waypoint, route option, or other constraint just to extract the final destination. Such requests are UNSUPPORTED in this contract.",
       "Set needs_terra=false because this is already the Terra escalation.",
     );
@@ -107,7 +191,7 @@ function normalizeInterpretation(value, modelUsed, escalated) {
   }
 
   const actionType = value.action_type;
-  if (!["NAVIGATE_TO", "FIND_TOILET", "UNSUPPORTED"].includes(actionType)) {
+  if (!["NAVIGATE_TO", "RESOLVE_SCENARIO", "UNSUPPORTED"].includes(actionType)) {
     throw new Error("Model interpreter returned an unsupported action_type.");
   }
 
@@ -121,20 +205,59 @@ function normalizeInterpretation(value, modelUsed, escalated) {
       ? value.locality_hint.trim()
       : null;
 
-  if (actionType === "NAVIGATE_TO" && !destinationQuery) {
-    throw new Error("NAVIGATE_TO requires a non-empty destination_query.");
+  const scenario = value.scenario;
+
+  if (actionType === "NAVIGATE_TO") {
+    if (!destinationQuery || scenario !== null) {
+      throw new InterpreterError(
+        "invalid_action_schema",
+        "NAVIGATE_TO requires a destination and no scenario plan.",
+      );
+    }
   }
 
-  if (
-    actionType === "FIND_TOILET" &&
-    (destinationQuery !== null ||
+  if (actionType === "RESOLVE_SCENARIO") {
+    if (
+      destinationQuery !== null ||
       localityHint !== null ||
-      value.needs_terra !== false ||
-      value.reason_code !== "TOILET_REQUEST")
-  ) {
+      !scenario ||
+      typeof scenario !== "object" ||
+      Array.isArray(scenario) ||
+      value.reason_code !== "SCENARIO_REQUEST"
+    ) {
+      throw new InterpreterError(
+        "invalid_action_schema",
+        "RESOLVE_SCENARIO requires a generic scenario plan and no resolved destination.",
+      );
+    }
+
+    const scenarioKeys = [
+      "goal",
+      "need",
+      "place_query",
+      "features",
+      "access_policy",
+      "open_now_required",
+      "near_current_location",
+      "evidence_required",
+      "ranking",
+    ];
+
+    if (
+      Object.keys(scenario).length !== scenarioKeys.length ||
+      !scenarioKeys.every((key) => Object.hasOwn(scenario, key))
+    ) {
+      throw new InterpreterError(
+        "invalid_action_schema",
+        "Scenario plan fields do not match the contract.",
+      );
+    }
+  }
+
+  if (actionType === "UNSUPPORTED" && scenario !== null) {
     throw new InterpreterError(
       "invalid_action_schema",
-      "FIND_TOILET must not contain a fabricated destination or location hint.",
+      "UNSUPPORTED must not contain an executable scenario plan.",
     );
   }
 
@@ -143,6 +266,7 @@ function normalizeInterpretation(value, modelUsed, escalated) {
     action_type: actionType,
     destination_query: destinationQuery || null,
     locality_hint: localityHint || null,
+    scenario: scenario || null,
     needs_terra: Boolean(value.needs_terra),
     reason_code: String(value.reason_code || "UNSUPPORTED_INTENT"),
     model_used: modelUsed,
