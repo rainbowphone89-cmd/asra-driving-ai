@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **v0.5.5 COORDINATE BRIDGE SAFE-BLOCK / v0.5.6 ADDRESS CANONICALIZATION CI PASS / PHYSICAL PENDING**
+Status: **v0.5.6 AUTHORITATIVE RESTROOM POSITIVE PRE-CONFIRMATION GATE PASS / CONFIRMED NAVIGATION PENDING**
 
 ## Phase 5 contract
 
@@ -688,3 +688,43 @@ Interpretation of the diagnostics:
 - a positive executable candidate requires official_match=true, all required evidence VERIFIED, evidence_missing=NONE, confirmation=REQUIRED, and execution=BLOCKED_SCENARIO_CONFIRMATION.
 
 NEXT EXACT TASK: physical v0.5.6 gate only. Do not relax evidence matching based on a negative result.
+
+## v0.5.6 physical positive result
+
+Command:
+- `화장실 급해`
+
+Physical result:
+- current locality resolved to `경상북도 영주시 상망동`,
+- 184 official local rows,
+- 179 rows verified currently open/eligible,
+- 40 official rows probed,
+- 40 Kakao coordinate lookups succeeded,
+- 27 candidates remained inside the Phase5 execution radius,
+- 15 candidates were routeable/verified for ETA ranking,
+- proposed candidate=`대박시장 내 화장실`,
+- ETA=356 seconds,
+- route distance=1804 m,
+- official_match=true,
+- official_type=공중화장실,
+- evidence_verified=REAL_PLACE,ACCESS_POLICY,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA,
+- evidence_missing=NONE.
+
+Classification:
+- administrative locality: PASS,
+- official public-access evidence: PASS,
+- current opening-hours evidence: PASS,
+- official→Kakao coordinate bridge: PASS,
+- real Kakao Mobility ETA ranking: PASS,
+- Evidence Broker completeness: PASS,
+- pre-confirmation authoritative restroom gate: PASS,
+- actual confirmation → KNSDK navigation: PENDING.
+
+The final confirmation/execution text is below the photographed viewport, so it is not recorded as visually observed in this gate. The next test proves the state transition by actually saying `네`.
+
+CloudWatch correlation:
+- Luna 1072 total tokens / 3178 ms,
+- Terra 1092 total tokens / 2441 ms,
+- final RESOLVE_SCENARIO 2164 total tokens / 5620 ms / 2 attempts.
+
+NEXT EXACT TASK: on the same installed v0.5.6 and same pending proposal, say `네` and verify real KNSDK guidance starts to `대박시장 내 화장실`. No rebuild.
