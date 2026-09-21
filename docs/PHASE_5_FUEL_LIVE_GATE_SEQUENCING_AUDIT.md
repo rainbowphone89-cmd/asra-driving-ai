@@ -1,5 +1,39 @@
 # PHASE 5 FUEL — Live Gate Closure Sequencing Audit
 
+
+## D-045 correction — primary first physical target is active-trip waypoint insertion
+
+D-044's standalone first-test classification remains a valid secondary branch, but it is **not the primary product target**. The Phase 5 fuel target is now aligned with MASTER's natural-language waypoint/route-modification scope and G6's original purpose:
+
+**active KNSDK guidance → natural fuel request → qualified fuel stop inserted as next waypoint → original destination preserved.**
+
+For this primary active-trip topology:
+- G1-B..G remain OPEN/non-blocking for affirmative reachability not claimed.
+- G3-S/R/I/C/O/F/A remain OPEN/non-blocking when operation is not required and remains UNKNOWN.
+- G2-P and all G5 price gates remain OPEN/non-blocking when no price/cheapest claim is made.
+- **All nine G6 live gates become applicable/blocking**, because active-trip state, original destination preservation, comparison context, timing, station access, numeric detour, ranking, atomic execution and route rights are now part of the product action.
+- Therefore the current primary-path classification is **37 blocking proof families / 21 OPEN-but-nonblocking families**, while the global inventory remains **58 OPEN**. This is applicability, not closure.
+
+Primary selection objective is **smallest qualified additional driving burden to the existing trip**, not nearest POI alone. Use detour time first, then detour distance, with a stable final tie-breaker. The complete via plan must preserve the original final destination and remaining stops.
+
+The first physical Android Fuel target is revised accordingly:
+1. Start real navigation to D.
+2. Driver says naturally, e.g. **"아스라야, 주행거리 80km밖에 안 남았는데 주유소 들려야겠다."**
+3. Resolve current trip state, current confirmed USER_REPORTED DTE and actual fuel candidates.
+4. Compare complete O→S→remaining-stops→D routes; DTE screen uses the pre-fuel O→S driving prefix only and never becomes VERIFIED reachability.
+5. Select the smallest qualified detour candidate.
+6. Speak a short conversational proposal. If operating status is verified, state it; if unknown, say so briefly. Do not recite internal gate/status terminology.
+7. User confirms naturally against the current bound proposal.
+8. Atomically mutate KNSDK guidance once so S is the next stop and original D remains the final destination.
+9. Verify the selected station/entrance and final destination after mutation.
+
+Natural confirmation may include bounded local forms such as `응`, `그래`, `거기로 가`, `들렀다 가자`; no fixed magic sentence is required. Free-form model output still never directly executes KNSDK.
+
+The standalone branch remains useful when there is positively no active guidance, but it no longer defines the primary Phase 5 Fuel PASS.
+
+D-044's selected immediate G8-C archive/provenance task remains valid and time-sensitive; this D-045 correction changes the later live critical path, not that archive preservation need.
+
+
 ## Current audit — D-044: shortest bounded ordinary path after D-041 / D-043
 
 Audited main: `a8df641f45215b5774b6b8b1b6d170b7e4924daf`.
