@@ -1,0 +1,20 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://asra.local/contracts/fuel-deployment-compatibility.schema.json",
+  "title":"ASRA Fuel Deployment Compatibility Evidence",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract_version","status","dispatch_allowed","execution_authorized","reasons"],
+  "properties":{
+    "contract_version":{"const":"fuel-deployment-compatibility.v1"},
+    "status":{"enum":["COMPATIBLE","INCOMPATIBLE","DISABLED","STALE","UNKNOWN","REJECTED","SETTLEMENT_ONLY"]},
+    "dispatch_allowed":{"const":false},
+    "execution_authorized":{"const":false},
+    "selected_version":{"type":["string","null"],"maxLength":80},
+    "selected_bundle":{"type":["string","null"],"maxLength":80},
+    "deployment_revision":{"type":["string","null"],"maxLength":100},
+    "rollout_epoch":{"type":["integer","null"],"minimum":0},
+    "capability_revision":{"type":["string","integer","null"]},
+    "reasons":{"type":"array","maxItems":32,"items":{"type":"string","maxLength":160}}
+  }
+}

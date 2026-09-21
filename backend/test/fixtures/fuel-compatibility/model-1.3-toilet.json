@@ -1,0 +1,41 @@
+{
+  "provenance": "SYNTHETIC_MODEL_1_3_GOLDEN",
+  "expected_contract": "1.3",
+  "payload": {
+    "schema_version": "1.3",
+    "action_type": "RESOLVE_SCENARIO",
+    "destination_query": null,
+    "locality_hint": null,
+    "scenario": {
+      "goal": "SATISFY_NEED",
+      "need": "restroom",
+      "place_query": "공중화장실",
+      "features": [
+        "toilet"
+      ],
+      "access_policy": "PUBLIC_PERMISSION_FREE",
+      "open_now_required": true,
+      "near_current_location": true,
+      "evidence_required": [
+        "REAL_PLACE",
+        "ACCESS_POLICY",
+        "OPEN_NOW",
+        "FEATURE_MATCH",
+        "DRIVING_ETA"
+      ],
+      "ranking": [
+        "DRIVING_ETA"
+      ]
+    },
+    "needs_terra": false,
+    "reason_code": "SCENARIO_REQUEST",
+    "model_used": "gpt-5.6-luna",
+    "escalated": false,
+    "attempts": 1,
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 10,
+      "total_tokens": 30
+    }
+  }
+}

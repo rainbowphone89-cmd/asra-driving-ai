@@ -1,0 +1,9 @@
+{
+  "provenance": "CURRENT_SOURCE_EMULATION",
+  "source_note": "Based on current v0.5.11 source inspection; not an archived APK decoder proof.",
+  "version_name": "0.5.11",
+  "version_code": 40,
+  "unknown_enum_filtering": true,
+  "schema_version_validator_present": false,
+  "release_gate_open": true
+}

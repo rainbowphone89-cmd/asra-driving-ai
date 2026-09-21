@@ -1,0 +1,14 @@
+{
+  "provenance": "PHYSICAL_BEHAVIOR_SUMMARY",
+  "fuel01": {
+    "version_name": "0.5.10",
+    "report_revision_binding": true,
+    "execution_blocked": true
+  },
+  "fuel02": {
+    "version_name": "0.5.11",
+    "live_registry": "EMPTY",
+    "reachability_state": "UNKNOWN",
+    "execution_blocked": true
+  }
+}
