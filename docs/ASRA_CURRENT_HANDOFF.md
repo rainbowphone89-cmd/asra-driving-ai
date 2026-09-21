@@ -1,51 +1,38 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — G8-C archive provenance subset CLOSED PASS, 2026-09-22
+## Current authoritative handoff — D-047 G2-E/R/W source review complete, 2026-09-22
 
-Latest bounded evidence is in [PHASE_5_G8C_ANDROID_V0_5_11_CI_PROVENANCE.md](PHASE_5_G8C_ANDROID_V0_5_11_CI_PROVENANCE.md).
+Starting baseline: `2399bd37da3b62bf935d2cb28368912faec8faaa`.
 
-- Actual GitHub Actions artifact `10650184913` from run `35623630208` was downloaded before expiry.
-- GitHub archive digest and independently computed ZIP SHA-256 match exactly: `885d91ab285bea53b0f62087a26efa0d2909cf1fa6518efe4268c566f1acee2c`.
-- The sole inner file is `app-debug.apk`, size `70,857,007` bytes, SHA-256 `d8111bce40cd7840dc92995ce08c370409189d05f1f230e789efeb0dbdfe84ea`.
-- APK binary identity was read directly: package `com.rainbowphone89.asra`, versionName `0.5.11`, versionCode `40`, compileSdkVersion `36`.
-- APK Signature Scheme v2 certificate fingerprint: SHA-256 `19d8bcc279f398bd49a6a587c37846ae9b42d5c122d66179dbade259ad474e0c`; Android Debug identity only.
-- Exact workflow/build/Android parser/broker/model-schema/G8-schema blobs are pinned at workflow head `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
-- The exact ZIP bytes are preserved in private persistent Library path `/ASRA/G8-C-Archive/ASRA-G8C-v0.5.11-CI-35623630208.zip`; re-retrieval and re-hash matched the same digest.
-- Current GitHub connector has no supported binary release-asset/file-reference upload path. Therefore the repository stores the provenance manifest; it does **not** falsely claim the 48 MB ZIP / 70 MB APK is repo-local.
-- This closes only the bounded **G8-C archive/golden-provenance subset**. Full G8-C remains OPEN because historical FUEL-01/FUEL-02 installed APK byte identity is unknown and D-045 active-trip client behavior is not implemented/certified. G8-X remains OPEN.
-- No Android/backend behavior, CI execution, AWS resource, provider call, secret access or live Fuel activation changed.
-- D-045 remains authoritative for product behavior: active guidance → natural fuel request → low-detour station waypoint → original destination preserved. Current runtime still does not implement D-045.
-- Global live inventory remains **58 OPEN**. Primary active-trip applicability remains **37 blocking / 21 OPEN-but-nonblocking**; this archive task closed no live gate.
+- **G2-E entitlement = OPEN.** Official Opinet general APIs require a KNOC-issued API Key. General API is publicly described as free, auto-approved with immediate key issuance and 300 calls/day, but ASRA currently has no issued Opinet key/account entitlement evidence.
+- **G2-R rights = OPEN.** Public Opinet copyright/member terms do not establish ASRA production/commercial/cross-provider rights. Commercial/monetized or unauthorized redistribution use must not be inferred as permitted. This does not require paid/premium API for the current private DEV evidence step.
+- **G2-W wire/product = OPEN, public semantics narrowed.** `D047` is the documented diesel code. `aroundAll.do` requires `prodcd`; `detailById.do` returns station `UNI_ID` plus repeated `OIL_PRICE` product rows with `PRODCD/PRICE/TRADE_DT/TRADE_TM`.
+- A future authenticated current detail response containing `PRODCD=D047` may support only **Opinet-listed diesel FEATURE_MATCH** for that Opinet station. It does **not** prove current stock, open status, successful purchase or physical reachability.
+- Official price-reporting documentation says station product selling-price data is obtained through card-terminal unit-price collection or direct seller reporting. Card-terminal data is reflected at documented daily times; direct reports are reflected immediately after input/modification. No arbitrary product TTL is approved.
+- G2-W cannot close from public examples alone. An authorized sanitized real success/empty/error fixture is still required to pin the actual authenticated XML/JSON envelope, multiplicity, error behavior and field spellings.
+- Read-only AWS inspection in `ap-northeast-2`: one Lambda `asra-model-interpreter-dev`; env names only `ASRA_LUNA_MODEL`, `ASRA_SECRET_ARN`, `ASRA_TERRA_MODEL`; one secret metadata name `asra/model-interpreter/dev`; no SSM parameters. **No secret value read. No Opinet configuration found in this scoped runtime.**
+- Repository still has only the disabled offline Opinet contract core; no live Opinet HTTP client/key resolver/provider route.
+- D-045 remains authoritative: active guidance → natural fuel request → low-detour fuel waypoint → original destination preserved.
+- Global live inventory remains 58 OPEN. No live gate closed in D-047.
+- Existing recorded backend 479 PASS / 0 FAIL and all prior Android/physical PASS are preserved. D-047 is docs/public-source/AWS-metadata only.
+- AWS mutation NONE; live provider call NONE; account/key application NONE; vendor contact NONE; live activation NONE.
 
-### NEXT EXACT TASK
+### NEXT EXACT TASK — unavoidable user-authenticated step
 
-**GPT-6 Astra Medium in Work — G2-E/R/W closure dossier for the minimum Opinet station/product source only.**
+**Obtain one Opinet general/free API Key through the official free API application flow.**
 
-Goal: determine exactly what evidence is required and currently obtainable to close the bounded first-test portions of:
-- **G2-E** entitlement / permitted use,
-- **G2-R** provider response/source authority and runtime-access semantics,
-- **G2-W** exact requested-fuel product semantics/currentness/wire qualification,
+Official flow: Opinet login/membership → 유가정보 API → 무료 API 이용 신청 / 인증키 발급. General API is publicly described as auto-approved with immediate key issuance.
 
-for the minimum Opinet station/product source used by the D-045 active-trip Fuel path.
+Rules:
+- Do **not** paste the issued API Key into ChatGPT chat.
+- Do **not** commit it to GitHub.
+- Do **not** call the API manually with the key.
+- Do **not** contact KNOC or purchase premium API for this step.
+- Key issuance alone does not close G2-R production/commercial rights.
 
-Required work:
-1. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → Opinet source contract → G4 identity contract → G7 cloud contract → D-044/D-045 decisions.
-2. Use official KNOC/Opinet/public-data documentation only for closure evidence.
-3. Distinguish public documentation from actual account/key/entitlement evidence.
-4. Determine whether current ASRA has any existing Opinet entitlement/configuration without reading secret values. Repository/AWS metadata inspection may be read-only.
-5. Define the exact minimum station/product fields needed for REAL_PLACE + requested fuel FEATURE_MATCH and the freshness/currentness semantics that can honestly be claimed.
-6. Do not use price freshness as proof of current product availability unless the official source explicitly supports that meaning.
-7. Identify whether an Opinet account/key application or owner action is actually unavoidable. If it is, state the smallest exact user action only after all agent-accessible checks are exhausted.
-8. Do not implement transport, call live Opinet, deploy AWS, create accounts/keys, accept terms, contact KNOC, read secret values or activate Fuel.
-9. Do not start G4 live identity/entrance work until the G2 bounded source status is explicit.
+After the key exists, the next engineering task will be secure server-side secret onboarding and one separately authorized, minimal, sanitized Opinet wire probe with Fuel execution still OFF.
 
-Output one of:
-- bounded G2-E/R/W closure evidence sufficient,
-- or OPEN with exact missing evidence and exactly one smallest next action.
-
-Update minimum necessary docs and commit. No new CI PASS for docs-only work.
-
-Exactly one active task. STOP after the G2-E/R/W evidence decision and handoff.
+Exactly one active next task. STOP until the key is issued.
 
 ## Historical handoffs — superseded task selections
 
