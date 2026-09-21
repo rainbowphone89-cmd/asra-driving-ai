@@ -1,5 +1,23 @@
 # PHASE 5 — FUEL-G8 Deployment Compatibility / Versioning / Old-Client Safety Contract
 
+
+## D-045 active-trip policy compatibility amendment — docs only
+
+D-045 extends the bounded Fuel applicability contract from standalone navigation into active-trip waypoint mutation. This is a **breaking local-policy/client behavior change** and is not covered by the existing standalone D-041/D-043 offline PASS.
+
+A future certified client/bundle must explicitly support:
+- current active-trip snapshot and destination/remaining-stop lineage,
+- complete baseline/via comparison and detour revisions,
+- D-043 pre-fuel DTE screen without relabelling REACHABILITY,
+- D-041 operating claim semantics on the via candidate,
+- proposal-bound natural local confirmation grammar,
+- atomic waypoint mutation and post-mutation verification that the original final destination is preserved.
+
+Old v0.5.x clients and current standalone-only offline policy cores remain fail-closed for this branch. No feature flag/server negotiation may silently widen them into active-trip execution. New policy/broker versioning and G8-C/X acceptance evidence are required before physical activation.
+
+No runtime bundle, flag, endpoint, AWS resource or execution permission is introduced here.
+
+
 ## D-043 range-fallback compatibility amendment — docs only
 
 The future range-informed fallback changes local applicability/disclosure semantics and is therefore a breaking safety-policy change for the local broker/app build, just like D-041. It must use an exact certified policy/bundle version; old v0.5.x clients retain the stricter floor and must not be auto-enabled.
