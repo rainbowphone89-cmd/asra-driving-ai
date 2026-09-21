@@ -1,8 +1,8 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-02 implementation, 2026-09-21
+## Current authoritative handoff — FUEL-02 physical closure, 2026-09-21
 
-**TOILET CLOSED PASS / FUEL-01 CLOSED PASS preserved. FUEL-02 v0.5.11 IMPLEMENTED + CI PASS / LIVE POLICY REGISTRY EMPTY / PHYSICAL SAFE-BLOCK PENDING.**
+**TOILET CLOSED PASS / FUEL-01 CLOSED PASS preserved. FUEL-02 v0.5.11 CLOSED PASS / LIVE REACHABILITY POLICY STILL EMPTY / NEXT: FUEL-G2 OPINET SOURCE CONTRACT DESIGN.**
 
 FUEL-G1 reachability/freshness design remains frozen in [PHASE_5_FUEL_REACHABILITY_POLICY.md](PHASE_5_FUEL_REACHABILITY_POLICY.md). Numeric calibration remains OPEN: no vehicle-specific live profile, universal margin, reserve or TTL has been approved.
 
@@ -30,21 +30,53 @@ CI chronology:
 - artifact `ASRA-debug-v0.5.11`,
 - artifact SHA-256 `c8a8514eca7983abea1bb571e8030e9c8867ba311406711202358cff01ef2571`.
 
-### NEXT EXACT TASK
+## FUEL-02 v0.5.11 physical empty-policy safe-block — CLOSED PASS
 
-Physical Android FUEL-02 empty-policy safe-block gate only. Sync/build/install v0.5.11 using the established manual APK workflow. Trigger a natural fuel request and confirm a USER_REPORTED range/fuel input. Verify the final diagnostics show:
+Physical Android evidence confirms:
 - `fuel_phase=FUEL_02_LOCAL_EVALUATOR`,
 - `live_policy_registry=EMPTY`,
 - `reachability_state=UNKNOWN`,
 - `reachability_status=UNVERIFIED`,
 - `reachability_satisfied=null`,
 - `reachability_reasons=APPROVED_POLICY_REGISTRY_EMPTY`,
-- `evidence_verified=RANGE_INPUT` only for the new fuel facts,
-- REACHABILITY and provider facts still missing,
+- `reachability_continuity=CONTINUITY_UNKNOWN`,
+- `reachability_policy=UNAPPROVED`,
+- `live_station_provider=DISABLED`,
+- `live_price_provider=DISABLED`,
+- `evidence_verified=RANGE_INPUT`,
+- `evidence_unsatisfied=NONE`,
+- `evidence_missing=REAL_PLACE,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA,OPEN_AT_ARRIVAL,REACHABILITY`,
 - `confirmation=NOT_ALLOWED`,
 - `execution=BLOCKED_SCENARIO_EVIDENCE`.
 
-Do not integrate Opinet, recommend a station, navigate, approve numeric policy or change AWS.
+The confirmed device input remained `USER_REPORTED` with `vehicle_sensor_verified=false`. No station recommendation or navigation occurred. This proves the runtime cannot promote a USER_REPORTED range to live REACHABILITY without an approved policy.
+
+Same-window CloudWatch correlation around 16:16 KST:
+- Luna: 950 input / 127 output / 1077 total tokens / 3319 ms,
+- Terra: 970 input / 127 output / 1097 total tokens / 2402 ms,
+- final RESOLVE_SCENARIO: 1920 input / 254 output / 2174 total tokens / 5722 ms / 2 attempts.
+
+FUEL-02 is CLOSED PASS for the Android track. Numeric gates G1-A..G1-G remain OPEN and no live reachability profile is approved.
+
+### NEXT EXACT TASK
+
+Use GPT-6 Astra Medium in Work for **FUEL-G2 — Opinet Live Station/Price Source & Evidence Contract design only**.
+
+Design must freeze, before implementation:
+- exact official Opinet/API endpoints and entitlement/onboarding requirements,
+- authentication/key handling and server/device boundary,
+- station stable identity fields and coordinate/address semantics,
+- exact fuel-product code mapping,
+- price amount/unit/currency semantics,
+- provider timestamp/update cadence/timezone and a justified freshness policy or explicit OPEN blocker,
+- quota/rate/error/timeout behavior,
+- whether opening-hours/current-open data actually exists in the selected official source; price must never imply OPEN_NOW,
+- identity join contract to Kakao route targets without fabricated matches,
+- privacy/data-rights/cost/logging constraints,
+- fail-closed behavior when auth/quota/identity/timestamp/product data are missing or stale,
+- synthetic test matrix and the single minimal Sol implementation slice.
+
+Do not implement Opinet, do not create provider credentials/accounts, do not deploy AWS, do not enable recommendation/navigation, do not approve numeric reachability defaults, and preserve toilet/FUEL-01/FUEL-02 CLOSED PASS.
 
 Everything below is preserved historical context; prior next-task directions are superseded.
 
