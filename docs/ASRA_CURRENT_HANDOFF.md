@@ -2,17 +2,43 @@
 
 ## Current authoritative handoff — Phase5 FUEL design, 2026-09-21
 
-**TOILET CLOSED PASS preserved / FUEL DESIGN BASELINE FROZEN / FUEL IMPLEMENTATION NOT STARTED.**
+**TOILET CLOSED PASS preserved / FUEL DESIGN BASELINE FROZEN / FUEL-01 IMPLEMENTED + CI PASS / PHYSICAL SAFE-BLOCK PENDING.**
 
 Read [FUEL architecture/evidence contract](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md). Main inspected at e1afda772ca8a4ba6650f107f26af8841c5e95fd. This is design-only; no Android/backend/infra changes. All prior physical evidence below is historical and preserved; old task instructions are superseded by the single task here.
 
-MASTER's V1 range source is user-provided. Current app has no automatic vehicle telemetry or typed range-input implementation. The proposed user-report path does not verify vehicle range. Live fuel recommendation remains blocked by uncalibrated reachability policy, authoritative opening/arrival evidence, provider entitlement/identity/price-freshness and route-context gates. Opinet official station detail/nearby APIs are the selected price-source candidate, not yet integrated.
+MASTER's V1 range source is user-provided. Current app still has no automatic vehicle telemetry. FUEL-01 now implements device-local typed USER_REPORTED range + unit + fuel-type input with explicit readback confirmation and revision-bound invalidation. The user report does not verify physical vehicle range. Live fuel recommendation remains blocked by uncalibrated reachability policy, authoritative opening/arrival evidence, provider entitlement/identity/price-freshness and route-context gates. Opinet remains design-only and is not integrated.
 
 AWS Core read-only: existing DEV stack UPDATE_COMPLETE and Lambda Active/Successful in ap-northeast-2. No deployment/invocation/secret-value access. Existing code CI run 35561330364 is SUCCESS; docs-only changes do not trigger the current path-filtered workflow.
 
+## FUEL-01 implementation result — v0.5.10
+
+Implemented without AWS deployment or live provider integration:
+- local FUEL adapter selected before generic place fallback,
+- local mandatory FUEL evidence floor is unioned even if the model omits predicates,
+- USER_REPORTED range accepts explicit km/m only,
+- liters/percent/zero/negative/non-finite values are rejected as distance input,
+- requested fuel type is typed locally,
+- first button press stages/readbacks input; second unchanged press explicitly confirms it,
+- input edit/revision change invalidates prior confirmation,
+- confirmed USER_REPORTED range produces RANGE_INPUT VERIFIED only; it is never labeled vehicle-sensor verified,
+- REACHABILITY remains UNVERIFIED because uncertainty/reserve/freshness policy is still unset,
+- station identity/product/open-now/open-at-arrival/driving-ETA remain UNVERIFIED because live FUEL providers/routing are disabled in FUEL-01,
+- confirmation=NOT_ALLOWED and execution=BLOCKED_SCENARIO_EVIDENCE remain mandatory,
+- no Opinet, no fuel recommendation, no KNSDK fuel navigation, no backend/AWS rollout.
+
+Evidence semantics were tightened so VERIFIED with satisfied=null is no longer treated as positive evidence. Existing restroom positive evidence sets satisfied=true and is covered by regression tests.
+
+Android target: v0.5.10 / versionCode 39.
+GitHub Actions run `35563700306`: PASS.
+- backend model contract tests: PASS,
+- Android FUEL/restroom unit contracts: PASS,
+- debug APK build: PASS,
+- artifact: `ASRA-debug-v0.5.10`,
+- artifact SHA-256: `01985c699fa12fd1aed22482c60f37695f2661526a4b03a3dbc3810476aac84b`.
+
 ### NEXT EXACT TASK
 
-Sol Medium: implement only FUEL-01 non-executing user-reported range/fuel input and mandatory evidence-gate slice defined in docs/PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md §9, with unit/contract and existing-restroom regression tests; keep fuel confirmation/navigation blocked and do not deploy AWS or integrate live price providers.
+Physical Android FUEL-01 safe-block gate only. Sync/build/install v0.5.10 using the established manual APK workflow. Trigger a natural fuel request. Verify ASRA routes it to `scenario_adapter=FUEL`, shows the local USER_REPORTED range/unit/fuel input harness, requires two-step readback confirmation, and after confirming input still shows RANGE_INPUT as the only newly VERIFIED fuel fact while REACHABILITY/provider facts remain missing, `confirmation=NOT_ALLOWED`, and `execution=BLOCKED_SCENARIO_EVIDENCE`. Do not integrate Opinet, do not recommend a station, do not navigate, and do not change AWS.
 
 
 Last Updated: 2026-09-21  
