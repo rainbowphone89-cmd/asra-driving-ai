@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+
+## D-045 active-trip Fuel product contract — docs only / NOT IMPLEMENTED, 2026-09-22
+
+D-045 changes the primary Phase 5 Fuel target from standalone station-destination navigation to active-trip waypoint insertion with original-destination preservation and conversational voice confirmation.
+
+No executable code changed in this decision slice. In particular, the existing D-041/D-043 offline policy cores were certified for their prior bounded standalone applicability and still block active-trip use. Their recorded GitHub Actions `35623630208` result (**479 PASS / 0 FAIL**, Android unit/build PASS) is preserved but **does not prove D-045 active-trip applicability**.
+
+G6-A offline evaluator PASS remains historical engineering evidence only; G6 live gates remain OPEN. No new CI, APK, physical test, AWS change, provider call or live activation is claimed.
+
+
 ## D-043 offline range fallback core — CLOSED PASS, 2026-09-22
 
 Implementation head: `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
