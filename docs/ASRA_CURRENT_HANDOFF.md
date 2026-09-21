@@ -1,6 +1,27 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — G1-B feasibility OPEN, 2026-09-21
+## Current authoritative handoff — G1-B official YP manual reading, 2026-09-21
+
+Reviewed main: `03b7896e766ffc01a704d42f6e3e646374cf2b28`.
+[G1 reachability policy §16](PHASE_5_FUEL_REACHABILITY_POLICY.md) records the current source/access and page-specific verdict.
+
+- **G1-B OPEN.** Official Korean YP 2018/2019 manual bodies were directly read through Kia's Cloud Browser selector/PDF viewer. Relevant passages supply qualitative caveats and display/refuelling rules, not an independently referenced one-sided numeric overestimate bound.
+- 2019: DTE **4-78 / PDF 171**, following 4-79 / PDF 172; R2.2 diesel included in 8-5. 2018: DTE **4-87 / PDF 185**, following economy context 4-88 / PDF 186.
+- Original cover/printing-edition packet and exact physical-vehicle publication match remain unverified. Portal year/project labels and filename dates are not substitutes for that match. Do not ask the user to retrieve pages already read.
+- Legacy UUID URLs returned ERR_BLOCKED_BY_CLIENT; current UI body reading succeeded. Downloaded PDF binary not obtained. GSW stopped at public login screen.
+- No B percentage/km, reserve, TTL or calibration data approved. D-042 calibration proposal remains unexecuted; G1-A remains CLOSED for its same physical YP 2.2 diesel display scope only. G1-B..G OPEN; live registry EMPTY; REACHABILITY UNKNOWN/UNVERIFIED.
+- D-041 offline core baseline `0db97f9057b04fc828ef27289d64b730b00a5aa3`, recorded CI 35616843404 SUCCESS, 461 backend PASS/0 FAIL and Android regression/build preserved. No new test/CI/physical PASS.
+- Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2–G8 offline PASS preserved. 58 live gates OPEN; G3-S OPEN/NONE; all live fuel providers/registries/recommendation/confirmation/navigation DISABLED.
+- Model schema 1.3 and POST /v1/interpret unchanged. No Fuel endpoint/ledger. AWS operations/change NONE; live provider API calls/vendor contact/secret/account/key actions NONE. Public OEM document reading only.
+- KNOC enquiry HOLD/NOT SENT; no future send approval inferred.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra Medium — 실차 보관 공식 사용설명서의 표지·판권/발행정보·모델 식별 부분 한 묶음을 받아, 이번에 확보한 온라인 YP 2018/2019 판본과의 일치 여부만 대조한다.** 기존 PDF 또는 안전하게 정차한 상태의 문서 사진이면 된다. 이미 읽은 DTE 페이지나 새 계기판 값, VIN/등록증은 요구하지 않는다. 판본 일치만으로 G1-B를 닫지 않으며 G1-A는 재심사하지 않는다. 주행·주유·고갈 시험, 업체 문의, 구현·배포·활성화는 하지 않는다.
+
+Exactly one next task. No successor work started.
+
+## Historical handoff — G1-B feasibility OPEN before browser acquisition, 2026-09-21
 
 Reviewed main: `5741d82b9684424db3eae495ef4600914a482f4f`.
 [G1 reachability policy §15](PHASE_5_FUEL_REACHABILITY_POLICY.md) is the current evidence decision/proposed calibration protocol.
@@ -14,7 +35,7 @@ Reviewed main: `5741d82b9684424db3eae495ef4600914a482f4f`.
 - Model schema 1.3 and POST /v1/interpret unchanged. No Fuel endpoint/ledger introduced. AWS operations/change NONE; live provider calls/vendor contact NONE; secret access NONE.
 - KNOC enquiry HOLD/NOT SENT. No account/key action, calibration road test, low-fuel/warning trial, OBD feature or lab engagement.
 
-### NEXT EXACT TASK
+### Historical next task — browser-first acquisition performed; remaining identification gap below
 
 **GPT-6 Astra Medium — G1-B의 미확보 OEM 원문 증거 1건 확보·판독.** 사용자가 현재 차량의 공식 사용설명서에서 표지/발행정보와 주행가능거리 설명·관련 주의사항 페이지를 한 묶음으로 제공하면, agent가 판본·적용 범위·수치의 의미를 검사한다. 이미 CLOSED인 G1-A를 재심사하지 않는다. VIN/등록증/위치/새 주행값은 불필요하며, 주행·주유 실험·정비·업체 문의 없이 진행한다. 단순 경고 문구뿐이면 G1-B OPEN을 유지한다.
 

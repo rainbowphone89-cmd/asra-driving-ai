@@ -1,8 +1,8 @@
 # PHASE 5 — FUEL-G1 Reachability Policy & Freshness Contract v1
 
-## Current G1-B feasibility result — D-042
+## Current G1-B official-manual reading result — D-042
 
-**G1-B OPEN: no sufficient applicable OEM numeric overestimate bound obtained.** See §15 for primary-source access limits, exact missing evidence and a proposed safe independent-reference calibration protocol. Methodology is not calibration closure. G1-A remains CLOSED; B..G OPEN; live registry EMPTY. D-041 offline core/461-test PASS preserved; no runtime change.
+**G1-B OPEN: no sufficient applicable OEM numeric overestimate bound obtained.** §16 records newly readable official YP 2018/2019 DTE originals, page-specific non-B numbers and the remaining cover/edition limitation. §15's earlier inaccessible-body finding is historical; its independent-reference calibration proposal remains unexecuted. G1-A remains CLOSED; B..G OPEN; live registry EMPTY. D-041 offline core/461-test PASS preserved; no runtime change.
 
 ## D-041 applicability clarification — no numerical policy change
 
@@ -414,7 +414,7 @@ Invalidate the applicable B profile on cluster/DTE algorithm/ECU software or cal
 
 Invalidating/requalifying B is not closing or implementing C/D/E/F/G. Their same-time freshness, depletion, route allowance, reserve and aggregate approval remain separately required.
 
-### 15.7 Smallest next real evidence action — exactly one
+### 15.7 Historical next evidence action — current outcome and narrowed follow-up in §16
 
 Obtain **one primary-manual evidence packet** from the actual vehicle's existing official owner manual: cover/edition/publication identification plus the DTE explanation and directly associated caution pages. A safely stationary photograph or existing PDF excerpt is sufficient; no new dashboard value, VIN, registration, location, driving, refuelling experiment or vendor contact is needed.
 
@@ -429,3 +429,54 @@ Fresh main matched expected 5741d82b9684424db3eae495ef4600914a482f4f. Read requi
 D-041 offline core CLOSED PASS and toilet/FUEL-01/FUEL-02 and G2–G8 PASS preserved. G1-A narrow scope CLOSED; G1-B..G OPEN; 58 live gates OPEN; G3-S OPEN/NONE and KNOC enquiry HOLD/NOT SENT. Model schema 1.3 and POST /v1/interpret unchanged. No Fuel endpoint/ledger or live account/key created. G1 registry EMPTY; all live providers DISABLED; REACHABILITY UNKNOWN/UNVERIFIED and recommendation/confirmation/navigation disabled.
 
 Docs only. AWS operations/change NONE; live provider calls/vendor contact NONE; secret access NONE; live activation NONE. Existing AWS charges are not asserted zero. CURRENT_HANDOFF owns the single next task.
+
+## 16. G1-B official YP manual acquisition and reading — D-042 evidence addendum
+
+Date: 2026-09-21. Inspected main: `03b7896e766ffc01a704d42f6e3e646374cf2b28`.
+**G1-B OPEN. Official YP 2018/2019 manual bodies acquired for reading through Kia's public Cloud Browser UI; no suitable numeric B found in the inspected DTE passages.**
+This supersedes §15's legacy-body access limitation only for the newly read current portal copies. It neither proves absence of a private OEM specification nor closes G1-B by access success.
+
+### 16.1 Acquisition/provenance and packet completeness
+
+Followed [Kia Korea customer support](https://www.kia.com/kr/customer-service/center/default) → its official manual link → Korean model selector → 카니발 → each year. No VIN, account or third-party mirror used.
+
+| Official document | Portal identification / body locator | Relevant inspected pages |
+|---|---|---|
+| 카니발 (2019), Korean YP owner manual | [Kia selected 2019 PDF UI](https://ownersmanual.kia.com/manual/%EC%B9%B4%EB%8B%88%EB%B0%9C?projCode=YP&year=2019&langCode=ko_KR&countryCode=A99&content=pdfDownload); [official webhelp](https://ownersmanual.kia.com/full_webhelp/YP/2019/ko_KR/index.html); UI-observed file identifier `KIA-YP-ICE-KO-2019-OMFull-PDF-20240621-1.0.pdf`; 490 PDF pages | DTE and its caution **4-78 / PDF 171**; following **4-79 / PDF 172** is smart-key/start-message material, not an extra DTE bound. Fuel-gauge safety **4-67**. Trip overview **4-82**. R2.2 diesel listed in **8-5**. Final index **12** points DTE to 4-78. |
+| 카니발 (2018), Korean YP owner manual | [Kia selected 2018 PDF UI](https://ownersmanual.kia.com/manual/%EC%B9%B4%EB%8B%88%EB%B0%9C?projCode=YP&year=2018&langCode=ko_KR&countryCode=A99&content=pdfDownload); [official webhelp](https://ownersmanual.kia.com/full_webhelp/YP/2018/ko_KR/index.html); UI-observed file identifier `KIA-YP-ICE-KO-2018-OMFull-PDF-20240621-1.0.pdf`; 483 PDF pages | DTE and its caution **4-87 / PDF 185**; following average/instantaneous-economy context **4-88 / PDF 186**. Final index **14** points DTE to 4-87. |
+
+PDF ordinals above are the viewer's one-based page numbers, separately distinguished from printed chapter-page labels. Both DTE pages were read as rendered original pages, not search snippets. The 2019 full PDF and 2018 webhelp DTE page were visually inspected as well as reading their text.
+
+**Applicability limits:** portal model/year/project/language identifies genuine Korean YP 2018 and 2019 documents. The 2019 body explicitly includes R2.2 diesel (also gasoline variants); both front matter pages state that all trims/options are covered and some described equipment may be absent. This is not a unique `YP9ABF-T-9`/cluster-software publication match. Keep the owner-supplied 2019 type label and 2018 year descriptor distinct, and do not transfer thresholds to other vehicles or approve a new display scope. G1-A is not reopened.
+
+**Cover/edition limitation:** the online copies begin with a manufacturer/defect-report notice (PDF 1), safety/optional-equipment explanation (PDF 2), and reading guidance (PDF 3); the inspected front matter and final index did not provide the requested original cover/printing-edition/copyright identification. A complete cover-plus-original-edition packet was **not** secured. Model years are identified by Kia's selector/document identifiers, not an independently verified original publication date. The filename's `20240621-1.0` is recorded literally as an online file identifier, **not** asserted to be the owner's 2018/2019 printing date or an OEM accuracy-specification revision. The portal footer's copyright is not the manual's edition.
+
+Both supplied legacy UUID download locators (§15.2) were directly attempted in Cloud Browser and returned `net::ERR_BLOCKED_BY_CLIENT`. The current portal PDF viewer succeeded; its download button did not deliver a file within the observed waits. No claim of a downloaded binary, checksum, complete page-by-page audit or Git PDF archive. This is a browser access limitation, not a Kia bot-block or global-unavailability finding.
+
+[GSW](https://gsw.kia.com/kmc/login.tiles) displayed ID/password and registration controls. Stopped at that public login boundary; no credentials, OTP, registration, payment, contact or protected-document access.
+
+### 16.2 Exact finding and rejected non-B numbers
+
+The two relevant YP DTE passages describe estimated distance from tank fuel and qualitative changes with driving style, road grade and acceleration/deceleration. They warn about abnormal fuel recognition after inclined refuelling or battery disconnection and possible over-recognition at low battery voltage. No numerical magnitude of that overstatement, independent usable-distance endpoint, one-sided error limit, validated operating envelope or coverage is supplied in these passages.
+
+| Observed statement/quantity | Actual meaning | Why not B |
+|---|---|---|
+| 1–9999 km, both DTE pages | Display range | Not distance-error accuracy or an independent remaining-capability lower reference; do not use 9999 as a trivial substitute bound |
+| Below 1 km → nonnumeric dashes, both pages | Display suppression rule | Not proof of physical remaining fuel/distance or a supported warning-domain threshold |
+| At least 6 L refuelling recognized, both pages | Refuelling recognition behavior | Not DTE error; no km conversion |
+| Low-voltage over-recognition; variable driving-condition warning | Qualitative risk/mechanism | Directional caveat without an upper amount, reference endpoint or coverage |
+| 2018 4-88: 300 m calculation-start condition; 0.0–99.9 km/L average-display range; 10 km/h instantaneous-display condition; 0.0–30.0 km/L instantaneous range; 1-second reset control | Economy computation/display/control rules | None establishes future usable-distance lower support or a one-sided DTE bound |
+| 2019 8-5: R2.2 diesel fuel capacity 80 L | Nominal capacity in the vehicle-information table | Not actual remaining usable inventory; cannot multiply by economy to manufacture B |
+| Illustrated dashboard values, low-fuel behavior, certified/average economy or other-model values | Examples or different measurands | No transfer into B, reserve, TTL or approved registry |
+
+2019 4-67 warns against running out of fuel because of possible fuel/catalyst-system damage; it does not authorize a depletion experiment. No new numerical policy is introduced.
+
+**Verdict:** no applicable OEM numeric overestimate upper bound was obtained. No exact numeric B statement can be cited because none was identified in the inspected relevant original passages. Access to two YP documents is stronger evidence than the previous inaccessible-body finding, but is not exhaustive proof about all Kia material. G1-B remains OPEN; §15.3–15.6's missing independent-reference evidence and proposed qualified calibration requirements remain unchanged and unexecuted.
+
+### 16.3 One next evidence action and preserved state
+
+CURRENT_HANDOFF owns one next task: compare **one actual-vehicle official manual cover/publication-identification packet** against these two retrieved online YP documents, when supplied. Ask only for the missing cover/edition/copyright/model-identification portion, not the already read DTE pages or a new dashboard reading. Existing local PDF or safely stationary document photographs suffice. No VIN, registration, route, driving/refuelling trial or vendor enquiry. A title/edition match alone still does not close B. This addresses the outstanding packet requirement, not G1-A reassessment or a new gate.
+
+Docs-only. Starting main matched expected; required docs were read in order; no AGENTS.md in the tree. Comparison to implementation baseline `0db97f9057b04fc828ef27289d64b730b00a5aa3` changes docs only. Existing recorded CI 35616843404 SUCCESS / backend 461 PASS / 0 FAIL / Android regression-build and D-041/physical/offline PASS are preserved, not rerun or newly claimed.
+
+G1-A narrow CLOSED; G1-B..G OPEN; 58 live gates OPEN; registry EMPTY; REACHABILITY UNKNOWN/UNVERIFIED. All live fuel providers/registries/recommendation/confirmation/navigation remain DISABLED. G3-S OPEN/NONE. Model schema 1.3 and POST /v1/interpret unchanged. No Fuel endpoint/ledger. AWS change/operations NONE; live provider API calls NONE (public Kia document browsing only); vendor/provider contact NONE; secrets/accounts/keys NONE; live activation NONE. KNOC enquiry HOLD/NOT SENT.
