@@ -24,7 +24,7 @@ data class ScenarioEvidenceBundle(
         get() = records
             .filter {
                 it.status == ScenarioEvidenceStatus.VERIFIED &&
-                    it.satisfied != false
+                    it.satisfied == true
             }
             .map { it.requirement }
             .toSet()
@@ -70,6 +70,11 @@ object ScenarioEvidenceBroker {
                     ScenarioEvidenceRequirement.FEATURE_MATCH -> featureMatchVerified
                     ScenarioEvidenceRequirement.ACCESS_POLICY -> accessPolicyVerified
                     ScenarioEvidenceRequirement.OPEN_NOW -> openNowVerified
+                    ScenarioEvidenceRequirement.OPEN_AT_ARRIVAL -> false
+                    ScenarioEvidenceRequirement.RANGE_INPUT -> false
+                    ScenarioEvidenceRequirement.REACHABILITY -> false
+                    ScenarioEvidenceRequirement.PRICE -> false
+                    ScenarioEvidenceRequirement.DETOUR -> false
                     ScenarioEvidenceRequirement.QUALITY -> qualityVerified
                 }
 
@@ -132,6 +137,11 @@ object ScenarioEvidenceBroker {
 
             ScenarioEvidenceRequirement.ACCESS_POLICY -> "ACCESS_EVIDENCE_PROVIDER"
             ScenarioEvidenceRequirement.OPEN_NOW -> "OPEN_NOW_EVIDENCE_PROVIDER"
+            ScenarioEvidenceRequirement.OPEN_AT_ARRIVAL -> "OPEN_AT_ARRIVAL_EVIDENCE_PROVIDER"
+            ScenarioEvidenceRequirement.RANGE_INPUT -> "USER_REPORTED"
+            ScenarioEvidenceRequirement.REACHABILITY -> "FUEL_REACHABILITY_POLICY"
+            ScenarioEvidenceRequirement.PRICE -> "FUEL_PRICE_PROVIDER"
+            ScenarioEvidenceRequirement.DETOUR -> "ROUTE_DETOUR_EVIDENCE_PROVIDER"
             ScenarioEvidenceRequirement.QUALITY -> "QUALITY_EVIDENCE_PROVIDER"
         }
     }
