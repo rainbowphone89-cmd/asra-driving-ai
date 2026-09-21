@@ -1,31 +1,38 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-050 Opinet authenticated success wire captured, 2026-09-22
+## Current authoritative handoff — D-051 Opinet success + negative wire semantics captured, 2026-09-22
 
 - Issued Opinet general/free key is securely stored in `asra/fuel/opinet/dev`, credential_state=READY.
-- Real sanitized live probes succeeded when the issued key was sent as request parameter **`code`**:
-  - `avgAllPrice.do`: HTTP 200, 5 product rows, `B027,B034,C004,D047,K015`, D047 present.
-  - `detailById.do` sample station `A0010207`: HTTP 200, one station, 3 OIL_PRICE rows, `B027,B034,D047`, D047 present.
-  - observed OIL_PRICE fields: `PRICE,PRODCD,TRADE_DT,TRADE_TM`.
-- Public Opinet docs still name the credential parameter `certkey`. Live probes using `certkey` returned HTTP 200 with empty `RESULT.OIL`. Record this as a provider-contract divergence; do not silently alias them.
-- Therefore HTTP 200 + parseable JSON + empty OIL is **not** sufficient proof of authentication or nonexistence.
-- **G2-E bounded DEV entitlement evidence = CLOSED PASS for this issued key and tested general endpoints only.**
+- Live authenticated success using request parameter `code`:
+  - `avgAllPrice.do`: HTTP 200, 5 rows, products `B027,B034,C004,D047,K015`, D047 present.
+  - `detailById.do?id=A0010207`: HTTP 200, 1 station, 3 OIL_PRICE rows, products `B027,B034,D047`, D047 present.
+  - OIL_PRICE fields observed: `PRICE,PRODCD,TRADE_DT,TRADE_TM`.
+- Negative live fixtures:
+  - valid key + nonexistent station ID → HTTP 200 / RESULT.OIL=[].
+  - dummy invalid key + avgAllPrice → HTTP 200 / RESULT.OIL=[].
+- Therefore `HTTP 200 + RESULT.OIL=[]` is **AMBIGUOUS_EMPTY** and can never prove auth success, station absence, product absence or closure.
+- Public Opinet docs still name `certkey`; current issued service was empirically qualified with `code`. Treat this as an explicit provider-contract divergence.
+- **G2-E bounded DEV entitlement evidence = PASS** for the issued key + tested general endpoints.
+- **G2-W avg/detail bounded DEV decoder semantics = PASS.**
 - **G2-R remains OPEN** for external beta/production/commercial/cross-provider rights.
-- **G2-W success fixture = PASS, full G2-W remains OPEN** until negative/empty wire semantics are captured with one valid-key missing-subject case and one invalid-auth case.
-- D047 presence supports only `OPINET_LISTED_DIESEL_PRODUCT` / FEATURE_MATCH for that Opinet station. It does not prove stock, opening, successful refuelling or reachability.
-- No Android/backend runtime implementation or Fuel activation occurred.
-- Global live inventory remains 58 OPEN; only a bounded sub-evidence slice closed.
+- Full live source discovery is not yet ready because `aroundAll.do` has not produced a positive authenticated result under the qualified `code` credential path.
+- D047 presence means only Opinet-listed diesel FEATURE_MATCH; no stock/open/reachability/successful-refuelling claim.
+- D-045 active-trip Fuel behavior remains authoritative and unimplemented.
+- Fuel execution remains OFF. No Android/backend runtime change, new CI or deployment occurred.
 
 ### NEXT EXACT TASK
 
-Run one sanitized PowerShell negative-wire probe:
-1. valid issued key + deliberately nonexistent station ID on `detailById.do`;
-2. dummy invalid key + `avgAllPrice.do`;
-3. print only HTTP status, JSON/result keys and OIL count.
+Run one sanitized PowerShell `aroundAll.do` probe using:
+- the issued real key,
+- empirically qualified credential parameter `code`,
+- `out=json`,
+- official example KATEC coordinate,
+- `prodcd=B027` first to prove discovery transport,
+- then optionally D047 only if B027 succeeds in the same script,
+- print only HTTP status, station count and field names/product codes,
+- no user/current location, no raw payload/key.
 
-Do not print the real key or raw payload. At most two API calls. No current/user location, recommendation, navigation or activation.
-
-If these fixtures are captured cleanly, decide bounded G2-W closure and then move to G4 identity/entrance qualification.
+If a positive station list is observed, close the bounded G2 live discovery wire slice and move immediately to G4 station identity/entrance qualification.
 
 Exactly one active task.
 
