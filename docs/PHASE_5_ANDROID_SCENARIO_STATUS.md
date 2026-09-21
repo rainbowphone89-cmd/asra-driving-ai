@@ -1,10 +1,14 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
-## Current status — FUEL-G1 design frozen, 2026-09-21
+## Current status — FUEL-02 v0.5.11 CI PASS, 2026-09-21
 
-Toilet and FUEL-01 v0.5.10 remain CLOSED PASS. [Reachability/freshness contract](PHASE_5_FUEL_REACHABILITY_POLICY.md) freezes the FUEL-02 evaluation, invalidation and test design. Numeric source/depletion/route/reserve/freshness calibration is OPEN; no approved live profile exists. USER_REPORTED is not vehicle telemetry. Actual REACHABILITY remains UNVERIFIED and fuel execution blocked.
+Toilet and FUEL-01 remain CLOSED PASS. FUEL-G1 design is frozen and FUEL-02's local evaluator/freshness/invalidation implementation is complete.
 
-No Android code, APK, provider or AWS changes in this design Work. No FUEL-02 implementation/physical PASS claimed. CURRENT_HANDOFF alone owns the active next task; the entries below retain historical evidence.
+Runtime policy registry is EMPTY. Therefore live USER_REPORTED range can still verify only the report; actual REACHABILITY remains UNKNOWN/UNVERIFIED and fuel recommendation/navigation remains blocked. Synthetic policies are unit-test-only.
+
+GitHub Actions run `35570681032`: PASS, including backend contracts, Android unit contracts, debug APK build and artifact upload. Artifact: `ASRA-debug-v0.5.11`, SHA-256 `c8a8514eca7983abea1bb571e8030e9c8867ba311406711202358cff01ef2571`. No AWS/provider/model-wire deployment change.
+
+Physical FUEL-02 empty-policy safe-block verification is the only current gate. CURRENT_HANDOFF owns the exact test steps.
 
 
 ## Historical FUEL baseline design status — 2026-09-21
@@ -912,3 +916,28 @@ Final bottom diagnostic capture confirms:
 FUEL-01 is CLOSED PASS. No fuel station/provider/navigation capability is claimed.
 
 Historical task (superseded): FUEL-G1/FUEL-02 reachability-policy architecture/evidence design in Astra Medium Work. No Android implementation until the numeric uncertainty/reserve/freshness policy has a documented evidence basis or is explicitly left UNVERIFIED.
+
+## FUEL-02 v0.5.11 — local reachability evaluator
+
+Status: **IMPLEMENTED / CI PASS / PHYSICAL SAFE-BLOCK PENDING**
+
+Implemented:
+- empty approved runtime policy registry,
+- typed reachability state/evidence result,
+- B/C/U/Q separation,
+- conservative rounding,
+- monotonic timing and earliest-deadline freshness,
+- report readback-delay and age checks,
+- route/location/continuity age checks,
+- report revision, context generation and clock-session binding,
+- motion/context/process/policy invalidation primitives,
+- synthetic test policy isolation,
+- broker integration without enabling fuel execution,
+- 36-case reachability/freshness matrix plus existing regression coverage.
+
+No live numeric policy is packaged. No Opinet, station routing, ranking, recommendation, confirmation or KNSDK fuel dispatch.
+
+CI `35570681032`: PASS.
+Artifact `ASRA-debug-v0.5.11`.
+
+NEXT EXACT TASK: physical empty-policy safe-block gate only.
