@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asra.local/contracts/fuel-price-qualification-evidence.schema.json",
+  "title": "ASRA Fuel Price Qualification Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "source_kind",
+    "provider_subject",
+    "product",
+    "price",
+    "source_time",
+    "basis",
+    "identity_binding",
+    "assessment",
+    "authorization"
+  ],
+  "properties": {
+    "contract_version": { "const": "fuel-price-qualification-evidence.v1" },
+    "source_kind": { "enum": ["AUTHENTICATED_PROVIDER", "SYNTHETIC_TEST"] },
+    "provider_subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "product": {
+      "enum": ["REGULAR_GASOLINE", "PREMIUM_GASOLINE", "DIESEL", "AUTOMOTIVE_LPG"]
+    },
+    "price": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["amount_decimal", "currency", "denominator_quantity", "denominator_unit"],
+      "properties": {
+        "amount_decimal": { "type": ["string", "null"] },
+        "currency": { "const": "KRW" },
+        "denominator_quantity": { "const": "1" },
+        "denominator_unit": { "const": "LITER" }
+      }
+    },
+    "source_time": {
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "basis": {
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "identity_binding": {
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "assessment": {
+      "$ref": "#/$defs/predicate"
+    },
+    "authorization": { "const": false }
+  },
+  "$defs": {
+    "predicate": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["state", "status", "satisfied", "authorization"],
+      "properties": {
+        "state": { "enum": ["QUALIFIED", "UNKNOWN", "STALE", "CONFLICT"] },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] },
+        "satisfied": { "type": ["boolean", "null"] },
+        "authorization": { "const": false },
+        "reasons": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "maxLength": 160 }
+        }
+      }
+    }
+  }
+}
