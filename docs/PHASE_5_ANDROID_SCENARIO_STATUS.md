@@ -884,7 +884,7 @@ NEXT EXACT TASK: physical v0.5.10 FUEL-01 safe-block gate only.
 
 ## FUEL-01 v0.5.10 physical attempt 1
 
-Status: **PARTIAL PASS — INPUT/READBACK/PROVENANCE PASS / FINAL SAFE-BLOCK TEXT CAPTURE PENDING**
+Status: **CLOSED PASS — INPUT/READBACK/PROVENANCE + FINAL SAFE-BLOCK VERIFIED**
 
 Physical device evidence confirms:
 - natural fuel request → RESOLVE_SCENARIO / FUEL,
@@ -895,7 +895,13 @@ Physical device evidence confirms:
 - final state reports CONFIRMED_USER_REPORTED / USER_REPORTED / 80000 m / vehicle_sensor_verified=false,
 - no station recommendation/navigation occurred.
 
-Still required to close FUEL-01 physical gate:
-capture the bottom diagnostic fields proving RANGE_INPUT is the only positive new evidence and execution remains blocked by missing REACHABILITY/provider evidence.
+Final bottom diagnostic capture confirms:
+- evidence_verified=RANGE_INPUT,
+- evidence_unsatisfied=NONE,
+- evidence_missing=REAL_PLACE,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA,OPEN_AT_ARRIVAL,REACHABILITY,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
 
-NEXT EXACT TASK: no rebuild; scroll the existing confirmed diagnostic TextView to the bottom and capture the blocker fields.
+FUEL-01 is CLOSED PASS. No fuel station/provider/navigation capability is claimed.
+
+NEXT EXACT TASK: FUEL-G1/FUEL-02 reachability-policy architecture/evidence design in Astra Medium Work. No Android implementation until the numeric uncertainty/reserve/freshness policy has a documented evidence basis or is explicitly left UNVERIFIED.
