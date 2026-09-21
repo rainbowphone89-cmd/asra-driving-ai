@@ -1,5 +1,20 @@
 # ASRA TEST STATUS
 
+## D-050 Opinet authenticated live success probe — PASS (bounded), 2026-09-22
+
+User-run sanitized PowerShell probe with the issued general/free Opinet key:
+
+- `avgAllPrice.do` using live `code` parameter: HTTP 200, 5 product rows, D047 present.
+- `detailById.do` sample ID using live `code` parameter: HTTP 200, 1 station record, 3 OIL_PRICE rows, D047 present.
+- observed OIL_PRICE fields: `PRICE,PRODCD,TRADE_DT,TRADE_TM`.
+- prior `certkey` probes: HTTP 200 but empty `RESULT.OIL`, recorded as unqualified/negative credential-path evidence rather than authentication success.
+
+This is **real provider wire evidence**, not CI and not Android runtime integration. No raw key/payload/location was committed.
+
+Bounded G2-E DEV entitlement evidence PASS. G2-R OPEN. G2-W success fixture PASS but full G2-W remains OPEN pending remaining negative/empty fixture qualification.
+
+No Android/backend implementation, AWS deployment change, navigation or Fuel activation occurred.
+
 ## D-049 Opinet credential readiness — PASS; wire probe pending, 2026-09-22
 
 AWS Secrets Manager `asra/fuel/opinet/dev` has a non-empty Opinet key and `credential_state=READY`.
