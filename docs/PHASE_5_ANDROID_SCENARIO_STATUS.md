@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **MILESTONE 1 TOILET SCENARIO IMPLEMENTED / CI PASS / AWS INTERPRETER UPDATED / PHYSICAL TEST PENDING**
+Status: **GENERIC SCENARIO RESOLVER v0.5.2 IMPLEMENTED / CI PASS / AWS UPDATED / PHYSICAL TEST PENDING**
 
 ## Phase 5 contract
 
@@ -324,3 +324,14 @@ Expected safe result:
 - execution=BLOCKED_SCENARIO_EVIDENCE.
 
 This test deliberately proves that ASRA no longer treats a plausible place as a verified usable-now destination.
+
+
+### v0.5.2 verification status
+
+- GitHub Actions run `35549248507`: PASS.
+- Android artifact target: `ASRA-debug-v0.5.2`.
+- AWS stack: `asra-model-interpreter-dev` UPDATE_COMPLETE.
+- Lambda: Active / successful.
+- Lambda description: `ASRA Phase5 generic scenario interpreter`.
+- Direct `/health` handler verification: 200.
+- OpenAI key remains only in Secrets Manager.
