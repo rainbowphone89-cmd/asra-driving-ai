@@ -182,3 +182,30 @@ The DEV backend records model ID, escalation, action type, token usage, attempts
 Live verification uses an IAM-invoked temporary Lambda with no API Gateway route. It resolves the DEV token only inside AWS, calls the real authenticated HTTPS endpoint and returns only the fixed corpus structured result and aggregate usage/latency. The temporary function and staging objects are deleted after verification.
 
 Terra must not discard waypoints or route constraints to force a NAVIGATE_TO result. If the current ActionSchema cannot represent the full requested navigation semantics, it returns UNSUPPORTED and local execution remains blocked.
+
+
+## D-021 — 2026-09-21 — Generic Scenario Resolver instead of per-need hardcoding
+
+Phase5 situational behavior implements the MASTER architecture as a generic goal/evidence pipeline rather than creating a new executable action type for every human request.
+
+Model responsibility:
+- understand natural language and situational intent,
+- propose a bounded ScenarioPlan with need, provider query, required features, access policy, freshness/open-now requirements, required evidence and ranking objectives,
+- Luna handles simple plans; Terra may escalate complex but representable plans,
+- future Sol/Astra routing remains Phase7 scope.
+
+Tool/data responsibility:
+- prove real place existence, access, opening/freshness, capability/feature presence, driving ETA, price/review/quality or other requested facts,
+- attach only tool/data-backed evidence,
+- never treat model inference as evidence that a place is currently usable.
+
+Local safety responsibility:
+- validate the ScenarioPlan,
+- map it only to allow-listed adapters/tools,
+- compare required evidence with actually verified evidence,
+- prohibit confirmation/navigation when required evidence is missing,
+- keep final KNSDK execution device-local and bound to an explicit confirmed candidate.
+
+Therefore requests such as restroom, hand washing, food, parking, pharmacy and future needs share the same architecture. Adding a new data/tool capability extends the evidence layer instead of adding phrase-specific regexes or one top-level Action type per scenario.
+
+The first restroom physical test demonstrated why this is required: `아카데미모텔` was a real routeable place but not proven permission-free restroom access. Under the generic resolver, plausibility is insufficient; missing ACCESS_POLICY/OPEN_NOW evidence blocks execution.
