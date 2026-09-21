@@ -1,5 +1,48 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## D-050 — authenticated Opinet live success wire captured; docs/service credential-name divergence recorded, 2026-09-22
+
+User-run sanitized probes produced the first real authenticated Opinet evidence for ASRA's issued general/free key.
+
+### Live evidence obtained
+
+Using `avgAllPrice.do?out=json&code=<issued-key>`:
+- HTTP 200
+- RESULT.OIL count = 5
+- product codes = `B027,B034,C004,D047,K015`
+- `D047` present
+
+Using `detailById.do?out=json&id=A0010207&code=<issued-key>`:
+- HTTP 200
+- one station record
+- three `OIL_PRICE` rows
+- product codes = `B027,B034,D047`
+- `D047` present
+- observed price-row fields exactly: `PRICE,PRODCD,TRADE_DT,TRADE_TM`
+
+No key value, raw station payload, price amount, address or coordinate was retained in Git/docs.
+
+### Credential parameter divergence
+
+Current public Opinet documentation still names the credential request parameter `certkey` for the same endpoints. However, live ASRA probes with the issued key showed:
+- `certkey=<issued-key>` produced HTTP 200 JSON with `RESULT.OIL=[]`;
+- `code=<issued-key>` produced the expected authenticated product data.
+
+Therefore the production adapter must treat **`code` as the empirically qualified live credential parameter for this issued general API service**, while recording the public-document `certkey` mismatch as a provider-contract divergence. Do not silently switch between aliases.
+
+This divergence also proves a critical failure rule: **HTTP 200 + valid JSON + empty OIL is not authentication success.** A future adapter must require endpoint-specific positive structural evidence for an authenticated-success classification and must not translate empty OIL into "no stations/products exist" when credential validity is unproven.
+
+### Gate status after D-050
+
+- **G2-E bounded DEV entitlement evidence: CLOSED PASS for the issued key + tested general endpoints only.** The issued key successfully accessed authenticated general API data. This does not establish production/commercial rights, reset/burst/error accounting, premium access or every endpoint.
+- **G2-R: OPEN.** External beta/commercial/cross-provider rights remain unresolved.
+- **G2-W: PARTIAL / still OPEN globally.** Authenticated success JSON and exact D047 product-row shape are now real evidence. Still missing: one valid-credential empty/missing-subject fixture and a deliberately invalid/revoked-auth or documented provider-error fixture under a safe test procedure, plus final pinned decoder/error semantics.
+- For the D-045 first DEV Fuel path, D047 presence in an authenticated current detail response can satisfy only **OPINET_LISTED_DIESEL_PRODUCT** / FEATURE_MATCH for that Opinet station. It does not prove stock, opening, successful refuelling or reachability.
+
+Official public docs continue to document D047 as diesel and `OIL_PRICE.PRODCD/PRICE/TRADE_DT/TRADE_TM`; live wire evidence now confirms those fields in JSON for the tested issued key.
+
+No runtime adapter, backend endpoint, Android wiring or Fuel execution was enabled.
+
 ## D-049 — Opinet credential READY; authenticated wire probe pending one local AWS-origin call
 
 The user completed secure key entry. The dedicated secret `asra/fuel/opinet/dev` was checked and contained a non-empty key. Its metadata state was normalized in-place to `credential_state=READY` without returning or logging the key.
