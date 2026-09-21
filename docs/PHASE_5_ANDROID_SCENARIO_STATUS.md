@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **TOILET E2E PASS / v0.5.8 FIRST-TRY STT STILL INCOMPLETE / v0.5.9 EXPLICIT-PHRASE BIAS IMPLEMENTED / CI PENDING**
+Status: **TOILET E2E PASS / v0.5.8 FIRST-TRY STT STILL INCOMPLETE / v0.5.9 EXPLICIT-PHRASE BIAS CI PASS / PHYSICAL PENDING**
 
 ## Phase 5 contract
 
@@ -821,4 +821,6 @@ The next slice avoids depending only on a one-syllable acoustic event:
 - use Android API 33+ recognition bias strings when the device recognizer supports them,
 - retain all v0.5.8 multi-hypothesis/conflict safety rules.
 
-CI: pending.
+GitHub Actions run `35561330364`: PASS. Artifact `ASRA-debug-v0.5.9`, SHA-256 `6d55b32edd2f1f3c1dc4f9a472f030e4d8f85888780abf1fc958847ae08556a4`.
+
+NEXT PHYSICAL GATE: use `안내해줘` once as the primary explicit confirmation after an evidence-complete restroom proposal; then separately note whether one-syllable `네` remains inconsistent. No Phase5 evidence/navigation changes are authorized by this gate.
