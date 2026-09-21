@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-054 — 2026-09-22 — Use KTM only as the empirically qualified KATEC transform candidate
+
+Five Opinet-published KATEC/address controls were independently resolved through Kakao address search and tested against every Kakao transcoord input enum.
+
+KTM was uniquely consistent across all five controls: mean residual 5.9 m, maximum 7.8 m. The next plausible candidate, WKTM, was roughly 358–369 m away; other candidates were vastly worse. BESSEL produced invalid/NaN geometry and is rejected.
+
+Allow `KTM` only as the empirical candidate transform for the next bounded G4 station-identity acquisition. Do not claim an official KATEC=KTM equivalence, do not assign an EPSG alias, and do not freeze 7.8 m as a production tolerance.
+
+G4-CRS and G4-CONTROL remain OPEN under the existing stricter closure contract. Facility identity, entrance and route approach remain independently OPEN.
+
 ## D-053 — 2026-09-22 — Qualify Opinet KATEC empirically; never alias it to Kakao KTM/TM by name
 
 Opinet's published interfaces label station x/y as KATEC but do not provide enough datum/projection/axis parameters to certify a transform. Kakao Local's official conversion API has KTM/TM and other enums but no KATEC enum.
