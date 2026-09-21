@@ -1,5 +1,51 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-054 — KATEC→KTM empirical candidate discrimination PASS; G4-CRS/CONTROL remain OPEN, 2026-09-22
+
+A sanitized local control-point probe was executed against five Opinet-published address+KATEC controls spanning Seoul, Chungju and Gumi. The existing Kakao REST key was loaded locally without exposure.
+
+### Address controls
+
+Kakao official address search returned exactly one result for all five published road addresses, with the returned address string matching the queried road address.
+
+### Coordinate-system discrimination
+
+Each Opinet KATEC pair was submitted to Kakao's official transcoord API under every supported input enum and converted to WGS84. Residual was measured to the Kakao address-search WGS84 point.
+
+Aggregate results:
+
+| Kakao input candidate | Valid controls | Mean residual | Max residual | Disposition |
+|---|---:|---:|---:|---|
+| KTM | 5/5 | 5.9 m | 7.8 m | **Empirical candidate PASS** |
+| WKTM | 5/5 | 363.0 m | 369.3 m | Reject for this profile |
+| WTM | 5/5 | 148,956.3 m | 149,971.3 m | Reject |
+| TM | 5/5 | 149,213.1 m | 150,226.6 m | Reject |
+| CONGNAMUL / WCONGNAMUL | 5/5 | ~226 km | >239 km | Reject |
+| UTM / WUTM | 5/5 | ~3,622 km | >3,622 km | Reject |
+| WGS84 | 5/5 | ~9,938 km | >13,878 km | Reject |
+| BESSEL | invalid/NaN geometry appeared | unusable | unusable | Reject; invalid geometry, never rank NaN as best |
+
+Per-control KTM residuals were 4.6 m, 7.0 m, 7.8 m, 4.9 m and 5.0 m.
+
+### Bounded decision
+
+This is strong empirical evidence that **Kakao `input_coord=KTM` is the only viable transform candidate for the observed Opinet KATEC controls**. It is now permitted as a **candidate transform profile for subsequent bounded G4 identity evidence collection**.
+
+It does **not** close G4-CRS or G4-CONTROL globally because the frozen contract requires more than empirical fit:
+- authoritative KNOC CRS definition / exact operation mapping remains missing;
+- these controls are provider-published address+coordinate observations, not independently surveyed controls;
+- no independent held-out/survey set, forward+inverse independent validation, approved live error threshold or full operating-domain proof exists.
+
+Therefore:
+- G4 KATEC→KTM **candidate discrimination = PASS**;
+- G4-CRS = OPEN;
+- G4-CONTROL = OPEN;
+- no numeric live authorization threshold is adopted from the observed maximum.
+
+### Next identity use
+
+For the next bounded station-identity probe, KTM-transformed geometry may be used only as corroborating evidence together with Opinet UNI_ID/name/road-address detail and a unique Kakao place ID/name/road-address candidate. Geometry alone cannot create identity, and the resulting facility match still cannot create a vehicle entrance or route authorization.
+
 ## D-053 — G4 live control-point acquisition frontier, 2026-09-22
 
 D-052 completed the bounded G2 live source/wire prerequisite. G4 is now the serial Fuel blocker.
