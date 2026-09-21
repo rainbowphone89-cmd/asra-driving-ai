@@ -1,26 +1,30 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-041 bounded availability policy, 2026-09-21
+## Current authoritative handoff — D-041 offline applicability core CLOSED PASS, 2026-09-21
 
-Inspected main: `e9be8c2b88de978ba4a4e7b6f62ed75413c40f39`.
-Read [G3 §17 decision and planned cases](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) and [source dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md).
+Implementation baseline: `0db97f9057b04fc828ef27289d64b730b00a5aa3`.
 
-- **Architecture:** ordinary non-urgent standalone station-destination flow may keep OPEN_NOW and OPEN_AT_ARRIVAL separately OPTIONAL/UNKNOWN with explicit disclosure before local confirmation. Unknown is never VERIFIED OPEN.
-- Exact identity/location/requested fuel/route/RANGE_INPUT/REACHABILITY remain mandatory; qualified negative, unresolved closure and qualified conflict exclude the candidate. Urgency, unsupported G1 scope, active-trip and price-constrained requests do not gain this exception.
-- Explicit operating requirements remain mandatory independently. No removal of validated user/model requirements, no success-of-refuelling assumption, no change to G1/G2/G4/G5/G6/G7/G8 qualification.
-- G3-S remains **OPEN / qualified source NONE**; G3-S/R/I/C/O/F/A are non-blocking only as positive-source acquisition for that bounded branch. They remain blocking for affirmative operating claims.
-- **58 live subgates still OPEN**. G1-A CLOSED only for the physical Kia The New Carnival YP 2.2 diesel scope; G1-B..G OPEN, registry EMPTY, REACHABILITY UNKNOWN/UNVERIFIED.
-- **Docs-only; new policy NOT IMPLEMENTED.** Existing Android mandatory floor/old-client safe block remains. All live fuel providers/registries and recommendation/confirmation/navigation DISABLED.
-- Toilet/FUEL-01/FUEL-02 CLOSED PASS, G2–G8 offline engineering PASS and recorded backend 439 PASS/0 FAIL + Android regression/build preserved. CI 35605214142 rechecked successful; executable tree unchanged. No new CI/physical/live PASS.
-- Schema 1.3 and POST /v1/interpret unchanged; no Fuel provider endpoint or Fuel DynamoDB ledger introduced. Existing model runtime is untouched. No AWS state revalidation in this docs-only task.
-- KNOC enquiry **HOLD / NOT SENT**. Prior send approval is superseded by HOLD; new explicit approval is required even if a connector is available. This enquiry is not the next mandatory step for bounded ordinary navigation.
-- Main/document comparison exposed stale “approval complete / connector pending” and “next action send” prose contradicting HOLD. Those operational instructions are corrected; historical evidence is preserved.
+- D-041 bounded ordinary operating-availability policy is now implemented as a **pure offline diagnostic core only**.
+- Added `backend/src/providers/operating-applicability-policy.mjs`, `backend/test/operating-applicability-policy.test.mjs`, and `shared/contracts/fuel-operating-applicability.schema.json`.
+- Ordinary non-urgent standalone flow may classify unproven OPEN_NOW / OPEN_AT_ARRIVAL separately as UNKNOWN with explicit disclosure; it never relabels UNKNOWN as VERIFIED OPEN.
+- Explicit opening requirements remain mandatory. Qualified closure, conflict, unresolved negative history or lost negative continuity HOLD/EXCLUDE the affected candidate.
+- G1 REACHABILITY/identity/route evidence remains mandatory. Urgent/unsupported, active-trip, cheapest/ceiling/price-constrained and reserve-assumes-successful-purchase contexts remain blocked from this exception.
+- Disclosure delivery and local confirmation are generation/revision bound; interruption, missing warning, early confirmation, mismatch, restart or relevant evidence/policy/backend revision invalidates consent.
+- Optional isolated timeout/source-unavailable/network failure can remain UNKNOWN only in the bounded optional branch. Auth/rights/control/policy failures remain whole-flow blockers.
+- Old/unknown policy clients and absent flags fail closed. Price/POI/route success cannot become opening proof.
+- Every decision remains `execution_authorized=false`; no Android broker wiring, endpoint, AWS deployment, live registry or provider call was introduced.
+- GitHub Actions run `35616843404`: **SUCCESS**. Backend Node suite **461 PASS / 0 FAIL**; Android unit regressions PASS; debug APK build/upload PASS.
+- Existing toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2–G8 prior offline PASS remain preserved.
+- Live inventory remains **58 OPEN**; G1-A narrow Kia YP 2.2 diesel scope CLOSED, G1-B..G OPEN, G3-S OPEN/NONE. Recommendation/confirmation/navigation remain runtime DISABLED.
+- KNOC enquiry remains HOLD / NOT SENT. AWS unchanged.
 
 ### NEXT EXACT TASK
 
-**GPT-5.6 Sol Medium — 기존 G3/G8 범위에서 순수 offline operating-applicability/disclosure policy core와 §17.7 contract tests만 구현·CI 검증.** 기존 G3 evaluator·Android·model schema 1.3·endpoint·AWS·live registry는 변경하지 않는다. 모든 결과는 execution_authorized=false이며, 실제 recommendation/confirmation/navigation은 DISABLED 유지. 한국석유공사 문의는 HOLD; 새 명시적 승인 없이 발송 금지.
+**GPT-6 Astra Medium in Work — G1-B source-overestimate-bound feasibility/evidence only for the already-closed narrow Kia The New Carnival YP 2.2 diesel display scope.**
 
-Exactly one active next task. No successor implementation or external communication occurred in this Work. Sections below preserve historical results; their older universal G3-blocker descriptions do not override D-041.
+Read MASTER → PHASE PLAN → CURRENT_HANDOFF → G1 reachability contract → G1-A vehicle dossier. Determine whether G1-B can be supported by an applicable official Kia/OEM numeric error/overestimate specification or, if not, define the minimum safe qualified calibration evidence/protocol required to close it. Do not invent a percentage/km bound, do not use dashboard delta as ground truth, do not drive to empty or into a warning state, do not implement code, deploy AWS, contact providers, create accounts/keys, or activate any live fuel flow. If evidence is insufficient, keep G1-B OPEN and identify exactly one smallest next evidence action.
+
+Exactly one active task. STOP after the evidence decision/protocol and documentation update.
 
 ## Historical handoff — G1-A narrow vehicle scope CLOSED, 2026-09-21
 
