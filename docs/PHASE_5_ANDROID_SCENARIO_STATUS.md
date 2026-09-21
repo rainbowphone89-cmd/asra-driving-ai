@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **TOILET E2E PASS / v0.5.8 SHORT-CONFIRMATION STT ROBUSTNESS CI PASS / PHYSICAL RECHECK PENDING**
+Status: **TOILET E2E PASS / v0.5.8 FIRST-TRY STT STILL INCOMPLETE / v0.5.9 EXPLICIT-PHRASE BIAS IMPLEMENTED / CI PENDING**
 
 ## Phase 5 contract
 
@@ -802,3 +802,23 @@ The safety/execution contract is unchanged.
 GitHub Actions run `35560501535`: PASS. Artifact `ASRA-debug-v0.5.8`, SHA-256 `2db29ea692c3679de989fc34d742ca478c0303049bd1bebae805abd2503cb701`.
 
 NEXT PHYSICAL GATE: compare first-try/clean-retry `네` behavior without changing the proven restroom evidence/navigation path.
+
+## v0.5.8 physical recheck — second attempt success
+
+The first `네` attempt still returned no-match. The pending confirmation state was preserved exactly as designed. The second `네` attempt was recognized and produced:
+- confirmation=ACCEPTED,
+- execution=DISPATCHED_SCENARIO,
+- real KNSDK guidance to `대박시장 내 화장실`.
+
+Therefore v0.5.8 improves state robustness but does not solve first-try capture reliability for a one-syllable response.
+
+## v0.5.9 explicit confirmation phrase robustness
+
+The next slice avoids depending only on a one-syllable acoustic event:
+- continue to accept `네`,
+- also accept longer explicit confirmation phrases,
+- prompt the user with `안내해줘` / `아니요`,
+- use Android API 33+ recognition bias strings when the device recognizer supports them,
+- retain all v0.5.8 multi-hypothesis/conflict safety rules.
+
+CI: pending.
