@@ -1,5 +1,36 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-053 — G4 live control-point acquisition frontier, 2026-09-22
+
+D-052 completed the bounded G2 live source/wire prerequisite. G4 is now the serial Fuel blocker.
+
+### Current official-source facts rechecked
+
+- Opinet nearby/detail/TOP20 surfaces label station coordinates only as **KATEC**.
+- Kakao Local coordinate conversion accepts `WGS84, WCONGNAMUL, CONGNAMUL, WTM, TM, KTM, UTM, BESSEL, WKTM, WUTM`; it does **not** expose a `KATEC` enum.
+- Therefore ASRA must not assume `KATEC == KTM`, `KATEC == TM`, or map Opinet numbers to an EPSG code by name similarity.
+- Opinet's official API examples provide usable control observations with both addresses and KATEC coordinates. Current published examples include:
+  - SK서광주유소, 서울 강남구 역삼로 142, KATEC (314871.8, 544012.0)
+  - 충주주유소, 충북 충주시 중원대로 3506, KATEC (392585.72340, 485368.42860)
+  - 대성산업(주) 충주주유소, 충북 충주시 충원대로 725, KATEC (392804.0, 487722.0)
+  - (주)영덕 금릉주유소, 충북 충주시 충원대로 737, KATEC (392792.27617, 487828.34181)
+  - 오일드림주유소, 경북 구미시 구미중앙로25길 38, KATEC (430907.87942, 392046.92503)
+
+These are documentation control points, not live station-identity certifications.
+
+### Exact next evidence task
+
+Use the existing locally stored `ASRA_KAKAO_REST_API_KEY` only, without printing it, to:
+1. resolve each published Opinet road address with Kakao's official address API to WGS84;
+2. feed each Opinet KATEC pair through every Kakao-supported input coordinate enum to WGS84;
+3. compute residual metres from each transformed point to Kakao's address WGS84 point;
+4. report only sanitized residuals/counts/returned address strings and candidate enum names;
+5. identify whether one single Kakao enum behaves consistently across Seoul / Chungju / Gumi controls.
+
+This is only **coordinate-system candidate qualification**. Even a low-residual consistent enum does not by itself close facility identity or entrance binding; G4 still requires unique station/place association and vehicle-access evidence.
+
+No provider secrets are committed, no live Fuel recommendation/navigation is enabled.
+
 ## FUEL-G6 dependency clarification — 2026-09-21
 
 See frozen [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) for active-route lineage, complete baseline/via comparison, destination/remaining-stop preservation, traffic context and refresh/consent invalidation. This does not grant live authority or reopen completed offline tests.
