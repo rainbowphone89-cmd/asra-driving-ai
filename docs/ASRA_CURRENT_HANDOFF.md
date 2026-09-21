@@ -1,44 +1,33 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-048 Opinet DEV secret shell created, 2026-09-22
+## Current authoritative handoff — D-049 Opinet credential READY, wire probe pending, 2026-09-22
 
-Starting source-review baseline: `430561effb225a04446bff928451bf9abad4fc16`.
+- User securely entered the issued Opinet general/free API Key into AWS Secrets Manager.
+- Secret `asra/fuel/opinet/dev` has a non-empty key and was normalized to `credential_state=READY`.
+- Key value was not returned to chat/Git/docs/log output.
+- The dedicated secret is still not wired to Android, model Lambda, API Gateway or a Fuel provider runtime.
+- Connected AWS Core can inspect/manage AWS resources but blocks arbitrary outbound HTTP. The attempted isolated ephemeral probe path was also stopped by the tool safety layer; no bypass was attempted.
+- Therefore **secret onboarding readiness = PASS**, but **G2-E/R/W remain OPEN** because no authenticated Opinet response has yet been observed.
+- D047=diesel and public field semantics remain documented; actual authenticated wire shape is still pending.
+- Fuel execution remains OFF. D-045 active-trip behavior remains unimplemented.
+- No new CI, Android change, provider call or physical PASS.
 
-- User confirmed the Opinet general/free API Key has been issued.
-- Created dedicated AWS Secrets Manager secret shell: `asra/fuel/opinet/dev`.
-- The secret currently contains an intentionally nonfunctional placeholder with empty `OPINET_API_KEY` and `credential_state=PENDING_USER_ENTRY`.
-- The new secret is **not** referenced by `asra-model-interpreter-dev`, Android, API Gateway, or any Fuel provider route. No live Opinet call can originate from this change.
-- Opinet credential remains isolated from `asra/model-interpreter/dev`; the model runtime must not gain access to provider credentials.
-- **G2-E remains OPEN** until the actual issued key is securely entered and a separately authorized authenticated probe proves entitlement works.
-- **G2-W remains OPEN** until sanitized authenticated success/empty/error wire fixtures are captured.
-- **G2-R remains OPEN** for external-beta/production/commercial/cross-provider rights.
-- D-045 active-trip Fuel behavior remains unchanged and unimplemented.
-- Global live inventory remains 58 OPEN; no live gate closed.
-- Existing recorded backend 479 PASS / 0 FAIL and all prior Android/physical PASS remain preserved; no new CI run.
-- AWS mutation in D-048: exactly one Secrets Manager secret resource created. No Lambda/IAM/API Gateway/DynamoDB/deployment/provider activation.
-- Secrets Manager storage/API charges may apply; cost ledger updated.
-- No key value was read or written by the agent.
+### NEXT EXACT TASK — one unavoidable AWS CloudShell probe
 
-### NEXT EXACT TASK — unavoidable secret-value entry
+Run one credential-safe CloudShell script that:
+1. reads `asra/fuel/opinet/dev` inside AWS,
+2. never prints the key,
+3. performs a bounded Opinet `aroundAll.do` D047 discovery using the official documentation's example KATEC point,
+4. takes only the first returned `UNI_ID`,
+5. calls `detailById.do`,
+6. prints only HTTP status, JSON shape, returned product codes, D047 presence and available field names,
+7. deletes temporary response files.
 
-Open AWS Console → **Secrets Manager** → secret **`asra/fuel/opinet/dev`** → **Retrieve/Edit secret value** and replace the placeholder with:
+No user/current location is used. No recommendation/navigation/activation occurs. Two general-API calls maximum.
 
-```json
-{
-  "OPINET_API_KEY": "여기에 발급받은 실제 Opinet 키",
-  "credential_state": "READY"
-}
-```
+After the sanitized output is returned to ChatGPT, the agent will decide bounded G2-E/W status and continue to G4. G2-R production/commercial rights remain separate.
 
-Rules:
-- Enter the real key **only inside AWS Secrets Manager**.
-- Do **not** paste the key into ChatGPT.
-- Do **not** put it in GitHub, PowerShell history, screenshots or docs.
-- Save the new secret value, then tell ChatGPT only: **"시크릿 입력 완료"**.
-
-After that confirmation, the next engineering task is a read-only metadata readiness check followed by one explicitly bounded, sanitized authenticated Opinet wire probe with Fuel execution still OFF.
-
-Exactly one active next task. STOP until secure secret entry is complete.
+Exactly one active task.
 
 ## Historical handoffs — superseded task selections
 
