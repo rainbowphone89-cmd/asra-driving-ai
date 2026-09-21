@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -603,6 +604,23 @@ class MainActivity : AppCompatActivity(),
                 RecognizerIntent.EXTRA_MAX_RESULTS,
                 if (confirmationMode) 5 else 3,
             )
+
+            if (confirmationMode && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                putStringArrayListExtra(
+                    RecognizerIntent.EXTRA_BIASING_STRINGS,
+                    arrayListOf(
+                        "안내해줘",
+                        "네",
+                        "예",
+                        "응",
+                        "진행해",
+                        "시작해",
+                        "아니요",
+                        "아니",
+                        "취소해",
+                    ),
+                )
+            }
         }
 
         voiceTestStartedAtNanos = System.nanoTime()
@@ -748,7 +766,9 @@ class MainActivity : AppCompatActivity(),
                     statusView.text = phaseLabel + " · 확인 응답 필요"
                     voiceView.text = voiceView.text.toString() +
                         "\nconfirmation=UNKNOWN\nexecution=BLOCKED_CONFIRMATION"
-                    speakVoiceTestAcknowledgement("네 또는 아니요로 확인해 주세요")
+                    speakVoiceTestAcknowledgement(
+                        "안내하려면 안내해줘, 취소하려면 아니요라고 말씀해 주세요",
+                    )
                     return
                 }
 
@@ -1346,7 +1366,7 @@ class MainActivity : AppCompatActivity(),
                         "공식 공중화장실 개방정보 기준 현재 이용 가능한 후보는 " +
                             proposed.candidate.name +
                             "이고 자동차로 약 " + etaMinutesLabel(proposed.durationSeconds) +
-                            "입니다. 이곳으로 안내할까요?",
+                            "입니다. 안내하려면 안내해줘, 취소하려면 아니요라고 말씀해 주세요.",
                     )
                 }.onFailure { error ->
                     pendingVoiceCandidates = emptyList()
@@ -1486,7 +1506,8 @@ class MainActivity : AppCompatActivity(),
                         append("\nexecution=BLOCKED_SCENARIO_CONFIRMATION")
                     }
                     speakVoiceTestAcknowledgement(
-                        "실제 후보를 찾았습니다. " + proposed.candidate.name + "으로 안내할까요?",
+                        "실제 후보를 찾았습니다. " + proposed.candidate.name +
+                            "으로 안내하려면 안내해줘, 취소하려면 아니요라고 말씀해 주세요.",
                     )
                 }.onFailure { error ->
                     pendingVoiceAction = null
