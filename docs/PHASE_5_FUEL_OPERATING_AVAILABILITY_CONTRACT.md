@@ -1,5 +1,22 @@
 # PHASE 5 — FUEL-G3 Station Operating Availability Contract v1
 
+
+## D-045 active-trip operating-availability amendment
+
+D-041's claim-dependent UNKNOWN policy also applies to the primary **active-trip fuel-stop** flow defined by G6 D-045.
+
+When the driver is already navigating and asks to stop for fuel, lack of a qualified OPEN_NOW / OPEN_AT_ARRIVAL source does not by itself block proposing and inserting a fuel stop, provided the request does not explicitly require an open/24-hour station and all active-trip/source/identity/route/execution requirements are otherwise satisfied.
+
+Semantics remain strict:
+- UNKNOWN is never relabelled VERIFIED OPEN.
+- Qualified closure, unresolved negative history or conflict excludes/holds the affected candidate.
+- If the user explicitly asks for "영업 중인 곳", "24시간 주유소" or equivalent, the corresponding operating predicate is mandatory.
+- If a reliable source independently verifies 24-hour/current operation, conversational UX may state that fact directly, e.g. **"가까운 24시간 주유소가 있어."**
+- If operation is not verified, use concise natural wording such as **"영업 여부는 확인이 안 되는데, 여기 들렀다가 갈까?"** rather than exposing internal UNKNOWN terminology.
+
+This amendment changes applicability only. G3-S/R/I/C/O/F/A remain OPEN and no live source/registry is activated.
+
+
 > Current applicability authority: §17 / D-041. Ordinary non-urgent standalone navigation may disclose both operating predicates as UNKNOWN; their VERIFIED semantics below are unchanged. Legacy mandatory-floor statements describe existing code/strict branches. No runtime activation.
 
 ## FUEL-G6 dependency clarification — 2026-09-21
