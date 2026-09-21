@@ -1,8 +1,8 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G4 design, 2026-09-21
+## Current authoritative handoff — FUEL-G4-A offline identity evaluator, 2026-09-21
 
-**FUEL-G4 DESIGN FROZEN / LIVE IDENTITY, CRS AND ENTRANCE QUALIFICATION OPEN.** Inspected main: 8b0df301f71584d358c70a4121065800b5b1fdce. Read [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md).
+**TOILET / FUEL-01 / FUEL-02 CLOSED PASS and G2-A/G3-A PASS preserved. FUEL-G4 DESIGN FROZEN. FUEL-G4-A OFFLINE CORE + G4-T01..G4-T54 CI PASS. LIVE IDENTITY/CRS/ENTRANCE QUALIFICATION STILL OPEN.** Inspected main: 8b0df301f71584d358c70a4121065800b5b1fdce. Read [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md).
 
 Freeze layered facility identity, vehicle entrance and directed route approach; authoritative road/lot equivalence; explicit CRS/operation qualification; independent control-point/residual approval; lifecycle, expiry and cross-fact invalidation. No Opinet KATEC alias or numerical distance threshold/TTL approved. Existing multi-destination ETA summary cannot prove the final vehicle approach.
 
@@ -10,9 +10,71 @@ Preserve toilet/FUEL-01/FUEL-02 CLOSED PASS and G2-A/G3-A offline CI PASS. G1 re
 
 CI 35577277958 confirmed SUCCESS; executable content unchanged since that run. G4-T01..G4-T54 are PLANNED only. Docs-only workflow filters do not trigger new CI. AWS Core metadata: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no secrets/log reads or invocations.
 
+## FUEL-G4-A offline identity/entrance evaluator — CLOSED PASS
+
+Implemented:
+- `backend/src/providers/station-identity-contract.mjs`,
+- `backend/test/station-identity-contract.test.mjs`,
+- `shared/contracts/fuel-station-identity-evidence.schema.json`.
+
+Implemented boundaries:
+- namespaced opaque station IDs with leading-zero preservation,
+- conservative typed road/lot address component comparison,
+- official relation/crosswalk requirement for cross-type address equivalence,
+- legal-dong/admin-dong separation,
+- no name/phone/brand-only matching,
+- explicit CRS profile qualification with datum/projection/unit/axis/operation requirements,
+- independent held-out control-report requirement,
+- residual/bias/domain/outlier policy checks with no guessed live thresholds,
+- typed facility MATCHED/UNMATCHED/AMBIGUOUS/CONFLICT state,
+- vehicle-entrance proof distinct from centroid/building/pedestrian points,
+- directed carriageway/access/product binding,
+- route terminal entrance/direction evidence,
+- divider/illegal/wrong-entrance blocking,
+- lifecycle/revision/deadline/clock-session invalidation,
+- dependent PRICE/OPEN/ROUTE subject-revision binding,
+- identity-change-after-consent blocking,
+- sanitized errors and untrusted-authority rejection,
+- live identity registry hard-disabled/empty,
+- composite authorization always false in this offline slice.
+
+G4-T01..G4-T54 are implemented and executable.
+
+Final GitHub Actions run `35583326083`: PASS.
+- backend/node tests: **159 PASS / 0 FAIL**,
+- G4-T01..G4-T54: PASS,
+- prior G3/G2/G1/model regressions: PASS,
+- Android unit regressions: PASS,
+- Android debug build/upload: PASS.
+
+No real CRS transform, control-point survey, provider/geocoder/router call, HTTP route, credential/key access, Android wiring, AWS mutation, recommendation, confirmation or fuel navigation was introduced.
+
+This closes **FUEL-G4-A offline engineering only**. Live G4-ID/ADDR/CRS/CONTROL/ENTRY/ROUTE/TIME/RIGHTS gates remain OPEN. No Opinet CRS alias, live distance threshold, official address crosswalk, entrance dataset or directed road proof is claimed.
+
 ### NEXT EXACT TASK
 
-Use **GPT-5.6 Sol Medium** for **FUEL-G4-A offline identity/entrance binding evaluator + non-model schema + G4-T01..G4-T54 tests**, exactly as §13 of the G4 contract. Implement pure typed validation/state/invalidation using test-only precomputed coordinate/route observations; keep live registries empty/disabled. Run existing backend and Android regression CI, update evidence/handoff and stop. No live transform/provider client, Android wiring, AWS deployment, recommendation, confirmation or fuel navigation.
+Use **GPT-6 Astra Medium in Work** for **FUEL-G5 — Price Qualification / Freshness / Comparable-Basis / Optimization Evidence Contract design only**.
+
+Freeze before implementation:
+- exact meaning of provider source date/time and timezone,
+- authoritative source-time vs retrieval-time separation,
+- product-specific price amount/unit/currency/payment-basis semantics,
+- normal/discount/member/card/self-service/full-service distinctions,
+- comparable-price cohort rules,
+- price freshness policy and evidence basis without arbitrary TTL,
+- equal-time conflicts and older asynchronous response handling,
+- stale/unknown/missing price behavior,
+- cheapest / price-ceiling / ordinary request semantics,
+- complete-scope/coverage requirement for "cheapest" claims,
+- no missing-price=0 and no cheapest→nearest fallback,
+- identity revision dependency on G4 certificate,
+- OPEN_NOW/OPEN_AT_ARRIVAL independence from price,
+- route/reachability/detour dependencies,
+- invalidation and consent/ranking refresh rules,
+- synthetic test matrix,
+- one minimal Sol offline implementation slice.
+
+Do not implement live Opinet transport, credentials, Android/AWS wiring, recommendation/navigation, numeric reachability policy or any guessed freshness TTL/unit/payment equivalence. Preserve all prior CLOSED PASS/CI PASS results and keep live registries disabled.
 
 Everything below is preserved historical context; prior task directions are superseded.
 
