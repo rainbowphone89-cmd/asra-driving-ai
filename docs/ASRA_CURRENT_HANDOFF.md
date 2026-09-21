@@ -1,32 +1,51 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-045 active-trip Fuel product alignment, 2026-09-22
+## Current authoritative handoff — G8-C archive provenance subset CLOSED PASS, 2026-09-22
 
-Starting audit baseline: `28d0347423c5af19c5ced81ab6d43c57f8574ba1`.
+Latest bounded evidence is in [PHASE_5_G8C_ANDROID_V0_5_11_CI_PROVENANCE.md](PHASE_5_G8C_ANDROID_V0_5_11_CI_PROVENANCE.md).
 
-- **Primary Phase 5 Fuel behavior is now active-trip waypoint insertion**, not standalone destination replacement: active KNSDK guidance → natural spoken fuel need → selected station as next stop → original final destination preserved.
-- This matches MASTER's existing voice-first natural-language waypoint/route-modification scope; it is not a new product feature.
-- D-044's standalone path remains a valid secondary flow only when no active guidance exists.
-- For the primary active-trip flow, **all nine G6 live gates are applicable/blocking**. Current primary-path applicability is therefore **37 blocking proof families / 21 OPEN-but-nonblocking families**. Global inventory remains **58 OPEN**; no new gate CLOSED.
-- G1-B..G remain OPEN/non-blocking only because ASRA makes no affirmative physical-reachability claim. USER_REPORTED DTE is route-selection context, not a guarantee. The active-trip DTE screen uses the qualified current→station pre-fuel route prefix only.
-- G3-S/R/I/C/O/F/A remain OPEN. Operating status may remain UNKNOWN when the user did not require an open/24-hour station. Qualified closure/conflict still excludes. Verified 24-hour/current operation may be spoken positively.
-- G5 price remains non-blocking when price was not requested. The ordinary active-trip selection objective is the **smallest qualified additional trip burden**: detour time first, then detour distance, not nearest POI alone.
-- Spoken UX is conversational. Do not read internal gate/evidence terminology or a long technical disclaimer. Examples: "가까운 24시간 주유소가 있어. 여기 들렀다가 원래 목적지로 계속 갈까?" or "지금 경로에서 많이 안 벗어나는 주유소가 있어. 영업 여부는 확인이 안 되는데, 여기 들렀다가 갈까?"
-- Local confirmation remains mandatory and proposal-bound, but no magic sentence is required. Deterministic local forms such as "응", "그래", "거기로 가", "들렀다 가자" may confirm the currently proposed station only. Free-form model output never directly executes KNSDK.
-- First meaningful physical Fuel PASS: start guidance to D → natural fuel request → actual station/route/detour resolution → natural proposal → local confirmation → exactly one KNSDK waypoint mutation → verify station S is next stop and original D remains final destination.
-- **Current executable state has NOT implemented D-045.** Existing D-041/D-043 offline cores still reflect their earlier standalone applicability and therefore do not prove active-trip support. Recorded Actions `35623630208` / backend 479 PASS / Android unit/build PASS are preserved historical results, not a D-045 PASS.
-- G6-A offline evaluator PASS is preserved; G6 live gates remain OPEN. Fuel runtime recommendation/confirmation/navigation remain DISABLED.
-- AWS/provider/live changes NONE. KNOC enquiry remains HOLD / NOT SENT.
+- Actual GitHub Actions artifact `10650184913` from run `35623630208` was downloaded before expiry.
+- GitHub archive digest and independently computed ZIP SHA-256 match exactly: `885d91ab285bea53b0f62087a26efa0d2909cf1fa6518efe4268c566f1acee2c`.
+- The sole inner file is `app-debug.apk`, size `70,857,007` bytes, SHA-256 `d8111bce40cd7840dc92995ce08c370409189d05f1f230e789efeb0dbdfe84ea`.
+- APK binary identity was read directly: package `com.rainbowphone89.asra`, versionName `0.5.11`, versionCode `40`, compileSdkVersion `36`.
+- APK Signature Scheme v2 certificate fingerprint: SHA-256 `19d8bcc279f398bd49a6a587c37846ae9b42d5c122d66179dbade259ad474e0c`; Android Debug identity only.
+- Exact workflow/build/Android parser/broker/model-schema/G8-schema blobs are pinned at workflow head `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
+- The exact ZIP bytes are preserved in private persistent Library path `/ASRA/G8-C-Archive/ASRA-G8C-v0.5.11-CI-35623630208.zip`; re-retrieval and re-hash matched the same digest.
+- Current GitHub connector has no supported binary release-asset/file-reference upload path. Therefore the repository stores the provenance manifest; it does **not** falsely claim the 48 MB ZIP / 70 MB APK is repo-local.
+- This closes only the bounded **G8-C archive/golden-provenance subset**. Full G8-C remains OPEN because historical FUEL-01/FUEL-02 installed APK byte identity is unknown and D-045 active-trip client behavior is not implemented/certified. G8-X remains OPEN.
+- No Android/backend behavior, CI execution, AWS resource, provider call, secret access or live Fuel activation changed.
+- D-045 remains authoritative for product behavior: active guidance → natural fuel request → low-detour station waypoint → original destination preserved. Current runtime still does not implement D-045.
+- Global live inventory remains **58 OPEN**. Primary active-trip applicability remains **37 blocking / 21 OPEN-but-nonblocking**; this archive task closed no live gate.
 
 ### NEXT EXACT TASK
 
-**GPT-5.6 Sol Medium — complete only the time-sensitive G8-C Android v0.5.11 CI APK archive/golden-provenance subset already selected by D-044.**
+**GPT-6 Astra Medium in Work — G2-E/R/W closure dossier for the minimum Opinet station/product source only.**
 
-Use GitHub run `35623630208`, artifact ID `10650184913` (reported expiry `2026-09-28T16:10:09Z`). Download the actual artifact before expiry, verify the archive digest separately from the inner APK SHA-256, record package/version/signing-certificate fingerprint, pin source/workflow/schema/parser blob provenance, and preserve the artifact/manifest in a durable private location in this repository if GitHub tooling supports it.
+Goal: determine exactly what evidence is required and currently obtainable to close the bounded first-test portions of:
+- **G2-E** entitlement / permitted use,
+- **G2-R** provider response/source authority and runtime-access semantics,
+- **G2-W** exact requested-fuel product semantics/currentness/wire qualification,
 
-Do not claim this CI APK is the historical FUEL-01/FUEL-02 physically installed APK unless exact evidence proves it. Missing provenance rows remain OPEN. This task does not implement D-045, close full G8-C/G8-X, modify Android/backend behavior, deploy AWS, call providers, read secrets or activate Fuel.
+for the minimum Opinet station/product source used by the D-045 active-trip Fuel path.
 
-Exactly one active task. STOP after archive/provenance evidence and documentation.
+Required work:
+1. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → Opinet source contract → G4 identity contract → G7 cloud contract → D-044/D-045 decisions.
+2. Use official KNOC/Opinet/public-data documentation only for closure evidence.
+3. Distinguish public documentation from actual account/key/entitlement evidence.
+4. Determine whether current ASRA has any existing Opinet entitlement/configuration without reading secret values. Repository/AWS metadata inspection may be read-only.
+5. Define the exact minimum station/product fields needed for REAL_PLACE + requested fuel FEATURE_MATCH and the freshness/currentness semantics that can honestly be claimed.
+6. Do not use price freshness as proof of current product availability unless the official source explicitly supports that meaning.
+7. Identify whether an Opinet account/key application or owner action is actually unavoidable. If it is, state the smallest exact user action only after all agent-accessible checks are exhausted.
+8. Do not implement transport, call live Opinet, deploy AWS, create accounts/keys, accept terms, contact KNOC, read secret values or activate Fuel.
+9. Do not start G4 live identity/entrance work until the G2 bounded source status is explicit.
+
+Output one of:
+- bounded G2-E/R/W closure evidence sufficient,
+- or OPEN with exact missing evidence and exactly one smallest next action.
+
+Update minimum necessary docs and commit. No new CI PASS for docs-only work.
+
+Exactly one active task. STOP after the G2-E/R/W evidence decision and handoff.
 
 ## Historical handoffs — superseded task selections
 
