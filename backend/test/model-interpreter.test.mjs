@@ -148,6 +148,35 @@ test("scenario plan supports hand-washing as capability search", async () => {
   assert.equal(result.scenario.place_query, null);
 });
 
+test("scenario arrays must remain unique even though provider schema omits uniqueItems", async () => {
+  await assert.rejects(
+    interpretVoiceTranscript({
+      transcript: "화장실 급해",
+      apiKey: "test",
+      fetchImpl: async () => fakeResponse({
+        schema_version: "1.3",
+        action_type: "RESOLVE_SCENARIO",
+        destination_query: null,
+        locality_hint: null,
+        scenario: {
+          goal: "SATISFY_NEED",
+          need: "restroom",
+          place_query: "공중화장실",
+          features: ["toilet", "toilet"],
+          access_policy: "PUBLIC_PERMISSION_FREE",
+          open_now_required: true,
+          near_current_location: true,
+          evidence_required: ["REAL_PLACE", "ACCESS_POLICY", "OPEN_NOW", "FEATURE_MATCH", "DRIVING_ETA"],
+          ranking: ["DRIVING_ETA"],
+        },
+        needs_terra: false,
+        reason_code: "SCENARIO_REQUEST",
+      }),
+    }),
+    /unique values/,
+  );
+});
+
 test("RESOLVE_SCENARIO with a fabricated resolved destination fails closed", async () => {
   await assert.rejects(
     interpretVoiceTranscript({
