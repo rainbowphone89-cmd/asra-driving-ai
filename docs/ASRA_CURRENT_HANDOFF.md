@@ -321,3 +321,11 @@ The provider:
 - never promotes a Kakao keyword match alone to ACCESS_POLICY or OPEN_NOW evidence.
 
 NEXT EXACT TASK: after v0.5.4 CI PASS, sync/build/install v0.5.4 and say `화장실 급해`. Do not say `네` until the official evidence result is visible.
+
+
+## v0.5.4 pre-physical verification
+
+- Official public-restroom evidence integration: compiled.
+- GitHub Actions run `35554653591`: PASS.
+- Android target: v0.5.4 / versionCode 33.
+- Next action is physical-device verification only.
