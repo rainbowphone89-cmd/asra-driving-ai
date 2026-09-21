@@ -1,5 +1,30 @@
 # ASRA DECISIONS
 
+
+## D-045 — 2026-09-22 — Fuel's primary V1 behavior is voice-driven active-trip waypoint insertion
+
+ASRA's Phase 5 fuel scenario is aligned with the product principle **"운전 중에는 화면을 조작하지 않는다. ASRA에게 말한다."** The primary fuel action occurs while guidance is already active: a natural fuel request causes ASRA to evaluate a fuel stop, insert the selected station as the next waypoint, and preserve the original final destination.
+
+This is not a new feature. MASTER already includes natural-language waypoint/route modification, contextual fuel search and navigation; G6 was designed for exactly this destination-preserving detour.
+
+For the primary active-trip path:
+- G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS are applicable blocking proof families.
+- D-044's all-G6-nonblocking classification remains only for the secondary standalone branch.
+- Primary-path applicability becomes **37 blocking / 21 OPEN-but-nonblocking**, while the global **58 OPEN** inventory is unchanged.
+- Selection minimizes qualified additional trip burden, not geometric nearest-station distance alone: detour time first, then detour distance.
+- The pre-fuel route prefix may be screened against current USER_REPORTED DTE under D-043, but ASRA does not decide or guarantee physical reachability.
+- D-041 operating UNKNOWN may also remain non-blocking on this active-trip flow when no open/24-hour condition was requested. Verified 24-hour/current operation may be stated positively; unknown operation must not be presented as open.
+- Price is optional unless requested; no-price operation keeps G5 nonblocking.
+
+Voice UX is conversational rather than contract-like. Safety is enforced by facts/claims and local state binding, not by reading internal status codes or a long engineering disclaimer. Example: **"가까운 24시간 주유소가 있어. 여기 들렀다가 원래 목적지로 계속 갈까?"** or, when operation is unknown, **"지금 경로에서 많이 안 벗어나는 주유소가 있어. 영업 여부는 확인이 안 되는데, 여기 들렀다가 갈까?"**
+
+Confirmation remains local and proposal-bound but does not require a magic phrase. Natural affirmative forms such as "응", "그래", "거기로 가", "들렀다 가자" may be recognized by deterministic local confirmation logic for the current proposal only. Free-form LLM output never directly executes KNSDK.
+
+The first meaningful physical Fuel PASS therefore requires an existing active destination D, actual station S, complete O→S→D route/detour evidence, a natural proposal/confirmation exchange, one KNSDK waypoint mutation, and proof that D remains the final destination after mutation. Standalone station navigation remains a supported secondary case.
+
+No code, CI, AWS, provider call, live activation or gate closure occurs in this decision. The immediate G8-C APK archive/provenance successor remains unchanged.
+
+
 ## D-044 — Post-D-041/D-043 bounded first-navigation sequencing
 
 Audited main `a8df641f45215b5774b6b8b1b6d170b7e4924daf`; [live sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md) is the detailed authority for applicability, owners, dependency stages and the first physical test.
