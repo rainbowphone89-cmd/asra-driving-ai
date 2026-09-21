@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asra.local/contracts/fuel-operating-applicability.schema.json",
+  "title": "ASRA Fuel Operating Applicability Offline Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "status",
+    "reasons",
+    "required_predicates",
+    "disclosures_required",
+    "consent_eligible",
+    "diagnostic_proposal_eligible",
+    "execution_authorized"
+  ],
+  "properties": {
+    "contract_version": { "const": "fuel-operating-applicability.v1" },
+    "status": { "enum": ["ELIGIBLE_DIAGNOSTIC", "BLOCKED", "HOLD_EXCLUDE"] },
+    "reasons": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 96 },
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "required_predicates": {
+      "type": "array",
+      "items": { "enum": ["OPEN_NOW", "OPEN_AT_ARRIVAL"] },
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "disclosures_required": {
+      "type": "array",
+      "items": { "enum": ["OPEN_NOW_UNKNOWN", "OPEN_AT_ARRIVAL_UNKNOWN"] },
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "operating_states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["open_now", "open_at_arrival"],
+      "properties": {
+        "open_now": { "enum": ["VERIFIED_OPEN", "UNKNOWN"] },
+        "open_at_arrival": { "enum": ["VERIFIED_OPEN", "UNKNOWN"] }
+      }
+    },
+    "blocked_predicate": { "enum": ["OPEN_NOW", "OPEN_AT_ARRIVAL"] },
+    "excluded_predicate": { "enum": ["OPEN_NOW", "OPEN_AT_ARRIVAL"] },
+    "consent_eligible": { "const": false },
+    "diagnostic_proposal_eligible": { "type": "boolean" },
+    "execution_authorized": { "const": false }
+  }
+}
