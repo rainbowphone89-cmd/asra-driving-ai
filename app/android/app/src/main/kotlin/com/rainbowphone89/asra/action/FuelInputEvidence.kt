@@ -233,6 +233,7 @@ object FuelInputEvidenceGate {
         requiredEvidence: Set<ScenarioEvidenceRequirement>,
         snapshot: FuelInputSnapshot?,
         nowEpochMillis: Long = System.currentTimeMillis(),
+        reachabilityEvaluation: FuelReachabilityEvaluation? = null,
     ): ScenarioEvidenceBundle {
         val currentSnapshot = snapshot?.takeIf { it.isCurrent(nowEpochMillis) }
 
@@ -264,7 +265,9 @@ object FuelInputEvidenceGate {
             )
         }
 
-        records += ScenarioEvidenceRecord(
+        records += reachabilityEvaluation?.toEvidenceRecord(
+            observedAtEpochMillis = nowEpochMillis,
+        ) ?: ScenarioEvidenceRecord(
             requirement = ScenarioEvidenceRequirement.REACHABILITY,
             status = ScenarioEvidenceStatus.UNVERIFIED,
             source = "FUEL_REACHABILITY_POLICY",
