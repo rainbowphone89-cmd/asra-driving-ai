@@ -1,5 +1,12 @@
 # ASRA COST LEDGER
 
+## FUEL-G1 reachability design delta — 2026-09-21
+
+Documentation/research only. AWS Core performed read-only identity/stack/Lambda metadata checks. No new AWS resources, deployments, model calls, Opinet calls, subscriptions, secret reads or calibration collection. Existing infrastructure costs continue.
+
+Future calibration has UNKNOWN cost and effort: vehicle-specific source access, qualified measurement equipment/test facility or OEM data, consented collection and independent validation may be required. No purchase, enrollment or numerical budget is approved by this design. The next non-executing local evaluator slice needs no new cloud/provider resource. Do not treat synthetic unit tests as paid calibration or real evidence.
+
+
 ## Current FUEL design cost delta — 2026-09-21
 
 Design-only: no new AWS resources, provider subscriptions, live Opinet requests or OpenAI runtime calls. AWS Core performed metadata reads only. Existing infrastructure charges continue; this is not a zero-invoice claim.

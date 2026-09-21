@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## Current refinement — FUEL-G1, 2026-09-21
+
+FUEL-01 v0.5.10 is CLOSED PASS. The [reachability/freshness contract](PHASE_5_FUEL_REACHABILITY_POLICY.md) now specializes sections 4–5 and 8: policy semantics and invalidation are frozen; numeric calibration remains OPEN and no live profile is approved. REACHABILITY remains UNVERIFIED. Only CURRENT_HANDOFF defines the next task. The baseline inspection and implementation handoff below are historical; preserve their evidence, not their obsolete task direction.
+
+
 Date: 2026-09-21
 Status: **DESIGN BASELINE FROZEN / FUEL-01 IMPLEMENTED + CI PASS / LIVE RECOMMENDATION BLOCKED**
 Inspected main: e1afda772ca8a4ba6650f107f26af8841c5e95fd
@@ -12,9 +17,9 @@ Android toilet E2E and v0.5.9 longer-confirmation physical PASS remain CLOSED PA
 
 MASTER explicitly includes user-provided range and excludes OBD/advanced Android Auto. Automatic vehicle telemetry is NOT a V1 prerequisite. Its absence must nevertheless be visible; user-reported data is not sensor-verified range. No fabricated default range, fuel type, tank capacity, consumption, price, open state or reserve.
 
-## 2. Current capability gaps — code evidence
+## 2. Baseline capability gaps — historical code evidence
 
-Paths below refer to the inspected commit.
+Paths below refer to the original e1afda7 inspection, before FUEL-01. At 559acb9, typed local input, FUEL adapter, mandatory floor and strict positive satisfied checks are implemented and FUEL-01 is CLOSED PASS. Missing policy/telemetry/provider/routing evidence remains blocked; see the current refinement above.
 
 | Capability | Current evidence | FUEL gap |
 |---|---|---|
@@ -194,6 +199,6 @@ These are affected-feature gates, not permission to repeat the closed toilet wor
 - Automatic telemetry, live Opinet, fuel routing, physical tests and safety-margin calibration: NOT RUN.
 - No new cloud resources or paid provider/model calls. Existing infrastructure cost continues; no zero-bill claim.
 
-## Implementation handoff (same task as CURRENT_HANDOFF)
+## Historical implementation handoff (FUEL-01 completed; superseded)
 
 Sol Medium: implement only FUEL-01 non-executing user-reported range/fuel input and mandatory evidence-gate slice defined in section 9, with unit/contract and existing-restroom regression tests; keep fuel confirmation/navigation blocked and do not deploy AWS or integrate live price providers.

@@ -1,6 +1,23 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — Phase5 FUEL design, 2026-09-21
+## Current authoritative handoff — FUEL-G1 policy design, 2026-09-21
+
+**TOILET CLOSED PASS / FUEL-01 v0.5.10 CLOSED PASS preserved. FUEL-G1 design frozen; numeric calibration and live reachability gate OPEN.**
+
+Inspected main: 559acb9e20466493b54c3c5daaacf379981a1056. Read [reachability/freshness contract](PHASE_5_FUEL_REACHABILITY_POLICY.md), which specializes the existing FUEL architecture. USER_REPORTED acknowledges the report only. An empty approved policy registry means actual REACHABILITY remains UNVERIFIED; no recommendation or navigation.
+
+Design freezes source/depletion/route/reserve evidence, conditional predicate states, monotonic freshness and dependency invalidation, calibration plan and 36 planned tests. No universal margin or TTL is approved. The actual vehicle profile and all numeric calibration gates remain OPEN. This Work changes docs only; no Android, Opinet, backend or AWS implementation.
+
+AWS Core read-only: Seoul existing stack UPDATE_COMPLETE; Lambda Active/Successful. No secret values read. Existing CI run 35563700306 SUCCESS; executable code matches that run (subsequent changes are docs). Docs-only changes do not trigger the current workflow; no new test run or FUEL-02 physical PASS claimed.
+
+### NEXT EXACT TASK
+
+**Sol Medium — implement FUEL-02's non-executing local reachability evaluator and freshness/invalidation contract from PHASE_5_FUEL_REACHABILITY_POLICY.md, using an empty approved live policy registry and synthetic unit/contract fixtures.** Connect safe UNKNOWN/STALE/CONFLICT diagnostics to the existing FUEL adapter, retain USER_REPORTED provenance, add revision/context/clock invalidation and the specified regression tests. Keep actual REACHABILITY UNVERIFIED, confirmation NOT_ALLOWED and execution BLOCKED_SCENARIO_EVIDENCE. Do not integrate Opinet/live stations, approve numeric defaults, enable recommendation/navigation, change model wire schema or deploy AWS. Stop after implementation/CI evidence and updated handoff.
+
+Everything below is preserved historical context; prior next-task directions are superseded.
+
+
+## Historical handoff — Phase5 FUEL design, 2026-09-21
 
 **TOILET CLOSED PASS preserved / FUEL DESIGN BASELINE FROZEN / FUEL-01 CLOSED PASS / NEXT: FUEL-G1 REACHABILITY POLICY DESIGN.**
 
@@ -36,7 +53,7 @@ GitHub Actions run `35563700306`: PASS.
 - artifact: `ASRA-debug-v0.5.10`,
 - artifact SHA-256: `01985c699fa12fd1aed22482c60f37695f2661526a4b03a3dbc3810476aac84b`.
 
-### NEXT EXACT TASK
+### Historical task (superseded)
 
 Physical Android FUEL-01 safe-block gate only. Sync/build/install v0.5.10 using the established manual APK workflow. Trigger a natural fuel request. Verify ASRA routes it to `scenario_adapter=FUEL`, shows the local USER_REPORTED range/unit/fuel input harness, requires two-step readback confirmation, and after confirming input still shows RANGE_INPUT as the only newly VERIFIED fuel fact while REACHABILITY/provider facts remain missing, `confirmation=NOT_ALLOWED`, and `execution=BLOCKED_SCENARIO_EVIDENCE`. Do not integrate Opinet, do not recommend a station, do not navigate, and do not change AWS.
 
@@ -749,7 +766,7 @@ Combined with the prior physical steps, FUEL-01 proves:
 
 FUEL-01 is therefore CLOSED PASS for the Android track.
 
-### NEXT EXACT TASK
+### Historical task (superseded)
 
 Use GPT-6 Astra Medium in Work for **FUEL-G1 / FUEL-02 Reachability Policy & Freshness Design** only. Do not implement Android, Opinet, AWS, ranking or navigation yet.
 

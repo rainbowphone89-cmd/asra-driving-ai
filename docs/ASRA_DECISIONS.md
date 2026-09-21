@@ -1,5 +1,14 @@
 # ASRA DECISIONS
 
+## D-023 — 2026-09-21 — Conditional reachability and freshness, no uncalibrated positive profile
+
+Freeze [FUEL-G1 reachability/freshness contract](PHASE_5_FUEL_REACHABILITY_POLICY.md). Preserve D-021/D-022 and toilet/FUEL-01 CLOSED PASS. Confirmed USER_REPORTED is a report fact, not sensor accuracy or current usability. VERIFIED REACHABILITY is only a fully evidenced conditional deterministic predicate; incomplete inputs yield UNKNOWN, never a model-derived fact.
+
+Keep B source overestimate, C elapsed depletion, U route uncertainty and Q reserve separate. No universal margin/TTL or null-to-zero default. No numeric profile approved. Select invalidate-on-motion/unknown-continuity for the first slice, with monotonic time and revision/context binding. One-shot GPS cannot prove stationary state or zero consumption. The current live gate stays OPEN and reachability UNVERIFIED.
+
+Allow the subsequent Sol Medium non-executing evaluator/freshness slice with an empty approved registry and synthetic tests; test fixtures cannot authorize live behavior. Numeric/live activation requires the scoped calibration package and all relevant gates. Only CURRENT_HANDOFF owns the current next task. This decision authorizes no provider integration, recommendation, navigation or deployment.
+
+
 ## D-022 — 2026-09-21 — FUEL evidence contract and non-executing first slice
 
 Adopt [FUEL contract v1](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md) as the Phase5 design baseline. Preserve D-021 generic RESOLVE_SCENARIO/Evidence Broker and Android toilet CLOSED PASS.

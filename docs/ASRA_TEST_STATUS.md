@@ -1,6 +1,23 @@
 # ASRA TEST STATUS
 
-## Current verification — FUEL design only, 2026-09-21
+## Current verification — FUEL-G1 policy design, 2026-09-21
+
+| Check | Result / limitation |
+|---|---|
+| Main / source | 559acb9e20466493b54c3c5daaacf379981a1056 and required docs read in order |
+| Preserved physical evidence | Toilet and FUEL-01 v0.5.10 CLOSED PASS unchanged; not rerun |
+| Policy design | [Contract](PHASE_5_FUEL_REACHABILITY_POLICY.md) frozen; 36 unit/contract cases PLANNED, not executed |
+| Numerical calibration | NOT PROVIDED / NOT APPROVED; all live G1 subgates OPEN |
+| Code inspection | FuelInputEvidence and tests, one-shot DeviceLocationController, MainActivity and workflow inspected; no continuous vehicle evidence |
+| Existing CI | Run 35563700306 completed SUCCESS at a3d24f2ba0272bcd7e85913cb20f154c93f4e6c8; compare to inspected main has docs-only differences |
+| This commit | Documentation-only; workflow path filters do not trigger new CI; no new CI PASS claimed |
+| AWS Core | Existing ap-northeast-2 stack UPDATE_COMPLETE; Lambda Active/Successful; metadata reads only |
+| Not performed | Android changes, physical FUEL-02 tests, calibration collection, live station calls, model invocation, AWS mutation or secret-value reads |
+
+Prior sections are historical. In particular the earlier “no typed user-range” finding predates the CLOSED PASS FUEL-01 implementation.
+
+
+## Historical verification — FUEL baseline design only, 2026-09-21
 
 | Check | Result / limitation |
 |---|---|

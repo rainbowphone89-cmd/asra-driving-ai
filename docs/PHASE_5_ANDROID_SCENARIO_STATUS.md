@@ -1,6 +1,13 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
-## Current FUEL design status — 2026-09-21
+## Current status — FUEL-G1 design frozen, 2026-09-21
+
+Toilet and FUEL-01 v0.5.10 remain CLOSED PASS. [Reachability/freshness contract](PHASE_5_FUEL_REACHABILITY_POLICY.md) freezes the FUEL-02 evaluation, invalidation and test design. Numeric source/depletion/route/reserve/freshness calibration is OPEN; no approved live profile exists. USER_REPORTED is not vehicle telemetry. Actual REACHABILITY remains UNVERIFIED and fuel execution blocked.
+
+No Android code, APK, provider or AWS changes in this design Work. No FUEL-02 implementation/physical PASS claimed. CURRENT_HANDOFF alone owns the active next task; the entries below retain historical evidence.
+
+
+## Historical FUEL baseline design status — 2026-09-21
 
 Toilet E2E and v0.5.9 explicit-confirmation physical gates remain CLOSED PASS. [FUEL contract v1](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md) freezes capability boundaries, sources, typed evidence, separate price/detour/reachability, fail-closed rules and a non-executing FUEL-01 slice. No Android implementation or fuel physical PASS in this Work. Live execution is blocked by FUEL-G1–G8 as applicable. Follow only CURRENT_HANDOFF's current task; prior tasks/tests below are retained history.
 
@@ -880,7 +887,7 @@ Not implemented:
 CI run `35563700306`: PASS, including Android unit contracts and restroom regression.
 Artifact `ASRA-debug-v0.5.10`, SHA-256 `01985c699fa12fd1aed22482c60f37695f2661526a4b03a3dbc3810476aac84b`.
 
-NEXT EXACT TASK: physical v0.5.10 FUEL-01 safe-block gate only.
+Historical task (superseded): physical v0.5.10 FUEL-01 safe-block gate only.
 
 ## FUEL-01 v0.5.10 physical attempt 1
 
@@ -904,4 +911,4 @@ Final bottom diagnostic capture confirms:
 
 FUEL-01 is CLOSED PASS. No fuel station/provider/navigation capability is claimed.
 
-NEXT EXACT TASK: FUEL-G1/FUEL-02 reachability-policy architecture/evidence design in Astra Medium Work. No Android implementation until the numeric uncertainty/reserve/freshness policy has a documented evidence basis or is explicitly left UNVERIFIED.
+Historical task (superseded): FUEL-G1/FUEL-02 reachability-policy architecture/evidence design in Astra Medium Work. No Android implementation until the numeric uncertainty/reserve/freshness policy has a documented evidence basis or is explicitly left UNVERIFIED.
