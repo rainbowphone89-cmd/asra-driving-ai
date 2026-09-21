@@ -1,5 +1,34 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## D-048 — dedicated Opinet DEV secret shell created, credential value pending user entry
+
+User confirmed the Opinet general/free API Key has been issued.
+
+A dedicated AWS Secrets Manager secret shell was created in `ap-northeast-2` under the non-model namespace:
+
+`asra/fuel/opinet/dev`
+
+Initial stored structure is intentionally nonfunctional:
+
+```json
+{
+  "OPINET_API_KEY": "",
+  "credential_state": "PENDING_USER_ENTRY"
+}
+```
+
+The secret is not referenced by the model-interpreter Lambda, not exposed to Android, and not connected to any Fuel endpoint/provider client. No Opinet call can originate from this change.
+
+Security decision:
+- keep Opinet credential separate from `asra/model-interpreter/dev`;
+- never put the key in Git/docs/chat/logs;
+- future provider runtime gets only this provider secret, while the model runtime must not read it;
+- secret readiness requires the user to replace the placeholder securely in AWS Secrets Manager with the issued key and `credential_state=READY`.
+
+G2-E remains OPEN until the actual secret is present and a separately authorized authenticated provider probe proves issued entitlement works. G2-W remains OPEN until sanitized wire fixtures are captured. G2-R remains OPEN for production/commercial/cross-provider rights.
+
+AWS mutation in this step: one Secrets Manager secret resource created. No Lambda/env/IAM/API Gateway/DynamoDB/provider activation change.
+
 ## D-047 — G2-E/R/W bounded source evidence review, 2026-09-22
 
 Reviewed authoritative project baseline: `2399bd37da3b62bf935d2cb28368912faec8faaa`.
