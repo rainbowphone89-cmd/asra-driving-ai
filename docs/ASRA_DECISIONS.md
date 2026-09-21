@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-050 — 2026-09-22 — Trust Opinet live `code` parameter only for the empirically qualified general-key adapter
+
+The issued general Opinet key successfully returned authenticated JSON from `avgAllPrice.do` and `detailById.do` when passed as `code`. The same key passed under the public-document name `certkey` returned HTTP 200 with an empty `RESULT.OIL` array.
+
+Freeze this as a provider-contract divergence, not an aliasing convenience. For the future ASRA general-key adapter, `code` is the tested credential parameter. `certkey` remains documented but unqualified for this live account path until provider behavior changes or a separate qualification proves otherwise.
+
+Consequently, HTTP status 200 and JSON parse success are insufficient to establish authentication or data absence. Empty `RESULT.OIL` under unqualified credential semantics must not become "no stations/products".
+
+Close only the bounded G2-E DEV entitlement evidence for the issued general key and tested endpoints. Keep G2-R OPEN. Keep G2-W globally OPEN pending remaining negative/empty wire fixtures and decoder/error qualification.
+
+Authenticated detail evidence confirms D047 in `OIL_PRICE` with `PRICE/PRODCD/TRADE_DT/TRADE_TM`, supporting provider-listed diesel FEATURE_MATCH only; no stock/open/reachability claim.
+
 ## D-048 — 2026-09-22 — Opinet credential is isolated from model credentials
 
 Create a separate DEV Secrets Manager object `asra/fuel/opinet/dev` after user-confirmed key issuance. Do not mix Opinet credentials into `asra/model-interpreter/dev`.
