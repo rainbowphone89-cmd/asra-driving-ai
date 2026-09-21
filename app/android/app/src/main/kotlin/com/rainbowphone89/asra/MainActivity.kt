@@ -589,6 +589,9 @@ class MainActivity : AppCompatActivity(),
             }
         }
 
+        val confirmationMode =
+            pendingVoiceAction != null && pendingVoiceCandidates.isNotEmpty()
+
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -596,7 +599,10 @@ class MainActivity : AppCompatActivity(),
             )
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            putExtra(
+                RecognizerIntent.EXTRA_MAX_RESULTS,
+                if (confirmationMode) 5 else 3,
+            )
         }
 
         voiceTestStartedAtNanos = System.nanoTime()
@@ -647,22 +653,43 @@ class MainActivity : AppCompatActivity(),
                     return
                 }
 
-                voiceView.text = "음성 인식 오류 · " + speechErrorLabel(error)
-                statusView.text = "PHASE3 · 음성 입력 실패"
+                val hasPendingConfirmation =
+                    pendingVoiceAction != null && pendingVoiceCandidates.isNotEmpty()
+
+                if (hasPendingConfirmation) {
+                    voiceView.text = buildString {
+                        append("확인 음성 인식 오류 · ").append(speechErrorLabel(error))
+                        append("\npending_confirmation=PRESERVED")
+                        append("\nretry=ALLOWED")
+                    }
+                    statusView.text = "PHASE5 · 확인 음성 인식 실패 · 다시 시도 가능"
+                } else {
+                    voiceView.text = "음성 인식 오류 · " + speechErrorLabel(error)
+                    statusView.text = "PHASE3 · 음성 입력 실패"
+                }
                 Log.w(TAG, "SpeechRecognizer error=" + error)
             }
 
             override fun onResults(results: Bundle?) {
                 voiceButton.isEnabled = true
-                val recognized = results
+                val hypotheses = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    ?.firstOrNull()
-                    ?.trim()
                     .orEmpty()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinct()
+
+                val recognized = hypotheses.firstOrNull().orEmpty()
 
                 if (recognized.isEmpty()) {
                     voiceView.text = "음성: 인식 결과 없음"
-                    statusView.text = "PHASE3 · 음성 입력 결과 없음"
+                    statusView.text = if (
+                        pendingVoiceAction != null && pendingVoiceCandidates.isNotEmpty()
+                    ) {
+                        "PHASE5 · 확인 음성 결과 없음 · 다시 시도 가능"
+                    } else {
+                        "PHASE3 · 음성 입력 결과 없음"
+                    }
                     return
                 }
 
@@ -678,9 +705,39 @@ class MainActivity : AppCompatActivity(),
                     pendingAction != null && pendingVoiceCandidates.isNotEmpty()
 
                 if (hasPendingCandidate) {
-                    val decision = LocalVoiceConfirmationParser.parse(recognized)
-                    if (decision != VoiceConfirmationDecision.UNKNOWN) {
-                        handlePhase4Confirmation(decision, recognized)
+                    val matchedHypotheses = hypotheses.mapNotNull { hypothesis ->
+                        val decision = LocalVoiceConfirmationParser.parse(hypothesis)
+                        if (decision == VoiceConfirmationDecision.UNKNOWN) {
+                            null
+                        } else {
+                            hypothesis to decision
+                        }
+                    }
+                    val distinctDecisions = matchedHypotheses
+                        .map { it.second }
+                        .toSet()
+
+                    if (distinctDecisions.size == 1 && matchedHypotheses.isNotEmpty()) {
+                        val matched = matchedHypotheses.first()
+                        if (matched.first != recognized) {
+                            voiceView.text = voiceView.text.toString() +
+                                "\nconfirmation_hypothesis=" + matched.first
+                        }
+                        handlePhase4Confirmation(matched.second, matched.first)
+                        return
+                    }
+
+                    if (distinctDecisions.size > 1) {
+                        val phaseLabel =
+                            if (pendingAction?.type == VoiceActionType.RESOLVE_SCENARIO) {
+                                "PHASE5"
+                            } else {
+                                "PHASE4"
+                            }
+                        statusView.text = phaseLabel + " · 확인 후보 충돌 · 다시 말해주세요"
+                        voiceView.text = voiceView.text.toString() +
+                            "\nconfirmation=CONFLICT\nexecution=BLOCKED_CONFIRMATION"
+                        speakVoiceTestAcknowledgement("네 또는 아니요를 다시 말씀해 주세요")
                         return
                     }
                 }
