@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **AUTHORITATIVE RESTROOM CANDIDATE BRIDGE v0.5.5 IMPLEMENTED / CI PASS / PHYSICAL PENDING**
+Status: **v0.5.5 COORDINATE BRIDGE SAFE-BLOCK / v0.5.6 ADDRESS CANONICALIZATION CI PASS / PHYSICAL PENDING**
 
 ## Phase 5 contract
 
@@ -641,3 +641,50 @@ Positive PASS requires:
 Do not say `네` until those fields are visible. If no currently-open official facility can be resolved/routed, confirmation must remain NOT_ALLOWED and execution blocked; that is a safe negative result rather than permission to weaken matching.
 
 NEXT EXACT TASK: physical Android v0.5.5 gate only.
+
+## v0.5.5 physical result — official rows found, coordinate bridge zero
+
+Device result for `화장실 급해`:
+- official_locality=`경상북도 영주시 상망동`,
+- official_local_rows=184,
+- official_open_rows=179,
+- coordinate_resolved_count=0,
+- search=NO_ROUTEABLE_CANDIDATE,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_NO_CANDIDATE.
+
+This is not a positive Phase5 restroom PASS. It is a fail-closed safety PASS plus a coordinate-bridge implementation finding. The official data path is clearly alive and returned many eligible/open rows; the failure is downstream between official facility identity/address and real Kakao coordinates.
+
+Same-window model evidence:
+- Luna: 1072 total tokens / 3420 ms,
+- Terra: 1092 total tokens / 2129 ms,
+- final RESOLVE_SCENARIO: 2164 total tokens / 5568 ms / 2 attempts.
+
+### Concrete bridge defect found
+
+`PublicRestroomEvidenceProvider` already normalizes Korean address aliases, while `KakaoLocalSearchClient` did not. The project has physically observed Kakao address strings using `경북 영주시 ...`, whereas this official flow reports `경상북도 영주시 ...`. Strict normalized-string comparison could therefore reject equivalent addresses.
+
+## v0.5.6 bridge correction
+
+v0.5.6 keeps the strict official-evidence architecture and changes only the coordinate identity bridge:
+- canonicalize administrative aliases before address comparison,
+- preserve address containment/minimum-length checks,
+- preserve strict official-name fallback matching,
+- add `official_probe_rows`,
+- add `coordinate_lookup_count` before range filtering,
+- retain `coordinate_resolved_count` after the 10 km bound.
+
+GitHub Actions run `35557716916`: PASS.
+Artifact `ASRA-debug-v0.5.6`, SHA-256 `456f5d8e14bdce747db18814ba51efb1e41948e0c50344a7657ab557781fc9fd`.
+
+### v0.5.6 physical gate
+
+Say `화장실 급해` after manually installing the locally signed APK.
+
+Interpretation of the diagnostics:
+- coordinate_lookup_count=0 → official address/name still cannot be resolved to Kakao coordinates,
+- coordinate_lookup_count>0 but coordinate_resolved_count=0 → Kakao coordinates resolve, but all probed facilities are outside the 10 km Phase5 execution radius,
+- coordinate_resolved_count>0 but search=NO_ROUTEABLE_CANDIDATE → coordinate bridge works but Kakao Mobility routeability/ETA is the next blocker,
+- a positive executable candidate requires official_match=true, all required evidence VERIFIED, evidence_missing=NONE, confirmation=REQUIRED, and execution=BLOCKED_SCENARIO_CONFIRMATION.
+
+NEXT EXACT TASK: physical v0.5.6 gate only. Do not relax evidence matching based on a negative result.
