@@ -1,18 +1,19 @@
 # ASRA TEST STATUS
 
-## Current verification — FUEL-G2 design, 2026-09-21
+## Current verification — FUEL-G2-A offline contract core, 2026-09-21
 
 | Check | Result / limitation |
 |---|---|
-| Source of truth | main ae6e814d1cf627a9fa80b13454adfdcaaa76b476 verified; requested documents read in order |
-| Physical baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS preserved; not repeated |
-| Design | [Opinet contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) frozen; G2-T01..G2-T42 PLANNED, NOT RUN |
-| Official sources | Public Opinet nearby/detail/Top20, service/application/rights, reporting cadence, price context and Kakao Local inspected |
-| Provider runtime | Not invoked; entitlement, wire shape, price timezone/freshness, units/basis and qualified identity remain OPEN |
-| Existing CI | 35570681032 completed SUCCESS at f8fc2d8495d7c18a562be7d516ad8256dd8968c8; subsequent diff to inspected main docs-only |
-| This Work | Docs-only; no new CI run expected under existing path filters; no executable PASS/calibration claim |
-| AWS Core | Successful metadata reads: account 068542298465, Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no VPC attached |
-| Security/scope | No secret-value/log reads, cloud mutation, provider/model calls, Android/proxy implementation or new resources |
+| Physical baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS preserved; no new physical provider behavior exists |
+| Design | [Opinet contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) remains frozen |
+| Offline core | Implemented decoded DTO normalization, product/decimal/time/freshness/identity/coverage rules, sanitization and fake budget/transport boundaries |
+| Shared non-model schema | `fuel-station-price-evidence.schema.json` added; model-interpreter schema unchanged |
+| G2 matrix | G2-T01..G2-T42 IMPLEMENTED |
+| Final backend test result | GitHub Actions 35574456315: 53 tests PASS / 0 FAIL |
+| Android regression | Same run: Android unit tests PASS and debug APK build/upload PASS |
+| Runtime provider | DISABLED; no HTTP route/client, credential resolver, Opinet call or Android wiring |
+| Live evidence gates | Entitlement/rights/authenticated wire/price basis/time freshness/identity/opening/privacy/reachability remain OPEN |
+| AWS | No resource/template/deployment change and no provider secret access |
 
 Sections below retain historical evidence. G1's 36 tests were later implemented by FUEL-02; this Work adds only G2's planned matrix.
 
