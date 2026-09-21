@@ -1,5 +1,21 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## D-049 — Opinet credential READY; authenticated wire probe pending one local AWS-origin call
+
+The user completed secure key entry. The dedicated secret `asra/fuel/opinet/dev` was checked and contained a non-empty key. Its metadata state was normalized in-place to `credential_state=READY` without returning or logging the key.
+
+No key value appears in Git/docs/chat output.
+
+An attempt to perform the authenticated Opinet HTTP probe from the connected AWS Core sandbox was blocked because that sandbox permits AWS API calls through `call_boto3` but not arbitrary outbound HTTP. A proposed ephemeral-Lambda probe was also blocked by the tool safety layer. Do not bypass these controls by extracting the key.
+
+Therefore:
+- **credential storage readiness = PASS** for the bounded secret-onboarding step;
+- **G2-E remains OPEN** until one authenticated Opinet request succeeds with the issued key;
+- **G2-W remains OPEN** until sanitized real wire evidence is captured;
+- **G2-R remains OPEN** for production/commercial/cross-provider rights.
+
+The next unavoidable step is one AWS CloudShell command that reads the secret internally, calls the official Opinet detail endpoint for the documented sample station ID, discards raw payload after local parsing, and prints only sanitized structure/product-code evidence. The command must never echo the key.
+
 ## D-048 — dedicated Opinet DEV secret shell created, credential value pending user entry
 
 User confirmed the Opinet general/free API Key has been issued.
