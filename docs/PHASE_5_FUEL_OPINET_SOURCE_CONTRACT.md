@@ -1,5 +1,52 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## D-052 — authenticated nearby discovery wire captured; bounded G2 source path ready for G4
+
+User-run sanitized live discovery probe completed using the issued general/free Opinet key and empirically qualified request parameter `code`.
+
+Observed `aroundAll.do` results at the official documentation example KATEC point:
+
+### B027
+- HTTP 200
+- station count: 54
+- rows with `UNI_ID`: 54
+- first-row fields: `DISTANCE,GIS_X_COOR,GIS_Y_COOR,OS_NM,POLL_DIV_CD,PRICE,UNI_ID`
+- `DISTANCE` present
+- `PRICE` present
+
+### D047
+- HTTP 200
+- station count: 54
+- rows with `UNI_ID`: 54
+- first-row fields: `DISTANCE,GIS_X_COOR,GIS_Y_COOR,OS_NM,POLL_DIV_CD,PRICE,UNI_ID`
+- `DISTANCE` present
+- `PRICE` present
+
+No secret, raw payload, station names, coordinates or prices from the live response were retained in Git/docs.
+
+### Bounded status
+
+For the first DEV Fuel evidence path, the tested general-key source now has real positive wire evidence for:
+- authenticated nationwide-average access,
+- authenticated station detail,
+- authenticated nearby discovery,
+- D047 requested-product discovery,
+- D047 detail product row,
+- exact observed success fields,
+- ambiguous-empty negative behavior.
+
+This **closes the bounded G2 live source/wire readiness needed to start G4 identity qualification**. It does not close:
+- G2-R production/commercial/cross-provider rights,
+- global quota reset/burst/accounting semantics,
+- G5 price freshness/basis,
+- G3 operating status,
+- G4 cross-provider identity/entrance,
+- any Android/provider runtime activation.
+
+`DISTANCE` from Opinet remains provider search distance, not road distance or detour.
+
+The serial blocker now moves to G4: prove how an Opinet station subject `(UNI_ID, address, KATEC point)` maps to a unique Kakao place and then to a qualified vehicle entrance/route target.
+
 ## D-051 — negative Opinet wire fixtures captured; empty JSON is auth/data ambiguous
 
 User-run sanitized negative probes completed with no secret exposure.
