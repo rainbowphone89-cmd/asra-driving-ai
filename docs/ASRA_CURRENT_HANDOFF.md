@@ -1,6 +1,24 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G7-A offline cloud contract core, 2026-09-21
+## Current authoritative handoff — FUEL-G8 design frozen, 2026-09-21
+
+Read [FUEL-G8 deployment compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md). Inspected main: fafb6f2bc1f1ce233372e90b1e29fc264432ba0e. This header supersedes all historical next tasks below.
+
+G8 freezes independent model/provider version domains, exact bundle negotiation, old-client isolation, OFF-by-default flags, immutable deployment revisions and monotonic rollout epochs, ledger/replay reader-writer compatibility, rollback without resetting spend, and proposal/consent invalidation. /v1/interpret and schema 1.3 remain unchanged. Capability discovery is not activation or execution authority. Unknown versions/states fail closed.
+
+Current Android v0.5.11 parser does not establish strict future-schema safety: unknown evidence/ranking enums can be dropped; schemaVersion is parsed/displayed without a validator version gate. New semantics must not be emitted through legacy 1.3; future provider-aware broker validation remains OPEN. No Android fix is made in this design Work.
+
+Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2-A..G7-A offline PASS preserved. CI [35595802898](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35595802898) at 7138306676d00def6a17add2ea9df08b2995ea6d: **359 backend PASS / 0 FAIL**, Android unit/build/upload PASS. Comparison to inspected main is docs-only. G8-T01..T80 PLANNED, not executed. This docs-only Work does not trigger current workflow.
+
+G1 EMPTY; G2–G7 live fuel registries/providers DISABLED; actual REACHABILITY UNKNOWN/UNVERIFIED; recommendation/confirmation/navigation disabled. AWS read-only Seoul metadata: stack UPDATE_COMPLETE, Lambda Active/Successful, no existing model aliases. No secret-value/log read, invocation, resource mutation, provider account/key or implementation. G8 wire/client/ledger/rollback/telemetry/deployment/execution gates and all applicable G1–G7 live gates remain OPEN.
+
+### NEXT EXACT TASK
+
+Use **GPT-5.6 Sol Medium in Work** for **FUEL-G8-A — offline deployment/wire compatibility evaluator + non-model schema + G8-T01..G8-T80 and synthetic golden fixtures**, exactly within section 16 of [FUEL-G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md), then run existing backend/Android CI. No endpoints, Android/iOS changes, AWS deployment/migration, credentials or live flags; preserve model 1.3 and all live registries DISABLED.
+
+Everything below is preserved historical evidence; completed work is not reopened.
+
+## Historical handoff — FUEL-G7-A offline cloud contract core, 2026-09-21
 
 Read [FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md). The design remains frozen: model/transcript and deterministic provider planes are separated; secrets are server-side; rights, auth/replay, quota, cache, retention and cost accounting are independent gates.
 
@@ -47,7 +65,7 @@ No AWS SDK persistence adapter, provider HTTP client/route, auth issuer, crypto 
 
 This closes **FUEL-G7-A offline engineering only**. G7-D/R/E/P/S/Q/C/O and G1–G6 live gates remain OPEN.
 
-### NEXT EXACT TASK
+### Historical next task — completed by G8 design
 
 Use **GPT-6 Astra Medium in Work** for **FUEL-G8 — Deployment Compatibility / Versioning / Old-Client Safety Contract design only**.
 

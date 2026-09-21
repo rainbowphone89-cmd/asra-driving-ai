@@ -1,5 +1,14 @@
 # ASRA DECISIONS
 
+## D-036 — 2026-09-21 — FUEL-G8 negotiates exact provider contracts and preserves spend across rollback
+
+Freeze [FUEL-G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md). Preserve existing /v1/interpret and model schema 1.3; provider bootstrap/wire/evidence/ledger/meter versions are independent. Current old Android parser tolerance is not forward safety. Unknown critical fields/enums/versions block new provider flow; harmless extensions never carry safety/cost authority.
+
+Capability support is not activation. Require environment/account/entitlement/build-scoped OFF flags, immutable provider deployment revision and monotonic rollout epochs. Rollback first disables/fences new admission, preserves uncertain liabilities/replay and uses only a compatible target or disabled facade. No ledger reset, in-flight rewrite, old revoked profile restoration or stale consent reuse. Remote revocation/local atomic execution race remains an explicit OPEN gate.
+
+Select later Sol Medium G8-A offline evaluator/schema/80-case golden matrix only. No endpoint, Android/iOS or AWS implementation here. All existing CLOSED PASS/CI PASS and disabled live registries preserved; CURRENT_HANDOFF owns the single next task.
+
+
 ## D-035 — 2026-09-21 — FUEL-G7-A offline cloud core has no live provider authority
 
 Implement the frozen G7 minimization/privacy/rights/security/quota/cost semantics as a pure offline contract with fake transactional stores and synthetic verifier results. Live cloud/provider registry remains disabled.

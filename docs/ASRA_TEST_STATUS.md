@@ -1,5 +1,12 @@
 # ASRA TEST STATUS
 
+## Current verification — FUEL-G8 design only, 2026-09-21
+
+[Deployment compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) frozen; G8-T01..G8-T80 PLANNED / NOT EXECUTED. No backend/schema/Android/iOS/template/workflow implementation change. Prior CI 35595802898 SUCCESS at 7138306676d00def6a17add2ea9df08b2995ea6d: 359 backend PASS / 0 FAIL, Android unit/build/upload PASS. Comparison to main fafb6f2bc1f1ce233372e90b1e29fc264432ba0e changes docs only; docs-only path filters mean no new G8 CI PASS is claimed.
+
+Existing physical CLOSED PASS preserved. Inspection found current Android unknown evidence/ranking filtering and no validator schemaVersion gate; therefore arbitrary future wire safety is not proven. G8 requires frozen model 1.3 and a separately tested future provider decoder/broker. Historical APK golden provenance, iOS parity, real mixed-worker/ledger rollback and atomic execution/revocation remain OPEN. AWS metadata reads only: stack UPDATE_COMPLETE, Lambda Active/Successful, aliases empty; no secret or deployment.
+
+
 ## Current verification — FUEL-G7-A offline cloud core, 2026-09-21
 
 | Check | Result / limitation |

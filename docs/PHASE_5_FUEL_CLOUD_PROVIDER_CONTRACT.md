@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G7 Cloud / Provider Privacy, Rights, Security, Quota and Cost Contract
 
+## FUEL-G8 versioning refinement — 2026-09-21
+
+See [FUEL-G8 deployment compatibility](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md). G7-A core/schema/72 tests remain unchanged and CI PASS. G8's proposed outer negotiation envelope is separate from G7's strict device DTO; it must not be appended to that DTO without an explicitly versioned adapter. No live route/ledger format exists yet.
+
+Future account budget/replay identities survive deploy/app/credential changes. Rollback never clears uncertain attempts, revives old rights/entitlement epochs or restores pre-spend data. In-flight state rewrite is prohibited by the initial migration policy; compatible settlement-only processing remains necessary. All G7 live rights/privacy/auth/quota/cost gates remain OPEN.
+
+
 Status: DESIGN FROZEN / FUEL-G7-A OFFLINE CORE CI PASS / LIVE ACCEPTANCE OPEN / NO DEPLOYMENT.
 Reviewed 2026-09-21 at main 36de37dfa2e1b0787160570dffc3232e28fdf013.
 Astra Medium design; subsequent Sol Medium offline implementation per phase execution plan. This is not runtime model attestation.

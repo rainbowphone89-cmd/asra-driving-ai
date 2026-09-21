@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## FUEL-G8 compatibility refinement — 2026-09-21
+
+[FUEL-G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) freezes separate model 1.3/provider wire versions, exact capability negotiation, old-client safety, scoped OFF flags, rollback/state compatibility and pending consent invalidation. This neither changes the evidence floor nor permits deployment/activation. G2-A..G7-A offline PASS and all physical CLOSED PASS preserved; all live registries remain disabled.
+
+Deployment changes require new bound generation and explicit local reconfirmation; rollback preserves replay/quota liabilities and cannot reinstate revoked profiles. Unknown ledger/wire state blocks the affected flow. Future local broker/runtime execution protocol remains OPEN.
+
+
 ## FUEL-G7-A implementation refinement — 2026-09-21
 
 [FUEL-G7](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) offline cloud admission/privacy/quota/cost core, schema and G7-T01..G7-T72 are implemented. Final CI run `35595802898` passes 359 backend tests plus Android regression/build. Live cloud/provider activation remains disabled and no AWS resources were changed. This closes offline engineering only; G7 live acceptance and G1–G6 live evidence gates remain OPEN.

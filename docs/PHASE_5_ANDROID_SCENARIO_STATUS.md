@@ -1,5 +1,12 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
+## Current state — FUEL-G8 design frozen, 2026-09-21
+
+[Deployment/old-client compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) is design only. Current v0.5.11/versionCode 40 and all physical toilet/FUEL-01/FUEL-02 PASS remain unchanged. G2-A..G7-A offline CI PASS (359 backend tests) preserved. Prior pending design text below is historical.
+
+Existing Android has no fuel provider negotiation/broker deployment-epoch binding. Its model parser can drop unknown evidence/ranking enum strings, so model 1.3 remains frozen and provider contracts cannot be injected through it. Future decoder/broker and historical golden/iOS parity gates remain OPEN. Provider absent/disabled/version mismatch must not become station closed/unreachable or interrupt current KNSDK guidance. No Android/iOS/AWS implementation or activation in this Work; CURRENT_HANDOFF owns the next offline task.
+
+
 ## Current state — FUEL-G7 design frozen, 2026-09-21
 
 [Cloud/provider data-flow contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) frozen without Android/AWS/provider implementation. Toilet/FUEL-01/FUEL-02 physical CLOSED PASS; G2-A..G6-A offline CI PASS (287 backend tests) preserved. Earlier design-time pending statements below are historical. New fuel cloud auth/consent and server-side REST key flow are not wired. Provider failures must leave ongoing KNSDK navigation untouched. All live fuel registries remain disabled and real reachability UNKNOWN/UNVERIFIED. Follow only CURRENT_HANDOFF's next offline task.

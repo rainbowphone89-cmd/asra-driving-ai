@@ -1,5 +1,12 @@
 # ASRA COST LEDGER
 
+## FUEL-G8 compatibility design delta — 2026-09-21
+
+Documentation/official AWS+HTTP reference review and read-only AWS metadata only. No provider request/account/key/secret value, deployment, new resource or live flag. Existing AWS charges continue; no new live fuel runtime spend introduced.
+
+Rollback/migration cannot reset account quota or erase uncertain attempts. Stable account/window budgets span app/deploy/credential versions; old telemetry readers must not hide new liabilities or unknown costs. Future canary/compatibility-settler/durable-control/log/manifest storage and CI costs require G7-approved meters/budgets; no duplicate upstream shadow calls or unapproved fixed infrastructure. See [G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) for versioned cost-consumer and rollback gates. Offline planned tests have no live credential/resource requirement.
+
+
 ## FUEL-G7-A offline implementation delta — 2026-09-21
 
 Offline Node/shared contract code and synthetic tests only. No authenticated provider request, account/key use, AWS resource/deployment, Secrets Manager read, durable DynamoDB ledger, provider cache, Android backend call, recommendation or navigation request was introduced.
