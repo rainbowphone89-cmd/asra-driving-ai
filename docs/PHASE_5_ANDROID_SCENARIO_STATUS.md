@@ -848,3 +848,36 @@ Residual note:
 - broader voice reliability remains a Phase8 benchmark item.
 
 Historical next task (superseded): Phase5 FUEL architecture/contract design, as required by the master execution plan. No implementation until the fuel evidence and ranking contract is frozen.
+
+## FUEL-01 v0.5.10 — non-executing user input/evidence slice
+
+Status: **IMPLEMENTED / UNIT+REGRESSION CI PASS / PHYSICAL SAFE-BLOCK PENDING**
+
+Implemented:
+- ScenarioAdapter.FUEL,
+- local mandatory FUEL evidence floor,
+- typed USER_REPORTED remaining-range input,
+- km/m normalization,
+- typed fuel product input,
+- explicit two-step local readback confirmation,
+- revision-bound invalidation,
+- RANGE_INPUT evidence provenance USER_REPORTED,
+- null-satisfied VERIFIED records no longer count as positive evidence,
+- explicit missing capability records for station/product/opening/arrival/routing/reachability,
+- recommendation and navigation remain disabled.
+
+Not implemented:
+- automatic vehicle telemetry,
+- uncertainty/reserve/freshness calibration,
+- Opinet,
+- station identity join,
+- authoritative OPEN_NOW / OPEN_AT_ARRIVAL,
+- fuel candidate routing/ranking,
+- price optimization,
+- KNSDK fuel dispatch,
+- AWS changes.
+
+CI run `35563700306`: PASS, including Android unit contracts and restroom regression.
+Artifact `ASRA-debug-v0.5.10`, SHA-256 `01985c699fa12fd1aed22482c60f37695f2661526a4b03a3dbc3810476aac84b`.
+
+NEXT EXACT TASK: physical v0.5.10 FUEL-01 safe-block gate only.
