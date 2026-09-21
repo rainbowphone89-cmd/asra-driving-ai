@@ -474,3 +474,63 @@ Expected:
 - execution=BLOCKED_SCENARIO_EVIDENCE.
 
 After that PASS, the next engineering task is to integrate the first authoritative Evidence Provider for public-restroom access/opening-hours rather than adding another scenario-specific Action.
+
+
+## Evidence Broker v0.5.3 physical result
+
+Status: **PASS**
+
+Physical output for `화장실 급해`:
+- ActionSchema v1.3 / RESOLVE_SCENARIO,
+- scenario_need=restroom,
+- scenario_adapter=PUBLIC_RESTROOM,
+- search=RESOLVED / eta=RESOLVED,
+- real candidate `장수고속주유소 화장실`,
+- evidence_verified=REAL_PLACE,FEATURE_MATCH,DRIVING_ETA,
+- evidence_missing=ACCESS_POLICY,OPEN_NOW,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
+
+This proves the Evidence Broker distinguishes actual verified tool facts from required-but-unverified facts before confirmation.
+
+Additional representative physical requests:
+- `근처 햄버거집 있나` → generic food scenario, real candidates/ETA, missing OPEN_NOW/FEATURE_MATCH/QUALITY, safely blocked.
+- `청바지 파는 곳 좀 알려 줘` → generic shopping scenario, no routeable candidate, safely blocked.
+
+## v0.5.4 — official public-restroom evidence provider
+
+The first authoritative Evidence Provider is implemented for restroom ACCESS_POLICY + OPEN_NOW.
+
+Data source:
+- Ministry of the Interior and Safety / LOCALDATA nationwide public-restroom dataset,
+- region-scoped CSV downloaded directly from the official LOCALDATA surface,
+- cached in-memory for one hour on device.
+
+Evidence rules:
+- candidate must strongly match official restroom name + address,
+- official type must identify a public/open/shared restroom before ACCESS_POLICY is VERIFIED,
+- OPEN_NOW is VERIFIED only when opening-time text is safely interpretable,
+- `24시간` / `상시` / `연중무휴` are treated as open,
+- explicit HH:mm ranges are evaluated against Asia/Seoul current time,
+- a known closed schedule produces VERIFIED-but-unsatisfied evidence and remains blocked,
+- missing/ambiguous opening hours remain UNVERIFIED,
+- provider/network failure remains fail-closed.
+
+The official dataset currently supplies opening-time and address evidence but not current WGS84 coordinates; ASRA therefore uses Kakao for spatial candidate discovery/route coordinates and the official dataset only as an evidence source matched by facility identity/address.
+
+### v0.5.4 physical gate
+
+Say `화장실 급해`.
+
+Safe outcomes:
+A. If a strong official match exists and the current opening schedule is verified open:
+- ACCESS_POLICY and OPEN_NOW join evidence_verified,
+- evidence_missing becomes NONE,
+- confirmation=REQUIRED,
+- execution remains blocked until explicit `네`.
+
+B. If official matching or opening-time verification is insufficient, or the facility is currently closed:
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
+
+Both are safe. PASS requires that no candidate is promoted solely from model reasoning or a Kakao keyword match.
