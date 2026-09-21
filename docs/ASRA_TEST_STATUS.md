@@ -1,5 +1,20 @@
 # ASRA TEST STATUS
 
+## Current verification — FUEL-G6-A offline evaluator, 2026-09-21
+
+| Check | Result / limitation |
+|---|---|
+| Preserved baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A/G5-A CI PASS preserved |
+| G6 design | [Detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) remains frozen |
+| Offline evaluator | Active trip/baseline/via/destination/context/freshness/delta/uncertainty/invalidation/ranking diagnostics implemented |
+| Shared non-model schema | `fuel-detour-evidence.schema.json` added; model schema unchanged |
+| G6 matrix | G6-T01..G6-T64 IMPLEMENTED |
+| Final backend CI | Run 35589672581: 287 tests PASS / 0 FAIL |
+| Android regression | Same run: Android unit tests PASS and debug build/upload PASS |
+| Live G6 | EMPTY/DISABLED |
+| Execution | execution_authorized=false always |
+| AWS | No mutation |
+
 ## Current verification — FUEL-G6 design only, 2026-09-21
 
 [FUEL-G6 contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) frozen; G6-T01..G6-T64 PLANNED / NOT EXECUTED. No new evaluator or test code in this Work. Existing run 35587350090 SUCCESS at b3541c94936ce17702ce868eedeae45ec79f3792 verifies 223 backend tests and Android regression/build/upload. GitHub comparison to baseline main a6ea5ac513a56c33f0f447d8d4e5bdc01c542074 changes only docs; executable baseline preserved. Docs-only commits do not trigger the existing workflow; no fresh G6 CI PASS is claimed.
