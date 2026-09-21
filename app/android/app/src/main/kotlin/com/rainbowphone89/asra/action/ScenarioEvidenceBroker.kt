@@ -12,6 +12,8 @@ data class ScenarioEvidenceRecord(
     val status: ScenarioEvidenceStatus,
     val source: String,
     val observedAtEpochMillis: Long? = null,
+    val satisfied: Boolean? = null,
+    val detail: String? = null,
 )
 
 data class ScenarioEvidenceBundle(
@@ -20,7 +22,19 @@ data class ScenarioEvidenceBundle(
 ) {
     val verified: Set<ScenarioEvidenceRequirement>
         get() = records
-            .filter { it.status == ScenarioEvidenceStatus.VERIFIED }
+            .filter {
+                it.status == ScenarioEvidenceStatus.VERIFIED &&
+                    it.satisfied != false
+            }
+            .map { it.requirement }
+            .toSet()
+
+    val unsatisfied: Set<ScenarioEvidenceRequirement>
+        get() = records
+            .filter {
+                it.status == ScenarioEvidenceStatus.VERIFIED &&
+                    it.satisfied == false
+            }
             .map { it.requirement }
             .toSet()
 
@@ -41,39 +55,62 @@ object ScenarioEvidenceBroker {
         accessPolicyVerified: Boolean = false,
         openNowVerified: Boolean = false,
         qualityVerified: Boolean = false,
+        providerRecords: List<ScenarioEvidenceRecord> = emptyList(),
     ): ScenarioEvidenceBundle {
         val now = System.currentTimeMillis()
+        val providerByRequirement = providerRecords
+            .groupBy { it.requirement }
+            .mapValues { (_, records) -> selectProviderRecord(records) }
 
         val records = scenario.evidenceRequired.map { requirement ->
-            val verified = when (requirement) {
-                ScenarioEvidenceRequirement.REAL_PLACE -> realPlaceVerified
-                ScenarioEvidenceRequirement.DRIVING_ETA -> drivingEtaVerified
-                ScenarioEvidenceRequirement.FEATURE_MATCH -> featureMatchVerified
-                ScenarioEvidenceRequirement.ACCESS_POLICY -> accessPolicyVerified
-                ScenarioEvidenceRequirement.OPEN_NOW -> openNowVerified
-                ScenarioEvidenceRequirement.QUALITY -> qualityVerified
-            }
+            providerByRequirement[requirement] ?: run {
+                val verified = when (requirement) {
+                    ScenarioEvidenceRequirement.REAL_PLACE -> realPlaceVerified
+                    ScenarioEvidenceRequirement.DRIVING_ETA -> drivingEtaVerified
+                    ScenarioEvidenceRequirement.FEATURE_MATCH -> featureMatchVerified
+                    ScenarioEvidenceRequirement.ACCESS_POLICY -> accessPolicyVerified
+                    ScenarioEvidenceRequirement.OPEN_NOW -> openNowVerified
+                    ScenarioEvidenceRequirement.QUALITY -> qualityVerified
+                }
 
-            ScenarioEvidenceRecord(
-                requirement = requirement,
-                status = if (verified) {
-                    ScenarioEvidenceStatus.VERIFIED
-                } else {
-                    ScenarioEvidenceStatus.UNVERIFIED
-                },
-                source = evidenceSource(
-                    adapter = adapter,
+                ScenarioEvidenceRecord(
                     requirement = requirement,
-                    verified = verified,
-                ),
-                observedAtEpochMillis = if (verified) now else null,
-            )
+                    status = if (verified) {
+                        ScenarioEvidenceStatus.VERIFIED
+                    } else {
+                        ScenarioEvidenceStatus.UNVERIFIED
+                    },
+                    source = evidenceSource(
+                        adapter = adapter,
+                        requirement = requirement,
+                        verified = verified,
+                    ),
+                    observedAtEpochMillis = if (verified) now else null,
+                    satisfied = if (verified) true else null,
+                )
+            }
         }
 
         return ScenarioEvidenceBundle(
             required = scenario.evidenceRequired,
             records = records,
         )
+    }
+
+    private fun selectProviderRecord(
+        records: List<ScenarioEvidenceRecord>,
+    ): ScenarioEvidenceRecord {
+        val rank = mapOf(
+            ScenarioEvidenceStatus.CONFLICT to 4,
+            ScenarioEvidenceStatus.STALE to 3,
+            ScenarioEvidenceStatus.VERIFIED to 2,
+            ScenarioEvidenceStatus.UNVERIFIED to 1,
+        )
+
+        return records.maxWithOrNull(
+            compareBy<ScenarioEvidenceRecord> { rank[it.status] ?: 0 }
+                .thenBy { it.observedAtEpochMillis ?: Long.MIN_VALUE },
+        ) ?: error("Provider evidence record list is empty.")
     }
 
     private fun evidenceSource(
