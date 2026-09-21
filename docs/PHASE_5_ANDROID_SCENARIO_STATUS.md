@@ -1,5 +1,21 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
+
+## D-045 product-alignment update — primary Fuel scenario is active-trip waypoint insertion
+
+The primary Android Fuel target is now explicitly:
+
+**existing real guidance → natural spoken fuel need → select a qualified low-detour fuel stop → insert it as the next waypoint → preserve the original destination.**
+
+This matches MASTER's voice-first waypoint/route-modification scope. Standalone station navigation remains a secondary fallback when no active guidance exists.
+
+User-facing speech must be concise and conversational. The app should not read internal evidence states or force a fixed confirmation sentence. A currently bound proposal may accept deterministic local affirmative forms such as `응`, `그래`, `거기로 가`, `들렀다 가자`. No proposal means no execution; model prose never directly calls KNSDK.
+
+DTE is USER_REPORTED context, not a vehicle-sensor guarantee. Operating status is stated only to the degree known: verified 24-hour/current status can be spoken positively; unknown status is mentioned briefly without pretending the station is open.
+
+No Android implementation occurs in this docs-only update. Current runtime still has Fuel execution disabled.
+
+
 ## Current state — FUEL-G8 design frozen, 2026-09-21
 
 [Deployment/old-client compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) is design only. Current v0.5.11/versionCode 40 and all physical toilet/FUEL-01/FUEL-02 PASS remain unchanged. G2-A..G7-A offline CI PASS (359 backend tests) preserved. Prior pending design text below is historical.
