@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — G1-A narrow vehicle scope CLOSED, 2026-09-21
+## Current authoritative handoff — G3-S source feasibility OPEN / NONE, 2026-09-21
+
+Read [G3-S source feasibility evidence](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md).
+
+- Public official documentation review is complete; **G3-S remains OPEN, qualified operating source NONE**. This is not a claim that no private source exists.
+- Opinet's inspected station detail fields do not establish operating schedules/current closure/reopen. MAINT_YN denotes facility presence, not downtime.
+- MOIS licensing and Expressway price/company datasets are real documented sources with public license evidence, but do not establish the required pump-operating semantics.
+- Public brand finders, inaccessible operator-page leads and administrative “영업상태” cannot become OPEN_NOW/OPEN_AT_ARRIVAL evidence.
+- Exact blockers: accountable operational authority/coverage, structured access/schema, current exception/reopen completeness, source-time/update semantics, applicable rights/entitlement. G3-R/I/C/O/F/A remain separately OPEN.
+- G1-A narrow physical Kia YP 2.2 diesel scope CLOSED preserved; G1-B..G OPEN, registry EMPTY, REACHABILITY UNKNOWN/UNVERIFIED. Current live-gate inventory remains 58 OPEN.
+- Toilet/FUEL-01/FUEL-02 and G2–G8 offline PASS preserved. CI 35605214142 remains successful; executable tree unchanged. No new CI/device/live PASS.
+- All live fuel providers/registries remain DISABLED; recommendation/confirmation/navigation remain disabled.
+- Docs only. No application, vendor contact, scraping, live API call, secret read, implementation or AWS operation.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra Medium — G3-S 한국석유공사 맞춤 API 공식 채널에 대한 단일 기술문의 발송 승인 결정.** [G3-S dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md)의 미발송 초안으로 source-owner 증거만 요청한다. 외부 발송은 별도 명시적 승인 전 금지하며, 계정/key 신청·계약 수락·live API 호출·구현·배포는 포함하지 않는다.
+
+Exactly one active next task. The source inquiry is prepared, not sent. All sections below are historical evidence.
+
+## Historical handoff — G1-A narrow vehicle scope CLOSED, 2026-09-21
 
 Read [G1-A vehicle scope evidence](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md) and [Phase5 FUEL live-gate sequencing audit](PHASE_5_FUEL_LIVE_GATE_SEQUENCING_AUDIT.md).
 
@@ -15,7 +35,7 @@ Read [G1-A vehicle scope evidence](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md) a
 - Existing toilet/FUEL-01/FUEL-02 CLOSED PASS and backend 439 PASS/0 FAIL + Android regression/build remain preserved. This G1-A evidence update is docs-only; no new CI/device PASS is claimed.
 - No provider application/key, secret read, live call, Android/AWS implementation or registry activation occurred.
 
-### NEXT EXACT TASK
+### Historical next task — public-document research completed; G3-S stays OPEN
 
 **GPT-6 Astra Medium — G3-S authoritative station-operating source feasibility/authority evidence only.** Determine from official/operator/public material whether any defensible source can provide station-specific fuel-service schedule plus current closure/reopen/exception state with enough provenance/coverage to support later OPEN_NOW/OPEN_AT_ARRIVAL qualification. Record source authority/access/coverage/semantics and blockers. Do not apply, contact vendors, scrape, implement, deploy or make live calls.
 

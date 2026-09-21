@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-040 — 2026-09-21 — G3-S remains OPEN after official-source feasibility research
+
+Accept the [G3-S evidence dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md) as completed public-document research, **not live source closure**. Qualified source selection is NONE. Known administrative/price datasets and operator-web leads do not supply the required complete authority/access/schedule/current-exception chain. Failed page access remains unknown; no nationwide impossibility claim.
+
+Do not convert Opinet maintenance-facility presence, price timestamps, licensing status or POI existence into actual operational availability. Preserve explicit public dataset license findings without extending them to missing data or another provider's rights.
+
+The documented KNOC custom-provision channel is only the next evidence-enquiry target. A single unsent request is included in the dossier. Sending requires separate explicit authorization; no account/key application, contract acceptance or live call is authorized. CURRENT_HANDOFF holds the sole next task.
+
+G1-A scoped CLOSED and all existing physical/offline PASS remain unchanged. G3-S/R/I/C/O/F/A remain OPEN, live providers DISABLED, REACHABILITY UNKNOWN/UNVERIFIED; no recommendation/confirmation/navigation. No new gate, implementation or AWS change.
+
 ## D-039 — 2026-09-21 — G1-A closes only one physical diesel display scope
 
 Close G1-A only for the specific physical Kia The New Carnival YP 2.2 diesel test vehicle described in [G1-A evidence](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md). The observed numeric km field with fuel-pump cue is accepted as the user's transcription source for Kia's fuel-tank remaining-driving-distance estimate.

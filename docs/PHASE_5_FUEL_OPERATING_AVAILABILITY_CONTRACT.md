@@ -315,3 +315,12 @@ G3-T01..G3-T52 are executable. Final CI run `35577277958` passes 105 backend tes
 Earlier run `35577200975` exposed three fixture-only historical-time mistakes (T11/T12/T15) where the synthetic schedule source timestamp was later than the synthetic evaluation instant. The fixtures were corrected; evaluator safety/freshness logic was not weakened.
 
 This closes **FUEL-G3-A offline engineering only**. G3-S/R/I/C/O/F/A live gates remain OPEN. No actual operating source, nationwide coverage, current-open assertion or arrival guarantee is claimed.
+
+
+## 16. G3-S source feasibility evidence update — 2026-09-21
+
+See [G3-S source feasibility dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md) for official-source matrix, temporal/rights evidence, inaccessible-page limits and exact blockers. **G3-S OPEN; qualified source NONE.** The reviewed public contracts do not establish the required complete operational source. This updates source research only; the frozen evaluator contract and G3-A PASS are unchanged.
+
+MOIS licensing data's administrative business status must not become pump availability. Opinet MAINT_YN indicates a maintenance facility, not operational downtime. Expressway price/company data and brand/operator public finders are not qualified closure/reopen streams. No positive OPEN_NOW or OPEN_AT_ARRIVAL is established; G3-R/I/C/O/F/A remain OPEN.
+
+The dossier includes an unsent source-owner enquiry. No vendor contact, provider account/key, live call, secret retrieval, scraping or implementation occurred. CURRENT_HANDOFF contains the sole next task; no provider is selected or activated.

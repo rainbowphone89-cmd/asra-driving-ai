@@ -2,7 +2,8 @@
 
 Date: 2026-09-21
 Audited main: `243e204b91cd3f45ab746149d1136eac5bfe53e9`
-Status: **AUDIT COMPLETE / ALL 59 LIVE SUBGATES OPEN / NO ACTIVATION**
+Original audit status: **AUDIT COMPLETE / ALL 59 LIVE SUBGATES OPEN / NO ACTIVATION**
+Current status after addenda: **G1-A narrow scope CLOSED / 58 LIVE SUBGATES OPEN / G3-S OPEN, qualified source NONE / NO ACTIVATION**
 Scope: sequencing and evidence ownership only. This is not FUEL-G9, a new implementation slice, or a live PASS.
 
 ## 1. Verified baseline and audit limits
@@ -24,6 +25,16 @@ G1-A is now **CLOSED for one narrow physical test-vehicle/display domain**. The 
 This reduces the current OPEN inventory from 59 to **58**. It does not close G1-B..G, populate the runtime registry or qualify REACHABILITY.
 
 The next project-critical existential check is **G3-S actual authoritative station-operating source feasibility/authority evidence**. It can be researched from public/official sources without provider activation. No account/key/application or live call is authorized.
+
+## Source feasibility update — G3-S, 2026-09-21
+
+[G3-S official-source evidence](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md) records **OPEN / qualified source NONE**. This completed research does not close a gate: current inventory remains 58 OPEN with G1-A narrow scope CLOSED.
+
+Public Opinet and government catalogue evidence concerns prices/facilities/administrative licensing; no reviewed source establishes station-specific fuel schedule plus current closure/reopen/exception authority and complete temporal semantics. Public websites and inaccessible leads do not provide access or operational completeness proof. This is a bounded evidence gap, not proof that every private source is unavailable.
+
+The positive-fuel critical path remains blocked by G3-S independently of G1 numeric calibration. G3-R/I/C/O/F/A and all other live gates retain their original dependencies. Existing source enquiry draft is in the dossier; no enquiry has been sent. No new gate or engineering slice is introduced.
+
+Sections 2–8 retain the original audit's historical sequencing perspective; current status and successor task are stated in the addenda and final section.
 
 ## 2. What is and is not closable now
 
@@ -229,4 +240,4 @@ No other user action is requested now. Future provider acceptance/MFA/private cr
 
 ## NEXT EXACT TASK
 
-**GPT-6 Astra Medium — G3-S authoritative station-operating source feasibility/authority evidence only.** Search official/operator/public documentation for a source that can prove station-specific fuel-service schedule/current closure/reopen/exception state with provenance and coverage. Record candidate authority, access path, coverage, semantics and exact unresolved rights/entitlement blockers. Do not apply for an account/key, contact a vendor, scrape, implement, deploy or call a live provider. If no defensible source is found, record G3-S as the existential blocker and STOP.
+**GPT-6 Astra Medium — G3-S 한국석유공사 맞춤 API 공식 채널에 대한 단일 기술문의 발송 승인 결정.** [G3-S dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md)의 미발송 초안으로 source-owner 증거만 요청한다. 외부 발송은 별도 명시적 승인 전 금지하며, 계정/key 신청·계약 수락·live API 호출·구현·배포는 포함하지 않는다.
