@@ -1,21 +1,20 @@
 # ASRA TEST STATUS
 
-## Current verification — FUEL-G5 design, 2026-09-21
+## Current verification — FUEL-G5-A offline evaluator, 2026-09-21
 
 | Check | Result / limitation |
 |---|---|
-| Source | main 940ca6c27565db51338b7e4bd045e3b93119d265 confirmed; requested documents retrieved in order |
-| G5 design | [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) frozen; G5-T01..G5-T64 PLANNED, NOT RUN |
-| Live price | Source event/zone/precision/basis/freshness/coverage qualification OPEN; no numeric policy approved |
-| Existing CI | 35583326083 completed SUCCESS at 2b706affeffc4a8527104ae33b2b00695af47e9f; inspected main differs only in docs |
-| Preserved results | 159 backend tests, G4 54/G3 52/G2 42 and Android regression/build PASS; physical CLOSED PASS not rerun |
-| This Work | Documentation only; no new CI triggered by current path filters; no new test PASS claimed |
-| Runtime | G1 EMPTY; Opinet/G3/G4 DISABLED; no actual fuel recommendation/navigation |
-| AWS Core | STS/stack/Lambda metadata calls successful; Seoul UPDATE_COMPLETE / Active / Successful |
-| Not performed | Implementation, live prices/model calls, secret/log reads, Android changes, AWS mutation |
-
-
-
+| Preserved baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A CI PASS preserved |
+| G5 design | [Price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) remains frozen |
+| Offline evaluator | Source-time/basis/freshness/G4-binding/reconciliation/ceiling/coverage/optimization diagnostics implemented |
+| Shared non-model schema | `fuel-price-qualification-evidence.schema.json` added; model schema unchanged |
+| G5 matrix | G5-T01..G5-T64 IMPLEMENTED |
+| Initial CI | 35587252450 found only T10/T12 fixture deadline construction errors; contract logic remained conservative |
+| Final backend CI | Run 35587350090: 223 tests PASS / 0 FAIL |
+| Android regression | Same run: Android unit tests PASS and debug build/upload PASS |
+| Live G5 | EMPTY/DISABLED; no live source semantics/timezone/basis/freshness/coverage authority |
+| Execution | Recommendation/confirmation/navigation remain disabled |
+| AWS | No resource/template/deployment/secret change |
 ## Current verification — FUEL-G4-A offline evaluator, 2026-09-21
 
 | Check | Result / limitation |
