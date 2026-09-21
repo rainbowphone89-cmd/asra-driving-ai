@@ -267,3 +267,23 @@ Keep this module separate from current G2/G3 runtime interfaces. Their existing 
 Supplied main confirmed; requested documents fetched in order; tree, G2/G3 identity boundaries, Android ETA helper and workflow inspected. No AGENTS.md found. GitHub Actions 35577277958 completed SUCCESS at 279fc0038cfb2359249d9f9d9f2381f3e104a018; comparison to inspected main changes docs only. Existing 105-backend-test and Android regression/build PASS evidence preserved. G4's 54 cases are PLANNED, not executed. Docs-only changes do not trigger the path-filtered workflow.
 
 AWS Core successfully read identity/stack/function metadata only: account 068542298465, ap-northeast-2, existing asra-model-interpreter-dev UPDATE_COMPLETE, Lambda Active/Successful. No secrets/log values, invocations, AWS changes, provider implementation or deployments.
+
+## 15. FUEL-G4-A implementation verification
+
+The authorized offline identity/entrance slice is implemented without live provider or transformation access.
+
+Executable artifacts:
+- `backend/src/providers/station-identity-contract.mjs`,
+- `backend/test/station-identity-contract.test.mjs`,
+- `shared/contracts/fuel-station-identity-evidence.schema.json`.
+
+Runtime live identity registry remains EMPTY/DISABLED. Synthetic approvals are explicit test-only inputs and cannot establish live authority.
+
+Implemented mechanics cover typed provider subjects, conservative address components, official crosswalk references, CRS/control-report qualification, facility/entrance/approach state layering, revisions/deadlines/lifecycle invalidation, dependent evidence binding, consent invalidation and sanitized errors. Real transforms, geocoding, surveys and provider routes are intentionally absent; tests consume injected precomputed observations.
+
+G4-T01..G4-T54 are executable. Final CI run `35583326083` passed:
+- 159 backend tests / 159 pass / 0 fail,
+- all existing Android unit regressions,
+- Android debug build/upload.
+
+This closes **FUEL-G4-A offline engineering only**. G4-ID/ADDR/CRS/CONTROL/ENTRY/ROUTE/TIME/RIGHTS remain OPEN. No live identity association, coordinate transform or vehicle entrance is claimed.
