@@ -1,5 +1,11 @@
 # PHASE 5 — FUEL-G1 Reachability Policy & Freshness Contract v1
 
+## D-041 applicability clarification — no numerical policy change
+
+[G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) allows optional/unknown operating evidence only for a future certified ordinary non-urgent standalone station-destination branch. The older universal opening-floor sentence below remains applicable to existing code/strict branches and historical tests. REACHABILITY is still mandatory and cannot be replaced by disclosure or consent.
+
+G1 reserve/support-domain approval must explicitly cover a journey with no assumption of successful refuelling at the target; a profile approved under a replenishment assumption is inapplicable. No return/alternative-station guarantee or new numerical allowance is introduced. G1-A stays narrowly CLOSED, B..G OPEN, registry EMPTY, actual REACHABILITY UNKNOWN/UNVERIFIED. Existing equations/calibration/TTL and test PASS are untouched.
+
 ## Continuity note — FUEL-G2 design, 2026-09-21
 
 FUEL-02 v0.5.11 CLOSED PASS in sections 13–14 is preserved. [Opinet source design](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) is now frozen without implementation. It does not approve any G1 numeric parameter or add a runtime profile: registry EMPTY, actual REACHABILITY UNKNOWN/UNVERIFIED. Price/identity success cannot bypass G1. Earlier prospective FUEL-02 task and pending-test language below are historical; CURRENT_HANDOFF alone defines the next task.

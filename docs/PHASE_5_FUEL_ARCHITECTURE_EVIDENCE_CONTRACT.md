@@ -1,5 +1,11 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## Current applicability amendment — D-041 (docs only)
+
+[G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) supersedes the universal OPEN_NOW/OPEN_AT_ARRIVAL floor below **only** for a future certified ordinary non-urgent standalone station-destination flow. Its mandatory floor remains REAL_PLACE, FEATURE_MATCH, RANGE_INPUT, DRIVING_ETA, REACHABILITY, with applicable access/rights/compatibility requirements. Both operating predicates remain explicit optional UNKNOWN unless separately required; qualified closures/unresolved negative/conflict holds exclude candidates. Explicit operating, cheapest/price-constrained, active-trip and unsupported urgent contexts gain no automatic relaxation.
+
+Current code retains the old floor and all fuel execution is disabled. Earlier floor/fail-closed descriptions remain legacy/strict-branch and historical test evidence, not an instruction to ignore §17. Positive operating predicate definitions are unchanged. G1/G2/G4/G5/G6/G7/G8 gates are preserved; 58 live gates remain OPEN, G3-S OPEN/NONE. No implementation or activation follows from this amendment.
+
 ## FUEL-G8-A implementation refinement — 2026-09-21
 
 [FUEL-G8](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) offline compatibility evaluator/schema, synthetic goldens and G8-T01..G8-T80 are implemented. Final CI run `35605214142` passes 439 backend tests plus Android regression/build. /v1/interpret and Model Interpreter schema 1.3 remain unchanged; all live fuel registries remain disabled. This closes offline engineering only, not deployment/client/live acceptance.

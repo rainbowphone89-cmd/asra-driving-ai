@@ -1,5 +1,7 @@
 # PHASE 5 FUEL — G3-S Operating Source Feasibility Evidence
 
+> D-041 update: G3-S remains OPEN / qualified source NONE. Positive operating evidence is non-blocking only for the bounded ordinary unknown-operating flow in [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md#17-d-041--bounded-v1-operating-availability-applicability-decision). Historical universal-blocker wording below is superseded for that branch. Source facts and qualification criteria are unchanged.
+
 Date: 2026-09-21 (UTC)
 Inspected main: `0cd6ea18ba178217c9df167b496af9887009b528`
 Scope: existing **G3-S source feasibility/authority only**.
@@ -108,12 +110,18 @@ This work creates no resource or cost commitment. Existing AWS charges can conti
 
 The user initially approved one outbound enquiry, but interrupted before transmission to question whether it is necessary. Transmission is therefore on HOLD.
 
-Official Opinet contact evidence identifies `price@knoc.co.kr` as the data/API enquiry email. The prepared subject/body in §7 remains the approved message. Approval does not authorize account/key application, contract acceptance, provider calls or implementation.
+Official Opinet contact evidence identifies `price@knoc.co.kr` as the data/API enquiry email. The prepared subject/body in §7 is retained as an unsent draft. Prior approval is not current permission to send. Approval does not authorize account/key application, contract acceptance, provider calls or implementation.
 
-Actual transmission has **not occurred**. The next action is a single unchanged send after connector availability, followed by provider-attributable send evidence and reply tracking. Until then G3-S remains OPEN / qualified source NONE.
+Actual transmission has **not occurred**. Status remains **HOLD**; connector availability does not authorize sending. New explicit user approval is required. Under D-041 the enquiry is not a prerequisite to the bounded ordinary flow; it may still help qualify future operating claims. G3-S remains OPEN / qualified source NONE.
+
+## Architecture reassessment — D-041
+
+The [G3 contract §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) records the current bounded applicability decision, primary-source evidence, failure model, independent NOW/ARRIVAL policies, negative/conflict vetoes and disclosure/consent requirements. Public source limitations do not themselves mandate a universal navigation prohibition or prove navigation safe.
+
+No source was qualified. No gate closed: the inventory remains 58 OPEN. Existing code and all live switches remain unchanged. Historical research snippets/inaccessible-source leads in this dossier are not decision evidence for D-041. No new contact, entitlement, API call or cost commitment.
 
 ## NEXT EXACT TASK
 
-Reassess whether G3 OPEN_NOW/OPEN_AT_ARRIVAL must remain a mandatory V1 execution gate versus a disclosed optional/unknown field using public Opinet/data.go.kr/Kakao sources. Do not send the prepared enquiry unless the user explicitly re-approves it after that decision.
+**GPT-5.6 Sol Medium — 기존 G3/G8 범위에서 순수 offline operating-applicability/disclosure policy core와 §17.7 contract tests만 구현·CI 검증.** 기존 G3 evaluator·Android·model schema 1.3·endpoint·AWS·live registry는 변경하지 않는다. 모든 결과는 execution_authorized=false이며, 실제 recommendation/confirmation/navigation은 DISABLED 유지. 한국석유공사 문의는 HOLD; 새 명시적 승인 없이 발송 금지.
 
 STOP.

@@ -1,10 +1,28 @@
 # PHASE 5 FUEL — Live Gate Closure Sequencing Audit
 
+> Current applicability: D-041 / [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md). The original strict-flow map/critical path below is historical for its universal G3 requirement; use the bounded ordinary branch update immediately below. No gate closure or runtime activation.
+
 Date: 2026-09-21
 Audited main: `243e204b91cd3f45ab746149d1136eac5bfe53e9`
 Original audit status: **AUDIT COMPLETE / ALL 59 LIVE SUBGATES OPEN / NO ACTIVATION**
 Current status after addenda: **G1-A narrow scope CLOSED / 58 LIVE SUBGATES OPEN / G3-S OPEN, qualified source NONE / NO ACTIVATION**
 Scope: sequencing and evidence ownership only. This is not FUEL-G9, a new implementation slice, or a live PASS.
+
+## Current bounded ordinary branch — D-041, 2026-09-21
+
+Inventory remains **58 OPEN / G1-A narrow scope CLOSED**. The seven G3 subgates S/R/I/C/O/F/A remain OPEN. Their acquisition of positive operating evidence is conditional/non-blocking for an ordinary non-urgent standalone flow that explicitly discloses both states as unknown. Do not subtract seven and label “51 remaining gates” as a closure count. These seven are still blockers for their operating claims, and qualified negative/conflict vetoes cannot be waived.
+
+Revised logical critical path for that branch:
+1. Preserve G1-A scope; qualify G1-B..G, with reserve/support-domain review not assuming a successful purchase at the target.
+2. Qualify actual selected G2/G4 station/product/entrance/route evidence and applicable G7 rights/privacy/auth/quota/cost. No source/coordinate/identity gate is waived.
+3. Separately version/test the local applicability/disclosure/consent contract under G8. Old clients retain their stricter floor; missing/unknown policy blocks. Offline diagnostics cannot activate execution.
+4. After applicable G7/G8 permissions and separate implementation/deployment authorization, collect real evidence under existing admission/rollback/ledger restrictions. No such authorization is supplied here.
+5. Compose ordinary standalone mandatory REAL_PLACE/FEATURE_MATCH/RANGE_INPUT/DRIVING_ETA/REACHABILITY bundle; both operating statuses remain explicit UNKNOWN/UNVERIFIED if unproven. No qualified closure, unresolved negative hold or conflict; no active trip, price/operating condition or urgent/unsupported risk.
+6. Physically verify separate visible/spoken unknown disclosures, warning-complete generation, explicit local confirmation and final atomic recheck before any future bounded station-destination execution PASS. Such a PASS is not VERIFIED service availability or guaranteed refuelling; original fuel scenario/range/rights acceptance still applies.
+
+G3 source work may be deferred; KNOC enquiry stays HOLD. G1 calibration and G2/G4/G7 documentary qualification remain independent parallelizable work only when separately scoped. G5/G6 strict request branches retain their previous prerequisites; no cheapest/active-trip fallback. Existing numerical policies remain unapproved and all live registries disabled.
+
+Original dependency tables and diagrams below continue to describe strict operating-claim flows. Their G3→positive-bundle edge is **conditional** under D-041, not an unconditional edge for the bounded ordinary flow. Shared rights apply only to data actually used; source-free UNKNOWN is not source entitlement.
 
 ## 1. Verified baseline and audit limits
 
@@ -240,4 +258,4 @@ No other user action is requested now. Future provider acceptance/MFA/private cr
 
 ## NEXT EXACT TASK
 
-**GPT-6 Astra Medium — G3-S 한국석유공사 맞춤 API 공식 채널에 대한 단일 기술문의 발송 승인 결정.** [G3-S dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md)의 미발송 초안으로 source-owner 증거만 요청한다. 외부 발송은 별도 명시적 승인 전 금지하며, 계정/key 신청·계약 수락·live API 호출·구현·배포는 포함하지 않는다.
+**GPT-5.6 Sol Medium — 기존 G3/G8 범위에서 순수 offline operating-applicability/disclosure policy core와 §17.7 contract tests만 구현·CI 검증.** 기존 G3 evaluator·Android·model schema 1.3·endpoint·AWS·live registry는 변경하지 않는다. 모든 결과는 execution_authorized=false이며, 실제 recommendation/confirmation/navigation은 DISABLED 유지. 한국석유공사 문의는 HOLD; 새 명시적 승인 없이 발송 금지.

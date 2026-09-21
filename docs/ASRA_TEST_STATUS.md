@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-041 operating applicability decision — docs-only / NOT IMPLEMENTED, 2026-09-21
+
+[G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) defines the future bounded ordinary UNKNOWN-operating branch and planned offline acceptance cases. Those cases are **NOT EXECUTED**; current Android fuel floor still requires both opening predicates. Existing toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2–G8 offline engineering PASS remain valid for their recorded versions.
+
+CI [35605214142](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35605214142) rechecked completed/success at c2cf8f7b5add4353b8cae2c394a5dc7bcd14e969. Comparison to inspected main e9be8c2b88de978ba4a4e7b6f62ed75413c40f39 is docs-only; backend 439 PASS/0 FAIL and Android regression/build evidence preserved, not rerun. Current path-filtered workflow does not run for these docs changes.
+
+58 live gates remain OPEN; G3-S OPEN/NONE and G1-B..G OPEN. No OPEN_NOW/OPEN_AT_ARRIVAL/REACHABILITY live verification, provider call, recommendation, consent execution, endpoint/ledger creation or AWS change. Future disclosure delivery and generation-bound local consent require new implementation/device evidence under G8; this decision is not a physical PASS.
+
 ## Current verification — FUEL-G8-A offline compatibility evaluator, 2026-09-21
 
 | Check | Result / limitation |

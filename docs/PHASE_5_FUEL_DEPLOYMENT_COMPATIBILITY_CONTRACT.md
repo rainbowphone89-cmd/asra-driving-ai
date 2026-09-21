@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G8 Deployment Compatibility / Versioning / Old-Client Safety Contract
 
+## D-041 applicability-policy compatibility amendment — docs only
+
+[G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) selects a bounded ordinary flow with disclosed unknown operating states. Future changing of the local required floor/disclosure/consent semantics is a **breaking safety-policy change**: new exact local-broker/applicability version and certified bundle/build mapping, explicit regression/rollback testing and disclosure-generation binding are required. Existing provider evidence truth schemas need not be weakened or relabelled. Unknown policy or unsupported old client stays blocked.
+
+Do not transmit this policy through an ignored enum, optional metadata extension, model 1.3 field or feature flag. Server negotiation cannot remove a locally mandatory predicate. For the new certified branch the policy defines applicability in advance; validated request requirements can only add constraints. Requirement changes invalidate pending proposals/consent even when record payloads are identical. Rollback restores the legacy strict policy, invalidates all pending newer consent and preserves quota/replay liabilities.
+
+G8-C/X retain physical warning/confirmation and old-client acceptance work; offline tests do not close them. G3 source-free UNKNOWN makes no G3 provider call/rights grant. G1/G2/G4/G5/G6/G7/G8 live gates, all OFF defaults, /v1/interpret and model schema 1.3 are unchanged. No runtime implementation, new bundle registration, endpoint or ledger is created here.
+
 Status: DESIGN FROZEN / FUEL-G8-A OFFLINE EVALUATOR CI PASS / LIVE DEPLOYMENT AND ACTIVATION BLOCKED.
 Baseline main: fafb6f2bc1f1ce233372e90b1e29fc264432ba0e; reviewed 2026-09-21.
 Astra Medium design; subsequent Sol Medium offline implementation. Not runtime model attestation.

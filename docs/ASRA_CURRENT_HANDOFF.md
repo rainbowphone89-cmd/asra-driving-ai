@@ -1,28 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — G3-S source feasibility OPEN / NONE, 2026-09-21
+## Current authoritative handoff — D-041 bounded availability policy, 2026-09-21
 
-Read [G3-S source feasibility evidence](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md).
+Inspected main: `e9be8c2b88de978ba4a4e7b6f62ed75413c40f39`.
+Read [G3 §17 decision and planned cases](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) and [source dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md).
 
-- Public official documentation review is complete; **G3-S remains OPEN, qualified operating source NONE**. This is not a claim that no private source exists.
-- Opinet's inspected station detail fields do not establish operating schedules/current closure/reopen. MAINT_YN denotes facility presence, not downtime.
-- MOIS licensing and Expressway price/company datasets are real documented sources with public license evidence, but do not establish the required pump-operating semantics.
-- Public brand finders, inaccessible operator-page leads and administrative “영업상태” cannot become OPEN_NOW/OPEN_AT_ARRIVAL evidence.
-- Exact blockers: accountable operational authority/coverage, structured access/schema, current exception/reopen completeness, source-time/update semantics, applicable rights/entitlement. G3-R/I/C/O/F/A remain separately OPEN.
-- G1-A narrow physical Kia YP 2.2 diesel scope CLOSED preserved; G1-B..G OPEN, registry EMPTY, REACHABILITY UNKNOWN/UNVERIFIED. Current live-gate inventory remains 58 OPEN.
-- Toilet/FUEL-01/FUEL-02 and G2–G8 offline PASS preserved. CI 35605214142 remains successful; executable tree unchanged. No new CI/device/live PASS.
-- All live fuel providers/registries remain DISABLED; recommendation/confirmation/navigation remain disabled.
-- Docs only. No application, vendor contact, scraping, live API call, secret read, implementation or AWS operation.
+- **Architecture:** ordinary non-urgent standalone station-destination flow may keep OPEN_NOW and OPEN_AT_ARRIVAL separately OPTIONAL/UNKNOWN with explicit disclosure before local confirmation. Unknown is never VERIFIED OPEN.
+- Exact identity/location/requested fuel/route/RANGE_INPUT/REACHABILITY remain mandatory; qualified negative, unresolved closure and qualified conflict exclude the candidate. Urgency, unsupported G1 scope, active-trip and price-constrained requests do not gain this exception.
+- Explicit operating requirements remain mandatory independently. No removal of validated user/model requirements, no success-of-refuelling assumption, no change to G1/G2/G4/G5/G6/G7/G8 qualification.
+- G3-S remains **OPEN / qualified source NONE**; G3-S/R/I/C/O/F/A are non-blocking only as positive-source acquisition for that bounded branch. They remain blocking for affirmative operating claims.
+- **58 live subgates still OPEN**. G1-A CLOSED only for the physical Kia The New Carnival YP 2.2 diesel scope; G1-B..G OPEN, registry EMPTY, REACHABILITY UNKNOWN/UNVERIFIED.
+- **Docs-only; new policy NOT IMPLEMENTED.** Existing Android mandatory floor/old-client safe block remains. All live fuel providers/registries and recommendation/confirmation/navigation DISABLED.
+- Toilet/FUEL-01/FUEL-02 CLOSED PASS, G2–G8 offline engineering PASS and recorded backend 439 PASS/0 FAIL + Android regression/build preserved. CI 35605214142 rechecked successful; executable tree unchanged. No new CI/physical/live PASS.
+- Schema 1.3 and POST /v1/interpret unchanged; no Fuel provider endpoint or Fuel DynamoDB ledger introduced. Existing model runtime is untouched. No AWS state revalidation in this docs-only task.
+- KNOC enquiry **HOLD / NOT SENT**. Prior send approval is superseded by HOLD; new explicit approval is required even if a connector is available. This enquiry is not the next mandatory step for bounded ordinary navigation.
+- Main/document comparison exposed stale “approval complete / connector pending” and “next action send” prose contradicting HOLD. Those operational instructions are corrected; historical evidence is preserved.
 
 ### NEXT EXACT TASK
 
-**G3-S 한국석유공사 맞춤 API 기술문의 1건 — **발송 보류 / 아키텍처 재검토 중**.** 사용자가 한 차례 발송을 승인했으나 실제 전송 전에 '굳이 문의가 필요한지' 재검토를 요청했다. 따라서 승인 상태를 실행 보류로 전환한다.
+**GPT-5.6 Sol Medium — 기존 G3/G8 범위에서 순수 offline operating-applicability/disclosure policy core와 §17.7 contract tests만 구현·CI 검증.** 기존 G3 evaluator·Android·model schema 1.3·endpoint·AWS·live registry는 변경하지 않는다. 모든 결과는 execution_authorized=false이며, 실제 recommendation/confirmation/navigation은 DISABLED 유지. 한국석유공사 문의는 HOLD; 새 명시적 승인 없이 발송 금지.
 
-공식 Opinet 채널에서 확인된 데이터/API 문의 이메일은 `price@knoc.co.kr`이며, G3-S dossier의 기존 제목/본문을 1회만 발송한다. 계정/key 신청·계약 수락·live API 호출·구현·배포는 포함하지 않는다.
-
-실제 메일 전송은 발생하지 않았다. 공공데이터/Opinet/Kakao로 충분한 V1 범위를 만들 수 있는지 먼저 재검토하며, 새 명시적 발송 승인 없이는 전송하지 않는다.
-
-Exactly one active task. Approval is complete; dispatch is pending connector availability. All sections below are historical evidence.
+Exactly one active next task. No successor implementation or external communication occurred in this Work. Sections below preserve historical results; their older universal G3-blocker descriptions do not override D-041.
 
 ## Historical handoff — G1-A narrow vehicle scope CLOSED, 2026-09-21
 

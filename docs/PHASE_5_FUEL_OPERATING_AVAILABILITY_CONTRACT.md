@@ -1,5 +1,7 @@
 # PHASE 5 — FUEL-G3 Station Operating Availability Contract v1
 
+> Current applicability authority: §17 / D-041. Ordinary non-urgent standalone navigation may disclose both operating predicates as UNKNOWN; their VERIFIED semantics below are unchanged. Legacy mandatory-floor statements describe existing code/strict branches. No runtime activation.
+
 ## FUEL-G6 dependency clarification — 2026-09-21
 
 See frozen [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) for active-route lineage, complete baseline/via comparison, destination/remaining-stop preservation, traffic context and refresh/consent invalidation. This does not grant live authority or reopen completed offline tests.
@@ -324,3 +326,136 @@ See [G3-S source feasibility dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDEN
 MOIS licensing data's administrative business status must not become pump availability. Opinet MAINT_YN indicates a maintenance facility, not operational downtime. Expressway price/company data and brand/operator public finders are not qualified closure/reopen streams. No positive OPEN_NOW or OPEN_AT_ARRIVAL is established; G3-R/I/C/O/F/A remain OPEN.
 
 The dossier includes an unsent source-owner enquiry. No vendor contact, provider account/key, live call, secret retrieval, scraping or implementation occurred. CURRENT_HANDOFF contains the sole next task; no provider is selected or activated.
+
+## 17. D-041 — Bounded V1 operating-availability applicability decision
+
+Decision date: 2026-09-21. Reviewed main: `e9be8c2b88de978ba4a4e7b6f62ed75413c40f39`.
+**ARCHITECTURE DECISION ONLY / NOT IMPLEMENTED / NO LIVE ACTIVATION.**
+
+This section supersedes the blanket requirement that every positive FUEL flow must satisfy both opening predicates. It does **not** change what VERIFIED OPEN_NOW or VERIFIED OPEN_AT_ARRIVAL means in §§3–10, relax their source/freshness tests, or rewrite historical G3-A/FUEL-01/FUEL-02 PASS. The existing executable floor remains stricter until a separately versioned, tested implementation is authorized.
+
+### 17.1 Final policy and scope
+
+**Ordinary, non-urgent, standalone station-destination flow: OPEN_NOW optional-or-unknown; OPEN_AT_ARRIVAL optional-or-unknown.** Both remain explicit fields, never omitted or marked satisfied merely because optional.
+
+This is a bounded interpretation of the existing V1 fuel destination flow, not a rescue service or a promise of successful refuelling. Permit a qualified station-destination suggestion and, after bound local disclosure/confirmation, navigation **only in a future certified implementation** when:
+
+- REAL_PLACE, exact requested-fuel FEATURE_MATCH, confirmed RANGE_INPUT, DRIVING_ETA and G1 REACHABILITY are independently valid/positive/fresh and share the required G4 identity/entrance/origin revisions.
+- G1's approved support domain and reserve objective cover this non-urgent destination journey without assuming successful replenishment at the target. An existing profile that assumes fuel will be obtained there cannot be reused. G1-B..G and all numerical thresholds remain OPEN; this clause adds no invented reserve and does not guarantee travel to another station.
+- No active trip is positively established; unknown active-trip state cannot become standalone. Active-trip destination changes/detour stay under the existing G6 gates and are outside this new bounded applicability exception.
+- Ordinary intent does not require opening. The independent explicit-operating rows in the table below are admitted only when their requested predicates pass; §17.1's other conditions still apply. Immediate-fuel dependence, cheapest/price ceiling and other unsupported constraints receive no ordinary exception. No low-fuel emergency, reported imminent depletion, unsupported dashboard warning state or ambiguous urgency is admitted. These cases remain blocked/require clarification; a model's “ordinary” label cannot override known risk context or the local validated requirements.
+- There is no relevant qualified closure/restriction or unresolved credible negative/conflict hold under §17.4.
+- Applicable G2/G4/G7/G8 rights, identity, provider, privacy, authentication, cost, compatibility and execution gates all pass. Optional operating facts cannot bypass a failed mandatory provider operation, security check or deployment control.
+- The required warning was successfully delivered, and the user explicitly confirms this exact candidate/route/disclosure generation. Consent acknowledges uncertainty; it creates no operating fact.
+
+Actual runtime today fails several conditions above and remains disabled. This decision alone permits no recommendation, confirmation or navigation.
+
+| Validated request / context | OPEN_NOW applicability | OPEN_AT_ARRIVAL applicability | Rule |
+|---|---|---|---|
+| Bounded ordinary standalone destination request | Optional; UNKNOWN is disclosed | Optional; UNKNOWN is disclosed | Only §17.1 may use the exception |
+| Explicit “지금 영업 중인 주유소” condition, without an arrival condition | Mandatory for the current-open claim | Independently optional only if remaining §17.1 conditions hold and arrival uncertainty is disclosed | NOW true does not satisfy ARRIVAL |
+| Explicit arrival-time service condition | Optional as a positive claim, but current closure veto still applies in this bounded V1 | Mandatory | No waiting-at-closed-station policy introduced |
+| Both conditions, or validated plan requires both | Mandatory | Mandatory | Never strip a validated requirement to make a plan pass |
+| Urgent/critical-fuel, unsupported risk/profile or unclear intent | No ordinary exception | No ordinary exception | Even positive G3 facts alone cannot make unsupported emergency use safe |
+| Cheapest/price-constrained or active-trip request | Existing stricter applicability unchanged | Existing stricter applicability unchanged | G5/G6 are not weakened; no silent conversion to ordinary standalone |
+
+If an ordinary model proposal still requests opening evidence, the validated requirement stays binding. Future applicability logic must be local, explicit and versioned; it must not delete requirements from model 1.3 or silently downgrade the user's original intent. A changed user goal is a new plan with new confirmation, not a waiver that verifies unknown data.
+
+### 17.2 Requirements provenance and official evidence
+
+| Basis | What it actually establishes | Consequence |
+|---|---|---|
+| MASTER V1 INCLUDED / SAFETY / ASRA BRAIN; Phase Model Plan §PHASE 5 | User-provided remaining range; reachable stations; price when available; detour; recommendation/navigation; local validation and no fabricated destination. Neither document explicitly requires opening verification | The universal two-predicate floor originated in later FUEL policy, not an explicit MASTER product requirement |
+| Original FUEL architecture §4 and this contract §§7–8 | Designers added a conservative “usable refuelling stop” floor and a full arrival/service-window condition | Sound for an operating-service claim, but stronger than merely recommending a qualified station destination |
+| [Opinet detail response field table](https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1) | Station identity/facilities/product prices; no documented current-open or arrival operating field. MAINT_YN is facility presence | Cannot infer operating status from selected price/identity APIs |
+| [MOIS petroleum-sales API description/license](https://www.data.go.kr/data/15155253/openapi.do) | Aggregated local-government licensing records with administrative business status; public free/unrestricted label | Administrative activity is not current pump service. License breadth does not create missing operational facts |
+| [Kakao Local Document response](https://developers.kakao.com/docs/ko/local/dev-guide), [Map API entry](https://apis.map.kakao.com/) | POI ID/category/address/coordinates/place link; Map and Local are separate documented capabilities | A place record/map link does not prove opening, and does not authorize scraping hours from map UI |
+| [Mobility automobile routing request/response](https://developers.kakaomobility.com/guide/navi-api/directions.html), [SDK product](https://developers.kakaomobility.com/product/navisdk) | Coordinate origin/destination/waypoints, road options and distance/duration; in-app navigation functions. car_fuel describes the vehicle, not fuel stock at destination | Technical routing is distinct from operating availability. Routing success is neither pump availability nor an ASRA safety endorsement |
+| [Kakao operating policy](https://developers.kakao.com/terms/ko/site-policies) §1 and §5; [service terms](https://developers.kakao.com/terms/ko/site-terms) §18 | Application obligations/security, permitted use and cache/currentness restrictions remain applicable; Kakao does not guarantee an application's reliability/accuracy/lawfulness | No blanket commercial/cache/join grant or vendor acceptance of ASRA's risk policy. G7 legal/rights review remains OPEN |
+
+Official pages were inspected as documents only on the decision date. No API request examples were executed. Historical snippets, blogs, inaccessible operator-page leads and model/web summaries are **not decision evidence**. Failed legacy Mobility docs URL was replaced by the official site's linked /guide/ page. No assertion is made that every private contract or law has been exhaustively reviewed.
+
+The product choice is **ASRA's explicit architectural inference** from these boundaries. The documents do not mandate a universal opening check for coordinate navigation, but absence of such a field/rule is not proof that any fuel-navigation design is safe or legally approved. Reject both blanket alternatives: “API routes, therefore safe” and “no operating feed, therefore every station destination is prohibited.”
+
+### 17.3 Failure model and residual risk
+
+| Failure | Why fuel differs from an ordinary destination | Control and remaining limit |
+|---|---|---|
+| Station closed/temporarily out of service on arrival | Wasted range may leave insufficient fuel for another attempt | Preserve calibrated G1 uncertainty/consumption/reserve/freshness and non-urgent support scope; do not assume target replenishment; disclose possible failed refuelling. No rescue/return/second-station guarantee |
+| Fresh OPEN_NOW, closure before arrival | A present fact does not establish a future service window | ARRIVAL evaluated/disclosed separately; its positive claim still needs full G3 evidence |
+| Wrong business/product/entrance | Driver reaches a real place that cannot serve the requested vehicle | G2/G4 exact identity/product/entrance and legal route remain mandatory; no name/proximity/price substitution |
+| User hears “recommended” as “confirmed usable now” | Voice UI can hide uncertainty more easily than a map listing | Candidate-level spoken and visible warnings before confirmation, no open badges/ranking claims, no pre-warning consent |
+| Stale closure disappears or conflicting feed is discarded | Unknown could become a convenient eligibility loophole | Persistent unresolved negative hold, provenance/revision checks and §17.4 exclusion |
+| Backend changes requirements for an old client | Existing decoder may ignore new semantics | G8 version/bundle/build certification, local applicability/consent binding, default blocked old behavior |
+
+No zero-risk guarantee follows. The accepted bounded product is navigation to a verified station destination under an approved range estimate, with unverified service availability disclosed. A claim to find a station that can actually refuel the vehicle now/on arrival needs a higher evidence standard and remains gated. Disclosure cannot compensate for UNKNOWN REACHABILITY, an unapproved reserve objective or urgent fuel dependence.
+
+### 17.4 Unknown, stale, negative and conflict semantics
+
+Keep **applicability** (mandatory or optional) separate from **fact status** (VERIFIED/STALE/UNVERIFIED/CONFLICT and satisfied true/false/null). Existing schema spelling remains STALE; no new wire enum is introduced in this design.
+
+| Operating record state for the bound station/product/time | Ordinary bounded-flow decision | Claim |
+|---|---|---|
+| No qualified source / missing observation / optional-source unavailable | May remain a candidate only if every other condition passes | UNKNOWN/UNVERIFIED, satisfied=null, two separate unknown disclosures |
+| Expired positive observation; no unresolved negative/conflict history | Discard positive; use UNKNOWN/STALE with explicit outdated-info reason | No “still open”, no retrieval-time refresh |
+| Fresh qualified current closure, maintenance/product restriction, or effective administrative prohibition | Exclude this candidate | Scope/time-specific negative only; never generalize wrong-station/product evidence |
+| Qualified arrival-window exclusion | Exclude this candidate | Predicate unsupported for that window; not “permanently closed” |
+| Previously qualified closure with unresolved reopening, even after its freshness expires | Hold/exclude until source-level resolution | UNKNOWN/STALE closure-resolution hold, not eternal VERIFIED CLOSED; expected repair-end time is insufficient |
+| Conflicting qualified statuses or failed closure reconciliation | Hold/exclude | UNKNOWN/CONFLICT; consent cannot resolve evidence |
+| New receipt, source outage, app restart or version change after negative evidence | Do not erase the hold to re-enter the unknown branch | Reconstruct under approved G7 retention/reconciliation rules or block; no unauthorized durable history added |
+| Unqualified web/model/user allegation | No authoritative positive or negative fact is minted | If surfaced in the current request, pause for clarification/recheck rather than quietly ignore a material concern; no actual closure claim |
+
+A qualified negative needs authority, lawful use, G4 station/product/entrance binding and effective-time semantics. “Registered active” never supplies a positive; a qualified ongoing prohibition cannot be waived by the user. No negative source is introduced or enabled here.
+
+G7/G8 auth/rights/integrity/control/negotiation failures keep their existing whole-flow failure behavior. An isolated optional-operating timeout may yield UNKNOWN only through a valid certified response path, with normal quota/error accounting, no negative hold and renewed disclosure/consent. It must not hide a revoked source, security incident or missing mandatory provider evidence.
+
+### 17.5 Disclosure, ranking and consent contract
+
+For an unknown/unknown candidate, use this minimum voice-first meaning, with a matching visible status:
+
+> 이 주유소의 현재 영업 여부와 도착 시 운영 여부는 확인할 수 없습니다. 도착해도 주유하지 못할 수 있습니다. 입력한 주행가능거리는 차량 센서로 검증되지 않은 추정값입니다. 이 내용을 확인하고 이 주유소로 안내할까요?
+
+Visible labels: **영업 여부 확인 불가** / **도착 시 운영 여부 확인 불가**. Stale data additionally says **기존 영업 정보 만료**. One verified predicate may be described only within its actual time/scope; always disclose the other independently. No “영업 중인 주유소”, “주유 가능 보장” or “안전하게 주유 완료” claim without the corresponding evidence (and no absolute guarantee even with conditional support).
+
+A destination suggestion can be ranked only by independently qualified declared objectives and coverage. Unknown operating status is neither an open feature, a probability of opening, a tie-breaker, a score bonus nor zero risk. Ordinary price information remains subject to G5; missing prices are not zero and no cheapest claim is introduced. The disclosure accompanies the suggestion, not only a final screen.
+
+Future local confirmation binds candidate identity/incarnation/product/entrance, request and validated requirement set, applicability-policy version, G1/input and G4/route revisions, operating states/negative holds/source revisions, warning text/version and delivery-complete generation, plus G7/G8 applicable bundle/control epochs. “네/안내해줘” received before warning completion cannot count. Interrupted/failed TTS or stale generation requires warning delivery and new confirmation; preserve current navigation while waiting. No silent tap default, blanket session waiver, model permission or assumption that the user inspected the map.
+
+Any material identity/route/input/status/expiry/requirement/policy/deployment change invalidates suggestion and consent, including a positive status becoming UNKNOWN. Reevaluate and repeat the relevant warning before a new explicit confirmation. After dispatch, provider failure alone must not stop unrelated active KNSDK navigation; no auto-redirection is authorized. Any further fuel attempt needs fresh range/route/evidence and consent; never assume refuelling occurred.
+
+### 17.6 Gate inventory and compatibility
+
+- **58 existing live subgates remain OPEN**; G1-A alone remains narrowly CLOSED. No gate is removed, newly created or relabelled CLOSED by this decision.
+- G3-S/R/I/C/O/F/A remain OPEN. For the exact ordinary unknown-operating branch, acquiring a positive G3 source is **non-blocking**, not satisfied. Those gates are still blocking for any positive operating claim and for the previously strict branches. A qualified negative/conflict veto remains applicable.
+- G1-B..G, G2, G4, G7 and G8 retain their evidence/rights requirements. G5/G6 applicability/coverage/ranking contracts are unchanged; no shortcut into cheapest or active-trip execution.
+- Source-free unknown disclosure does not authorize a G3 provider call or avoid source rights if G3 data is actually used.
+- Schema 1.3 and POST /v1/interpret unchanged. Old v0.5.x safe-block floor stays intact. The new applicability/consent behavior is a **breaking safety-policy change** for future local-broker/certified-bundle semantics, not an optional wire hint or server feature flag override.
+- Existing G3 positive-evaluator tests remain valid. Any historical “both required” aggregate assertion describes the legacy policy until separate implementation/certification. Current code is not claimed to implement this section.
+- G3-S KNOC enquiry stays **HOLD / NOT SENT**. It is not a prerequisite to the bounded unknown-operating branch; it remains potentially useful for future affirmative operating claims. No renewed approval is inferred.
+
+### 17.7 One future offline slice and acceptance cases
+
+Next slice: **Sol Medium, pure offline operating-applicability/disclosure policy core and contract tests**, within existing G3/G8 scope. Consume typed already-qualified evidence; do not change the G3 evaluator, Android broker, model schema, endpoint, cloud template or live registry. Emit diagnostic eligibility/required-predicate/disclosure decisions only, always execution_authorized=false. No provider transport, persistence or runtime activation. Unknown policy/version/context defaults to blocked. Synthetic positive eligibility is not live PASS.
+
+Required planned cases (not executed here):
+
+| Case | Expected offline outcome |
+|---|---|
+| Ordinary standalone, all mandatory synthetic evidence valid, both operations unknown, no hold | Eligible for diagnostic proposal only; both unknown disclosures required; no execution |
+| Either operation explicitly required but UNKNOWN | Block; no implicit weakening or nearest fallback |
+| NOW positive / ARRIVAL unknown; independent arrival requirement on/off | Block when required; otherwise separate arrival disclosure |
+| ARRIVAL positive / NOW qualified closed | Current closure veto; no waiting policy |
+| Fresh closure, stale unresolved closure, conflict, lost negative-history continuity | Hold/exclude; cannot downgrade into absence |
+| Expired positive only | UNKNOWN/STALE plus renewed warning; no open claim |
+| Wrong subject/product/time negative | No false closure binding; mandatory identity uncertainty still blocks if applicable |
+| G1 unknown, unsupported warning/urgency, reserve assumes successful fuel purchase | Block even with user acceptance |
+| Active trip unknown/present or cheapest/ceiling request | No new ordinary exception; existing branch requirements unchanged |
+| Model omitted predicates / validated plan includes extra opening requirement | Local floor retained / extra requirement cannot be stripped |
+| Missing/failed/interrupted warning; early or mismatched confirmation | No consent eligibility |
+| Input/route/identity/operating/policy/backend revision changes or restart | Invalidate prior disclosure and consent; late response rejected |
+| Optional-source timeout versus auth/rights/control failure | Unknown only for valid isolated optional failure; whole-flow restrictions preserved |
+| Old-client/unknown policy/version; flags absent; synthetic result to runtime | Block; no old-client auto-enable |
+| Price/POI/road-route success offered as opening proof | No promotion; price/reachability/route stay independent |
+| Closed target plus another candidate | Exclude only qualified affected subject; do not claim all stations unavailable |
+
+Existing 439-test and Android regression evidence must remain unchanged; new tests may extend coverage only in the successor slice. Runtime compatibility and physical warning/confirmation evidence remain G8-C/X acceptance work later, not another gate. No implementation begins in this decision Work.

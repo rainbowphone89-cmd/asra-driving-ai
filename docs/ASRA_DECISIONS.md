@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-041 — 2026-09-21 — Operating evidence is claim-dependent for bounded ordinary fuel navigation
+
+Adopt [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md): **OPEN_NOW optional-or-unknown / OPEN_AT_ARRIVAL optional-or-unknown** only for a non-urgent ordinary standalone station-destination flow with all other applicable evidence, rights and execution gates satisfied. Explicit current/arrival operating conditions remain independently mandatory. Active-trip, cheapest/price-constrained and urgent/unsupported contexts gain no exception.
+
+MASTER/Phase Plan require range-aware station navigation, not an explicit universal operating-service guarantee. The original universal two-predicate floor was a conservative later policy. Official Opinet/data.go.kr/Kakao document boundaries distinguish price/licensing/place/route data from pump availability; none is promoted to operating truth. This is ASRA's bounded architecture judgment, not vendor safety approval or legal clearance.
+
+Qualified closure, stale unresolved closure and qualified conflict veto the candidate. Missing or stale-positive operating data can remain UNKNOWN only with separate current/arrival disclosure before generation-bound local confirmation. No success-of-refuelling assumption in G1 reserve approval; no urgent rescue claim; no open-based ranking or requirement stripping. §17 defines precise handling and future tests.
+
+This supersedes the blanket universal-blocker interpretation in D-022/G3 and D-038/D-039/D-040 only for the bounded branch. Positive G3 predicate semantics, original offline/physical PASS, and G1/G2/G4/G5/G6/G7/G8 evidence requirements are preserved. G3-S remains OPEN/NONE; all 58 OPEN gates remain OPEN. Source acquisition becomes non-blocking for the bounded branch, never CLOSED.
+
+Breaking future local-policy/bundle semantics require G8 certification. Existing runtime floor, schema 1.3 and /v1/interpret remain unchanged; every live switch OFF. KNOC enquiry HOLD/NOT SENT, fresh explicit approval required; it is not the next mandatory step. CURRENT_HANDOFF owns one successor offline task. No implementation, provider call, account/key action, secret retrieval or AWS operation.
+
 ## D-040 — 2026-09-21 — G3-S remains OPEN after official-source feasibility research
 
 Accept the [G3-S evidence dossier](PHASE_5_FUEL_G3S_SOURCE_FEASIBILITY_EVIDENCE.md) as completed public-document research, **not live source closure**. Qualified source selection is NONE. Known administrative/price datasets and operator-web leads do not supply the required complete authority/access/schedule/current-exception chain. Failed page access remains unknown; no nationwide impossibility claim.
