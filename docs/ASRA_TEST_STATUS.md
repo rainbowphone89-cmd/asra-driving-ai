@@ -1,8 +1,8 @@
 # ASRA TEST STATUS
 
 Updated: 2026-09-20  
-Current Phase: **ANDROID TRACK PHASE 4 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE2 + PHASE3 BASELINE CLOSED PASS / PHASE4 M1-M7 PASS / M8 PARSER BOUNDARY OBSERVED / M9 AWS LIVE PASS, ANDROID PHYSICAL PENDING**
+Current Phase: **ANDROID TRACK PHASE 5 IN PROGRESS / iOS DEFERRED**
+Milestone: **ANDROID PHASE4 CLOSED PASS / PHASE5 GENERIC SCENARIO RESOLVER v0.5.2 CI+AWS PASS / PHYSICAL PENDING**
 Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS §19.  
 Scope: documentation-only; no executable test files or prototype.
 
@@ -175,6 +175,6 @@ NEXT EXACT TASK: On the already-installed v0.4.5, repeat `영주역 좀 가줘`,
 | Android Phase5 M1 toilet scenario implementation | IMPLEMENTED / CI PASS / AWS UPDATED / PHYSICAL PENDING — v0.5.0 adds FIND_TOILET, real nearby Kakao provider discovery, multi-destination driving ETA ranking by TIME, fastest candidate proposal, explicit local confirmation, and reuse of the existing KNSDK navigation path. GitHub Actions run 35529215101 PASS. |
 
 | Android Phase5 M1 v0.5.0 first physical result | FAIL (ACCESS SEMANTICS) / SAFETY PASS — `화장실이 급해` correctly became FIND_TOILET and real ETA ranking ran, but the only proposed candidate was `아카데미모텔`. A lodging match does not prove permission-free restroom access. confirmation=REQUIRED / execution=BLOCKED_P5_M1 prevented unsafe auto-navigation. |
-| Android Phase5 M1 v0.5.1 public/open-restroom filter | IMPLEMENTED / CI PENDING — private-business matches are excluded and candidates require an explicit restroom/public-open signal before ETA ranking. Opening hours remain explicitly unverified; 24h/open-now verification is still OPEN. |
+| Android Phase5 M1 v0.5.1 public/open-restroom filter | IMPLEMENTED / CI PASS — private-business matches are excluded and candidates require an explicit restroom/public-open signal before ETA ranking. Opening hours remain explicitly unverified; 24h/open-now verification is still OPEN. |
 
-| Android Phase5 Generic Scenario Resolver v0.5.2 | IMPLEMENTED / CI PHYSICAL GATE PENDING — model contract v1.3 uses RESOLVE_SCENARIO + generic goal/need/features/access/evidence/ranking instead of per-need executable actions. Android ScenarioExecutionPlanner compares required evidence with actual adapter capabilities and blocks confirmation/execution when evidence is missing. |
+| Android Phase5 Generic Scenario Resolver v0.5.2 | IMPLEMENTED / CI PASS / AWS UPDATED / PHYSICAL PENDING — model contract v1.3 uses RESOLVE_SCENARIO + generic goal/need/features/access/evidence/ranking instead of per-need executable actions. Android ScenarioExecutionPlanner compares required evidence with actual adapter capabilities and blocks confirmation/execution when evidence is missing. GitHub Actions run 35549248507 PASS; AWS stack UPDATE_COMPLETE and /health=200. |
