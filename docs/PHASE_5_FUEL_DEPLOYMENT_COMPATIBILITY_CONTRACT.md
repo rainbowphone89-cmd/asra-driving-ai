@@ -1,6 +1,6 @@
 # PHASE 5 — FUEL-G8 Deployment Compatibility / Versioning / Old-Client Safety Contract
 
-Status: DESIGN FROZEN / IMPLEMENTATION NOT STARTED / LIVE DEPLOYMENT AND ACTIVATION BLOCKED.
+Status: DESIGN FROZEN / FUEL-G8-A OFFLINE EVALUATOR CI PASS / LIVE DEPLOYMENT AND ACTIVATION BLOCKED.
 Baseline main: fafb6f2bc1f1ce233372e90b1e29fc264432ba0e; reviewed 2026-09-21.
 Astra Medium design; subsequent Sol Medium offline implementation. Not runtime model attestation.
 
@@ -346,3 +346,27 @@ Each case asserts dispatch_allowed=false and execution_authorized=false in the s
 Preserve all prior executable schemas/tests and empty live registries. Live flags false, dispatch_allowed=false, execution_authorized=false regardless of simulated compatible result. No actual server endpoint, Android/iOS decoder, AWS adapter, migration job, secret resolver, live auth, rollout flag service or deployment workflow change. Do not modify old model parser to make fixtures pass or label a JS emulator Android physical verification.
 
 Run existing Node+Android CI after that implementation. If historical decoder provenance cannot be obtained, label that matrix row OPEN rather than invent an APK/parser. Offline fixture validation can proceed and must not claim G8-C/G8-X live acceptance. CURRENT_HANDOFF contains the only active NEXT EXACT TASK; stop this design Work after its docs commit.
+
+## 17. FUEL-G8-A implementation verification
+
+The authorized offline deployment/wire compatibility slice is implemented without endpoint registration or cloud deployment.
+
+Executable artifacts:
+- `backend/src/providers/deployment-compatibility-contract.mjs`,
+- `backend/test/deployment-compatibility-contract.test.mjs`,
+- `shared/contracts/fuel-deployment-compatibility.schema.json`,
+- synthetic fixtures under `backend/test/fixtures/fuel-compatibility/`.
+
+The evaluator preserves Model Interpreter schema 1.3 as a separate version domain, implements exact bundle negotiation, strict envelope/evolution rules, scoped flags, capability-cache invalidation, manifest/deployment qualification, rollback/state conservation, ledger/replay compatibility, migration fencing, evidence/consent invalidation, client lifecycle reset and telemetry-consumer compatibility. It always leaves dispatch_allowed=false and execution_authorized=false.
+
+Fixture provenance is intentionally bounded:
+- model 1.3 goldens are synthetic contract fixtures,
+- current Android parser behavior is a source emulation, not archived APK/physical proof,
+- prior FUEL-01/FUEL-02 physical behavior is summarized from existing closed evidence.
+
+G8-T01..G8-T80 are executable. Final CI run `35605214142` passed:
+- 439 backend tests / 439 pass / 0 fail,
+- all existing Android unit regressions,
+- Android debug build/upload.
+
+This closes **FUEL-G8-A offline engineering only**. G8-W/C/N/F/L/R/T/D/X remain OPEN and no live deployment/activation compatibility is claimed.
