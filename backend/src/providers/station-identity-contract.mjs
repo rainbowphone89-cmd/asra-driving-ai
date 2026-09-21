@@ -49,6 +49,10 @@ function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function validEpoch(value) {
+  return Number.isFinite(value) && Math.abs(value) <= 8.64e15;
+}
+
 function uniq(values) {
   return [...new Set(values)];
 }
