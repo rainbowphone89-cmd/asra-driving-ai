@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-031 — 2026-09-21 — FUEL-G5-A offline price evaluator has no live optimization authority
+
+Implement the frozen G5 source-time, basis, freshness, coverage and optimization semantics as a separate non-model offline evaluator with an EMPTY/DISABLED live price registry. Synthetic source/basis/freshness/identity/coverage profiles are test-only.
+
+A recent retrieval is never source time. Price comparison requires exact product and fully qualified basis tuple, current G4 certificate, qualified source-time interval and freshness. Missing/stale/conflicting price cannot become zero or disappear from a cheapest domain. Cheapest/ceiling claims require the declared coverage contract; no automatic cheapest→nearest fallback or arbitrary price-detour score is allowed.
+
+G5-T01..G5-T64 pass in final CI run 35587350090, but this closes offline engineering only. G5-S/B/F/C/U/I/R and existing live fuel gates remain OPEN. No live transport, credentials, Android/AWS wiring, recommendation, confirmation or navigation is authorized.
+
 ## D-030 — 2026-09-21 — Qualified fuel price and complete-domain optimization are separate
 
 Freeze [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md). A reference timestamp or recent fetch is not a verified price observation time. Require exact product/decimal/currency/unit and qualified full payment/service/tax basis, evidenced source-time/freshness policy and current G4 binding. No default TTL, conditional discount, missing-price zero or cross-basis comparison.
