@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## Current refinement — FUEL-G2, 2026-09-21
+
+Toilet/FUEL-01/FUEL-02 are CLOSED PASS. [Opinet source contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) specializes source entitlement, station join, price semantics/freshness, error/privacy/cost boundaries and offline implementation tests. No implementation in this design Work; G1 numeric gates and empty live registry unchanged.
+
+Current official service page distinguishes general free 300/day from premium paid 1,500/day; registered-IP language applies explicitly to premium. This corrects any broader IP implication in the baseline below. Source contracts lack verified price timezone/freshness and selected API opening evidence; G3/G4/G5/G7 and applicable entitlement/rights gates remain OPEN. No fresh price, matching station or recommendation is proven by documentation alone. CURRENT_HANDOFF owns the only active next task.
+
+
 ## Current refinement — FUEL-G1, 2026-09-21
 
 FUEL-01 v0.5.10 is CLOSED PASS. The [reachability/freshness contract](PHASE_5_FUEL_REACHABILITY_POLICY.md) now specializes sections 4–5 and 8: policy semantics and invalidation are frozen; numeric calibration remains OPEN and no live profile is approved. REACHABILITY remains UNVERIFIED. Only CURRENT_HANDOFF defines the next task. The baseline inspection and implementation handoff below are historical; preserve their evidence, not their obsolete task direction.

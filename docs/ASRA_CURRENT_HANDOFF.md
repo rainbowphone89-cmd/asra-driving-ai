@@ -1,6 +1,23 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-02 physical closure, 2026-09-21
+## Current authoritative handoff — FUEL-G2 source-contract design, 2026-09-21
+
+**TOILET / FUEL-01 v0.5.10 / FUEL-02 v0.5.11 CLOSED PASS preserved. FUEL-G2 SOURCE CONTRACT DESIGN FROZEN; LIVE PROVIDER DISABLED.**
+
+Inspected main: ae6e814d1cf627a9fa80b13454adfdcaaa76b476. Read [FUEL-G2 Opinet contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md). No Android/backend/proxy/AWS implementation in this Work. Runtime reachability registry remains EMPTY and actual REACHABILITY UNKNOWN/UNVERIFIED.
+
+The contract selects official nearby+detail source interfaces, server-only credentials and strict independent identity/product/price-time checks. Public endpoint documentation is verified, ASRA entitlement/live calls are not. General versus premium terms are separated; IP registration is publicly specified for premium. Timestamp semantics/timezone, numeric freshness, unit/basis, rights and qualified identity joining remain OPEN. Opinet price cannot satisfy OPEN_NOW/OPEN_AT_ARRIVAL; FUEL-G3 remains OPEN. G1 numeric gates unchanged.
+
+Existing CI run 35570681032 SUCCESS; executable files match that run. This documentation-only change does not trigger the current workflow. AWS Core read-only: existing Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no secret values, logs or provider calls.
+
+### NEXT EXACT TASK
+
+**Sol Medium — implement only FUEL-G2-A offline source-contract core and its synthetic tests described in PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md §§11–12**, using existing backend Node tests and a separate shared non-model evidence schema. Cover decoded observations, product/price/time validation, identity/freshness/coverage rules, sanitized errors and fake transport/budget boundaries. Keep live provider disabled and approval settings unset; no network client/HTTP route, secret resolver, Android wiring, Opinet call, AWS change or recommendation/navigation. Run backend and existing Android regression CI, update evidence/handoff, then STOP.
+
+Everything below is preserved historical context; prior next-task directions are superseded.
+
+
+## Historical handoff — FUEL-02 physical closure, 2026-09-21
 
 **TOILET CLOSED PASS / FUEL-01 CLOSED PASS preserved. FUEL-02 v0.5.11 CLOSED PASS / LIVE REACHABILITY POLICY STILL EMPTY / NEXT: FUEL-G2 OPINET SOURCE CONTRACT DESIGN.**
 
@@ -58,7 +75,7 @@ Same-window CloudWatch correlation around 16:16 KST:
 
 FUEL-02 is CLOSED PASS for the Android track. Numeric gates G1-A..G1-G remain OPEN and no live reachability profile is approved.
 
-### NEXT EXACT TASK
+### Historical task (superseded)
 
 Use GPT-6 Astra Medium in Work for **FUEL-G2 — Opinet Live Station/Price Source & Evidence Contract design only**.
 

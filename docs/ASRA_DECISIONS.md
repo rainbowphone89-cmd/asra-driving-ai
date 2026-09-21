@@ -1,5 +1,14 @@
 # ASRA DECISIONS
 
+## D-024 — 2026-09-21 — Opinet source evidence separated from opening and execution
+
+Adopt [FUEL-G2 source contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md). Select nearby+detail as the documented provider path; all live transport remains disabled pending applicable entitlement/rights/wire/semantic gates. Freeze namespaced station identity with strict address/qualified-coordinate/branch/entrance association, exact fuel enums, explicit decimal price basis and source-time freshness. No price→OPEN_NOW/OPEN_AT_ARRIVAL inference, no name-only join, missing-price zero, or cheapest→nearest fallback.
+
+Public general/premium quotas and premium-specific IP registration do not prove ASRA terms. Keep G3 opening, G4 identity, G5 time/freshness and G7 privacy/cost gates explicit. G1 numeric policies remain unapproved; FUEL-02 runtime registry stays EMPTY. Preserve all CLOSED PASS results.
+
+The single subsequent Sol slice is FUEL-G2-A offline backend/shared contract core with synthetic tests, no raw-wire/live API claim, Android wiring, proxy route, secrets integration, recommendation/navigation or deployment. CURRENT_HANDOFF owns its exact scope. This Work is documentation-only.
+
+
 ## D-023 — 2026-09-21 — Conditional reachability and freshness, no uncalibrated positive profile
 
 Freeze [FUEL-G1 reachability/freshness contract](PHASE_5_FUEL_REACHABILITY_POLICY.md). Preserve D-021/D-022 and toilet/FUEL-01 CLOSED PASS. Confirmed USER_REPORTED is a report fact, not sensor accuracy or current usability. VERIFIED REACHABILITY is only a fully evidenced conditional deterministic predicate; incomplete inputs yield UNKNOWN, never a model-derived fact.

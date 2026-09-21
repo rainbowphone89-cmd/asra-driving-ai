@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL-G1 Reachability Policy & Freshness Contract v1
 
+## Continuity note — FUEL-G2 design, 2026-09-21
+
+FUEL-02 v0.5.11 CLOSED PASS in sections 13–14 is preserved. [Opinet source design](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) is now frozen without implementation. It does not approve any G1 numeric parameter or add a runtime profile: registry EMPTY, actual REACHABILITY UNKNOWN/UNVERIFIED. Price/identity success cannot bypass G1. Earlier prospective FUEL-02 task and pending-test language below are historical; CURRENT_HANDOFF alone defines the next task.
+
+
 Date: 2026-09-21
 Inspected main: 559acb9e20466493b54c3c5daaacf379981a1056
 Status: **DESIGN FROZEN / FUEL-02 CLOSED PASS / NUMERIC POLICY UNAPPROVED / LIVE GATE OPEN**

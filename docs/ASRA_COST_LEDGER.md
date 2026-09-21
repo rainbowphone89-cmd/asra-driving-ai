@@ -1,5 +1,16 @@
 # ASRA COST LEDGER
 
+## FUEL-G2 source-contract design delta — 2026-09-21
+
+No new resources, Opinet applications/subscriptions, credentialed provider calls, model runtime calls, deployments or calibration collection. AWS Core metadata reads only; existing infrastructure costs continue.
+
+Current public Opinet terms: general free 300 calls/day; premium paid 1,500/day with agreement-dependent support. Premium specifically has up to three registered server IPs per key. ASRA entitlement, actual price, quota aggregation/reset/burst/error accounting remain unverified. No fixed egress/NAT decision follows from general service selection. [Official service terms](https://www.opinet.co.kr/user/custapi/custApiInfo.do).
+
+Future budget counts discovery + each detail + retries/uncertain attempts, with separate transformation/Kakao meters. Shared atomic quota enforcement, API/Lambda/secret/log/transfer costs and any premium egress require later cost review. No durable location cache/polling or nationwide fan-out is authorized. Rights for commercial display/cache/join must be verified independently of a free API label.
+
+Selected next offline contract/test slice needs no provider key, network request or AWS resource. CI runner charges, if any, are distinct from provider usage and not asserted zero. Full gates: [Opinet contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md).
+
+
 ## FUEL-G1 reachability design delta — 2026-09-21
 
 Documentation/research only. AWS Core performed read-only identity/stack/Lambda metadata checks. No new AWS resources, deployments, model calls, Opinet calls, subscriptions, secret reads or calibration collection. Existing infrastructure costs continue.

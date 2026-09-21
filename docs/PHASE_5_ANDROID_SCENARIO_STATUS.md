@@ -1,6 +1,11 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
-## Current status — FUEL-02 v0.5.11 CLOSED PASS, 2026-09-21
+## Current status — FUEL-G2 source design, 2026-09-21
+
+Toilet, FUEL-01 v0.5.10 and FUEL-02 v0.5.11 remain CLOSED PASS. [Opinet source contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) freezes provider/price/identity/freshness boundaries and 42 planned synthetic cases. Live station/price integration remains disabled; no new APK or Android change. Runtime G1 registry remains EMPTY. Missing opening, identity, price-time, entitlement and reachability evidence cannot authorize fuel confirmation/navigation. The only active next task is CURRENT_HANDOFF's offline backend contract slice.
+
+
+## Historical closure — FUEL-02 v0.5.11 CLOSED PASS, 2026-09-21
 
 Toilet and FUEL-01 remain CLOSED PASS. FUEL-G1 design is frozen and FUEL-02's local evaluator/freshness/invalidation implementation is complete.
 
@@ -949,4 +954,4 @@ Physical gate result:
 - confirmation=NOT_ALLOWED,
 - execution=BLOCKED_SCENARIO_EVIDENCE.
 
-NEXT EXACT TASK: FUEL-G2 Opinet Live Station/Price Source & Evidence Contract design in Astra Medium Work; no implementation yet.
+Historical task (superseded): FUEL-G2 Opinet Live Station/Price Source & Evidence Contract design in Astra Medium Work; no implementation yet.
