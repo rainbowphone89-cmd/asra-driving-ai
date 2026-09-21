@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## D-055 live Opinet↔Kakao sample facility identity — PASS (bounded), 2026-09-22
+
+For Opinet `A0010207`:
+- Kakao address result count = 1;
+- Kakao fuel candidate count = 1;
+- road address exact = true;
+- lot address exact = true;
+- Opinet name `SK서광주유소` vs Kakao `서광주유소`; Kakao category independently carries SK brand;
+- KTM point residual = 0.2 m;
+- accepted bounded mapping: `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`.
+
+This is facility identity only.
+
+Entrance verified = NO.
+Route authorized = NO.
+G4-ENTRY/G4-ROUTE remain OPEN.
+No runtime Fuel activation or navigation occurred.
+
 ## D-054 G4 KATEC control-point probe — PASS for candidate discrimination, 2026-09-22
 
 Real Kakao REST observations against five Opinet-published controls:
