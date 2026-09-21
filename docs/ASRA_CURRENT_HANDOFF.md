@@ -1,35 +1,37 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-053 G2 bounded source PASS → G4 control-point qualification, 2026-09-22
+## Current authoritative handoff — D-054 KTM candidate discrimination PASS → G4 live station identity probe, 2026-09-22
 
-- D-052 completed bounded Opinet live source/wire readiness for private DEV:
-  - avgAllPrice positive authenticated wire PASS,
-  - detailById positive authenticated wire PASS,
-  - negative ambiguous-empty behavior captured,
-  - aroundAll positive authenticated discovery PASS for B027 and D047.
-- Real aroundAll evidence: HTTP 200, 54 rows for B027 and 54 rows for D047; all rows had UNI_ID; observed fields DISTANCE/GIS_X_COOR/GIS_Y_COOR/OS_NM/POLL_DIV_CD/PRICE/UNI_ID.
-- Opinet live request credential parameter `code` is empirically qualified for this issued general key. Public docs still show `certkey`; keep the divergence explicit.
-- `HTTP 200 + RESULT.OIL=[]` remains AMBIGUOUS_EMPTY and cannot prove auth success or business absence.
-- Bounded G2 source/wire prerequisite for G4 = PASS.
+- Bounded G2 Opinet live source/wire prerequisite remains PASS.
 - G2-R production/commercial/cross-provider rights remain OPEN.
-- Fuel execution remains OFF; no runtime adapter/Android integration was enabled.
+- D-053 control-point task completed with five Opinet-published address+KATEC controls across Seoul/Chungju/Gumi.
+- Kakao address search returned exactly one result for all five road-address controls.
+- Kakao transcoord candidate comparison:
+  - KTM: 5/5 valid, mean residual 5.9 m, max 7.8 m.
+  - WKTM: mean 363.0 m, max 369.3 m.
+  - WTM/TM ~149 km; CONGNAMUL variants ~226 km; UTM variants ~3,622 km; WGS84 thousands of km.
+  - BESSEL produced invalid/NaN geometry and is rejected.
+- Per-control KTM residuals: 4.6 / 7.0 / 7.8 / 4.9 / 5.0 m.
+- **KTM empirical transform-candidate discrimination = PASS.**
+- **G4-CRS remains OPEN** because authoritative KNOC CRS definition/exact operation mapping is absent.
+- **G4-CONTROL remains OPEN** because these are provider-published controls, not independent surveyed/held-out controls, and no approved live threshold exists.
+- Do not state KATEC=KTM as an official equivalence and do not adopt 7.8 m as a production tolerance.
+- Fuel execution remains OFF; no runtime adapter/Android/AWS deployment change occurred.
 
-### G4 frontier
+### NEXT EXACT TASK — one real Opinet↔Kakao station identity probe
 
-Official Opinet interfaces call station coordinates **KATEC**. Kakao Local conversion supports `WGS84/WCONGNAMUL/CONGNAMUL/WTM/TM/KTM/UTM/BESSEL/WKTM/WUTM`, with no KATEC enum.
+Use official sample Opinet station ID `A0010207` and:
+1. fetch its current Opinet detail with the issued real key using qualified `code`;
+2. read only UNI_ID / OS_NM / NEW_ADR / VAN_ADR / GIS_X_COOR / GIS_Y_COOR and nonsecret station metadata;
+3. transform the Opinet coordinate through Kakao `input_coord=KTM` to WGS84;
+4. canonicalize NEW_ADR through Kakao address search;
+5. search Kakao Local fuel category around the transformed point using the Opinet station name;
+6. print candidate Kakao place ID, name, road/lot address, category, coordinate residual and exact-address/name flags;
+7. determine whether exactly one candidate is consistent across name + road address + geometry.
 
-Therefore do not assume KATEC=KTM/TM.
+No arbitrary distance threshold is allowed to create identity. Geometry is corroboration only. Do not retain keys/raw provider payloads. No entrance or navigation claim yet.
 
-Current NEXT EXACT TASK is one sanitized local PowerShell control-point probe using the already stored `ASRA_KAKAO_REST_API_KEY`:
-1. resolve five Opinet-published road-address controls to Kakao WGS84;
-2. transform each Opinet KATEC pair through every Kakao-supported coordinate enum;
-3. calculate residual metres to the Kakao address point;
-4. print only sanitized per-enum residuals and address-result counts;
-5. determine whether one enum is consistently compatible across Seoul/Chungju/Gumi.
-
-No Opinet key needed for this task. No Kakao key may be printed. No recommendation/navigation/activation.
-
-After results, decide the G4 CRS candidate and proceed to unique Opinet↔Kakao station identity, then entrance/route target binding.
+After this output, decide bounded G4 facility identity evidence for the sample station. Only then proceed to vehicle entrance/route-target binding.
 
 Exactly one active task.
 
