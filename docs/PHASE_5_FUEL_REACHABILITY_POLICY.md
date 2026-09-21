@@ -1,5 +1,48 @@
 # PHASE 5 — FUEL-G1 Reachability Policy & Freshness Contract v1
 
+## D-043 — bounded ordinary range-informed fallback; G1-B..G remain OPEN
+
+**Architecture decision: full VERIFIED REACHABILITY remains unavailable without G1-B..G, but those numeric calibration gates are not a universal blocker to a narrowly scoped ordinary navigation fallback.**
+
+MASTER Phase 5 requires user-provided remaining range to inform fuel-station navigation; it does not require ASRA to claim a manufacturer-grade guarantee that the vehicle will reach the station. Kia's official DTE semantics describe the displayed value as an estimate that can differ from actual driving distance and vary with driving/vehicle conditions. Therefore this fallback never promotes the raw display to VERIFIED REACHABILITY and never invents B/C/U/Q values.
+
+For a future certified **ordinary, non-urgent, standalone fuel-destination** branch only:
+
+1. Keep the existing G1 evaluator and `SUPPORTED_BY_ESTIMATE` semantics unchanged for affirmative reachability claims.
+2. Allow `REACHABILITY = UNKNOWN/UNVERIFIED` to be **non-blocking only for proposal/navigation applicability**, not for a statement that a station is reachable.
+3. Require a current-request, explicitly confirmed `USER_REPORTED` numeric DTE from the already-supported G1-A display scope. Recalled/old readings, `---`, low-fuel/warning/abnormal-recognition states, unsupported scope, contradictory input or report edits do not qualify.
+4. Require qualified REAL_PLACE, requested-fuel FEATURE_MATCH, station identity/entrance and a fresh directed driving route/distance under the applicable G4/G7/G8 boundaries. Route distance must be positive and finite.
+5. Compute only the diagnostic `WITHIN_USER_REPORTED_DTE = route_distance_m <= reported_dte_m`. This is an **eligibility screen**, not reachability evidence. A candidate outside the raw display estimate is excluded from this fallback but is not labelled physically unreachable.
+6. Among otherwise-qualified fallback candidates inside the raw display estimate, use the shortest driving ETA/distance objective. Do not create a reachability score or trade extra distance for price. Price may be displayed only when independently qualified; cheapest/price-ceiling requests keep their existing stricter branch.
+7. D-041 operating-availability policy remains independent. UNKNOWN opening status needs its own disclosure; qualified closure/conflict vetoes still apply.
+8. Before local confirmation, disclose both facts clearly: the dashboard range is an estimate and **ASRA has not verified actual reachability**; state the reported DTE and current road-route distance without saying "갈 수 있다", "안전하다", "충분하다" or equivalent.
+9. Confirmation is generation/revision-bound. New request, input edit, route/identity change, warning/urgency, restart/cancel, or relevant policy/backend revision invalidates the proposal/disclosure/consent.
+10. If the user explicitly asks for an affirmative reachability judgment ("이 연료로 갈 수 있어?", equivalent validated requirement), the fallback is not applicable: full G1 evidence is still required and the answer remains UNKNOWN until G1-B..G close.
+11. Active-trip detour, urgent/low-fuel-warning, unsupported/nonnumeric DTE, price-constrained/cheapest/ceiling, or any branch that assumes successful refuelling does not inherit this exception.
+12. A future VERIFIED `NOT_SUPPORTED_BY_ESTIMATE` or G1 conflict always excludes the candidate; the fallback never overrides stronger qualified negative evidence.
+
+No arbitrary percentage/km safety buffer is introduced. The raw DTE comparison is deliberately one-sided: it can reject candidates that lie outside the user's own current estimate, but it cannot prove candidates inside it are reachable.
+
+This decision does **not** close G1-B/C/D/E/F/G. They remain OPEN for any affirmative reachability claim and for a future calibrated `SUPPORTED_BY_ESTIMATE` profile. The approved live registry remains EMPTY and the 58-live-gate inventory is unchanged. Existing Android v0.5.11 keeps its strict safe-block behavior until a separately versioned/tested policy implementation is certified under G8.
+
+### D-043 next offline implementation slice
+
+**GPT-5.6 Sol Medium — pure offline range-fallback applicability/disclosure core + contract tests only.** Consume typed local report/route/requirement facts; emit proposal-eligibility, exclusion and disclosure/consent decisions with `execution_authorized=false`. Do not modify the existing calibrated G1 evaluator, Android broker, model schema 1.3, endpoint, AWS template or live registry.
+
+Planned cases must include:
+- ordinary same-request confirmed DTE + route inside raw DTE + G1 UNKNOWN → diagnostic proposal only, reachability disclosure required;
+- route distance greater than raw DTE → exclude fallback, no "unreachable" claim;
+- exact equality → may pass the raw-estimate screen but still UNKNOWN reachability;
+- explicit reachability requirement → block fallback;
+- `---`/warning/urgent/unsupported/recalled input → block fallback;
+- report edit/new request/restart/cancel/route or identity revision change → invalidate prior disclosure/consent;
+- known VERIFIED NOT_SUPPORTED or G1 conflict → exclude;
+- active trip / cheapest / ceiling / price-constrained → no ordinary exception;
+- D-041 opening UNKNOWN → both disclosures compose without turning either UNKNOWN into VERIFIED;
+- missing/failed disclosure, early/mismatched confirmation, unknown policy/client version → block;
+- all-default runtime stays disabled and every result remains `execution_authorized=false`.
+
+
 ## Current G1-B official-manual reading result — D-042
 
 **G1-B OPEN: no sufficient applicable OEM numeric overestimate bound obtained.** §16 records newly readable official YP 2018/2019 DTE originals, page-specific non-B numbers and the remaining cover/edition limitation. §15's earlier inaccessible-body finding is historical; its independent-reference calibration proposal remains unexecuted. G1-A remains CLOSED; B..G OPEN; live registry EMPTY. D-041 offline core/461-test PASS preserved; no runtime change.
