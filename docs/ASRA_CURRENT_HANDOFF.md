@@ -1,38 +1,35 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-051 Opinet success + negative wire semantics captured, 2026-09-22
+## Current authoritative handoff — D-053 G2 bounded source PASS → G4 control-point qualification, 2026-09-22
 
-- Issued Opinet general/free key is securely stored in `asra/fuel/opinet/dev`, credential_state=READY.
-- Live authenticated success using request parameter `code`:
-  - `avgAllPrice.do`: HTTP 200, 5 rows, products `B027,B034,C004,D047,K015`, D047 present.
-  - `detailById.do?id=A0010207`: HTTP 200, 1 station, 3 OIL_PRICE rows, products `B027,B034,D047`, D047 present.
-  - OIL_PRICE fields observed: `PRICE,PRODCD,TRADE_DT,TRADE_TM`.
-- Negative live fixtures:
-  - valid key + nonexistent station ID → HTTP 200 / RESULT.OIL=[].
-  - dummy invalid key + avgAllPrice → HTTP 200 / RESULT.OIL=[].
-- Therefore `HTTP 200 + RESULT.OIL=[]` is **AMBIGUOUS_EMPTY** and can never prove auth success, station absence, product absence or closure.
-- Public Opinet docs still name `certkey`; current issued service was empirically qualified with `code`. Treat this as an explicit provider-contract divergence.
-- **G2-E bounded DEV entitlement evidence = PASS** for the issued key + tested general endpoints.
-- **G2-W avg/detail bounded DEV decoder semantics = PASS.**
-- **G2-R remains OPEN** for external beta/production/commercial/cross-provider rights.
-- Full live source discovery is not yet ready because `aroundAll.do` has not produced a positive authenticated result under the qualified `code` credential path.
-- D047 presence means only Opinet-listed diesel FEATURE_MATCH; no stock/open/reachability/successful-refuelling claim.
-- D-045 active-trip Fuel behavior remains authoritative and unimplemented.
-- Fuel execution remains OFF. No Android/backend runtime change, new CI or deployment occurred.
+- D-052 completed bounded Opinet live source/wire readiness for private DEV:
+  - avgAllPrice positive authenticated wire PASS,
+  - detailById positive authenticated wire PASS,
+  - negative ambiguous-empty behavior captured,
+  - aroundAll positive authenticated discovery PASS for B027 and D047.
+- Real aroundAll evidence: HTTP 200, 54 rows for B027 and 54 rows for D047; all rows had UNI_ID; observed fields DISTANCE/GIS_X_COOR/GIS_Y_COOR/OS_NM/POLL_DIV_CD/PRICE/UNI_ID.
+- Opinet live request credential parameter `code` is empirically qualified for this issued general key. Public docs still show `certkey`; keep the divergence explicit.
+- `HTTP 200 + RESULT.OIL=[]` remains AMBIGUOUS_EMPTY and cannot prove auth success or business absence.
+- Bounded G2 source/wire prerequisite for G4 = PASS.
+- G2-R production/commercial/cross-provider rights remain OPEN.
+- Fuel execution remains OFF; no runtime adapter/Android integration was enabled.
 
-### NEXT EXACT TASK
+### G4 frontier
 
-Run one sanitized PowerShell `aroundAll.do` probe using:
-- the issued real key,
-- empirically qualified credential parameter `code`,
-- `out=json`,
-- official example KATEC coordinate,
-- `prodcd=B027` first to prove discovery transport,
-- then optionally D047 only if B027 succeeds in the same script,
-- print only HTTP status, station count and field names/product codes,
-- no user/current location, no raw payload/key.
+Official Opinet interfaces call station coordinates **KATEC**. Kakao Local conversion supports `WGS84/WCONGNAMUL/CONGNAMUL/WTM/TM/KTM/UTM/BESSEL/WKTM/WUTM`, with no KATEC enum.
 
-If a positive station list is observed, close the bounded G2 live discovery wire slice and move immediately to G4 station identity/entrance qualification.
+Therefore do not assume KATEC=KTM/TM.
+
+Current NEXT EXACT TASK is one sanitized local PowerShell control-point probe using the already stored `ASRA_KAKAO_REST_API_KEY`:
+1. resolve five Opinet-published road-address controls to Kakao WGS84;
+2. transform each Opinet KATEC pair through every Kakao-supported coordinate enum;
+3. calculate residual metres to the Kakao address point;
+4. print only sanitized per-enum residuals and address-result counts;
+5. determine whether one enum is consistently compatible across Seoul/Chungju/Gumi.
+
+No Opinet key needed for this task. No Kakao key may be printed. No recommendation/navigation/activation.
+
+After results, decide the G4 CRS candidate and proceed to unique Opinet↔Kakao station identity, then entrance/route target binding.
 
 Exactly one active task.
 
