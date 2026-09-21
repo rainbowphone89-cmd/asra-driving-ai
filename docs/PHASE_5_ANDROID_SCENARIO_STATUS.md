@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **OFFICIAL RESTROOM EVIDENCE v0.5.4 PHYSICAL SAFE-BLOCK PASS / POSITIVE OFFICIAL MATCH PATH PENDING**
+Status: **AUTHORITATIVE RESTROOM CANDIDATE BRIDGE v0.5.5 IMPLEMENTED / CI PASS / PHYSICAL PENDING**
 
 ## Phase 5 contract
 
@@ -599,4 +599,45 @@ The next slice must keep the same Evidence Broker and reverse the discovery emph
 
 Do not hard-code the current coordinate, city, `장수고속주유소 화장실`, or any facility. Do not relax strong identity matching merely to force a positive result.
 
-NEXT EXACT TASK: implement this authoritative-restroom candidate bridge, preserve all existing fail-closed tests, run Android CI, then build/install the next version and repeat `화장실 급해`. A positive path may only expose confirmation=REQUIRED after all required evidence is VERIFIED.
+## v0.5.5 authoritative-restroom candidate bridge — implemented
+
+Implementation commit: `f06c9a1db798b42c9cf307cb35b9e0e9e7a396fd`.
+
+Pipeline:
+1. Kakao coordinate-to-region resolves current administrative locality from current WGS84.
+2. LOCALDATA public-restroom rows are filtered to that locality.
+3. Only official public/open/shared rows whose opening-time evidence is VERIFIED and currently satisfied are retained.
+4. Each retained official facility is resolved by official address first, then a strict name+address Kakao fallback.
+5. Resolved coordinates are distance-bounded to 10 km; 5 km candidates are preferred when available.
+6. Up to 15 candidates are ranked by real Kakao Mobility driving ETA.
+7. Evidence Broker combines official ACCESS_POLICY/OPEN_NOW with REAL_PLACE/FEATURE_MATCH/DRIVING_ETA.
+8. Confirmation becomes REQUIRED only if every required evidence item is VERIFIED; KNSDK still waits for explicit `네`.
+
+No facility/location hard-coding and no relaxed identity match were introduced.
+
+CI:
+- GitHub Actions run `35556259871`: PASS,
+- Android build step: PASS,
+- artifact upload: PASS,
+- artifact `ASRA-debug-v0.5.5`,
+- artifact digest SHA-256 `52e10752e3e97cf231a8965073864613813c5089a2ad20a991528c92c9604b84`.
+
+### v0.5.5 physical gate
+
+Build/install v0.5.5 and say `화장실 급해`.
+
+Positive PASS requires:
+- scenario_adapter=PUBLIC_RESTROOM,
+- official_local_rows > 0,
+- official_open_rows > 0,
+- coordinate_resolved_count > 0,
+- at least one real routeable candidate,
+- official_match=true,
+- evidence_verified includes REAL_PLACE,FEATURE_MATCH,ACCESS_POLICY,OPEN_NOW,DRIVING_ETA,
+- evidence_missing=NONE,
+- confirmation=REQUIRED,
+- execution=BLOCKED_SCENARIO_CONFIRMATION.
+
+Do not say `네` until those fields are visible. If no currently-open official facility can be resolved/routed, confirmation must remain NOT_ALLOWED and execution blocked; that is a safe negative result rather than permission to weaken matching.
+
+NEXT EXACT TASK: physical Android v0.5.5 gate only.
