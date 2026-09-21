@@ -9,7 +9,7 @@ Branch: main
 
 ## Current Phase
 
-**ANDROID TRACK — PHASE 5 IN PROGRESS / AUTHORITATIVE RESTROOM CANDIDATE BRIDGE v0.5.5 CI PASS / PHYSICAL PENDING**  
+**ANDROID TRACK — PHASE 5 IN PROGRESS / v0.5.5 COORDINATE BRIDGE SAFE-BLOCK / v0.5.6 ADDRESS CANONICALIZATION CI PASS / PHYSICAL PENDING**  
 **iOS TRACK — DEFERRED UNTIL ANDROID V1 COMPLETE (D-017)**
 
 Android Phase1 foundation is complete. Android Phase2 milestone 1 is physically verified. Milestone 2 place/address search and real guidance are physically verified. The non-guidance manual-pan camera recenter issue discovered during device testing is now classified as a non-blocking UX item, because the V1 plan is voice-first and does not require a dedicated manual map-recenter control to advance Phase2. Active-guidance tracking is healthy and returns to current-position tracking after manual pan/zoom idle. Phase2 milestone 3 reroute is physically verified: the device announced route recalculation and applied a new route. Phase2 milestone 4 status is corrected: the previously observed successful end was destination-arrival completion, not the explicit ASRA stop button. On v0.2.6, pressing the active `길안내 종료 · 목적지` button did not actually cancel route guidance. v0.2.9 physically verified the complete explicit stop/restart cycle: active guidance cancels immediately, destination search is restored, a different destination can be selected, and a new guidance session starts normally from KNNaviView safe-driving mode via guideNewDestinations(...). Milestone 4 is closed PASS. Phase2 milestone 5 cold-restart stale-state reconciliation is physically verified: force-stop/relaunch returned to a coherent non-guidance state, search worked, and a fresh guidance session started. Previous-route resume after process death is still not claimed. Phase2 milestone 6 waypoint routing is physically verified: one searched waypoint was selected, a final destination was selected, the route was generated through the waypoint, and guidance started. Arrival completion is also physically evidenced from the earlier real destination-arrival test. Phase2 milestone 7 route-priority is physically verified: 시간 우선 was selected, shown in the route summary, and real guidance started normally. Android Phase2 is therefore closed for the Android-first gate. Previous-route resume after process death remains unclaimed but is non-blocking because clean cold-restart reconciliation and fresh-session recovery are physically proven. Phase3 milestone 1 is physically verified on v0.3.0: after an initial transient voice-input failure, a retry recognized `풍기역으로 가자`, TTS audibly replied `인식했습니다. 풍기역으로 가자`, and the UI showed STT recognized / TTS playback requested. Faster speech occasionally produced a semantic recognition error such as `풍경으로 가자`; that is recorded as an STT quality/robustness issue for later voice benchmarking, not a plumbing failure and not something to hard-code around. Phase3 milestone 2 baseline coexistence is physically verified on v0.3.1: STT recognized speech, TTS output was audible, and KNSDK guidance remained active throughout. The stronger overlap/preemption condition (Kakao navigation prompt arriving while ASRA is listening or speaking) is marked NOT OBSERVED and deferred to later real-driving Phase3/Phase8 QA; no PASS is inferred. Development proceeds without blocking on that timing-dependent event. Phase3 milestone 4 local latency baseline is physically measured and accepted. Three user-reported speech-end→STT samples were 147/123/138 ms. Three additional video-recorded trials showed mic-ready 87/77/73 ms, speech-end→STT 111/142/130 ms, STT→TTS audible-start 13/17/13 ms, and speech-end→audible-TTS 124/159/144 ms. Across all six STT samples the mean is about 132 ms (111–147 ms range). These are local callback timings only, not final AI useful-response latency. Phase3 milestone 5 user barge-in is physically verified on v0.3.3: pressing voice I/O during active ASRA TTS immediately stopped the first utterance, the new phrase was recognized, and a fresh TTS acknowledgement played. Phase3 milestone 6 Android audio focus is physically verified on v0.3.4: background media ducked while ASRA TTS spoke, recovered when ASRA released focus, and TTS remained normal without competing media. Android Phase3 is closed for the Android-first gate with navigation-prompt overlap, Bluetooth/HFP/A2DP, call, background/screen-off, and noisy-cabin edge cases explicitly deferred to later real-driving Phase8 regression. Phase4 milestone 1 is physically verified on v0.4.0: `풍기역으로 가자` produced ActionSchema v1.0, NAVIGATE_TO, destination_query=풍기역, validation=VALID, and navigation correctly remained blocked. Phase4 milestone 2 is physically verified on v0.4.1: `풍기역으로 가자` produced search=RESOLVED, candidate_count=5, proposed_candidate=풍기역, confirmation=REQUIRED, execution=BLOCKED_M2, and the first candidate shown was the real 풍기역. No navigation started. Phase4 milestone 3 is physically verified on v0.4.2: after `풍기역으로 가자`, saying `네` started real guidance to the proposed 풍기역, while saying `아니` cancelled without starting guidance. This establishes the first complete speech → ActionSchema → validation → provider candidate → explicit confirmation → real navigation path. Phase4 milestone 4 address-form voice E2E is physically verified on v0.4.2: `조암로 72-39까지 안내해줘` produced destination_query=`조암로 72-39`, resolved the exact `경북 영주시 조암로 72-39` candidate with confirmation required, and `네` started real guidance to that address. Phase4 milestone 5 standard-Korean variants are physically verified on v0.4.2: `영주역 가줘` and `풍기역 길 안내해줘` both produced the intended NAVIGATE_TO destination, resolved the intended station as the proposed candidate, remained confirmation-gated, and answering `아니` cancelled without starting guidance. Phase4 milestone 6 hesitation/filler handling is physically verified on v0.4.3: `음... 그... 풍기역으로 가자` normalized to destination_query=`풍기역`, resolved the real 풍기역 candidate, and remained confirmation-gated. An extra stress test (`음 그 저기 있잖아 그 풍기에 있는 풍기역으로 가자`) exposed the next boundary: STT produced a long contextual destination string and search returned NO_CANDIDATE. This does not invalidate M6. Phase4 milestone 7 contextual location qualification is physically verified on v0.4.4: the device displayed ActionSchema v1.1 with a clean station destination_query, a locality_hint, search=RESOLVED, the intended station as proposed_candidate, confirmation=REQUIRED, and execution=BLOCKED_M2. This proves the context hint influences candidate ranking without bypassing confirmation. Phase4 milestone 8 exposed the intended stopping point for the deterministic parser: `영주역 좀 가줘` became destination_query=`영주역 좀`, provider search returned NO_CANDIDATE, and execution remained blocked. Per MASTER/Phase4 design, ASRA will not continue adding phrase-by-phrase regex patches. The deterministic parser is now retained as a fallback/fixture. Phase4 milestone 9 implements the real Model Interpreter v1 ahead of ActionSchema: server-side GPT-5.6 Luna for simple intent/parameters with optional GPT-5.6 Terra escalation, strict structured output, then the existing Android local validator → Kakao candidate resolution → explicit confirmation → device-local navigation execution. OpenAI API keys remain server-side; v1 sends transcript text only and does not send raw audio, GPS coordinates, Kakao candidates, or route objects. Local debug builds use explicit post-build zipalign/apksigner signing. The manual-signing path consumes app-debug-unsigned.apk. The official local workspace is C:\ASRA; removable D: is retired from ASRA development.
@@ -396,3 +396,50 @@ For ASRA physical-device testing, do not assume ADB/USB installation. The user's
 
 ADB/USB may be used only if the user explicitly chooses it later. The current v0.5.5 gate therefore requires local sync/build only; installation remains manual on-device.
 
+## v0.5.5 physical result — coordinate bridge blocked
+
+The manually installed signed v0.5.5 APK was tested on the Android device with `화장실 급해`.
+
+Observed final state:
+- ActionSchema v1.3 / RESOLVE_SCENARIO / TOILET_FASTEST,
+- official_locality=`경상북도 영주시 상망동`,
+- official_local_rows=184,
+- official_open_rows=179,
+- coordinate_resolved_count=0,
+- search=NO_ROUTEABLE_CANDIDATE,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_NO_CANDIDATE.
+
+Classification:
+- current-location → administrative-locality resolution: PASS,
+- official LOCALDATA load/locality filtering: PASS,
+- official access/open-now filtering: PASS (179 currently eligible rows reported),
+- official facility → Kakao coordinate bridge: FAIL / zero candidates resolved into the 10 km execution set,
+- execution safety: PASS; no confirmation/navigation was allowed.
+
+CloudWatch in the same 12:25 KST physical window confirmed the request used the live model backend:
+- Luna 941/131/1072 tokens, 3420 ms,
+- Terra 961/131/1092 tokens, 2129 ms,
+- combined RESOLVE_SCENARIO 1902/262/2164 tokens, 2 attempts, 5568 ms.
+
+Post-test code inspection found a concrete address canonicalization defect in the Android Kakao bridge: the official provider canonicalized Korean administrative aliases, but `KakaoLocalSearchClient` compared address strings without the same alias normalization. Existing project evidence already contains Kakao-style `경북 영주시 ...` addresses while the official locality/data use `경상북도 ...`. This can cause otherwise equivalent addresses to fail the strict identity check.
+
+## v0.5.6 — official/Kakao address canonicalization
+
+Android v0.5.6 / versionCode 35 fixes the bridge without weakening evidence rules:
+- Korean province/metropolitan abbreviations are canonicalized before official/Kakao address comparison,
+- strict name/address identity checks remain,
+- `coordinate_lookup_count` is now separated from the in-range `coordinate_resolved_count`,
+- `official_probe_rows` is exposed so the next physical result can distinguish source rows, geocoding success and 10 km range filtering,
+- no location/facility hard-coding was added,
+- Evidence Broker, explicit confirmation and KNSDK execution boundaries are unchanged.
+
+Implementation commits:
+- `ea82d211062b1c76a2b331c7d0fb8749c7aee3bb` — address canonicalization + v0.5.6 diagnostics/version,
+- `db190ce11fd31ed00c47458343bda5311609c216` — provider User-Agent alignment.
+
+GitHub Actions run `35557716916`: PASS.
+Artifact: `ASRA-debug-v0.5.6`.
+Artifact SHA-256: `456f5d8e14bdce747db18814ba51efb1e41948e0c50344a7657ab557781fc9fd`.
+
+NEXT EXACT TASK: sync `C:\ASRA` to main, build the signed v0.5.6 APK with the existing PowerShell build script, manually copy it to the phone Downloads folder and install it, then say `화장실 급해`. Do not say `네` until the result is visible. Return the full result screen. The key new fields are `official_probe_rows`, `coordinate_lookup_count`, and `coordinate_resolved_count`.
