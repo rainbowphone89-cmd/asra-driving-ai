@@ -192,21 +192,25 @@ function now(overrides={}){
   return {epoch_ms:NOW+1_000,elapsed_ms:11_000,clock_session_id:"boot-a",...overrides};
 }
 
+function pick(overrides,key,fallback){
+  return Object.prototype.hasOwnProperty.call(overrides,key) ? overrides[key] : fallback;
+}
+
 function evalDetour(overrides={}){
   return evaluateDetour({
-    active:overrides.active??active(),
-    baseline:overrides.baseline??baseline(),
-    via:overrides.via??via(),
-    baselineContext:overrides.baselineContext??context(),
-    viaContext:overrides.viaContext??context(),
+    active:pick(overrides,"active",active()),
+    baseline:pick(overrides,"baseline",baseline()),
+    via:pick(overrides,"via",via()),
+    baselineContext:pick(overrides,"baselineContext",context()),
+    viaContext:pick(overrides,"viaContext",context()),
     allowSynthetic:true,
-    routeProfile:overrides.routeProfile??routeProfile,
-    freshnessPolicy:overrides.freshnessPolicy??freshnessPolicy,
-    uncertaintyPolicy:overrides.uncertaintyPolicy??uncertaintyPolicy,
-    numericPolicy:overrides.numericPolicy??numericPolicy,
-    now:overrides.now??now(),
-    destinationEquivalenceCertificate:overrides.destinationEquivalenceCertificate??null,
-    insertionPolicy:overrides.insertionPolicy??insertionPolicy,
+    routeProfile:pick(overrides,"routeProfile",routeProfile),
+    freshnessPolicy:pick(overrides,"freshnessPolicy",freshnessPolicy),
+    uncertaintyPolicy:pick(overrides,"uncertaintyPolicy",uncertaintyPolicy),
+    numericPolicy:pick(overrides,"numericPolicy",numericPolicy),
+    now:pick(overrides,"now",now()),
+    destinationEquivalenceCertificate:pick(overrides,"destinationEquivalenceCertificate",null),
+    insertionPolicy:pick(overrides,"insertionPolicy",insertionPolicy),
   });
 }
 
