@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Inspected main: 940ca6c27565db51338b7e4bd045e3b93119d265
-Status: **DESIGN FROZEN / LIVE PRICE QUALIFICATION OPEN / NO IMPLEMENTATION**
+Status: **DESIGN FROZEN / FUEL-G5-A OFFLINE EVALUATOR CI PASS / LIVE PRICE QUALIFICATION OPEN**
 Design role: Astra Medium per execution plan; not a runtime model-execution attestation.
 
 ## 1. Scope and decision
@@ -361,3 +361,25 @@ Later Sol Work runs the 64-case matrix plus existing backend and Android regress
 Latest main matched supplied 940ca6c. Twelve requested documents retrieved in order, current handoff/contract changes and relevant G2/G4 code/schema inspected. No AGENTS.md in repository tree. Existing CI 35583326083 SUCCESS at 2b706affeffc4a8527104ae33b2b00695af47e9f; comparison to inspected main is docs-only. Existing 159 backend tests and Android unit/build PASS preserved. G5 tests are planned, not executed. Documentation-only changes do not trigger current workflow path filters.
 
 AWS Core successfully read only STS identity, existing CloudFormation stack and Lambda metadata: account 068542298465, ap-northeast-2, asra-model-interpreter-dev UPDATE_COMPLETE, Lambda Active/Successful. No secret-value/log reads, invocations, provider calls, deployment or mutation.
+
+## 17. FUEL-G5-A implementation verification
+
+The authorized offline price qualification/cohort/coverage slice is implemented without live provider access.
+
+Executable artifacts:
+- `backend/src/providers/price-qualification-contract.mjs`,
+- `backend/test/price-qualification-contract.test.mjs`,
+- `shared/contracts/fuel-price-qualification-evidence.schema.json`.
+
+The runtime price registry remains EMPTY/DISABLED. Synthetic source, basis, freshness, identity and coverage approvals require explicit test context and cannot establish live price authority.
+
+Implemented mechanics include typed source-time intervals, exact decimal/product/basis validation, G4 revision-bound certificates, earliest-deadline freshness, immutable update/conflict reconciliation, per-candidate ceiling truth, complete D/E/X/U coverage, coherent scoped cheapest assessment, qualified tie handling and price-bearing bundle invalidation. Optimization outputs remain diagnostics only with authorization=false.
+
+G5-T01..G5-T64 are executable. Initial CI run `35587252450` found two fixture-only deadline errors (T10/T12): retrieval expiry was earlier than the source-age boundary that the cases intended to isolate. The fixtures were corrected; production freshness logic remained conservative and unchanged.
+
+Final CI run `35587350090` passed:
+- 223 backend tests / 223 pass / 0 fail,
+- all existing Android unit regressions,
+- Android debug build/upload.
+
+This closes **FUEL-G5-A offline engineering only**. G5-S/B/F/C/U/I/R remain OPEN. No actual price is qualified, no cheapest/ceiling recommendation is authorized, and no live source-time/timezone/freshness/payment-basis/domain-completeness claim is made.
