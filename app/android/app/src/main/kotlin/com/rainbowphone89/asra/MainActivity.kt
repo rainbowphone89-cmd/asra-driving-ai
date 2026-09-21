@@ -51,6 +51,7 @@ import com.rainbowphone89.asra.action.LocalVoiceActionParser
 import com.rainbowphone89.asra.action.LocalVoiceConfirmationParser
 import com.rainbowphone89.asra.action.ModelInterpreterClient
 import com.rainbowphone89.asra.action.ScenarioAdapter
+import com.rainbowphone89.asra.action.ScenarioEvidenceBroker
 import com.rainbowphone89.asra.action.ScenarioEvidenceRequirement
 import com.rainbowphone89.asra.action.ScenarioExecutionPlanner
 import com.rainbowphone89.asra.action.VoiceAction
@@ -976,14 +977,14 @@ class MainActivity : AppCompatActivity(),
 
         voiceView.text = voiceView.text.toString() +
             "\nscenario_adapter=" + (executionPlan.adapter?.name ?: "NONE") +
-            "\nevidence_missing=" + formatEvidenceSet(executionPlan.missingEvidence)
+            "\nevidence_required=" + formatEvidenceSet(scenario.evidenceRequired)
 
         when (executionPlan.adapter) {
             ScenarioAdapter.PUBLIC_RESTROOM ->
-                resolvePhase5ToiletScenario(action, executionPlan.missingEvidence)
+                resolvePhase5ToiletScenario(action)
 
             ScenarioAdapter.GENERIC_PLACE_SEARCH ->
-                resolvePhase5GenericPlaceScenario(action, executionPlan.missingEvidence)
+                resolvePhase5GenericPlaceScenario(action)
 
             null -> {
                 pendingVoiceAction = null
@@ -1001,7 +1002,6 @@ class MainActivity : AppCompatActivity(),
 
     private fun resolvePhase5ToiletScenario(
         action: VoiceAction,
-        missingEvidence: Set<ScenarioEvidenceRequirement>,
     ) {
         val current = lastLocation
 
@@ -1089,8 +1089,21 @@ class MainActivity : AppCompatActivity(),
                     renderPhase5ToiletCandidates(ranked)
 
                     val proposed = ranked.first()
+                    val scenario = action.scenarioPlan
+                        ?: return@onSuccess
+                    val evidence = ScenarioEvidenceBroker.assess(
+                        scenario = scenario,
+                        adapter = ScenarioAdapter.PUBLIC_RESTROOM,
+                        realPlaceVerified = true,
+                        drivingEtaVerified = true,
+                        featureMatchVerified = true,
+                        accessPolicyVerified = false,
+                        openNowVerified = false,
+                        qualityVerified = false,
+                    )
+                    val missingEvidence = evidence.missingRequired
 
-                    if (missingEvidence.isNotEmpty()) {
+                    if (!evidence.executable) {
                         pendingVoiceAction = null
                         pendingVoiceCandidates = emptyList()
                         statusView.text = "PHASE5 · 후보 발견 · 필수 근거 미검증으로 실행 차단"
@@ -1106,6 +1119,7 @@ class MainActivity : AppCompatActivity(),
                             append("\nproposed_candidate=").append(proposed.candidate.name)
                             append("\nproposed_eta_seconds=").append(proposed.durationSeconds)
                             append("\nproposed_route_distance_m=").append(proposed.routeDistanceMeters)
+                            append("\nevidence_verified=").append(formatEvidenceSet(evidence.verified))
                             append("\nevidence_missing=").append(formatEvidenceSet(missingEvidence))
                             append("\nconfirmation=NOT_ALLOWED")
                             append("\nexecution=BLOCKED_SCENARIO_EVIDENCE")
@@ -1164,7 +1178,6 @@ class MainActivity : AppCompatActivity(),
 
     private fun resolvePhase5GenericPlaceScenario(
         action: VoiceAction,
-        missingEvidence: Set<ScenarioEvidenceRequirement>,
     ) {
         val scenario = action.scenarioPlan
         val current = lastLocation
@@ -1227,8 +1240,21 @@ class MainActivity : AppCompatActivity(),
 
                     renderPhase5GenericCandidates(ranked)
                     val proposed = ranked.first()
+                    val plan = scenario
+                        ?: return@onSuccess
+                    val evidence = ScenarioEvidenceBroker.assess(
+                        scenario = plan,
+                        adapter = ScenarioAdapter.GENERIC_PLACE_SEARCH,
+                        realPlaceVerified = true,
+                        drivingEtaVerified = true,
+                        featureMatchVerified = false,
+                        accessPolicyVerified = false,
+                        openNowVerified = false,
+                        qualityVerified = false,
+                    )
+                    val missingEvidence = evidence.missingRequired
 
-                    if (missingEvidence.isNotEmpty()) {
+                    if (!evidence.executable) {
                         pendingVoiceAction = null
                         pendingVoiceCandidates = emptyList()
                         statusView.text = "PHASE5 · 후보 발견 · 필요한 근거 부족으로 실행 차단"
@@ -1242,6 +1268,7 @@ class MainActivity : AppCompatActivity(),
                             append("\neta=RESOLVED")
                             append("\ncandidate_count=").append(ranked.size)
                             append("\nproposed_candidate=").append(proposed.candidate.name)
+                            append("\nevidence_verified=").append(formatEvidenceSet(evidence.verified))
                             append("\nevidence_missing=").append(formatEvidenceSet(missingEvidence))
                             append("\nconfirmation=NOT_ALLOWED")
                             append("\nexecution=BLOCKED_SCENARIO_EVIDENCE")
