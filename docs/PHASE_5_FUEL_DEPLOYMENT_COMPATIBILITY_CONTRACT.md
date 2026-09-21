@@ -378,3 +378,13 @@ G8-T01..G8-T80 are executable. Final CI run `35605214142` passed:
 - Android debug build/upload.
 
 This closes **FUEL-G8-A offline engineering only**. G8-W/C/N/F/L/R/T/D/X remain OPEN and no live deployment/activation compatibility is claimed.
+
+## 18. D-041 applicability-policy offline compatibility verification — 2026-09-21
+
+The new `fuel-operating-applicability.v1` decision contract is implemented only as an offline certified-policy candidate. It is not registered as a live negotiated bundle, Android broker contract, server feature flag or provider endpoint.
+
+The implementation fails closed on unknown policy/client support or absent controls, keeps explicit operating requirements additive, binds disclosure and confirmation to generation/revisions, invalidates on restart or relevant input/route/identity/operating/policy/backend change, and keeps every result `execution_authorized=false`. Qualified closures/conflicts are never downgraded to optional UNKNOWN. Price/POI/route evidence cannot be promoted to operating evidence.
+
+GitHub Actions run `35616843404` succeeded at `0db97f9057b04fc828ef27289d64b730b00a5aa3`: backend **461 PASS / 0 FAIL**, Android unit PASS and debug build/upload PASS. G8-C/X remain OPEN because no Android runtime adapter, physical disclosure/confirmation test, authenticated negotiation, feature activation or execution-race protocol exists. All live flags/registries remain OFF.
+
+
