@@ -243,3 +243,12 @@ Phase5 no longer grows one model Action per human need. v0.5.2 introduces a gene
 Luna/Terra propose the plan. Local code maps required evidence to available tool capabilities. A scenario can only become executable when every required real-world fact is verified by tools/data. Missing evidence blocks confirmation and KNSDK execution.
 
 This directly implements MASTER's `Situation/request → ASRA determines destination and executes navigation` while preserving `Natural Language → Structured Action Schema → Validation/Safety → Tool execution`.
+
+
+## v0.5.2 verification
+
+- GitHub Actions run `35549248507`: PASS.
+- AWS stack `asra-model-interpreter-dev`: UPDATE_COMPLETE.
+- Lambda `asra-model-interpreter-dev`: Active / successful.
+- Runtime contract: ActionSchema v1.3 / RESOLVE_SCENARIO.
+- Next gate is physical Android evidence only; no additional code is required before that test.
