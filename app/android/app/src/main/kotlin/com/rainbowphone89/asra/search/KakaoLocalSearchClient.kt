@@ -27,6 +27,40 @@ object KakaoLocalSearchClient {
     private const val KEYWORD_SIZE = 15
     private const val RETURN_SIZE = 5
 
+    private val PUBLIC_TOILET_QUERIES = listOf(
+        "공중화장실",
+        "개방화장실",
+        "공용화장실",
+        "화장실",
+    )
+
+    private val PUBLIC_TOILET_TOKENS = listOf(
+        "공중화장실",
+        "개방화장실",
+        "공용화장실",
+        "공공화장실",
+        "화장실",
+    )
+
+    private val PRIVATE_ACCESS_TOKENS = listOf(
+        "모텔",
+        "호텔",
+        "숙박",
+        "펜션",
+        "게스트하우스",
+        "여관",
+        "음식점",
+        "카페",
+        "주점",
+        "술집",
+        "노래방",
+        "마사지",
+        "미용",
+        "학원",
+        "병원",
+        "의원",
+    )
+
     fun search(
         query: String,
         originLongitude: Double,
@@ -80,6 +114,41 @@ object KakaoLocalSearchClient {
             radiusMeters = radiusMeters,
             size = KEYWORD_SIZE,
         )
+    }
+
+    fun searchPublicToiletCandidates(
+        originLongitude: Double,
+        originLatitude: Double,
+        radiusMeters: Int,
+        restApiKey: String,
+    ): List<PlaceCandidate> {
+        require(restApiKey.isNotBlank()) { "Kakao REST API 키가 비어 있습니다." }
+        require(radiusMeters in 1..20_000) { "검색 반경은 1~20000m 범위여야 합니다." }
+
+        val deduped = linkedMapOf<String, PlaceCandidate>()
+
+        PUBLIC_TOILET_QUERIES.forEach { query ->
+            searchKeyword(
+                query = query,
+                originLongitude = originLongitude,
+                originLatitude = originLatitude,
+                restApiKey = restApiKey,
+                sort = "distance",
+                radiusMeters = radiusMeters,
+                size = KEYWORD_SIZE,
+            )
+                .filter(::isExplicitPublicToiletCandidate)
+                .forEach { candidate ->
+                    deduped.putIfAbsent(candidate.id, candidate)
+                }
+        }
+
+        return deduped.values
+            .sortedWith(
+                compareBy<PlaceCandidate> { it.distanceMeters ?: Int.MAX_VALUE }
+                    .thenBy { it.providerRank },
+            )
+            .take(KEYWORD_SIZE)
     }
 
     private fun searchKeyword(
@@ -227,6 +296,14 @@ object KakaoLocalSearchClient {
                 compact.contains("면") ||
                 compact.contains("리")
         return hasNumber && hasAddressToken
+    }
+
+    private fun isExplicitPublicToiletCandidate(candidate: PlaceCandidate): Boolean {
+        val combined = (candidate.name + " " + candidate.categoryName).lowercase()
+
+        if (PRIVATE_ACCESS_TOKENS.any(combined::contains)) return false
+
+        return PUBLIC_TOILET_TOKENS.any(combined::contains)
     }
 
     private fun normalize(value: String): String =
