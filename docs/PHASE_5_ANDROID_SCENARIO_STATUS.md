@@ -335,3 +335,30 @@ This test deliberately proves that ASRA no longer treats a plausible place as a 
 - Lambda description: `ASRA Phase5 generic scenario interpreter`.
 - Direct `/health` handler verification: 200.
 - OpenAI key remains only in Secrets Manager.
+
+
+## v0.5.2 first physical attempt — backend schema rejection
+
+The installed v0.5.2 APK itself built and signed successfully, but the first physical ScenarioPlan calls failed at the backend/model boundary:
+
+- `화장실이 급해` → MODEL_BACKEND pending → MODEL_ERROR / BLOCKED_MODEL_ERROR.
+- `감자탕 먹고 싶다` → MODEL_BACKEND pending → MODEL_ERROR / BLOCKED_MODEL_ERROR.
+
+CloudWatch at the matching 10:06–10:07 KST window recorded:
+- `openai_invalid_json_schema`
+for each failed request.
+
+Root cause:
+The v1.3 Structured Outputs schema used JSON Schema `uniqueItems` on ScenarioPlan arrays. OpenAI Structured Outputs supports only a JSON Schema subset, and `uniqueItems` is not supported. The provider therefore rejected the schema before Luna could interpret the utterance.
+
+Fix:
+- removed unsupported `uniqueItems` from the provider-facing schema,
+- preserved uniqueness as deterministic backend validation using JavaScript Set checks,
+- added regression coverage for duplicate scenario array values,
+- GitHub Actions run `35550057709`: PASS for the provider-schema fix,
+- GitHub Actions run `35550081017`: PASS for the local uniqueness regression test,
+- AWS `asra-model-interpreter-dev` redeployed with the corrected schema,
+- CloudFormation: UPDATE_COMPLETE,
+- Lambda: Active / successful.
+
+No Android code change is required for this correction. The already-installed v0.5.2 can be retested against the updated backend.
