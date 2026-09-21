@@ -336,9 +336,11 @@ test("G5-T09 bounded overlap can be causal; missing uncertainty policy is UNKNOW
 
 test("G5-T10 refetch with same source time does not reset source deadline", () => {
   const st=sourceTime();
-  const a=evaluatePriceFreshness({sourceTime:st,retrieval:retrieval({upstream_fetched_at_epoch_ms:NOW}),clock:clock(),identityDeadlineEpochMs:NOW+999999,basisDeadlineEpochMs:NOW+999999,authorityDeadlineEpochMs:NOW+999999},freshnessProfile,{allowSynthetic:true});
-  const b=evaluatePriceFreshness({sourceTime:st,retrieval:retrieval({upstream_fetched_at_epoch_ms:NOW+100000}),clock:clock(),identityDeadlineEpochMs:NOW+999999,basisDeadlineEpochMs:NOW+999999,authorityDeadlineEpochMs:NOW+999999},freshnessProfile,{allowSynthetic:true});
+  const policy={...freshnessProfile,max_transport_age_ms:2*60*60_000};
+  const a=evaluatePriceFreshness({sourceTime:st,retrieval:retrieval({upstream_fetched_at_epoch_ms:NOW}),clock:clock(),identityDeadlineEpochMs:NOW+2*60*60_000,basisDeadlineEpochMs:NOW+2*60*60_000,authorityDeadlineEpochMs:NOW+2*60*60_000},policy,{allowSynthetic:true});
+  const b=evaluatePriceFreshness({sourceTime:st,retrieval:retrieval({upstream_fetched_at_epoch_ms:NOW+100000}),clock:clock(),identityDeadlineEpochMs:NOW+2*60*60_000,basisDeadlineEpochMs:NOW+2*60*60_000,authorityDeadlineEpochMs:NOW+2*60*60_000},policy,{allowSynthetic:true});
   assert.equal(a.deadline_epoch_ms,b.deadline_epoch_ms);
+  assert.equal(a.deadline_epoch_ms,st.source_interval_low_epoch_ms+policy.max_source_age_ms);
 });
 
 test("G5-T11 newer publication is not new observation unless semantics say so", () => {
@@ -348,11 +350,12 @@ test("G5-T11 newer publication is not new observation unless semantics say so", 
 
 test("G5-T12 before/at/after earliest deadline is conservative", () => {
   const st=sourceTime();
-  const deadline=st.source_interval_low_epoch_ms+freshnessProfile.max_source_age_ms;
+  const policy={...freshnessProfile,max_transport_age_ms:2*60*60_000};
+  const deadline=st.source_interval_low_epoch_ms+policy.max_source_age_ms;
   const args={sourceTime:st,retrieval:retrieval(),identityDeadlineEpochMs:deadline+100000,basisDeadlineEpochMs:deadline+100000,authorityDeadlineEpochMs:deadline+100000};
-  assert.equal(evaluatePriceFreshness({...args,clock:clock({now_low_epoch_ms:deadline-2,now_high_epoch_ms:deadline-1,now_elapsed_ms:11000})},freshnessProfile,{allowSynthetic:true}).status,EvidenceStatus.VERIFIED);
-  assert.equal(evaluatePriceFreshness({...args,clock:clock({now_low_epoch_ms:deadline,now_high_epoch_ms:deadline,now_elapsed_ms:11000})},freshnessProfile,{allowSynthetic:true}).status,EvidenceStatus.STALE);
-  assert.equal(evaluatePriceFreshness({...args,clock:clock({now_low_epoch_ms:deadline+1,now_high_epoch_ms:deadline+1,now_elapsed_ms:11000})},freshnessProfile,{allowSynthetic:true}).status,EvidenceStatus.STALE);
+  assert.equal(evaluatePriceFreshness({...args,clock:clock({now_low_epoch_ms:deadline-2,now_high_epoch_ms:deadline-1,now_elapsed_ms:11000})},policy,{allowSynthetic:true}).status,EvidenceStatus.VERIFIED);
+  assert.equal(evaluatePriceFreshness({...args,clock:clock({now_low_epoch_ms:deadline,now_high_epoch_ms:deadline,now_elapsed_ms:11000})},policy,{allowSynthetic:true}).status,EvidenceStatus.STALE);
+  assert.equal(evaluatePriceFreshness({...args,clock:clock({now_low_epoch_ms:deadline+1,now_high_epoch_ms:deadline+1,now_elapsed_ms:11000})},policy,{allowSynthetic:true}).status,EvidenceStatus.STALE);
 });
 
 test("G5-T13 clock rollback/session loss invalidates freshness", () => {
