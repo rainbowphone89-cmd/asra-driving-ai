@@ -176,3 +176,5 @@ NEXT EXACT TASK: On the already-installed v0.4.5, repeat `영주역 좀 가줘`,
 
 | Android Phase5 M1 v0.5.0 first physical result | FAIL (ACCESS SEMANTICS) / SAFETY PASS — `화장실이 급해` correctly became FIND_TOILET and real ETA ranking ran, but the only proposed candidate was `아카데미모텔`. A lodging match does not prove permission-free restroom access. confirmation=REQUIRED / execution=BLOCKED_P5_M1 prevented unsafe auto-navigation. |
 | Android Phase5 M1 v0.5.1 public/open-restroom filter | IMPLEMENTED / CI PENDING — private-business matches are excluded and candidates require an explicit restroom/public-open signal before ETA ranking. Opening hours remain explicitly unverified; 24h/open-now verification is still OPEN. |
+
+| Android Phase5 Generic Scenario Resolver v0.5.2 | IMPLEMENTED / CI PHYSICAL GATE PENDING — model contract v1.3 uses RESOLVE_SCENARIO + generic goal/need/features/access/evidence/ranking instead of per-need executable actions. Android ScenarioExecutionPlanner compares required evidence with actual adapter capabilities and blocks confirmation/execution when evidence is missing. |
