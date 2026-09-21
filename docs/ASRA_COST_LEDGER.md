@@ -1,5 +1,14 @@
 # ASRA COST LEDGER
 
+## FUEL-G3 operating availability design delta — 2026-09-21
+
+Documentation/public-source review and AWS Core read-only metadata checks only. No new AWS resources, subscriptions, source applications/contact, credentialed API calls, provider keys, model calls or deployments. Existing infrastructure costs continue.
+
+Operator/chain operational feeds, rights, update SLAs and per-station coverage costs are UNKNOWN; no agreement or polling budget approved. KASI special-day catalogue lists free access, but issued traffic/operational terms need verification and calendar data alone does not satisfy G3. [Official catalogue](https://www.data.go.kr/data/15012690/openapi.do).
+
+Future source acquisition, identity maintenance, exception/heartbeat delivery, route uncertainty validation, cache/log processing and provider polling can incur cost. No per-GPS-tick polling or fixed-cost infrastructure authorized. Next offline evaluator/test slice needs no source key or new AWS resource; future CI charges are separate and not asserted zero. [G3 gates](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md).
+
+
 ## FUEL-G2-A offline implementation delta — 2026-09-21
 
 Offline backend/shared contract code and synthetic tests only. No Opinet account/key, credentialed call, subscription, provider quota consumption, AWS resource/deployment, new egress/NAT, model call, Android provider call or persistent provider cache was introduced.

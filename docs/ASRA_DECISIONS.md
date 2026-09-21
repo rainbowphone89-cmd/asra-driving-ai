@@ -1,5 +1,14 @@
 # ASRA DECISIONS
 
+## D-026 — 2026-09-21 — Fuel schedule, live service and arrival availability remain separate
+
+Freeze [FUEL-G3 operating availability contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md). Authoritative schedule-open is not current pump/product service. Positive OPEN_NOW needs qualified identity, schedule/exceptions and operational coverage; OPEN_AT_ARRIVAL additionally needs evidenced ETA/departure/access/queue/service bounds and a qualified future horizon. Neither implies the other or authorizes navigation alone.
+
+No current authoritative live source/entitlement has been qualified. Selected Opinet price APIs and public Kakao Local POIs cannot close G3. Bare 24-hour labels, web/model summaries, price timestamps and missing closure reports are not positive operational evidence. Conflicts block; an unresolved closure cannot expire into an assumed opening. Unknown numerical policies remain OPEN.
+
+Select only FUEL-G3-A offline evaluator/schema/synthetic tests for subsequent Sol work. No provider implementation, Android wiring or AWS deployment in this design. Preserve toilet/FUEL-01/FUEL-02 and G2-A results, Opinet DISABLED and G1 registry EMPTY. CURRENT_HANDOFF alone owns the exact next task.
+
+
 ## D-025 — 2026-09-21 — FUEL-G2-A offline contract core has no live provider authority
 
 Implement the FUEL-G2 source semantics as a separate non-model backend/shared contract with synthetic tests while keeping runtime Opinet disabled. Synthetic identity/time/freshness approvals are test-only and cannot establish live provider authority.

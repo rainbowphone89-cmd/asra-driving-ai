@@ -1,6 +1,13 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
-## Current status — FUEL-G2 source design, 2026-09-21
+## Current status — FUEL-G3 design frozen, 2026-09-21
+
+Toilet/FUEL-01/FUEL-02 CLOSED PASS and FUEL-G2-A offline CI PASS preserved. [Operating availability contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) separates schedule/current operational status and OPEN_NOW/OPEN_AT_ARRIVAL, with 52 planned synthetic cases.
+
+No qualified live operating source, no approved future-window/freshness policy; no Android code/APK/provider wiring in this Work. Opinet DISABLED, G1 registry EMPTY and actual REACHABILITY UNKNOWN/UNVERIFIED. Fuel recommendation/confirmation/navigation remain blocked. CURRENT_HANDOFF contains the only active next task.
+
+
+## Historical status — FUEL-G2 source design, 2026-09-21
 
 Toilet, FUEL-01 v0.5.10 and FUEL-02 v0.5.11 remain CLOSED PASS. [Opinet source contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) freezes provider/price/identity/freshness boundaries and 42 planned synthetic cases. Live station/price integration remains disabled; no new APK or Android change. Runtime G1 registry remains EMPTY. Missing opening, identity, price-time, entitlement and reachability evidence cannot authorize fuel confirmation/navigation. The only active next task is CURRENT_HANDOFF's offline backend contract slice.
 

@@ -1,6 +1,24 @@
 # ASRA TEST STATUS
 
-## Current verification — FUEL-G2-A offline contract core, 2026-09-21
+## Current verification — FUEL-G3 design, 2026-09-21
+
+| Check | Result / limitation |
+|---|---|
+| Main/documents | 9aec185e4f91662fa299dbe4d6185cf385c4405e confirmed; required docs read in order |
+| Existing gates | Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2-A offline CI PASS preserved, not rerun |
+| G3 design | [Contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) frozen; G3-T01..G3-T52 PLANNED / NOT RUN |
+| Source research | Selected Opinet fields and Kakao Local inspected; no opening/current-state fields. Operator candidates not proven feeds; failed/dynamic source retrievals explicitly recorded |
+| Calendar | KASI official special-day catalogue inspected; calendar alone never proves station hours |
+| Existing CI | 35574456315 SUCCESS at 0e04e2ec1879a2be2c0384ab6eaf2b96ec69d76e; compare to inspected main docs-only |
+| This change | Docs-only; no new CI run under current path filters, no G3 physical/live PASS |
+| AWS Core | Successful read-only identity/stack/Lambda metadata calls; Seoul stack UPDATE_COMPLETE, Lambda Active/Successful |
+| Scope/security | No code/infra change, source call with credentials, secret-value/log read, model invoke or new resources |
+| Live blockers | G3 authority/rights/binding/schedule/operations/freshness/arrival coverage OPEN; existing G1/G2 gates unchanged |
+
+All sections below are historical verification records; their old next-task/pending wording does not override CURRENT_HANDOFF.
+
+
+## Historical verification — FUEL-G2-A offline contract core, 2026-09-21
 
 | Check | Result / limitation |
 |---|---|

@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## Continuity — FUEL-G3 design, 2026-09-21
+
+Section 14's FUEL-G2-A offline implementation/42-case CI PASS is preserved. [G3 availability contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) now specializes opening/arrival evidence and their separate source gates. Selected Opinet APIs were rechecked: no documented operating-hours/current-open field qualifies G3. Premium/custom offerings are not proof of such entitlement.
+
+No source transport, Opinet settings, price semantics or G2 executable code changes. Runtime provider stays DISABLED and all existing live gates remain OPEN. Prior next-slice descriptions are historical; follow only CURRENT_HANDOFF.
+
+
 Date: 2026-09-21
 Inspected main: ae6e814d1cf627a9fa80b13454adfdcaaa76b476
 Status: **DESIGN FROZEN / FUEL-G2-A OFFLINE CORE CI PASS / LIVE ENTITLEMENT AND EVIDENCE GATES OPEN**

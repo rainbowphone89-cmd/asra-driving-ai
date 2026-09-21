@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## Current refinement — FUEL-G3, 2026-09-21
+
+[FUEL-G3 operating availability](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) specializes the OPEN_NOW/OPEN_AT_ARRIVAL rows and G3 gate below. Schedule-open alone is insufficient for actual fuel-service availability: a qualified operational source and complete exceptions are required for positive evidence; arrival additionally needs an evidenced uncertainty/service window and future support horizon.
+
+No live source qualified; no numeric TTL/ETA/service allowance approved. Opinet DISABLED and G1 registry EMPTY. Toilet/FUEL-01/FUEL-02 CLOSED PASS and G2-A offline CI PASS preserved. This is a documentation-only refinement; CURRENT_HANDOFF owns the next offline Sol slice.
+
+
 ## Current refinement — FUEL-G2, 2026-09-21
 
 Toilet/FUEL-01/FUEL-02 are CLOSED PASS. [Opinet source contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) specializes source entitlement, station join, price semantics/freshness, error/privacy/cost boundaries and offline implementation tests. No implementation in this design Work; G1 numeric gates and empty live registry unchanged.

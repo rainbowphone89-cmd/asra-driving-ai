@@ -1,6 +1,25 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G2-A offline contract core, 2026-09-21
+## Current authoritative handoff — FUEL-G3 operating availability design, 2026-09-21
+
+**TOILET / FUEL-01 / FUEL-02 CLOSED PASS and FUEL-G2-A offline CI PASS preserved. FUEL-G3 DESIGN FROZEN; LIVE OPERATING SOURCE NOT QUALIFIED.**
+
+Inspected main: 9aec185e4f91662fa299dbe4d6185cf385c4405e. Read [FUEL-G3 availability contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md). Published schedule, operational observation and derived availability are separate. OPEN_NOW and OPEN_AT_ARRIVAL remain independent; actual pump/product service cannot be proved by recent price, map POI, web/model summaries or a bare 24-hour label.
+
+Selected Opinet APIs and public Kakao Local response fields do not supply qualified operating availability. Operator/chain agreements remain candidates, not proven accessible feeds. Live source authority/rights, binding, calendar/exception completeness, freshness and future operational coverage are OPEN. Arrival requires bounded ETA plus access/queue/service window; no numerical defaults approved.
+
+No code, provider implementation, Android wiring or AWS change in this Work. Opinet runtime DISABLED; G1 registry EMPTY and actual REACHABILITY UNKNOWN/UNVERIFIED. No recommendation/confirmation/fuel navigation.
+
+CI 35574456315 remains SUCCESS and executable blobs match it. G3's 52 cases are PLANNED only. Docs-only changes do not trigger existing workflow. AWS Core metadata check: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no secret/log reads or invocations.
+
+### NEXT EXACT TASK
+
+**Sol Medium — implement only FUEL-G3-A offline availability evaluator, separate non-model schema and synthetic tests from PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md §§12–13.** Cover typed schedules/operations/exceptions, explicit civil-time intervals/holidays, closure/conflict lifecycle, independent OPEN_NOW/OPEN_AT_ARRIVAL, expiry and revision binding. Inject clock/calendar/route/service bounds; use synthetic approvals only in tests and an EMPTY/DISABLED live registry. No provider/web client, HTTP route, credentials, Android wiring, AWS deployment, model-schema change or execution enablement. Run backend and existing Android regression CI, update evidence/handoff, then STOP.
+
+Everything below is preserved historical context; prior next-task directions are superseded.
+
+
+## Historical handoff — FUEL-G2-A offline contract core, 2026-09-21
 
 **TOILET / FUEL-01 / FUEL-02 CLOSED PASS preserved. FUEL-G2 SOURCE CONTRACT FROZEN. FUEL-G2-A OFFLINE CORE + 42 SYNTHETIC CONTRACT CASES CI PASS. LIVE OPINET STILL DISABLED.**
 
@@ -46,7 +65,7 @@ No Opinet network call, HTTP route, credential/key lookup, Android provider wiri
 
 Live gates remain OPEN: G2-E entitlement, G2-R rights, G2-W authenticated wire fixtures, G2-P price basis, G4 identity/CRS, G5 source-time/freshness, G3 opening/arrival, G7 privacy/security/cost, and G1 numeric reachability.
 
-### NEXT EXACT TASK
+### Historical task (superseded)
 
 Use GPT-6 Astra Medium in Work for **FUEL-G3 — Station Operating Availability / OPEN_NOW + OPEN_AT_ARRIVAL Evidence Contract design only**.
 
