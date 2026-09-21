@@ -968,14 +968,15 @@ class MainActivity : AppCompatActivity(),
         statusView.text = "PHASE5 · 주변 화장실 후보 검색 중"
         voiceView.text = voiceView.text.toString() +
             "\nscenario=TOILET_FASTEST" +
+            "\naccess_policy=EXPLICIT_PUBLIC_OR_OPEN_TOILET_ONLY" +
+            "\navailability=HOURS_UNVERIFIED" +
             "\nsearch=PENDING" +
             "\neta=PENDING" +
             "\nexecution=BLOCKED_P5_M1"
 
         Thread {
             val result = runCatching {
-                val nearby = KakaoLocalSearchClient.searchNearbyKeyword(
-                    query = "화장실",
+                val nearby = KakaoLocalSearchClient.searchPublicToiletCandidates(
                     originLongitude = current.x,
                     originLatitude = current.y,
                     radiusMeters = PHASE5_TOILET_PRIMARY_RADIUS_METERS,
@@ -984,8 +985,7 @@ class MainActivity : AppCompatActivity(),
 
                 val candidates =
                     if (nearby.isNotEmpty()) nearby
-                    else KakaoLocalSearchClient.searchNearbyKeyword(
-                        query = "화장실",
+                    else KakaoLocalSearchClient.searchPublicToiletCandidates(
                         originLongitude = current.x,
                         originLatitude = current.y,
                         radiusMeters = PHASE5_TOILET_FALLBACK_RADIUS_METERS,
@@ -1032,6 +1032,8 @@ class MainActivity : AppCompatActivity(),
                         append("ActionSchema v").append(action.schemaVersion)
                         append("\ntype=").append(action.type.name)
                         append("\nscenario=TOILET_FASTEST")
+                        append("\naccess_policy=EXPLICIT_PUBLIC_OR_OPEN_TOILET_ONLY")
+                        append("\navailability=HOURS_UNVERIFIED")
                         append("\ninterpreter_source=").append(action.interpreterSource)
                         action.interpreterModel?.let { append("\nmodel=").append(it) }
                         action.interpreterTotalTokens?.let { append("\nmodel_tokens=").append(it) }
@@ -1047,9 +1049,9 @@ class MainActivity : AppCompatActivity(),
                     }
 
                     speakVoiceTestAcknowledgement(
-                        "가장 빠른 화장실 후보는 " + proposed.candidate.name +
+                        "가장 빠른 공중 또는 개방 화장실 후보는 " + proposed.candidate.name +
                             "이고 자동차로 약 " + etaMinutesLabel(proposed.durationSeconds) +
-                            "입니다. 이곳으로 안내할까요?",
+                            "입니다. 개방 시간은 아직 확인되지 않았습니다. 이곳으로 안내할까요?",
                     )
                 }.onFailure { error ->
                     pendingVoiceCandidates = emptyList()
@@ -1086,7 +1088,10 @@ class MainActivity : AppCompatActivity(),
                     append(" · ETA ").append(etaMinutesLabel(scored.durationSeconds))
                     append(" · ").append(formatMeters(scored.routeDistanceMeters))
                     if (address.isNotBlank()) append("\n").append(address)
-                    if (index == 0) append("\n[가장 빠른 후보 · 음성 확인 필요]")
+                    if (index == 0) {
+                        append("\n[공중/개방 화장실 후보 · 가장 빠른 경로]")
+                        append("\n[개방시간 미확인 · 음성 확인 필요]")
+                    }
                 }
             }
             searchResults.addView(preview)
