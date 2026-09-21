@@ -265,9 +265,13 @@ test("G2-T19 future source time outside uncertainty conflicts", () => {
   assert.equal(result.status, EvidenceStatus.CONFLICT);
 });
 
-test("G2-T20 exact deadline is stale and just before remains verified", () => {
+test("G2-T20 exact earliest deadline is stale and just before remains verified", () => {
   const source = Date.UTC(2026, 8, 21, 7, 0, 0);
-  const deadline = source + syntheticFreshnessPolicy.maxSourceAgeMs;
+  const policy = {
+    ...syntheticFreshnessPolicy,
+    maxRetrievalAgeMs: 2 * 60 * 60 * 1000,
+  };
+  const deadline = source + policy.maxSourceAgeMs;
   const base = {
     sourceTimeEpochMs: source,
     fetchedAtEpochMs: source,
@@ -276,11 +280,11 @@ test("G2-T20 exact deadline is stale and just before remains verified", () => {
     currentClockSessionId: "a",
   };
   assert.equal(
-    evaluateFreshness({ ...base, nowEpochMs: deadline - 1, nowElapsedMs: 1001 }, syntheticFreshnessPolicy).status,
+    evaluateFreshness({ ...base, nowEpochMs: deadline - 1, nowElapsedMs: 1001 }, policy).status,
     EvidenceStatus.VERIFIED,
   );
   assert.equal(
-    evaluateFreshness({ ...base, nowEpochMs: deadline, nowElapsedMs: 1001 }, syntheticFreshnessPolicy).status,
+    evaluateFreshness({ ...base, nowEpochMs: deadline, nowElapsedMs: 1001 }, policy).status,
     EvidenceStatus.STALE,
   );
 });
