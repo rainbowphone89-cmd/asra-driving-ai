@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Inspected main: 559acb9e20466493b54c3c5daaacf379981a1056
-Status: **DESIGN FROZEN / FUEL-02 IMPLEMENTED + CI PASS / NUMERIC POLICY UNAPPROVED / LIVE GATE OPEN**
+Status: **DESIGN FROZEN / FUEL-02 CLOSED PASS / NUMERIC POLICY UNAPPROVED / LIVE GATE OPEN**
 Role: Astra Medium architecture, subsequent Sol Medium implementation per execution plan. This is not runtime model attestation.
 
 ## 1. Scope and decision
@@ -253,3 +253,23 @@ Packaging:
 - SHA-256 `c8a8514eca7983abea1bb571e8030e9c8867ba311406711202358cff01ef2571`.
 
 Physical safe-block verification remains pending. Numeric gates G1-A..G1-G remain OPEN and unchanged.
+
+## 14. FUEL-02 physical empty-policy verification
+
+Android v0.5.11 physically verifies the intended fail-closed runtime boundary.
+
+Observed:
+- runtime registry EMPTY,
+- confirmed USER_REPORTED 80 km / diesel input remains sensor-unverified,
+- REACHABILITY = UNKNOWN / UNVERIFIED / satisfied=null,
+- reason = APPROVED_POLICY_REGISTRY_EMPTY,
+- continuity remains unknown,
+- RANGE_INPUT is the only verified fuel evidence,
+- REAL_PLACE / OPEN_NOW / FEATURE_MATCH / DRIVING_ETA / OPEN_AT_ARRIVAL / REACHABILITY remain missing,
+- confirmation NOT_ALLOWED,
+- execution BLOCKED_SCENARIO_EVIDENCE,
+- no station recommendation or navigation.
+
+Therefore FUEL-02 is CLOSED PASS. This does not close G1-A..G1-G; no live numeric profile exists.
+
+The next project slice moves to FUEL-G2 source-contract design. It may define Opinet/provider semantics but must not use price data as opening-hours evidence or enable execution before the remaining gates are satisfied.
