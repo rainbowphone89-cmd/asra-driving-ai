@@ -1378,6 +1378,11 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
+        // REPORT_EDIT invalidates every result bound to the old report.
+        // A newly staged report starts a new context generation; it still cannot
+        // authorize reachability until readback confirmation, continuity, route,
+        // and an approved live policy all pass.
+        fuelReachabilityContext.beginFreshContext()
         fuelAwaitingConfirmationRevision = staged.draft.revision
         fuelAwaitingConfirmationSignature = signature
         fuelInputButton.text = "이 입력 확인"
