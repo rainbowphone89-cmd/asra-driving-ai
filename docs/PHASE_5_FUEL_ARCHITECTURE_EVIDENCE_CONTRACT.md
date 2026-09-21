@@ -1,5 +1,10 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## FUEL-G6-A implementation refinement — 2026-09-21
+
+[FUEL-G6](PHASE_5_FUEL_DETOUR_CONTRACT.md) offline evaluator/schema and G6-T01..G6-T64 are implemented. Final CI run `35589672581` passes 287 backend tests plus Android regression/build. The live detour registry remains EMPTY/DISABLED and execution authorization remains false. This closes offline engineering only; the G6 live gates and FUEL-G7 cloud/provider privacy/rights/cost gate remain OPEN.
+
+
 ## FUEL-G6 dependency clarification — 2026-09-21
 
 See frozen [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) for active-route lineage, complete baseline/via comparison, destination/remaining-stop preservation, traffic context and refresh/consent invalidation. This does not grant live authority or reopen completed offline tests.
