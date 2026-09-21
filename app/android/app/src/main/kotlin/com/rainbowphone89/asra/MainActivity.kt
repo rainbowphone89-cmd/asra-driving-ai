@@ -13,6 +13,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -260,7 +261,12 @@ class MainActivity : AppCompatActivity(),
             text = "음성: 확인 전"
             setTextColor(Color.LTGRAY)
             textSize = 14f
-            setPadding(0, dp(8), 0, dp(4))
+            setPadding(0, dp(8), dp(4), dp(4))
+            maxLines = 11
+            isVerticalScrollBarEnabled = true
+            movementMethod = ScrollingMovementMethod()
+            isClickable = true
+            isFocusable = true
         }
         voiceButton = Button(this).apply {
             text = "PHASE4 · 음성 명령 테스트"
@@ -282,8 +288,9 @@ class MainActivity : AppCompatActivity(),
         panel.addView(searchButton)
         panel.addView(waypointButton)
         panel.addView(routeOptionButton)
-        panel.addView(voiceView)
+        // Keep the primary voice action reachable even when diagnostic output becomes long.
         panel.addView(voiceButton)
+        panel.addView(voiceView)
         panel.addView(searchResults)
         panel.addView(guideButton)
 
