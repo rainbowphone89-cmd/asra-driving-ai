@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asra.local/contracts/fuel-station-availability-evidence.schema.json",
+  "title": "ASRA Fuel Station Availability Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "station_subject",
+    "product",
+    "access_mode",
+    "source_kind",
+    "schedule",
+    "operations",
+    "calendar",
+    "assessment"
+  ],
+  "properties": {
+    "contract_version": { "const": "fuel-station-availability-evidence.v1" },
+    "station_subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "product": {
+      "enum": ["REGULAR_GASOLINE", "PREMIUM_GASOLINE", "DIESEL", "AUTOMOTIVE_LPG"]
+    },
+    "access_mode": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "source_kind": { "enum": ["AUTHENTICATED_PROVIDER", "SYNTHETIC_TEST"] },
+    "schedule": {
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "operations": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "calendar": {
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["open_now", "open_at_arrival", "authorization"],
+      "properties": {
+        "open_now": { "$ref": "#/$defs/predicate" },
+        "open_at_arrival": { "$ref": "#/$defs/predicate" },
+        "authorization": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "predicate": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["state", "status", "satisfied", "authorization"],
+      "properties": {
+        "state": { "enum": ["SUPPORTED", "NOT_SUPPORTED", "UNKNOWN"] },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED", "STALE", "CONFLICT"] },
+        "satisfied": { "type": ["boolean", "null"] },
+        "authorization": { "const": false },
+        "reasons": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "type": "string", "maxLength": 120 }
+        }
+      }
+    }
+  }
+}
