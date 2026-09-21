@@ -14,6 +14,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.text.InputType
 import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.Gravity
@@ -49,6 +50,9 @@ import com.kakaomobility.knsdk.guidance.knguidance.safetyguide.objects.KNSafety
 import com.kakaomobility.knsdk.guidance.knguidance.voiceguide.KNGuide_Voice
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
+import com.rainbowphone89.asra.action.FuelInputEvidenceGate
+import com.rainbowphone89.asra.action.FuelInputSession
+import com.rainbowphone89.asra.action.FuelInputSnapshot
 import com.rainbowphone89.asra.action.LocalVoiceActionParser
 import com.rainbowphone89.asra.action.LocalVoiceConfirmationParser
 import com.rainbowphone89.asra.action.ModelInterpreterClient
@@ -108,6 +112,12 @@ class MainActivity : AppCompatActivity(),
     private lateinit var routeOptionButton: Button
     private lateinit var voiceButton: Button
     private lateinit var voiceView: TextView
+    private lateinit var fuelInputContainer: LinearLayout
+    private lateinit var fuelRangeInput: EditText
+    private lateinit var fuelRangeUnitInput: EditText
+    private lateinit var fuelTypeInput: EditText
+    private lateinit var fuelInputButton: Button
+    private lateinit var fuelInputReadback: TextView
     private lateinit var searchResults: LinearLayout
     private lateinit var locationController: DeviceLocationController
     private lateinit var audioManager: AudioManager
@@ -124,6 +134,9 @@ class MainActivity : AppCompatActivity(),
     private var pendingWaypoint: PlaceCandidate? = null
     private var pendingVoiceAction: VoiceAction? = null
     private var pendingVoiceCandidates: List<PlaceCandidate> = emptyList()
+    private val fuelInputSession = FuelInputSession()
+    private var fuelAwaitingConfirmationRevision: Long? = null
+    private var fuelAwaitingConfirmationSignature: String? = null
     private var speechRecognizer: SpeechRecognizer? = null
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
@@ -273,6 +286,51 @@ class MainActivity : AppCompatActivity(),
             text = "PHASE4 · 음성 명령 테스트"
             setOnClickListener { ensureMicrophoneAndStartVoiceTest() }
         }
+        fuelRangeInput = EditText(this).apply {
+            hint = "남은 주행가능거리 (예: 80)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setSingleLine(true)
+        }
+        fuelRangeUnitInput = EditText(this).apply {
+            hint = "단위: km 또는 m"
+            setSingleLine(true)
+        }
+        fuelTypeInput = EditText(this).apply {
+            hint = "유종: 휘발유/고급휘발유/경유/LPG"
+            setSingleLine(true)
+        }
+        val fuelRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(
+                fuelRangeInput,
+                LinearLayout.LayoutParams(0, -2, 1.4f),
+            )
+            addView(
+                fuelRangeUnitInput,
+                LinearLayout.LayoutParams(0, -2, 0.8f),
+            )
+            addView(
+                fuelTypeInput,
+                LinearLayout.LayoutParams(0, -2, 1.8f),
+            )
+        }
+        fuelInputReadback = TextView(this).apply {
+            text = ""
+            setTextColor(Color.LTGRAY)
+            textSize = 13f
+            setPadding(0, dp(4), 0, dp(4))
+        }
+        fuelInputButton = Button(this).apply {
+            text = "FUEL-01 입력 검토"
+            setOnClickListener { handleFuelInputReview() }
+        }
+        fuelInputContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            addView(fuelRow)
+            addView(fuelInputReadback)
+            addView(fuelInputButton)
+        }
         searchResults = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
@@ -291,6 +349,7 @@ class MainActivity : AppCompatActivity(),
         panel.addView(routeOptionButton)
         // Keep the primary voice action reachable even when diagnostic output becomes long.
         panel.addView(voiceButton)
+        panel.addView(fuelInputContainer)
         panel.addView(voiceView)
         panel.addView(searchResults)
         panel.addView(guideButton)
@@ -917,6 +976,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun handlePhase4ActionPreview(action: VoiceAction) {
+        hideFuelInputHarness(resetSession = true)
         val validation = VoiceActionValidator.validate(action)
 
         if (!validation.valid) {
@@ -1081,11 +1141,18 @@ class MainActivity : AppCompatActivity(),
 
         voiceView.text = voiceView.text.toString() +
             "\nscenario_adapter=" + (executionPlan.adapter?.name ?: "NONE") +
-            "\nevidence_required=" + formatEvidenceSet(scenario.evidenceRequired)
+            "\nmodel_evidence_required=" + formatEvidenceSet(scenario.evidenceRequired) +
+            "\nevidence_required=" + formatEvidenceSet(executionPlan.requiredEvidence)
 
         when (executionPlan.adapter) {
             ScenarioAdapter.PUBLIC_RESTROOM ->
                 resolvePhase5ToiletScenario(action)
+
+            ScenarioAdapter.FUEL ->
+                resolvePhase5FuelInputScenario(
+                    action = action,
+                    requiredEvidence = executionPlan.requiredEvidence,
+                )
 
             ScenarioAdapter.GENERIC_PLACE_SEARCH ->
                 resolvePhase5GenericPlaceScenario(action)
@@ -1101,6 +1168,258 @@ class MainActivity : AppCompatActivity(),
                     "요청은 이해했지만 필요한 현실 확인 도구가 아직 연결되지 않았습니다",
                 )
             }
+        }
+    }
+
+    private fun resolvePhase5FuelInputScenario(
+        action: VoiceAction,
+        requiredEvidence: Set<ScenarioEvidenceRequirement>,
+    ) {
+        val scenario = action.scenarioPlan
+            ?: return
+
+        pendingVoiceCandidates = emptyList()
+        showFuelInputHarness()
+
+        statusView.text = "PHASE5 · FUEL-01 사용자 보고 입력 필요 · 실행 차단"
+        val evidence = FuelInputEvidenceGate.assess(
+            scenario = scenario,
+            requiredEvidence = requiredEvidence,
+            snapshot = null,
+        )
+        renderFuelInputEvidenceState(
+            action = action,
+            requiredEvidence = requiredEvidence,
+            snapshot = null,
+            evidence = evidence,
+            inputState = "REQUIRED",
+        )
+        speakVoiceTestAcknowledgement(
+            "남은 주행가능거리와 유종을 화면에 입력하고 확인해 주세요. " +
+                "이 입력은 차량 센서값이 아니라 사용자 보고로만 기록됩니다.",
+        )
+    }
+
+    private fun showFuelInputHarness() {
+        fuelInputContainer.visibility = View.VISIBLE
+        searchInput.visibility = View.GONE
+        searchButton.visibility = View.GONE
+        waypointButton.visibility = View.GONE
+        routeOptionButton.visibility = View.GONE
+        guideButton.visibility = View.GONE
+        searchResults.removeAllViews()
+        fuelInputReadback.text =
+            "FUEL-01 · 자동 차량 데이터 없음 · USER_REPORTED 입력만 허용"
+        fuelInputButton.text = "FUEL-01 입력 검토"
+    }
+
+    private fun hideFuelInputHarness(
+        resetSession: Boolean,
+    ) {
+        if (::fuelInputContainer.isInitialized) {
+            fuelInputContainer.visibility = View.GONE
+        }
+        if (::searchInput.isInitialized) searchInput.visibility = View.VISIBLE
+        if (::searchButton.isInitialized) searchButton.visibility = View.VISIBLE
+        if (::waypointButton.isInitialized) waypointButton.visibility = View.VISIBLE
+        if (::routeOptionButton.isInitialized) routeOptionButton.visibility = View.VISIBLE
+        if (::guideButton.isInitialized) guideButton.visibility = View.VISIBLE
+
+        fuelAwaitingConfirmationRevision = null
+        fuelAwaitingConfirmationSignature = null
+        if (resetSession) {
+            fuelInputSession.reset()
+            if (::fuelRangeInput.isInitialized) fuelRangeInput.text.clear()
+            if (::fuelRangeUnitInput.isInitialized) fuelRangeUnitInput.text.clear()
+            if (::fuelTypeInput.isInitialized) fuelTypeInput.text.clear()
+            if (::fuelInputReadback.isInitialized) fuelInputReadback.text = ""
+            if (::fuelInputButton.isInitialized) fuelInputButton.text = "FUEL-01 입력 검토"
+        }
+    }
+
+    private fun handleFuelInputReview() {
+        val action = pendingVoiceAction
+        val scenario = action?.scenarioPlan
+        if (
+            action == null ||
+            action.type != VoiceActionType.RESOLVE_SCENARIO ||
+            scenario == null
+        ) {
+            hideFuelInputHarness(resetSession = true)
+            statusView.text = "PHASE5 · FUEL-01 입력 세션 만료"
+            voiceView.text = "execution=BLOCKED_FUEL_INPUT_STALE"
+            return
+        }
+
+        val executionPlan = ScenarioExecutionPlanner.plan(scenario)
+        if (executionPlan.adapter != ScenarioAdapter.FUEL) {
+            hideFuelInputHarness(resetSession = true)
+            statusView.text = "PHASE5 · FUEL-01 adapter 불일치 · 실행 차단"
+            voiceView.text = "execution=BLOCKED_FUEL_INPUT_ADAPTER"
+            return
+        }
+
+        val signature = fuelInputSignature()
+        val awaitingRevision = fuelAwaitingConfirmationRevision
+        val awaitingSignature = fuelAwaitingConfirmationSignature
+
+        if (awaitingRevision != null && awaitingSignature == signature) {
+            val confirmed = fuelInputSession.confirm(
+                expectedRevision = awaitingRevision,
+            )
+
+            if (!confirmed.confirmed || confirmed.snapshot == null) {
+                fuelAwaitingConfirmationRevision = null
+                fuelAwaitingConfirmationSignature = null
+                fuelInputButton.text = "FUEL-01 입력 검토"
+                fuelInputReadback.text =
+                    confirmed.error ?: "입력 확인에 실패했습니다."
+                statusView.text = "PHASE5 · FUEL-01 입력 확인 실패 · 실행 차단"
+                return
+            }
+
+            fuelAwaitingConfirmationRevision = null
+            fuelAwaitingConfirmationSignature = null
+            fuelInputButton.text = "입력 수정/재확인"
+            val snapshot = confirmed.snapshot
+            fuelInputReadback.text = fuelInputReadbackLabel(
+                snapshot = snapshot,
+                confirmed = true,
+            )
+
+            val evidence = FuelInputEvidenceGate.assess(
+                scenario = scenario,
+                requiredEvidence = executionPlan.requiredEvidence,
+                snapshot = snapshot,
+            )
+            statusView.text = "PHASE5 · FUEL-01 사용자 입력 확인됨 · 추천/길안내 차단"
+            renderFuelInputEvidenceState(
+                action = action,
+                requiredEvidence = executionPlan.requiredEvidence,
+                snapshot = snapshot,
+                evidence = evidence,
+                inputState = "CONFIRMED_USER_REPORTED",
+            )
+            speakVoiceTestAcknowledgement(
+                "입력은 사용자 보고로 확인했습니다. " +
+                    "아직 도달 가능성, 주유소 영업 상태, 유가 근거가 없어 추천이나 길안내는 하지 않습니다.",
+            )
+            return
+        }
+
+        val staged = fuelInputSession.stage(
+            rangeValueText = fuelRangeInput.text.toString(),
+            rangeUnitText = fuelRangeUnitInput.text.toString(),
+            fuelTypeText = fuelTypeInput.text.toString(),
+        )
+
+        if (!staged.valid || staged.draft == null) {
+            fuelAwaitingConfirmationRevision = null
+            fuelAwaitingConfirmationSignature = null
+            fuelInputButton.text = "FUEL-01 입력 검토"
+            fuelInputReadback.text =
+                staged.error ?: "입력을 확인할 수 없습니다."
+            statusView.text = "PHASE5 · FUEL-01 입력 오류 · 실행 차단"
+
+            val evidence = FuelInputEvidenceGate.assess(
+                scenario = scenario,
+                requiredEvidence = executionPlan.requiredEvidence,
+                snapshot = null,
+            )
+            renderFuelInputEvidenceState(
+                action = action,
+                requiredEvidence = executionPlan.requiredEvidence,
+                snapshot = null,
+                evidence = evidence,
+                inputState = "INVALID",
+                inputError = staged.error,
+            )
+            return
+        }
+
+        fuelAwaitingConfirmationRevision = staged.draft.revision
+        fuelAwaitingConfirmationSignature = signature
+        fuelInputButton.text = "이 입력 확인"
+        fuelInputReadback.text = buildString {
+            append("읽어보기 · 남은 주행가능거리 ")
+            append(staged.draft.reportedValue)
+            append(" ").append(staged.draft.originalUnit.label)
+            append(" · 유종 ").append(staged.draft.fuelProduct.label)
+            append("\nUSER_REPORTED · 차량 센서 검증 아님 · 다시 눌러 확인")
+        }
+        statusView.text = "PHASE5 · FUEL-01 입력 읽어보기 · 확인 필요"
+
+        val evidence = FuelInputEvidenceGate.assess(
+            scenario = scenario,
+            requiredEvidence = executionPlan.requiredEvidence,
+            snapshot = null,
+        )
+        renderFuelInputEvidenceState(
+            action = action,
+            requiredEvidence = executionPlan.requiredEvidence,
+            snapshot = null,
+            evidence = evidence,
+            inputState = "READBACK_PENDING",
+        )
+    }
+
+    private fun fuelInputSignature(): String =
+        listOf(
+            fuelRangeInput.text.toString().trim(),
+            fuelRangeUnitInput.text.toString().trim().lowercase(),
+            fuelTypeInput.text.toString().trim().lowercase(),
+        ).joinToString("|")
+
+    private fun fuelInputReadbackLabel(
+        snapshot: FuelInputSnapshot,
+        confirmed: Boolean,
+    ): String =
+        buildString {
+            append(if (confirmed) "확인됨" else "읽어보기")
+            append(" · 남은 주행가능거리 ")
+            append(snapshot.reportedValue)
+            append(" ").append(snapshot.originalUnit.label)
+            append(" · 유종 ").append(snapshot.fuelProduct.label)
+            append("\nsource=").append(snapshot.source)
+            append(" · vehicle_sensor_verified=false")
+        }
+
+    private fun renderFuelInputEvidenceState(
+        action: VoiceAction,
+        requiredEvidence: Set<ScenarioEvidenceRequirement>,
+        snapshot: FuelInputSnapshot?,
+        evidence: ScenarioEvidenceBundle,
+        inputState: String,
+        inputError: String? = null,
+    ) {
+        voiceView.text = buildString {
+            append("ActionSchema v").append(action.schemaVersion)
+            append("\ntype=").append(action.type.name)
+            append("\nscenario_need=").append(action.scenarioPlan?.need ?: "fuel")
+            append("\nscenario_adapter=FUEL")
+            append("\nfuel_phase=FUEL_01_INPUT_ONLY")
+            append("\nautomatic_vehicle_telemetry=NONE")
+            append("\nrange_input_state=").append(inputState)
+            inputError?.let { append("\nrange_input_error=").append(it) }
+            snapshot?.let {
+                append("\nrange_source=").append(it.source)
+                append("\nrange_revision=").append(it.revision)
+                append("\nrange_reported=").append(it.reportedValue)
+                    .append(it.originalUnit.label)
+                append("\nrange_normalized_m=").append(it.normalizedMeters)
+                append("\nfuel_type=").append(it.fuelProduct.name)
+                append("\nvehicle_sensor_verified=false")
+                append("\nrange_expiry_policy=UNSET")
+            }
+            append("\nrequired_floor=").append(formatEvidenceSet(requiredEvidence))
+            append("\nreachability_policy=UNSET")
+            append("\nlive_station_provider=DISABLED")
+            append("\nlive_price_provider=DISABLED")
+            append("\nevidence_verified=").append(formatEvidenceSet(evidence.verified))
+            append("\nevidence_unsatisfied=").append(formatEvidenceSet(evidence.unsatisfied))
+            append("\nevidence_missing=").append(formatEvidenceSet(evidence.missingRequired))
+            append("\nconfirmation=NOT_ALLOWED")
+            append("\nexecution=BLOCKED_SCENARIO_EVIDENCE")
         }
     }
 
