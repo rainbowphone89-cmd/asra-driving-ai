@@ -17,8 +17,8 @@ android {
         applicationId = "com.rainbowphone89.asra"
         minSdk = 26
         targetSdk = 36
-        versionCode = 38
-        versionName = "0.5.9"
+        versionCode = 39
+        versionName = "0.5.10"
 
         buildConfigField("String", "KAKAO_NATIVE_APP_KEY", "\"$kakaoNativeAppKey\"")
         buildConfigField("String", "KAKAO_USER_KEY", "\"$kakaoUserKey\"")
@@ -53,4 +53,5 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.2")
     implementation("com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02")
+    testImplementation("junit:junit:4.13.2")
 }
