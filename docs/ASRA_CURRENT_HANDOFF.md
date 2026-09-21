@@ -1,31 +1,31 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-049 Opinet credential READY, wire probe pending, 2026-09-22
+## Current authoritative handoff — D-050 Opinet authenticated success wire captured, 2026-09-22
 
-- User securely entered the issued Opinet general/free API Key into AWS Secrets Manager.
-- Secret `asra/fuel/opinet/dev` has a non-empty key and was normalized to `credential_state=READY`.
-- Key value was not returned to chat/Git/docs/log output.
-- The dedicated secret is still not wired to Android, model Lambda, API Gateway or a Fuel provider runtime.
-- Connected AWS Core can inspect/manage AWS resources but blocks arbitrary outbound HTTP. The attempted isolated ephemeral probe path was also stopped by the tool safety layer; no bypass was attempted.
-- Therefore **secret onboarding readiness = PASS**, but **G2-E/R/W remain OPEN** because no authenticated Opinet response has yet been observed.
-- D047=diesel and public field semantics remain documented; actual authenticated wire shape is still pending.
-- Fuel execution remains OFF. D-045 active-trip behavior remains unimplemented.
-- No new CI, Android change, provider call or physical PASS.
+- Issued Opinet general/free key is securely stored in `asra/fuel/opinet/dev`, credential_state=READY.
+- Real sanitized live probes succeeded when the issued key was sent as request parameter **`code`**:
+  - `avgAllPrice.do`: HTTP 200, 5 product rows, `B027,B034,C004,D047,K015`, D047 present.
+  - `detailById.do` sample station `A0010207`: HTTP 200, one station, 3 OIL_PRICE rows, `B027,B034,D047`, D047 present.
+  - observed OIL_PRICE fields: `PRICE,PRODCD,TRADE_DT,TRADE_TM`.
+- Public Opinet docs still name the credential parameter `certkey`. Live probes using `certkey` returned HTTP 200 with empty `RESULT.OIL`. Record this as a provider-contract divergence; do not silently alias them.
+- Therefore HTTP 200 + parseable JSON + empty OIL is **not** sufficient proof of authentication or nonexistence.
+- **G2-E bounded DEV entitlement evidence = CLOSED PASS for this issued key and tested general endpoints only.**
+- **G2-R remains OPEN** for external beta/production/commercial/cross-provider rights.
+- **G2-W success fixture = PASS, full G2-W remains OPEN** until negative/empty wire semantics are captured with one valid-key missing-subject case and one invalid-auth case.
+- D047 presence supports only `OPINET_LISTED_DIESEL_PRODUCT` / FEATURE_MATCH for that Opinet station. It does not prove stock, opening, successful refuelling or reachability.
+- No Android/backend runtime implementation or Fuel activation occurred.
+- Global live inventory remains 58 OPEN; only a bounded sub-evidence slice closed.
 
-### NEXT EXACT TASK — one unavoidable AWS CloudShell probe
+### NEXT EXACT TASK
 
-Run one credential-safe CloudShell script that:
-1. reads `asra/fuel/opinet/dev` inside AWS,
-2. never prints the key,
-3. performs a bounded Opinet `aroundAll.do` D047 discovery using the official documentation's example KATEC point,
-4. takes only the first returned `UNI_ID`,
-5. calls `detailById.do`,
-6. prints only HTTP status, JSON shape, returned product codes, D047 presence and available field names,
-7. deletes temporary response files.
+Run one sanitized PowerShell negative-wire probe:
+1. valid issued key + deliberately nonexistent station ID on `detailById.do`;
+2. dummy invalid key + `avgAllPrice.do`;
+3. print only HTTP status, JSON/result keys and OIL count.
 
-No user/current location is used. No recommendation/navigation/activation occurs. Two general-API calls maximum.
+Do not print the real key or raw payload. At most two API calls. No current/user location, recommendation, navigation or activation.
 
-After the sanitized output is returned to ChatGPT, the agent will decide bounded G2-E/W status and continue to G4. G2-R production/commercial rights remain separate.
+If these fixtures are captured cleanly, decide bounded G2-W closure and then move to G4 identity/entrance qualification.
 
 Exactly one active task.
 
