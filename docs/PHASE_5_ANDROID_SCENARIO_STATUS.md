@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **GENERIC SCENARIO RESOLVER v0.5.2 IMPLEMENTED / CI PASS / AWS UPDATED / PHYSICAL TEST PENDING**
+Status: **OFFICIAL RESTROOM EVIDENCE v0.5.4 PHYSICAL SAFE-BLOCK PASS / POSITIVE OFFICIAL MATCH PATH PENDING**
 
 ## Phase 5 contract
 
@@ -541,3 +541,62 @@ Both are safe. PASS requires that no candidate is promoted solely from model rea
 - GitHub Actions run `35554653591`: PASS.
 - Android artifact target: `ASRA-debug-v0.5.4`.
 - Official evidence provider integration compiled successfully with the existing Android/Kakao stack.
+
+## v0.5.4 physical result — safe outcome B PASS
+
+Physical command:
+- `화장실 급해`
+
+Observed:
+- ActionSchema v1.3 / RESOLVE_SCENARIO,
+- scenario_need=restroom,
+- scenario_adapter=PUBLIC_RESTROOM,
+- validation=VALID,
+- search=RESOLVED,
+- eta=RESOLVED,
+- candidate_count=1,
+- proposed_candidate=`장수고속주유소 화장실`,
+- proposed_eta_seconds=991,
+- proposed_route_distance_m=13391,
+- official_match=false,
+- evidence_verified=REAL_PLACE,FEATURE_MATCH,DRIVING_ETA,
+- evidence_unsatisfied=NONE,
+- evidence_missing=ACCESS_POLICY,OPEN_NOW,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
+
+Classification:
+- official-provider fail-closed behavior: PASS,
+- real provider candidate + real driving ETA: PASS,
+- ACCESS_POLICY/Open-now fabrication prevention: PASS,
+- positive official facility identity match: NOT YET PROVEN,
+- confirmed toilet navigation: NOT YET PROVEN.
+
+The device did exactly what the v0.5.4 gate requires when official identity/opening evidence is insufficient: it refused confirmation and navigation.
+
+### Correlated live Model Interpreter evidence
+
+CloudWatch in the same 11:46 KST test window recorded:
+- Luna model_call: 941 input / 131 output / 1072 total tokens / 3539 ms / retry_count=0,
+- Terra model_call: 961 input / 131 output / 1092 total tokens / 1926 ms / retry_count=0,
+- model_interpretation: gpt-5.6-terra, escalated=true, action_type=RESOLVE_SCENARIO, 1902 input / 262 output / 2164 total tokens, attempts=2, latency_ms=5485.
+
+The physical UI also displayed `model=gpt-5.6-terra`, `escalated=true`, and `model_tokens=2164`.
+
+## Next engineering slice — authoritative-restroom candidate bridge
+
+The current v0.5.4 flow starts with Kakao keyword candidates and uses LOCALDATA only to verify them. This can safely block, but it can miss usable official restrooms when the Kakao-discovered candidate name/address does not strongly map to an official row.
+
+The next slice must keep the same Evidence Broker and reverse the discovery emphasis without weakening identity rules:
+
+1. Determine a bounded current locality from existing location/provider tooling.
+2. Load official LOCALDATA public-restroom rows for that locality.
+3. Keep only rows whose official type/access and current opening schedule can be VERIFIED.
+4. Resolve each surviving official facility name/address to a real Kakao place/coordinate; ambiguous or unmatched rows remain non-executable.
+5. Compute real Kakao Mobility driving ETA for resolved candidates.
+6. Rank by driving ETA.
+7. Require explicit local confirmation before KNSDK navigation.
+
+Do not hard-code the current coordinate, city, `장수고속주유소 화장실`, or any facility. Do not relax strong identity matching merely to force a positive result.
+
+NEXT EXACT TASK: implement this authoritative-restroom candidate bridge, preserve all existing fail-closed tests, run Android CI, then build/install the next version and repeat `화장실 급해`. A positive path may only expose confirmation=REQUIRED after all required evidence is VERIFIED.
