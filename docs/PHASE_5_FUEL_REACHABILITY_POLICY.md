@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G1 Reachability Policy & Freshness Contract v1
 
+
+## D-045 active-trip applicability amendment
+
+D-043's range-informed diagnostic is extended to the **primary active-trip fuel-stop flow** defined by [G6 D-045](PHASE_5_FUEL_DETOUR_CONTRACT.md), without changing true REACHABILITY semantics.
+
+For an active trip, the relevant bounded DTE comparison is the qualified driving distance from the current origin to the selected fuel-station entrance (the pre-fuel prefix of the complete O→S→remaining-stops→D route), compared with the current confirmed USER_REPORTED DTE. Passing this screen means only **WITHIN_USER_REPORTED_DTE=true**. It does not prove arrival or justify a reachability guarantee.
+
+The earlier D-043 rule that active-trip requests cannot use the range-informed fallback is superseded for this primary waypoint-preserving flow. Active-trip use is allowed only when G6 proves the current-trip snapshot, original destination/remaining-stop preservation, comparison context, station ingress/egress, via-route continuity and execution binding required by the named active-trip contract.
+
+No new B/C/U/Q value is introduced. G1-B..G remain OPEN. Explicit questions asking whether the car can definitely reach the station still require full affirmative G1 evidence and otherwise remain UNKNOWN.
+
+Ordinary driver speech need not include a technical reachability disclaimer every time. The user-facing contract is to avoid false guarantees and, when useful, anchor the proposal to factual route/DTE information. Internal evidence remains UNKNOWN/UNVERIFIED even when the conversational UX simply says "가까운 주유소가 있어" or gives the current road distance.
+
+
 ## D-043 — bounded ordinary range-informed fallback; G1-B..G remain OPEN
 
 **Architecture decision: full VERIFIED REACHABILITY remains unavailable without G1-B..G, but those numeric calibration gates are not a universal blocker to a narrowly scoped ordinary navigation fallback.**
