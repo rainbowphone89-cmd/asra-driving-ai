@@ -1,5 +1,82 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+
+## D-045 — active-trip fuel stop is the primary Phase 5 fuel UX
+
+The primary V1 fuel scenario is **not** a standalone destination replacement. When KNSDK guidance is active and the driver says naturally that fuel is needed, ASRA should preserve the existing final destination and insert the selected fuel station as the next waypoint/stop, then continue to the original destination.
+
+Canonical behavior:
+
+```text
+active guidance to D
+→ driver: "아스라야, 주행거리 80km밖에 안 남았는데 주유소 들려야겠다"
+→ resolve current trip + USER_REPORTED DTE
+→ find qualified requested-fuel stations
+→ compute candidate O→S→remaining-stops→D routes
+→ prefer the candidate with the smallest additional driving burden
+→ speak a short natural proposal
+→ local semantic confirmation
+→ mutate guidance to S as next stop while preserving D
+```
+
+For an active trip, G6 is therefore **applicable and blocking** for the physical waypoint-preserving fuel PASS. The earlier D-044 classification of all nine G6 live gates as non-blocking applies only to the standalone fallback and is superseded for the primary active-trip scenario.
+
+### Product semantics
+
+- DTE is manufacturer-produced/user-reported context. ASRA does not claim to determine the vehicle's physical remaining range and does not invent an OEM safety margin.
+- D-043's raw `route/prefix distance <= USER_REPORTED DTE` diagnostic may be used only as a bounded screen. It is not VERIFIED reachability.
+- In an active trip, compare **additional remaining-route burden**, not geometric/current-to-station proximity alone. Preferred ordinary objective: smallest qualified detour time, then detour distance, then stable provider order. No price tradeoff unless price was explicitly requested and independently qualified.
+- The selected via route must preserve the original destination and every remaining stop/order. A successful route to the station alone is insufficient.
+- If no active guidance exists, the secondary standalone path may navigate directly to the selected station; that does not redefine the primary active-trip behavior.
+- If the user explicitly asks whether the car can definitely reach the station, affirmative reachability remains UNKNOWN unless full G1 evidence closes.
+- Operating status is claim-dependent. If a reliable source verifies 24-hour/current operation, ASRA may say so. If operation is unknown, say that naturally and do not imply OPEN.
+
+### Conversational voice UX
+
+Safety constraints belong in the decision layer; the spoken UX should remain concise and human.
+
+Acceptable ordinary examples:
+- Unknown operation: **"응, 지금 경로에서 많이 안 벗어나는 주유소가 있어. 영업 여부는 확인이 안 되는데, 여기 들렀다가 원래 길로 갈까?"**
+- Verified 24-hour operation: **"가까운 24시간 주유소가 있어. 여기 들렀다가 원래 목적지로 계속 갈까?"**
+- With useful distance: **"가까운 주유소가 약 6km야. 여기 들렀다가 다시 원래 경로로 갈까?"**
+
+Do not speak internal evidence terms such as `REACHABILITY UNKNOWN`, `OPEN_AT_ARRIVAL UNKNOWN`, gate IDs or policy names to the driver.
+
+Do not say or imply:
+- "무조건 갈 수 있어"
+- "연료가 충분해"
+- "반드시 영업 중이야"
+unless the exact affirmative predicate is independently qualified for that wording.
+
+A long mandatory engineering disclaimer is **not** required for every ordinary request. Claim control is achieved primarily by factual wording ("계기판 기준", route distance, verified/unknown operation) and by avoiding guarantees. If operation is unknown and materially relevant, state it briefly.
+
+### Local confirmation semantics
+
+Confirmation remains device-local and bound to the current immutable proposal/revision set, but the user need not recite a fixed sentence. Natural affirmative forms such as `응`, `그래`, `거기로 가`, `들렀다 가자`, or equivalent deterministic local confirmation grammar may authorize only the currently proposed station/waypoint mutation.
+
+- Free-form LLM output never directly calls KNSDK.
+- An affirmative utterance without an active bound proposal cannot execute anything.
+- Candidate/route/destination/revision changes invalidate confirmation.
+- A negative/cancel utterance clears the proposal and preserves current guidance.
+- Existing guidance must remain intact on any failure before atomic waypoint mutation.
+
+### First physical target after D-045
+
+The meaningful Phase 5 fuel device PASS is:
+
+1. Start real KNSDK guidance to an original destination D.
+2. While safely stationary for the test, say a natural fuel need such as **"아스라야, 주행거리 80km밖에 안 남았는데 주유소 들려야겠다."**
+3. Use the current confirmed USER_REPORTED DTE only as bounded context; no guaranteed-range claim.
+4. Resolve actual qualified fuel candidates and complete O→S→D comparisons.
+5. Select the smallest qualified detour candidate.
+6. Speak a concise natural proposal, including operation status only to the degree actually known.
+7. User confirms naturally.
+8. KNSDK starts/updates guidance exactly once with S as the next stop and D preserved as the final destination.
+9. Verify after mutation that the final destination remains D and the selected station/entrance is the inserted stop.
+
+This does not prove arrival, fuel purchase, price optimality, or affirmative physical reachability.
+
+
 ## FUEL-G7 cloud-boundary refinement — 2026-09-21
 
 [FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) now freezes operation-level minimization, model/provider separation, secret/auth/rights/quota/retention/cost boundaries. Live acceptance remains OPEN; existing G1–G6 semantics and offline PASS are preserved. No implementation or provider activation here.
