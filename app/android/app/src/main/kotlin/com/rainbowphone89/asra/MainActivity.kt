@@ -52,12 +52,15 @@ import com.rainbowphone89.asra.action.LocalVoiceConfirmationParser
 import com.rainbowphone89.asra.action.ModelInterpreterClient
 import com.rainbowphone89.asra.action.ScenarioAdapter
 import com.rainbowphone89.asra.action.ScenarioEvidenceBroker
+import com.rainbowphone89.asra.action.ScenarioEvidenceBundle
 import com.rainbowphone89.asra.action.ScenarioEvidenceRequirement
 import com.rainbowphone89.asra.action.ScenarioExecutionPlanner
 import com.rainbowphone89.asra.action.VoiceAction
 import com.rainbowphone89.asra.action.VoiceActionType
 import com.rainbowphone89.asra.action.VoiceActionValidator
 import com.rainbowphone89.asra.action.VoiceConfirmationDecision
+import com.rainbowphone89.asra.evidence.PublicRestroomEvidenceProvider
+import com.rainbowphone89.asra.evidence.PublicRestroomEvidenceResult
 import com.rainbowphone89.asra.location.CanonicalLocation
 import com.rainbowphone89.asra.location.DeviceLocationController
 import com.rainbowphone89.asra.search.DrivingEtaCandidate
@@ -68,6 +71,17 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+private data class ToiletEvidenceCandidate(
+    val scored: DrivingEtaCandidate,
+    val evidence: ScenarioEvidenceBundle,
+    val officialEvidence: PublicRestroomEvidenceResult,
+)
+
+private data class ToiletScenarioResolution(
+    val ranked: List<DrivingEtaCandidate>,
+    val assessed: List<ToiletEvidenceCandidate>,
+)
 
 class MainActivity : AppCompatActivity(),
     KNGuidance_GuideStateDelegate,
@@ -1055,42 +1069,37 @@ class MainActivity : AppCompatActivity(),
                         restApiKey = restKey,
                     )
 
-                if (candidates.isEmpty()) {
-                    emptyList()
-                } else {
-                    KakaoDrivingEtaClient.rankByDrivingEta(
-                        originLongitude = current.x,
-                        originLatitude = current.y,
-                        candidates = candidates.take(PHASE5_TOILET_MAX_CANDIDATES),
-                        restApiKey = restKey,
-                        radiusMeters = PHASE5_TOILET_FALLBACK_RADIUS_METERS,
-                    )
-                }
-            }
-
-            runOnUiThread {
-                result.onSuccess { ranked ->
-                    if (ranked.isEmpty()) {
-                        pendingVoiceCandidates = emptyList()
-                        statusView.text = "PHASE5 · 운전 가능한 화장실 후보 없음 · 실행 차단"
-                        voiceView.text = buildString {
-                            append("ActionSchema v").append(action.schemaVersion)
-                            append("\ntype=").append(action.type.name)
-                            append("\nscenario=TOILET_FASTEST")
-                            append("\nvalidation=VALID")
-                            append("\nsearch=NO_ROUTEABLE_CANDIDATE")
-                            append("\nconfirmation=REQUIRED")
-                            append("\nexecution=BLOCKED_P5_M1")
-                        }
-                        speakVoiceTestAcknowledgement("운전 경로가 확인되는 화장실을 찾지 못했습니다")
-                        return@onSuccess
+                val ranked =
+                    if (candidates.isEmpty()) {
+                        emptyList()
+                    } else {
+                        KakaoDrivingEtaClient.rankByDrivingEta(
+                            originLongitude = current.x,
+                            originLatitude = current.y,
+                            candidates = candidates.take(PHASE5_TOILET_MAX_CANDIDATES),
+                            restApiKey = restKey,
+                            radiusMeters = PHASE5_TOILET_FALLBACK_RADIUS_METERS,
+                        )
                     }
 
-                    renderPhase5ToiletCandidates(ranked)
+                val scenario = action.scenarioPlan
+                    ?: error("Scenario plan is missing for restroom resolution.")
 
-                    val proposed = ranked.first()
-                    val scenario = action.scenarioPlan
-                        ?: return@onSuccess
+                var officialProviderAvailable = true
+                val assessed = ranked.map { scored ->
+                    val officialEvidence =
+                        if (officialProviderAvailable) {
+                            runCatching {
+                                PublicRestroomEvidenceProvider.verify(scored.candidate)
+                            }.getOrElse { error ->
+                                officialProviderAvailable = false
+                                Log.w(TAG, "Official restroom evidence provider failed", error)
+                                PublicRestroomEvidenceResult(matched = false)
+                            }
+                        } else {
+                            PublicRestroomEvidenceResult(matched = false)
+                        }
+
                     val evidence = ScenarioEvidenceBroker.assess(
                         scenario = scenario,
                         adapter = ScenarioAdapter.PUBLIC_RESTROOM,
@@ -1100,13 +1109,53 @@ class MainActivity : AppCompatActivity(),
                         accessPolicyVerified = false,
                         openNowVerified = false,
                         qualityVerified = false,
+                        providerRecords = officialEvidence.records,
                     )
-                    val missingEvidence = evidence.missingRequired
 
-                    if (!evidence.executable) {
+                    ToiletEvidenceCandidate(
+                        scored = scored,
+                        evidence = evidence,
+                        officialEvidence = officialEvidence,
+                    )
+                }
+
+                ToiletScenarioResolution(
+                    ranked = ranked,
+                    assessed = assessed,
+                )
+            }
+
+            runOnUiThread {
+                result.onSuccess { resolution ->
+                    val ranked = resolution.ranked
+                    val assessed = resolution.assessed
+
+                    if (ranked.isEmpty()) {
+                        pendingVoiceCandidates = emptyList()
+                        searchResults.removeAllViews()
+                        statusView.text = "PHASE5 · 운전 가능한 화장실 후보 없음 · 실행 차단"
+                        voiceView.text = buildString {
+                            append("ActionSchema v").append(action.schemaVersion)
+                            append("\ntype=").append(action.type.name)
+                            append("\nscenario=TOILET_FASTEST")
+                            append("\nvalidation=VALID")
+                            append("\nsearch=NO_ROUTEABLE_CANDIDATE")
+                            append("\nconfirmation=NOT_ALLOWED")
+                            append("\nexecution=BLOCKED_SCENARIO_NO_CANDIDATE")
+                        }
+                        speakVoiceTestAcknowledgement("운전 경로가 확인되는 화장실을 찾지 못했습니다")
+                        return@onSuccess
+                    }
+
+                    renderPhase5ToiletCandidates(assessed)
+
+                    val executable = assessed.firstOrNull { it.evidence.executable }
+                    if (executable == null) {
+                        val proposed = assessed.first()
+                        val evidence = proposed.evidence
                         pendingVoiceAction = null
                         pendingVoiceCandidates = emptyList()
-                        statusView.text = "PHASE5 · 후보 발견 · 필수 근거 미검증으로 실행 차단"
+                        statusView.text = "PHASE5 · 공식 근거 부족 또는 현재 이용 불가 · 실행 차단"
                         voiceView.text = buildString {
                             append("ActionSchema v").append(action.schemaVersion)
                             append("\ntype=").append(action.type.name)
@@ -1115,62 +1164,83 @@ class MainActivity : AppCompatActivity(),
                             append("\nvalidation=VALID")
                             append("\nsearch=RESOLVED")
                             append("\neta=RESOLVED")
-                            append("\ncandidate_count=").append(ranked.size)
-                            append("\nproposed_candidate=").append(proposed.candidate.name)
-                            append("\nproposed_eta_seconds=").append(proposed.durationSeconds)
-                            append("\nproposed_route_distance_m=").append(proposed.routeDistanceMeters)
+                            append("\ncandidate_count=").append(assessed.size)
+                            append("\nproposed_candidate=").append(proposed.scored.candidate.name)
+                            append("\nproposed_eta_seconds=").append(proposed.scored.durationSeconds)
+                            append("\nproposed_route_distance_m=").append(proposed.scored.routeDistanceMeters)
+                            append("\nofficial_match=").append(proposed.officialEvidence.matched)
+                            proposed.officialEvidence.officialType?.let {
+                                append("\nofficial_type=").append(it)
+                            }
+                            proposed.officialEvidence.openTimeDetail?.takeIf { it.isNotBlank() }?.let {
+                                append("\nofficial_open_time=").append(it)
+                            }
                             append("\nevidence_verified=").append(formatEvidenceSet(evidence.verified))
-                            append("\nevidence_missing=").append(formatEvidenceSet(missingEvidence))
+                            append("\nevidence_unsatisfied=").append(formatEvidenceSet(evidence.unsatisfied))
+                            append("\nevidence_missing=").append(formatEvidenceSet(evidence.missingRequired))
                             append("\nconfirmation=NOT_ALLOWED")
                             append("\nexecution=BLOCKED_SCENARIO_EVIDENCE")
                         }
                         speakVoiceTestAcknowledgement(
-                            "후보는 찾았지만 지금 이용 가능 여부와 접근 권한을 확인하지 못해 길안내를 시작하지 않습니다",
+                            "실제 후보는 찾았지만 공식 공중화장실 정보에서 지금 이용 가능하다는 근거를 모두 확인하지 못해 길안내하지 않습니다",
                         )
                         return@onSuccess
                     }
 
-                    pendingVoiceCandidates = ranked.map { it.candidate }
-                    statusView.text = "PHASE5 · 가장 빠른 화장실 후보 확인 필요"
+                    val proposed = executable.scored
+                    val evidence = executable.evidence
+                    val eligible = assessed
+                        .filter { it.evidence.executable }
+                        .map { it.scored.candidate }
+
+                    pendingVoiceCandidates = eligible
+                    statusView.text = "PHASE5 · 공식 근거 확인됨 · 화장실 후보 확인 필요"
                     voiceView.text = buildString {
                         append("ActionSchema v").append(action.schemaVersion)
                         append("\ntype=").append(action.type.name)
-                        append("\nscenario=TOILET_FASTEST")
-                        append("\naccess_policy=EXPLICIT_PUBLIC_OR_OPEN_TOILET_ONLY")
-                        append("\navailability=HOURS_UNVERIFIED")
-                        append("\ninterpreter_source=").append(action.interpreterSource)
-                        action.interpreterModel?.let { append("\nmodel=").append(it) }
-                        action.interpreterTotalTokens?.let { append("\nmodel_tokens=").append(it) }
+                        append("\nscenario_need=").append(action.scenarioPlan?.need ?: "restroom")
+                        append("\nscenario_adapter=PUBLIC_RESTROOM")
                         append("\nvalidation=VALID")
                         append("\nsearch=RESOLVED")
                         append("\neta=RESOLVED")
-                        append("\ncandidate_count=").append(ranked.size)
+                        append("\nverified_candidate_count=").append(eligible.size)
                         append("\nproposed_candidate=").append(proposed.candidate.name)
                         append("\nproposed_eta_seconds=").append(proposed.durationSeconds)
                         append("\nproposed_route_distance_m=").append(proposed.routeDistanceMeters)
+                        append("\nofficial_match=").append(executable.officialEvidence.matched)
+                        executable.officialEvidence.officialType?.let {
+                            append("\nofficial_type=").append(it)
+                        }
+                        executable.officialEvidence.openTimeDetail?.takeIf { it.isNotBlank() }?.let {
+                            append("\nofficial_open_time=").append(it)
+                        }
+                        append("\nevidence_verified=").append(formatEvidenceSet(evidence.verified))
+                        append("\nevidence_missing=").append(formatEvidenceSet(evidence.missingRequired))
                         append("\nconfirmation=REQUIRED")
-                        append("\nexecution=BLOCKED_P5_M1")
+                        append("\nexecution=BLOCKED_SCENARIO_CONFIRMATION")
                     }
 
                     speakVoiceTestAcknowledgement(
-                        "가장 빠른 공중 또는 개방 화장실 후보는 " + proposed.candidate.name +
+                        "공식 공중화장실 개방정보 기준 현재 이용 가능한 후보는 " +
+                            proposed.candidate.name +
                             "이고 자동차로 약 " + etaMinutesLabel(proposed.durationSeconds) +
-                            "입니다. 개방 시간은 아직 확인되지 않았습니다. 이곳으로 안내할까요?",
+                            "입니다. 이곳으로 안내할까요?",
                     )
                 }.onFailure { error ->
                     pendingVoiceCandidates = emptyList()
-                    statusView.text = "PHASE5 · 화장실 후보/ETA 조회 실패 · 실행 차단"
+                    searchResults.removeAllViews()
+                    statusView.text = "PHASE5 · 화장실 후보/근거 조회 실패 · 실행 차단"
                     voiceView.text = buildString {
                         append("ActionSchema v").append(action.schemaVersion)
                         append("\ntype=").append(action.type.name)
                         append("\nscenario=TOILET_FASTEST")
                         append("\nvalidation=VALID")
                         append("\nsearch=ERROR")
-                        append("\nconfirmation=REQUIRED")
-                        append("\nexecution=BLOCKED_P5_M1")
+                        append("\nconfirmation=NOT_ALLOWED")
+                        append("\nexecution=BLOCKED_SCENARIO_PROVIDER_ERROR")
                     }
-                    Log.w(TAG, "Phase5 toilet search/ETA failed", error)
-                    speakVoiceTestAcknowledgement("화장실 후보의 운전 시간을 확인하지 못했습니다")
+                    Log.w(TAG, "Phase5 toilet search/evidence failed", error)
+                    speakVoiceTestAcknowledgement("화장실 후보와 공식 이용 가능 정보를 확인하지 못했습니다")
                 }
             }
         }.start()
@@ -1333,10 +1403,11 @@ class MainActivity : AppCompatActivity(),
     private fun formatEvidenceSet(values: Set<ScenarioEvidenceRequirement>): String =
         if (values.isEmpty()) "NONE" else values.joinToString(",") { it.name }
 
-    private fun renderPhase5ToiletCandidates(candidates: List<DrivingEtaCandidate>) {
+    private fun renderPhase5ToiletCandidates(candidates: List<ToiletEvidenceCandidate>) {
         searchResults.removeAllViews()
 
-        candidates.forEachIndexed { index, scored ->
+        candidates.forEachIndexed { index, assessed ->
+            val scored = assessed.scored
             val candidate = scored.candidate
             val address = candidate.roadAddress.ifBlank { candidate.address }
 
@@ -1349,9 +1420,22 @@ class MainActivity : AppCompatActivity(),
                     append(" · ETA ").append(etaMinutesLabel(scored.durationSeconds))
                     append(" · ").append(formatMeters(scored.routeDistanceMeters))
                     if (address.isNotBlank()) append("\n").append(address)
-                    if (index == 0) {
-                        append("\n[공중/개방 화장실 후보 · 가장 빠른 경로]")
-                        append("\n[개방시간 미확인 · 음성 확인 필요]")
+
+                    if (assessed.officialEvidence.matched) {
+                        append("\n[행안부 공중화장실 데이터 일치]")
+                        assessed.officialEvidence.openTimeDetail
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { append("\n[개방시간 ").append(it).append("]") }
+                    } else {
+                        append("\n[공식 공중화장실 일치 근거 없음]")
+                    }
+
+                    if (assessed.evidence.executable) {
+                        append("\n[필수 근거 VERIFIED · 음성 확인 필요]")
+                    } else {
+                        append("\n[실행 차단 · 부족근거 ")
+                            .append(formatEvidenceSet(assessed.evidence.missingRequired))
+                            .append("]")
                     }
                 }
             }
