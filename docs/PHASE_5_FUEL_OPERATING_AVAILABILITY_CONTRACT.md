@@ -459,3 +459,20 @@ Required planned cases (not executed here):
 | Closed target plus another candidate | Exclude only qualified affected subject; do not claim all stations unavailable |
 
 Existing 439-test and Android regression evidence must remain unchanged; new tests may extend coverage only in the successor slice. Runtime compatibility and physical warning/confirmation evidence remain G8-C/X acceptance work later, not another gate. No implementation begins in this decision Work.
+
+## 18. D-041 offline applicability core implementation verification — 2026-09-21
+
+The §17.7 successor slice is implemented as a pure offline decision layer without modifying the existing G3 availability evaluator.
+
+Artifacts:
+- `backend/src/providers/operating-applicability-policy.mjs`
+- `backend/test/operating-applicability-policy.test.mjs`
+- `shared/contracts/fuel-operating-applicability.schema.json`
+
+The core consumes typed already-qualified facts only. It does not fetch, parse or elevate provider data. The bounded ordinary branch preserves mandatory REAL_PLACE / FEATURE_MATCH / RANGE_INPUT / DRIVING_ETA / REACHABILITY / identity / route evidence, independently preserves explicit NOW/ARRIVAL requirements, requires UNKNOWN disclosures before consent eligibility, applies qualified negative/conflict/unresolved-history vetoes, distinguishes isolated optional source failure from auth/rights/control failure, and binds disclosure/confirmation to revisions/generation. Unknown policy/client controls fail closed.
+
+Every path is diagnostic-only and returns `execution_authorized=false`. Runtime Android broker behavior, model schema 1.3, `POST /v1/interpret`, all live registries and provider transport remain unchanged.
+
+GitHub Actions run `35616843404` succeeded at implementation head `0db97f9057b04fc828ef27289d64b730b00a5aa3`: backend **461 PASS / 0 FAIL**, Android unit PASS, debug build/upload PASS. This closes the §17.7 **offline engineering slice only**. It does not close G3-S/R/I/C/O/F/A, G8-C/X, or any live acceptance gate.
+
+
