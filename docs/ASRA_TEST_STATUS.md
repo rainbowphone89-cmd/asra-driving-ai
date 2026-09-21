@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## D-051 Opinet negative live wire fixtures — PASS (bounded), 2026-09-22
+
+Sanitized user-run provider probes captured:
+- valid key + nonexistent detail ID → HTTP 200 / RESULT.OIL count 0;
+- invalid dummy key + nationwide average → HTTP 200 / RESULT.OIL count 0.
+
+No secret or raw payload was exposed.
+
+This closes bounded avg/detail negative-wire decoder semantics only. It proves the empty JSON envelope is ambiguous and must fail closed. It does not close production rights, full entitlement accounting or live nearby discovery.
+
+No code/CI/Android/AWS deployment/navigation change occurred.
+
 ## D-050 Opinet authenticated live success probe — PASS (bounded), 2026-09-22
 
 User-run sanitized PowerShell probe with the issued general/free Opinet key:
