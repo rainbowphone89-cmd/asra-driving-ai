@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G8 Deployment Compatibility / Versioning / Old-Client Safety Contract
 
+## D-043 range-fallback compatibility amendment — docs only
+
+The future range-informed fallback changes local applicability/disclosure semantics and is therefore a breaking safety-policy change for the local broker/app build, just like D-041. It must use an exact certified policy/bundle version; old v0.5.x clients retain the stricter floor and must not be auto-enabled.
+
+A compatible future client must distinguish:
+- VERIFIED `SUPPORTED_BY_ESTIMATE` from the calibrated G1 evaluator,
+- UNKNOWN `REACHABILITY`,
+- the non-evidence diagnostic `WITHIN_USER_REPORTED_DTE`.
+
+Unknown/unsupported versions or policy flags block the fallback. The diagnostic cannot travel through an ignored model enum/metadata extension or be interpreted as VERIFIED evidence. Disclosure/confirmation must bind report, route, identity, operating-policy, backend and response generations; rollback/version change invalidates pending fallback consent.
+
+All implementation results remain `execution_authorized=false` until later G8-C/X physical/client gates. G1-B..G stay OPEN; no registry, endpoint, AWS resource, negotiation bundle or live switch is created by this amendment.
+
+
 ## D-041 applicability-policy compatibility amendment — docs only
 
 [G3 §17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) selects a bounded ordinary flow with disclosed unknown operating states. Future changing of the local required floor/disclosure/consent semantics is a **breaking safety-policy change**: new exact local-broker/applicability version and certified bundle/build mapping, explicit regression/rollback testing and disclosure-generation binding are required. Existing provider evidence truth schemas need not be weakened or relabelled. Unknown policy or unsupported old client stays blocked.
