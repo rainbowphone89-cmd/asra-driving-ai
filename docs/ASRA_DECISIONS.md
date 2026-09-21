@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-029 — 2026-09-21 — FUEL-G4-A offline identity evaluator has no live cross-provider authority
+
+Implement the frozen G4 identity/CRS/entrance semantics as a separate non-model offline evaluator with an EMPTY/DISABLED live identity registry. Synthetic crosswalks, CRS profiles, control reports, entrance policies and route-terminal observations are test-only and cannot establish live authority.
+
+Cross-provider facility identity requires qualified provider subject, authoritative address relation, qualified coordinate transform/control evidence, unique candidate coverage and matching operator/product/incarnation. A vehicle entrance is distinct from a POI centroid and directed legal approach is independently required. Name/brand/phone/address proximity alone cannot create a live match.
+
+G4-T01..G4-T54 pass in CI run 35583326083, but this closes offline engineering only. G4-ID/ADDR/CRS/CONTROL/ENTRY/ROUTE/TIME/RIGHTS remain OPEN. No live transform, threshold, provider call, entrance dataset, Android wiring, AWS deployment, recommendation or navigation is authorized.
+
 ## D-028 — 2026-09-21 — Fuel station identity does not imply vehicle entrance or approach
 
 Freeze [FUEL-G4 station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md). Require independent scoped facility, entrance and route-approach proof, official address equivalence and fully qualified coordinate operations with independent control-point validation. No name/address/proximity-only match, no inferred Opinet KATEC/KTM/EPSG alias and no universal distance tolerance. Same facility with inaccessible approach remains non-executing.
