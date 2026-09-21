@@ -211,3 +211,116 @@ PASS for this hotfix slice requires:
 - availability=HOURS_UNVERIFIED is visible.
 
 Do not confirm navigation yet.
+
+
+## v0.5.2 — Generic Scenario Resolver architecture
+
+The v0.5.0/v0.5.1 restroom work exposed the real Phase5 scaling requirement: ASRA must not add one executable action type for every human need.
+
+v0.5.2 therefore replaces the restroom-specific model action with:
+
+`RESOLVE_SCENARIO`
+
+The model now proposes a generic **ScenarioPlan**, while code remains responsible for real-world verification and execution.
+
+ScenarioPlan v1.3 contains:
+- `goal`: FIND_PLACE_AND_NAVIGATE or SATISFY_NEED,
+- `need`: semantic need such as restroom, hand_washing, food,
+- `place_query`: optional provider search phrase such as 감자탕; never a fabricated resolved venue,
+- `features`: required capabilities such as toilet, sink, running_water, restaurant,
+- `access_policy`: ANY / CUSTOMER_ACCESS / PUBLIC_PERMISSION_FREE,
+- `open_now_required`,
+- `near_current_location`,
+- `evidence_required`: REAL_PLACE / ACCESS_POLICY / OPEN_NOW / FEATURE_MATCH / DRIVING_ETA / QUALITY,
+- `ranking`: DRIVING_ETA / QUALITY / DISTANCE.
+
+Examples expected from the model:
+
+`화장실 급해`
+→ need=restroom, access=PUBLIC_PERMISSION_FREE, open_now=true, evidence includes ACCESS_POLICY + OPEN_NOW + DRIVING_ETA.
+
+`손 씻고 싶어`
+→ need=hand_washing, features=[sink,running_water], public permission-free access, open_now required.
+
+`근처에 감자탕 잘하는 곳 없냐`
+→ need=food, place_query=감자탕, customer access, open_now required, QUALITY + DRIVING_ETA ranking.
+
+### Evidence-gated local execution
+
+Android now has a local `ScenarioExecutionPlanner`.
+
+It does not trust the model's claim that a fact is true. It compares requested evidence against the evidence the connected local adapter can actually verify.
+
+Current adapter capabilities:
+
+`PUBLIC_RESTROOM`
+- REAL_PLACE
+- FEATURE_MATCH
+- DRIVING_ETA
+
+It **cannot yet prove**:
+- ACCESS_POLICY authoritatively,
+- OPEN_NOW.
+
+`GENERIC_PLACE_SEARCH`
+- REAL_PLACE
+- DRIVING_ETA
+
+It **cannot yet prove**:
+- OPEN_NOW,
+- QUALITY,
+- FEATURE_MATCH beyond a provider query,
+- permission/access facts.
+
+If required evidence is missing:
+- candidates may be shown for diagnosis,
+- `confirmation=NOT_ALLOWED`,
+- `execution=BLOCKED_SCENARIO_EVIDENCE`,
+- no KNSDK navigation can start.
+
+If no local adapter can satisfy the need (for example hand_washing with sink/running-water verification today):
+- `scenario_adapter=NONE`,
+- execution is blocked as a tool/evidence gap rather than hallucinating a place.
+
+This is the reusable architecture for future Phase5/6/7 capabilities. New tools add **evidence capabilities**, rather than adding hundreds of phrase-specific if/else rules or one Action type per user request.
+
+### Model/runtime boundary
+
+v0.5.2 does not move Sol/Astra runtime routing ahead of Phase7.
+
+Current runtime remains:
+- Luna: simple intent/scenario-plan extraction,
+- Terra: escalation when the request is too complex for Luna,
+- local code: evidence/tool capability checks and execution safety.
+
+Future Sol/web tools can satisfy evidence such as OPEN_NOW and QUALITY. Future Astra can plan genuinely complex multi-step scenarios. The same local evidence and execution gate remains authoritative.
+
+### Backend deployment
+
+AWS DEV Model Interpreter has been updated to the v1.3 generic scenario contract:
+- CloudFormation stack: `asra-model-interpreter-dev` UPDATE_COMPLETE,
+- Lambda: Active / successful,
+- description: `ASRA Phase5 generic scenario interpreter`,
+- `/health` direct Lambda verification: 200,
+- OpenAI secret remains server-side only.
+
+## v0.5.2 next physical slice
+
+Build/install v0.5.2 and say:
+
+`화장실이 급해`
+
+Do not confirm anything.
+
+Expected safe result:
+- MODEL_BACKEND,
+- ActionSchema v1.3,
+- type=RESOLVE_SCENARIO,
+- scenario_need=restroom,
+- scenario_adapter=PUBLIC_RESTROOM,
+- actual candidates/ETA may be discovered,
+- evidence_missing must include at least ACCESS_POLICY and OPEN_NOW,
+- confirmation=NOT_ALLOWED,
+- execution=BLOCKED_SCENARIO_EVIDENCE.
+
+This test deliberately proves that ASRA no longer treats a plausible place as a verified usable-now destination.
