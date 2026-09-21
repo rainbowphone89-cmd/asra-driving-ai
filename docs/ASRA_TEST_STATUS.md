@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## Current verification — FUEL-G8-A offline compatibility evaluator, 2026-09-21
+
+| Check | Result / limitation |
+|---|---|
+| G8 matrix | G8-T01..G8-T80 IMPLEMENTED |
+| Final backend CI | 35605214142: 439 PASS / 0 FAIL |
+| Android regression | PASS |
+| Live deployment | DISABLED |
+
 ## Current verification — FUEL-G8 design only, 2026-09-21
 
 [Deployment compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) frozen; G8-T01..G8-T80 PLANNED / NOT EXECUTED. No backend/schema/Android/iOS/template/workflow implementation change. Prior CI 35595802898 SUCCESS at 7138306676d00def6a17add2ea9df08b2995ea6d: 359 backend PASS / 0 FAIL, Android unit/build/upload PASS. Comparison to main fafb6f2bc1f1ce233372e90b1e29fc264432ba0e changes docs only; docs-only path filters mean no new G8 CI PASS is claimed.
