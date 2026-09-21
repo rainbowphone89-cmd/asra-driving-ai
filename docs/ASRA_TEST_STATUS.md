@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## D-047 G2-E/R/W evidence review — docs/read-only only, 2026-09-22
+
+No executable code or live provider path changed.
+
+- G2-E/R/W remain OPEN.
+- Existing G2-A synthetic/offline tests remain historical PASS only.
+- Official public documentation and read-only AWS metadata were inspected.
+- No Opinet key exists in the inspected ASRA runtime metadata; no secret value was read.
+- No live Opinet request, new CI run, Android/APK change, physical test, AWS mutation or Fuel activation occurred.
+
+Recorded backend 479 PASS / 0 FAIL and all prior Android/physical PASS remain preserved; D-047 does not extend their scope.
+
 
 ## G8-C archive/golden provenance subset — CLOSED PASS, 2026-09-22
 
