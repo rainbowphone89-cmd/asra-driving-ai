@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **v0.5.7 CONFIRMATION CONTROL PHYSICAL PASS / FIRST CONFIRMATION STT ERROR / RETRY PENDING**
+Status: **TOILET E2E CONFIRMED NAVIGATION PASS / SHORT-CONFIRMATION STT ROBUSTNESS OPEN**
 
 ## Phase 5 contract
 
@@ -765,3 +765,22 @@ Attempt 1 to say `네` ended with Android `PHASE3 · 음성 입력 실패` befor
 This does not clear the pending proposal in current code. No rebuild is required.
 
 NEXT EXACT TASK: press the existing visible voice button again and say only `네`; verify local confirmation dispatch and real KNSDK guidance. If STT repeatedly fails across clean retries, open a new Phase3 voice-input robustness blocker instead of changing Phase5 evidence/navigation logic.
+
+## v0.5.7 confirmed restroom navigation result
+
+Status: **PASS**
+
+After the evidence-complete `대박시장 내 화장실` proposal, Android STT eventually recognized the local confirmation `네`. The bound candidate was then accepted and real KNSDK guidance started to that restroom.
+
+This proves the full restroom path:
+`화장실 급해` → RESOLVE_SCENARIO → official public/open evidence → real candidate coordinates → real driving ETA ranking → explicit local confirmation → KNSDK guidance.
+
+No additional model interpretation is required for the confirmation turn.
+
+### Residual voice robustness issue
+
+The one-syllable `네` confirmation required roughly three attempts in this physical run. This is recorded separately from the successful Phase5 scenario execution.
+
+Do not label first-try STT reliability PASS. Improve the confirmation-mode use of Android SpeechRecognizer hypotheses while retaining fail-closed confirmation semantics.
+
+NEXT EXACT TASK: confirmation STT robustness slice, then continue Phase5.
