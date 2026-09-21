@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## FUEL-G7 cloud-boundary refinement — 2026-09-21
+
+[FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) now freezes operation-level minimization, model/provider separation, secret/auth/rights/quota/retention/cost boundaries. Live acceptance remains OPEN; existing G1–G6 semantics and offline PASS are preserved. No implementation or provider activation here.
+
+G7 adds transport/privacy/rights/cost admission gates without granting evidence or execution authority. Candidate/provider facts cannot enter the transcript-only interpreter. Proposed future provider worker and durable non-location ledger remain undeployed; all live profiles are disabled.
+
+
 ## FUEL-G6-A implementation refinement — 2026-09-21
 
 [FUEL-G6](PHASE_5_FUEL_DETOUR_CONTRACT.md) offline evaluator/schema and G6-T01..G6-T64 are implemented. Final CI run `35589672581` passes 287 backend tests plus Android regression/build. The live detour registry remains EMPTY/DISABLED and execution authorization remains false. This closes offline engineering only; the G6 live gates and FUEL-G7 cloud/provider privacy/rights/cost gate remain OPEN.

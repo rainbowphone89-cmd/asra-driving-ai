@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## FUEL-G7 cloud-boundary refinement — 2026-09-21
+
+[FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) now freezes operation-level minimization, model/provider separation, secret/auth/rights/quota/retention/cost boundaries. Live acceptance remains OPEN; existing G1–G6 semantics and offline PASS are preserved. No implementation or provider activation here.
+
+G6 route operation may need O/D/remaining stops/options, but full travelled trace/SDK path upload is not selected. Active-route lineage remains device-local and unproven lineage blocks comparison; a new export requirement must reopen privacy/rights review. Baseline+N via fan-out is reserved before dispatch, partial coverage cannot claim optimum, and provider failure cannot cancel current guidance.
+
+
 Status: DESIGN FROZEN / FUEL-G6-A OFFLINE EVALUATOR CI PASS / LIVE QUALIFICATION OPEN.
 Design baseline: a6ea5ac513a56c33f0f447d8d4e5bdc01c542074. Reviewed 2026-09-21.
 Work allocation: Astra Medium design; subsequent Sol Medium offline implementation.

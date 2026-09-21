@@ -1,5 +1,14 @@
 # ASRA DECISIONS
 
+## D-034 — 2026-09-21 — FUEL-G7 isolates provider data and reserves uncertain spend before dispatch
+
+Freeze [FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md). Provider/location/route evidence never enters the language-model plane. New fuel REST credentials remain server-side; native SDK app identifiers are distinct. Minimize fields by operation and retain exact location/route only transiently, subject to unresolved legal-record duties.
+
+Free API does not establish commercial/cache/derived/join/redistribution permission. Unknown rights, quota/reset/account sharing, cost or privacy policy blocks live admission. Use durable atomic quota/replay/accounting state separate from location payloads; dispatch uncertainty stays reserved/charged until proven reconciliation. No automatic refund on timeout/crash/key rotation. Provider failures never mutate current KNSDK guidance.
+
+Select later G7-A offline core/schema/72 synthetic tests only under Sol Medium. Future topology candidate: HTTP API, isolated provider Lambda, provider Secrets, minimal CloudWatch and one control ledger; no NAT/fixed egress without issued requirement. No implementation/deployment in this Work. All G1–G6 live gates and existing physical/offline PASS remain unchanged. CURRENT_HANDOFF owns the sole next task.
+
+
 ## D-033 — 2026-09-21 — FUEL-G6-A offline detour evaluator has no live route authority
 
 Implement the frozen G6 baseline/via comparison semantics as a separate non-model offline evaluator with an EMPTY/DISABLED live detour registry. Synthetic route/freshness/uncertainty/numeric profiles are test-only.

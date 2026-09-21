@@ -1,5 +1,14 @@
 # ASRA COST LEDGER
 
+## FUEL-G7 cloud/provider design delta — 2026-09-21
+
+[Full cost/meter contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md#11-cost-and-meter-model). Documentation/public official-source research and read-only AWS stack/Lambda verification only. No provider subscription/account/key, secret lookup, authenticated provider call, resource or deployment. Existing AWS costs continue; no new live fuel runtime spend introduced.
+
+Separate discovery/detail/Local/transform/operating/baseline/via meters; each retry, timeout and uncertain dispatch retains its own accounting. Baseline+N via costs repeat by qualified refresh generation. Cache hit saves upstream attempts only. Account entitlement and quota are distinct from per-user/session cost attribution. Unknown tariff/fees/billing outcomes remain null/UNKNOWN or pending; never zero.
+
+Include HTTP requests/egress, Lambda duration/invocations, Secrets storage/API calls, CloudWatch ingestion/storage/query, durable control-ledger transactions/storage and conditional KMS/egress costs. Fixed/time-based costs and variable costs stay separate; Seoul/account rates, taxes/FX and budgets need a versioned approved rate card. No arbitrary cap/reset/retry frequency adopted. Opinet premium and G3/G4 fees remain UNKNOWN; public Kakao tariffs are references, not ASRA entitlements. Location/provider-interest fields are excluded from the cost ledger.
+
+
 ## FUEL-G6-A offline implementation delta — 2026-09-21
 
 Offline Node/shared contract code and synthetic tests only. No live Kakao route request, active-SDK route extraction, waypoint mutation, provider key lookup, AWS resource/deployment, Android route call, persistent route cache, recommendation or navigation request was introduced.

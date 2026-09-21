@@ -1,6 +1,24 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G6-A offline detour evaluator, 2026-09-21
+## Current authoritative handoff — FUEL-G7 design frozen, 2026-09-21
+
+Read [FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md). Inspected main: 36de37dfa2e1b0787160570dffc3232e28fdf013. This header supersedes historical next tasks below.
+
+G7 freezes separate transcript/model and deterministic provider data planes, minimum operation fields, server-side provider secrets, rights/entitlement allow-lists, auth/replay boundary, durable atomic quota reservation with uncertain attempts counted, zero automatic retries until policy approval, cache/evidence expiry separation, ephemeral location/route handling and non-location cost meters. Minimal future topology includes an isolated provider Lambda and durable control ledger; no resources created.
+
+Commercial/cache/derived/join permissions, actual entitlement/reset/failure billing, precise-location legal review, auth/rotation/retention policies, live durable-store conformance and calibrated G1–G6 evidence remain OPEN. No unknown fee is zero. No provider failure may mutate ongoing KNSDK guidance.
+
+Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2-A..G6-A offline CI PASS preserved. Run [35589672581](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35589672581): backend **287 PASS / 0 FAIL**, Android unit/build/upload PASS. Its head 1b98c113fe4d495cd1fae686f9dbbb2879d53da3 differs from inspected main only in docs. G7-T01..T72 are PLANNED, not implemented or run. This Work changes documentation only; path-filtered CI does not run for docs-only commits.
+
+G1 EMPTY; G2/G3/G4/G5/G6 live fuel providers/registries DISABLED. Real REACHABILITY UNKNOWN/UNVERIFIED; recommendation/confirmation/navigation disabled. No provider account/key creation, secret-value read, live provider call, Android change or AWS mutation. AWS read-only: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful, no VPC attached.
+
+### NEXT EXACT TASK
+
+Use **GPT-5.6 Sol Medium in Work** for **FUEL-G7-A — offline cloud admission/privacy/quota/cost contract core + non-model schema + G7-T01..G7-T72**, exactly within section 15 of [FUEL-G7](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md). Run existing backend/Android CI. No AWS/provider/auth deployment, live client, secret resolution, Android wiring or fuel execution; all live registries remain EMPTY/DISABLED.
+
+Everything below is preserved historical evidence; completed phases are not reopened.
+
+## Historical handoff — FUEL-G6-A offline detour evaluator, 2026-09-21
 
 Read [FUEL-G6 detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md). The design remains frozen: DETOUR is additional remaining driving seconds/meters from a qualified baseline/via pair, not geometric distance, station distance, dwell or a weighted price score.
 
@@ -50,7 +68,7 @@ G1 registry remains EMPTY; G2 transport and G3/G4/G5/G6 live registries remain D
 
 This closes **FUEL-G6-A offline engineering only**.
 
-### NEXT EXACT TASK
+### Historical next task — completed by G7 design
 
 Use **GPT-6 Astra Medium in Work** for **FUEL-G7 — New Cloud/Provider Data Flow, Privacy, Rights, Security, Quota and Cost Contract design only**.
 

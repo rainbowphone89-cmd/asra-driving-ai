@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G2 Opinet Source & Evidence Contract v1
 
+## FUEL-G7 cloud-boundary refinement — 2026-09-21
+
+[FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) now freezes operation-level minimization, model/provider separation, secret/auth/rights/quota/retention/cost boundaries. Live acceptance remains OPEN; existing G1–G6 semantics and offline PASS are preserved. No implementation or provider activation here.
+
+Opinet nearby requires only the justified search point/scope/product; ID detail needs no current location. G7 does not license durable cache/cross-provider join or infer account reset/burst/free commercial rights. Timeout/uncertain attempts consume reserved account budget; no process-local quota. The wider future Routing data flow is separate from the original Opinet-only proxy scope.
+
+
 ## Continuity — FUEL-G5 design, 2026-09-21
 
 [FUEL-G5 price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) specializes §§6–8 and price update/coverage rules. Official reference-time labels/cadence still do not certify source event, timezone, unchanged-price behavior or freshness. Normal-price publication context does not automatically qualify every endpoint/product payment/service basis.
