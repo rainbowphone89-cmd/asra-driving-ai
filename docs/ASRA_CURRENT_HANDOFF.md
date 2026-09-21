@@ -2,7 +2,7 @@
 
 ## Current authoritative handoff — Phase5 FUEL design, 2026-09-21
 
-**TOILET CLOSED PASS preserved / FUEL DESIGN BASELINE FROZEN / FUEL-01 IMPLEMENTED + CI PASS / PHYSICAL SAFE-BLOCK PENDING.**
+**TOILET CLOSED PASS preserved / FUEL DESIGN BASELINE FROZEN / FUEL-01 PHYSICAL INPUT+READBACK PASS / FINAL SAFE-BLOCK LINES CAPTURE PENDING.**
 
 Read [FUEL architecture/evidence contract](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md). Main inspected at e1afda772ca8a4ba6650f107f26af8841c5e95fd. This is design-only; no Android/backend/infra changes. All prior physical evidence below is historical and preserved; old task instructions are superseded by the single task here.
 
@@ -697,3 +697,36 @@ The next Phase5 domain defined by the master execution plan is FUEL:
 remaining range → reachable stations → price if available + detour → recommend → explicit confirmation → navigate.
 
 Historical next task (superseded): start Phase5 FUEL architecture/contract design before implementation. Do not add fuel logic ad hoc in Android. Define data sources, evidence requirements, reachability/range semantics, fuel-price freshness/provenance, detour ranking, fail-closed behavior, and the ActionSchema/ScenarioPlan adapter contract first.
+
+## FUEL-01 v0.5.10 physical result — input/readback PASS, final blocker lines not yet captured
+
+The manually installed signed v0.5.10 APK was physically exercised with a natural fuel request.
+
+Observed on device:
+- Model Interpreter returned RESOLVE_SCENARIO with scenario_need=fuel.
+- Local routing selected scenario_adapter=FUEL rather than GENERIC_PLACE_SEARCH.
+- FUEL-01 screen explicitly showed automatic_vehicle_telemetry=NONE.
+- Missing range input was rejected with a numeric-input error.
+- Invalid distance unit was rejected with the km/m-only error.
+- Valid input `80 / km / 휘발유` entered READBACK_PENDING.
+- Readback visibly stated USER_REPORTED and "차량 센서 검증 아님".
+- Second unchanged confirmation produced:
+  - range_input_state=CONFIRMED_USER_REPORTED,
+  - range_source=USER_REPORTED,
+  - range_reported=80.0km,
+  - range_normalized_m=80000.0,
+  - vehicle_sensor_verified=false.
+- No fuel station recommendation or navigation started.
+
+This physically proves the FUEL-01 typed input, readback confirmation, provenance and basic invalid-input fail-closed path.
+
+The uploaded final screenshot does not show the lower diagnostic lines containing `evidence_verified`, `evidence_missing`, `confirmation`, and `execution`. Therefore the complete physical safe-block gate is NOT yet closed from screenshot evidence alone.
+
+Same-window CloudWatch correlation around 14:22 KST:
+- Luna model_call: 951 input / 133 output / 1084 total tokens / 3059 ms,
+- Terra model_call: 971 input / 127 output / 1098 total tokens / 2213 ms,
+- final model_interpretation: gpt-5.6-terra, escalated=true, action_type=RESOLVE_SCENARIO, 1922 input / 260 output / 2182 total tokens, 2 attempts / 5292 ms.
+
+### NEXT EXACT TASK
+
+No rebuild, no PowerShell, no new fuel request. On the already-confirmed FUEL-01 screen, scroll only the diagnostic text area to its bottom and capture a screenshot showing `evidence_verified`, `evidence_missing`, `confirmation`, and `execution`. PASS requires RANGE_INPUT to be the only newly verified fuel fact while REACHABILITY/provider facts remain missing, `confirmation=NOT_ALLOWED`, and `execution=BLOCKED_SCENARIO_EVIDENCE`.
