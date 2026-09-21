@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **v0.5.6 RESTROOM POSITIVE GATE PASS / CONFIRMATION UI BLOCKER FIXED IN v0.5.7 / CI PENDING**
+Status: **v0.5.6 RESTROOM POSITIVE GATE PASS / v0.5.7 CONFIRMATION UI FIX CI PASS / PHYSICAL CONFIRMATION PENDING**
 
 ## Phase 5 contract
 
@@ -740,4 +740,6 @@ v0.5.7 changes only the test UI:
 
 No ScenarioPlan, Evidence Broker, official-restroom provider, Kakao candidate/ETA ranking, confirmation parser or KNSDK execution rule changes.
 
-NEXT EXACT TASK: v0.5.7 physical confirmation gate after CI PASS.
+GitHub Actions run `35559268208`: PASS. Artifact `ASRA-debug-v0.5.7`, SHA-256 `7c30459225f5d7755139427ca9085ab13d8fd32240a2f4fbb75d64707943810a`.
+
+NEXT EXACT TASK: v0.5.7 physical confirmation gate.
