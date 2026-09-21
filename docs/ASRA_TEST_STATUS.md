@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## Current verification — FUEL design only, 2026-09-21
+
+| Check | Result / limitation |
+|---|---|
+| Latest main and requested documents | Inspected at e1afda772ca8a4ba6650f107f26af8841c5e95fd; ordered reads completed |
+| Current Android toilet and v0.5.9 evidence | Existing CLOSED PASS preserved, not repeated |
+| Fuel architecture/evidence contract | Documented in PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md; executable schemas not changed |
+| Vehicle data capability | No integrated automatic vehicle source or typed user-range session found; no invented values |
+| Official source research | Android car API, Kakao Local and Opinet official contracts inspected; account/provider runtime access not proven |
+| AWS Core | Read-only stack UPDATE_COMPLETE, Lambda Active/Successful; no invocation/deployment/secret-value reads |
+| Existing code CI | Run 35561330364 SUCCESS at 1a4d55242843b4a1a35685c8c629f4cff09407f2 |
+| New design CI | Docs-only path excluded by current workflow; no new executable test PASS claimed |
+| Fuel unit/provider/physical tests | NOT RUN; acceptance matrix specified in FUEL contract §9 |
+| Reachability margin / freshness thresholds | NOT CALIBRATED; affected live predicates fail closed |
+
+This section supersedes obsolete header/milestone/next-task claims below; historical evidence remains unchanged. The only current next task is CURRENT_HANDOFF's FUEL-01 slice.
+
+
 Updated: 2026-09-20  
 Current Phase: **ANDROID TRACK PHASE 5 IN PROGRESS / iOS DEFERRED**
 Milestone: **ANDROID PHASE4 CLOSED PASS / PHASE5 GENERIC SCENARIO RESOLVER v0.5.2 CI+AWS PASS / PHYSICAL PENDING**
@@ -127,7 +145,7 @@ Allowed diff: exactly four existing docs — CURRENT_HANDOFF, TEST_STATUS, DECIS
 Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
 Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
 
-NEXT EXACT TASK: On the already-installed v0.4.5, repeat `영주역 좀 가줘`, wait for the real 영주역 candidate, then say `네`. Verify the bound proposed candidate is dispatched and real KNSDK guidance starts to 영주역. No rebuild.
+Historical next task (superseded): On the already-installed v0.4.5, repeat `영주역 좀 가줘`, wait for the real 영주역 candidate, then say `네`. Verify the bound proposed candidate is dispatched and real KNSDK guidance starts to 영주역. No rebuild.
 
 | Android Phase2 M3 reroute field verification | PASS — physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
 | Android Phase2 M4 explicit stop/restart | PASS — v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |

@@ -1,5 +1,10 @@
 # ASRA V1 — Android Phase 5 Scenario Navigation Status
 
+## Current FUEL design status — 2026-09-21
+
+Toilet E2E and v0.5.9 explicit-confirmation physical gates remain CLOSED PASS. [FUEL contract v1](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md) freezes capability boundaries, sources, typed evidence, separate price/detour/reachability, fail-closed rules and a non-executing FUEL-01 slice. No Android implementation or fuel physical PASS in this Work. Live execution is blocked by FUEL-G1–G8 as applicable. Follow only CURRENT_HANDOFF's current task; prior tasks/tests below are retained history.
+
+
 Date: 2026-09-21
 Track: Android-first
 Status: **TOILET E2E CLOSED PASS / v0.5.9 EXPLICIT CONFIRMATION PHYSICAL PASS / NEXT DOMAIN FUEL**
@@ -640,7 +645,7 @@ Positive PASS requires:
 
 Do not say `네` until those fields are visible. If no currently-open official facility can be resolved/routed, confirmation must remain NOT_ALLOWED and execution blocked; that is a safe negative result rather than permission to weaken matching.
 
-NEXT EXACT TASK: physical Android v0.5.5 gate only.
+Historical next task (superseded): physical Android v0.5.5 gate only.
 
 ## v0.5.5 physical result — official rows found, coordinate bridge zero
 
@@ -687,7 +692,7 @@ Interpretation of the diagnostics:
 - coordinate_resolved_count>0 but search=NO_ROUTEABLE_CANDIDATE → coordinate bridge works but Kakao Mobility routeability/ETA is the next blocker,
 - a positive executable candidate requires official_match=true, all required evidence VERIFIED, evidence_missing=NONE, confirmation=REQUIRED, and execution=BLOCKED_SCENARIO_CONFIRMATION.
 
-NEXT EXACT TASK: physical v0.5.6 gate only. Do not relax evidence matching based on a negative result.
+Historical next task (superseded): physical v0.5.6 gate only. Do not relax evidence matching based on a negative result.
 
 ## v0.5.6 physical positive result
 
@@ -727,7 +732,7 @@ CloudWatch correlation:
 - Terra 1092 total tokens / 2441 ms,
 - final RESOLVE_SCENARIO 2164 total tokens / 5620 ms / 2 attempts.
 
-NEXT EXACT TASK: on the same installed v0.5.6 and same pending proposal, say `네` and verify real KNSDK guidance starts to `대박시장 내 화장실`. No rebuild.
+Historical next task (superseded): on the same installed v0.5.6 and same pending proposal, say `네` and verify real KNSDK guidance starts to `대박시장 내 화장실`. No rebuild.
 
 ## v0.5.7 confirmation-control accessibility fix
 
@@ -742,7 +747,7 @@ No ScenarioPlan, Evidence Broker, official-restroom provider, Kakao candidate/ET
 
 GitHub Actions run `35559268208`: PASS. Artifact `ASRA-debug-v0.5.7`, SHA-256 `7c30459225f5d7755139427ca9085ab13d8fd32240a2f4fbb75d64707943810a`.
 
-NEXT EXACT TASK: v0.5.7 physical confirmation gate.
+Historical next task (superseded): v0.5.7 physical confirmation gate.
 
 ## v0.5.7 physical confirmation attempt 1
 
@@ -764,7 +769,7 @@ Attempt 1 to say `네` ended with Android `PHASE3 · 음성 입력 실패` befor
 
 This does not clear the pending proposal in current code. No rebuild is required.
 
-NEXT EXACT TASK: press the existing visible voice button again and say only `네`; verify local confirmation dispatch and real KNSDK guidance. If STT repeatedly fails across clean retries, open a new Phase3 voice-input robustness blocker instead of changing Phase5 evidence/navigation logic.
+Historical next task (superseded): press the existing visible voice button again and say only `네`; verify local confirmation dispatch and real KNSDK guidance. If STT repeatedly fails across clean retries, open a new Phase3 voice-input robustness blocker instead of changing Phase5 evidence/navigation logic.
 
 ## v0.5.7 confirmed restroom navigation result
 
@@ -783,7 +788,7 @@ The one-syllable `네` confirmation required roughly three attempts in this phys
 
 Do not label first-try STT reliability PASS. Improve the confirmation-mode use of Android SpeechRecognizer hypotheses while retaining fail-closed confirmation semantics.
 
-NEXT EXACT TASK: confirmation STT robustness slice, then continue Phase5.
+Historical next task (superseded): confirmation STT robustness slice, then continue Phase5.
 
 ## v0.5.8 short-confirmation STT robustness
 
@@ -842,4 +847,4 @@ Residual note:
 - the longer explicit phrase is the preferred confirmation path for the current prototype,
 - broader voice reliability remains a Phase8 benchmark item.
 
-NEXT EXACT TASK: Phase5 FUEL architecture/contract design, as required by the master execution plan. No implementation until the fuel evidence and ranking contract is frozen.
+Historical next task (superseded): Phase5 FUEL architecture/contract design, as required by the master execution plan. No implementation until the fuel evidence and ranking contract is frozen.

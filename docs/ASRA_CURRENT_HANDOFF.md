@@ -1,5 +1,20 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — Phase5 FUEL design, 2026-09-21
+
+**TOILET CLOSED PASS preserved / FUEL DESIGN BASELINE FROZEN / FUEL IMPLEMENTATION NOT STARTED.**
+
+Read [FUEL architecture/evidence contract](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md). Main inspected at e1afda772ca8a4ba6650f107f26af8841c5e95fd. This is design-only; no Android/backend/infra changes. All prior physical evidence below is historical and preserved; old task instructions are superseded by the single task here.
+
+MASTER's V1 range source is user-provided. Current app has no automatic vehicle telemetry or typed range-input implementation. The proposed user-report path does not verify vehicle range. Live fuel recommendation remains blocked by uncalibrated reachability policy, authoritative opening/arrival evidence, provider entitlement/identity/price-freshness and route-context gates. Opinet official station detail/nearby APIs are the selected price-source candidate, not yet integrated.
+
+AWS Core read-only: existing DEV stack UPDATE_COMPLETE and Lambda Active/Successful in ap-northeast-2. No deployment/invocation/secret-value access. Existing code CI run 35561330364 is SUCCESS; docs-only changes do not trigger the current path-filtered workflow.
+
+### NEXT EXACT TASK
+
+Sol Medium: implement only FUEL-01 non-executing user-reported range/fuel input and mandatory evidence-gate slice defined in docs/PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md §9, with unit/contract and existing-restroom regression tests; keep fuel confirmation/navigation blocked and do not deploy AWS or integrate live price providers.
+
+
 Last Updated: 2026-09-21  
 Project: ASRA V1  
 Official Local Root: C:\ASRA  
@@ -103,7 +118,7 @@ Android device/toolchain, Apple/Codemagic signing and existing AWS configuration
 - Security: no raw transcript/destination/address/coordinates or secret material in operational model logs; no OpenAI key in Lambda environment, GitHub, or Android. No navigation was executed.
 - CI: GitHub Actions run 35524035129 PASS for code commit `7e1e52fd4bc1117765967b0a712e3a325f998674`.
 
-## NEXT EXACT TASK
+## Historical next task (superseded)
 
 Sync `C:\ASRA` with main, build/install Android v0.5.2, then say `화장실이 급해`. Do not confirm. Verify ActionSchema v1.3 / RESOLVE_SCENARIO / scenario_need=restroom. Real candidates/ETA may be discovered, but because ACCESS_POLICY and OPEN_NOW are not yet authoritatively verified, confirmation must be NOT_ALLOWED and execution BLOCKED_SCENARIO_EVIDENCE. This is the first physical gate for the generic Scenario Resolver.
 
@@ -260,7 +275,7 @@ The first v0.5.2 device calls for `화장실이 급해` and `감자탕 먹고 �
 
 The provider-facing ScenarioPlan schema incorrectly used unsupported `uniqueItems`. This has been removed from Structured Outputs and replaced by backend deterministic uniqueness validation. CI runs 35550057709 and 35550081017 PASS. AWS DEV has been redeployed and is UPDATE_COMPLETE.
 
-NEXT EXACT TASK: do not rebuild. On the already-installed v0.5.2, retry `화장실이 급해`. If the generic ScenarioPlan returns successfully, then retry `감자탕 먹고 싶다`. Do not confirm navigation in either test.
+Historical next task (superseded): do not rebuild. On the already-installed v0.5.2, retry `화장실이 급해`. If the generic ScenarioPlan returns successfully, then retry `감자탕 먹고 싶다`. Do not confirm navigation in either test.
 
 
 ## Generic Scenario Resolver physical gate — PASS
@@ -273,7 +288,7 @@ v0.5.2 physical tests confirm the generic architecture works end-to-end.
 
 CloudWatch confirms four live RESOLVE_SCENARIO calls in the test window, including one Terra escalation and three Luna-only calls.
 
-NEXT EXACT TASK: implement the reusable Evidence Broker foundation. Do not add another hard-coded user need. Evidence Broker must consume ScenarioPlan.evidence_required, gather tool-backed facts with provenance/freshness, and keep confirmation/navigation blocked until every required fact is VERIFIED.
+Historical next task (superseded): implement the reusable Evidence Broker foundation. Do not add another hard-coded user need. Evidence Broker must consume ScenarioPlan.evidence_required, gather tool-backed facts with provenance/freshness, and keep confirmation/navigation blocked until every required fact is VERIFIED.
 
 
 ## Evidence Broker foundation / v0.5.3
@@ -290,7 +305,7 @@ The Generic Scenario Resolver physical gate is PASS. The next implementation is 
 
 Android version for the first Evidence Broker physical gate: **v0.5.3 / versionCode 32**.
 
-NEXT EXACT TASK: sync/build/install v0.5.3 and say `화장실이 급해`. Do not confirm. PASS requires `evidence_verified=REAL_PLACE,FEATURE_MATCH,DRIVING_ETA`, `evidence_missing=ACCESS_POLICY,OPEN_NOW`, confirmation NOT_ALLOWED and execution BLOCKED_SCENARIO_EVIDENCE.
+Historical next task (superseded): sync/build/install v0.5.3 and say `화장실이 급해`. Do not confirm. PASS requires `evidence_verified=REAL_PLACE,FEATURE_MATCH,DRIVING_ETA`, `evidence_missing=ACCESS_POLICY,OPEN_NOW`, confirmation NOT_ALLOWED and execution BLOCKED_SCENARIO_EVIDENCE.
 
 
 ## Evidence Broker v0.5.3 physical result — PASS
@@ -320,7 +335,7 @@ The provider:
 - treats a parseable currently-closed schedule as verified-but-unsatisfied, which still blocks execution,
 - never promotes a Kakao keyword match alone to ACCESS_POLICY or OPEN_NOW evidence.
 
-NEXT EXACT TASK: after v0.5.4 CI PASS, sync/build/install v0.5.4 and say `화장실 급해`. Do not say `네` until the official evidence result is visible.
+Historical next task (superseded): after v0.5.4 CI PASS, sync/build/install v0.5.4 and say `화장실 급해`. Do not say `네` until the official evidence result is visible.
 
 
 ## v0.5.4 pre-physical verification
@@ -383,7 +398,7 @@ No current coordinate, city, restroom name, or facility is hard-coded. The previ
 GitHub Actions run `35556259871`: PASS.
 Artifact: `ASRA-debug-v0.5.5`, SHA-256 `52e10752e3e97cf231a8965073864613813c5089a2ad20a991528c92c9604b84`.
 
-NEXT EXACT TASK: sync `C:\ASRA` to main, build/install v0.5.5 with the existing local secret-injection build path, then say `화장실 급해`. Do not say `네` until the full result is visible. PASS for the positive path requires official_match=true and evidence_missing=NONE before confirmation=REQUIRED. If no verified official/open/routeable facility exists, fail-closed blocking remains the correct safe outcome.
+Historical next task (superseded): sync `C:\ASRA` to main, build/install v0.5.5 with the existing local secret-injection build path, then say `화장실 급해`. Do not say `네` until the full result is visible. PASS for the positive path requires official_match=true and evidence_missing=NONE before confirmation=REQUIRED. If no verified official/open/routeable facility exists, fail-closed blocking remains the correct safe outcome.
 
 ### Physical Android install workflow — user-operated manual APK install
 
@@ -442,7 +457,7 @@ GitHub Actions run `35557716916`: PASS.
 Artifact: `ASRA-debug-v0.5.6`.
 Artifact SHA-256: `456f5d8e14bdce747db18814ba51efb1e41948e0c50344a7657ab557781fc9fd`.
 
-NEXT EXACT TASK: sync `C:\ASRA` to main, build the signed v0.5.6 APK with the existing PowerShell build script, manually copy it to the phone Downloads folder and install it, then say `화장실 급해`. Do not say `네` until the result is visible. Return the full result screen. The key new fields are `official_probe_rows`, `coordinate_lookup_count`, and `coordinate_resolved_count`.
+Historical next task (superseded): sync `C:\ASRA` to main, build the signed v0.5.6 APK with the existing PowerShell build script, manually copy it to the phone Downloads folder and install it, then say `화장실 급해`. Do not say `네` until the result is visible. Return the full result screen. The key new fields are `official_probe_rows`, `coordinate_lookup_count`, and `coordinate_resolved_count`.
 
 ## v0.5.6 physical result — authoritative restroom positive gate PASS
 
@@ -480,7 +495,7 @@ Same-window CloudWatch correlation at about 12:37 KST:
 
 The physical UI again displayed `model_tokens=2164`, tying the screen result to the live backend interpretation.
 
-NEXT EXACT TASK: no rebuild and no PowerShell. On the currently installed v0.5.6, use the voice-command button and say only `네`. Verify the already-bound proposed candidate `대박시장 내 화장실` is accepted and real KNSDK guidance starts to that candidate. Capture the active guidance screen. If the pending state was lost because the app was restarted or the process changed, repeat `화장실 급해` once, wait for the same evidence-complete proposal, then say `네`.
+Historical next task (superseded): no rebuild and no PowerShell. On the currently installed v0.5.6, use the voice-command button and say only `네`. Verify the already-bound proposed candidate `대박시장 내 화장실` is accepted and real KNSDK guidance starts to that candidate. Capture the active guidance screen. If the pending state was lost because the app was restarted or the process changed, repeat `화장실 급해` once, wait for the same evidence-complete proposal, then say `네`.
 
 ## v0.5.6 UI blocker / v0.5.7 control reachability fix
 
@@ -505,7 +520,7 @@ Implementation starts at commit `f246d4c7ba3903a6b4596a82ce015283b9b63ca0`.
 
 GitHub Actions run `35559268208`: PASS. Artifact `ASRA-debug-v0.5.7`, SHA-256 `7c30459225f5d7755139427ca9085ab13d8fd32240a2f4fbb75d64707943810a`.
 
-NEXT EXACT TASK: sync/build/install the signed v0.5.7 APK using the user's established manual APK workflow, repeat `화장실 급해`, then use the now-visible voice button and say `네` to verify bound-candidate KNSDK guidance.
+Historical next task (superseded): sync/build/install the signed v0.5.7 APK using the user's established manual APK workflow, repeat `화장실 급해`, then use the now-visible voice button and say `네` to verify bound-candidate KNSDK guidance.
 
 ## v0.5.7 physical result — confirmation control reachable
 
@@ -533,7 +548,7 @@ CloudWatch for the same 13:06 KST scenario request shows one Luna-only RESOLVE_S
 
 No additional model call is expected for a successful `네` confirmation because confirmation is local.
 
-NEXT EXACT TASK: no rebuild, no PowerShell, no new `화장실 급해` request unless pending state is lost. On the currently installed v0.5.7, press the visible voice button again and say only `네`. If Android STT succeeds, verify confirmation=ACCEPTED / execution=DISPATCHED_SCENARIO and real KNSDK guidance starts to the already-bound `대박시장 내 화장실`. Capture the active guidance screen.
+Historical next task (superseded): no rebuild, no PowerShell, no new `화장실 급해` request unless pending state is lost. On the currently installed v0.5.7, press the visible voice button again and say only `네`. If Android STT succeeds, verify confirmation=ACCEPTED / execution=DISPATCHED_SCENARIO and real KNSDK guidance starts to the already-bound `대박시장 내 화장실`. Capture the active guidance screen.
 
 ## v0.5.7 confirmed restroom navigation — PASS
 
@@ -562,7 +577,7 @@ Classification:
 
 This is not a model-interpreter failure and not a Phase5 evidence failure. The current Android SpeechRecognizer requests multiple recognition results but the app consumes only the first final hypothesis. The next engineering slice may improve confirmation-mode recognition without weakening the explicit-confirmation safety boundary.
 
-NEXT EXACT TASK: implement a bounded short-confirmation STT robustness improvement before starting the next Phase5 domain. Use all returned SpeechRecognizer hypotheses for the existing deterministic confirmation parser, accept a decision only when non-UNKNOWN alternatives do not conflict, preserve fail-closed behavior, and keep model calls out of the confirmation turn. Then physically re-check first-try/clean-retry behavior.
+Historical next task (superseded): implement a bounded short-confirmation STT robustness improvement before starting the next Phase5 domain. Use all returned SpeechRecognizer hypotheses for the existing deterministic confirmation parser, accept a decision only when non-UNKNOWN alternatives do not conflict, preserve fail-closed behavior, and keep model calls out of the confirmation turn. Then physically re-check first-try/clean-retry behavior.
 
 ## v0.5.8 short-confirmation STT robustness
 
@@ -582,7 +597,7 @@ Android target: v0.5.8 / versionCode 37.
 Implementation commit: `c3d643bc1f1d1f0a13660a6cc76c1b4471d7cd99`.
 GitHub Actions run `35560501535`: PASS. Artifact `ASRA-debug-v0.5.8`, SHA-256 `2db29ea692c3679de989fc34d742ca478c0303049bd1bebae805abd2503cb701`.
 
-NEXT EXACT TASK: sync/build/install signed v0.5.8 using the established manual APK workflow. Recreate an evidence-complete restroom proposal, then try a clean single `네` confirmation. Record whether the first attempt succeeds; if not, retry without rebuilding. Do not claim 100% STT reliability from one success or failure.
+Historical next task (superseded): sync/build/install signed v0.5.8 using the established manual APK workflow. Recreate an evidence-complete restroom proposal, then try a clean single `네` confirmation. Record whether the first attempt succeeds; if not, retry without rebuilding. Do not claim 100% STT reliability from one success or failure.
 
 ## v0.5.8 physical STT recheck
 
@@ -619,7 +634,7 @@ Android target: v0.5.9 / versionCode 38.
 Implementation commits begin at `f0a44993fcf8290f3bb38685a793cd06c6167363`.
 GitHub Actions run `35561330364`: PASS. Artifact `ASRA-debug-v0.5.9`, SHA-256 `6d55b32edd2f1f3c1dc4f9a472f030e4d8f85888780abf1fc958847ae08556a4`.
 
-NEXT EXACT TASK: sync/build/install signed v0.5.9 using the established manual APK workflow. Recreate the restroom proposal, then use the prompted longer phrase `안내해줘` once as the primary confirmation test. Record first-attempt success/failure. `네` remains supported but is no longer the only confirmation phrase being benchmarked.
+Historical next task (superseded): sync/build/install signed v0.5.9 using the established manual APK workflow. Recreate the restroom proposal, then use the prompted longer phrase `안내해줘` once as the primary confirmation test. Record first-attempt success/failure. `네` remains supported but is no longer the only confirmation phrase being benchmarked.
 
 ## v0.5.9 physical explicit-confirmation result — PASS
 
@@ -655,4 +670,4 @@ Phase5 toilet scenario status: CLOSED PASS for the Android track.
 The next Phase5 domain defined by the master execution plan is FUEL:
 remaining range → reachable stations → price if available + detour → recommend → explicit confirmation → navigate.
 
-NEXT EXACT TASK: start Phase5 FUEL architecture/contract design before implementation. Do not add fuel logic ad hoc in Android. Define data sources, evidence requirements, reachability/range semantics, fuel-price freshness/provenance, detour ranking, fail-closed behavior, and the ActionSchema/ScenarioPlan adapter contract first.
+Historical next task (superseded): start Phase5 FUEL architecture/contract design before implementation. Do not add fuel logic ad hoc in Android. Define data sources, evidence requirements, reachability/range semantics, fuel-price freshness/provenance, detour ranking, fail-closed behavior, and the ActionSchema/ScenarioPlan adapter contract first.

@@ -1,5 +1,14 @@
 # ASRA DECISIONS
 
+## D-022 — 2026-09-21 — FUEL evidence contract and non-executing first slice
+
+Adopt [FUEL contract v1](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md) as the Phase5 design baseline. Preserve D-021 generic RESOLVE_SCENARIO/Evidence Broker and Android toilet CLOSED PASS.
+
+V1 uses explicitly confirmed USER_REPORTED dashboard range, as MASTER already permits; automatic vehicle data is absent, not simulated. User confirmation verifies the report, not vehicle accuracy. Live reachability requires an evidence-backed uncertainty/reserve/freshness policy; no arbitrary numeric margin adopted. Price, reachability, opening/arrival usability and detour remain distinct predicates. Missing mandatory facts block local confirmation and execution. Opinet detail/nearby APIs are the selected provider candidate, subject to entitlement/data-rights/identity and timestamp validation; a price record never proves OPEN_NOW.
+
+Select FUEL-01 input/provenance/mandatory-gate implementation as the next bounded Sol Medium slice, with fuel navigation disabled. No code or cloud change in this design Work. Positive recommendation, new provider proxy/data flow, schema deployment and active-trip mutation remain gated as documented. Old per-section next-task instructions are historical; CURRENT_HANDOFF alone owns the current task.
+
+
 Current gate policy: **D-015**. Earlier decisions retain history; conflicting gate timing is superseded.
 
 ## D-001 — 2026-09-19
@@ -114,7 +123,7 @@ F01–F24 statuses/severities unchanged: 6 documentary closures, 18 OPEN (15 HIG
 
 This task changes four documents only. No code/project/prototype/Phase1, external inquiry, paid API or resource creation. D:\ASRA local status remains unobserved.
 
-NEXT EXACT TASK: Sync D:\ASRA with main, then begin Phase1 — Cross-Platform Foundation + Map + GPS.
+Historical next task (superseded): Sync D:\ASRA with main, then begin Phase1 — Cross-Platform Foundation + Map + GPS.
 
 ## D-016 — 2026-09-19 — Phase1 foundation milestone 1
 
@@ -126,7 +135,7 @@ Both platforms obtain one device-local WGS84 fix through OS location APIs and ex
 
 Do not pin Kakao binaries from mismatched guide/release observations. Android actual Maven latest is unresolved; iOS official SPM main1.12.19 is observed but not compiled. Therefore ASRA KNSDK pin remains NONE and the navigation canvas explicitly shows SDK unconnected. This is a buildable-source milestone subject to actual CI/local evidence, not map/navigation runtime PASS.
 
-NEXT EXACT TASK: Sync D:\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1, then return the complete output.
+Historical next task (superseded): Sync D:\ASRA with main and run powershell -ExecutionPolicy Bypass -File .\scripts\verify-phase1-foundation.ps1, then return the complete output.
 
 
 ## D-017 — 2026-09-19 — Android-first implementation sequencing
@@ -141,7 +150,7 @@ ASRA V1 remains an Android + iOS product, but implementation order changes to **
 
 Physical evidence note: KNSDK map rendering and the SDK's own current-location marker were observed on the Android device. This does not by itself prove ASRA canonical WGS84 is directly injected into KNSDK; that provider/coordinate boundary remains a Phase2 verification item.
 
-NEXT EXACT TASK: Android Phase2 deterministic destination → route → guidance-start path, without voice/LLM.
+Historical next task (superseded): Android Phase2 deterministic destination → route → guidance-start path, without voice/LLM.
 
 
 ## D-018 — 2026-09-20 — Phase4 Model Interpreter boundary

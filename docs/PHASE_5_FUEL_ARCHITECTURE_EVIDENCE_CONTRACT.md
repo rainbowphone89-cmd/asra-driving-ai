@@ -1,0 +1,193 @@
+# PHASE 5 — FUEL Architecture & Evidence Contract v1
+
+Date: 2026-09-21
+Status: **DESIGN BASELINE FROZEN / FUEL IMPLEMENTATION NOT STARTED / LIVE RECOMMENDATION BLOCKED**
+Inspected main: e1afda772ca8a4ba6650f107f26af8841c5e95fd
+Development role: Astra Medium design; subsequent implementation belongs to Sol Medium per PHASE MODEL PLAN. This document is not model-execution attestation.
+
+## 1. Scope and preserved baseline
+
+MASTER: user-provided remaining range → reachable stations → price if available + detour → recommend → explicit confirmation → navigate.
+Android toilet E2E and v0.5.9 longer-confirmation physical PASS remain CLOSED PASS. No Android/backend/shared-schema/workflow/infra code changes or AWS deployment in this task. No new top-level FUEL Action: retain RESOLVE_SCENARIO, ScenarioPlan, allow-listed adapters and local Evidence Broker.
+
+MASTER explicitly includes user-provided range and excludes OBD/advanced Android Auto. Automatic vehicle telemetry is NOT a V1 prerequisite. Its absence must nevertheless be visible; user-reported data is not sensor-verified range. No fabricated default range, fuel type, tank capacity, consumption, price, open state or reserve.
+
+## 2. Current capability gaps — code evidence
+
+Paths below refer to the inspected commit.
+
+| Capability | Current evidence | FUEL gap |
+|---|---|---|
+| Real vehicle range/fuel | AndroidManifest has Internet/location/microphone only; build.gradle has AppCompat/ConstraintLayout/KNSDK, no car-hardware integration; no vehicle provider in repository tree | Automatic range/fuel source NONE. Phone GPS/KNSDK location is not fuel telemetry |
+| User-provided range | No typed fuel/range state in ScenarioPlan, shared response schema or MainActivity | Explicit units, provenance, confirmation, capture time and invalidation required |
+| Model contract | backend/src/model-interpreter.mjs and shared/contracts/model-interpreter-response.schema.json: v1.3; generic scenario; no fuel parameters | Future versioned nullable constraints; never encode numbers in opaque feature strings |
+| Local tools | ScenarioExecutionPlanner: PUBLIC_RESTROOM or GENERIC_PLACE_SEARCH | Need allow-listed FUEL adapter, with mandatory local requirements independent of model omissions |
+| Evidence | ScenarioEvidenceBroker: VERIFIED/UNVERIFIED/STALE/CONFLICT; source/time/satisfied | No typed RANGE/PRICE/REACHABILITY/DETOUR, candidate binding, expiry or dependency closure; current satisfied!=false includes null and is insufficient for new fuel facts |
+| Routing | KakaoDrivingEtaClient returns seconds/meters for up to 30 destinations, radius bounded to 10 km in current helper | Route timestamps/context, first-leg evidence, baseline/via-route comparison absent; do not blindly enlarge toilet bounds |
+| Execution | MainActivity keeps pending Action/candidate and local confirmation | Fuel needs bound evidence snapshot and revalidation before dispatch, not candidate-only authorization |
+| Providers | Only PublicRestroomEvidenceProvider exists | No Opinet client/entitlement, station-ID bridge or authoritative operating-hours provider |
+| Privacy | Model backend receives transcript only | Keep vehicle state, coordinates, provider data and route objects out of model inputs; future provider proxy is a separately gated non-model data flow |
+
+Code inspection is not a live fuel/provider test. The existing generic place path must not serve as a fuel safety bypass when the new adapter is unavailable.
+
+## 3. Actual source candidates, permissions and limits
+
+Official sources were inspected on 2026-09-21. Public availability does not prove ASRA account entitlement.
+
+### Vehicle data
+
+- Android car hardware has CarInfo.addEnergyLevelListener and EnergyLevel.getRangeRemainingMeters / getFuelPercent. This is a car integration API, not a generic phone sensor. Current ASRA has neither the integration nor connected-vehicle evidence. Android Auto host/vehicle support, permissions and actual returned status require a separate proof before use. No V1 integration selected. [CarInfo](https://developer.android.com/reference/androidx/car/app/hardware/info/CarInfo), [EnergyLevel](https://developer.android.com/reference/androidx/car/app/hardware/info/EnergyLevel).
+- Android Automotive RANGE_REMAINING is meters and may combine fuel and battery range. Reading requires ENERGY or the documented privileged adjustment permission; writing is privileged. A phone APK is not an Automotive vehicle service. Do not label hybrid combined range fuel-only. [VehiclePropertyIds](https://developer.android.com/reference/android/car/VehiclePropertyIds#RANGE_REMAINING).
+- OEM cloud APIs: no ASRA vehicle/account/consent/API entitlement identified; no unofficial reverse-engineered login or assumed OEM access. OBD excluded by MASTER.
+- Selected V1 source: user explicitly reports dashboard range and fuel type. Provenance USER_REPORTED; local readback confirmation proves the report, NOT its physical accuracy. Input capture is not implemented yet. No vehicle API subscription cost is assumed for this path.
+
+### Korean fuel prices and station identity
+
+Selected provider candidate: KNOC Opinet, subject to account and data-use gates.
+
+- Official current service page describes general APIs as free, 300 calls/day; premium APIs as paid, 1,500 calls/day, negotiated arrangements and up to three registered client IPs per key. ASRA key/entitlement, quota reset/account aggregation and premium amount remain UNKNOWN. Older guide tables differ; use current service description for planning, issued entitlement for enforcement. No subscription/application/contract was made. [Current service and procedure](https://www.opinet.co.kr/user/custapi/custApiInfo.do), [older guide](https://www.opinet.co.kr/user/custapi/custApiGruide.do).
+- Application and KNOC-issued key are required. Keys stay server-side; no key in Android/Git/logs. [Application procedure](https://www.opinet.co.kr/user/custapi/openApiIntro.do).
+- aroundAll.do supports product-specific nearby discovery with KATEC x/y and a documented maximum 5,000 m radius. Its DISTANCE is not authoritative road distance. Nearby results lack per-product price timestamps, so discovery prices alone cannot qualify for ranking. [Nearby API](https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=3).
+- detailById.do provides UNI_ID, address/name, KATEC coordinates and product prices with TRADE_DT/TRADE_TM. Use detail per station/product; no OPEN_NOW field is documented. Product codes include B027 regular gasoline, B034 premium, D047 diesel and K015 automotive LPG. Kerosene is not road-vehicle fuel. [Station detail API](https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1).
+- The Top20 page has an LPG code spelling inconsistent with detail/nearby pages; never silently normalize unverified provider enums. LPG adapter remains disabled until endpoint-specific mapping is proven. [Top20 API](https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=2).
+- Nationwide average API is real but NOT a station-specific substitute; no average may fill missing station price. [Public-data catalogue](https://www.data.go.kr/data/15150932/openapi.do).
+- Provider price is a time-stamped observation, not a guaranteed pump price. [Opinet price caveat](https://www.opinet.co.kr/searVolatSelect.do).
+- Attribution, commercial display, redistribution/cache and cross-provider joins require applicable API terms; the published copyright notice includes permission/attribution restrictions. No legal approval claimed. Do not scrape mobile/private endpoints to avoid entitlement. [Published policy](https://www.opinet.co.kr/user/custapi/custApiGruide.do).
+
+### Place, opening, routing
+
+Kakao Local OL7 includes both gas stations and charging stations; category alone cannot prove requested fuel. Local response supplies place identity/address/coordinates, not a live fuel inventory or opening-state guarantee. [Official Local contract](https://developers.kakao.com/docs/ko/local/dev-guide).
+
+Use Opinet station ID as price subject and a strongly matched Kakao station candidate as routing subject. Require normalized exact address plus name/branch consistency; opposite carriageway, co-located branches, ambiguous matches or unverified coordinate transforms are blocked. Preserve both IDs and match evidence. Do not assume two providers' KATEC labels establish a tested conversion; validate axes/datum/known points before spatial joins. No hardcoded city/station/location.
+
+OPEN_NOW / OPEN_AT_ARRIVAL source candidate is an authenticated operator/chain feed or official station-specific dated schedule with timezone, exceptions and closure overrides. None is integrated or proven accessible for ASRA. Published hours are schedule evidence, not live pump stock. A price timestamp, map POI or model/web summary is insufficient. No provider currently closes this gate.
+
+Driving route evidence uses existing Kakao Mobility directions integration, not straight-line distance. Returned ETA is a provider estimate, not measured future travel time. Detour needs same-context baseline and via-station routes; current multi-destination helper alone does not compute it. Existing quota/pricing observations remain in COST_LEDGER; fresh Mobility docs were not retrievable in this session, so no new endpoint limits/pricing are certified.
+
+## 4. Evidence Contract — local, typed and dependency-bound
+
+This section freezes semantic requirements, not executable JSON schemas. Future implementation must add typed evidence without changing toilet semantics. Every fuel evidence record contains:
+
+- evidence_id, requirement, subject_type, subject_id (station/product, range snapshot or route), scenario_request_id;
+- status: existing VERIFIED / UNVERIFIED / STALE / CONFLICT; satisfied: true / false / null;
+- typed value and explicit units; source/provider, source record ID, adapter/schema version;
+- source_as_of, retrieved_at, timezone/time precision, expires_at, freshness_policy_version;
+- derivation dependency IDs, context/route/input revision, evidence basis and bounded reason_code;
+- unavailable fields null with missing_reason, never fabricated vendor IDs/timestamps.
+
+For FUEL, a required predicate passes only with VERIFIED AND satisfied==true AND fresh AND same bound subject/context. VERIFIED=false-predicate is known failure, not missing truth. UNKNOWN/null is not true. Conflicting relevant records cannot be hidden by selecting a convenient positive record. Re-fetching old source data must not refresh its source_as_of.
+
+| Predicate | Accepted evidence and meaning | Cannot establish it |
+|---|---|---|
+| REAL_PLACE | Real provider candidate, stable ID, matched station address/branch and valid route target | Model name, keyword hit alone for Opinet identity |
+| FEATURE_MATCH / fuel product | Exact requested fuel/product at matched station, current authoritative listing; user-confirmed vehicle fuel requirement | OL7, brand or generic station name |
+| RANGE_INPUT | Unit-explicit, locally confirmed user report with capture time and source basis | Model-generated number; percent/liters converted via guessed consumption |
+| VEHICLE_RANGE (optional source capability) | Supported authorized vehicle read with status/time/energy-source semantics | USER_REPORTED; absent current app integration |
+| OPEN_NOW | Authoritative schedule/current status evaluated at departure, no contradictory closure | Recent price, 24-hour assumption, model confidence |
+| OPEN_AT_ARRIVAL | Same source valid over ETA uncertainty/service window; closing/exception checks | Open now alone |
+| DRIVING_ETA | Successful provider route, seconds/meters, origin/target/route options and request time | Opinet DISTANCE or geometric proximity |
+| REACHABILITY | Deterministic conditional estimate using approved range basis, road first leg, uncertainty/reserve policy and fresh dependencies | LLM inference or route distance < raw reported range alone |
+| PRICE | Matched station/product amount, currency/unit, source time, fresh policy and comparable payment basis | Regional average, unknown timestamp, stale cached price |
+| DETOUR | Compatible baseline/via-route snapshots and calculated delta seconds/meters | Distance to station described as detour |
+
+Fuel required floor: REAL_PLACE, FEATURE_MATCH, RANGE_INPUT, OPEN_NOW, OPEN_AT_ARRIVAL, DRIVING_ETA, REACHABILITY. Active-trip detour requirement adds DETOUR. PRICE is conditional: optional informational factor for ordinary refuelling, required for a cheapest/price-constrained request. Required set = local floor UNION validated user/model requirements; model cannot remove it. ACCESS_POLICY is added for restricted/customer-access constraints. No arbitrary generic evidence-array max of eight may truncate required predicates.
+
+Freshness parameters are versioned per fact, not one global TTL. Source cadence, clock uncertainty, motion, route recalculation and operating schedule boundaries determine validity. Numeric TTLs remain unset until provider/measurement evidence supports them; unset policy blocks the affected live predicate. Expiry is the earliest dependency expiry. Negative, non-finite, impossible/future timestamps, unit mismatch and unrecognized enum are rejected. Calendar-date-only source time is an interval: use oldest plausible time for age checks, not retrieval time.
+
+## 5. Range and reachability policy
+
+RangeSnapshot: reported_value + original_unit + normalized_meters, basis USER_REPORTED (future VEHICLE_REPORTED), energy_scope, observed_at, confirmed_at, local snapshot revision. Missing fuel type or ambiguous units asks clarification; zero/low-warning never creates positive reachability. Fuel liters/percent are not distance. User may supply a dashboard estimate without consenting to a safety guarantee.
+
+Compute only after an approved policy supplies justified nonnegative bounds, all in meters:
+
+R_lower = max(0, reported_range - source_overestimate_bound - since_report_consumption_equivalent)
+D_required = routed_distance_to_station + route_uncertainty_allowance + reserve_distance
+conditional_feasible = R_lower >= D_required
+
+These are design equations, NOT calibrated vehicle physics. No 10 km / 10% reserve is fixed here. Avoid double-counting overlapping error terms. Since-report consumption must account for elapsed driving/idling and energy changes; straight-line displacement alone is not a consumption bound. If it cannot be bounded, request a fresh report or mark UNKNOWN. Uncalibrated USER_REPORTED range has no justified overestimate bound today, so live REACHABILITY stays UNVERIFIED.
+
+Policy approval requires documented basis for supported vehicle/report mode, dashboard/manual semantics, conservative observed errors under relevant driving/temperature/load conditions, route uncertainty, desired reserve and review owner/version. Tests must not deliberately exhaust fuel. No universal OEM safety margin is claimed. A user-selected preference reserve alone does not close uncertainty calibration.
+
+States separate: UNKNOWN, NOT_SUPPORTED_BY_ESTIMATE, SUPPORTED_BY_ESTIMATE. Even a VERIFIED computation describes conditional support under declared assumptions, never “guaranteed arrival.” Insufficient evidence maps to UNVERIFIED; fresh evaluated failure maps to VERIFIED/satisfied=false. Do not claim physical impossibility solely because a conservative test fails.
+
+Reachability concerns the actual pre-refuelling leg only; do not use total post-refuelling trip distance. Check directed access/carriageway and route entry. On movement, reroute, report edit, expiry, vehicle/fuel change or origin/route revision change invalidate the dependent proposal and reconfirm after recomputation.
+
+## 6. Ranking and detour contract
+
+1. Resolve real candidates and evidence independently. Exclude unsatisfied/unverified mandatory facts before ranking. If none eligible, return a bounded reason; do not label “no stations exist.”
+2. Keep a vector: reachability basis/slack/policy, driving seconds/meters, detour seconds/meters, price/currency/unit/as-of/comparability, coverage. Never replace it with one opaque score.
+3. Default non-price objective: least verified added drive time when DETOUR exists; otherwise lowest driving ETA for a new standalone trip. Tie-break road distance then stable provider ID. No cost claim.
+4. Price preference: only fresh comparable same-product prices participate. Preserve the price–detour Pareto frontier and explain trade-offs; explicit user preference/bounds choose among them. “Lowest observed price among eligible evaluated candidates” only, never global cheapest. Unknown-price candidates are not expensive; missing/stale prices disable price-optimal recommendation across that set.
+5. A cheapest request cannot silently become nearest. Ask permission for a non-price alternative as a new plan, then obtain separate navigation confirmation. Ordinary refuelling may proceed without PRICE only if all mandatory non-price evidence passes and no savings claim is made.
+6. No net-savings estimate without purchase quantity, incremental consumption and toll evidence. Per-liter price is not total trip cost.
+
+Detour context: O=current origin snapshot, D=existing final destination, S=station; preserve remaining waypoints/options/direction and navigation revision. Compare compatible O→D and O→S→D route plans (including existing stops); delta = via total - baseline total. Use the via route's first leg for reachability. Different clocks/options/context yield UNKNOWN, not a numerical comparison. Negative delta triggers routing-consistency review/requery; do not silently clamp to zero. No active D means DETOUR NOT_APPLICABLE, never zero. Station queues/refuelling time are not driving detour and remain unknown separately.
+
+Minimal V1 fuel execution begins only with standalone destination navigation after all gates. Active-guidance “add fuel stop then continue” needs a separately tested mutation contract preserving D; do not replace the user's destination under the guise of a detour.
+
+## 7. Model and deployment compatibility
+
+Retain action_type=RESOLVE_SCENARIO, canonical need=fuel and allow-listed adapter FUEL. Future v1.4 proposal adds nullable structured constraints for reported range (value/unit), requested fuel type, price preference and detour preference/bounds. Other scenarios use null. Numeric input remains a proposal linked to the user's utterance, requiring local readback confirmation. Unknown values remain null. Evidence facts/coordinates/station IDs/confirmation are NOT model output fields.
+
+Backend/shared contract/Android parser/validator must move coherently; old v1.3 clients must never receive an incompatible response by default. Future opt-in capability negotiation or versioned endpoint is required before deployment; v1.3 restroom behavior stays available. Unsupported version/enum/fuel intent goes to tool-gap, not GENERIC_PLACE_SEARCH or direct NAVIGATE_TO fallback. No sentence-by-sentence regex expansion.
+
+First input slice can keep range/fuel acquisition in a device-local typed input/readback surface and consume generic fuel intent without a backend rollout. Natural speech extraction of numeric fuel constraints requires the coordinated v1.4 work above, not smuggling values through features or need. Sol/Luna/Astra cannot fabricate missing constraints.
+
+Future Opinet proxy is deterministic and separately allow-listed; the Model Interpreter remains transcript-only. No automatic transfer of GPS, vehicle snapshots, Kakao objects or routes to OpenAI. Spoken range is already transcript content; do not enrich it with silent telemetry. Nearby Opinet discovery requires a reviewed explicit device→provider-proxy location flow; this document does not enable that flow. Secret-backed HTTPS access, redacted query strings (certkey), request caps, timeout/response bounds and no raw provider-error logs are required. No NAT/fixed-egress/premium architecture approved here.
+
+## 8. Fail-closed and final execution boundary
+
+- Missing range/fuel: collect input, no recommendation or confirmation.
+- USER_REPORTED only + no approved uncertainty policy: show report provenance; REACHABILITY UNVERIFIED; no navigation authorization.
+- Identity mismatch, wrong product, unsupported LPG mapping, missing opening/arrival evidence, unreachable route, stale mandatory fact or incomplete required set: confirmation NOT_ALLOWED / execution BLOCKED_SCENARIO_EVIDENCE.
+- Price missing/stale: PRICE unavailable, never zero; follow section 6 conditional behavior.
+- Provider failure/quota/auth failure: bounded unavailable result, no model fallback facts; current unrelated navigation remains untouched.
+- No route baseline: no detour claim; preserve active destination and block unsupported mutation.
+- Cancellation/new request/process death destroys pending fuel authorization; late callbacks cannot resurrect it.
+- Before future KNSDK dispatch, local code atomically checks candidate IDs, request/input/navigation revisions, evidence freshness, requirements and explicit local confirmation. Refresh/re-rank/change invalidates prior consent.
+- Input readback confirmation is NOT navigation confirmation. “안내해줘” authorizes only the currently bound evidence-complete destination/action. Multi-hypothesis conflicts remain fail-closed and confirmation does not call a model.
+- Never convert provider/network errors into positive evidence; never infer opening or price from model prose.
+
+## 9. Minimal Android slice decision — FUEL-01, non-executing
+
+Selected next implementation scope, NOT implemented by this design Work:
+
+- Add a bounded fuel input/evidence session to the existing generic resolver/broker.
+- Typed USER_REPORTED range + units + requested fuel type, explicit readback confirmation, revision/expiry invalidation; stationary DEV input harness acceptable, no simulated vehicle source.
+- Mandatory fuel evidence floor enforced locally even when model omits requirements; no generic fallback.
+- Show missing provider/range-policy capabilities and keep confirmation NOT_ALLOWED, execution blocked.
+- No Opinet/network provider implementation, live ranking, KNSDK dispatch, new AWS resource, backend rollout or v0.5.9 toilet changes in FUEL-01.
+- Synthetic fixtures may exercise contract arithmetic/positive branches only in tests; never feed live candidate execution and never count as physical evidence.
+
+Required tests for that slice: missing/ambiguous/zero/negative range; km/m conversion; liters/percent rejected as distance; unknown fuel; fabricated model value not confirmed; user report not sensor VERIFIED; missing margin policy; model omits mandatory predicate; null satisfied; stale/CONFLICT/closed; candidate/product mismatch; input edit/process restart/late callback; existing restroom regression. Future fixtures additionally cover exact threshold, signed detour anomaly, stale price/no cheapest, quota failure and confirmation expiry.
+
+No fuel live/provider/device PASS is claimed. FUEL-01 can be implemented with current gaps because its success is explicit safe blocking; positive navigation remains blocked.
+
+## 10. Open gates and closure evidence
+
+| Gate | Blocked capability | Required closure |
+|---|---|---|
+| FUEL-G1 | Range-based live recommendation | User-input slice + approved uncertainty/reserve/freshness policy with evidence; automatic telemetry remains absent/out of current scope |
+| FUEL-G2 | Opinet live source | ASRA entitlement, permitted use, secured key onboarding, exact quota/error/timezone/unit semantics and actual response validation |
+| FUEL-G3 | Station currently usable | Authoritative station-specific opening/arrival data adapter and freshness/exception evidence |
+| FUEL-G4 | Cross-provider routing | Stable station identity join and verified coordinate conversion/access direction |
+| FUEL-G5 | Price optimization | Per-product detail time semantics, justified freshness threshold and comparable payment/unit basis |
+| FUEL-G6 | Active-trip detour execution | Same-context route comparison plus tested destination-preserving local mutation/confirmation |
+| FUEL-G7 | New cloud/provider data flow | Explicit privacy/data-rights review and scoped non-model proxy/auth/cost design |
+| FUEL-G8 | Deployment compatibility | Negotiated/versioned contract with old-client regression before any v1.4 rollout |
+
+These are affected-feature gates, not permission to repeat the closed toilet work. No provider contact, account creation, payment, key retrieval or contract acceptance performed.
+
+## 11. Verification record
+
+- Ordered current document reads completed; main matched supplied e1afda7.
+- Repository tree, current Android manifest/dependencies, scenario/broker/validator/MainActivity, backend contract, shared schema, ETA client, AWS template and CI workflow inspected.
+- Latest existing Android Foundation run 35561330364: SUCCESS at 1a4d55242843b4a1a35685c8c629f4cff09407f2. This is previous code CI, not a new test of this design.
+- AWS Core read-only: account 068542298465, ap-northeast-2; stack asra-model-interpreter-dev UPDATE_COMPLETE; Lambda Active/Successful, nodejs24.x, 256 MB, 20 s. No invocation, deployment, logs or secret value access.
+- New docs-only commits do not match existing workflow path filters; no new Android CI expected. All executable blobs must remain unchanged.
+- Automatic telemetry, live Opinet, fuel routing, physical tests and safety-margin calibration: NOT RUN.
+- No new cloud resources or paid provider/model calls. Existing infrastructure cost continues; no zero-bill claim.
+
+## Implementation handoff (same task as CURRENT_HANDOFF)
+
+Sol Medium: implement only FUEL-01 non-executing user-reported range/fuel input and mandatory evidence-gate slice defined in section 9, with unit/contract and existing-restroom regression tests; keep fuel confirmation/navigation blocked and do not deploy AWS or integrate live price providers.
