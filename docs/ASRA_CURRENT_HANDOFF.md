@@ -1,8 +1,8 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G2 source-contract design, 2026-09-21
+## Current authoritative handoff — FUEL-G2-A offline contract core, 2026-09-21
 
-**TOILET / FUEL-01 v0.5.10 / FUEL-02 v0.5.11 CLOSED PASS preserved. FUEL-G2 SOURCE CONTRACT DESIGN FROZEN; LIVE PROVIDER DISABLED.**
+**TOILET / FUEL-01 / FUEL-02 CLOSED PASS preserved. FUEL-G2 SOURCE CONTRACT FROZEN. FUEL-G2-A OFFLINE CORE + 42 SYNTHETIC CONTRACT CASES CI PASS. LIVE OPINET STILL DISABLED.**
 
 Inspected main: ae6e814d1cf627a9fa80b13454adfdcaaa76b476. Read [FUEL-G2 Opinet contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md). No Android/backend/proxy/AWS implementation in this Work. Runtime reachability registry remains EMPTY and actual REACHABILITY UNKNOWN/UNVERIFIED.
 
@@ -10,9 +10,61 @@ The contract selects official nearby+detail source interfaces, server-only crede
 
 Existing CI run 35570681032 SUCCESS; executable files match that run. This documentation-only change does not trigger the current workflow. AWS Core read-only: existing Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no secret values, logs or provider calls.
 
+## FUEL-G2-A offline contract core — CLOSED PASS
+
+Implemented files:
+- `backend/src/providers/opinet-contract.mjs`,
+- `backend/test/opinet-contract.test.mjs`,
+- `shared/contracts/fuel-station-price-evidence.schema.json`.
+
+Implemented boundaries:
+- exact Opinet product-code mapping with no K105/C004 aliasing,
+- opaque namespaced station IDs preserving leading characters,
+- strict device request allow-list that rejects URL/certkey/extra telemetry,
+- decimal-safe positive price parsing/comparison,
+- typed decoded-observation normalization marked SYNTHETIC_TEST or trusted adapter provenance,
+- synthetic-only source-time qualification and conservative freshness/deadline evaluation,
+- strict synthetic identity evidence state MATCHED/UNMATCHED/AMBIGUOUS/CONFLICT,
+- price evidence requiring exact product+basis+identity+source-time+freshness,
+- price never implies OPEN_NOW/OPEN_AT_ARRIVAL,
+- ordinary/cheapest/ceiling coverage behavior with no cheapest→nearest fallback,
+- deterministic qualified ties only,
+- stale/older/equal-time-conflict update handling,
+- sanitized provider errors with no raw canary leakage,
+- fake transport plus budget reservation where uncertain attempts consume budget,
+- live provider config hard-disabled and all live approvals null.
+
+Synthetic contract matrix G2-T01..G2-T42 is implemented. CI run `35574387796` initially found one test-fixture issue in G2-T20: the test intended to isolate the source-age deadline while the shorter retrieval deadline correctly made it stale first. The fixture was corrected by making source-age the actual earliest deadline; production contract logic was not weakened.
+
+Final GitHub Actions run `35574456315`: PASS.
+- backend/node tests: 53 PASS / 0 FAIL, including all G2-T01..G2-T42,
+- Android unit regressions: PASS,
+- Android debug build: PASS,
+- artifact upload: PASS.
+
+No Opinet network call, HTTP route, credential/key lookup, Android provider wiring, AWS mutation, model-schema change, recommendation or fuel navigation was introduced.
+
+Live gates remain OPEN: G2-E entitlement, G2-R rights, G2-W authenticated wire fixtures, G2-P price basis, G4 identity/CRS, G5 source-time/freshness, G3 opening/arrival, G7 privacy/security/cost, and G1 numeric reachability.
+
 ### NEXT EXACT TASK
 
-**Sol Medium — implement only FUEL-G2-A offline source-contract core and its synthetic tests described in PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md §§11–12**, using existing backend Node tests and a separate shared non-model evidence schema. Cover decoded observations, product/price/time validation, identity/freshness/coverage rules, sanitized errors and fake transport/budget boundaries. Keep live provider disabled and approval settings unset; no network client/HTTP route, secret resolver, Android wiring, Opinet call, AWS change or recommendation/navigation. Run backend and existing Android regression CI, update evidence/handoff, then STOP.
+Use GPT-6 Astra Medium in Work for **FUEL-G3 — Station Operating Availability / OPEN_NOW + OPEN_AT_ARRIVAL Evidence Contract design only**.
+
+The Work must identify whether an authoritative station-specific schedule/current-status source is realistically available for Korea and freeze:
+- source authority/entitlement and data rights,
+- station identity binding requirements,
+- schedule timezone/date/weekday/holiday/exception semantics,
+- temporary closure/maintenance/current-status semantics,
+- distinction between published schedule vs live operational status,
+- OPEN_NOW evaluation,
+- OPEN_AT_ARRIVAL evaluation using ETA uncertainty and service-window boundaries,
+- freshness/expiry/invalidation dependencies,
+- conflicting source handling,
+- fail-closed rules,
+- synthetic test matrix,
+- one minimal Sol offline implementation slice.
+
+Price, map POI, recent price timestamp, web summary or model inference must not satisfy OPEN_NOW/OPEN_AT_ARRIVAL. Do not implement live provider access, Android wiring, AWS deployment, recommendation/navigation or numeric reachability policy in that Work. Preserve all CLOSED PASS gates and keep Opinet live transport disabled.
 
 Everything below is preserved historical context; prior next-task directions are superseded.
 
