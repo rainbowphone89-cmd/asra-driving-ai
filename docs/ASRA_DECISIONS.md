@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-047 — 2026-09-22 — Opinet product semantics are usable only after actual entitlement and wire proof
+
+Keep **G2-E, G2-R and G2-W OPEN**.
+
+Official Opinet documentation is sufficient to freeze the minimum product meaning for the selected diesel flow: `D047` means diesel; nearby search accepts the requested product as `prodcd`; station detail binds product rows to Opinet `UNI_ID` and exposes `OIL_PRICE.PRODCD/PRICE/TRADE_DT/TRADE_TM`. For ASRA this can later support only **provider-listed requested-fuel compatibility**, never current stock, station opening, successful refuelling or physical reachability.
+
+Current price-reporting documentation shows product selling-price data originates from card-terminal or direct seller reports and has documented publication/reflection times. That improves provenance but does not turn a price timestamp into inventory/opening evidence.
+
+G2-E remains OPEN because the current ASRA repository/AWS runtime contains no Opinet entitlement/key configuration. G2-W remains OPEN until an actually issued key produces sanitized authenticated success/empty/error fixtures for one pinned wire format. G2-R remains OPEN because public copyright/member terms reserve commercial/monetized/redistribution use without prior permission and do not by themselves establish ASRA production/cross-provider rights.
+
+The smallest next action is official general/free API key issuance. The key must never be pasted into chat/Git. No application, provider call, AWS mutation or live activation occurs in this decision.
+
 
 ## D-046 — 2026-09-22 — Preserve actual v0.5.11 CI bytes separately from historical physical APK claims
 
