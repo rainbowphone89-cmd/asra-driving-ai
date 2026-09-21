@@ -12,6 +12,13 @@ Role: Astra Medium architecture, subsequent Sol Medium implementation per execut
 
 ## 1. Scope and decision
 
+### G1-A physical scope closure — 2026-09-21
+
+[G1-A evidence dossier](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md) closes vehicle/display/support-domain matching only for the specific physical Kia The New Carnival YP 2.2 diesel test vehicle and its observed numeric km remaining-driving-distance display. The report remains USER_REPORTED and sensor-unverified.
+
+No B/C/U/Q number, reserve, TTL, warning threshold or calibration is approved. Runtime approved registry remains EMPTY and actual REACHABILITY remains UNKNOWN/UNVERIFIED. G1-B..G remain OPEN.
+
+
 This specializes sections 4–5 and 8 of [FUEL architecture](PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md). Preserve generic RESOLVE_SCENARIO, local Evidence Broker, mandatory evidence floor, toilet CLOSED PASS and FUEL-01 v0.5.10 CLOSED PASS. No Android/backend/schema implementation, provider integration, recommendation, navigation or AWS deployment occurs here.
 
 Freeze deterministic interfaces, unknown handling, dependency invalidation and test expectations. Do NOT freeze unsupported numerical parameters. The approved live policy registry is EMPTY. Therefore actual USER_REPORTED input can verify the report but cannot currently produce VERIFIED REACHABILITY. A synthetic test policy must never enter the runtime registry.
@@ -220,7 +227,7 @@ Minimize records: pseudonymous profile/session IDs, units, bounded times, condit
 
 | Gate | Status / closure evidence |
 |---|---|
-| G1-A supported vehicle/display/domain | OPEN: no actual matched profile |
+| G1-A supported vehicle/display/domain | **CLOSED — narrow physical test-vehicle scope only**. See [G1-A vehicle scope evidence](PHASE_5_FUEL_G1A_VEHICLE_SCOPE_EVIDENCE.md). No numeric policy or cross-vehicle generalization. |
 | G1-B source bound | OPEN: no approved independent numeric source-error basis |
 | G1-C elapsed depletion/continuity | OPEN: no calibrated stationary depletion or qualified monitoring protocol |
 | G1-D route uncertainty | OPEN: no calibrated provider/access bound |
