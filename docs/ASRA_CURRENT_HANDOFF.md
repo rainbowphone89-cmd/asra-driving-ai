@@ -1,38 +1,44 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-047 G2-E/R/W source review complete, 2026-09-22
+## Current authoritative handoff — D-048 Opinet DEV secret shell created, 2026-09-22
 
-Starting baseline: `2399bd37da3b62bf935d2cb28368912faec8faaa`.
+Starting source-review baseline: `430561effb225a04446bff928451bf9abad4fc16`.
 
-- **G2-E entitlement = OPEN.** Official Opinet general APIs require a KNOC-issued API Key. General API is publicly described as free, auto-approved with immediate key issuance and 300 calls/day, but ASRA currently has no issued Opinet key/account entitlement evidence.
-- **G2-R rights = OPEN.** Public Opinet copyright/member terms do not establish ASRA production/commercial/cross-provider rights. Commercial/monetized or unauthorized redistribution use must not be inferred as permitted. This does not require paid/premium API for the current private DEV evidence step.
-- **G2-W wire/product = OPEN, public semantics narrowed.** `D047` is the documented diesel code. `aroundAll.do` requires `prodcd`; `detailById.do` returns station `UNI_ID` plus repeated `OIL_PRICE` product rows with `PRODCD/PRICE/TRADE_DT/TRADE_TM`.
-- A future authenticated current detail response containing `PRODCD=D047` may support only **Opinet-listed diesel FEATURE_MATCH** for that Opinet station. It does **not** prove current stock, open status, successful purchase or physical reachability.
-- Official price-reporting documentation says station product selling-price data is obtained through card-terminal unit-price collection or direct seller reporting. Card-terminal data is reflected at documented daily times; direct reports are reflected immediately after input/modification. No arbitrary product TTL is approved.
-- G2-W cannot close from public examples alone. An authorized sanitized real success/empty/error fixture is still required to pin the actual authenticated XML/JSON envelope, multiplicity, error behavior and field spellings.
-- Read-only AWS inspection in `ap-northeast-2`: one Lambda `asra-model-interpreter-dev`; env names only `ASRA_LUNA_MODEL`, `ASRA_SECRET_ARN`, `ASRA_TERRA_MODEL`; one secret metadata name `asra/model-interpreter/dev`; no SSM parameters. **No secret value read. No Opinet configuration found in this scoped runtime.**
-- Repository still has only the disabled offline Opinet contract core; no live Opinet HTTP client/key resolver/provider route.
-- D-045 remains authoritative: active guidance → natural fuel request → low-detour fuel waypoint → original destination preserved.
-- Global live inventory remains 58 OPEN. No live gate closed in D-047.
-- Existing recorded backend 479 PASS / 0 FAIL and all prior Android/physical PASS are preserved. D-047 is docs/public-source/AWS-metadata only.
-- AWS mutation NONE; live provider call NONE; account/key application NONE; vendor contact NONE; live activation NONE.
+- User confirmed the Opinet general/free API Key has been issued.
+- Created dedicated AWS Secrets Manager secret shell: `asra/fuel/opinet/dev`.
+- The secret currently contains an intentionally nonfunctional placeholder with empty `OPINET_API_KEY` and `credential_state=PENDING_USER_ENTRY`.
+- The new secret is **not** referenced by `asra-model-interpreter-dev`, Android, API Gateway, or any Fuel provider route. No live Opinet call can originate from this change.
+- Opinet credential remains isolated from `asra/model-interpreter/dev`; the model runtime must not gain access to provider credentials.
+- **G2-E remains OPEN** until the actual issued key is securely entered and a separately authorized authenticated probe proves entitlement works.
+- **G2-W remains OPEN** until sanitized authenticated success/empty/error wire fixtures are captured.
+- **G2-R remains OPEN** for external-beta/production/commercial/cross-provider rights.
+- D-045 active-trip Fuel behavior remains unchanged and unimplemented.
+- Global live inventory remains 58 OPEN; no live gate closed.
+- Existing recorded backend 479 PASS / 0 FAIL and all prior Android/physical PASS remain preserved; no new CI run.
+- AWS mutation in D-048: exactly one Secrets Manager secret resource created. No Lambda/IAM/API Gateway/DynamoDB/deployment/provider activation.
+- Secrets Manager storage/API charges may apply; cost ledger updated.
+- No key value was read or written by the agent.
 
-### NEXT EXACT TASK — unavoidable user-authenticated step
+### NEXT EXACT TASK — unavoidable secret-value entry
 
-**Obtain one Opinet general/free API Key through the official free API application flow.**
+Open AWS Console → **Secrets Manager** → secret **`asra/fuel/opinet/dev`** → **Retrieve/Edit secret value** and replace the placeholder with:
 
-Official flow: Opinet login/membership → 유가정보 API → 무료 API 이용 신청 / 인증키 발급. General API is publicly described as auto-approved with immediate key issuance.
+```json
+{
+  "OPINET_API_KEY": "여기에 발급받은 실제 Opinet 키",
+  "credential_state": "READY"
+}
+```
 
 Rules:
-- Do **not** paste the issued API Key into ChatGPT chat.
-- Do **not** commit it to GitHub.
-- Do **not** call the API manually with the key.
-- Do **not** contact KNOC or purchase premium API for this step.
-- Key issuance alone does not close G2-R production/commercial rights.
+- Enter the real key **only inside AWS Secrets Manager**.
+- Do **not** paste the key into ChatGPT.
+- Do **not** put it in GitHub, PowerShell history, screenshots or docs.
+- Save the new secret value, then tell ChatGPT only: **"시크릿 입력 완료"**.
 
-After the key exists, the next engineering task will be secure server-side secret onboarding and one separately authorized, minimal, sanitized Opinet wire probe with Fuel execution still OFF.
+After that confirmation, the next engineering task is a read-only metadata readiness check followed by one explicitly bounded, sanitized authenticated Opinet wire probe with Fuel execution still OFF.
 
-Exactly one active next task. STOP until the key is issued.
+Exactly one active next task. STOP until secure secret entry is complete.
 
 ## Historical handoffs — superseded task selections
 
