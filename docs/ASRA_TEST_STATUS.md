@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-048 Opinet DEV secret shell — infrastructure metadata only, 2026-09-22
+
+Created one dedicated Secrets Manager secret shell for Opinet DEV credential storage.
+
+No key value was supplied/read, no Opinet request executed, no Lambda/IAM/API route changed, and no Fuel runtime path was enabled.
+
+G2-E/R/W remain OPEN. Existing CI/physical PASS evidence is unchanged and no new CI PASS is claimed.
+
 ## D-047 G2-E/R/W evidence review — docs/read-only only, 2026-09-22
 
 No executable code or live provider path changed.
