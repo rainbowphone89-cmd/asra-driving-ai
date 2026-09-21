@@ -1,5 +1,18 @@
 # ASRA TEST STATUS
 
+## D-043 range-informed fallback decision — docs only / NOT IMPLEMENTED, 2026-09-22
+
+Architecture only. No Android/backend runtime implementation, no new CI run and no physical PASS.
+
+Preserved:
+- D-041 offline applicability core: 461 backend PASS / 0 FAIL at GitHub Actions 35616843404;
+- Android unit/build regression PASS;
+- toilet/FUEL-01/FUEL-02 physical CLOSED PASS;
+- G2–G8 existing offline PASS.
+
+D-043 defines a future offline test slice for `WITHIN_USER_REPORTED_DTE` applicability/disclosure while keeping real `REACHABILITY` UNKNOWN. G1-B..G remain OPEN, live registry EMPTY, 58 live gates OPEN and all live fuel execution disabled.
+
+
 ## G1-B feasibility review — OPEN / docs only, 2026-09-21
 
 [G1 §15](PHASE_5_FUEL_REACHABILITY_POLICY.md): no applicable numeric B obtained, no independent calibration dataset, no physical measurement/test or new runtime PASS. The protocol is proposed only. G1-A CLOSED preserved; B..G OPEN; 58 live gates OPEN; registry EMPTY.
