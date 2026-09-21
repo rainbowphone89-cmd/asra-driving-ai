@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **TOILET E2E CONFIRMED NAVIGATION PASS / SHORT-CONFIRMATION STT ROBUSTNESS OPEN**
+Status: **TOILET E2E PASS / v0.5.8 SHORT-CONFIRMATION STT ROBUSTNESS IMPLEMENTED / CI PENDING**
 
 ## Phase 5 contract
 
@@ -784,3 +784,20 @@ The one-syllable `네` confirmation required roughly three attempts in this phys
 Do not label first-try STT reliability PASS. Improve the confirmation-mode use of Android SpeechRecognizer hypotheses while retaining fail-closed confirmation semantics.
 
 NEXT EXACT TASK: confirmation STT robustness slice, then continue Phase5.
+
+## v0.5.8 short-confirmation STT robustness
+
+The physical toilet E2E is already PASS. This slice addresses only the observed one-syllable confirmation capture weakness.
+
+Implementation:
+- consume all final SpeechRecognizer hypotheses during a pending confirmation,
+- request up to five hypotheses,
+- accept only one unambiguous deterministic confirmation decision,
+- block on conflicting yes/no alternatives,
+- preserve pending confirmation after recognizer errors,
+- no model interpretation on confirmation.
+
+The safety/execution contract is unchanged.
+
+CI: pending.
+NEXT PHYSICAL GATE after CI: compare first-try/clean-retry `네` behavior without changing the proven restroom evidence/navigation path.
