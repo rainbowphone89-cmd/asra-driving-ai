@@ -1,5 +1,19 @@
 # ASRA TEST STATUS
 
+## D-054 G4 KATEC control-point probe — PASS for candidate discrimination, 2026-09-22
+
+Real Kakao REST observations against five Opinet-published controls:
+- all 5 road addresses resolved to exactly one Kakao address result;
+- KTM residuals: 4.6 m / 7.0 m / 7.8 m / 4.9 m / 5.0 m;
+- KTM aggregate: mean 5.9 m, max 7.8 m;
+- WKTM aggregate: mean 363.0 m, max 369.3 m;
+- all other valid candidates were far worse;
+- BESSEL yielded invalid/NaN geometry and is rejected.
+
+Result: KTM empirical transform-candidate discrimination PASS only.
+
+G4-CRS and G4-CONTROL remain OPEN; no surveyed-control/official-CRS/production tolerance PASS is claimed. No Android/backend/AWS deployment/Fuel navigation change occurred.
+
 ## D-052 Opinet live nearby discovery — PASS (bounded DEV), 2026-09-22
 
 Sanitized user-run real provider probe:
