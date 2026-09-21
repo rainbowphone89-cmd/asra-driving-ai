@@ -1,5 +1,11 @@
 # ASRA COST LEDGER
 
+## FUEL-G8-A offline implementation delta — 2026-09-21
+
+Offline Node/shared compatibility code, schema and synthetic/source-emulation fixtures only. No provider request, AWS deployment, ledger migration, capability endpoint, flag-service call, secret read, Android backend call or live fuel execution was introduced.
+
+GitHub Actions run `35605214142` executed backend plus Android regression/build CI. CI runner charges, if any, remain separate. Future published Lambda versions/aliases, provider API, durable ledger migration, rollout telemetry, archived golden artifact storage and rollback drills remain UNKNOWN-cost until a reviewed deployment plan exists.
+
 ## FUEL-G8 compatibility design delta — 2026-09-21
 
 Documentation/official AWS+HTTP reference review and read-only AWS metadata only. No provider request/account/key/secret value, deployment, new resource or live flag. Existing AWS charges continue; no new live fuel runtime spend introduced.
