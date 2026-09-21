@@ -261,3 +261,16 @@ The first v0.5.2 device calls for `화장실이 급해` and `감자탕 먹고 �
 The provider-facing ScenarioPlan schema incorrectly used unsupported `uniqueItems`. This has been removed from Structured Outputs and replaced by backend deterministic uniqueness validation. CI runs 35550057709 and 35550081017 PASS. AWS DEV has been redeployed and is UPDATE_COMPLETE.
 
 NEXT EXACT TASK: do not rebuild. On the already-installed v0.5.2, retry `화장실이 급해`. If the generic ScenarioPlan returns successfully, then retry `감자탕 먹고 싶다`. Do not confirm navigation in either test.
+
+
+## Generic Scenario Resolver physical gate — PASS
+
+v0.5.2 physical tests confirm the generic architecture works end-to-end.
+
+- `화장실이 급해` → RESOLVE_SCENARIO / restroom / PUBLIC_RESTROOM → real candidate + ETA → ACCESS_POLICY,OPEN_NOW missing → confirmation NOT_ALLOWED / execution blocked.
+- `감자탕이 먹고 싶어` → RESOLVE_SCENARIO / food / query=감자탕 / GENERIC_PLACE_SEARCH → 5 real candidates + ETA → OPEN_NOW,FEATURE_MATCH,QUALITY missing → confirmation NOT_ALLOWED / execution blocked.
+- `똥 마려워` and `오줌 마려 죽겠다` were also understood as restroom needs without Android phrase-specific code.
+
+CloudWatch confirms four live RESOLVE_SCENARIO calls in the test window, including one Terra escalation and three Luna-only calls.
+
+NEXT EXACT TASK: implement the reusable Evidence Broker foundation. Do not add another hard-coded user need. Evidence Broker must consume ScenarioPlan.evidence_required, gather tool-backed facts with provenance/freshness, and keep confirmation/navigation blocked until every required fact is VERIFIED.
