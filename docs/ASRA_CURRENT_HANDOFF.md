@@ -1,8 +1,8 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — FUEL-G3 operating availability design, 2026-09-21
+## Current authoritative handoff — FUEL-G3-A offline availability evaluator, 2026-09-21
 
-**TOILET / FUEL-01 / FUEL-02 CLOSED PASS and FUEL-G2-A offline CI PASS preserved. FUEL-G3 DESIGN FROZEN; LIVE OPERATING SOURCE NOT QUALIFIED.**
+**TOILET / FUEL-01 / FUEL-02 CLOSED PASS and FUEL-G2-A PASS preserved. FUEL-G3 DESIGN FROZEN. FUEL-G3-A OFFLINE CORE + 52 SYNTHETIC CASES CI PASS. LIVE OPERATING SOURCE STILL UNQUALIFIED/DISABLED.**
 
 Inspected main: 9aec185e4f91662fa299dbe4d6185cf385c4405e. Read [FUEL-G3 availability contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md). Published schedule, operational observation and derived availability are separate. OPEN_NOW and OPEN_AT_ARRIVAL remain independent; actual pump/product service cannot be proved by recent price, map POI, web/model summaries or a bare 24-hour label.
 
@@ -12,9 +12,60 @@ No code, provider implementation, Android wiring or AWS change in this Work. Opi
 
 CI 35574456315 remains SUCCESS and executable blobs match it. G3's 52 cases are PLANNED only. Docs-only changes do not trigger existing workflow. AWS Core metadata check: Seoul stack UPDATE_COMPLETE, Lambda Active/Successful; no secret/log reads or invocations.
 
+## FUEL-G3-A offline availability evaluator — CLOSED PASS
+
+Implemented:
+- `backend/src/providers/station-availability-contract.mjs`,
+- `backend/test/station-availability-contract.test.mjs`,
+- `shared/contracts/fuel-station-availability-evidence.schema.json`.
+
+The offline core now contains:
+- EMPTY/DISABLED live availability registry,
+- typed `SUPPORTED / NOT_SUPPORTED / UNKNOWN` state and `VERIFIED / UNVERIFIED / STALE / CONFLICT` mapping,
+- explicit Asia/Seoul civil-time normalization for the approved synthetic profile only,
+- half-open schedule intervals, explicit ALL_DAY encoding, overnight intervals and breaks,
+- complete-calendar/holiday handling and date-specific closure/replacement exceptions,
+- station/product/access/entrance binding checks,
+- separate schedule freshness and operational-observation freshness,
+- authorized closure/reopening lifecycle and conflict handling,
+- independent OPEN_NOW and OPEN_AT_ARRIVAL evaluators,
+- bounded arrival/service-window construction requiring nonnegative ETA uncertainty/access/queue/service bounds,
+- forward operational horizon checks,
+- fail-closed sanitization and untrusted-authority rejection,
+- authorization permanently false in this offline slice.
+
+G3-T01..G3-T52 are implemented and executable. Initial CI run `35577200975` found three synthetic fixture timing mistakes in G3-T11/T12/T15: those historical-time tests used the default schedule source_as_of from a later instant, so the evaluator correctly returned UNKNOWN instead of evaluating the intended break/opening/holiday boundary. Fixtures were aligned to source times preceding the synthetic evaluation; production evaluator semantics were not relaxed.
+
+Final GitHub Actions run `35577277958`: PASS.
+- backend/node tests: **105 PASS / 0 FAIL**,
+- G3-T01..G3-T52: PASS,
+- prior G2/G1/model regressions: PASS,
+- Android unit regressions: PASS,
+- Android debug build/upload: PASS.
+
+No live station-hours/provider client, raw-web parser, HTTP route, credentials, Android wiring, AWS change, model-schema change, recommendation, confirmation or fuel navigation was introduced. Positive synthetic results are test-only and cannot become live authority.
+
+Live G3 gates remain OPEN: authoritative source/access, rights/cost, identity binding, complete schedule/calendar semantics, operational-status lifecycle, freshness/update coverage and justified arrival uncertainty/service bounds.
+
 ### NEXT EXACT TASK
 
-**Sol Medium — implement only FUEL-G3-A offline availability evaluator, separate non-model schema and synthetic tests from PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md §§12–13.** Cover typed schedules/operations/exceptions, explicit civil-time intervals/holidays, closure/conflict lifecycle, independent OPEN_NOW/OPEN_AT_ARRIVAL, expiry and revision binding. Inject clock/calendar/route/service bounds; use synthetic approvals only in tests and an EMPTY/DISABLED live registry. No provider/web client, HTTP route, credentials, Android wiring, AWS deployment, model-schema change or execution enablement. Run backend and existing Android regression CI, update evidence/handoff, then STOP.
+Use GPT-6 Astra Medium in Work for **FUEL-G4 — Cross-Provider Station Identity / Coordinate / Entrance Binding Contract design only**.
+
+Freeze before implementation:
+- Opinet station subject ↔ Kakao routing candidate identity proof,
+- authoritative address canonicalization/equivalence rules,
+- Opinet KATEC coordinate-system qualification and independently verified transform path,
+- axis/datum/unit/control-point/residual-error requirements,
+- branch/brand/road-vs-lot/address conflict handling,
+- co-located gasoline/LPG business handling,
+- motorway/opposite-carriageway direction binding,
+- routeable entrance/access-point evidence distinct from POI centroid,
+- relocation/operator/ID-change lifecycle and expiry,
+- ambiguity/conflict states and fail-closed rules,
+- dependency invalidation for PRICE / OPEN_NOW / OPEN_AT_ARRIVAL / DRIVING_ETA,
+- synthetic test matrix and one minimal Sol offline implementation slice.
+
+Do not implement live providers, do not approve guessed CRS aliases or distance thresholds, do not wire Android/AWS, do not enable recommendation/navigation, keep Opinet and G3 live sources DISABLED, and preserve G1 runtime registry EMPTY plus all prior CLOSED PASS results.
 
 Everything below is preserved historical context; prior next-task directions are superseded.
 
