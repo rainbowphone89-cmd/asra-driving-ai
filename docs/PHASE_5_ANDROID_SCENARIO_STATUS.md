@@ -2,7 +2,7 @@
 
 Date: 2026-09-21
 Track: Android-first
-Status: **TOILET E2E PASS / v0.5.8 FIRST-TRY STT STILL INCOMPLETE / v0.5.9 EXPLICIT-PHRASE BIAS CI PASS / PHYSICAL PENDING**
+Status: **TOILET E2E CLOSED PASS / v0.5.9 EXPLICIT CONFIRMATION PHYSICAL PASS / NEXT DOMAIN FUEL**
 
 ## Phase 5 contract
 
@@ -824,3 +824,22 @@ The next slice avoids depending only on a one-syllable acoustic event:
 GitHub Actions run `35561330364`: PASS. Artifact `ASRA-debug-v0.5.9`, SHA-256 `6d55b32edd2f1f3c1dc4f9a472f030e4d8f85888780abf1fc958847ae08556a4`.
 
 NEXT PHYSICAL GATE: use `안내해줘` once as the primary explicit confirmation after an evidence-complete restroom proposal; then separately note whether one-syllable `네` remains inconsistent. No Phase5 evidence/navigation changes are authorized by this gate.
+
+## v0.5.9 physical explicit confirmation — PASS
+
+Physical result:
+- longer confirmation phrase `안내해줘` was recognized,
+- `confirmation_input=안내해 줘`,
+- `confirmation=ACCEPTED`,
+- `execution=DISPATCHED_SCENARIO`,
+- real KNSDK guidance started to `대박시장 내 화장실`.
+
+The Phase5 restroom scenario is now CLOSED PASS on Android:
+natural-language need → authoritative public/open evidence → real coordinate → real driving ETA → explicit local confirmation → KNSDK navigation.
+
+Residual note:
+- one-syllable `네` remains accepted but has known first-try variability on this device,
+- the longer explicit phrase is the preferred confirmation path for the current prototype,
+- broader voice reliability remains a Phase8 benchmark item.
+
+NEXT EXACT TASK: Phase5 FUEL architecture/contract design, as required by the master execution plan. No implementation until the fuel evidence and ranking contract is frozen.
