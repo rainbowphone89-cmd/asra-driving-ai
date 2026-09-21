@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-048 — 2026-09-22 — Opinet credential is isolated from model credentials
+
+Create a separate DEV Secrets Manager object `asra/fuel/opinet/dev` after user-confirmed key issuance. Do not mix Opinet credentials into `asra/model-interpreter/dev`.
+
+The newly created secret contains only a nonfunctional placeholder and is not wired to any Lambda/provider endpoint. The issued key must be entered by the user directly in AWS Secrets Manager; it must never be pasted into chat or committed.
+
+Future Fuel provider runtime may read only the dedicated Opinet secret under least privilege. Existing model runtime must not gain access to it.
+
+This AWS resource creation does not close G2-E/R/W and does not authorize a provider call or Fuel execution.
+
 ## D-047 — 2026-09-22 — Opinet product semantics are usable only after actual entitlement and wire proof
 
 Keep **G2-E, G2-R and G2-W OPEN**.
