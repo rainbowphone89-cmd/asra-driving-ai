@@ -1,5 +1,11 @@
 # ASRA COST LEDGER
 
+## FUEL-G4-A offline implementation delta — 2026-09-21
+
+Offline Node/shared contract code and synthetic tests only. No live Opinet/Kakao request, coordinate-transform service, geocoding/routing request, survey/control dataset, provider credentials, AWS resource/deployment, Android provider call or persistent identity cache was introduced.
+
+GitHub Actions run `35583326083` executed backend plus Android regression/build CI. CI runner charges, if any, remain separate. Future official address crosswalk, coordinate transformation/control validation, entrance/topology licensing, route-terminal evidence, monitoring and cache/log costs remain UNKNOWN until live G4 gates are qualified.
+
 ## FUEL-G4 identity design delta — 2026-09-21
 
 Public official-document research and GitHub/AWS Core read-only verification; documentation updates only. No new resources, deployment, paid agreement, source application/contact, credentialed provider/model call, key access, surveying or calibration collection. Existing AWS costs continue.
