@@ -1,6 +1,6 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
-Status: DESIGN FROZEN / IMPLEMENTATION NOT STARTED / LIVE QUALIFICATION OPEN.
+Status: DESIGN FROZEN / FUEL-G6-A OFFLINE EVALUATOR CI PASS / LIVE QUALIFICATION OPEN.
 Design baseline: a6ea5ac513a56c33f0f447d8d4e5bdc01c542074. Reviewed 2026-09-21.
 Work allocation: Astra Medium design; subsequent Sol Medium offline implementation.
 Normative companion to G1/G2/G3/G4/G5; does not replace their predicates.
@@ -267,3 +267,28 @@ Each test asserts status/reasons, null vs signed diagnostics, bound revisions an
 Inject clock/profile fixtures; keep live registry EMPTY/DISABLED and no public API to enroll payload-supplied authority. Reuse compatible existing non-model revision/decimal conventions without weakening G1–G5. No wire decoder, transport, credentials, SDK bridge, Android wiring, waypoint mutation, AWS deployment or runtime recommendation. Run existing backend and Android CI regressions after that implementation and preserve all prior PASS records. Offline PASS will close engineering only, not any live gate in section 12.
 
 The authoritative single NEXT EXACT TASK is in [CURRENT_HANDOFF](ASRA_CURRENT_HANDOFF.md). This design Work stops after the documentation commit.
+
+## 15. FUEL-G6-A implementation verification
+
+The authorized offline detour slice is implemented without live route/provider/SDK mutation.
+
+Executable artifacts:
+- `backend/src/providers/detour-contract.mjs`,
+- `backend/test/detour-contract.test.mjs`,
+- `shared/contracts/fuel-detour-evidence.schema.json`.
+
+The live detour registry remains EMPTY/DISABLED. Synthetic route/freshness/uncertainty/numeric profiles are test-only and cannot establish live route authority.
+
+Implemented mechanics cover active-trip applicability, remaining-baseline lineage, destination/stop preservation, station ingress/egress, exact comparison context, route freshness, complete route totals/sections, signed deltas, uncertainty bounds, hard ceilings, prefix extraction, revision invalidation, candidate coverage/ranking, tradeoff vectors and permanently false execution authorization.
+
+G6-T01..G6-T64 are executable. CI fixture history:
+- `35589538303`: missing `source_time_proven` in synthetic defaults caused intended-positive fixtures to fail closed,
+- `35589608902`: explicit null policies in T33/T52 were replaced by test-helper defaults through `??`,
+- both fixture issues were corrected without changing production safety semantics.
+
+Final CI run `35589672581` passed:
+- 287 backend tests / 287 pass / 0 fail,
+- all existing Android unit regressions,
+- Android debug build/upload.
+
+This closes **FUEL-G6-A offline engineering only**. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live detour, active-SDK baseline equivalence, destination mutation or execution capability is claimed.
