@@ -1,6 +1,44 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — G1-B official YP manual reading, 2026-09-21
+## Current authoritative handoff — D-043 offline range fallback CLOSED PASS, 2026-09-22
+
+Implementation head: `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
+
+- **D-043 architecture is frozen and its offline policy core is CLOSED PASS.**
+- The ordinary non-urgent standalone fuel branch may keep true `REACHABILITY=UNKNOWN/UNVERIFIED` while using only the diagnostic `WITHIN_USER_REPORTED_DTE = route_distance <= current USER_REPORTED DTE`.
+- That diagnostic is not reachability evidence and cannot support wording such as "갈 수 있다", "안전하게 도달", or "연료 충분".
+- Same-request confirmed numeric DTE, REAL_PLACE, FEATURE_MATCH, identity/entrance and a fresh directed route remain required. Route outside the raw DTE is excluded from this fallback without being labelled physically unreachable.
+- Explicit reachability questions, urgent/low-fuel-warning/unsupported/nonnumeric/recalled DTE, active-trip and cheapest/ceiling/price-constrained branches remain blocked from the exception.
+- D-041 operating UNKNOWN rules compose independently; unknown opening status and unknown reachability require separate disclosure before generation-bound local confirmation.
+- Added `backend/src/providers/range-fallback-applicability.mjs`, `backend/test/range-fallback-applicability.test.mjs`, and `shared/contracts/fuel-range-fallback-applicability.schema.json`.
+- GitHub Actions `35623630208`: **SUCCESS** — backend **479 PASS / 0 FAIL**, Android unit PASS, debug build/upload PASS.
+- Every new result remains `execution_authorized=false`; current Android runtime still has no D-043 wiring and fuel recommendation/confirmation/navigation remain DISABLED.
+- **G1-B..G remain OPEN** for affirmative/calibrated reachability. G1-A narrow Kia YP 2.2 diesel scope remains CLOSED. Live registry EMPTY. 58 live gates remain OPEN.
+- The physical/manual cover-publication packet is no longer an active development prerequisite. Official YP manual reading and G1-B OPEN evidence are preserved historically; no further manual chase is required for the bounded fallback.
+- G3-S remains OPEN/NONE; KNOC enquiry HOLD/NOT SENT.
+- Toilet/FUEL-01/FUEL-02 physical CLOSED PASS and all prior offline PASS remain preserved.
+- Model schema 1.3 and `POST /v1/interpret` unchanged. AWS/provider/live changes NONE.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra Medium in Work — Phase 5 FUEL post-D-041/D-043 live critical-path refresh only.**
+
+Goal: with operating-source acquisition (G3 positive OPEN claims) and calibrated G1-B..G no longer universal blockers for the bounded ordinary fallback, recompute the exact shortest dependency-ordered path to the **first real Android ordinary standalone fuel navigation PASS**.
+
+The audit must:
+- read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-041/G3 applicability → D-043/G1 fallback → G2/G4/G5/G6/G7/G8 live gates;
+- preserve G1-B..G and G3-S/R/I/C/O/F/A as OPEN rather than falsely closing them;
+- identify which existing gates are still mandatory for the bounded fallback, especially real station discovery/identity/fuel match, directed driving route, applicable rights/privacy/auth/quota/cost, G8 client/version/execution controls and physical Android confirmation/navigation;
+- distinguish what can be completed with connected GitHub/AWS/public-document tools from provider/account/legal/user actions that are genuinely unavoidable;
+- determine the earliest existing live gate or bounded implementation slice that can actually be closed next;
+- produce one ordered critical path, one minimum first-live Android test definition, and exactly one NEXT EXACT TASK;
+- do not implement Android/backend, deploy AWS, contact vendors, apply for keys/accounts, accept terms, read secrets, call live provider APIs or activate fuel flow in this audit;
+- do not create FUEL-G9 or reopen completed offline slices.
+
+Exactly one active task. STOP after the audit/documentation commit.
+
+
+## Historical handoff — G1-B official YP manual reading, 2026-09-21
 
 Reviewed main: `03b7896e766ffc01a704d42f6e3e646374cf2b28`.
 [G1 reachability policy §16](PHASE_5_FUEL_REACHABILITY_POLICY.md) records the current source/access and page-specific verdict.
