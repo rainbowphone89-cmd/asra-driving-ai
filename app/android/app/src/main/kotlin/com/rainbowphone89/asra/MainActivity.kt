@@ -9,6 +9,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -50,9 +51,16 @@ import com.kakaomobility.knsdk.guidance.knguidance.safetyguide.objects.KNSafety
 import com.kakaomobility.knsdk.guidance.knguidance.voiceguide.KNGuide_Voice
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
+import com.rainbowphone89.asra.action.EmptyFuelReachabilityPolicyRegistry
+import com.rainbowphone89.asra.action.FuelContinuityState
 import com.rainbowphone89.asra.action.FuelInputEvidenceGate
 import com.rainbowphone89.asra.action.FuelInputSession
 import com.rainbowphone89.asra.action.FuelInputSnapshot
+import com.rainbowphone89.asra.action.FuelReachabilityContextSession
+import com.rainbowphone89.asra.action.FuelReachabilityEvaluation
+import com.rainbowphone89.asra.action.FuelReachabilityEvaluationInput
+import com.rainbowphone89.asra.action.FuelReachabilityEvaluator
+import com.rainbowphone89.asra.action.FuelReachabilityInvalidationReason
 import com.rainbowphone89.asra.action.LocalVoiceActionParser
 import com.rainbowphone89.asra.action.LocalVoiceConfirmationParser
 import com.rainbowphone89.asra.action.ModelInterpreterClient
@@ -77,6 +85,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.UUID
 
 private data class ToiletEvidenceCandidate(
     val scored: DrivingEtaCandidate,
@@ -135,6 +144,10 @@ class MainActivity : AppCompatActivity(),
     private var pendingVoiceAction: VoiceAction? = null
     private var pendingVoiceCandidates: List<PlaceCandidate> = emptyList()
     private val fuelInputSession = FuelInputSession()
+    private val fuelClockSessionId = UUID.randomUUID().toString()
+    private val fuelReachabilityContext =
+        FuelReachabilityContextSession(fuelClockSessionId)
+    private var fuelReadOperationStartedElapsedRealtimeMillis: Long? = null
     private var fuelAwaitingConfirmationRevision: Long? = null
     private var fuelAwaitingConfirmationSignature: String? = null
     private var speechRecognizer: SpeechRecognizer? = null
@@ -1179,19 +1192,24 @@ class MainActivity : AppCompatActivity(),
             ?: return
 
         pendingVoiceCandidates = emptyList()
+        fuelReachabilityContext.beginFreshContext()
+        fuelReadOperationStartedElapsedRealtimeMillis = SystemClock.elapsedRealtime()
         showFuelInputHarness()
 
-        statusView.text = "PHASE5 · FUEL-01 사용자 보고 입력 필요 · 실행 차단"
+        statusView.text = "PHASE5 · FUEL-02 사용자 보고 입력 필요 · 실행 차단"
+        val reachability = evaluateFuelReachability(snapshot = null)
         val evidence = FuelInputEvidenceGate.assess(
             scenario = scenario,
             requiredEvidence = requiredEvidence,
             snapshot = null,
+            reachabilityEvaluation = reachability,
         )
         renderFuelInputEvidenceState(
             action = action,
             requiredEvidence = requiredEvidence,
             snapshot = null,
             evidence = evidence,
+            reachability = reachability,
             inputState = "REQUIRED",
         )
         speakVoiceTestAcknowledgement(
@@ -1209,8 +1227,8 @@ class MainActivity : AppCompatActivity(),
         guideButton.visibility = View.GONE
         searchResults.removeAllViews()
         fuelInputReadback.text =
-            "FUEL-01 · 자동 차량 데이터 없음 · USER_REPORTED 입력만 허용"
-        fuelInputButton.text = "FUEL-01 입력 검토"
+            "FUEL-02 · 자동 차량 데이터 없음 · USER_REPORTED 입력만 허용"
+        fuelInputButton.text = "FUEL-02 입력 검토"
     }
 
     private fun hideFuelInputHarness(
@@ -1228,12 +1246,16 @@ class MainActivity : AppCompatActivity(),
         fuelAwaitingConfirmationRevision = null
         fuelAwaitingConfirmationSignature = null
         if (resetSession) {
+            fuelReachabilityContext.invalidate(
+                FuelReachabilityInvalidationReason.PROCESS_RESET,
+            )
+            fuelReadOperationStartedElapsedRealtimeMillis = null
             fuelInputSession.reset()
             if (::fuelRangeInput.isInitialized) fuelRangeInput.text.clear()
             if (::fuelRangeUnitInput.isInitialized) fuelRangeUnitInput.text.clear()
             if (::fuelTypeInput.isInitialized) fuelTypeInput.text.clear()
             if (::fuelInputReadback.isInitialized) fuelInputReadback.text = ""
-            if (::fuelInputButton.isInitialized) fuelInputButton.text = "FUEL-01 입력 검토"
+            if (::fuelInputButton.isInitialized) fuelInputButton.text = "FUEL-02 입력 검토"
         }
     }
 
@@ -1246,7 +1268,7 @@ class MainActivity : AppCompatActivity(),
             scenario == null
         ) {
             hideFuelInputHarness(resetSession = true)
-            statusView.text = "PHASE5 · FUEL-01 입력 세션 만료"
+            statusView.text = "PHASE5 · FUEL-02 입력 세션 만료"
             voiceView.text = "execution=BLOCKED_FUEL_INPUT_STALE"
             return
         }
@@ -1254,7 +1276,7 @@ class MainActivity : AppCompatActivity(),
         val executionPlan = ScenarioExecutionPlanner.plan(scenario)
         if (executionPlan.adapter != ScenarioAdapter.FUEL) {
             hideFuelInputHarness(resetSession = true)
-            statusView.text = "PHASE5 · FUEL-01 adapter 불일치 · 실행 차단"
+            statusView.text = "PHASE5 · FUEL-02 adapter 불일치 · 실행 차단"
             voiceView.text = "execution=BLOCKED_FUEL_INPUT_ADAPTER"
             return
         }
@@ -1266,15 +1288,17 @@ class MainActivity : AppCompatActivity(),
         if (awaitingRevision != null && awaitingSignature == signature) {
             val confirmed = fuelInputSession.confirm(
                 expectedRevision = awaitingRevision,
+                nowElapsedRealtimeMillis = SystemClock.elapsedRealtime(),
+                clockSessionId = fuelClockSessionId,
             )
 
             if (!confirmed.confirmed || confirmed.snapshot == null) {
                 fuelAwaitingConfirmationRevision = null
                 fuelAwaitingConfirmationSignature = null
-                fuelInputButton.text = "FUEL-01 입력 검토"
+                fuelInputButton.text = "FUEL-02 입력 검토"
                 fuelInputReadback.text =
                     confirmed.error ?: "입력 확인에 실패했습니다."
-                statusView.text = "PHASE5 · FUEL-01 입력 확인 실패 · 실행 차단"
+                statusView.text = "PHASE5 · FUEL-02 입력 확인 실패 · 실행 차단"
                 return
             }
 
@@ -1287,17 +1311,20 @@ class MainActivity : AppCompatActivity(),
                 confirmed = true,
             )
 
+            val reachability = evaluateFuelReachability(snapshot)
             val evidence = FuelInputEvidenceGate.assess(
                 scenario = scenario,
                 requiredEvidence = executionPlan.requiredEvidence,
                 snapshot = snapshot,
+                reachabilityEvaluation = reachability,
             )
-            statusView.text = "PHASE5 · FUEL-01 사용자 입력 확인됨 · 추천/길안내 차단"
+            statusView.text = "PHASE5 · FUEL-02 입력 확인됨 · REACHABILITY UNKNOWN · 실행 차단"
             renderFuelInputEvidenceState(
                 action = action,
                 requiredEvidence = executionPlan.requiredEvidence,
                 snapshot = snapshot,
                 evidence = evidence,
+                reachability = reachability,
                 inputState = "CONFIRMED_USER_REPORTED",
             )
             speakVoiceTestAcknowledgement(
@@ -1307,30 +1334,44 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
+        fuelReachabilityContext.invalidate(
+            FuelReachabilityInvalidationReason.REPORT_EDIT,
+        )
+        val stageNowElapsed = SystemClock.elapsedRealtime()
         val staged = fuelInputSession.stage(
             rangeValueText = fuelRangeInput.text.toString(),
             rangeUnitText = fuelRangeUnitInput.text.toString(),
             fuelTypeText = fuelTypeInput.text.toString(),
+            observationEarliestElapsedRealtimeMillis =
+                fuelReadOperationStartedElapsedRealtimeMillis,
+            nowElapsedRealtimeMillis = stageNowElapsed,
+            clockSessionId = fuelClockSessionId,
         )
 
         if (!staged.valid || staged.draft == null) {
             fuelAwaitingConfirmationRevision = null
             fuelAwaitingConfirmationSignature = null
-            fuelInputButton.text = "FUEL-01 입력 검토"
+            fuelInputButton.text = "FUEL-02 입력 검토"
             fuelInputReadback.text =
                 staged.error ?: "입력을 확인할 수 없습니다."
-            statusView.text = "PHASE5 · FUEL-01 입력 오류 · 실행 차단"
+            statusView.text = "PHASE5 · FUEL-02 입력 오류 · 실행 차단"
 
+            fuelReachabilityContext.invalidate(
+                FuelReachabilityInvalidationReason.INVALID_REPORT_EDIT,
+            )
+            val reachability = evaluateFuelReachability(snapshot = null)
             val evidence = FuelInputEvidenceGate.assess(
                 scenario = scenario,
                 requiredEvidence = executionPlan.requiredEvidence,
                 snapshot = null,
+                reachabilityEvaluation = reachability,
             )
             renderFuelInputEvidenceState(
                 action = action,
                 requiredEvidence = executionPlan.requiredEvidence,
                 snapshot = null,
                 evidence = evidence,
+                reachability = reachability,
                 inputState = "INVALID",
                 inputError = staged.error,
             )
@@ -1347,18 +1388,21 @@ class MainActivity : AppCompatActivity(),
             append(" · 유종 ").append(staged.draft.fuelProduct.label)
             append("\nUSER_REPORTED · 차량 센서 검증 아님 · 다시 눌러 확인")
         }
-        statusView.text = "PHASE5 · FUEL-01 입력 읽어보기 · 확인 필요"
+        statusView.text = "PHASE5 · FUEL-02 입력 읽어보기 · 확인 필요"
 
+        val reachability = evaluateFuelReachability(snapshot = null)
         val evidence = FuelInputEvidenceGate.assess(
             scenario = scenario,
             requiredEvidence = executionPlan.requiredEvidence,
             snapshot = null,
+            reachabilityEvaluation = reachability,
         )
         renderFuelInputEvidenceState(
             action = action,
             requiredEvidence = executionPlan.requiredEvidence,
             snapshot = null,
             evidence = evidence,
+            reachability = reachability,
             inputState = "READBACK_PENDING",
         )
     }
@@ -1384,11 +1428,29 @@ class MainActivity : AppCompatActivity(),
             append(" · vehicle_sensor_verified=false")
         }
 
+    private fun evaluateFuelReachability(
+        snapshot: FuelInputSnapshot?,
+    ): FuelReachabilityEvaluation =
+        FuelReachabilityEvaluator.evaluate(
+            registry = EmptyFuelReachabilityPolicyRegistry,
+            input = FuelReachabilityEvaluationInput(
+                report = snapshot,
+                scope = null,
+                route = null,
+                continuityState = fuelReachabilityContext.continuityState,
+                nowElapsedRealtimeMillis = SystemClock.elapsedRealtime(),
+                clockSessionId = fuelClockSessionId,
+                contextGeneration = fuelReachabilityContext.contextGeneration,
+                contextInvalidated = fuelReachabilityContext.invalidated,
+            ),
+        )
+
     private fun renderFuelInputEvidenceState(
         action: VoiceAction,
         requiredEvidence: Set<ScenarioEvidenceRequirement>,
         snapshot: FuelInputSnapshot?,
         evidence: ScenarioEvidenceBundle,
+        reachability: FuelReachabilityEvaluation,
         inputState: String,
         inputError: String? = null,
     ) {
@@ -1397,7 +1459,7 @@ class MainActivity : AppCompatActivity(),
             append("\ntype=").append(action.type.name)
             append("\nscenario_need=").append(action.scenarioPlan?.need ?: "fuel")
             append("\nscenario_adapter=FUEL")
-            append("\nfuel_phase=FUEL_01_INPUT_ONLY")
+            append("\nfuel_phase=FUEL_02_LOCAL_EVALUATOR")
             append("\nautomatic_vehicle_telemetry=NONE")
             append("\nrange_input_state=").append(inputState)
             inputError?.let { append("\nrange_input_error=").append(it) }
@@ -1410,9 +1472,30 @@ class MainActivity : AppCompatActivity(),
                 append("\nfuel_type=").append(it.fuelProduct.name)
                 append("\nvehicle_sensor_verified=false")
                 append("\nrange_expiry_policy=UNSET")
+                append("\nrange_observation_elapsed_ms=")
+                    .append(it.observationEarliestElapsedRealtimeMillis ?: "UNKNOWN")
+                append("\nrange_confirmed_elapsed_ms=")
+                    .append(it.confirmedAtElapsedRealtimeMillis ?: "UNKNOWN")
             }
             append("\nrequired_floor=").append(formatEvidenceSet(requiredEvidence))
-            append("\nreachability_policy=UNSET")
+            append("\nlive_policy_registry=")
+                .append(EmptyFuelReachabilityPolicyRegistry.label)
+            append("\nreachability_state=").append(reachability.state.name)
+            append("\nreachability_status=").append(reachability.status.name)
+            append("\nreachability_satisfied=")
+                .append(reachability.satisfied?.toString() ?: "null")
+            append("\nreachability_reasons=").append(
+                if (reachability.reasonCodes.isEmpty()) {
+                    "NONE"
+                } else {
+                    reachability.reasonCodes.joinToString(",") { it.name }
+                },
+            )
+            append("\nreachability_context_generation=")
+                .append(reachability.contextGeneration)
+            append("\nreachability_continuity=")
+                .append(fuelReachabilityContext.continuityState.name)
+            append("\nreachability_policy=UNAPPROVED")
             append("\nlive_station_provider=DISABLED")
             append("\nlive_price_provider=DISABLED")
             append("\nevidence_verified=").append(formatEvidenceSet(evidence.verified))
