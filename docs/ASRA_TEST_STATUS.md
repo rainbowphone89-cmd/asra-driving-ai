@@ -1,5 +1,20 @@
 # ASRA TEST STATUS
 
+## D-060 v0.5.12 physical attempt — BLOCKED BY CI ARTIFACT CONFIG, 2026-09-22
+
+Observed on device:
+- `G4 · KNSDK 초기화 필요`;
+- `status=BLOCKED_SDK_NOT_READY`;
+- `execution=OFF`.
+
+Device-local location was available, but KNSDK itself was not initialized.
+
+Root cause is build provenance: the GitHub CI workflow compiles with empty Kakao Native key fallback and does not inject local Kakao credentials. This does not invalidate run `35672953026` as compile/regression evidence; it means that artifact is unsuitable for credentialed physical KNSDK testing.
+
+No KNSDK `reqSearch` call was executed on device, so physical G4 POI evidence remains PENDING.
+
+Local-key rebuild script now outputs `ASRA-kakao-debug-v0.5.12.apk`.
+
 ## D-059 Android v0.5.12 KNSDK POI diagnostic — CI PASS / PHYSICAL PENDING, 2026-09-22
 
 Implemented:
