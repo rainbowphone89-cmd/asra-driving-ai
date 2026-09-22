@@ -1,5 +1,40 @@
 # ASRA TEST STATUS
 
+## D-088 physical v0.5.20 lifecycle continuity-loss rejection — PASS (bounded), 2026-09-22
+
+Stationary physical scenario on the verified v0.5.20 local-key APK:
+- ordinary no-waypoint guidance was started;
+- ASRA was backgrounded once with Home and returned once;
+- resumed guidance/location observations were allowed to arrive;
+- the read-only diagnostic was invoked once.
+
+Observed:
+- `G6_ACTIVE_SNAPSHOT_PROBE`;
+- `mode=READ_ONLY`;
+- `status=BLOCKED_NO_ACTIVE_GUIDANCE`;
+- sdk `1.12.8-hotfix02`;
+- `continuity_state=LOST (APP_LOCAL)`;
+- `continuity_reason=ACTIVITY_PAUSE`;
+- `launch_binding=NONE (APP_LOCAL)`;
+- pending launch generation NONE;
+- bound guidance generation NONE;
+- `observation_generation=67 (APP_LOCAL)`;
+- `guidance_start_observed=false`;
+- current SDK trip and goal remained readable;
+- route/key/priority/avoid context remained readable;
+- raw/matched/primary-route/road-context location observations were present after return;
+- capture bracket stable;
+- heading / measurement-time / accuracy semantics UNKNOWN;
+- atomicity UNPROVEN;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+This is the intended bounded negative proof: resumed SDK trip/route/location visibility does not restore the lost launch/start observer authority after a lifecycle gap.
+
+`old_generation_invalidated=false` is not treated as a continuity failure in this physical protocol. No pre-gap diagnostic snapshot was captured, so that field had no prior snapshot generation to report invalidated; the authoritative continuity indicators are LOST + sticky reason + no launch/bound guidance binding + guidance-start observation false.
+
+G6-ACTIVE/G6-EXEC remain OPEN. No planning, provider call, Fuel mutation or execution occurred.
+
 ## D-087 Android v0.5.20 local-key APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL PENDING, 2026-09-22
 
 Build source: `15bdf971c59d8bfdf58eb10be75694b56938d4c4`.
