@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-092 — Post-D-091 reconstruction/paired-planning audit, 2026-09-22
+
+Accept the [D-092 audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md). Earliest dependency is supported-D reconstruction admission, not additional observation capture: the pinned typed KNPOI constructor converts null RPFlag to `"*"`, while observation completeness preserves null. The next slice is only the offline D adapter and exact pinned round-trip tests (§11). Reject unsupported inputs; do not normalize target identity. destinationType/linkFilterType setters exist.
+
+Correction to earlier configuration prose: makeTripWithStart's fourth argument is nullable String csId, not config. D-091's literal config-argument marker is historical mislabeled output, not evidence of config transmission/default semantics. Current/start-equal trip.routeConfig observations remain bounded evidence.
+
+The audit freezes deferred O conversion, independent complete configuration reconstruction, qualified provider-native entrance S, B/V ownership, generation/callback invalidation and numeric boundaries. Fresh B-plan is NOT current active remaining baseline. A-remain must never be subtracted from fresh plans. Future paired V-B arithmetic is diagnostic only, never actual detour or recommendation while SAME_CONTEXT_UNPROVEN. Missing provider context blocks interpretation, not all later mechanics after local preconditions.
+
+No planning implementation/call now. D-091/D-088 and prior bounded PASS preserved. G6-ACTIVE/G6-EXEC OPEN; atomicity UNPROVEN; heading/time/accuracy and effective context UNKNOWN; Fuel mutation/execution OFF.
+
 ## D-091 — v0.5.21 immutable observation-envelope physical PASS (bounded), 2026-09-22
 
 The D-089 envelope was exercised once on a safely stationary foreground ordinary no-waypoint guidance session.

@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-091 v0.5.21 foreground immutable observation-envelope physical PASS; separate-planning design audit next, 2026-09-22
+## Current authoritative handoff — D-092 post-D-091 audit COMPLETE; offline D reconstruction admission next, 2026-09-22
+
+Reviewed main `960b0d72438a487f5ac2bdfb774437e242af5fbd` matched exactly. [D-092 audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md) is documentation only; no runtime changes, tests, build, physical sample or route/provider call.
+
+Single earliest blocker: observation-complete D is not yet reconstruction-admissible D. Pinned typed KNPOI construction normalizes null RPFlag to `"*"`; exact null preservation cannot be assumed. destinationType and linkFilterType setters exist. Select only an offline fail-closed D constructor/round-trip adapter before planning, not broader envelope rework or B/V calls.
+
+Evidence correction: makeTripWithStart's fourth nullable String is csId, NOT route configuration. Preserve D-091's literal launch_route_configuration_argument_state=SDK_NULL marker as historical output, not config-transmission evidence. Readable/start-equal trip.routeConfig remains bounded observation evidence.
+
+Preserve D-079/D-083/D-084/D-088/D-091 bounded physical PASS, D-086/D-089 source/CI and D-087/D-090 artifact PASS. Null vias/passedVias globally UNKNOWN; explicit-empty continuous launch permits only bounded no-waypoint admission. Active remaining values are independent diagnostics; fresh B is never the active baseline. Atomicity UNPROVEN; heading/time/accuracy and effective context UNKNOWN.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement and verify only the offline supported-D reconstruction/admission adapter in D-092 audit §11 against pinned KNSDK 1.12.8-hotfix02: preserve exact supported fields, reject non-reconstructible null RPFlag/required-field states, restore typed destination/link-filter values, require exact getter round-trip and independent objects, and run focused local constructor tests; no live observer/UI wiring, KNTrip/planning/provider calls, O/config/S implementation, APK build, physical test or Fuel activation. Update necessary provenance/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER → PHASE MODEL PLAN → this handoff → D-092 audit → FUEL_DETOUR_CONTRACT → DECISIONS → TEST_STATUS → v0.5.21 provenance → current observer/navigation/tests → pinned SDK public constructor evidence. Audit §§5–10/12 are deferred constraints, not additional tasks.
+
+Exactly one active task. All successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-091 v0.5.21 foreground immutable observation-envelope physical PASS; separate-planning design audit next, 2026-09-22
 
 Verified physical result from the approved v0.5.21 local-key APK:
 - `G6_ACTIVE_OBSERVATION_ENVELOPE`;
@@ -49,7 +69,7 @@ G6-EXEC remains OPEN.
 planning_dispatch=false.
 Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical next task (superseded) — Work only
 
 **GPT-6 Astra — Medium reasoning — perform one post-D-091 separate-planning pre-implementation design/evidence audit.**
 
@@ -71,7 +91,7 @@ The audit must:
 12. forbid subtraction against SDK remainDist/remainTime or calling B-plan the active baseline;
 13. preserve heading/time/accuracy UNKNOWN and atomicity UNPROVEN;
 14. make no Android/backend implementation, no APK build, no physical test, no route/provider call, no Fuel mutation/activation, no AWS/secret action;
-15. update only necessary docs, commit, and leave exactly one NEXT EXACT TASK.
+15. update only necessary docs, commit, and leave exactly one Historical next task (superseded).
 
 STOP after audit/documentation commit.
 
@@ -98,7 +118,7 @@ G6-EXEC OPEN.
 planning_dispatch=false.
 Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — one stationary foreground read-only envelope physical sample, same verified APK
+### Historical next task (superseded) — one stationary foreground read-only envelope physical sample, same verified APK
 
 1. Copy/install `ASRA-kakao-debug-v0.5.21.apk` through the phone Download folder; do not uninstall first and do not use USB/ADB.
 2. Safely stationary, open ASRA and start one ordinary destination guidance with **no waypoint**.
@@ -147,7 +167,7 @@ G6-EXEC = OPEN.
 Fuel waypoint mutation = OFF.
 Fuel execution = OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical next task (superseded) — Work only
 
 **GPT-5.6 Sol — Medium reasoning — produce only Android v0.5.21 local-key APK provenance for the exact GitHub main containing runtime head `fdf819626fa9ea044d865b870b5f653030f62adf`: use the established Windows builder workflow, verify source/remote ancestry, versionName `0.5.21` / versionCode 50, BUILD and v2/v3 signature, APK/idsig sizes and SHA-256, manifest package/version, signer lineage and compiled D-089 markers; upload/review only those sanitized artifacts, update necessary provenance/status/handoff docs with exactly one successor, commit, and STOP before installation, physical testing, planning/provider calls, guidance mutation or Fuel activation.**
 

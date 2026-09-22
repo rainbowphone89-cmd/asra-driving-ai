@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-092 — 2026-09-22 — Reconstruct and round-trip supported D before separate planning
+
+Accept the [post-D-091 audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md). Select exactly one smaller prerequisite: offline supported-D reconstruction admission and pinned constructor tests.
+
+Concrete earliest blocker: observation-complete does not imply constructor-reconstructible. Pinned KNPOI's typed constructor maps null RPFlag to `"*"`; reject that state, preserve empty/value exactly, map typed destination/link-filter values without fallback and verify the complete supported getter projection. Both typed setters exist. Do not infer D-091 actually contained null RPFlag or reopen its bounded observation PASS.
+
+Correct historical config wording: the fourth makeTripWithStart argument is csId, not route configuration. Preserve the physical marker as recorded but deny configuration/default authority from it. Full observed/start-bound config equality remains useful bounded evidence.
+
+Deferred contracts cover O conversion, independent config/S/B/V, request generation and invalidation. Missing same-context guarantees permit later mechanics after admission but block detour qualification. Fresh B is not active baseline; no A-remain subtraction. Immediate next work is audit §11 only, not B/V implementation.
+
+Documentation only; no new test/CI/physical PASS. G6-ACTIVE/G6-EXEC OPEN, planning false, Fuel mutation/execution OFF, atomicity UNPROVEN, heading/time/accuracy/effective context UNKNOWN. Preserve all completed bounded evidence.
+
 ## D-091 — 2026-09-22 — Accept bounded physical observation-envelope completeness; audit separate planning next
 
 Accept the verified v0.5.21 stationary foreground result as bounded PASS for D-089's immutable observation envelope.

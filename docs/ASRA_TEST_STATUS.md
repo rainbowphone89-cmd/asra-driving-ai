@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-092 post-D-091 pre-planning audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
+
+Reviewed exact main `960b0d72438a487f5ac2bdfb774437e242af5fbd`, v0.5.21 observer/navigation/tests and unchanged public pinned AAR. [Audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md) records source blobs, hashes, constructor evidence, all deferred planning contracts and the single immediate offline D-adapter slice.
+
+Static findings, not executed test failures: scalar KNPOI construction normalizes null RPFlag to `"*"`; typed destination/filter setters exist; observer-readable-nullable completeness is broader than constructor admissibility. Fourth makeTripWithStart argument is csId, not config; historical physical marker naming does not establish config/default evidence.
+
+No Android/backend test, SDK execution, CI/APK build, physical test or route/provider call in this audit. Future focused D tests are §11; future planning tests/physical boundary §12 are NOT authorized now. D-091 is preserved as observation-envelope physical PASS bounded; no target-reconstruction or pair-mechanics PASS claimed.
+
+D-079/D-083/D-084/D-088 bounded physical PASS, D-086/D-089 source/CI and D-087/D-090 artifact PASS remain unchanged. Earlier PENDING headings are historical. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF; effective context/heading/time/accuracy UNKNOWN; atomicity UNPROVEN.
+
 ## D-091 physical v0.5.21 immutable observation envelope — PASS (bounded), 2026-09-22
 
 Stationary foreground physical sample on the verified v0.5.21 local-key APK:
