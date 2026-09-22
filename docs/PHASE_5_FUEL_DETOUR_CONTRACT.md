@@ -1,5 +1,23 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-088 — v0.5.20 lifecycle continuity-loss physical PASS (bounded), 2026-09-22
+
+The D-085 sticky-continuity hardening was exercised on a safely stationary device with one ordinary no-waypoint guidance session, one background/return cycle and one post-return diagnostic capture.
+
+The post-return SDK still exposed current trip/goal, route/key/context and raw/matched/primary-route location observations, but the observer remained non-authoritative:
+- `BLOCKED_NO_ACTIVE_GUIDANCE`;
+- `continuity_state=LOST`;
+- sticky reason `ACTIVITY_PAUSE`;
+- launch binding NONE;
+- bound-guidance generation NONE;
+- guidance-start observation false;
+- zero observer mutation calls;
+- Fuel execution OFF.
+
+This closes only the bounded local continuity-resurrection counterexample targeted by D-085. Residual or resumed SDK object visibility cannot repair a broken app-local launch/start lineage.
+
+It does not establish durable SDK session identity, full target/remaining-stop semantics, heading/time/accuracy, cross-object atomicity, current remaining-route equivalence, shared traffic/map/departure context, or execution serialization. All live G6 gates remain OPEN.
+
 ## D-085 — Post-D-080..D-084 next-slice audit, 2026-09-22
 
 The [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md) is the current next-slice authority. It reconciles D-080..D-084 against v0.5.19 source and official documentation.
