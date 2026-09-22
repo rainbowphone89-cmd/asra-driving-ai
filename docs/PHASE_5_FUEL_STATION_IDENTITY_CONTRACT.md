@@ -1,5 +1,27 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-060 — v0.5.12 physical probe blocked by CI artifact missing Kakao Native App Key, 2026-09-22
+
+Physical screenshots of the installed v0.5.12 CI artifact showed:
+- device-local WGS84 location available;
+- UI probe control present;
+- status `G4 · KNSDK 초기화 필요`;
+- diagnostic `G4_KNSDK_POI_PROBE / status=BLOCKED_SDK_NOT_READY / execution=OFF`;
+- destination/waypoint/route controls remained disabled.
+
+This is an **artifact configuration failure**, not a KNSDK-native POI search result.
+
+Repository inspection explains the state:
+- `app/android/app/build.gradle.kts` reads `ASRA_KAKAO_NATIVE_APP_KEY` from Gradle properties with empty-string fallback;
+- GitHub Actions `.github/workflows/android-foundation.yml` does not inject Kakao Native/REST keys;
+- therefore the CI debug APK is valid for compile/regression evidence but is not a credentialed physical KNSDK artifact.
+
+The existing local build script `scripts/build-android-kakao-debug.ps1` intentionally reads the user's already configured `~/.gradle/gradle.properties`, passes Kakao/model settings only through process environment, builds unsigned debug, and signs with the user's local Android debug keystore. Its output filename has now been updated to `ASRA-kakao-debug-v0.5.12.apk`.
+
+Do not count the screenshot as a failed KNSDK search or G4 evidence failure. The physical search did not execute because SDK initialization never occurred.
+
+Next task: rebuild v0.5.12 locally with the existing Kakao Native key and rerun the same one-button physical probe. Fuel execution remains OFF.
+
 ## D-059 — KNSDK-native POI diagnostic implemented in v0.5.12; physical evidence pending, 2026-09-22
 
 After D-058 showed no usable REST `building_entrance` / `parking` correction for the bounded sample station, the next identity/access evidence path was moved to KNSDK-native POI discovery rather than guessing a Local→SDK ID mapping.
