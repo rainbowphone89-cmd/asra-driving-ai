@@ -1,5 +1,31 @@
 # ASRA TEST STATUS
 
+## D-081 Android v0.5.19 active-guidance read-only diagnostic — CI PASS / PHYSICAL PENDING, 2026-09-22
+
+Implementation head: `a451d7bf043d8c98db35b7879f6f6118f31cb453`.
+
+Implemented:
+- DEV-only `G6_ACTIVE_SNAPSHOT_PROBE` control for already-running ordinary guidance;
+- app-local observation epochs and before/after capture bracket;
+- launch goal + ordered-stop scalar binding;
+- nullable vias/passed-vias preservation;
+- route/key-presence/context and latest KNSDK location-callback observation;
+- conservative route/location/progress/lifecycle/start-stop invalidation;
+- exact-coordinate/route-key redaction from diagnostic output;
+- `heading_semantics=UNKNOWN`, `measurement_time_semantics=UNKNOWN`, `atomicity=UNPROVEN`;
+- `observer_mutation_calls=0`, `fuel_execution=OFF`.
+
+New unit tests: 15 PASS.
+
+GitHub Actions run [35688268698](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35688268698): **SUCCESS**.
+- backend 479 PASS / 0 FAIL;
+- Android unit tests 60 PASS / 0 FAIL;
+- debug APK build/upload PASS.
+
+Artifact `ASRA-debug-v0.5.19`, id `10677975752`, archive digest `sha256:4cc66bf8b3548b3632c60a3f9788ed17204afdfc8e32ee7334e20734255b4974`.
+
+No physical PASS is claimed. CI artifact is not local-credential physical-test-ready. G6-ACTIVE/G6-EXEC remain OPEN; Fuel waypoint mutation/recommendation/confirmation/navigation remain disabled.
+
 ## D-079 physical v0.5.18 G6 baseline-via preservation — PASS (bounded), 2026-09-22
 
 Physical result from the verified local-key v0.5.18 APK:

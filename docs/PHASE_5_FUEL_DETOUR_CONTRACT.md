@@ -1,5 +1,38 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-081 — v0.5.19 read-only active-guidance snapshot diagnostic CI PASS, 2026-09-22
+
+D-080's minimum observational diagnostic is implemented without changing guidance or enabling Fuel execution.
+
+### Android implementation
+
+- Android v0.5.19 / versionCode 48; KNSDK remains pinned at `1.12.8-hotfix02`.
+- A DEV control, `G6 · ACTIVE SNAPSHOT 읽기 진단`, observes only an already-running ordinary guidance session. It never starts guidance.
+- `ActiveGuidanceObservationState` records process-local guidance/route/location/progress/lifecycle epochs. These are labelled `APP_LOCAL`; they are not SDK session, route or transaction revisions.
+- The ordinary launch path copies provider-native goal and ordered stop occurrences before start. The probe compares current `trip.goal`, nullable ordered `vias` and nullable `passedVias()` without treating null as empty or subtracting POI-ID sets.
+- The current primary route is observed through `routesOnGuide`; raw drkey is never displayed. The output exposes presence and supported route context only.
+- Active-origin facts come only from KNSDK location delegate observations: raw/matched presence, primary-route-location presence and bounded road-context presence. The one-shot DeviceLocationController fix is not used.
+- Heading, measurement-time and accuracy semantics remain `UNKNOWN`. No reflection or undocumented member guessing was added.
+- Capture copies a before/after app header and rejects an observed counter change as `INVALIDATED_DURING_CAPTURE`. Output always states `atomicity=UNPROVEN`.
+- Route checks/changes/updates, out-of-route, indoor-route updates, new location/progress, lifecycle discontinuity, SDK reinitialization, guidance start/stop, destination/waypoint mismatch and local object/context replacement invalidate or block the prior observation.
+- Existing KNSDK navigation/audio callback forwarding remains in place. The testable bridge forwards each callback before recording the read-only event.
+- Probe output contains no exact location, destination name/address, route-key value or provider payload. State is process memory only.
+- `observer_mutation_calls=0` and `fuel_execution=OFF`. The observer contains no guidance start/stop, destination/via mutation, trip/route request, search, provider, simulated-GPS or route-option call.
+
+### Synthetic tests and CI
+
+Added 15 unit cases covering app flag/stale route without observed SDK start; observed start/stop; null vias versus explicit-empty launch stops; duplicate ordered stop occurrences; destination/waypoint replacement; counter change during capture; same-key route update; trip/route/context replacement; location/progress and lifecycle invalidation; process restart/SDK reinitialization; unavailable heading/primary match; delegate forwarding/zero mutation; and missing trip/route fail-closed states.
+
+GitHub Actions run [35688268698](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35688268698): **SUCCESS**.
+- backend: 479 PASS / 0 FAIL;
+- Android unit contracts: 60 PASS / 0 FAIL;
+- Android debug APK build: PASS;
+- artifact upload: PASS.
+
+CI artifact: `ASRA-debug-v0.5.19`, artifact id `10677975752`, archive digest `sha256:4cc66bf8b3548b3632c60a3f9788ed17204afdfc8e32ee7334e20734255b4974`.
+
+The CI artifact does not contain the user's local KNSDK credentials and is not physical-test-ready. No physical result is claimed. G6-ACTIVE and G6-EXEC remain OPEN. The first physical check remains stationary, already-active ordinary guidance with no intermediate waypoint; it may prove bounded readout/invalidation behavior only, not execution-grade atomicity or moving-trip completeness.
+
 ## D-080 — G6-ACTIVE read-only snapshot feasibility audit, 2026-09-22
 
 ### Verdict and provenance

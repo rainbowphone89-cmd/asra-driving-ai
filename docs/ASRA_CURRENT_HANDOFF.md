@@ -1,6 +1,28 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-080 G6-ACTIVE snapshot audit, 2026-09-22
+## Current authoritative handoff — D-081 v0.5.19 read-only active snapshot CI PASS, local-key build next, 2026-09-22
+
+Implementation head: `a451d7bf043d8c98db35b7879f6f6118f31cb453`.
+
+- Android v0.5.19 / versionCode 48 implements only the D-080 read-only active-guidance diagnostic.
+- KNSDK remains pinned at `1.12.8-hotfix02`; no SDK upgrade.
+- Existing guidance/navigation/audio delegate forwarding is preserved. The observer records app-local epochs and invalidates on route, location, progress, lifecycle, SDK and start/stop changes.
+- Launch goal and ordered stop occurrences are scalar-copied. SDK goal, nullable vias/passedVias, route presence/context and latest delegate-observed route location are read without mutation.
+- Raw route key, exact location, address, route and provider payload are not displayed or transmitted.
+- Heading/time/accuracy semantics remain UNKNOWN; capture atomicity remains UNPROVEN.
+- The probe exposes `observer_mutation_calls=0` and `fuel_execution=OFF`. It contains no guidance, destination/via, route request, search, provider, simulated-GPS or option mutation calls.
+- Added 15 synthetic tests. GitHub Actions [35688268698](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35688268698): SUCCESS — backend 479 PASS / 0 FAIL; Android unit 60 PASS / 0 FAIL; debug build/upload PASS.
+- CI artifact `ASRA-debug-v0.5.19`, id `10677975752`, archive digest `sha256:4cc66bf8b3548b3632c60a3f9788ed17204afdfc8e32ee7334e20734255b4974`.
+- The CI artifact has no user's local KNSDK credentials. It is not the APK for the physical diagnostic.
+- No physical PASS is claimed. G6-ACTIVE and G6-EXEC remain OPEN. Fuel recommendation/confirmation/navigation and live registries remain disabled. D-079 and all prior bounded/CLOSED PASS evidence are preserved. Model schema 1.3 and `POST /v1/interpret` are unchanged. AWS/secret/provider/vendor actions NONE.
+
+### NEXT EXACT TASK — local-key build only
+
+On Windows at `D:\ASRA`, fast-forward to the final docs HEAD and run the existing `.\scripts\build-android-kakao-debug.ps1`. Return the complete build output plus `ASRA-kakao-debug-v0.5.19.apk` and its `.idsig` if generated. Do not install or run the stationary diagnostic until APK version, signer and artifact hashes are verified.
+
+Exactly one active task. STOP after local-key build evidence is returned.
+
+## Historical authoritative handoff — D-080 G6-ACTIVE snapshot audit, 2026-09-22
 
 Reviewed main `cff08725dda79a93b6260c45c5af6daa99de6841`; D-079 matches the latest physical evidence. This docs-only successor adds no runtime change or new CI/physical PASS.
 
@@ -13,7 +35,7 @@ Reviewed main `cff08725dda79a93b6260c45c5af6daa99de6841`; D-079 matches the late
 - Prior CI `35683860137` SUCCESS / backend 479 PASS and Android regression/build remain historical evidence; no new CI PASS claimed.
 - Primary D-045 active-trip UX, prior Toilet/FUEL-01/FUEL-02 PASS, all global open gates, model schema 1.3 and POST /v1/interpret remain unchanged. No fuel execution or live registry activation. AWS/secret/provider/vendor actions NONE.
 
-### NEXT EXACT TASK — Work only
+### Historical next task — superseded
 
 **GPT-5.6 Sol — Medium reasoning — implement only the D-080 Android read-only active-guidance snapshot diagnostic, its synthetic invalidation/zero-mutation tests and existing regression/build verification, preparing the stationary diagnostic APK. Preserve the pinned SDK and existing navigation delegates; no Fuel waypoint insertion, route calculation from the observer, execution activation, AWS change or provider access.**
 
