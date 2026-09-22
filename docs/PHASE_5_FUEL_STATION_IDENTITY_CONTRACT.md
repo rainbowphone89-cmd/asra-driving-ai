@@ -1,5 +1,40 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-069 — v0.5.15 official KNPOI property probe CI PASS, 2026-09-22
+
+D-068 established a unique physical KNSDK facility match but no usable arrival-link witness through the previously inspected generic fields.
+
+Current official KNSDK reference identifies `KNPOI` first-class properties:
+- `pos: IntPoint`;
+- `poiId: String?`;
+- `rpFlag: String?`;
+- `linkFilterType: KNPOILinkFilterType`.
+
+Official RPFlag documentation defines RPFlag as route-planning arrival-link behavior for a destination.
+
+Android v0.5.15 / versionCode 44 changes the exact-match probe to read these official properties directly from the matched KNSearchPOI's own converted KNPOI:
+- `knpoi_katec` from `KNPOI.pos`;
+- `poi_id` from `KNPOI.poiId`;
+- `rp_flag` from `KNPOI.rpFlag`;
+- `link_filter_type` from `KNPOI.linkFilterType`.
+
+The previous reflected destination/link-ID lines remain only as secondary diagnostics. No RPFlag is synthesized or mutated.
+
+GitHub Actions run `35677573188`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug APK build PASS;
+- artifact upload PASS.
+
+CI artifact:
+- `ASRA-debug-v0.5.15`;
+- artifact id `10673532558`;
+- archive SHA-256 `9b7437cb99dd9cb27c15570a7c232aac1fa2cb9a049766e2087d60fd65d4093e`.
+
+As with prior versions, the CI artifact is compile/regression evidence only. Credentialed physical testing must use the local-key builder, now outputting `ASRA-kakao-debug-v0.5.15.apk`.
+
+G4-ENTRY/global G4-ROUTE remain OPEN pending the physical `poi_id/rp_flag/pos` values.
+
 ## D-068 — physical v0.5.14 exact bridge PASS, but no usable arrival-link metadata observed, 2026-09-22
 
 Physical v0.5.14 concise probe result:
