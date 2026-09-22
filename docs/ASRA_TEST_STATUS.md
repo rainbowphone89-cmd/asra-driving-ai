@@ -1,5 +1,26 @@
 # ASRA TEST STATUS
 
+## D-090 Android v0.5.21 local-key APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL ENVELOPE PENDING, 2026-09-22
+
+Build source: `4416cf87f600f16ba9ca2f5d12915985b6ba6f8f`.
+Runtime implementation ancestor: `fdf819626fa9ea044d865b870b5f653030f62adf`.
+
+Verified:
+- versionName `0.5.21`, versionCode 50;
+- BUILD SUCCESSFUL / BUILD PASS / SIGNATURE PASS;
+- APK Signature Scheme v2/v3 PASS, one signer;
+- APK 71,311,622 bytes;
+- APK SHA-256 `FEBE2E96B6B9F7E4D138CB615D38BE7FA46E13DF492E6B75F849A9E08D979071`;
+- idsig 574,851 bytes;
+- idsig SHA-256 `CC9BCCAADC6EF0C5100080006A7D62650D37ED65136DB15D72287FFA8640D0A6`;
+- uploaded APK ZIP CRC PASS;
+- manifest package `com.rainbowphone89.asra`, versionName `0.5.21`, versionCode 50;
+- D-089 envelope markers present in compiled DEX;
+- signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, matching prior verified local signer lineage.
+
+The single D-089 §10 foreground stationary envelope sample remains PENDING.
+G6-ACTIVE/G6-EXEC remain OPEN. planning dispatch, Fuel waypoint mutation and Fuel execution remain OFF.
+
 ## D-089 Android v0.5.21 immutable active observation envelope — SOURCE / CI PASS; LOCAL-KEY AND PHYSICAL PENDING, 2026-09-22
 
 Runtime implementation head: `fdf819626fa9ea044d865b870b5f653030f62adf`. Version `0.5.21`, versionCode 50. Source/CI record: [v0.5.21 provenance](PHASE_5_G6_ANDROID_V0_5_21_SOURCE_CI_PROVENANCE.md).
