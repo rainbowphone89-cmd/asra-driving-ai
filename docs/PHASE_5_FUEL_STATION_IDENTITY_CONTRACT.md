@@ -1,5 +1,35 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-063 — v0.5.13 bounded KNSearchResult structural probe CI PASS, 2026-09-22
+
+D-062 physically proved credentialed KNSDK-native `reqSearch("서광주유소")` succeeds and returns `com.kakaomobility.knsdk.api.objects.KNSearchResult`, while the v0.5.12 allow-listed getter probe failed to expose internal result members.
+
+Android v0.5.13 / versionCode 42 replaces that narrow getter-only reflection with a bounded structural probe that:
+- records class name;
+- records declared/public field names and types;
+- records zero-argument method names and return types;
+- recursively enters only KNSDK result objects, arrays and iterable collections;
+- emits only bounded primitive/string/enum values from those objects;
+- caps line count and string length;
+- never emits a raw object dump;
+- never constructs a trip or mutates guidance;
+- keeps `execution=OFF`.
+
+GitHub Actions run `35674255589` completed SUCCESS:
+- backend: **479 PASS / 0 FAIL**;
+- Android unit/compile: PASS;
+- debug APK build: PASS;
+- artifact upload: PASS.
+
+CI artifact:
+- name `ASRA-debug-v0.5.13`;
+- artifact id `10672486647`;
+- archive SHA-256 `b518ae8b25f7eb796c7315bf7cd4b02477c1fb4df7b0f0c450f5f57e222efe80`.
+
+As with v0.5.12, the CI artifact does not carry the user's Kakao credentials and is not the physical-test artifact. The local-key builder now outputs `ASRA-kakao-debug-v0.5.13.apk`.
+
+Next physical evidence goal: reveal the actual KNSearchResult member/container structure and, if present, SDK-native poiId/rpFlag/name/address/KATEC values without navigation execution.
+
 ## D-062 — credentialed KNSDK-native search PHYSICAL PASS; result-structure extraction incomplete, 2026-09-22
 
 The locally credentialed v0.5.12 APK was installed and KNSDK initialized successfully on the physical Android device.
