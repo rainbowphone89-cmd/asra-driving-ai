@@ -1,5 +1,19 @@
 # ASRA TEST STATUS
 
+## D-063 Android v0.5.13 KNSDK result-structure probe — CI PASS / PHYSICAL PENDING, 2026-09-22
+
+v0.5.13 / versionCode 42 compiles the bounded structural-reflection diagnostic.
+
+GitHub Actions run `35674255589`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug build PASS;
+- artifact upload PASS.
+
+Artifact `ASRA-debug-v0.5.13`, id `10672486647`, archive SHA-256 `b518ae8b25f7eb796c7315bf7cd4b02477c1fb4df7b0f0c450f5f57e222efe80`.
+
+Credentialed physical v0.5.13 result is pending. G4-ENTRY/G4-ROUTE remain OPEN; execution OFF.
+
 ## D-062 physical KNSDK reqSearch — PASS / FIELD EXTRACTION PENDING, 2026-09-22
 
 Physical local-key v0.5.12:
