@@ -14,6 +14,7 @@ Implementation head: `a451d7bf043d8c98db35b7879f6f6118f31cb453`.
 - Added 15 synthetic tests. GitHub Actions [35688268698](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35688268698): SUCCESS — backend 479 PASS / 0 FAIL; Android unit 60 PASS / 0 FAIL; debug build/upload PASS.
 - CI artifact `ASRA-debug-v0.5.19`, id `10677975752`, archive digest `sha256:4cc66bf8b3548b3632c60a3f9788ed17204afdfc8e32ee7334e20734255b4974`.
 - The CI artifact has no user's local KNSDK credentials. It is not the APK for the physical diagnostic.
+- Local builder artifact naming was corrected after the Work handoff so the current script emits `ASRA-kakao-debug-v0.5.19.apk` (and its `.idsig`) rather than the stale v0.5.18 filename. This is build-evidence hygiene only; no app/runtime behavior changed and no additional CI/physical PASS is claimed.
 - No physical PASS is claimed. G6-ACTIVE and G6-EXEC remain OPEN. Fuel recommendation/confirmation/navigation and live registries remain disabled. D-079 and all prior bounded/CLOSED PASS evidence are preserved. Model schema 1.3 and `POST /v1/interpret` are unchanged. AWS/secret/provider/vendor actions NONE.
 
 ### NEXT EXACT TASK — local-key build only
