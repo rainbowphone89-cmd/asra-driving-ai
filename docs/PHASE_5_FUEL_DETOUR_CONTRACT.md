@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-101 — Offline request ownership closed for tested synchronous seams, 2026-09-22
+
+[D-101 provenance](PHASE_5_G6_D101_REQUEST_OWNERSHIP_HARDENING_PROVENANCE.md) closes D-100 §8 boundedly. One private exclusive attempt owns admission/preflight across clock, observer-read and validation-test seams; nested operations cannot allocate or publish; explicit events still invalidate; exact final request/lease/state/event checks precede positive return. Operational exceptions are targeted and sanitized, stop read states/counts remain exact authority, counters fail closed without reuse and detached diagnostics never claim current eligibility.
+
+Expanded boundary 29 PASS, preserved D/O/config/S/observer regressions PASS, combined actual 131 PASS, static zero-dispatch and CI 35732700432 SUCCESS. Version 0.5.21/code50. No live owner, MainActivity, async callback coordinator, routeable fixture, trip/route/provider call or physical evidence was added.
+
+The next audit must select the single prerequisite before real SDK execution, starting with D-100's deferred fake-executor callback correlation versus trusted live owner/unique route and fixture review. ANY location invalidation, active-trip immutability, fresh B != active baseline, A-remain non-arithmetic, SAME_CONTEXT_UNPROVEN and atomicity=UNPROVEN remain fixed. G6-ACTIVE/G6-EXEC OPEN; planning/Fuel execution OFF.
+
 ## D-100 — Post-D-099 request-ownership reentrancy audit, 2026-09-22
 
 D-099's guarded no-dispatch request generation is preserved as bounded offline PASS. The next earliest dependency is smaller than live observer integration or async planning: exact request/attempt ownership must survive reentrant clock/reader seams and nested operations without stale ADMITTED/VALID publication.
@@ -735,3 +743,4 @@ Final CI run `35589672581` passed:
 - Android debug build/upload.
 
 This closes **FUEL-G6-A offline engineering only**. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live detour, active-SDK baseline equivalence, destination mutation or execution capability is claimed.
+

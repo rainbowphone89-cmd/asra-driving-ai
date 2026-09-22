@@ -1,1437 +1,13 @@
-# ASRA TEST STATUS
-
-## D-100 post-D-099 request-ownership audit â€” COMPLETE; implementation/tests NOT RUN, 2026-09-22
-
-Reviewed D-099 source/tests/provenance and current observer/navigation against the request-boundary contracts. Existing D-099 19, D-093 16, D-094 15, D-095 26, D-097 24 and observer 21 PASS results (combined 121) and CI 35726662175 SUCCESS are preserved; no tests or SDK methods were executed in D-100.
-
-Static audit identifies one earlier prerequisite than live integration: reentrant clock/reader seams and nested admission can leave a stale attempt able to publish ADMITTED/VALID unless exact current ownership is rechecked after each seam and immediately before publication. The selected next slice is only offline ownership hardening and focused/regression tests under audit Â§8.
-
-Current S/new provider evidence/physical evidence/SDK execution are NOT required before that slice. No Android/backend implementation, provider/search/route call, KNTrip B/V construction, APK/physical work, AWS/secret action, guidance mutation or Fuel activation occurred.
-
-G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN and atomicity UNPROVEN remain.
-
-## D-099 no-dispatch guarded APP_LOCAL request boundary â€” SOURCE / TEST / CI PASS (bounded), 2026-09-22
-
-Implementation head `73b7bcec24d43ec1b6e7cafb8bfa2c02d7cd3ef3`; [focused provenance](PHASE_5_G6_D099_REQUEST_BOUNDARY_PROVENANCE.md). The explicit offline synthetic-only coordinator privately issues a scalar D/O/config/S generation after stable guarded two-read lineage/reference checks and existing D-093/D-094/D-095/D-097 admission. It owns an ephemeral in-process observer/trip/route lease, exact typed options and a finite monotonic deadline. Default/current/live modes reject. No SDK object is retained, no caller result creates authority and preflight has no dispatch hook.
-
-Focused D-099: **19 PASS / 0 FAIL**. D-093: **16 PASS / 0 FAIL**. D-094: **15 PASS / 0 FAIL**. D-095: **26 PASS / 0 FAIL**. D-097: **24 PASS / 0 FAIL**. Observer: **21 PASS / 0 FAIL**. Combined pinned-SDK harness: **121 PASS / 0 FAIL**. Rejection, every frozen invalidation event, no revival, newer-generation retirement, deep ownership/anti-tamper, equal-value reference replacement, deadline edges, wrong owner, interleaving/reentrancy and sanitization passed.
-
-New-file static scan: **0 forbidden dispatch-call matches**; `planning_dispatch=true` absent; no MainActivity reference. GitHub Actions [35726662175](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35726662175): **SUCCESS**. Version remains 0.5.21/code50. CI debug artifact is a workflow by-product only; no local APK, installation, physical test, provider/route call, backend behavior change, AWS/secrets, guidance mutation or Fuel activation occurred.
-
-Result is `INPUT_ADMITTED` / `PREFLIGHT_VALID_DIAGNOSTIC_ONLY`, not planning/recommendation/execution readiness. A-remain stays non-arithmetic diagnostic metadata. `SAME_CONTEXT_UNPROVEN`, atomicity UNPROVEN, G6-ACTIVE/G6-EXEC OPEN, planning false and Fuel mutation/execution OFF remain. Trusted live integration, current/approved S, independent B/V mechanics/callbacks, route/physical evidence and interpretation remain deferred.
-
-## D-098 post-D-097 request-boundary audit â€” COMPLETE; implementation/tests NOT RUN, 2026-09-22
-
-Reviewed exact main `6d3a74c20aab257a0a60e4de5825c6454278262f`. [D-098 audit](PHASE_5_G6_POST_D097_REQUEST_BOUNDARY_AUDIT.md) selects only a guarded immutable APP_LOCAL input/request-generation/preflight/permanent-invalidation coordinator with zero dispatch. Current S, new provider evidence and physical evidence are NOT required before that offline slice. Synthetic fixtures remain test-only; any later real SDK call needs separate authorization.
-
-Static findings: snapshot invalidation can reset after a newer capture; the envelope alone omits admission facts; two-read value comparison omits trip/route reference identity; config round-trip can pass with incomplete request options; public offline results and copied read-only lists are not private immutable request capabilities. These are future-consumer requirements, not newly executed failures or reopening prior PASS. Exact source/test blobs matched remote main; official routing references and pinned classes.jar hash/descriptors were inspected without SDK execution.
-
-Future tests are audit Â§10: guarded positive/negative admission, deep ownership and anti-forgery, exact options/policies, equal-value reference replacements, all permanent invalidations including ANY location, monotonic deadline edges, serialized/reentrant checks, sanitization/no A arithmetic and zero dispatch plus existing regressions. NOT RUN here. No Android/backend implementation, tests, CI/APK build, physical test or provider call performed by this audit.
-
-D-097 24, D-093 16, D-094 15, D-095 26 and observer 21 prior PASS (combined 102) and CI 35719850565 SUCCESS remain unchanged. Version 0.5.21/code50. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Actual observer/request integration and B/V/callback/physical planning evidence remain deferred even after next-slice offline PASS.
-
-## D-097 offline immutable S-evidence admission â€” SOURCE / TEST / CI PASS (bounded), 2026-09-22
-
-Implementation head: `000e96d7d0481a806b56d1b68cc61dd61e0cfebd`. [Focused provenance](PHASE_5_G6_D097_OFFLINE_S_ADMISSION_PROVENANCE.md).
-
-Implemented copied scalar/provenance S evidence â†’ exact offline scope, generation, namespaced identity, entrance, Diesel/OilSt, validity and supported-target checks â†’ unchanged D-093 round-trip â†’ immutable scalar-only `S_ADMITTED_DIAGNOSTIC_ONLY`, or deterministic typed rejection. No SDK/provider object is retained and no current/live path exists.
-
-Faithful D-074/D-077/D-079 archive values remain historical and incomplete: destinationType/indoor are NOT_RECORDED; result `S_TARGET_EXTENSION_UNSUPPORTED`. Separate complete synthetic fixture result: `S_ADMITTED_DIAGNOSTIC_ONLY`, with planning/execution authority false. No common provider generation was fabricated across the three historical experiments.
-
-Focused S suite: **24 PASS / 0 FAIL**. D-093: **16 PASS / 0 FAIL**. D-094: **15 PASS / 0 FAIL**. D-095: **26 PASS / 0 FAIL**. Observer: **21 PASS / 0 FAIL**. Combined pinned-SDK local harness: **102 PASS / 0 FAIL**. Static zero planning/provider/AWS/search/waypoint/Fuel-activation check over new files: **0 matches**.
-
-GitHub Actions [35719850565](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35719850565): **SUCCESS**; model contracts, Android unit contracts, automatic debug compilation and artifact upload PASS. Artifact `ASRA-debug-v0.5.21`, ID `10691335206`, 48,525,927 bytes, digest `sha256:f42c314ac1a53d7d49256d8a0e664006dd286e40cc40a8f13169861e8dad6bed`, is a CI by-product only.
-
-Version remains 0.5.21/code50. No backend change, runtime integration, local-key build, installation, physical test, provider/route call, active mutation or Fuel activation occurred. This closes offline S admission mechanics only. Current S acquisition/request binding, B/V mechanics, same-context interpretation and execution remain OPEN. G6-ACTIVE/G6-EXEC OPEN.
-
-## D-096 post-D-095 qualified-S admission audit â€” COMPLETE; implementation/tests NOT RUN, 2026-09-22
-
-Reviewed exact main `9d0011fba9be9941efcb9ed329e71e6ad7a50f6c`. [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md) reconciles D-074/D-077/D-079 and D-091..D-095, inspects existing provider extraction/scalar models/tests and defines the minimum S record, failure classes and future test matrix.
-
-Verdict: existing historical evidence plus explicitly synthetic fixtures suffice for the next offline admission adapter/tests; new provider acquisition before that task is NOT required. Faithful historical S remains incomplete (destinationType/indoor not recorded), so it is a negative/incomplete fixture, not a new positive current S. The old sample and its bounded physical PASS are preserved.
-
-Verification in this Work is document/static consistency only. No Android/backend tests, SDK execution, CI/APK build, physical test, provider/search/route call or implementation performed. Audit Â§11 is the future test definition, not executed evidence. D-093 16, D-094 15, D-095 26 and observer 21 prior PASS counts remain historical.
-
-G6-ACTIVE/G6-EXEC OPEN; version 0.5.21/code50 unchanged; planning_dispatch=false; Fuel mutation/execution OFF. Same-context, active-baseline equivalence and SDK atomicity remain unproven.
-
-## D-095 offline route-configuration reconstruction â€” SOURCE / TEST / CI PASS (bounded), 2026-09-22
-
-Implementation head: `437c909fc2e15b65475b1ee52fe07ac1c704bc2a`. [Focused provenance](PHASE_5_G6_D095_ROUTE_CONFIGURATION_RECONSTRUCTION_PROVENANCE.md).
-
-Implemented only copied scalar/read-state configuration â†’ NEW real pinned KNRouteConfiguration/nested objects â†’ exact supported getter round-trip, or fail-closed rejection. Required top-level fields must be VALUE; all top/nested enums use unique exact pinned tokens; nullable freight/preferred parents require consistent absent children; autonomous is required; preferred extra preserves null/empty/nonempty. useMultiRoute/priority/avoid are copied evidence only, with no trip/request use.
-
-Focused real-SDK D-095 suite: **26 PASS / 0 FAIL**. D-093 regressions: **16 PASS / 0 FAIL**. D-094 regressions: **15 PASS / 0 FAIL**. Observer regressions: **21 PASS / 0 FAIL**. Static forbidden KNTrip/planning/guidance/search/provider/Opinet/waypoint/Fuel-call check: **0 matches**.
-
-Initial GitHub Actions run [35712076661](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35712076661) **FAILED** on three expression-body early returns rejected by the repository Kotlin compiler. The block-body-only compatibility fix preserved focused 26/26 PASS. Corrected-head run [35712609309](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35712609309): **SUCCESS**; model contracts, Android unit contracts, automatic debug compilation and artifact upload PASS. Artifact `ASRA-debug-v0.5.21`, ID `10688100336`, 48,500,790 bytes, digest `sha256:c7227521c3cf4741e275fefdd440d23ebf6325d053bdb9630b0b5da16bcdde86`, is a workflow by-product only. No version bump, local APK, install, physical test, provider/route call, active mutation or Fuel activation occurred.
-
-Version remains 0.5.21/code50. This closes only offline supported configuration reconstruction. Server-effective options, S, request generation, B/V planning, same-context interpretation and execution remain OPEN/UNKNOWN. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF.
-
-## D-094 offline primary-route O conversion â€” SOURCE / TEST / CI PASS (bounded), 2026-09-22
-
-Implementation head: `056d8ab58c11ffaa5583c06e0e66e683c56ba9e4`. [Focused provenance](PHASE_5_G6_D094_ORIGIN_CONVERSION_PROVENANCE.md).
-
-Implemented only a copied-scalar Double KATEC to Int KATEC representation adapter. Both axes require VALUE, finite values and closed-Int range before and after explicit nearest/ties-to-even `Math.rint`; Int conversion occurs only after integral/range guards, followed by exact back-conversion and a <=0.5 numeric coordinate-unit error bound per axis. No clamp, saturation, direct truncation or fallback exists. Policy is APP_LOCAL `KATEC_DOUBLE_TO_INT_TIES_EVEN_V1`; exact coordinates are absent from sanitized output.
-
-Focused O suite: **15 PASS / 0 FAIL**. Preserved D-093 reconstruction suite: **16 PASS / 0 FAIL**. Observer regressions: **21 PASS / 0 FAIL**. Static forbidden KNPOI/KNTrip/planning/guidance/search/provider/Opinet/waypoint/Fuel-call check over the new files: **0 matches**.
-
-GitHub Actions [35709188294](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35709188294): **SUCCESS**; model contracts, Android unit contracts, automatic debug compilation and artifact upload PASS. Artifact `ASRA-debug-v0.5.21`, ID `10685379108`, 48,488,744 bytes, archive digest `sha256:a78ce8d3583e6f24a4f59d8b484473673f216915485146422a3d4364b049910e`, is a workflow by-product only. No version bump, local APK, install, physical test, route/provider call, active mutation or Fuel activation occurred.
-
-Version remains 0.5.21/code50. This closes only offline copied-O representation mechanics. Accuracy/freshness/heading/direction/carriageway/link semantics, configuration/S, planning and execution remain OPEN or UNKNOWN. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF.
-
-## D-093 offline supported-D reconstruction â€” SOURCE / TEST / CI PASS (bounded), 2026-09-22
-
-Implementation head: `b5e87a2eb7f55eaf62508caa33ace63dcbff2a8f`. [Focused provenance](PHASE_5_G6_D093_SUPPORTED_D_RECONSTRUCTION_PROVENANCE.md).
-
-Implemented only a scalar-observation-to-new-KNPOI adapter with exact supported projection round-trip and conservative rejection. It has no UI/observer/planner wiring. rpFlag SDK_NULL is rejected because a separately executed real pinned constructor characterization confirms null returns `"*"`; empty, `"*"`, and other VALUE strings are admitted only after exact round-trip. poiId null/empty/value, every pinned link/destination enum value, indoor refusal, non-VALUE required fields, mismatch, source immutability, object/position independence and sanitized output are covered.
-
-Local real `1.12.8-hotfix02` KNPOI focused suite: **16 PASS / 0 FAIL**. Existing observer regressions: **21 PASS / 0 FAIL**. Static forbidden planning/search/guidance/provider/Fuel-call check: **0 matches**.
-
-GitHub Actions [35706612243](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35706612243): **SUCCESS**; model contracts, Android unit tests, automatic debug compilation and artifact upload PASS. The CI artifact is an unrelated workflow by-product, not local-key or physical evidence. No version bump, local APK, install, physical test, route/provider call, active mutation or Fuel activation occurred.
-
-Version remains 0.5.21/code50. This closes only offline supported-D reconstruction mechanics. Hidden arrival/link equivalence, O/config/S, planning and all execution qualifications remain OPEN. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF.
-
-## D-092 post-D-091 pre-planning audit â€” COMPLETE; implementation/tests NOT RUN, 2026-09-22
-
-Reviewed exact main `960b0d72438a487f5ac2bdfb774437e242af5fbd`, v0.5.21 observer/navigation/tests and unchanged public pinned AAR. [Audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md) records source blobs, hashes, constructor evidence, all deferred planning contracts and the single immediate offline D-adapter slice.
-
-Static findings, not executed test failures: scalar KNPOI construction normalizes null RPFlag to `"*"`; typed destination/filter setters exist; observer-readable-nullable completeness is broader than constructor admissibility. Fourth makeTripWithStart argument is csId, not config; historical physical marker naming does not establish config/default evidence.
-
-No Android/backend test, SDK execution, CI/APK build, physical test or route/provider call in this audit. Future focused D tests are Â§11; future planning tests/physical boundary Â§12 are NOT authorized now. D-091 is preserved as observation-envelope physical PASS bounded; no target-reconstruction or pair-mechanics PASS claimed.
-
-D-079/D-083/D-084/D-088 bounded physical PASS, D-086/D-089 source/CI and D-087/D-090 artifact PASS remain unchanged. Earlier PENDING headings are historical. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF; effective context/heading/time/accuracy UNKNOWN; atomicity UNPROVEN.
-
-## D-091 physical v0.5.21 immutable observation envelope â€” PASS (bounded), 2026-09-22
-
-Stationary foreground physical sample on the verified v0.5.21 local-key APK:
-- ordinary destination guidance started with explicitly no waypoint;
-- ASRA remained foregrounded;
-- one read-only G6 envelope capture was taken after active guidance and primary-route observation were available.
-
-Observed:
-- `G6_ACTIVE_OBSERVATION_ENVELOPE`;
-- `mode=OBSERVATION_ONLY`;
-- `status=OBSERVATION_CAPTURED`;
-- sdk `1.12.8-hotfix02`;
-- continuity BOUND, launch binding START_BOUND;
-- pending launch generation NONE; bound guidance generation 1 APP_LOCAL;
-- `guidance_start_observed=true`;
-- trip and goal read states VALUE;
-- `goal_matches_launch=true`;
-- `target_projection_complete=true`;
-- `target_extension_state=SDK_NULL`;
-- explicit-empty launch stops true;
-- vias state SDK_NULL and passedVias state SDK_NULL, both counts UNKNOWN;
-- `no_waypoint_basis_admitted=true`;
-- route/key present;
-- route configuration state VALUE;
-- launch route-configuration argument state SDK_NULL;
-- `configuration_complete=true`;
-- `configuration_matches_start=true`;
-- route priority / avoid options / useMultiRoute read states VALUE;
-- primary-route origin read state VALUE and `origin_finite=true`;
-- remain distance state VALUE, `remain_dist_m=43100`;
-- remain time state VALUE, `remain_time_s=2618`;
-- heading / measurement-time / accuracy semantics UNKNOWN;
-- `effective_context=UNKNOWN`;
-- `capture_projection_stable=true`;
-- `capture_bracket_stable=true`;
-- `envelope_complete=true`;
-- snapshot not invalidated, reason NONE;
-- `atomicity=UNPROVEN`;
-- `planning_dispatch=false`;
-- `observer_mutation_calls=0`;
-- `fuel_execution=OFF`.
-
-Verdict: bounded physical PASS for the D-089 observation envelope. The device demonstrated complete supported target/config/origin copying and the strict no-waypoint admission for this one explicitly no-waypoint session.
-
-This does **not** qualify server-effective route context, hidden arrival/link equivalence, SDK atomicity, heading/time/accuracy, current-active-baseline equivalence, shared traffic/map/engine/departure context, planning correctness, or execution authority.
-
-G6-ACTIVE/G6-EXEC remain OPEN. No planning/provider call, guidance mutation, waypoint insertion or Fuel execution occurred.
-
-## D-090 Android v0.5.21 local-key APK â€” BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL ENVELOPE PENDING, 2026-09-22
-
-Build source: `4416cf87f600f16ba9ca2f5d12915985b6ba6f8f`.
-Runtime implementation ancestor: `fdf819626fa9ea044d865b870b5f653030f62adf`.
-
-Verified:
-- versionName `0.5.21`, versionCode 50;
-- BUILD SUCCESSFUL / BUILD PASS / SIGNATURE PASS;
-- APK Signature Scheme v2/v3 PASS, one signer;
-- APK 71,311,622 bytes;
-- APK SHA-256 `FEBE2E96B6B9F7E4D138CB615D38BE7FA46E13DF492E6B75F849A9E08D979071`;
-- idsig 574,851 bytes;
-- idsig SHA-256 `CC9BCCAADC6EF0C5100080006A7D62650D37ED65136DB15D72287FFA8640D0A6`;
-- uploaded APK ZIP CRC PASS;
-- manifest package `com.rainbowphone89.asra`, versionName `0.5.21`, versionCode 50;
-- D-089 envelope markers present in compiled DEX;
-- signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, matching prior verified local signer lineage.
-
-The single D-089 Â§10 foreground stationary envelope sample remains PENDING.
-G6-ACTIVE/G6-EXEC remain OPEN. planning dispatch, Fuel waypoint mutation and Fuel execution remain OFF.
-
-## D-089 Android v0.5.21 immutable active observation envelope â€” SOURCE / CI PASS; LOCAL-KEY AND PHYSICAL PENDING, 2026-09-22
-
-Runtime implementation head: `fdf819626fa9ea044d865b870b5f653030f62adf`. Version `0.5.21`, versionCode 50. Source/CI record: [v0.5.21 provenance](PHASE_5_G6_ANDROID_V0_5_21_SOURCE_CI_PROVENANCE.md).
-
-Implemented and verified:
-- explicit VALUE / SDK_NULL / READ_ERROR / UNSUPPORTED states and target extension states;
-- lossless supported D projection, including blank/null identifiers and link/destination types;
-- strict explicit-empty-launch no-waypoint predicate over vias and passedVias;
-- complete pinned route-configuration/nested projection, useMultiRoute and route priority/avoid binding;
-- exact finite primary-route Double origin and independent remainDist/remainTime diagnostics;
-- immutable copied envelope, app-local generation/monotonic bracket and second projection read;
-- value-based invalidation plus preserved sticky lifecycle/stop/reset/supersession rejection;
-- sanitized observation-only output with zero mutation/planning/Fuel execution.
-
-Local focused observer compilation/test: 21 PASS. Pinned KNSDK typed getter compilation: PASS. Backend regression: 479 PASS / 0 FAIL. GitHub Actions run [35701733296](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35701733296): SUCCESS; backend contracts, Android unit contracts, debug APK build and artifact upload all PASS. Artifact `ASRA-debug-v0.5.21`, ID `10682233146`, 48,480,626 bytes, archive SHA-256 `905b40a7b5a93d09b72fe5f63dc7225e03b57ab59ba56a1050f9f729cba9e386`.
-
-The CI artifact is not local-key or physical evidence. No planning trip/route/provider call, guidance mutation, waypoint insertion, AWS/secret action or Fuel activation occurred. D-088 remains bounded physical continuity PASS only. G6-ACTIVE/G6-EXEC OPEN; heading/time/accuracy and effective context UNKNOWN; atomicity UNPROVEN.
-
-## D-089 post-D-088 design/evidence audit â€” COMPLETE; implementation/tests NOT RUN, 2026-09-22
-
-Verified main `266b3ab8329c383aa9f596ed28919652a5f243bc`; reconciled D-080..D-088 and inspected current observer/navigation/tests plus official docs and the exact pinned UI AAR without executing it. [Audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md) records source blobs, AAR/classes.jar hashes, remaining predicates, ordered dependencies and minimum future tests.
-
-Selected A: read-only target/configuration/origin envelope hardening. Static findings: incomplete target projection, blank/null normalization, priority/avoid-only binding, no returned immutable O/D/config envelope, passedVias not used as a no-stop veto, getter errors collapsed into null. These are input-preservation gaps, not newly executed test FAIL results.
-
-D-079/D-083/D-084/D-088 bounded physical PASS, D-086 CI PASS and D-087 artifact PASS remain preserved. Earlier PENDING headings below and in provenance history are historical and superseded by their later evidence.
-
-No Android/backend test, CI/APK build, physical test, route/provider call, AWS/secret action or Fuel activation in this audit. Future tests and one deferred read-only envelope sample are audit Â§Â§9â€“10. G6-ACTIVE/G6-EXEC OPEN; heading/time/accuracy UNKNOWN; atomicity UNPROVEN; Fuel mutation/execution OFF.
-
-## D-088 physical v0.5.20 lifecycle continuity-loss rejection â€” PASS (bounded), 2026-09-22
-
-Stationary physical scenario on the verified v0.5.20 local-key APK:
-- ordinary no-waypoint guidance was started;
-- ASRA was backgrounded once with Home and returned once;
-- resumed guidance/location observations were allowed to arrive;
-- the read-only diagnostic was invoked once.
-
-Observed:
-- `G6_ACTIVE_SNAPSHOT_PROBE`;
-- `mode=READ_ONLY`;
-- `status=BLOCKED_NO_ACTIVE_GUIDANCE`;
-- sdk `1.12.8-hotfix02`;
-- `continuity_state=LOST (APP_LOCAL)`;
-- `continuity_reason=ACTIVITY_PAUSE`;
-- `launch_binding=NONE (APP_LOCAL)`;
-- pending launch generation NONE;
-- bound guidance generation NONE;
-- `observation_generation=67 (APP_LOCAL)`;
-- `guidance_start_observed=false`;
-- current SDK trip and goal remained readable;
-- route/key/priority/avoid context remained readable;
-- raw/matched/primary-route/road-context location observations were present after return;
-- capture bracket stable;
-- heading / measurement-time / accuracy semantics UNKNOWN;
-- atomicity UNPROVEN;
-- observer mutation calls 0;
-- Fuel execution OFF.
-
-This is the intended bounded negative proof: resumed SDK trip/route/location visibility does not restore the lost launch/start observer authority after a lifecycle gap.
-
-`old_generation_invalidated=false` is not treated as a continuity failure in this physical protocol. No pre-gap diagnostic snapshot was captured, so that field had no prior snapshot generation to report invalidated; the authoritative continuity indicators are LOST + sticky reason + no launch/bound guidance binding + guidance-start observation false.
-
-G6-ACTIVE/G6-EXEC remain OPEN. No planning, provider call, Fuel mutation or execution occurred.
-
-## D-087 Android v0.5.20 local-key APK â€” BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL PENDING, 2026-09-22
-
-Build source: `15bdf971c59d8bfdf58eb10be75694b56938d4c4`.
-Runtime implementation ancestor: `b1294776b113644a8f772939a1c374e89334eb48`.
-
-Verified:
-- versionName `0.5.20`, versionCode 49;
-- BUILD SUCCESSFUL / BUILD PASS / SIGNATURE PASS;
-- APK Signature Scheme v2/v3 PASS, one signer;
-- APK 71,278,854 bytes;
-- APK SHA-256 `804034D588E238C81B6C08328711E8069EAEE3A30873B0CC136EAD15A931ACAC`;
-- idsig 570,755 bytes;
-- idsig SHA-256 `D6440D3CA77A496680427CB8B88D9206CE684746BF82AA5B4008830234F61E45`;
-- uploaded APK ZIP CRC PASS;
-- manifest package `com.rainbowphone89.asra`, versionName `0.5.20`, versionCode 49;
-- D-085 continuity markers present in compiled DEX;
-- signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, matching prior verified local signer lineage.
-
-Physical lifecycle-continuity test remains PENDING.
-G6-ACTIVE/G6-EXEC remain OPEN. Fuel mutation/execution remain OFF.
-
-## D-086 Android v0.5.20 observer continuity hardening â€” CI PASS / LOCAL-KEY AND PHYSICAL PENDING, 2026-09-22
-
-Implementation head: `b1294776b113644a8f772939a1c374e89334eb48`.
-Version: `0.5.20`, versionCode 49.
-Source/CI record: [v0.5.20 source and CI provenance](PHASE_5_G6_ANDROID_V0_5_20_SOURCE_CI_PROVENANCE.md).
-
-Implemented and synthetically verified:
-- launch-attempt generation guards at makeTrip, route completion, failure and start boundaries;
-- exact in-process trip-reference binding from manifest through matching SDK start;
-- superseded A callbacks cannot overwrite, clear or certify pending B;
-- sticky loss after lifecycle gap, stop, SDK reset, delegate-gap signal, association contradiction and unexplained trip/route replacement;
-- location plus repeated capture cannot resurrect a lost session;
-- a new legitimate ordinary launch/start can requalify under a new generation;
-- route/location/progress events invalidate the old observation and allow a refreshed capture only in a continuously bound session;
-- nullable vias/passedVias and heading/time/accuracy remain UNKNOWN;
-- delegate forwarding preserved and observer mutation-call count remains zero.
-
-The focused observer suite contains 16 cases, including all minimum D-085 Â§7 branches. GitHub Actions run [35694558547](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35694558547): **SUCCESS**.
-- model interpreter contract step: PASS;
-- Android unit contract step: PASS;
-- Android debug APK build: PASS;
-- artifact upload: PASS;
-- artifact `ASRA-debug-v0.5.20`, id `10679623780`, archive SHA-256 `a53391fd05cf9f899cd15acd43d9a02eb733717f6a0baa2b1f851984b1e5ed6c`.
-
-No local-key APK build/signature verification or physical test ran. The CI artifact is not approved for the credentialed device scenario. D-079/D-083/D-084 bounded physical PASS remain preserved. G6-ACTIVE/G6-EXEC remain OPEN; Fuel execution and waypoint mutation remain OFF.
-
-
-## D-085 post-D-084 design/evidence audit â€” COMPLETE; implementation/physical evidence NOT RUN, 2026-09-22
-
-Reviewed main `26d6a205812c940d9fe6453cb022ca39a17a03f1`, current observer/integration/tests and official pinned-version reference. See [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md).
-
-Static control-flow findings:
-- lifecycle gap â†’ new primary location â†’ capture can return OBSERVATION_CAPTURED without new bound launch/start;
-- replacement trip rejection stores the replacement token, allowing later acceptance;
-- existing lifecycle unit case does not assert post-gap location/capture refusal before SDK reset;
-- no launch-attempt generation is associated with the observer's started callback.
-
-These are inspected code paths, not newly executed FAIL results. No Android/backend test, CI build, APK build or device test ran in this audit. Existing recorded CI and D-079/D-083/D-084 bounded physical PASS remain preserved.
-
-Selected future tests: sticky refusal after gap plus new location/repeated reads; repeated replacement rejection; superseded launch callbacks; no resurrection after stop/reset; new matching launch recovery; old-generation invalidation; preserved delegate forwarding and zero observer mutation. Full assertions: audit Â§7.
-
-Future physical evidence is one stationary background/return continuity-loss scenario on a later verified artifact (Â§8). No prior physical test is reopened. G6-ACTIVE/G6-EXEC OPEN; Fuel execution/waypoint mutation OFF.
-
-## D-084 physical v0.5.19 post-stop read-only snapshot rejection â€” PASS (bounded), 2026-09-22
-
-After the user ended the existing ordinary guidance through the normal UI, the same verified v0.5.19 APK returned:
-- `status=BLOCKED_NO_ACTIVE_GUIDANCE`;
-- `guidance_start_observed=false`;
-- app-local guidance_epoch advanced to 2;
-- `guidance_state_available=true`;
-- `trip_present=false`;
-- `goal_present=false`;
-- `goal_matches_launch=UNKNOWN`;
-- launch manifest still records explicitly-empty stops but is not treated as current SDK trip authority;
-- SDK vias/passed-vias remain null with semantic counts UNKNOWN;
-- `route_present=false`;
-- `route_key_present=false`;
-- route priority/avoid availability false;
-- app-local route_epoch=2;
-- raw/matched location observation can still be present after guidance stop, while `primary_route_location_present=false` and `road_context_present=false`;
-- capture bracket stable;
-- atomicity UNPROVEN;
-- observer mutation calls 0;
-- Fuel execution OFF.
-
-Bounded post-stop fail-closed behavior PASS.
-Post-stop raw/matched callbacks are not active-guidance authority.
-G6-ACTIVE/G6-EXEC remain OPEN.
-
-## D-083 physical v0.5.19 read-only active snapshot â€” PASS (bounded), 2026-09-22
-
-Stationary ordinary-guidance result:
-- `status=OBSERVATION_CAPTURED`;
-- sdk 1.12.8-hotfix02;
-- guidance-start callback observed;
-- trip/goal present and `goal_matches_launch=true`;
-- launch stops explicitly empty;
-- SDK vias/passed-vias are null and their semantic count remains UNKNOWN;
-- current route/key presence plus route priority/avoid context available;
-- route-local epoch observed;
-- route-location callback observed with raw/matched/primary-route/road-context presence;
-- capture bracket stable;
-- snapshot not invalidated at capture;
-- heading / measurement-time / accuracy semantics UNKNOWN;
-- atomicity UNPROVEN;
-- observer mutation calls 0;
-- Fuel execution OFF.
-
-Bounded stationary read-only observation PASS.
-This does not close G6-ACTIVE or G6-EXEC and does not qualify execution-grade snapshot semantics.
-
-## D-082 Android v0.5.19 local-key APK â€” BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL PENDING, 2026-09-22
-
-Build source: `d436bd64c9aa208185ca71789a11b957b0d25feb`.
-
-Local Windows evidence:
-- source HEAD matched expected main;
-- versionName `0.5.19`, versionCode 48;
-- BUILD SUCCESSFUL / BUILD PASS / SIGNATURE PASS;
-- APK Signature Scheme v2/v3 PASS; one signer;
-- APK 71,278,854 bytes;
-- APK SHA-256 `7EDC3721C212E07A38AE158ED09DE2DFE7F7A5142DE4E58C25A9EEE3C8514493`;
-- idsig 570,755 bytes;
-- idsig SHA-256 `88AF3F852B8405D6F1F023A61EBEF730D53F2FAF666885A47AA4C71590C03721`;
-- uploaded APK manifest independently confirms package `com.rainbowphone89.asra`, versionName `0.5.19`, versionCode 48;
-- uploaded APK ZIP CRC PASS and compiled D-080 diagnostic markers present;
-- v2 signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, matching the prior verified v0.5.18 local signer.
-
-Physical active-guidance snapshot diagnostic remains PENDING.
-G6-ACTIVE/G6-EXEC remain OPEN. Fuel execution remains OFF.
-
-## D-081 Android v0.5.19 active-guidance read-only diagnostic â€” CI PASS / PHYSICAL PENDING, 2026-09-22
-
-Implementation head: `a451d7bf043d8c98db35b7879f6f6118f31cb453`.
-
-Implemented:
-- DEV-only `G6_ACTIVE_SNAPSHOT_PROBE` control for already-running ordinary guidance;
-- app-local observation epochs and before/after capture bracket;
-- launch goal + ordered-stop scalar binding;
-- nullable vias/passed-vias preservation;
-- route/key-presence/context and latest KNSDK location-callback observation;
-- conservative route/location/progress/lifecycle/start-stop invalidation;
-- exact-coordinate/route-key redaction from diagnostic output;
-- `heading_semantics=UNKNOWN`, `measurement_time_semantics=UNKNOWN`, `atomicity=UNPROVEN`;
-- `observer_mutation_calls=0`, `fuel_execution=OFF`.
-
-New unit tests: 15 PASS.
-
-GitHub Actions run [35688268698](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35688268698): **SUCCESS**.
-- backend 479 PASS / 0 FAIL;
-- Android unit tests 60 PASS / 0 FAIL;
-- debug APK build/upload PASS.
-
-Artifact `ASRA-debug-v0.5.19`, id `10677975752`, archive digest `sha256:4cc66bf8b3548b3632c60a3f9788ed17204afdfc8e32ee7334e20734255b4974`.
-
-No physical PASS is claimed. CI artifact is not local-credential physical-test-ready. G6-ACTIVE/G6-EXEC remain OPEN; Fuel waypoint mutation/recommendation/confirmation/navigation remain disabled.
-
-## D-079 physical v0.5.18 G6 baseline-via preservation â€” PASS (bounded), 2026-09-22
-
-Physical result from the verified local-key v0.5.18 APK:
-- `status=SUCCESS`;
-- `around_status=EXACT_MATCH`, match_count=1;
-- exact provider-native station entrance preserved: KATEC 314863,544022, poiId 16471499;
-- synthetic start KATEC 315509,543629;
-- original final KATEC 314217,544415;
-- `baseline_goal_preserved=true`;
-- `via_count=1`;
-- `via_entrance_preserved=true`;
-- `final_destination_preserved=true`;
-- baseline 2088 m / 554 s;
-- via 2847 m / 752 s;
-- delta +759 m / +198 s;
-- via_destination_on_left=true;
-- via_has_other_side_route=false;
-- guidance_started=false;
-- execution=OFF.
-
-Bounded no-guidance Oâ†’Sâ†’D mechanics PASS.
-No active guidance snapshot/mutation occurred.
-G6-ACTIVE/G6-EXEC and all global live G6 gates remain OPEN.
-
-## D-078 Android v0.5.18 G6 baseline-via probe â€” CI PASS / PHYSICAL PENDING, 2026-09-22
-
-v0.5.18 / versionCode 47 implements:
-- fixed synthetic O;
-- deterministic original final destination D;
-- exact Fuel entrance S;
-- baseline Oâ†’D route;
-- via Oâ†’Sâ†’D route;
-- via/final-destination preservation checks;
-- baseline/via distance and duration;
-- signed delta distance and duration;
-- guidance OFF / execution OFF.
-
-GitHub Actions run `35683860137`: SUCCESS.
-- backend 479 PASS / 0 FAIL;
-- Android unit/compile PASS;
-- debug build PASS;
-- artifact upload PASS.
-
-Artifact:
-- `ASRA-debug-v0.5.18`;
-- id `10675917829`;
-- archive SHA-256 `6aed7fe839353a55597f0ef0b95fd9781bb10b41f5f116768be0657adcead3fd`.
-
-Physical G6 via-preservation result remains pending.
-No active guidance mutation occurred.
-
-## D-077 physical v0.5.17 entrance route-target preservation â€” PASS (bounded), 2026-09-22
-
-Physical result:
-- target_preserved=true;
-- entrance KATEC 314863,544022 preserved in KNTrip goal;
-- poiId 16471499 preserved;
-- route_status=SUCCESS;
-- route_count=1;
-- route_distance_m=1045;
-- route_duration_s=291;
-- destination_on_left=false;
-- has_other_side_route=true;
-- guidance_started=false;
-- execution=OFF.
-
-Bounded sample route-target preservation PASS.
-No navigation/guidance started.
-Global entrance/access/route and G6 execution remain OPEN.
-
-## D-076 local-key v0.5.17 APK â€” BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL ROUTE-TARGET PROBE PENDING, 2026-09-22
-
-Local build:
-- BUILD PASS;
-- SIGNATURE PASS;
-- v2/v3 signing PASS;
-- output size 71,246,086 bytes;
-- Model Interpreter configured;
-- key values not printed.
-
-Verified APK:
-- package `com.rainbowphone89.asra`;
-- versionName `0.5.17`;
-- versionCode `46`;
-- SHA-256 `3cbfc62fd14e07e163582e40bc6089d4de4e285e00ec39f2f68957c4b6c38089`;
-- signer cert SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
-- no-guidance route-target diagnostic markers present.
-
-idsig SHA-256:
-`9c91741f142e711d57f228cccd3bfdc79be6845b435144c766eb16269bd40fad`.
-
-Physical route-target preservation output remains pending.
-
-Guidance started = NO.
-Entrance global = OPEN.
-Route authorized = NO.
-
-## D-074 physical v0.5.16 Fuel-specific entrance guide â€” PASS (bounded sample), 2026-09-22
-
-Physical device result:
-- `mode=AROUND_DIESEL_OILST`
-- provider call SUCCESS
-- exact facility match count 1
-- poiId 16471499
-- facility KATEC 314873,544012
-- guide count 1
-- guide name `ì…êµ¬`
-- guide KATEC 314863,544022
-- converted KNPOI KATEC 314863,544022
-- converted KNPOI poiId 16471499
-- RPFlag empty
-- link filter None
-- execution OFF
-
-Bounded sample entrance-target evidence PASS.
-
-No navigation was started or mutated.
-
-Global entrance coverage and G4/G6 route execution remain OPEN.
-
-## D-075 Android v0.5.17 KNSDK entrance route-target preservation â€” CI PASS / PHYSICAL PENDING, 2026-09-22
-
-Implemented route-plan-only physical probe:
-- exact Diesel OilSt entrance KNPOI;
-- fixed non-user synthetic start;
-- KNTrip.goal preservation check;
-- routeWithPriority only;
-- no guidance start;
-- execution OFF.
-
-GitHub Actions run `35682120136`: SUCCESS.
-- backend 479 PASS / 0 FAIL;
-- Android unit/compile PASS;
-- debug build PASS;
-- artifact upload PASS.
-
-Artifact:
-- `ASRA-debug-v0.5.17`;
-- id `10674693728`;
-- archive SHA-256 `7973ebf28f423ec8bc69689c960ece83567d1d94208b7044160408a1af2f7f04`.
-
-Physical route-target preservation output remains pending.
-
-Entrance global gate = OPEN.
-Route global gate = OPEN.
-Guidance execution = OFF.
-
-## D-074 physical v0.5.16 Fuel-around entrance guide â€” PASS (bounded), 2026-09-22
-
-Observed on device:
-- Fuel-specific around search SUCCESS;
-- exact sample match count 1;
-- around poiId 16471499;
-- POI KATEC 314873,544012;
-- one guide named `ì…êµ¬`;
-- entrance-guide KATEC 314863,544022;
-- converted KNPOI KATEC 314863,544022;
-- converted KNPOI poiId 16471499;
-- execution OFF.
-
-Bounded sample provider-declared entrance-coordinate evidence PASS.
-
-Global G4-ENTRY remains OPEN for legal/directional/restriction authority.
-Global G4-ROUTE remains OPEN pending KNSDK route-target preservation.
-
-No navigation started.
-
-## D-073 local-key v0.5.16 APK â€” BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL FUEL AROUND PROBE PENDING, 2026-09-22
-
-Local build:
-- BUILD PASS;
-- SIGNATURE PASS;
-- v2/v3 signing PASS;
-- output size 71,246,086 bytes;
-- Model Interpreter configured;
-- key values not printed.
-
-Verified APK:
-- package `com.rainbowphone89.asra`;
-- versionName `0.5.16`;
-- versionCode `45`;
-- SHA-256 `8438ecad7906e0171fefeb6a24406feeba79488d3c001b6f31c2a8bd33539085`;
-- signer cert SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
-- Fuel-around diagnostic markers present.
-
-idsig SHA-256:
-`53b0c75c2de3a7c726c4419ced9a6b2e9cfe263c2cb10ccf2bcd32aa77ff9d6f`.
-
-Physical Fuel-around output remains pending.
-
-Entrance verified = NO.
-Route authorized = NO.
-
-## D-072 Android v0.5.16 diesel OilSt around-search probe â€” CI PASS / PHYSICAL PENDING, 2026-09-22
-
-Implemented KNSDK Fuel-specific `reqPoiSearchAround` diagnostic:
-- OilSt category 10;
-- Diesel fuel;
-- fixed bounded sample region;
-- exact facility match only;
-- poiId / guide points / guide RPFlag / converted KNPOI metadata;
-- execution OFF.
-
-GitHub Actions run `35679202906`: SUCCESS.
-- backend 479 PASS / 0 FAIL;
-- Android unit/compile PASS;
-- debug build PASS;
-- artifact upload PASS.
-
-Artifact:
-- `ASRA-debug-v0.5.16`;
-- id `10674875253`;
-- archive SHA-256 `b3452a8619402092dcf74bc13919f34181934645fcf0b2d4d6e73695c49f318c`.
-
-Credentialed physical result pending.
-
-Entrance verified = NO.
-Route authorized = NO.
-
-## D-071 physical v0.5.15 KNPOI properties â€” PASS for position / NEGATIVE for generic arrival metadata, 2026-09-22
-
-Observed:
-- exact facility match = PASS;
-- KNPOI KATEC = 314873,544012;
-- poiId = null;
-- rpFlag = * (provider default / unset);
-- linkFilterType = None;
-- linkId = -1;
-- execution OFF.
-
-Generic keyword search does not provide usable arrival-link evidence for the bounded sample.
-
-Next evidence path: KNSDK diesel OilSt `reqPoiSearchAround` at the same fixed sample region.
-
-Entrance verified = NO.
-Route authorized = NO.
-
-## D-070 local-key v0.5.15 APK â€” BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL KNPOI PROPERTY PROBE PENDING, 2026-09-22
-
-Local build:
-- BUILD PASS;
-- SIGNATURE PASS;
-- v2/v3 signing PASS;
-- output size 71,246,086 bytes;
-- Model Interpreter configured;
-- key values not printed.
-
-Verified APK:
-- package `com.rainbowphone89.asra`;
-- versionName `0.5.15`;
-- versionCode `44`;
-- SHA-256 `de431ab68b23ec0e2e105efb3bc9e22fae22bc543c03be5391c5a350e7143100`;
-- signer cert SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
-- direct KNPOI pos/poiId/rpFlag diagnostic markers present.
-
-idsig SHA-256:
-`b3f7f062866a4e008cf363c5fbe2d62c1a7065369562abaa76a352943599c776`.
-
-Physical KNPOI property output remains pending. Entrance verified = NO; route authorized = NO.
-
-## D-069 Android v0.5.15 KNPOI property probe â€” CI PASS / PHYSICAL PENDING, 2026-09-22
-
-v0.5.15 / versionCode 44 now reads official KNPOI properties directly:
-- pos;
-- poiId;
-- rpFlag;
-- linkFilterType.
-
-GitHub Actions run `35677573188`: SUCCESS.
-- backend 479 PASS / 0 FAIL;
-- Android unit/compile PASS;
-- debug build PASS;
-- artifact upload PASS.
-
-Artifact `ASRA-debug-v0.5.15`, id `10673532558`, archive SHA-256 `9b7437cb99dd9cb27c15570a7c232aac1fa2cb9a049766e2087d60fd65d4093e`.
-
-Credentialed physical output remains pending. Entrance verified = NO; route authorized = NO.
-
-## D-068 physical v0.5.14 concise target bridge â€” PASS for exact identity / NEGATIVE for current link witness, 2026-09-22
-
-Observed on device:
-- exact-match bridge = PASS;
-- match count = 1;
-- exact sample name/lot/road;
-- KNSearchPOI KATEC = 314873,544012;
-- destination type = Destination;
-- link filter = None;
-- link ID = -1;
-- guide-point probe unavailable;
-- execution OFF.
-
-No valid entrance/arrival-link witness was obtained from the inspected fields.
-
-Next physical diagnostic must read official KNPOI `pos/poiId/rpFlag` directly. Entrance verified = NO; route authorized = NO.
-
-## D-067 local-key v0.5.14 APK â€” BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL TARGET-BRIDGE PENDING, 2026-09-22
-
-Local build:
-- BUILD PASS;
-- SIGNATURE PASS;
-- v2/v3 signing PASS;
-- output size 71,246,086 bytes;
-- Model Interpreter configured;
-- key values not printed.
-
-Verified APK:
-- package `com.rainbowphone89.asra`;
-- versionName `0.5.14`;
-- versionCode `43`;
-- SHA-256 `8ed971f75ad24f72ec65e462e7edaa63b4f9a1df70f7a92fce347ec0bd1959d4`;
-- signer cert SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
-- concise target-bridge probe markers present.
-
-idsig SHA-256:
-`d9b039b3b8d1841d5f79819dbc30711469451993f5b0edd37ea09f9444cf01f2`.
-
-Physical concise bridge output remains pending. Entrance verified = NO; route authorized = NO.
-
-## D-066 Android v0.5.14 concise KNSDK target-bridge probe â€” CI PASS / PHYSICAL PENDING, 2026-09-22
-
-Implemented concise exact-match physical diagnostic:
-- exact sample facility match only;
-- search total/page/isEnd;
-- KNSearchPOI KATEC + guide-point count;
-- SDK-native KNPOI conversion;
-- destination type / link filter / bounded link-id summary;
-- execution OFF.
-
-GitHub Actions run `35676333892`: SUCCESS.
-- backend 479 PASS / 0 FAIL;
-- Android unit/compile PASS;
-- debug build PASS;
-- artifact upload PASS.
-
-Artifact `ASRA-debug-v0.5.14`, id `10673600331`, archive SHA-256 `d49e1dda92c337b57d52c54aeefb079affe8007d705397c9e06b4f0bb8306f24`.
-
-Credentialed physical output remains pending. Entrance verified = NO; route authorized = NO.
-
-## D-065 physical v0.5.13 KNSearchResult structure â€” PASS (bounded), 2026-09-22
-
-39 screenshots reviewed.
-
-Physical findings:
-- KNSearchResult class and place-result structure exposed;
-- place total count 20, current page count 10, isEnd=false;
-- KNSearchPOI exposes name/address/road-address/position/guide-points/toKNPoi;
-- first candidate = `ì„œê´‘ì£¼ìœ ì†Œ`;
-- first candidate lot address = `ì„œìš¸ ê°•ë‚¨êµ¬ ì—­ì‚¼ë™ 834-47`;
-- first candidate road address = `ì„œìš¸ ê°•ë‚¨êµ¬ ì—­ì‚¼ë¡œ 142`;
-- toKNPoi returns KNPOI;
-- KNPOI exposes destination type, link filter type, link ID, x/y and address surfaces;
-- navigation execution remained OFF.
-
-Bounded KNSDK-native sample facility identity/bridge evidence PASS.
-
-Raw link semantics, entrance authority and KNSDK route-target behavior remain pending.
-
-## D-064 local-key v0.5.13 APK â€” BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL STRUCTURE PROBE PENDING, 2026-09-22
-
-Local build output:
-- BUILD PASS;
-- SIGNATURE PASS;
-- v2/v3 true;
-- output size 71,246,086 bytes;
-- Model Interpreter configured;
-- keys not printed.
-
-Independent uploaded-APK verification:
-- package `com.rainbowphone89.asra`;
-- versionName `0.5.13`;
-- versionCode `42`;
-- APK SHA-256 `4b664b4ac3c46e365f2ead581b7856ef796c80678923105f3ecf3f5fbb73442f`;
-- signer certificate SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
-- signer matches credentialed v0.5.12 local-key APK;
-- structural-probe code marker present.
-
-idsig SHA-256:
-`d82d871b016a0ce2bb5cd9822cc1d02e3ab847f8235bc6749ca3317413e04e54`.
-
-This is the authoritative v0.5.13 physical probe artifact.
-
-Physical KNSearchResult structure output remains pending. Entrance verified = NO; route authorized = NO.
-
-## D-063 Android v0.5.13 KNSDK result-structure probe â€” CI PASS / PHYSICAL PENDING, 2026-09-22
-
-v0.5.13 / versionCode 42 compiles the bounded structural-reflection diagnostic.
-
-GitHub Actions run `35674255589`: SUCCESS.
-- backend 479 PASS / 0 FAIL;
-- Android unit/compile PASS;
-- debug build PASS;
-- artifact upload PASS.
-
-Artifact `ASRA-debug-v0.5.13`, id `10672486647`, archive SHA-256 `b518ae8b25f7eb796c7315bf7cd4b02477c1fb4df7b0f0c450f5f57e222efe80`.
-
-Credentialed physical v0.5.13 result is pending. G4-ENTRY/G4-ROUTE remain OPEN; execution OFF.
-
-## D-062 physical KNSDK reqSearch â€” PASS / FIELD EXTRACTION PENDING, 2026-09-22
-
-Physical local-key v0.5.12:
-- KNSDK/map initialization PASS;
-- `reqSearch("ì„œê´‘ì£¼ìœ ì†Œ")` PASS;
-- returned class `com.kakaomobility.knsdk.api.objects.KNSearchResult`;
-- navigation execution remained OFF.
-
-The diagnostic returned `public_probe_fields=NONE`; this is an instrumentation limitation, not evidence of an empty provider result.
-
-Next: bounded structural reflection in v0.5.13.
-
-Entrance verified = NO.
-Route authorized = NO.
-
-## D-061 local-key v0.5.12 APK â€” BUILD/SIGNATURE PASS / PHYSICAL SEARCH PENDING, 2026-09-22
-
-Local Windows build:
-- BUILD PASS;
-- SIGNATURE PASS;
-- v2=true, v3=true;
-- output size 71,246,086 bytes;
-- Model Interpreter configured;
-- key values not printed.
-
-Uploaded APK independently hashed:
-`4bd601c103064232a7d2219ef7fa467a1c7677d8e353473b697af141a69886ae`.
-
-This is now the authoritative artifact for the next credentialed KNSDK physical probe.
-
-No KNSDK-native POI result has yet been captured. Entrance verified = NO; route authorized = NO.
-
-## D-060 v0.5.12 physical attempt â€” BLOCKED BY CI ARTIFACT CONFIG, 2026-09-22
-
-Observed on device:
-- `G4 Â· KNSDK ì´ˆê¸°í™” í•„ìš”`;
-- `status=BLOCKED_SDK_NOT_READY`;
-- `execution=OFF`.
-
-Device-local location was available, but KNSDK itself was not initialized.
-
-Root cause is build provenance: the GitHub CI workflow compiles with empty Kakao Native key fallback and does not inject local Kakao credentials. This does not invalidate run `35672953026` as compile/regression evidence; it means that artifact is unsuitable for credentialed physical KNSDK testing.
-
-No KNSDK `reqSearch` call was executed on device, so physical G4 POI evidence remains PENDING.
-
-Local-key rebuild script now outputs `ASRA-kakao-debug-v0.5.12.apk`.
-
-## D-059 Android v0.5.12 KNSDK POI diagnostic â€” CI PASS / PHYSICAL PENDING, 2026-09-22
-
-Implemented:
-- new `G4 Â· KNSDK POI ì§„ë‹¨` button;
-- KNSDK-native `reqSearch("ì„œê´‘ì£¼ìœ ì†Œ")` at the fixed sample KATEC point;
-- bounded allow-listed public result inspection;
-- no route/trip/navigation execution.
-
-CI:
-- first compile-discovery run `35672589889`: FAIL only on incorrect Kotlin named-argument labels; no regression failure;
-- corrected final run `35672953026`: SUCCESS;
-- backend: 479 PASS / 0 FAIL;
-- Android unit/compile: PASS;
-- debug assemble: PASS;
-- artifact upload: PASS.
-
-Final artifact:
-- `ASRA-debug-v0.5.12`
-- artifact id `10670994477`
-- archive SHA-256 `e041ecba3c8efdd4f2a4c4deacc0dff7a16924216b440d530c7f7099dcfd49f2`
-- APK SHA-256 `7499ba4f7dfc002fc567bb6ac0dbb88aef47cc0bdd45bf7470a0f105286baeb3`.
-
-Physical KNSDK search output is not yet observed. G4-ENTRY/G4-ROUTE remain OPEN; Fuel execution OFF.
-
-## D-058 Kakao destination point-correction â€” NEGATIVE / SAFE, 2026-09-22
-
-For bound Kakao place `16471499`, two synthetic origins were tested.
-
-Results:
-- NONE: correction_result absent, target shift ~0.8 m;
-- BUILDING_ENTRANCE: correction_result=none, target shift ~0.8 m;
-- PARKING: correction_result=none, target shift ~0.8 m;
-- all modes/origins ended on `ì—­ì‚¼ë¡œ14ê¸¸`;
-- per-mode corrected-target spread = 0 m.
-
-No building-entrance/parking correction was supplied by the provider for this facility.
-
-Entrance verified = NO.
-Route authorized = NO.
-
-Repository review additionally confirms current Android `KNPOI` construction omits both poiId and rpFlag. No code change is made in this evidence step.
-
-## D-056 sample terminal-approach convergence â€” PASS (bounded), 2026-09-22
-
-Four synthetic-origin Kakao directions to the bounded sample facility all succeeded.
-
-Observed:
-- successful terminals: 4/4;
-- terminal road variants: 1;
-- terminal road: `ì—­ì‚¼ë¡œ14ê¸¸` for all four;
-- final guide type: 101 / `ëª©ì ì§€` for all four;
-- POI residual: 14.6 m for all four;
-- max terminal-point spread: 0 m.
-
-This is terminal-approach evidence only.
-
-Entrance verified = NO.
-Route authorized = NO.
-G4-ENTRY and global G4-ROUTE remain OPEN.
-No KNSDK mutation, Android Fuel execution or deployment occurred.
-
-## D-055 live Opinetâ†”Kakao sample facility identity â€” PASS (bounded), 2026-09-22
-
-For Opinet `A0010207`:
-- Kakao address result count = 1;
-- Kakao fuel candidate count = 1;
-- road address exact = true;
-- lot address exact = true;
-- Opinet name `SKì„œê´‘ì£¼ìœ ì†Œ` vs Kakao `ì„œê´‘ì£¼ìœ ì†Œ`; Kakao category independently carries SK brand;
-- KTM point residual = 0.2 m;
-- accepted bounded mapping: `OPINET:A0010207 â†” KAKAO_LOCAL:16471499`.
-
-This is facility identity only.
-
-Entrance verified = NO.
-Route authorized = NO.
-G4-ENTRY/G4-ROUTE remain OPEN.
-No runtime Fuel activation or navigation occurred.
-
-## D-054 G4 KATEC control-point probe â€” PASS for candidate discrimination, 2026-09-22
-
-Real Kakao REST observations against five Opinet-published controls:
-- all 5 road addresses resolved to exactly one Kakao address result;
-- KTM residuals: 4.6 m / 7.0 m / 7.8 m / 4.9 m / 5.0 m;
-- KTM aggregate: mean 5.9 m, max 7.8 m;
-- WKTM aggregate: mean 363.0 m, max 369.3 m;
-- all other valid candidates were far worse;
-- BESSEL yielded invalid/NaN geometry and is rejected.
-
-Result: KTM empirical transform-candidate discrimination PASS only.
-
-G4-CRS and G4-CONTROL remain OPEN; no surveyed-control/official-CRS/production tolerance PASS is claimed. No Android/backend/AWS deployment/Fuel navigation change occurred.
-
-## D-052 Opinet live nearby discovery â€” PASS (bounded DEV), 2026-09-22
-
-Sanitized user-run real provider probe:
-- B027: HTTP 200, 54 station rows, 54 with UNI_ID.
-- D047: HTTP 200, 54 station rows, 54 with UNI_ID.
-- observed row fields include DISTANCE, GIS_X_COOR, GIS_Y_COOR, OS_NM, POLL_DIV_CD, PRICE, UNI_ID.
-
-This completes the bounded real Opinet discovery wire evidence needed before G4 identity qualification.
-
-No raw key/provider payload was committed. No code, CI, Android, AWS deployment, recommendation, navigation or Fuel activation changed.
-
-## D-051 Opinet negative live wire fixtures â€” PASS (bounded), 2026-09-22
-
-Sanitized user-run provider probes captured:
-- valid key + nonexistent detail ID â†’ HTTP 200 / RESULT.OIL count 0;
-- invalid dummy key + nationwide average â†’ HTTP 200 / RESULT.OIL count 0.
-
-No secret or raw payload was exposed.
-
-This closes bounded avg/detail negative-wire decoder semantics only. It proves the empty JSON envelope is ambiguous and must fail closed. It does not close production rights, full entitlement accounting or live nearby discovery.
-
-No code/CI/Android/AWS deployment/navigation change occurred.
-
-## D-050 Opinet authenticated live success probe â€” PASS (bounded), 2026-09-22
-
-User-run sanitized PowerShell probe with the issued general/free Opinet key:
-
-- `avgAllPrice.do` using live `code` parameter: HTTP 200, 5 product rows, D047 present.
-- `detailById.do` sample ID using live `code` parameter: HTTP 200, 1 station record, 3 OIL_PRICE rows, D047 present.
-- observed OIL_PRICE fields: `PRICE,PRODCD,TRADE_DT,TRADE_TM`.
-- prior `certkey` probes: HTTP 200 but empty `RESULT.OIL`, recorded as unqualified/negative credential-path evidence rather than authentication success.
-
-This is **real provider wire evidence**, not CI and not Android runtime integration. No raw key/payload/location was committed.
-
-Bounded G2-E DEV entitlement evidence PASS. G2-R OPEN. G2-W success fixture PASS but full G2-W remains OPEN pending remaining negative/empty fixture qualification.
-
-No Android/backend implementation, AWS deployment change, navigation or Fuel activation occurred.
-
-## D-049 Opinet credential readiness â€” PASS; wire probe pending, 2026-09-22
-
-AWS Secrets Manager `asra/fuel/opinet/dev` has a non-empty Opinet key and `credential_state=READY`.
-
-No provider request has yet succeeded from the connected agent environment because arbitrary external HTTP is blocked from AWS Core and the ephemeral-probe creation attempt was safety-blocked.
-
-No CI, Android, APK, provider, navigation or physical PASS is claimed. G2-E/R/W remain OPEN.
-
-## D-048 Opinet DEV secret shell â€” infrastructure metadata only, 2026-09-22
-
-Created one dedicated Secrets Manager secret shell for Opinet DEV credential storage.
-
-No key value was supplied/read, no Opinet request executed, no Lambda/IAM/API route changed, and no Fuel runtime path was enabled.
-
-G2-E/R/W remain OPEN. Existing CI/physical PASS evidence is unchanged and no new CI PASS is claimed.
-
-## D-047 G2-E/R/W evidence review â€” docs/read-only only, 2026-09-22
-
-No executable code or live provider path changed.
-
-- G2-E/R/W remain OPEN.
-- Existing G2-A synthetic/offline tests remain historical PASS only.
-- Official public documentation and read-only AWS metadata were inspected.
-- No Opinet key exists in the inspected ASRA runtime metadata; no secret value was read.
-- No live Opinet request, new CI run, Android/APK change, physical test, AWS mutation or Fuel activation occurred.
-
-Recorded backend 479 PASS / 0 FAIL and all prior Android/physical PASS remain preserved; D-047 does not extend their scope.
-
-
-## G8-C archive/golden provenance subset â€” CLOSED PASS, 2026-09-22
-
-No new executable test run was needed for this archive-only task.
-
-Actual CI artifact evidence from run `35623630208`:
-- GitHub archive digest verified: `885d91ab285bea53b0f62087a26efa0d2909cf1fa6518efe4268c566f1acee2c`
-- inner APK SHA-256: `d8111bce40cd7840dc92995ce08c370409189d05f1f230e789efeb0dbdfe84ea`
-- compiled APK identity: `com.rainbowphone89.asra`, versionName `0.5.11`, versionCode `40`
-- signing certificate SHA-256: `19d8bcc279f398bd49a6a587c37846ae9b42d5c122d66179dbade259ad474e0c`
-- exact source/workflow/parser/schema blob provenance pinned in `PHASE_5_G8C_ANDROID_V0_5_11_CI_PROVENANCE.md`
-
-The artifact was preserved in private persistent Library storage and re-retrieved/re-hashed successfully. Repository-local binary upload was unavailable through the current GitHub connector and is recorded as a tooling limitation, not silently claimed complete.
-
-This is **not** a new Android runtime PASS and does not prove the CI APK equals any earlier physically installed FUEL-01/FUEL-02 APK. Full G8-C and G8-X remain OPEN. Existing 479 PASS / 0 FAIL and Android unit/build evidence remain preserved, not rerun.
-
-
-
-## D-045 active-trip Fuel product contract â€” docs only / NOT IMPLEMENTED, 2026-09-22
-
-D-045 changes the primary Phase 5 Fuel target from standalone station-destination navigation to active-trip waypoint insertion with original-destination preservation and conversational voice confirmation.
-
-No executable code changed in this decision slice. In particular, the existing D-041/D-043 offline policy cores were certified for their prior bounded standalone applicability and still block active-trip use. Their recorded GitHub Actions `35623630208` result (**479 PASS / 0 FAIL**, Android unit/build PASS) is preserved but **does not prove D-045 active-trip applicability**.
-
-G6-A offline evaluator PASS remains historical engineering evidence only; G6 live gates remain OPEN. No new CI, APK, physical test, AWS change, provider call or live activation is claimed.
-
-
-## D-043 offline range fallback core â€” CLOSED PASS, 2026-09-22
-
-Implementation head: `3c891c2131bf19af88fb2f4ed1be4a7c98791fda`.
-
-Implemented:
-- `backend/src/providers/range-fallback-applicability.mjs`
-- `backend/test/range-fallback-applicability.test.mjs`
-- `shared/contracts/fuel-range-fallback-applicability.schema.json`
-
-GitHub Actions run `35623630208`: **SUCCESS**.
-- backend Node tests: **479 PASS / 0 FAIL**
-- Android unit regressions: PASS
-- Android debug build: PASS
-- artifact upload: PASS
-
-The new core proves only offline D-043 applicability/disclosure behavior. `REACHABILITY` remains UNKNOWN unless the existing calibrated G1 evaluator independently verifies it. All new decisions remain `execution_authorized=false`. G1-B..G remain OPEN; live registry EMPTY; no Android runtime wiring, AWS/provider call, live activation or physical fuel navigation.
-
-
-## D-043 range-informed fallback decision â€” docs only / NOT IMPLEMENTED, 2026-09-22
-
-Architecture only. No Android/backend runtime implementation, no new CI run and no physical PASS.
-
-Preserved:
-- D-041 offline applicability core: 461 backend PASS / 0 FAIL at GitHub Actions 35616843404;
-- Android unit/build regression PASS;
-- toilet/FUEL-01/FUEL-02 physical CLOSED PASS;
-- G2â€“G8 existing offline PASS.
-
-D-043 defines a future offline test slice for `WITHIN_USER_REPORTED_DTE` applicability/disclosure while keeping real `REACHABILITY` UNKNOWN. G1-B..G remain OPEN, live registry EMPTY, 58 live gates OPEN and all live fuel execution disabled.
-
-
-## G1-B feasibility review â€” OPEN / docs only, 2026-09-21
-
-[G1 Â§15](PHASE_5_FUEL_REACHABILITY_POLICY.md): no applicable numeric B obtained, no independent calibration dataset, no physical measurement/test or new runtime PASS. The protocol is proposed only. G1-A CLOSED preserved; B..G OPEN; 58 live gates OPEN; registry EMPTY.
-
-CI 35616843404 rechecked completed/success at 0db97f9057b04fc828ef27289d64b730b00a5aa3. Its implementation-to-starting-main comparison (5741d82b9684424db3eae495ef4600914a482f4f) contains docs only. Recorded 461 PASS/0 FAIL plus Android regression/build remain unchanged; no suite rerun for this documentation update. D-041 offline core and all prior physical CLOSED PASS preserved. No runtime/API/AWS/secret/activation action.
-
-## D-041 offline operating applicability core â€” CLOSED PASS, 2026-09-21
-
-Implementation baseline: `0db97f9057b04fc828ef27289d64b730b00a5aa3`.
-
-Implemented:
-- `backend/src/providers/operating-applicability-policy.mjs`
-- `backend/test/operating-applicability-policy.test.mjs`
-- `shared/contracts/fuel-operating-applicability.schema.json`
-
-Coverage includes the G3 Â§17.7 bounded ordinary branch: unknown/unknown disclosures, independently required NOW/ARRIVAL, verified-open plus unknown, qualified closure/conflict/negative-history vetoes, stale-positive downgrade to UNKNOWN, wrong-subject negative isolation, mandatory G1/identity/route preservation, urgency/active-trip/price-branch exclusion, extra validated requirement preservation, warning delivery, generation-bound confirmation, revision/restart invalidation, isolated optional source failures versus auth/rights/control blockers, old-client/policy fail-closed behavior, no price/POI/route promotion, per-target exclusion and all-default runtime OFF.
-
-GitHub Actions run `35616843404`: **SUCCESS**.
-- backend Node tests: **461 PASS / 0 FAIL**
-- Android unit regressions: PASS
-- Android debug build: PASS
-- artifact upload: PASS
-
-All new policy outputs remain `execution_authorized=false`. No Android source wiring, model schema 1.3 change, endpoint, AWS resource, live provider request, live registry activation or physical fuel PASS occurred. Existing 58 OPEN live gates remain OPEN.
-
-
-## D-041 operating applicability decision â€” docs-only / NOT IMPLEMENTED, 2026-09-21
-
-[G3 Â§17](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) defines the future bounded ordinary UNKNOWN-operating branch and planned offline acceptance cases. Those cases are **NOT EXECUTED**; current Android fuel floor still requires both opening predicates. Existing toilet/FUEL-01/FUEL-02 physical CLOSED PASS and G2â€“G8 offline engineering PASS remain valid for their recorded versions.
-
-CI [35605214142](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35605214142) rechecked completed/success at c2cf8f7b5add4353b8cae2c394a5dc7bcd14e969. Comparison to inspected main e9be8c2b88de978ba4a4e7b6f62ed75413c40f39 is docs-only; backend 439 PASS/0 FAIL and Android regression/build evidence preserved, not rerun. Current path-filtered workflow does not run for these docs changes.
-
-58 live gates remain OPEN; G3-S OPEN/NONE and G1-B..G OPEN. No OPEN_NOW/OPEN_AT_ARRIVAL/REACHABILITY live verification, provider call, recommendation, consent execution, endpoint/ledger creation or AWS change. Future disclosure delivery and generation-bound local consent require new implementation/device evidence under G8; this decision is not a physical PASS.
-
-## Current verification â€” FUEL-G8-A offline compatibility evaluator, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| G8 matrix | G8-T01..G8-T80 IMPLEMENTED |
-| Final backend CI | 35605214142: 439 PASS / 0 FAIL |
-| Android regression | PASS |
-| Live deployment | DISABLED |
-
-## Current verification â€” FUEL-G8 design only, 2026-09-21
-
-[Deployment compatibility contract](PHASE_5_FUEL_DEPLOYMENT_COMPATIBILITY_CONTRACT.md) frozen; G8-T01..G8-T80 PLANNED / NOT EXECUTED. No backend/schema/Android/iOS/template/workflow implementation change. Prior CI 35595802898 SUCCESS at 7138306676d00def6a17add2ea9df08b2995ea6d: 359 backend PASS / 0 FAIL, Android unit/build/upload PASS. Comparison to main fafb6f2bc1f1ce233372e90b1e29fc264432ba0e changes docs only; docs-only path filters mean no new G8 CI PASS is claimed.
-
-Existing physical CLOSED PASS preserved. Inspection found current Android unknown evidence/ranking filtering and no validator schemaVersion gate; therefore arbitrary future wire safety is not proven. G8 requires frozen model 1.3 and a separately tested future provider decoder/broker. Historical APK golden provenance, iOS parity, real mixed-worker/ledger rollback and atomic execution/revocation remain OPEN. AWS metadata reads only: stack UPDATE_COMPLETE, Lambda Active/Successful, aliases empty; no secret or deployment.
-
-
-## Current verification â€” FUEL-G7-A offline cloud core, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| Preserved baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A..G6-A CI PASS preserved |
-| G7 design | Cloud/provider contract remains frozen |
-| G7 matrix | G7-T01..G7-T72 IMPLEMENTED |
-| Final backend CI | Run 35595802898: 359 tests PASS / 0 FAIL |
-| Android regression | PASS |
-| Live provider | DISABLED |
-| AWS | No mutation |
-
-## Current verification â€” FUEL-G7 design only, 2026-09-21
-
-[Cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) frozen. G7-T01..G7-T72 PLANNED / NOT EXECUTED. No code/schema/template/workflow/Android change in this Work. Prior CI 35589672581 SUCCESS at 1b98c113fe4d495cd1fae686f9dbbb2879d53da3: 287 backend PASS / 0 FAIL and Android unit/build/upload PASS. GitHub comparison to inspected main 36de37dfa2e1b0787160570dffc3232e28fdf013 changes docs only. Docs-only workflow filtering means no fresh G7 CI PASS is claimed.
-
-Physical CLOSED PASS and G2-A..G6-A results preserved. AWS Core metadata reads successful: existing Seoul stack UPDATE_COMPLETE and Lambda Active/Successful; no secret-value/log read or mutation. Rights/entitlement/auth/legal/privacy/retention/quota/cost live acceptance remains OPEN.
-
-
-## Current verification â€” FUEL-G6-A offline evaluator, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| Preserved baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A/G5-A CI PASS preserved |
-| G6 design | [Detour contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) remains frozen |
-| Offline evaluator | Active trip/baseline/via/destination/context/freshness/delta/uncertainty/invalidation/ranking diagnostics implemented |
-| Shared non-model schema | `fuel-detour-evidence.schema.json` added; model schema unchanged |
-| G6 matrix | G6-T01..G6-T64 IMPLEMENTED |
-| Final backend CI | Run 35589672581: 287 tests PASS / 0 FAIL |
-| Android regression | Same run: Android unit tests PASS and debug build/upload PASS |
-| Live G6 | EMPTY/DISABLED |
-| Execution | execution_authorized=false always |
-| AWS | No mutation |
-
-## Current verification â€” FUEL-G6 design only, 2026-09-21
-
-[FUEL-G6 contract](PHASE_5_FUEL_DETOUR_CONTRACT.md) frozen; G6-T01..G6-T64 PLANNED / NOT EXECUTED. No new evaluator or test code in this Work. Existing run 35587350090 SUCCESS at b3541c94936ce17702ce868eedeae45ec79f3792 verifies 223 backend tests and Android regression/build/upload. GitHub comparison to baseline main a6ea5ac513a56c33f0f447d8d4e5bdc01c542074 changes only docs; executable baseline preserved. Docs-only commits do not trigger the existing workflow; no fresh G6 CI PASS is claimed.
-
-Toilet/FUEL-01/FUEL-02 CLOSED PASS and all G2-A through G5-A results preserved. All live gates remain OPEN/disabled. AWS read-only stack UPDATE_COMPLETE, Lambda Active/Successful; no resource or secret changes.
-
-
-## Current verification â€” FUEL-G5-A offline evaluator, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| Preserved baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A/G4-A CI PASS preserved |
-| G5 design | [Price qualification contract](PHASE_5_FUEL_PRICE_QUALIFICATION_CONTRACT.md) remains frozen |
-| Offline evaluator | Source-time/basis/freshness/G4-binding/reconciliation/ceiling/coverage/optimization diagnostics implemented |
-| Shared non-model schema | `fuel-price-qualification-evidence.schema.json` added; model schema unchanged |
-| G5 matrix | G5-T01..G5-T64 IMPLEMENTED |
-| Initial CI | 35587252450 found only T10/T12 fixture deadline construction errors; contract logic remained conservative |
-| Final backend CI | Run 35587350090: 223 tests PASS / 0 FAIL |
-| Android regression | Same run: Android unit tests PASS and debug build/upload PASS |
-| Live G5 | EMPTY/DISABLED; no live source semantics/timezone/basis/freshness/coverage authority |
-| Execution | Recommendation/confirmation/navigation remain disabled |
-| AWS | No resource/template/deployment/secret change |
-## Current verification â€” FUEL-G4-A offline evaluator, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| Preserved baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A/G3-A CI PASS preserved |
-| G4 design | [Station identity contract](PHASE_5_FUEL_STATION_IDENTITY_CONTRACT.md) remains frozen |
-| Offline evaluator | Address/CRS/control/facility/entrance/approach/revision evaluator implemented |
-| Shared non-model schema | `fuel-station-identity-evidence.schema.json` added; model schema unchanged |
-| G4 matrix | G4-T01..G4-T54 IMPLEMENTED |
-| Final backend CI | Run 35583326083: 159 tests PASS / 0 FAIL |
-| Android regression | Same run: Android unit tests PASS and debug build/upload PASS |
-| Live G4 | EMPTY/DISABLED; no live transform/provider/entrance/router authority |
-| Execution | Recommendation/confirmation/navigation remain disabled |
-| AWS | No resource/template/deployment/secret change |
-## Current verification â€” FUEL-G3-A offline evaluator, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| Preserved baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS; G2-A offline CI PASS preserved |
-| G3 design | [Operating availability contract](PHASE_5_FUEL_OPERATING_AVAILABILITY_CONTRACT.md) remains frozen |
-| Offline evaluator | Typed schedule/operation/exception, calendar, closure/reopen/conflict, OPEN_NOW and OPEN_AT_ARRIVAL evaluator implemented |
-| Shared non-model schema | `fuel-station-availability-evidence.schema.json` added; model schema unchanged |
-| G3 matrix | G3-T01..G3-T52 IMPLEMENTED |
-| Final backend CI | Run 35577277958: 105 tests PASS / 0 FAIL |
-| Android regression | Same run: Android unit tests PASS and debug build/upload PASS |
-| Live G3 source | EMPTY/DISABLED; no provider/web client, credential or Android wiring |
-| Live positive evidence | NOT CLAIMED; source/access/rights/binding/freshness/arrival numeric gates remain OPEN |
-| AWS | No template/resource/deployment/secret change |
-## Historical verification â€” FUEL-G2-A offline contract core, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| Physical baseline | Toilet/FUEL-01/FUEL-02 CLOSED PASS preserved; no new physical provider behavior exists |
-| Design | [Opinet contract](PHASE_5_FUEL_OPINET_SOURCE_CONTRACT.md) remains frozen |
-| Offline core | Implemented decoded DTO normalization, product/decimal/time/freshness/identity/coverage rules, sanitization and fake budget/transport boundaries |
-| Shared non-model schema | `fuel-station-price-evidence.schema.json` added; model-interpreter schema unchanged |
-| G2 matrix | G2-T01..G2-T42 IMPLEMENTED |
-| Final backend test result | GitHub Actions 35574456315: 53 tests PASS / 0 FAIL |
-| Android regression | Same run: Android unit tests PASS and debug APK build/upload PASS |
-| Runtime provider | DISABLED; no HTTP route/client, credential resolver, Opinet call or Android wiring |
-| Live evidence gates | Entitlement/rights/authenticated wire/price basis/time freshness/identity/opening/privacy/reachability remain OPEN |
-| AWS | No resource/template/deployment change and no provider secret access |
-
-Sections below retain historical evidence. G1's 36 tests were later implemented by FUEL-02; this Work adds only G2's planned matrix.
-
-
-## Historical verification â€” FUEL-G1 policy design, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| Main / source | 559acb9e20466493b54c3c5daaacf379981a1056 and required docs read in order |
-| Preserved physical evidence | Toilet and FUEL-01 v0.5.10 CLOSED PASS unchanged; not rerun |
-| Policy design | [Contract](PHASE_5_FUEL_REACHABILITY_POLICY.md) frozen; 36 unit/contract cases PLANNED, not executed |
-| Numerical calibration | NOT PROVIDED / NOT APPROVED; all live G1 subgates OPEN |
-| Code inspection | FuelInputEvidence and tests, one-shot DeviceLocationController, MainActivity and workflow inspected; no continuous vehicle evidence |
-| Existing CI | Run 35563700306 completed SUCCESS at a3d24f2ba0272bcd7e85913cb20f154c93f4e6c8; compare to inspected main has docs-only differences |
-| This commit | Documentation-only; workflow path filters do not trigger new CI; no new CI PASS claimed |
-| AWS Core | Existing ap-northeast-2 stack UPDATE_COMPLETE; Lambda Active/Successful; metadata reads only |
-| Not performed | Android changes, physical FUEL-02 tests, calibration collection, live station calls, model invocation, AWS mutation or secret-value reads |
-
-Prior sections are historical. In particular the earlier â€œno typed user-rangeâ€ finding predates the CLOSED PASS FUEL-01 implementation.
-
-
-## Historical verification â€” FUEL baseline design only, 2026-09-21
-
-| Check | Result / limitation |
-|---|---|
-| Latest main and requested documents | Inspected at e1afda772ca8a4ba6650f107f26af8841c5e95fd; ordered reads completed |
-| Current Android toilet and v0.5.9 evidence | Existing CLOSED PASS preserved, not repeated |
-| Fuel architecture/evidence contract | Documented in PHASE_5_FUEL_ARCHITECTURE_EVIDENCE_CONTRACT.md; executable schemas not changed |
-| Vehicle data capability | No integrated automatic vehicle source or typed user-range session found; no invented values |
-| Official source research | Android car API, Kakao Local and Opinet official contracts inspected; account/provider runtime access not proven |
-| AWS Core | Read-only stack UPDATE_COMPLETE, Lambda Active/Successful; no invocation/deployment/secret-value reads |
-| Existing code CI | Run 35561330364 SUCCESS at 1a4d55242843b4a1a35685c8c629f4cff09407f2 |
-| New design CI | Docs-only path excluded by current workflow; no new executable test PASS claimed |
-| Fuel unit/provider/physical tests | NOT RUN; acceptance matrix specified in FUEL contract Â§9 |
-| Reachability margin / freshness thresholds | NOT CALIBRATED; affected live predicates fail closed |
-
-This section supersedes obsolete header/milestone/next-task claims below; historical evidence remains unchanged. The only current next task is CURRENT_HANDOFF's FUEL-01 slice.
-
-
-Updated: 2026-09-20  
-Current Phase: **ANDROID TRACK PHASE 5 IN PROGRESS / iOS DEFERRED**
-Milestone: **ANDROID PHASE4 CLOSED PASS / PHASE5 GENERIC SCENARIO RESOLVER v0.5.2 CI+AWS PASS / PHYSICAL PENDING**
-Current gate authority: DECISIONS D-015 / AUDIT_CORRECTIONS Â§19.  
-Scope: documentation-only; no executable test files or prototype.
-
-## Phase1 milestone 1 verification
-
-| Check | Result / limit |
-|---|---|
-| Required10 docs and starting main | VERIFIED in order; main 439f1396c1b925807aca75a192f636087bf7b229 |
-| Repository tree | INSPECTED; bootstrap-only before Phase1 |
-| JSON schema / Android XML / iOS plist / YAML parse | PASS in Work staging validation |
-| Secret and Phase2-scope scan | PASS for milestone source; no credential values or Phase2 implementation |
-| Android Kotlin/Gradle build | PASS for Kakao-integrated source in GitHub Actions run 35444494055 at commit 9a90bb2. User-provided Windows evidence also shows a fresh secret-injected APK build PASS after isolating the Gradle cache. |
-| Android physical current location | PASS on physical device: permission flow completed and ASRA displayed a device-local WGS84 location with reported accuracy. This proves current-location acquisition, not satellite-GPS provenance. |
-| Android physical map | PASS on physical Android device: Kakao embedded navigation map rendered after permission and SDK initialization. No route guidance was started. After zooming, the KNSDK current-location marker was visually observed at the correct real location. This validates KNSDK's own location marker, not a canonical-WGS84â†’KNSDK injection bridge. |
-| iOS Xcode/Codemagic build | NOT RUN; unsigned workflow prepared |
-| TestFlight/iPhone map/GPS | NOT RUN; signing/account not configured |
-| Kakao KNSDK | Android ASRA pin = com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02; dependency resolution + compile PASS in CI. iOS SPM1.12.19 observed; iOS pin/runtime pending. |
-| 16 KB packaged native libraries | NOT RUN; no Kakao binary packaged |
-| Android Phase1 platform gate | PASS for foundation/map/current-location evidence. Route guidance is Phase2. |
-| Android Phase2 deterministic guidance build | PASS â€” GitHub Actions run 35453341390 at d0c362b compiled the explicit KNSDK guidance delegates/imports, WGS84ToKATEC start conversion, KNTrip route request and KNNaviView guidance initialization. Physical-device route/guidance evidence pending. |
-| Android Phase2 physical route/guidance | PASS â€” physical-device screenshots show route rendering from current location to Gangnam Station, 191.1 km / about 130 min, destination marker, route polyline, and KNNaviView guidance UI with immediate maneuver banner. This proves route request/render/guidance start while stationary; moving reroute/recovery/arrival are not yet claimed. |
-| Android Phase2 M2 place/address search build | PASS â€” v0.2.1 local build and GitHub Actions run 35455081196 compile Kakao Local keyword/address search, relevance-first candidates, WGS84 destination conversion, and selected-candidate guidance flow. |
-| Android Phase2 M2 physical search/guidance | PASS â€” physical screenshots show ì˜ì£¼ì—­ ranked first as the actual KTX station, candidate selection starts a 3.8 km / about 9 min route, and ì¡°ì•”ë¡œ 72-39 exact address search starts a 4.8 km / about 10 min route. Searchâ†’candidateâ†’routeâ†’guidance is physically verified. |
-| Android Phase2 v0.2.3 camera recenter compile | PASS in GitHub Actions run 35457776324 at commit ac8b2a8912e22c58e4013e9f1c3508cdd61aafeb after correcting the camera target from WGS84ToKATEC DoublePoint to FloatPoint via toFloatPoint(). |
-| Android Phase2 v0.2.3 camera recenter physical | PARTIAL PASS â€” recovered/signed v0.2.3 installed successfully; first í˜„ì¬ ìœ„ì¹˜ í™•ì¸ recenters to the correct current-location marker. Repeated button press after manually panning away may not recenter immediately while stationary because recenter waited for a new location callback. During active guidance, KNNaviView current-position tracking and idle return after manual pan are physically observed working. |
-| Android Phase2 non-guidance manual recenter UX | DEFERRED / NON-BLOCKING â€” current-location acquisition and first recenter are proven; repeated manual-pan camera return is not a Phase2 core gate for the voice-first V1. Revisit in later UI/Phase8 driving QA if needed. |
-| iOS Phase1 gate | DEFERRED by D-017 until Android V1 track is complete |
-| Dual-platform Phase1 closure | PENDING; intentionally deferred, not required to advance the Android track |
-
-## Executed documentary checks â€” correction history retained
-
-| Check | Result | Evidence / limit |
-|---|---|---|
-| Required9 main docs in sequence | VERIFIED | Full reads, including audit middle restored after output truncation |
-| Correction baseline | VERIFIED | main d56e2c9e54feb366217d9fff1ad133f9d078bfd2 |
-| Public quota/Local enums/SDK docs+manifest/ATS/toolchain | RECHECKED | Official sources linked in corrected docs |
-| F01â€“F24 coverage | DOCUMENTED |6 documentary closures,18 OPEN; not runtime verification |
-| Coordinate/action/audio contracts | DOCUMENT REVIEW ONLY | Explicit state/CRS/ownership requirements; no SDK execution |
-| Cost arithmetic | VERIFIED | Existing independently checked text-only .0344/day and1.032/30days; no total-driver forecast |
-| Source audit | RECORDED | Original PHASE_0_ASTRA_HIGH_AUDIT.md preserved |
-| Requested audit model/effort | UNVERIFIED | No GPT-6 Astra High execution attestation or G1 PASS |
-| Legal review/invoice reconciliation | NOT RUN | Public source review is not legal or billing clearance |
-| SDK/build/device/paid API/AWS | NOT RUN | No implementation or resource creation |
-| D:\ASRA status | UNKNOWN | No local access; clean/dirty/sync not claimed |
-| Kakao inquiry | NOT SENT | Final pack in Corrections Â§15 |
-| Phase1 | NOT STARTED | No app/project/prototype |
-
-## Exit normalization checks â€” 2026-09-19
-
-| Check | Result / limit |
-|---|---|
-| Current main / full document read | VERIFIED at f82dd3f2713830a4540318ee512234f77d4d852c; six baseline/continuity docs plus Feasibility, ADR, original Audit and Corrections |
-| Six Phase1 start requirements | SATISFIED AT DESIGN/DOCUMENT LEVEL; detailed evidence in Corrections Â§19 |
-| Phase1 start blockers | 0 identified from current evidence; not a build guarantee |
-| Finding status preservation | 18 OPEN (15 HIGH, 3 MEDIUM); 6 prior document-only closures unchanged |
-| Vendor inquiry prerequisite | Removed for publicly documented implementation; no inquiry sent |
-| Runtime/build/legal/billing approval | NOT RUN / NOT GRANTED; normalization changes scheduling only |
-
-## Scheduled evidence gates â€” NOT RUN
-
-All rows below are **non-blocking for Phase1 START**. They can block the corresponding feature, phase exit or release. Failure on either OS prevents claiming dual-platform PASS for that gate.
-
-| OPEN finding | Verification phase / deadline | Evidence / failure boundary |
-|---|---|---|
-| F01 â€” Coordinate contract / conversion | Phase1 integration; Phase2 before placeâ†’navigation execution | Canonical design exists. Verify supported transform, independent known-points, axes/units/precision and round-trip before using converted coordinates. Unknown transforms remain disabled. |
-| F02 â€” Atomic route change / rollback | Phase2 navigation gate; Phase4 voice mutation regression | Observe applied/failed/UNKNOWN and residual SDK state; no atomicity promise without evidence. |
-| F04 â€” Android artifact pin | Phase1 dependency resolution/build gate | Resolve official artifact, pin supported tested version and hash/dependencies; latest remains UNKNOWN until observed. |
-| F06 â€” Native comparative risk | Phase1 integration re-evaluation checkpoint, before foundation gate | Native preferred candidate is sufficient to start. Reconsider Flutter/RN shared shell if compile/lifecycle/parity/effort evidence contradicts the choice; no mandatory pre-start spike. |
-| F07 â€” Swift / Obj-C adapter | Phase1 iOS compile and map/GPS gate | Compile module/header/asset/privacy boundaries on selected toolchain. |
-| F08 â€” ATS | Phase1 SDK network/build gate; before external beta | Start with secure defaults. Verify actual endpoint needs; investigate bounded exceptions only if required. Unknown exception need does not prohibit skeleton. |
-| F09 â€” SDK ownership / collection / meter | Phase1 delegate/location inventory; Phase2 navigation; Phase3 audio; external beta privacy and paid billing gates | Preserve SDK forwarding; inspect actual collection. Split audio ownership and meter evidence into their feature/release gates. |
-| F10 â€” Android lifecycle | Phase1 map/GPS/permissions; Phase2 background navigation; Phase3 audio; Phase8 driving QA | Physical device evidence for each enabled feature; no background voice PASS now. |
-| F11 â€” iOS audio coexistence | Phase3 voice gate; Phase6 conversation and Phase8 driving regression | Verify mic/TBT/AI ownership, lock/call/BT/suspend behavior. |
-| F12 â€” Cloud build / device debugging | Phase1 signing/Codemagic/TestFlight/iPhone gate | Pin build image, verify signed delivery, dSYM/symbolication and debugging access. |
-| F13 â€” Voice architecture comparison | During Phase3 before voice architecture freeze / voice gate; Phase6 follow-up | Compare chained/Realtime/GPT-Live/hybrid with same validator and measured useful/applied/preempt latency and cost. Not required before starting Phase3. |
-| F14 â€” Audio arbitration | Phase3 voice gate; Phase6/8 regression | Test late chunks, overlap/missing callbacks, interruption, played offset and audible preemption. |
-| F15 â€” Mutation races / restart | Phase2 navigation gate; Phase4 natural-language mutation gate; Phase8 regression | Verify epochs, confirmations, dedup, acceptedâ‰ applied, reroute, stop/start, restart and reconciliation. |
-| F16 â€” Embedded billable event | Phase7 reliable cost model; before paid production / paid scale | Exact request definition, mode/retry/reroute accounting and quota continuity remain unknown; no request=session/GPS equivalence. |
-| F18 â€” Invoice reconciliation | Phase7 cost-engine gate; before paid production / paid scale | Sample usageâ†’meterâ†’invoice, entitlement, attribution quality and retention evidence required. |
-| F20 â€” AI sharing permission | Before actual personal-data AI sharing; Phase3/4/5/6 as applicable; external beta gate | Implement and verify appropriate disclosure/permission before enabling affected data flow; map/GPS foundation can proceed without that flow. |
-| F21 â€” Privacy / location legal applicability | Before external-user data collection / EXTERNAL BETA; before paid production and material scale changes | Review classification, contracts, transfer, records, retention and SDK direct collection; no legal approval claimed. |
-| F22 â€” Kakao-derived AI data / cache rights | Phase4/5/6 affected behavior gate; before actual production transfer/cache/reuse and EXTERNAL BETA using that behavior | Keep unapproved Kakao-derived external-AI/cache/reuse flows disabled. Use synthetic fixtures or clearly permitted data paths for development; do not infer permission. |
-
-| Residual gate from documentary closures | Timing / evidence required |
-|---|---|
-| F03 distribution / F05 toolchain | Phase1 actual iOS/Android pin, dependencies/checksum, current target36+/Xcode26+/iOS26SDK compatibility, final binary16KB; documentation closure is not binary PASS |
-| F17 entitlement | Check account access/quota before SDK use; establish actual free/paid entitlement before reliable cost claim / paid production |
-| F19 routing policy | Phase7 Korean task quality, useful latency, retry/escalation/fan-out total cost |
-| F23 control/media/scale | Phase3 media comparison, Phase4/6 control integration, Phase7/COMMERCIAL SCALE timeout/cancel/quota/concurrency/hot-key/egress evidence |
-| F24 provider contracts | Phase1 adapter boundaries, Phase2 navigation and Phase3 audio contract tests; no alternate provider implementation |
-
-## Release gates â€” OPEN
-
-| Gate | Deadline / restriction |
-|---|---|
-| G0-commercial | Applicable external-distribution terms before EXTERNAL BETA; commercial use / separate contract before PAID PRODUCTION |
-| G0-branding | Attribution/overlay/custom UI/voice replacement rights before EXTERNAL BETA or affected production behavior; preserve SDK branding meanwhile |
-| G0-data-rights | Before actual affected Kakao-derived production AI transfer/cache/reuse; EXTERNAL BETA if enabled; may restrict Phase4/5/6 |
-| G0-billing / B-ENT / B-INVOICE | Phase7 reliable cost model, before PAID PRODUCTION / paid scale; estimated cost is not actual invoice attribution |
-| G0-quota-scale | Before quota increase / COMMERCIAL SCALE; no assumed quota expansion or continuation after hard exhaustion |
-| B-LEGAL / F20â€“F22 | Before affected personal-data AI sharing or external-user data collection; no legal clearance inferred from development readiness |
-| G1 audit provenance | Phase9 pre-external-beta review: verify requested model/effort or record explicit governance disposition; remains UNVERIFIED, not a Phase1 coding blocker |
-
-Technical uncertainty may be resolved through official public documentation and actual supported integration tests. Vendor correspondence is not a blanket prerequisite; insufficient evidence still blocks the affected execution or release, not unrelated skeleton creation. Chained/Realtime comparison is performed during Phase3 before freeze/PASS, not required to start Phase1 or Phase3. No executable validation or Phase1 implementation occurs in this task.
-
-## Self-review checklist
-
-- [x] Embedded Mobility Navigation SDK is primary engine/renderer.
-- [x] Maps mobile is optional; Local REST and Navi REST roles are separate; app-to-app excluded as core.
-- [x] Local enum observed; KATEC mapping not invented.
-- [x] Native preferred candidate; lowest-risk unproven; SwiftUI not excluded.
-- [x] Chained baseline candidate; four voice alternatives and local preemption boundary.
-- [x] Mutation epochs/confirmation/idempotency/UNKNOWN/late side-effects explicitly handled.
-- [x] Request not equated to session/GPS tick/reroute; entitlement UNKNOWN.
-- [x] Invoice dimensions/nullable vendor IDs/retention limits and data-flow matrix included.
-- [x] G0/G1 remain OPEN;6 documentary closures do not imply runtime PASS.
-- [x] No app code, Phase1, prototype, AWS resource, inquiry or secret entry.
-
-## Publication verification â€” normalization
-
-Allowed diff: exactly four existing docs â€” CURRENT_HANDOFF, TEST_STATUS, DECISIONS and AUDIT_CORRECTIONS.
-Preserve original AUDIT, FEASIBILITY, ADR, COST_LEDGER, MASTER, PHASE MODEL PLAN and all non-doc blobs.
-Before main update inspect parent/diff and recheck HEAD; use non-force fast-forward. After update read main and all four bodies back and compare prepared content; verify all other blobs unchanged. Report the actual SHA after readback; no self-referential hash here.
-
-Historical next task (superseded): On the already-installed v0.4.5, repeat `ì˜ì£¼ì—­ ì¢€ ê°€ì¤˜`, wait for the real ì˜ì£¼ì—­ candidate, then say `ë„¤`. Verify the bound proposed candidate is dispatched and real KNSDK guidance starts to ì˜ì£¼ì—­. No rebuild.
-
-| Android Phase2 M3 reroute field verification | PASS â€” physical-device observation confirmed the navigation announced route recalculation and continued with a recalculated route. |
-| Android Phase2 M4 explicit stop/restart | PASS â€” v0.2.9 physically verified explicit route cancellation, restored destination search, selection of a different destination, and successful new guidance start from post-cancel safe-driving mode. |
-
-| Android Phase2 M5 cold-restart stale-state reconciliation | PASS â€” force-stop/relaunch returned to a clean non-guidance UI, destination search worked, and a new guidance session started normally. Previous-route resume is not claimed. |
-| Android Phase2 M6 waypoint primitive | PASS â€” physical-device test selected a waypoint, selected a final destination, generated a route through the waypoint, and started guidance. |
-
-| Android Phase2 arrival completion | PASS â€” earlier physical-device test reached the destination and guidance ended automatically at arrival. |
-| Android Phase2 M7 route-priority primitive | PASS â€” physical-device test selected ì‹œê°„ ìš°ì„ , displayed ì‹œê°„ ìš°ì„  in the route summary, and started guidance normally. Android Phase2 gate is closed PASS. |
-
-| Android Phase3 M1 local voice I/O harness | PASS â€” v0.3.0 physical retry recognized `í’ê¸°ì—­ìœ¼ë¡œ ê°€ì`, TTS audibly repeated the acknowledgement, and UI reported STT recognized / TTS playback requested. Initial transient input failure recovered on retry. Fast speech occasionally misrecognized the destination (`í’ê²½ìœ¼ë¡œ ê°€ì`), recorded as a later robustness benchmark item. |
-
-| Android Phase3 M2 guidance voice coexistence | BASELINE PASS â€” v0.3.1 physically verified STT recognition + audible TTS while KNSDK guidance remained active. Direct overlap/preemption by an actual Kakao navigation prompt is not yet physically verified and is carried into M3. |
-
-| Android Phase3 M3 navigation-audio preemption | NOT OBSERVED / DEFERRED â€” no real overlap event was observed. No PASS or FAIL is inferred; revisit during later real-driving Phase3/Phase8 QA. |
-| Android Phase3 M4 local voice latency baseline | PASS â€” user samples: speech-endâ†’STT 147/123/138 ms. Video samples: mic-ready 87/77/73 ms; speech-endâ†’STT 111/142/130 ms; STTâ†’TTS audible 13/17/13 ms; speech-endâ†’audible TTS 124/159/144 ms. Six-sample STT mean â‰ˆ132 ms, range 111â€“147 ms. Local callback baseline only. |
-
-| Android Phase3 M5 user barge-in | PASS â€” v0.3.3 physical test confirmed active TTS stops immediately on a new voice action, the new phrase is recognized, and a new TTS acknowledgement plays. |
-
-| Android Phase3 M6 Android audio focus | PASS â€” v0.3.4 physical test confirmed background media ducked during ASRA TTS, recovered afterward, and ASRA TTS remained normal without competing media. Android Phase3 baseline gate is closed; advanced BT/call/background/noisy-cabin cases remain deferred to Phase8. |
-
-| Android Phase4 M1 safe Action Schema | PASS â€” v0.4.0 physical test showed ActionSchema v1.0, type=NAVIGATE_TO, destination_query=í’ê¸°ì—­, validation=VALID, and no navigation started. |
-| Android Phase4 M2 candidate resolution + confirmation guard | PASS â€” v0.4.1 physical evidence shows search=RESOLVED, candidate_count=5, proposed_candidate=í’ê¸°ì—­, confirmation=REQUIRED, execution=BLOCKED_M2, with real í’ê¸°ì—­ ranked first and no navigation started. |
-| Android Phase4 M3 confirmed navigation execution | PASS â€” v0.4.2 physical evidence confirms `í’ê¸°ì—­ìœ¼ë¡œ ê°€ì` + `ë„¤` starts real guidance to proposed í’ê¸°ì—­, while `ì•„ë‹ˆ` cancels and does not start guidance. |
-| Android Phase4 M4 address-form voice E2E | PASS â€” v0.4.2 physical evidence shows `ì¡°ì•”ë¡œ 72-39ê¹Œì§€ ì•ˆë‚´í•´ì¤˜` parsed to destination_query=`ì¡°ì•”ë¡œ 72-39`, resolved exact `ê²½ë¶ ì˜ì£¼ì‹œ ì¡°ì•”ë¡œ 72-39`, required confirmation, and `ë„¤` started real guidance to that address. |
-| Android Phase4 M5 standard-Korean command variants | PASS â€” v0.4.2 physical tests show both `ì˜ì£¼ì—­ ê°€ì¤˜` and `í’ê¸°ì—­ ê¸¸ ì•ˆë‚´í•´ì¤˜` resolve the intended station candidate, remain confirmation-gated, and `ì•„ë‹ˆ` cancels without navigation. |
-| Android Phase4 M6 hesitation/filler robustness | PASS â€” v0.4.3 physical test of `ìŒ... ê·¸... í’ê¸°ì—­ìœ¼ë¡œ ê°€ì` normalized to destination_query=`í’ê¸°ì—­`, resolved proposed_candidate=`í’ê¸°ì—­`, and retained confirmation=REQUIRED / execution=BLOCKED_M2. |
-| Android Phase4 M7 contextual location qualifier | PASS â€” v0.4.4 physical evidence shows ActionSchema v1.1 with clean destination_query + locality_hint, search=RESOLVED, intended station proposed, confirmation=REQUIRED, and execution=BLOCKED_M2. |
-| Android Phase4 M8 deterministic-parser boundary | OBSERVED / NO REGEX PATCH â€” v0.4.4 physical test produced destination_query=`ì˜ì£¼ì—­ ì¢€`, search=NO_CANDIDATE, confirmation=REQUIRED, execution=BLOCKED_M2. Safety held; this is the planned transition point to model-backed interpretation rather than another phrase-specific regex patch. |
-| Android Phase4 M9 Model Interpreter v1 | PASS â€” AWS live verification passed, and v0.4.5 physical-device evidence shows MODEL_BACKEND pending â†’ ActionSchema v1.1 NAVIGATE_TO destination_query=`ì˜ì£¼ì—­` â†’ local validation=VALID â†’ Kakao search=RESOLVED â†’ proposed_candidate=`ì˜ì£¼ì—­` â†’ confirmation=REQUIRED / execution=BLOCKED_M2. CloudWatch at the same device-test window confirms GPT-5.6 Luna handled the physical calls (446 total tokens; 2,840 ms and 2,121 ms model latency), no escalation. No navigation started. |
-
-| Android Phase4 M10 model-backed confirmed navigation E2E | PASS â€” v0.4.5 physical evidence confirms remote model proposal â†’ local validator â†’ real Kakao ì˜ì£¼ì—­ candidate â†’ local `ë„¤` confirmation â†’ real KNSDK guidance start to ì˜ì£¼ì—­. Captured guidance showed ì˜ì£¼ì—­ route active (3.7 km / about 10 min). No rebuild was required, and the confirmation turn did not require an additional model interpretation. |
-
-| Android Phase4 M11 dialect speech robustness | PARTIAL PASS â€” user spoke `ì˜ì£¼ì—­ìœ¼ë¡œ ê°€ì´ì†Œ`, Android STT normalized it to `ì˜ì£¼ì—­ìœ¼ë¡œ ê°€ì„¸ìš”`; the model-backed pipeline still resolved destination_query=`ì˜ì£¼ì—­` and the real ì˜ì£¼ì—­ candidate with confirmation required. This proves speech-pipeline tolerance but not independent model-level dialect understanding. |
-
-| Android Phase4 M11 profanity robustness attempt 1 | INVALID / NOT GRADED â€” the dialect-test candidate was still pending. The profanity utterance was handled by the local confirmation state machine as confirmation=UNKNOWN / execution=BLOCKED_M3, so it did not exercise the Model Interpreter. CloudWatch showed no new model interpretation for this attempt; the last call before it was the dialect test. |
-
-| Android Phase4 M11 profanity/noise robustness | PASS â€” after clearing the prior pending candidate with local CANCEL, the clean retry `ì˜ì£¼ì—­ìœ¼ë¡œ ì¢€ ê°€ì ì´ ì”¨ë°œ` was STT-censored/normalized but sent through MODEL_BACKEND. The model returned destination_query=`ì˜ì£¼ì—­`; local validation and Kakao candidate resolution passed; confirmation remained required and execution blocked. CloudWatch confirms GPT-5.6 Luna NAVIGATE_TO, 449 total tokens, 3,319 ms, no escalation. |
-
-| Android Phase4 M11 slang-style command | PASS â€” v0.4.5 physical test of `ì˜ì£¼ì—­ ì°ì–´ì¤˜` was recognized as `ì˜ì£¼ì—­ ì°ì–´ ì¤˜`, entered MODEL_BACKEND, produced destination_query=`ì˜ì£¼ì—­`, resolved the real ì˜ì£¼ì—­ candidate, and remained confirmation=REQUIRED / execution=BLOCKED_M2. CloudWatch confirms GPT-5.6 Luna, 446 total tokens, 2,278 ms, no escalation. |
-
-| Android Phase4 M11 incomplete place name | PASS â€” first noisy STT attempt (`ì˜ì£¼ ìì´ ê°€ì¡±`) safely yielded NO_CANDIDATE; retry STT (`ì˜ì£¼ ìì´ê°€ ì¤˜`) entered MODEL_BACKEND, produced the non-fabricated partial query `ì˜ì£¼ ìì´`, and Kakao resolved 2 real candidates with `ì˜ì£¼ìì´ì‹œê·¸ë‹ˆì²˜ì•„íŒŒíŠ¸ (2026ë…„12ì›”ì˜ˆì •)` proposed first. confirmation=REQUIRED / execution=BLOCKED_M2. CloudWatch confirms two Luna NAVIGATE_TO calls (446 tokens / 2,638 ms and 566 tokens / 3,078 ms), no escalation. |
-| Android Phase4 gate | CLOSED PASS â€” safe natural-language ActionSchema, model-backed explicit-confirmation navigation, and all representative language categories required by the Phase4 execution plan have physical evidence. Literal dialect semantics remain not isolated because STT normalized the dialect. MASTER V1 natural-language waypoint/route modification remains an explicit carryover and is not claimed complete. |
-
-| Android Phase5 M1 toilet scenario implementation | IMPLEMENTED / CI PASS / AWS UPDATED / PHYSICAL PENDING â€” v0.5.0 adds FIND_TOILET, real nearby Kakao provider discovery, multi-destination driving ETA ranking by TIME, fastest candidate proposal, explicit local confirmation, and reuse of the existing KNSDK navigation path. GitHub Actions run 35529215101 PASS. |
-
-| Android Phase5 M1 v0.5.0 first physical result | FAIL (ACCESS SEMANTICS) / SAFETY PASS â€” `í™”ì¥ì‹¤ì´ ê¸‰í•´` correctly became FIND_TOILET and real ETA ranking ran, but the only proposed candidate was `ì•„ì¹´ë°ë¯¸ëª¨í…”`. A lodging match does not prove permission-free restroom access. confirmation=REQUIRED / execution=BLOCKED_P5_M1 prevented unsafe auto-navigation. |
-| Android Phase5 M1 v0.5.1 public/open-restroom filter | IMPLEMENTED / CI PASS â€” private-business matches are excluded and candidates require an explicit restroom/public-open signal before ETA ranking. Opening hours remain explicitly unverified; 24h/open-now verification is still OPEN. |
-
-| Android Phase5 Generic Scenario Resolver v0.5.2 | IMPLEMENTED / CI PASS / AWS UPDATED / PHYSICAL PENDING â€” model contract v1.3 uses RESOLVE_SCENARIO + generic goal/need/features/access/evidence/ranking instead of per-need executable actions. Android ScenarioExecutionPlanner compares required evidence with actual adapter capabilities and blocks confirmation/execution when evidence is missing. GitHub Actions run 35549248507 PASS; AWS stack UPDATE_COMPLETE and /health=200. |
-
-| Android Phase5 v0.5.2 physical attempt 1 | MODEL ERROR / ROOT CAUSE FIXED â€” both `í™”ì¥ì‹¤ì´ ê¸‰í•´` and `ê°ìíƒ• ë¨¹ê³  ì‹¶ë‹¤` reached MODEL_BACKEND but failed because OpenAI rejected the v1.3 Structured Outputs schema with `openai_invalid_json_schema`. Unsupported `uniqueItems` was removed from the provider schema and uniqueness moved to backend deterministic validation. CI 35550057709 + 35550081017 PASS; AWS redeployed. Retest can use the already-installed v0.5.2. |
-
-| Android Phase5 Generic Scenario Resolver v0.5.2 physical gate | PASS â€” restroom, food, and colloquial bodily-need utterances all became generic RESOLVE_SCENARIO plans. Real provider/ETA tools ran, while missing ACCESS_POLICY/OPEN_NOW or OPEN_NOW/FEATURE_MATCH/QUALITY correctly produced confirmation=NOT_ALLOWED and execution=BLOCKED_SCENARIO_EVIDENCE. No phrase-specific Android action was needed. |
-
-| Android Phase5 Evidence Broker foundation | IMPLEMENTED / CI PENDING / PHYSICAL PENDING â€” ScenarioEvidenceBroker separates verified facts from adapter capability, records provenance/status/time, and blocks confirmation until all required evidence is VERIFIED. v0.5.3 is the first physical broker gate. |
-
-| Android Phase5 Evidence Broker v0.5.3 physical gate | PASS â€” `í™”ì¥ì‹¤ ê¸‰í•´` physically showed evidence_verified=REAL_PLACE,FEATURE_MATCH,DRIVING_ETA and evidence_missing=ACCESS_POLICY,OPEN_NOW; confirmation=NOT_ALLOWED / execution=BLOCKED_SCENARIO_EVIDENCE. Generic hamburger and shopping requests were also interpreted without phrase-specific Android actions and remained safely evidence/candidate gated. |
-| Android Phase5 Official Restroom Evidence Provider v0.5.4 | PHYSICAL SAFE-BLOCK PASS â€” `í™”ì¥ì‹¤ ê¸‰í•´` produced one real routeable candidate (`ì¥ìˆ˜ê³ ì†ì£¼ìœ ì†Œ í™”ì¥ì‹¤`, ETA 991 s / 13,391 m), but `official_match=false`; only REAL_PLACE/FEATURE_MATCH/DRIVING_ETA were VERIFIED, ACCESS_POLICY/OPEN_NOW remained missing, confirmation=NOT_ALLOWED, execution=BLOCKED_SCENARIO_EVIDENCE. This proves fail-closed official-evidence gating, not a positive official match or completed toilet navigation. Correlated CloudWatch shows Lunaâ†’Terra RESOLVE_SCENARIO with 2,164 total tokens and 5,485 ms combined model interpretation latency. |
-| Android Phase5 authoritative-restroom candidate bridge v0.5.5 | PHYSICAL BRIDGE FAIL / SAFETY PASS â€” current locality resolved as ê²½ìƒë¶ë„ ì˜ì£¼ì‹œ ìƒë§ë™; 184 official rows and 179 currently-open eligible rows were found, but coordinate_resolved_count=0, so search=NO_ROUTEABLE_CANDIDATE, confirmation=NOT_ALLOWED and execution=BLOCKED_SCENARIO_NO_CANDIDATE. The official evidence path works; officialâ†’Kakao coordinate resolution did not. |
-| Android Phase5 official/Kakao address canonicalization v0.5.6 | PHYSICAL POSITIVE PRE-CONFIRMATION PASS â€” `í™”ì¥ì‹¤ ê¸‰í•´` resolved ê²½ìƒë¶ë„ ì˜ì£¼ì‹œ ìƒë§ë™, 184 official rows / 179 open rows / 40 probe rows / 40 coordinate lookups / 27 in-range resolved candidates; 15 verified routeable candidates were ranked. Proposed `ëŒ€ë°•ì‹œì¥ ë‚´ í™”ì¥ì‹¤`, ETA 356 s, 1,804 m, official_match=true, official_type=ê³µì¤‘í™”ì¥ì‹¤, all required evidence VERIFIED and evidence_missing=NONE. Actual local confirmationâ†’KNSDK navigation remains pending. |
-| Android Phase5 v0.5.7 confirmation-control reachability | PHYSICAL PASS â€” voice button remains visible after evidence/candidate output; diagnostics are bounded/scrollable. |
-| Android Phase5 toilet confirmed navigation E2E | PASS â€” after Android STT eventually recognized local `ë„¤`, the already-bound evidence-complete `ëŒ€ë°•ì‹œì¥ ë‚´ í™”ì¥ì‹¤` candidate was accepted and real KNSDK guidance started to it. This closes the toilet scenario E2E path. |
-| Android short-confirmation STT reliability | OPEN / ROBUSTNESS â€” `ë„¤` needed roughly three attempts in the observed run and varied with pronunciation/intonation/voice characteristics. Once recognized, local confirmation and navigation were correct. Do not claim first-try/100% STT reliability; improve multi-hypothesis confirmation handling and re-test. |
-| Android short-confirmation STT robustness v0.5.8 | PHYSICAL PARTIAL â€” first `ë„¤` attempt still returned no-match; pending confirmation remained preserved; second attempt recognized `ë„¤`, produced confirmation=ACCEPTED / execution=DISPATCHED_SCENARIO, and real KNSDK guidance started. Multi-hypothesis/state-preservation logic is correct, but first-try one-syllable capture remains unreliable. |
-| Android explicit-confirmation phrase robustness v0.5.9 | PHYSICAL PASS â€” `ì•ˆë‚´í•´ì¤˜` was recognized as `ì•ˆë‚´í•´ ì¤˜`; confirmation=ACCEPTED / execution=DISPATCHED_SCENARIO; real KNSDK guidance started to the bound `ëŒ€ë°•ì‹œì¥ ë‚´ í™”ì¥ì‹¤` candidate. One-syllable `ë„¤` remains supported but first-try reliability is still a Phase8 benchmark item. |
-| Android Phase5 toilet scenario gate | CLOSED PASS â€” natural-language restroom need â†’ authoritative public/open evidence â†’ real Kakao coordinates â†’ real driving ETA ranking â†’ explicit local confirmation â†’ real KNSDK navigation has physical Android evidence. |
-| Android Phase5 FUEL-01 v0.5.10 | CLOSED PASS â€” fuel intent routed to FUEL; missing/invalid input blocked; 80 km + íœ˜ë°œìœ  readback and second-step confirmation produced CONFIRMED_USER_REPORTED, USER_REPORTED, 80000 m and vehicle_sensor_verified=false. Final diagnostic capture shows evidence_verified=RANGE_INPUT only, evidence_missing=REAL_PLACE,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA,OPEN_AT_ARRIVAL,REACHABILITY, confirmation=NOT_ALLOWED, execution=BLOCKED_SCENARIO_EVIDENCE. No station recommendation or navigation occurred. |
-| Android Phase5 FUEL-02 v0.5.11 | CLOSED PASS â€” physical device confirms EMPTY live policy registry yields reachability_state=UNKNOWN, reachability_status=UNVERIFIED, satisfied=null, reason=APPROVED_POLICY_REGISTRY_EMPTY; USER_REPORTED range remains the only verified fuel fact; provider/reachability requirements remain missing; confirmation=NOT_ALLOWED and execution=BLOCKED_SCENARIO_EVIDENCE. No recommendation/navigation occurred. CI run 35570681032 PASS. |
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíß4é:-jZ.¶›­–)Ş³R25$DU5B5DEU0 ¢22BÓöffÆ–æR&WVW7BÖ÷væW'6†—÷&VVçG&æ7’†&FVæ–ær(	B4õU$4RòDU5Bò4’52†&÷VæFVB’Â##bÓ’Ó#  ¤–×ÆVÖVçFF–öâ†VBc&S#ƒ##3ƒƒ3SCvc†#“SV3FV#†&Sƒ3f3“sv²¶fö7W6VB&÷fVææ6UÒ…„4UóUôseôCõ$UTU5EôõtäU%4„•ô„$DTä”äuõ$õdTää4RæÖB’â&—fFRW†6ÇW6—fRGFV×B÷væW'6†—æ÷rVæ6Æ÷6W2WfW'’6Æö6²÷&VFW"÷fÆ–FF–öâ×FW7B6VÓ²æW7FVBFÖ—B÷&VfÆ–v‡B&V¦V7G2v—F†÷WB÷WFW"×WFF–öâv†–ÆRW‡Æ–6—B–çfÆ–FF–öâ&VÖ–ç2VffV7F—fRâf–æÂFÖ—76–öâ÷&VfÆ–v‡B&WV—&W2Væ6†ævVBGFV×B÷&WVW7BöÆV6R÷7FFRöWfVçBWF†÷&—G’â÷W&F–öæÂW†6WF–öç2&WF—&RöæÇ’F†R7F–ÆÂÖ÷væVB6GW&VBGFV×C²6÷VçFW"W††W7F–öâ—2FW&Ö–æÂâW†7Bf–2÷76VEf–2&VB7FFW2ö6÷VçG2&VÖ–â&÷VæBæBFWF6†VBF–væ÷7F–72æWfW"6Æ–Ò7W'&VçBVÆ–v–&–Æ—G’âöÆ–7’—2Cõ$UTU5Eô$õTäD%•õc&à ¤W‡æFVB&WVW7BÖ&÷VæF'’7V—FS¢¢£#’52òd”Â¢¢‡&W6W'fVBBÓ“’¢£’52¢¢ÂæWrBÓ¢£52¢¢’âBÓ“2¢£b¢¢ÂBÓ“B¢£R¢¢ÂBÓ“R¢£#b¢¢ÂBÓ“r¢£#B¢¢Âö'6W'fW"¢£#¢£²6öÖ&–æVB7GVÂ¢£352òd”Â¢¢â7FF–2f÷&&–FFVâF—7F6‚÷&÷f–FW"öwV–Fæ6R÷v—ö–çBôgVVÂ66ã¢¢£ÖF6†W2¢£²æòÖ–ä7F—f—G’v—&–ærâv—D‡V"7F–öç2³3Ss3#sC3%Ò†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Ss3#sC3"“¢¢¥5T44U52¢¢–æ6ÇVF–ær&6¶VæB6öçG&7G2ÂæG&ö–BVæ—B6öçG&7G2ÂFV'Vr6ö×–ÆF–öâæB'F–f7BWÆöBà ¥fW'6–öâ&VÖ–ç2ãRã#ö6öFSSâWFöÖF–2'F–f7B—24’'’×&öGV7BöæÇ“²æòÆö6Â²Â–ç7FÆÂ÷"‡—6–6ÂWf–FVæ6RâæòÆ—fR–çFVw&F–öâÂ7–æ2ÆææW"Â&÷WFV&ÆRÖf—‡GW&R&÷fÂÂ&÷f–FW"÷&÷WFR6ÆÂÂ7F—fR×WFF–öâ÷"gVVÂ7F—fF–öââsbÔ5D•dRôsbÔU„T2õTã²6ÖRÖ6öçFW‡BöFöÖ–6—G’Tå$õdTâà ¢22BÓ÷7BÔBÓ“’&WVW7BÖ÷væW'6†—VF—B(	B4ôÕÄUDS²–×ÆVÖVçFF–öâ÷FW7G2äõB%TâÂ##bÓ’Ó#  ¥&Wf–WvVBBÓ“’6÷W&6R÷FW7G2÷&÷fVææ6RæB7W'&VçBö'6W'fW"öæf–vF–öâv–ç7BF†R&WVW7BÖ&÷VæF'’6öçG&7G2âW†—7F–ærBÓ“’’ÂBÓ“2bÂBÓ“BRÂBÓ“R#bÂBÓ“r#BæBö'6W'fW"#52&W7VÇG2†6öÖ&–æVB#’æB4’3Ss#ccc#sR5T44U52&R&W6W'fVC²æòFW7G2÷"4D²ÖWF†öG2vW&RW†V7WFVB–âBÓà ¥7FF–2VF—B–FVçF–f–W2öæRV&Æ–W"&W&WV—6—FRF†âÆ—fR–çFVw&F–öã¢&VVçG&çB6Æö6²÷&VFW"6V×2æBæW7FVBFÖ—76–öâ6âÆVfR7FÆRGFV×B&ÆRFòV&Æ—6‚DÔ•EDTBõdÄ”BVæÆW72W†7B7W'&VçB÷væW'6†——2&V6†V6¶VBgFW"V6‚6VÒæB–ÖÖVF–FVÇ’&Vf÷&RV&Æ–6F–öââF†R6VÆV7FVBæW‡B6Æ–6R—2öæÇ’öffÆ–æR÷væW'6†—†&FVæ–æræBfö7W6VB÷&Vw&W76–öâFW7G2VæFW"VF—B*s‚à ¤7W'&VçB2öæWr&÷f–FW"Wf–FVæ6R÷‡—6–6ÂWf–FVæ6Rõ4D²W†V7WF–öâ&RäõB&WV—&VB&Vf÷&RF†B6Æ–6RâæòæG&ö–Bö&6¶VæB–×ÆVÖVçFF–öâÂ&÷f–FW"÷6V&6‚÷&÷WFR6ÆÂÂ´åG&—"õb6öç7G'V7F–öâÂ²÷‡—6–6Âv÷&²Âu2÷6V7&WB7F–öâÂwV–Fæ6R×WFF–öâ÷"gVVÂ7F—fF–öâö67W'&VBà ¤sbÔ5D•dRôsbÔU„T2õTã²Æææ–æuöF—7F6ƒÖfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdc²4ÔUô4ôåDU…EõTå$õdTâæBFöÖ–6—G’Tå$õdTâ&VÖ–âà ¢22BÓ“’æòÖF—7F6‚wV&FVBôÄô4Â&WVW7B&÷VæF'’(	B4õU$4RòDU5Bò4’52†&÷VæFVB’Â##bÓ’Ó#  ¤–×ÆVÖVçFF–öâ†VBs6#v&6V3#FCC6V3#fSv6f#†&f&3&Cv6C6Vc6²¶fö7W6VB&÷fVææ6UÒ…„4UóUôseôC“•õ$UTU5Eô$õTäD%•õ$õdTää4RæÖB’âF†RW‡Æ–6—BöffÆ–æR7–çF†WF–2ÖöæÇ’6ö÷&F–æF÷"&—fFVÇ’—77VW266Æ"Bôòö6öæf–rõ2vVæW&F–öâgFW"7F&ÆRwV&FVBGvò×&VBÆ–æVvR÷&VfW&Væ6R6†V6·2æBW†—7F–ærBÓ“2ôBÓ“BôBÓ“RôBÓ“rFÖ—76–öââ—B÷vç2âW†VÖW&Â–â×&ö6W72ö'6W'fW"÷G&—÷&÷WFRÆV6RÂW†7BG—VB÷F–öç2æBf–æ—FRÖöæ÷Föæ–2FVFÆ–æRâFVfVÇBö7W'&VçBöÆ—fRÖöFW2&V¦V7Bâæò4D²ö&¦V7B—2&WF–æVBÂæò6ÆÆW"&W7VÇB7&VFW2WF†÷&—G’æB&VfÆ–v‡B†2æòF—7F6‚†öö²à ¤fö7W6VBBÓ““¢¢£’52òd”Â¢¢âBÓ“3¢¢£b52òd”Â¢¢âBÓ“C¢¢£R52òd”Â¢¢âBÓ“S¢¢£#b52òd”Â¢¢âBÓ“s¢¢£#B52òd”Â¢¢âö'6W'fW#¢¢£#52òd”Â¢¢â6öÖ&–æVB–ææVBÕ4D²†&æW73¢¢£#52òd”Â¢¢â&V¦V7F–öâÂWfW'’g&÷¦Vâ–çfÆ–FF–öâWfVçBÂæò&Wf—fÂÂæWvW"ÖvVæW&F–öâ&WF—&VÖVçBÂFVW÷væW'6†—öçF’×F×W"ÂWVÂ×fÇVR&VfW&Væ6R&WÆ6VÖVçBÂFVFÆ–æRVFvW2Âw&öær÷væW"Â–çFW&ÆVf–ær÷&VVçG&æ7’æB6æ—F—¦F–öâ76VBà ¤æWrÖf–ÆR7FF–266ã¢¢£f÷&&–FFVâF—7F6‚Ö6ÆÂÖF6†W2¢£²Æææ–æuöF—7F6ƒ×G'VV'6VçC²æòÖ–ä7F—f—G’&VfW&Væ6Râv—D‡V"7F–öç2³3Ss#ccc#sUÒ†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Ss#ccc#sR“¢¢¥5T44U52¢¢âfW'6–öâ&VÖ–ç2ãRã#ö6öFSSâ4’FV'Vr'F–f7B—2v÷&¶fÆ÷r'’×&öGV7BöæÇ“²æòÆö6Â²Â–ç7FÆÆF–öâÂ‡—6–6ÂFW7BÂ&÷f–FW"÷&÷WFR6ÆÂÂ&6¶VæB&V†f–÷"6†ævRÂu2÷6V7&WG2ÂwV–Fæ6R×WFF–öâ÷"gVVÂ7F—fF–öâö67W'&VBà ¥&W7VÇB—2”åUEôDÔ•EDTFò$TdÄ”t…EõdÄ”EôD”täõ5D”5ôôäÅ–Âæ÷BÆææ–ær÷&V6öÖÖVæFF–öâöW†V7WF–öâ&VF–æW72â×&VÖ–â7F—2æöâÖ&—F†ÖWF–2F–væ÷7F–2ÖWFFFâ4ÔUô4ôåDU…EõTå$õdTæÂFöÖ–6—G’Tå$õdTâÂsbÔ5D•dRôsbÔU„T2õTâÂÆææ–ærfÇ6RæBgVVÂ×WFF–öâöW†V7WF–öâôdb&VÖ–ââG'W7FVBÆ—fR–çFVw&F–öâÂ7W'&VçBö&÷fVB2Â–æFWVæFVçB"õbÖV6†æ–72ö6ÆÆ&6·2Â&÷WFR÷‡—6–6ÂWf–FVæ6RæB–çFW'&WFF–öâ&VÖ–âFVfW'&VBà ¢22BÓ“‚÷7BÔBÓ“r&WVW7BÖ&÷VæF'’VF—B(	B4ôÕÄUDS²–×ÆVÖVçFF–öâ÷FW7G2äõB%TâÂ##bÓ’Ó#  ¥&Wf–WvVBW†7BÖ–âfC6sF3###SvcSFFSSƒ#V3cCSC#sƒ#c&fâ´BÓ“‚VF—EÒ…„4UóUôseõõ5EôC“uõ$UTU5Eô$õTäD%•ôTD•BæÖB’6VÆV7G2öæÇ’wV&FVB–Ö×WF&ÆRôÄô4Â–çWB÷&WVW7BÖvVæW&F–öâ÷&VfÆ–v‡B÷W&ÖæVçBÖ–çfÆ–FF–öâ6ö÷&F–æF÷"v—F‚¦W&òF—7F6‚â7W'&VçB2ÂæWr&÷f–FW"Wf–FVæ6RæB‡—6–6ÂWf–FVæ6R&RäõB&WV—&VB&Vf÷&RF†BöffÆ–æR6Æ–6Râ7–çF†WF–2f—‡GW&W2&VÖ–âFW7BÖöæÇ“²ç’ÆFW"&VÂ4D²6ÆÂæVVG26W&FRWF†÷&—¦F–öâà ¥7FF–2f–æF–æw3¢6æ6†÷B–çfÆ–FF–öâ6â&W6WBgFW"æWvW"6GW&S²F†RVçfVÆ÷RÆöæRöÖ—G2FÖ—76–öâf7G3²Gvò×&VBfÇVR6ö×&—6öâöÖ—G2G&—÷&÷WFR&VfW&Væ6R–FVçF—G“²6öæf–r&÷VæB×G&—6â72v—F‚–æ6ö×ÆWFR&WVW7B÷F–öç3²V&Æ–2öffÆ–æR&W7VÇG2æB6÷–VB&VBÖöæÇ’Æ—7G2&Ræ÷B&—fFR–Ö×WF&ÆR&WVW7B6&–Æ—F–W2âF†W6R&RgWGW&RÖ6öç7VÖW"&WV—&VÖVçG2Âæ÷BæWvÇ’W†V7WFVBf–ÇW&W2÷"&V÷Væ–ær&–÷"52âW†7B6÷W&6R÷FW7B&Æö'2ÖF6†VB&VÖ÷FRÖ–ã²öff–6–Â&÷WF–ær&VfW&Væ6W2æB–ææVB6Æ76W2æ¦"†6‚öFW67&—F÷'2vW&R–ç7V7FVBv—F†÷WB4D²W†V7WF–öâà ¤gWGW&RFW7G2&RVF—B*s¢wV&FVB÷6—F—fRöæVvF—fRFÖ—76–öâÂFVW÷væW'6†—æBçF’Öf÷&vW'’ÂW†7B÷F–öç2÷öÆ–6–W2ÂWVÂ×fÇVR&VfW&Væ6R&WÆ6VÖVçG2ÂÆÂW&ÖæVçB–çfÆ–FF–öç2–æ6ÇVF–ærå’Æö6F–öâÂÖöæ÷Föæ–2FVFÆ–æRVFvW2Â6W&–Æ—¦VB÷&VVçG&çB6†V6·2Â6æ—F—¦F–öâöæò&—F†ÖWF–2æB¦W&òF—7F6‚ÇW2W†—7F–ær&Vw&W76–öç2âäõB%Tâ†W&RâæòæG&ö–Bö&6¶VæB–×ÆVÖVçFF–öâÂFW7G2Â4’ô²'V–ÆBÂ‡—6–6ÂFW7B÷"&÷f–FW"6ÆÂW&f÷&ÖVB'’F†—2VF—Bà ¤BÓ“r#BÂBÓ“2bÂBÓ“BRÂBÓ“R#bæBö'6W'fW"#&–÷"52†6öÖ&–æVB"’æB4’3Ss“ƒSScR5T44U52&VÖ–âVæ6†ævVBâfW'6–öâãRã#ö6öFSSâsbÔ5D•dRôsbÔU„T2õTã²Æææ–ærfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdc²4ÔUô4ôåDU…EõTå$õdTã²FöÖ–6—G’Tå$õdTââ7GVÂö'6W'fW"÷&WVW7B–çFVw&F–öâæB"õbö6ÆÆ&6²÷‡—6–6ÂÆææ–ærWf–FVæ6R&VÖ–âFVfW'&VBWfVâgFW"æW‡B×6Æ–6RöffÆ–æR52à ¢22BÓ“röffÆ–æR–Ö×WF&ÆR2ÖWf–FVæ6RFÖ—76–öâ(	B4õU$4RòDU5Bò4’52†&÷VæFVB’Â##bÓ’Ó#  ¤–×ÆVÖVçFF–öâ†VC¢S“fCvCCƒƒf#SfC#c†63cFCcS6fV&Fâ´fö7W6VB&÷fVææ6UÒ…„4UóUôseôC“uôôddÄ”äUõ5ôDÔ•54”ôåõ$õdTää4RæÖB’à ¤–×ÆVÖVçFVB6÷–VB66Æ"÷&÷fVææ6R2Wf–FVæ6R(i"W†7BöffÆ–æR66÷RÂvVæW&F–öâÂæÖW76VB–FVçF—G’ÂVçG&æ6RÂF–W6VÂôö–Å7BÂfÆ–F—G’æB7W÷'FVB×F&vWB6†V6·2(i"Væ6†ævVBBÓ“2&÷VæB×G&—(i"–Ö×WF&ÆR66Æ"ÖöæÇ’5ôDÔ•EDTEôD”täõ5D”5ôôäÅ–Â÷"FWFW&Ö–æ—7F–2G—VB&V¦V7F–öââæò4D²÷&÷f–FW"ö&¦V7B—2&WF–æVBæBæò7W'&VçBöÆ—fRF‚W†—7G2à ¤f—F†gVÂBÓsBôBÓsrôBÓs’&6†—fRfÇVW2&VÖ–â†—7F÷&–6ÂæB–æ6ö×ÆWFS¢FW7F–æF–öåG—Rö–æFö÷"&RäõEõ$T4õ$DTC²&W7VÇB5õD$tUEôU…DTå4”ôåõTå5Uõ%DTFâ6W&FR6ö×ÆWFR7–çF†WF–2f—‡GW&R&W7VÇC¢5ôDÔ•EDTEôD”täõ5D”5ôôäÅ–Âv—F‚Æææ–æröW†V7WF–öâWF†÷&—G’fÇ6Râæò6öÖÖöâ&÷f–FW"vVæW&F–öâv2f'&–6FVB7&÷72F†RF‡&VR†—7F÷&–6ÂW‡W&–ÖVçG2à ¤fö7W6VB27V—FS¢¢£#B52òd”Â¢¢âBÓ“3¢¢£b52òd”Â¢¢âBÓ“C¢¢£R52òd”Â¢¢âBÓ“S¢¢£#b52òd”Â¢¢âö'6W'fW#¢¢£#52òd”Â¢¢â6öÖ&–æVB–ææVBÕ4D²Æö6Â†&æW73¢¢£"52òd”Â¢¢â7FF–2¦W&òÆææ–ær÷&÷f–FW"ôu2÷6V&6‚÷v—ö–çBôgVVÂÖ7F—fF–öâ6†V6²÷fW"æWrf–ÆW3¢¢£ÖF6†W2¢¢à ¤v—D‡V"7F–öç2³3Ss“ƒSScUÒ†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Ss“ƒSScR“¢¢¥5T44U52¢£²ÖöFVÂ6öçG&7G2ÂæG&ö–BVæ—B6öçG&7G2ÂWFöÖF–2FV'Vr6ö×–ÆF–öâæB'F–f7BWÆöB52â'F–f7B5$ÖFV'Vr×cãRã#Â”Bc“33S#fÂC‚ÃS#RÃ“#r'—FW2ÂF–vW7B6†#Sc¦cC&33F3S6CvCC“#SfC†SccCfFC#ƒfSC63C†c3c“ƒcS†FCf&VFÂ—24’'’×&öGV7BöæÇ’à ¥fW'6–öâ&VÖ–ç2ãRã#ö6öFSSâæò&6¶VæB6†ævRÂ'VçF–ÖR–çFVw&F–öâÂÆö6ÂÖ¶W’'V–ÆBÂ–ç7FÆÆF–öâÂ‡—6–6ÂFW7BÂ&÷f–FW"÷&÷WFR6ÆÂÂ7F—fR×WFF–öâ÷"gVVÂ7F—fF–öâö67W'&VBâF†—26Æ÷6W2öffÆ–æR2FÖ—76–öâÖV6†æ–72öæÇ’â7W'&VçB27V—6—F–öâ÷&WVW7B&–æF–ærÂ"õbÖV6†æ–72Â6ÖRÖ6öçFW‡B–çFW'&WFF–öâæBW†V7WF–öâ&VÖ–âõTââsbÔ5D•dRôsbÔU„T2õTâà ¢22BÓ“b÷7BÔBÓ“RVÆ–f–VBÕ2FÖ—76–öâVF—B(	B4ôÕÄUDS²–×ÆVÖVçFF–öâ÷FW7G2äõB%TâÂ##bÓ’Ó#  ¥&Wf–WvVBW†7BÖ–â–Cf&–&S““CVf6#–VC3#–SsSfCvScf6â´BÓ“bVÆ–f–VBÕ2VF—EÒ…„4UóUôseõõ5EôC“UõTÄ”d”TEõ5ôDÔ•54”ôåôTD•BæÖB’&V6öæ6–ÆW2BÓsBôBÓsrôBÓs’æBBÓ“âäBÓ“RÂ–ç7V7G2W†—7F–ær&÷f–FW"W‡G&7F–öâ÷66Æ"ÖöFVÇ2÷FW7G2æBFVf–æW2F†RÖ–æ–×VÒ2&V6÷&BÂf–ÇW&R6Æ76W2æBgWGW&RFW7BÖG&—‚à ¥fW&F–7C¢W†—7F–ær†—7F÷&–6ÂWf–FVæ6RÇW2W‡Æ–6—FÇ’7–çF†WF–2f—‡GW&W27Vff–6Rf÷"F†RæW‡BöffÆ–æRFÖ—76–öâFFW"÷FW7G3²æWr&÷f–FW"7V—6—F–öâ&Vf÷&RF†BF6²—2äõB&WV—&VBâf—F†gVÂ†—7F÷&–6Â2&VÖ–ç2–æ6ö×ÆWFR†FW7F–æF–öåG—Rö–æFö÷"æ÷B&V6÷&FVB’Â6ò—B—2æVvF—fRö–æ6ö×ÆWFRf—‡GW&RÂæ÷BæWr÷6—F—fR7W'&VçB2âF†RöÆB6×ÆRæB—G2&÷VæFVB‡—6–6Â52&R&W6W'fVBà ¥fW&–f–6F–öâ–âF†—2v÷&²—2Fö7VÖVçB÷7FF–26öç6—7FVæ7’öæÇ’âæòæG&ö–Bö&6¶VæBFW7G2Â4D²W†V7WF–öâÂ4’ô²'V–ÆBÂ‡—6–6ÂFW7BÂ&÷f–FW"÷6V&6‚÷&÷WFR6ÆÂ÷"–×ÆVÖVçFF–öâW&f÷&ÖVBâVF—B*s—2F†RgWGW&RFW7BFVf–æ—F–öâÂæ÷BW†V7WFVBWf–FVæ6RâBÓ“2bÂBÓ“BRÂBÓ“R#bæBö'6W'fW"#&–÷"526÷VçG2&VÖ–â†—7F÷&–6Âà ¤sbÔ5D•dRôsbÔU„T2õTã²fW'6–öâãRã#ö6öFSSVæ6†ævVC²Æææ–æuöF—7F6ƒÖfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdbâ6ÖRÖ6öçFW‡BÂ7F—fRÖ&6VÆ–æRWV—fÆVæ6RæB4D²FöÖ–6—G’&VÖ–âVç&÷fVâà ¢22BÓ“RöffÆ–æR&÷WFRÖ6öæf–wW&F–öâ&V6öç7G'V7F–öâ(	B4õU$4RòDU5Bò4’52†&÷VæFVB’Â##bÓ’Ó#  ¤–×ÆVÖVçFF–öâ†VC¢C3v3“–f3&SV#cSCsV#VSS&fSv33sF&3&â´fö7W6VB&÷fVææ6UÒ…„4UóUôseôC“Uõ$õUDUô4ôäd”uU$D”ôåõ$T4ôå5E%T5D”ôåõ$õdTää4RæÖB’à ¤–×ÆVÖVçFVBöæÇ’6÷–VB66Æ"÷&VB×7FFR6öæf–wW&F–öâ(i"äUr&VÂ–ææVB´å&÷WFT6öæf–wW&F–öâöæW7FVBö&¦V7G2(i"W†7B7W÷'FVBvWGFW"&÷VæB×G&—Â÷"f–ÂÖ6Æ÷6VB&V¦V7F–öââ&WV—&VBF÷ÖÆWfVÂf–VÆG2×W7B&RdÅTS²ÆÂF÷öæW7FVBVçV×2W6RVæ—VRW†7B–ææVBFö¶Vç3²çVÆÆ&ÆRg&V–v‡B÷&VfW'&VB&VçG2&WV—&R6öç6—7FVçB'6VçB6†–ÆG&Vã²WFöæöÖ÷W2—2&WV—&VC²&VfW'&VBW‡G&&W6W'fW2çVÆÂöV×G’öæöæV×G’âW6T×VÇF•&÷WFR÷&–÷&—G’öfö–B&R6÷–VBWf–FVæ6RöæÇ’Âv—F‚æòG&—÷&WVW7BW6Rà ¤fö7W6VB&VÂÕ4D²BÓ“R7V—FS¢¢£#b52òd”Â¢¢âBÓ“2&Vw&W76–öç3¢¢£b52òd”Â¢¢âBÓ“B&Vw&W76–öç3¢¢£R52òd”Â¢¢âö'6W'fW"&Vw&W76–öç3¢¢£#52òd”Â¢¢â7FF–2f÷&&–FFVâ´åG&—÷Æææ–æröwV–Fæ6R÷6V&6‚÷&÷f–FW"ô÷–æWB÷v—ö–çBôgVVÂÖ6ÆÂ6†V6³¢¢£ÖF6†W2¢¢à ¤–æ—F–Âv—D‡V"7F–öç2'Vâ³3Ss#scccÒ†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Ss#sccc’¢¤d”ÄTB¢¢öâF‡&VRW‡&W76–öâÖ&öG’V&Ç’&WGW&ç2&V¦V7FVB'’F†R&W÷6—F÷'’¶÷FÆ–â6ö×–ÆW"âF†R&Æö6²Ö&öG’ÖöæÇ’6ö×F–&–Æ—G’f—‚&W6W'fVBfö7W6VB#bó#b52â6÷'&V7FVBÖ†VB'Vâ³3Ss#c“3•Ò†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Ss#c“3’“¢¢¥5T44U52¢£²ÖöFVÂ6öçG&7G2ÂæG&ö–BVæ—B6öçG&7G2ÂWFöÖF–2FV'Vr6ö×–ÆF–öâæB'F–f7BWÆöB52â'F–f7B5$ÖFV'Vr×cãRã#Â”Bcƒƒ33fÂC‚ÃSÃs“'—FW2ÂF–vW7B6†#Sc¦3s##sS#366cCsCS#sVfVfFCCCC#6V&cc3#VCS6&F#“c3##VFf&6FFSƒfÂ—2v÷&¶fÆ÷r'’×&öGV7BöæÇ’âæòfW'6–öâ'V×ÂÆö6Â²Â–ç7FÆÂÂ‡—6–6ÂFW7BÂ&÷f–FW"÷&÷WFR6ÆÂÂ7F—fR×WFF–öâ÷"gVVÂ7F—fF–öâö67W'&VBà ¥fW'6–öâ&VÖ–ç2ãRã#ö6öFSSâF†—26Æ÷6W2öæÇ’öffÆ–æR7W÷'FVB6öæf–wW&F–öâ&V6öç7G'V7F–öââ6W'fW"ÖVffV7F—fR÷F–öç2Â2Â&WVW7BvVæW&F–öâÂ"õbÆææ–ærÂ6ÖRÖ6öçFW‡B–çFW'&WFF–öâæBW†V7WF–öâ&VÖ–âõTâõTä´äõtââsbÔ5D•dRôsbÔU„T2õTã²Æææ–ærfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdbà ¢22BÓ“BöffÆ–æR&–Ö'’×&÷WFRò6öçfW'6–öâ(	B4õU$4RòDU5Bò4’52†&÷VæFVB’Â##bÓ’Ó#  ¤–×ÆVÖVçFF–öâ†VC¢SfC†#S†3ffSSƒ63fSScfScƒ63Sf&–SFâ´fö7W6VB&÷fVææ6UÒ…„4UóUôseôC“Eôõ$”t”åô4ôådU%4”ôåõ$õdTää4RæÖB’à ¤–×ÆVÖVçFVBöæÇ’6÷–VB×66Æ"F÷V&ÆR´DT2Fò–çB´DT2&W&W6VçFF–öâFFW"â&÷F‚†W2&WV—&RdÅTRÂf–æ—FRfÇVW2æB6Æ÷6VBÔ–çB&ævR&Vf÷&RæBgFW"W‡Æ–6—BæV&W7B÷F–W2×FòÖWfVâÖF‚ç&–çF²–çB6öçfW'6–öâö67W'2öæÇ’gFW"–çFVw&Â÷&ævRwV&G2ÂföÆÆ÷vVB'’W†7B&6²Ö6öçfW'6–öâæBÃÓãRçVÖW&–26ö÷&F–æFR×Væ—BW'&÷"&÷VæBW"†—2âæò6Æ×Â6GW&F–öâÂF—&V7BG'Væ6F–öâ÷"fÆÆ&6²W†—7G2âöÆ–7’—2ôÄô4Â´DT5ôDõT$ÄUõDõô”åEõD”U5ôUdTåõc²W†7B6ö÷&F–æFW2&R'6VçBg&öÒ6æ—F—¦VB÷WGWBà ¤fö7W6VBò7V—FS¢¢£R52òd”Â¢¢â&W6W'fVBBÓ“2&V6öç7G'V7F–öâ7V—FS¢¢£b52òd”Â¢¢âö'6W'fW"&Vw&W76–öç3¢¢£#52òd”Â¢¢â7FF–2f÷&&–FFVâ´åô’ô´åG&—÷Æææ–æröwV–Fæ6R÷6V&6‚÷&÷f–FW"ô÷–æWB÷v—ö–çBôgVVÂÖ6ÆÂ6†V6²÷fW"F†RæWrf–ÆW3¢¢£ÖF6†W2¢¢à ¤v—D‡V"7F–öç2³3Ss“ƒƒ#“EÒ†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Ss“ƒƒ#“B“¢¢¥5T44U52¢£²ÖöFVÂ6öçG&7G2ÂæG&ö–BVæ—B6öçG&7G2ÂWFöÖF–2FV'Vr6ö×–ÆF–öâæB'F–f7BWÆöB52â'F–f7B5$ÖFV'Vr×cãRã#Â”BcƒS3s“†ÂC‚ÃCƒ‚ÃsCB'—FW2Â&6†—fRF–vW7B6†#Sc¦s†6S†C3Sƒ6Sfc#FFcS–C†#CƒCCs3cs6c#c“SCƒSCcC#&6CC3cF#C““VÂ—2v÷&¶fÆ÷r'’×&öGV7BöæÇ’âæòfW'6–öâ'V×ÂÆö6Â²Â–ç7FÆÂÂ‡—6–6ÂFW7BÂ&÷WFR÷&÷f–FW"6ÆÂÂ7F—fR×WFF–öâ÷"gVVÂ7F—fF–öâö67W'&VBà ¥fW'6–öâ&VÖ–ç2ãRã#ö6öFSSâF†—26Æ÷6W2öæÇ’öffÆ–æR6÷–VBÔò&W&W6VçFF–öâÖV6†æ–72â67W&7’ög&W6†æW72ö†VF–æröF—&V7F–öâö6'&–vWv’öÆ–æ²6VÖçF–72Â6öæf–wW&F–öâõ2ÂÆææ–æræBW†V7WF–öâ&VÖ–âõTâ÷"Tä´äõtââsbÔ5D•dRôsbÔU„T2õTã²Æææ–ærfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdbà ¢22BÓ“2öffÆ–æR7W÷'FVBÔB&V6öç7G'V7F–öâ(	B4õU$4RòDU5Bò4’52†&÷VæFVB’Â##bÓ’Ó#  ¤–×ÆVÖVçFF–öâ†VC¢#VSƒv&V#vcSVVcc#S†6366Sc6F6&fc&†fâ´fö7W6VB&÷fVææ6UÒ…„4UóUôseôC“5õ5Uõ%DTEôEõ$T4ôå5E%T5D”ôåõ$õdTää4RæÖB’à ¤–×ÆVÖVçFVBöæÇ’66Æ"Öö'6W'fF–öâ×FòÖæWrÔ´åô’FFW"v—F‚W†7B7W÷'FVB&ö¦V7F–öâ&÷VæB×G&—æB6öç6W'fF—fR&V¦V7F–öââ—B†2æòT’öö'6W'fW"÷ÆææW"v—&–ærâ'fÆr4DµôåTÄÂ—2&V¦V7FVB&V6W6R6W&FVÇ’W†V7WFVB&VÂ–ææVB6öç7G'V7F÷"6†&7FW&—¦F–öâ6öæf—&×2çVÆÂ&WGW&ç2"¢&²V×G’Â"¢&ÂæB÷F†W"dÅTR7G&–æw2&RFÖ—GFVBöæÇ’gFW"W†7B&÷VæB×G&—âö”–BçVÆÂöV×G’÷fÇVRÂWfW'’–ææVBÆ–æ²öFW7F–æF–öâVçVÒfÇVRÂ–æFö÷"&VgW6ÂÂæöâÕdÅTR&WV—&VBf–VÆG2ÂÖ—6ÖF6‚Â6÷W&6R–Ö×WF&–Æ—G’Âö&¦V7B÷÷6—F–öâ–æFWVæFVæ6RæB6æ—F—¦VB÷WGWB&R6÷fW&VBà ¤Æö6Â&VÂã"ã‚Ö†÷Ff—ƒ&´åô’fö7W6VB7V—FS¢¢£b52òd”Â¢¢âW†—7F–ærö'6W'fW"&Vw&W76–öç3¢¢£#52òd”Â¢¢â7FF–2f÷&&–FFVâÆææ–ær÷6V&6‚öwV–Fæ6R÷&÷f–FW"ôgVVÂÖ6ÆÂ6†V6³¢¢£ÖF6†W2¢¢à ¤v—D‡V"7F–öç2³3Sscc##C5Ò†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Sscc##C2“¢¢¥5T44U52¢£²ÖöFVÂ6öçG&7G2ÂæG&ö–BVæ—BFW7G2ÂWFöÖF–2FV'Vr6ö×–ÆF–öâæB'F–f7BWÆöB52âF†R4’'F–f7B—2âVç&VÆFVBv÷&¶fÆ÷r'’×&öGV7BÂæ÷BÆö6ÂÖ¶W’÷"‡—6–6ÂWf–FVæ6RâæòfW'6–öâ'V×ÂÆö6Â²Â–ç7FÆÂÂ‡—6–6ÂFW7BÂ&÷WFR÷&÷f–FW"6ÆÂÂ7F—fR×WFF–öâ÷"gVVÂ7F—fF–öâö67W'&VBà ¥fW'6–öâ&VÖ–ç2ãRã#ö6öFSSâF†—26Æ÷6W2öæÇ’öffÆ–æR7W÷'FVBÔB&V6öç7G'V7F–öâÖV6†æ–72â†–FFVâ'&—fÂöÆ–æ²WV—fÆVæ6RÂòö6öæf–rõ2ÂÆææ–æræBÆÂW†V7WF–öâVÆ–f–6F–öç2&VÖ–âõTââsbÔ5D•dRôsbÔU„T2õTã²Æææ–ærfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdbà ¢22BÓ“"÷7BÔBÓ“&R×Æææ–ærVF—B(	B4ôÕÄUDS²–×ÆVÖVçFF–öâ÷FW7G2äõB%TâÂ##bÓ’Ó#  ¥&Wf–WvVBW†7BÖ–â“c#Cs#C3†CƒvcV3&&Ff#ssCC3vS#C&cVf&FÂcãRã#ö'6W'fW"öæf–vF–öâ÷FW7G2æBVæ6†ævVBV&Æ–2–ææVB"â´VF—EÒ…„4UóUôseõõ5EôC“õ4U$DUõÄää”äuôTD•BæÖB’&V6÷&G26÷W&6R&Æö'2Â†6†W2Â6öç7G'V7F÷"Wf–FVæ6RÂÆÂFVfW'&VBÆææ–ær6öçG&7G2æBF†R6–ævÆR–ÖÖVF–FRöffÆ–æRBÖFFW"6Æ–6Rà ¥7FF–2f–æF–æw2Âæ÷BW†V7WFVBFW7Bf–ÇW&W3¢66Æ"´åô’6öç7G'V7F–öâæ÷&ÖÆ—¦W2çVÆÂ%fÆrFò"¢&²G—VBFW7F–æF–öâöf–ÇFW"6WGFW'2W†—7C²ö'6W'fW"×&VF&ÆRÖçVÆÆ&ÆR6ö×ÆWFVæW72—2'&öFW"F†â6öç7G'V7F÷"FÖ—76–&–Æ—G’âf÷W'F‚Ö¶UG&—v—F…7F'B&wVÖVçB—274–BÂæ÷B6öæf–s²†—7F÷&–6Â‡—6–6ÂÖ&¶W"æÖ–ærFöW2æ÷BW7F&Æ—6‚6öæf–röFVfVÇBWf–FVæ6Rà ¤æòæG&ö–Bö&6¶VæBFW7BÂ4D²W†V7WF–öâÂ4’ô²'V–ÆBÂ‡—6–6ÂFW7B÷"&÷WFR÷&÷f–FW"6ÆÂ–âF†—2VF—BâgWGW&Rfö7W6VBBFW7G2&R*s²gWGW&RÆææ–ærFW7G2÷‡—6–6Â&÷VæF'’*s"&RäõBWF†÷&—¦VBæ÷râBÓ“—2&W6W'fVB2ö'6W'fF–öâÖVçfVÆ÷R‡—6–6Â52&÷VæFVC²æòF&vWB×&V6öç7G'V7F–öâ÷"—"ÖÖV6†æ–72526Æ–ÖVBà ¤BÓs’ôBÓƒ2ôBÓƒBôBÓƒ‚&÷VæFVB‡—6–6Â52ÂBÓƒbôBÓƒ’6÷W&6Rô4’æBBÓƒrôBÓ“'F–f7B52&VÖ–âVæ6†ævVBâV&Æ–W"TäD”är†VF–æw2&R†—7F÷&–6ÂâsbÔ5D•dRôsbÔU„T2õTã²Æææ–ærfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdc²VffV7F—fR6öçFW‡Bö†VF–ær÷F–ÖRö67W&7’Tä´äõtã²FöÖ–6—G’Tå$õdTâà ¢22BÓ“‡—6–6ÂcãRã#–Ö×WF&ÆRö'6W'fF–öâVçfVÆ÷R(	B52†&÷VæFVB’Â##bÓ’Ó#  ¥7FF–öæ'’f÷&Vw&÷VæB‡—6–6Â6×ÆRöâF†RfW&–f–VBcãRã#Æö6ÂÖ¶W’³ ¢Ò÷&F–æ'’FW7F–æF–öâwV–Fæ6R7F'FVBv—F‚W‡Æ–6—FÇ’æòv—ö–çC°¢Ò5$&VÖ–æVBf÷&Vw&÷VæFVC°¢ÒöæR&VBÖöæÇ’sbVçfVÆ÷R6GW&Rv2F¶VâgFW"7F—fRwV–Fæ6RæB&–Ö'’×&÷WFRö'6W'fF–öâvW&Rf–Æ&ÆRà ¤ö'6W'fVC ¢Òseô5D•dUôô%4U%dD”ôåôTådTÄõV°¢ÒÖöFSÔô%4U%dD”ôåôôäÅ–°¢Ò7FGW3Ôô%4U%dD”ôåô4EU$TF°¢Ò6F²ã"ã‚Ö†÷Ff—ƒ&°¢Ò6öçF–çV—G’$õTäBÂÆVæ6‚&–æF–ær5D%Eô$õTäC°¢ÒVæF–ærÆVæ6‚vVæW&F–öâäôäS²&÷VæBwV–Fæ6RvVæW&F–öâôÄô4Ã°¢ÒwV–Fæ6U÷7F'Eöö'6W'fVC×G'VV°¢ÒG&—æBvöÂ&VB7FFW2dÅTS°¢ÒvöÅöÖF6†W5öÆVæ6ƒ×G'VV°¢ÒF&vWE÷&ö¦V7F–öåö6ö×ÆWFS×G'VV°¢ÒF&vWEöW‡FVç6–öå÷7FFSÕ4DµôåTÄÆ°¢ÒW‡Æ–6—BÖV×G’ÆVæ6‚7F÷2G'VS°¢Òf–27FFR4DµôåTÄÂæB76VEf–27FFR4DµôåTÄÂÂ&÷F‚6÷VçG2Tä´äõtã°¢Òæõ÷v—ö–çEö&6—5öFÖ—GFVC×G'VV°¢Ò&÷WFRö¶W’&W6VçC°¢Ò&÷WFR6öæf–wW&F–öâ7FFRdÅTS°¢ÒÆVæ6‚&÷WFRÖ6öæf–wW&F–öâ&wVÖVçB7FFR4DµôåTÄÃ°¢Ò6öæf–wW&F–öåö6ö×ÆWFS×G'VV°¢Ò6öæf–wW&F–öåöÖF6†W5÷7F'C×G'VV°¢Ò&÷WFR&–÷&—G’òfö–B÷F–öç2òW6T×VÇF•&÷WFR&VB7FFW2dÅTS°¢Ò&–Ö'’×&÷WFR÷&–v–â&VB7FFRdÅTRæB÷&–v–åöf–æ—FS×G'VV°¢Ò&VÖ–âF—7Fæ6R7FFRdÅTRÂ&VÖ–åöF—7EöÓÓC3°¢Ò&VÖ–âF–ÖR7FFRdÅTRÂ&VÖ–å÷F–ÖU÷3Ó#c†°¢Ò†VF–æròÖV7W&VÖVçB×F–ÖRò67W&7’6VÖçF–72Tä´äõtã°¢ÒVffV7F—fUö6öçFW‡CÕTä´äõtæ°¢Ò6GW&U÷&ö¦V7F–öå÷7F&ÆS×G'VV°¢Ò6GW&Uö'&6¶WE÷7F&ÆS×G'VV°¢ÒVçfVÆ÷Uö6ö×ÆWFS×G'VV°¢Ò6æ6†÷Bæ÷B–çfÆ–FFVBÂ&V6öâäôäS°¢ÒFöÖ–6—G“ÕTå$õdTæ°¢ÒÆææ–æuöF—7F6ƒÖfÇ6V°¢Òö'6W'fW%ö×WFF–öåö6ÆÇ3Ó°¢ÒgVVÅöW†V7WF–öãÔôdfà ¥fW&F–7C¢&÷VæFVB‡—6–6Â52f÷"F†RBÓƒ’ö'6W'fF–öâVçfVÆ÷RâF†RFWf–6RFVÖöç7G&FVB6ö×ÆWFR7W÷'FVBF&vWBö6öæf–rö÷&–v–â6÷––æræBF†R7G&–7Bæò×v—ö–çBFÖ—76–öâf÷"F†—2öæRW‡Æ–6—FÇ’æò×v—ö–çB6W76–öâà ¥F†—2FöW2¢¦æ÷B¢¢VÆ–g’6W'fW"ÖVffV7F—fR&÷WFR6öçFW‡BÂ†–FFVâ'&—fÂöÆ–æ²WV—fÆVæ6RÂ4D²FöÖ–6—G’Â†VF–ær÷F–ÖRö67W&7’Â7W'&VçBÖ7F—fRÖ&6VÆ–æRWV—fÆVæ6RÂ6†&VBG&ff–2öÖöVæv–æRöFW'GW&R6öçFW‡BÂÆææ–ær6÷'&V7FæW72Â÷"W†V7WF–öâWF†÷&—G’à ¤sbÔ5D•dRôsbÔU„T2&VÖ–âõTââæòÆææ–ær÷&÷f–FW"6ÆÂÂwV–Fæ6R×WFF–öâÂv—ö–çB–ç6W'F–öâ÷"gVVÂW†V7WF–öâö67W'&VBà ¢22BÓ“æG&ö–BcãRã#Æö6ÂÖ¶W’²(	B%T”ÄBõ4”täEU$Rô%D”d5B52ò…•4”4ÂTådTÄõRTäD”ärÂ##bÓ’Ó#  ¤'V–ÆB6÷W&6S¢CCf6cƒvcccf&–6&cVC#“S“ƒV#f&fc†fà¥'VçF–ÖR–×ÆVÖVçFF–öâæ6W7F÷#¢fFcƒ“c#ff–VCFCƒcV#ƒs#VccS33cc&Ffà ¥fW&–f–VC ¢ÒfW'6–öäæÖRãRã#ÂfW'6–öä6öFRS°¢Ò%T”ÄB5T44U54eTÂò%T”ÄB52ò4”täEU$R53°¢Ò²6–væGW&R66†VÖRc"÷c252ÂöæR6–væW#°¢Ò²sÃ3Ãc#"'—FW3°¢Ò²4„Ó#SbdT$S$S“d#d#”ctSDC3„4#cTC3„$StdCdS4DcC“$Sd#sTcƒC””S„C“s“s°¢Ò–G6–rSsBÃƒS'—FW3°¢Ò–G6–r4„Ó#Sb43”$44D3dTc3SƒdtCc#cSC3tTCcS3dD#TCs##ƒtddƒcCCf°¢ÒWÆöFVB²¤•5$253°¢ÒÖæ–fW7B6¶vR6öÒç&–æ&÷w†öæSƒ’æ7&ÂfW'6–öäæÖRãRã#ÂfW'6–öä6öFRS°¢ÒBÓƒ’VçfVÆ÷RÖ&¶W'2&W6VçB–â6ö×–ÆVBDUƒ°¢Ò6–væW"6W'F–f–6FR4„Ó#Sbc#C#4$$dcS#DC“3cTSSsCtS#33”CƒTd““„S„”CSS3SCcdS#3–ÂÖF6†–ær&–÷"fW&–f–VBÆö6Â6–væW"Æ–æVvRà ¥F†R6–ævÆRBÓƒ’*sf÷&Vw&÷VæB7FF–öæ'’VçfVÆ÷R6×ÆR&VÖ–ç2TäD”ärà¤sbÔ5D•dRôsbÔU„T2&VÖ–âõTââÆææ–ærF—7F6‚ÂgVVÂv—ö–çB×WFF–öâæBgVVÂW†V7WF–öâ&VÖ–âôdbà ¢22BÓƒ’æG&ö–BcãRã#–Ö×WF&ÆR7F—fRö'6W'fF–öâVçfVÆ÷R(	B4õU$4Rò4’53²Äô4ÂÔ´U’äB…•4”4ÂTäD”ärÂ##bÓ’Ó#  ¥'VçF–ÖR–×ÆVÖVçFF–öâ†VC¢fFcƒ“c#ff–VCFCƒcV#ƒs#VccS33cc&FfâfW'6–öâãRã#ÂfW'6–öä6öFRSâ6÷W&6Rô4’&V6÷&C¢·cãRã#&÷fVææ6UÒ…„4UóUôseôäE$ô”EõcóUó#õ4õU$4Uô4•õ$õdTää4RæÖB’à ¤–×ÆVÖVçFVBæBfW&–f–VC ¢ÒW‡Æ–6—BdÅTRò4DµôåTÄÂò$TEôU%$õ"òTå5Uõ%DTB7FFW2æBF&vWBW‡FVç6–öâ7FFW3°¢ÒÆ÷76ÆW727W÷'FVBB&ö¦V7F–öâÂ–æ6ÇVF–ær&Ææ²öçVÆÂ–FVçF–f–W'2æBÆ–æ²öFW7F–æF–öâG—W3°¢Ò7G&–7BW‡Æ–6—BÖV×G’ÖÆVæ6‚æò×v—ö–çB&VF–6FR÷fW"f–2æB76VEf–3°¢Ò6ö×ÆWFR–ææVB&÷WFRÖ6öæf–wW&F–öâöæW7FVB&ö¦V7F–öâÂW6T×VÇF•&÷WFRæB&÷WFR&–÷&—G’öfö–B&–æF–æs°¢ÒW†7Bf–æ—FR&–Ö'’×&÷WFRF÷V&ÆR÷&–v–âæB–æFWVæFVçB&VÖ–äF—7B÷&VÖ–åF–ÖRF–væ÷7F–73°¢Ò–Ö×WF&ÆR6÷–VBVçfVÆ÷RÂÖÆö6ÂvVæW&F–öâöÖöæ÷Föæ–2'&6¶WBæB6V6öæB&ö¦V7F–öâ&VC°¢ÒfÇVRÖ&6VB–çfÆ–FF–öâÇW2&W6W'fVB7F–6·’Æ–fV7–6ÆR÷7F÷÷&W6WB÷7WW'6W76–öâ&V¦V7F–öã°¢Ò6æ—F—¦VBö'6W'fF–öâÖöæÇ’÷WGWBv—F‚¦W&ò×WFF–öâ÷Æææ–ærôgVVÂW†V7WF–öâà ¤Æö6Âfö7W6VBö'6W'fW"6ö×–ÆF–öâ÷FW7C¢#52â–ææVB´å4D²G—VBvWGFW"6ö×–ÆF–öã¢52â&6¶VæB&Vw&W76–öã¢Cs’52òd”Ââv—D‡V"7F–öç2'Vâ³3Sss33#“eÒ†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Sss33#“b“¢5T44U53²&6¶VæB6öçG&7G2ÂæG&ö–BVæ—B6öçG&7G2ÂFV'Vr²'V–ÆBæB'F–f7BWÆöBÆÂ52â'F–f7B5$ÖFV'Vr×cãRã#Â”Bcƒ##33CfÂC‚ÃCƒÃc#b'—FW2Â&6†—fR4„Ó#Sb“V#Cv#V“6C–#s&fSVcc6F3s##VS6#Sv#S–&SfSc–cs#–6&–S3ƒfà ¥F†R4’'F–f7B—2æ÷BÆö6ÂÖ¶W’÷"‡—6–6ÂWf–FVæ6RâæòÆææ–ærG&—÷&÷WFR÷&÷f–FW"6ÆÂÂwV–Fæ6R×WFF–öâÂv—ö–çB–ç6W'F–öâÂu2÷6V7&WB7F–öâ÷"gVVÂ7F—fF–öâö67W'&VBâBÓƒ‚&VÖ–ç2&÷VæFVB‡—6–6Â6öçF–çV—G’52öæÇ’âsbÔ5D•dRôsbÔU„T2õTã²†VF–ær÷F–ÖRö67W&7’æBVffV7F—fR6öçFW‡BTä´äõtã²FöÖ–6—G’Tå$õdTâà ¢22BÓƒ’÷7BÔBÓƒ‚FW6–vâöWf–FVæ6RVF—B(	B4ôÕÄUDS²–×ÆVÖVçFF–öâ÷FW7G2äõB%TâÂ##bÓ’Ó#  ¥fW&–f–VBÖ–â#cf#6#ƒ3#–33ƒ6–cS“fVC#ƒ““cS&Vc#C6&6²&V6öæ6–ÆVBBÓƒâäBÓƒ‚æB–ç7V7FVB7W'&VçBö'6W'fW"öæf–vF–öâ÷FW7G2ÇW2öff–6–ÂFö72æBF†RW†7B–ææVBT’"v—F†÷WBW†V7WF–ær—Bâ´VF—EÒ…„4UóUôseõõ5EôCƒ…ôäU…Eõ4Ä”4UôTD•BæÖB’&V6÷&G26÷W&6R&Æö'2Â"ö6Æ76W2æ¦"†6†W2Â&VÖ–æ–ær&VF–6FW2Â÷&FW&VBFWVæFVæ6–W2æBÖ–æ–×VÒgWGW&RFW7G2à ¥6VÆV7FVB¢&VBÖöæÇ’F&vWBö6öæf–wW&F–öâö÷&–v–âVçfVÆ÷R†&FVæ–ærâ7FF–2f–æF–æw3¢–æ6ö×ÆWFRF&vWB&ö¦V7F–öâÂ&Ææ²öçVÆÂæ÷&ÖÆ—¦F–öâÂ&–÷&—G’öfö–BÖöæÇ’&–æF–ærÂæò&WGW&æVB–Ö×WF&ÆRòôBö6öæf–rVçfVÆ÷RÂ76VEf–2æ÷BW6VB2æò×7F÷fWFòÂvWGFW"W'&÷'26öÆÆ6VB–çFòçVÆÂâF†W6R&R–çWB×&W6W'fF–öâv2Âæ÷BæWvÇ’W†V7WFVBFW7Bd”Â&W7VÇG2à ¤BÓs’ôBÓƒ2ôBÓƒBôBÓƒ‚&÷VæFVB‡—6–6Â52ÂBÓƒb4’52æBBÓƒr'F–f7B52&VÖ–â&W6W'fVBâV&Æ–W"TäD”är†VF–æw2&VÆ÷ræB–â&÷fVææ6R†—7F÷'’&R†—7F÷&–6ÂæB7WW'6VFVB'’F†V—"ÆFW"Wf–FVæ6Rà ¤æòæG&ö–Bö&6¶VæBFW7BÂ4’ô²'V–ÆBÂ‡—6–6ÂFW7BÂ&÷WFR÷&÷f–FW"6ÆÂÂu2÷6V7&WB7F–öâ÷"gVVÂ7F—fF–öâ–âF†—2VF—BâgWGW&RFW7G2æBöæRFVfW'&VB&VBÖöæÇ’VçfVÆ÷R6×ÆR&RVF—B*|*s(	3âsbÔ5D•dRôsbÔU„T2õTã²†VF–ær÷F–ÖRö67W&7’Tä´äõtã²FöÖ–6—G’Tå$õdTã²gVVÂ×WFF–öâöW†V7WF–öâôdbà ¢22BÓƒ‚‡—6–6ÂcãRã#Æ–fV7–6ÆR6öçF–çV—G’ÖÆ÷72&V¦V7F–öâ(	B52†&÷VæFVB’Â##bÓ’Ó#  ¥7FF–öæ'’‡—6–6Â66Væ&–òöâF†RfW&–f–VBcãRã#Æö6ÂÖ¶W’³ ¢Ò÷&F–æ'’æò×v—ö–çBwV–Fæ6Rv27F'FVC°¢Ò5$v2&6¶w&÷VæFVBöæ6Rv—F‚†öÖRæB&WGW&æVBöæ6S°¢Ò&W7VÖVBwV–Fæ6RöÆö6F–öâö'6W'fF–öç2vW&RÆÆ÷vVBFò'&—fS°¢ÒF†R&VBÖöæÇ’F–væ÷7F–2v2–çfö¶VBöæ6Rà ¤ö'6W'fVC ¢Òseô5D•dUõ4ä4„õEõ$ô$V°¢ÒÖöFSÕ$TEôôäÅ–°¢Ò7FGW3Ô$Äô4´TEôäõô5D•dUôuT”Dä4V°¢Ò6F²ã"ã‚Ö†÷Ff—ƒ&°¢Ò6öçF–çV—G•÷7FFSÔÄõ5B„ôÄô4Â–°¢Ò6öçF–çV—G•÷&V6öãÔ5D•d•E•õU4V°¢ÒÆVæ6…ö&–æF–æsÔäôäR„ôÄô4Â–°¢ÒVæF–ærÆVæ6‚vVæW&F–öâäôäS°¢Ò&÷VæBwV–Fæ6RvVæW&F–öâäôäS°¢Òö'6W'fF–öåövVæW&F–öãÓcr„ôÄô4Â–°¢ÒwV–Fæ6U÷7F'Eöö'6W'fVCÖfÇ6V°¢Ò7W'&VçB4D²G&—æBvöÂ&VÖ–æVB&VF&ÆS°¢Ò&÷WFRö¶W’÷&–÷&—G’öfö–B6öçFW‡B&VÖ–æVB&VF&ÆS°¢Ò&röÖF6†VB÷&–Ö'’×&÷WFR÷&öBÖ6öçFW‡BÆö6F–öâö'6W'fF–öç2vW&R&W6VçBgFW"&WGW&ã°¢Ò6GW&R'&6¶WB7F&ÆS°¢Ò†VF–æròÖV7W&VÖVçB×F–ÖRò67W&7’6VÖçF–72Tä´äõtã°¢ÒFöÖ–6—G’Tå$õdTã°¢Òö'6W'fW"×WFF–öâ6ÆÇ2°¢ÒgVVÂW†V7WF–öâôdbà ¥F†—2—2F†R–çFVæFVB&÷VæFVBæVvF—fR&ööc¢&W7VÖVB4D²G&—÷&÷WFRöÆö6F–öâf—6–&–Æ—G’FöW2æ÷B&W7F÷&RF†RÆ÷7BÆVæ6‚÷7F'Bö'6W'fW"WF†÷&—G’gFW"Æ–fV7–6ÆRvà ¦öÆEövVæW&F–öåö–çfÆ–FFVCÖfÇ6V—2æ÷BG&VFVB26öçF–çV—G’f–ÇW&R–âF†—2‡—6–6Â&÷Fö6öÂâæò&RÖvF–væ÷7F–26æ6†÷Bv26GW&VBÂ6òF†Bf–VÆB†Bæò&–÷"6æ6†÷BvVæW&F–öâFò&W÷'B–çfÆ–FFVC²F†RWF†÷&—FF—fR6öçF–çV—G’–æF–6F÷'2&RÄõ5B²7F–6·’&V6öâ²æòÆVæ6‚ö&÷VæBwV–Fæ6R&–æF–ær²wV–Fæ6R×7F'Bö'6W'fF–öâfÇ6Rà ¤sbÔ5D•dRôsbÔU„T2&VÖ–âõTââæòÆææ–ærÂ&÷f–FW"6ÆÂÂgVVÂ×WFF–öâ÷"W†V7WF–öâö67W'&VBà ¢22BÓƒræG&ö–BcãRã#Æö6ÂÖ¶W’²(	B%T”ÄBõ4”täEU$Rô%D”d5B52ò…•4”4ÂTäD”ärÂ##bÓ’Ó#  ¤'V–ÆB6÷W&6S¢V&Fc“s3S–C†&fFcS†V#&SsSc“F#Sc“3†CF3Fà¥'VçF–ÖR–×ÆVÖVçFF–öâæ6W7F÷#¢##“Cssf#3cCF†css#“3–33sFSƒ“33FV#C†à ¥fW&–f–VC ¢ÒfW'6–öäæÖRãRã#ÂfW'6–öä6öFRC“°¢Ò%T”ÄB5T44U54eTÂò%T”ÄB52ò4”täEU$R53°¢Ò²6–væGW&R66†VÖRc"÷c252ÂöæR6–væW#°¢Ò²sÃ#s‚ÃƒSB'—FW3°¢Ò²4„Ó#SbƒC3DCSƒ„S#3„3ƒ#d3ƒ3#ƒsSƒc”TTS43ƒs4#433dTCT“346°¢Ò–G6–rSsÃsSR'—FW3°¢Ò–G6–r4„Ó#SbCcCCC44stC“ccƒC#t4#„#ƒ„C“#d4ScƒCsCd$cƒ$T#Cƒƒ3#3DccSCV°¢ÒWÆöFVB²¤•5$253°¢ÒÖæ–fW7B6¶vR6öÒç&–æ&÷w†öæSƒ’æ7&ÂfW'6–öäæÖRãRã#ÂfW'6–öä6öFRC“°¢ÒBÓƒR6öçF–çV—G’Ö&¶W'2&W6VçB–â6ö×–ÆVBDUƒ°¢Ò6–væW"6W'F–f–6FR4„Ó#Sbc#C#4$$dcS#DC“3cTSSsCtS#33”CƒTd““„S„”CSS3SCcdS#3–ÂÖF6†–ær&–÷"fW&–f–VBÆö6Â6–væW"Æ–æVvRà ¥‡—6–6ÂÆ–fV7–6ÆRÖ6öçF–çV—G’FW7B&VÖ–ç2TäD”ärà¤sbÔ5D•dRôsbÔU„T2&VÖ–âõTââgVVÂ×WFF–öâöW†V7WF–öâ&VÖ–âôdbà ¢22BÓƒbæG&ö–BcãRã#ö'6W'fW"6öçF–çV—G’†&FVæ–ær(	B4’52òÄô4ÂÔ´U’äB…•4”4ÂTäD”ärÂ##bÓ’Ó#  ¤–×ÆVÖVçFF–öâ†VC¢##“Cssf#3cCF†css#“3–33sFSƒ“33FV#C†à¥fW'6–öã¢ãRã#ÂfW'6–öä6öFRC’à¥6÷W&6Rô4’&V6÷&C¢·cãRã#6÷W&6RæB4’&÷fVææ6UÒ…„4UóUôseôäE$ô”EõcóUó#õ4õU$4Uô4•õ$õdTää4RæÖB’à ¤–×ÆVÖVçFVBæB7–çF†WF–6ÆÇ’fW&–f–VC ¢ÒÆVæ6‚ÖGFV×BvVæW&F–öâwV&G2BÖ¶UG&—Â&÷WFR6ö×ÆWF–öâÂf–ÇW&RæB7F'B&÷VæF&–W3°¢ÒW†7B–â×&ö6W72G&—×&VfW&Væ6R&–æF–ærg&öÒÖæ–fW7BF‡&÷Vv‚ÖF6†–ær4D²7F'C°¢Ò7WW'6VFVB6ÆÆ&6·26ææ÷B÷fW'w&—FRÂ6ÆV"÷"6W'F–g’VæF–ær#°¢Ò7F–6·’Æ÷72gFW"Æ–fV7–6ÆRvÂ7F÷Â4D²&W6WBÂFVÆVvFRÖv6–væÂÂ76ö6–F–öâ6öçG&F–7F–öâæBVæW‡Æ–æVBG&—÷&÷WFR&WÆ6VÖVçC°¢ÒÆö6F–öâÇW2&WVFVB6GW&R6ææ÷B&W7W'&V7BÆ÷7B6W76–öã°¢ÒæWrÆVv—F–ÖFR÷&F–æ'’ÆVæ6‚÷7F'B6â&WVÆ–g’VæFW"æWrvVæW&F–öã°¢Ò&÷WFRöÆö6F–öâ÷&öw&W72WfVçG2–çfÆ–FFRF†RöÆBö'6W'fF–öâæBÆÆ÷r&Vg&W6†VB6GW&RöæÇ’–â6öçF–çV÷W6Ç’&÷VæB6W76–öã°¢ÒçVÆÆ&ÆRf–2÷76VEf–2æB†VF–ær÷F–ÖRö67W&7’&VÖ–âTä´äõtã°¢ÒFVÆVvFRf÷'v&F–ær&W6W'fVBæBö'6W'fW"×WFF–öâÖ6ÆÂ6÷VçB&VÖ–ç2¦W&òà ¥F†Rfö7W6VBö'6W'fW"7V—FR6öçF–ç2b66W2Â–æ6ÇVF–ærÆÂÖ–æ–×VÒBÓƒR*sr'&æ6†W2âv—D‡V"7F–öç2'Vâ³3Sc“CSSƒSCuÒ†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Sc“CSSƒSCr“¢¢¥5T44U52¢¢à¢ÒÖöFVÂ–çFW'&WFW"6öçG&7B7FW¢53°¢ÒæG&ö–BVæ—B6öçG&7B7FW¢53°¢ÒæG&ö–BFV'Vr²'V–ÆC¢53°¢Ò'F–f7BWÆöC¢53°¢Ò'F–f7B5$ÖFV'Vr×cãRã#Â–Bcs“c#3sƒÂ&6†—fR4„Ó#SbS33“fCV6c–cƒ“–6CV6CC6C–&V#s33svcf&&#cƒS“ƒF#SVVCf6à ¤æòÆö6ÂÖ¶W’²'V–ÆB÷6–væGW&RfW&–f–6F–öâ÷"‡—6–6ÂFW7B&ââF†R4’'F–f7B—2æ÷B&÷fVBf÷"F†R7&VFVçF–ÆVBFWf–6R66Væ&–òâBÓs’ôBÓƒ2ôBÓƒB&÷VæFVB‡—6–6Â52&VÖ–â&W6W'fVBâsbÔ5D•dRôsbÔU„T2&VÖ–âõTã²gVVÂW†V7WF–öâæBv—ö–çB×WFF–öâ&VÖ–âôdbà  ¢22BÓƒR÷7BÔBÓƒBFW6–vâöWf–FVæ6RVF—B(	B4ôÕÄUDS²–×ÆVÖVçFF–öâ÷‡—6–6ÂWf–FVæ6RäõB%TâÂ##bÓ’Ó#  ¥&Wf–WvVBÖ–â#fCf#Sƒ&3“CC–fScCS66##&63–v6cÂ7W'&VçBö'6W'fW"ö–çFVw&F–öâ÷FW7G2æBöff–6–Â–ææVB×fW'6–öâ&VfW&Væ6Râ6VR´BÓƒRVF—EÒ…„4UóUôseõõ5EôCƒEôäU…Eõ4Ä”4UôTD•BæÖB’à ¥7FF–26öçG&öÂÖfÆ÷rf–æF–æw3 ¢ÒÆ–fV7–6ÆRv(i"æWr&–Ö'’Æö6F–öâ(i"6GW&R6â&WGW&âô%4U%dD”ôåô4EU$TBv—F†÷WBæWr&÷VæBÆVæ6‚÷7F'C°¢Ò&WÆ6VÖVçBG&—&V¦V7F–öâ7F÷&W2F†R&WÆ6VÖVçBFö¶VâÂÆÆ÷v–ærÆFW"66WFæ6S°¢ÒW†—7F–ærÆ–fV7–6ÆRVæ—B66RFöW2æ÷B76W'B÷7BÖvÆö6F–öâö6GW&R&VgW6Â&Vf÷&R4D²&W6WC°¢ÒæòÆVæ6‚ÖGFV×BvVæW&F–öâ—276ö6–FVBv—F‚F†Rö'6W'fW"w27F'FVB6ÆÆ&6²à ¥F†W6R&R–ç7V7FVB6öFRF‡2Âæ÷BæWvÇ’W†V7WFVBd”Â&W7VÇG2âæòæG&ö–Bö&6¶VæBFW7BÂ4’'V–ÆBÂ²'V–ÆB÷"FWf–6RFW7B&â–âF†—2VF—BâW†—7F–ær&V6÷&FVB4’æBBÓs’ôBÓƒ2ôBÓƒB&÷VæFVB‡—6–6Â52&VÖ–â&W6W'fVBà ¥6VÆV7FVBgWGW&RFW7G3¢7F–6·’&VgW6ÂgFW"vÇW2æWrÆö6F–öâ÷&WVFVB&VG3²&WVFVB&WÆ6VÖVçB&V¦V7F–öã²7WW'6VFVBÆVæ6‚6ÆÆ&6·3²æò&W7W'&V7F–öâgFW"7F÷÷&W6WC²æWrÖF6†–ærÆVæ6‚&V6÷fW'“²öÆBÖvVæW&F–öâ–çfÆ–FF–öã²&W6W'fVBFVÆVvFRf÷'v&F–æræB¦W&òö'6W'fW"×WFF–öââgVÆÂ76W'F–öç3¢VF—B*srà ¤gWGW&R‡—6–6ÂWf–FVæ6R—2öæR7FF–öæ'’&6¶w&÷VæB÷&WGW&â6öçF–çV—G’ÖÆ÷7266Væ&–òöâÆFW"fW&–f–VB'F–f7BŒ*s‚’âæò&–÷"‡—6–6ÂFW7B—2&V÷VæVBâsbÔ5D•dRôsbÔU„T2õTã²gVVÂW†V7WF–öâ÷v—ö–çB×WFF–öâôdbà ¢22BÓƒB‡—6–6ÂcãRã’÷7B×7F÷&VBÖöæÇ’6æ6†÷B&V¦V7F–öâ(	B52†&÷VæFVB’Â##bÓ’Ó#  ¤gFW"F†RW6W"VæFVBF†RW†—7F–ær÷&F–æ'’wV–Fæ6RF‡&÷Vv‚F†Ræ÷&ÖÂT’ÂF†R6ÖRfW&–f–VBcãRã’²&WGW&æVC ¢Ò7FGW3Ô$Äô4´TEôäõô5D•dUôuT”Dä4V°¢ÒwV–Fæ6U÷7F'Eöö'6W'fVCÖfÇ6V°¢ÒÖÆö6ÂwV–Fæ6UöWö6‚Gfæ6VBFò#°¢ÒwV–Fæ6U÷7FFUöf–Æ&ÆS×G'VV°¢ÒG&—÷&W6VçCÖfÇ6V°¢ÒvöÅ÷&W6VçCÖfÇ6V°¢ÒvöÅöÖF6†W5öÆVæ6ƒÕTä´äõtæ°¢ÒÆVæ6‚Öæ–fW7B7F–ÆÂ&V6÷&G2W‡Æ–6—FÇ’ÖV×G’7F÷2'WB—2æ÷BG&VFVB27W'&VçB4D²G&—WF†÷&—G“°¢Ò4D²f–2÷76VB×f–2&VÖ–âçVÆÂv—F‚6VÖçF–26÷VçG2Tä´äõtã°¢Ò&÷WFU÷&W6VçCÖfÇ6V°¢Ò&÷WFUö¶W•÷&W6VçCÖfÇ6V°¢Ò&÷WFR&–÷&—G’öfö–Bf–Æ&–Æ—G’fÇ6S°¢ÒÖÆö6Â&÷WFUöWö6ƒÓ#°¢Ò&röÖF6†VBÆö6F–öâö'6W'fF–öâ6â7F–ÆÂ&R&W6VçBgFW"wV–Fæ6R7F÷Âv†–ÆR&–Ö'•÷&÷WFUöÆö6F–öå÷&W6VçCÖfÇ6VæB&öEö6öçFW‡E÷&W6VçCÖfÇ6V°¢Ò6GW&R'&6¶WB7F&ÆS°¢ÒFöÖ–6—G’Tå$õdTã°¢Òö'6W'fW"×WFF–öâ6ÆÇ2°¢ÒgVVÂW†V7WF–öâôdbà ¤&÷VæFVB÷7B×7F÷f–ÂÖ6Æ÷6VB&V†f–÷"52à¥÷7B×7F÷&röÖF6†VB6ÆÆ&6·2&Ræ÷B7F—fRÖwV–Fæ6RWF†÷&—G’à¤sbÔ5D•dRôsbÔU„T2&VÖ–âõTâà ¢22BÓƒ2‡—6–6ÂcãRã’&VBÖöæÇ’7F—fR6æ6†÷B(	B52†&÷VæFVB’Â##bÓ’Ó#  ¥7FF–öæ'’÷&F–æ'’ÖwV–Fæ6R&W7VÇC ¢Ò7FGW3Ôô%4U%dD”ôåô4EU$TF°¢Ò6F²ã"ã‚Ö†÷Ff—ƒ#°¢ÒwV–Fæ6R×7F'B6ÆÆ&6²ö'6W'fVC°¢ÒG&—övöÂ&W6VçBæBvöÅöÖF6†W5öÆVæ6ƒ×G'VV°¢ÒÆVæ6‚7F÷2W‡Æ–6—FÇ’V×G“°¢Ò4D²f–2÷76VB×f–2&RçVÆÂæBF†V—"6VÖçF–26÷VçB&VÖ–ç2Tä´äõtã°¢Ò7W'&VçB&÷WFRö¶W’&W6Væ6RÇW2&÷WFR&–÷&—G’öfö–B6öçFW‡Bf–Æ&ÆS°¢Ò&÷WFRÖÆö6ÂWö6‚ö'6W'fVC°¢Ò&÷WFRÖÆö6F–öâ6ÆÆ&6²ö'6W'fVBv—F‚&röÖF6†VB÷&–Ö'’×&÷WFR÷&öBÖ6öçFW‡B&W6Væ6S°¢Ò6GW&R'&6¶WB7F&ÆS°¢Ò6æ6†÷Bæ÷B–çfÆ–FFVBB6GW&S°¢Ò†VF–æròÖV7W&VÖVçB×F–ÖRò67W&7’6VÖçF–72Tä´äõtã°¢ÒFöÖ–6—G’Tå$õdTã°¢Òö'6W'fW"×WFF–öâ6ÆÇ2°¢ÒgVVÂW†V7WF–öâôdbà ¤&÷VæFVB7FF–öæ'’&VBÖöæÇ’ö'6W'fF–öâ52à¥F†—2FöW2æ÷B6Æ÷6RsbÔ5D•dR÷"sbÔU„T2æBFöW2æ÷BVÆ–g’W†V7WF–öâÖw&FR6æ6†÷B6VÖçF–72à ¢22BÓƒ"æG&ö–BcãRã’Æö6ÂÖ¶W’²(	B%T”ÄBõ4”täEU$Rô%D”d5B52ò…•4”4ÂTäD”ärÂ##bÓ’Ó#  ¤'V–ÆB6÷W&6S¢CC3f&CcF3–#ƒƒV6ssƒ–#“Sv#C#VfV&à ¤Æö6Âv–æF÷w2Wf–FVæ6S ¢Ò6÷W&6R„TBÖF6†VBW‡V7FVBÖ–ã°¢ÒfW'6–öäæÖRãRã–ÂfW'6–öä6öFRCƒ°¢Ò%T”ÄB5T44U54eTÂò%T”ÄB52ò4”täEU$R53°¢Ò²6–væGW&R66†VÖRc"÷c253²öæR6–væW#°¢Ò²sÃ#s‚ÃƒSB'—FW3°¢Ò²4„Ó#SbtTD33s#3#$St3„SS„TC”DS$DdStctSC$DSDSS„3#T”TTS43ƒSCC“6°¢Ò–G6–rSsÃsSR'—FW3°¢Ò–G6–r4„Ó#Sbƒ„c4cƒS$#ƒCTCdcc#4cT$Tcs3CS4c$dccccƒƒTCtD3sS“33s#°¢ÒWÆöFVB²Öæ–fW7B–æFWVæFVçFÇ’6öæf—&×26¶vR6öÒç&–æ&÷w†öæSƒ’æ7&ÂfW'6–öäæÖRãRã–ÂfW'6–öä6öFRCƒ°¢ÒWÆöFVB²¤•5$252æB6ö×–ÆVBBÓƒF–væ÷7F–2Ö&¶W'2&W6VçC°¢Òc"6–væW"6W'F–f–6FR4„Ó#Sbc#C#4$$dcS#DC“3cTSSsCtS#33”CƒTd““„S„”CSS3SCcdS#3–ÂÖF6†–ærF†R&–÷"fW&–f–VBcãRã‚Æö6Â6–væW"à ¥‡—6–6Â7F—fRÖwV–Fæ6R6æ6†÷BF–væ÷7F–2&VÖ–ç2TäD”ärà¤sbÔ5D•dRôsbÔU„T2&VÖ–âõTââgVVÂW†V7WF–öâ&VÖ–ç2ôdbà ¢22BÓƒæG&ö–BcãRã’7F—fRÖwV–Fæ6R&VBÖöæÇ’F–væ÷7F–2(	B4’52ò…•4”4ÂTäD”ärÂ##bÓ’Ó#  ¤–×ÆVÖVçFF–öâ†VC¢CSCv&cC6C†3“†F#3V#sƒs–cfcc†c36#CS6à ¤–×ÆVÖVçFVC ¢ÒDUbÖöæÇ’seô5D•dUõ4ä4„õEõ$ô$V6öçG&öÂf÷"Ç&VG’×'Vææ–ær÷&F–æ'’wV–Fæ6S°¢ÒÖÆö6Âö'6W'fF–öâWö6‡2æB&Vf÷&RögFW"6GW&R'&6¶WC°¢ÒÆVæ6‚vöÂ²÷&FW&VB×7F÷66Æ"&–æF–æs°¢ÒçVÆÆ&ÆRf–2÷76VB×f–2&W6W'fF–öã°¢Ò&÷WFRö¶W’×&W6Væ6Rö6öçFW‡BæBÆFW7B´å4D²Æö6F–öâÖ6ÆÆ&6²ö'6W'fF–öã°¢Ò6öç6W'fF—fR&÷WFRöÆö6F–öâ÷&öw&W72öÆ–fV7–6ÆR÷7F'B×7F÷–çfÆ–FF–öã°¢ÒW†7BÖ6ö÷&F–æFR÷&÷WFRÖ¶W’&VF7F–öâg&öÒF–væ÷7F–2÷WGWC°¢Ò†VF–æu÷6VÖçF–73ÕTä´äõtæÂÖV7W&VÖVçE÷F–ÖU÷6VÖçF–73ÕTä´äõtæÂFöÖ–6—G“ÕTå$õdTæ°¢Òö'6W'fW%ö×WFF–öåö6ÆÇ3ÓÂgVVÅöW†V7WF–öãÔôdfà ¤æWrVæ—BFW7G3¢R52à ¤v—D‡V"7F–öç2'Vâ³3Scƒƒ#cƒc“…Ò†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Scƒƒ#cƒc“‚“¢¢¥5T44U52¢¢à¢Ò&6¶VæBCs’52òd”Ã°¢ÒæG&ö–BVæ—BFW7G2c52òd”Ã°¢ÒFV'Vr²'V–ÆB÷WÆöB52à ¤'F–f7B5$ÖFV'Vr×cãRã–Â–Bcss“sSsS&Â&6†—fRF–vW7B6†#Sc£F63cf&c†#3SC†#3c3&3c6c“sƒ†VCs#FfFf3†S3&VSs33FS#s3C#SV#C“sFà ¤æò‡—6–6Â52—26Æ–ÖVBâ4’'F–f7B—2æ÷BÆö6ÂÖ7&VFVçF–Â‡—6–6Â×FW7B×&VG’âsbÔ5D•dRôsbÔU„T2&VÖ–âõTã²gVVÂv—ö–çB×WFF–öâ÷&V6öÖÖVæFF–öâö6öæf—&ÖF–öâöæf–vF–öâ&VÖ–âF—6&ÆVBà ¢22BÓs’‡—6–6ÂcãRã‚sb&6VÆ–æR×f–&W6W'fF–öâ(	B52†&÷VæFVB’Â##bÓ’Ó#  ¥‡—6–6Â&W7VÇBg&öÒF†RfW&–f–VBÆö6ÂÖ¶W’cãRã‚³ ¢Ò7FGW3Õ5T44U56°¢Ò&÷VæE÷7FGW3ÔU„5EôÔD4†ÂÖF6…ö6÷VçCÓ°¢ÒW†7B&÷f–FW"ÖæF—fR7FF–öâVçG&æ6R&W6W'fVC¢´DT23Cƒc2ÃSCC#"Âö”–BcCsC““°¢Ò7–çF†WF–27F'B´DT23SS’ÃSC3c#“°¢Ò÷&–v–æÂf–æÂ´DT23C#rÃSCCCS°¢Ò&6VÆ–æUövöÅ÷&W6W'fVC×G'VV°¢Òf–ö6÷VçCÓ°¢Òf–öVçG&æ6U÷&W6W'fVC×G'VV°¢Òf–æÅöFW7F–æF–öå÷&W6W'fVC×G'VV°¢Ò&6VÆ–æR#ƒ‚ÒòSSB3°¢Òf–#ƒCrÒòsS"3°¢ÒFVÇF³sS’Òò³“‚3°¢Òf–öFW7F–æF–öåööåöÆVgC×G'VS°¢Òf–ö†5ö÷F†W%÷6–FU÷&÷WFSÖfÇ6S°¢ÒwV–Fæ6U÷7F'FVCÖfÇ6S°¢ÒW†V7WF–öãÔôdbà ¤&÷VæFVBæòÖwV–Fæ6Rş(i%>(i$BÖV6†æ–7252à¤æò7F—fRwV–Fæ6R6æ6†÷Bö×WFF–öâö67W'&VBà¤sbÔ5D•dRôsbÔU„T2æBÆÂvÆö&ÂÆ—fRsbvFW2&VÖ–âõTâà ¢22BÓs‚æG&ö–BcãRã‚sb&6VÆ–æR×f–&ö&R(	B4’52ò…•4”4ÂTäD”ärÂ##bÓ’Ó#  §cãRã‚òfW'6–öä6öFRCr–×ÆVÖVçG3 ¢Òf—†VB7–çF†WF–2ó°¢ÒFWFW&Ö–æ—7F–2÷&–v–æÂf–æÂFW7F–æF–öâC°¢ÒW†7BgVVÂVçG&æ6R3°¢Ò&6VÆ–æRş(i$B&÷WFS°¢Òf–ş(i%>(i$B&÷WFS°¢Òf–öf–æÂÖFW7F–æF–öâ&W6W'fF–öâ6†V6·3°¢Ò&6VÆ–æR÷f–F—7Fæ6RæBGW&F–öã°¢Ò6–væVBFVÇFF—7Fæ6RæBGW&F–öã°¢ÒwV–Fæ6RôdbòW†V7WF–öâôdbà ¤v—D‡V"7F–öç2'Vâ3Scƒ3ƒc3v¢5T44U52à¢Ò&6¶VæBCs’52òd”Ã°¢ÒæG&ö–BVæ—Bö6ö×–ÆR53°¢ÒFV'Vr'V–ÆB53°¢Ò'F–f7BWÆöB52à ¤'F–f7C ¢Ò5$ÖFV'Vr×cãRã†°¢Ò–BcsS“sƒ#–°¢Ò&6†—fR4„Ó#SbfVCvfSƒ3“3S6SSS“vcVc#“VfC“sƒ&##CcVccsc†&ScSvF6VC6fFà ¥‡—6–6Âsbf–×&W6W'fF–öâ&W7VÇB&VÖ–ç2VæF–ærà¤æò7F—fRwV–Fæ6R×WFF–öâö67W'&VBà ¢22BÓsr‡—6–6ÂcãRãrVçG&æ6R&÷WFR×F&vWB&W6W'fF–öâ(	B52†&÷VæFVB’Â##bÓ’Ó#  ¥‡—6–6Â&W7VÇC ¢ÒF&vWE÷&W6W'fVC×G'VS°¢ÒVçG&æ6R´DT23Cƒc2ÃSCC#"&W6W'fVB–â´åG&—vöÃ°¢Òö”–BcCsC“’&W6W'fVC°¢Ò&÷WFU÷7FGW3Õ5T44U53°¢Ò&÷WFUö6÷VçCÓ°¢Ò&÷WFUöF—7Fæ6UöÓÓCS°¢Ò&÷WFUöGW&F–öå÷3Ó#“°¢ÒFW7F–æF–öåööåöÆVgCÖfÇ6S°¢Ò†5ö÷F†W%÷6–FU÷&÷WFS×G'VS°¢ÒwV–Fæ6U÷7F'FVCÖfÇ6S°¢ÒW†V7WF–öãÔôdbà ¤&÷VæFVB6×ÆR&÷WFR×F&vWB&W6W'fF–öâ52à¤æòæf–vF–öâöwV–Fæ6R7F'FVBà¤vÆö&ÂVçG&æ6Rö66W72÷&÷WFRæBsbW†V7WF–öâ&VÖ–âõTâà ¢22BÓsbÆö6ÂÖ¶W’cãRãr²(	B%T”ÄBõ4”täEU$Rô%D”d5B52ò…•4”4Â$õUDRÕD$tUB$ô$RTäD”ärÂ##bÓ’Ó#  ¤Æö6Â'V–ÆC ¢Ò%T”ÄB53°¢Ò4”täEU$R53°¢Òc"÷c26–væ–ær53°¢Ò÷WGWB6—¦RsÃ#CbÃƒb'—FW3°¢ÒÖöFVÂ–çFW'&WFW"6öæf–wW&VC°¢Ò¶W’fÇVW2æ÷B&–çFVBà ¥fW&–f–VB³ ¢Ò6¶vR6öÒç&–æ&÷w†öæSƒ’æ7&°¢ÒfW'6–öäæÖRãRãv°¢ÒfW'6–öä6öFRCf°¢Ò4„Ó#Sb66&f3c&fCFSvSc3Sƒ&SC&3cƒ–CFFSFS#ƒVSV33–c&ccƒ“Sv3F#f33ƒƒ–°¢Ò6–væW"6W'B4„Ó#Sbc#C#6&&fcS#FC“3cVSSsCvS#33–CƒVf““†S†–CSS3SCcfS#3–°¢ÒæòÖwV–Fæ6R&÷WFR×F&vWBF–væ÷7F–2Ö&¶W'2&W6VçBà ¦–G6–r4„Ó#Sc ¦–3“sCcC&SsCSvc##†666C6&fF3s–&ScƒCV#C3SCF3scfV#c#c–&CCfFà ¥‡—6–6Â&÷WFR×F&vWB&W6W'fF–öâ÷WGWB&VÖ–ç2VæF–ærà ¤wV–Fæ6R7F'FVBÒäòà¤VçG&æ6RvÆö&ÂÒõTâà¥&÷WFRWF†÷&—¦VBÒäòà ¢22BÓsB‡—6–6ÂcãRãbgVVÂ×7V6–f–2VçG&æ6RwV–FR(	B52†&÷VæFVB6×ÆR’Â##bÓ’Ó#  ¥‡—6–6ÂFWf–6R&W7VÇC ¢ÒÖöFSÔ$õTäEôD”U4TÅôô”Å5F ¢Ò&÷f–FW"6ÆÂ5T44U50¢ÒW†7Bf6–Æ—G’ÖF6‚6÷VçB¢Òö”–BcCsC“¢Òf6–Æ—G’´DT23Cƒs2ÃSCC ¢ÒwV–FR6÷VçB¢ÒwV–FRæÖRÉè^«ZÆ ¢ÒwV–FR´DT23Cƒc2ÃSCC# ¢Ò6öçfW'FVB´åô’´DT23Cƒc2ÃSCC# ¢Ò6öçfW'FVB´åô’ö”–BcCsC“¢Ò%fÆrV×G¢ÒÆ–æ²f–ÇFW"æöæP¢ÒW†V7WF–öâôd` ¤&÷VæFVB6×ÆRVçG&æ6R×F&vWBWf–FVæ6R52à ¤æòæf–vF–öâv27F'FVB÷"×WFFVBà ¤vÆö&ÂVçG&æ6R6÷fW&vRæBsBôsb&÷WFRW†V7WF–öâ&VÖ–âõTâà ¢22BÓsRæG&ö–BcãRãr´å4D²VçG&æ6R&÷WFR×F&vWB&W6W'fF–öâ(	B4’52ò…•4”4ÂTäD”ärÂ##bÓ’Ó#  ¤–×ÆVÖVçFVB&÷WFR×ÆâÖöæÇ’‡—6–6Â&ö&S ¢ÒW†7BF–W6VÂö–Å7BVçG&æ6R´åô“°¢Òf—†VBæöâ×W6W"7–çF†WF–27F'C°¢Ò´åG&—ævöÂ&W6W'fF–öâ6†V6³°¢Ò&÷WFUv—F…&–÷&—G’öæÇ“°¢ÒæòwV–Fæ6R7F'C°¢ÒW†V7WF–öâôdbà ¤v—D‡V"7F–öç2'Vâ3Scƒ##3f¢5T44U52à¢Ò&6¶VæBCs’52òd”Ã°¢ÒæG&ö–BVæ—Bö6ö×–ÆR53°¢ÒFV'Vr'V–ÆB53°¢Ò'F–f7BWÆöB52à ¤'F–f7C ¢Ò5$ÖFV'Vr×cãRãv°¢Ò–BcsCc“3s#†°¢Ò&6†—fR4„Ó#Sbs“s6V&c#†cC#6V3†&3c“cƒ–3“cV6Sƒ3ScvCC“C#†#sCCcC†c&cvcFà ¥‡—6–6Â&÷WFR×F&vWB&W6W'fF–öâ÷WGWB&VÖ–ç2VæF–ærà ¤VçG&æ6RvÆö&ÂvFRÒõTâà¥&÷WFRvÆö&ÂvFRÒõTâà¤wV–Fæ6RW†V7WF–öâÒôdbà ¢22BÓsB‡—6–6ÂcãRãbgVVÂÖ&÷VæBVçG&æ6RwV–FR(	B52†&÷VæFVB’Â##bÓ’Ó#  ¤ö'6W'fVBöâFWf–6S ¢ÒgVVÂ×7V6–f–2&÷VæB6V&6‚5T44U53°¢ÒW†7B6×ÆRÖF6‚6÷VçB°¢Ò&÷VæBö”–BcCsC““°¢Òô’´DT23Cƒs2ÃSCC#°¢ÒöæRwV–FRæÖVBÉè^«ZÆ°¢ÒVçG&æ6RÖwV–FR´DT23Cƒc2ÃSCC##°¢Ò6öçfW'FVB´åô’´DT23Cƒc2ÃSCC##°¢Ò6öçfW'FVB´åô’ö”–BcCsC““°¢ÒW†V7WF–öâôdbà ¤&÷VæFVB6×ÆR&÷f–FW"ÖFV6Æ&VBVçG&æ6RÖ6ö÷&F–æFRWf–FVæ6R52à ¤vÆö&ÂsBÔTåE%’&VÖ–ç2õTâf÷"ÆVvÂöF—&V7F–öæÂ÷&W7G&–7F–öâWF†÷&—G’à¤vÆö&ÂsBÕ$õUDR&VÖ–ç2õTâVæF–ær´å4D²&÷WFR×F&vWB&W6W'fF–öâà ¤æòæf–vF–öâ7F'FVBà ¢22BÓs2Æö6ÂÖ¶W’cãRãb²(	B%T”ÄBõ4”täEU$Rô%D”d5B52ò…•4”4ÂeTTÂ$õTäB$ô$RTäD”ärÂ##bÓ’Ó#  ¤Æö6Â'V–ÆC ¢Ò%T”ÄB53°¢Ò4”täEU$R53°¢Òc"÷c26–væ–ær53°¢Ò÷WGWB6—¦RsÃ#CbÃƒb'—FW3°¢ÒÖöFVÂ–çFW'&WFW"6öæf–wW&VC°¢Ò¶W’fÇVW2æ÷B&–çFVBà ¥fW&–f–VB³ ¢Ò6¶vR6öÒç&–æ&÷w†öæSƒ’æ7&°¢ÒfW'6–öäæÖRãRãf°¢ÒfW'6–öä6öFRCV°¢Ò4„Ó#SbƒC3†V6Cs“fSsfVfV#f#CCffVV&s“Cƒ†C63#fc33&†&C33S3“ƒV°¢Ò6–væW"6W'B4„Ó#Sbc#C#6&&fcS#FC“3cVSSsCvS#33–CƒVf““†S†–CSS3SCcfS#3–°¢ÒgVVÂÖ&÷VæBF–væ÷7F–2Ö&¶W'2&W6VçBà ¦–G6–r4„Ó#Sc ¦S6#3sV3&FS6v3s#f3CC–6VC–f#&S–6fS#c63&6#66c&&6C3&svfc–Cffà ¥‡—6–6ÂgVVÂÖ&÷VæB÷WGWB&VÖ–ç2VæF–ærà ¤VçG&æ6RfW&–f–VBÒäòà¥&÷WFRWF†÷&—¦VBÒäòà ¢22BÓs"æG&ö–BcãRãbF–W6VÂö–Å7B&÷VæB×6V&6‚&ö&R(	B4’52ò…•4”4ÂTäD”ärÂ##bÓ’Ó#  ¤–×ÆVÖVçFVB´å4D²gVVÂ×7V6–f–2&Wö•6V&6„&÷VæFF–væ÷7F–3 ¢Òö–Å7B6FVv÷'’°¢ÒF–W6VÂgVVÃ°¢Òf—†VB&÷VæFVB6×ÆR&Vv–öã°¢ÒW†7Bf6–Æ—G’ÖF6‚öæÇ“°¢Òö”–BòwV–FRö–çG2òwV–FR%fÆrò6öçfW'FVB´åô’ÖWFFF°¢ÒW†V7WF–öâôdbà ¤v—D‡V"7F–öç2'Vâ3Scs“##“f¢5T44U52à¢Ò&6¶VæBCs’52òd”Ã°¢ÒæG&ö–BVæ—Bö6ö×–ÆR53°¢ÒFV'Vr'V–ÆB53°¢Ò'F–f7BWÆöB52à ¤'F–f7C ¢Ò5$ÖFV'Vr×cãRãf°¢Ò–BcsCƒsS#S6°¢Ò&6†—fR4„Ó#Sb#3CS&ƒc“C#“&F6csF&33“–c3Cƒ“3CcCVf6c#&CFCfSs3c“V3C–c3†6à ¤7&VFVçF–ÆVB‡—6–6Â&W7VÇBVæF–ærà ¤VçG&æ6RfW&–f–VBÒäòà¥&÷WFRWF†÷&—¦VBÒäòà ¢22BÓs‡—6–6ÂcãRãR´åô’&÷W'F–W2(	B52f÷"÷6—F–öâòäTtD•dRf÷"vVæW&–2'&—fÂÖWFFFÂ##bÓ’Ó#  ¤ö'6W'fVC ¢ÒW†7Bf6–Æ—G’ÖF6‚Ò53°¢Ò´åô’´DT2Ò3Cƒs2ÃSCC#°¢Òö”–BÒçVÆÃ°¢Ò'fÆrÒ¢‡&÷f–FW"FVfVÇBòVç6WB“°¢ÒÆ–æ´f–ÇFW%G—RÒæöæS°¢ÒÆ–æ´–BÒÓ°¢ÒW†V7WF–öâôdbà ¤vVæW&–2¶W—v÷&B6V&6‚FöW2æ÷B&÷f–FRW6&ÆR'&—fÂÖÆ–æ²Wf–FVæ6Rf÷"F†R&÷VæFVB6×ÆRà ¤æW‡BWf–FVæ6RFƒ¢´å4D²F–W6VÂö–Å7B&Wö•6V&6„&÷VæFBF†R6ÖRf—†VB6×ÆR&Vv–öâà ¤VçG&æ6RfW&–f–VBÒäòà¥&÷WFRWF†÷&—¦VBÒäòà ¢22BÓsÆö6ÂÖ¶W’cãRãR²(	B%T”ÄBõ4”täEU$Rô%D”d5B52ò…•4”4Â´åô’$õU%E’$ô$RTäD”ärÂ##bÓ’Ó#  ¤Æö6Â'V–ÆC ¢Ò%T”ÄB53°¢Ò4”täEU$R53°¢Òc"÷c26–væ–ær53°¢Ò÷WGWB6—¦RsÃ#CbÃƒb'—FW3°¢ÒÖöFVÂ–çFW'&WFW"6öæf–wW&VC°¢Ò¶W’fÇVW2æ÷B&–çFVBà ¥fW&–f–VB³ ¢Ò6¶vR6öÒç&–æ&÷w†öæSƒ’æ7&°¢ÒfW'6–öäæÖRãRãV°¢ÒfW'6–öä6öFRCF°¢Ò4„Ó#SbFSC3#c†##6V3S&SVVf#6&3–S#&fS#&&3SC636&SS3“3V3SSsC3°¢Ò6–væW"6W'B4„Ó#Sbc#C#6&&fcS#FC“3cVSSsCvS#33–CƒVf““†S†–CSS3SCcfS#3–°¢ÒF—&V7B´åô’÷2÷ö”–B÷'fÆrF–væ÷7F–2Ö&¶W'2&W6VçBà ¦–G6–r4„Ó#Sc ¦#6cvcc#ƒcfFS†6c3c63Vf&S&Cc&3scS3c“Sc&&sf3S#“C3S“–3ssfà ¥‡—6–6Â´åô’&÷W'G’÷WGWB&VÖ–ç2VæF–ærâVçG&æ6RfW&–f–VBÒäó²&÷WFRWF†÷&—¦VBÒäòà ¢22BÓc’æG&ö–BcãRãR´åô’&÷W'G’&ö&R(	B4’52ò…•4”4ÂTäD”ärÂ##bÓ’Ó#  §cãRãRòfW'6–öä6öFRCBæ÷r&VG2öff–6–Â´åô’&÷W'F–W2F—&V7FÇ“ ¢Ò÷3°¢Òö”–C°¢Ò'fÆs°¢ÒÆ–æ´f–ÇFW%G—Rà ¤v—D‡V"7F–öç2'Vâ3ScssSs3ƒ†¢5T44U52à¢Ò&6¶VæBCs’52òd”Ã°¢ÒæG&ö–BVæ—Bö6ö×–ÆR53°¢ÒFV'Vr'V–ÆB53°¢Ò'F–f7BWÆöB52à ¤'F–f7B5$ÖFV'Vr×cãRãVÂ–Bcs3S3#SS†Â&6†—fR4„Ó#Sb–#sC3v6#“–FC–6##v3SSsv3#3&3f&6#–C“scfS#ƒvCcfCcVCC“6Và ¤7&VFVçF–ÆVB‡—6–6Â÷WGWB&VÖ–ç2VæF–ærâVçG&æ6RfW&–f–VBÒäó²&÷WFRWF†÷&—¦VBÒäòà ¢22BÓc‚‡—6–6ÂcãRãB6öæ6—6RF&vWB'&–FvR(	B52f÷"W†7B–FVçF—G’òäTtD•dRf÷"7W'&VçBÆ–æ²v—FæW72Â##bÓ’Ó#  ¤ö'6W'fVBöâFWf–6S ¢ÒW†7BÖÖF6‚'&–FvRÒ53°¢ÒÖF6‚6÷VçBÒ°¢ÒW†7B6×ÆRæÖRöÆ÷B÷&öC°¢Ò´å6V&6…ô’´DT2Ò3Cƒs2ÃSCC#°¢ÒFW7F–æF–öâG—RÒFW7F–æF–öã°¢ÒÆ–æ²f–ÇFW"ÒæöæS°¢ÒÆ–æ²”BÒÓ°¢ÒwV–FR×ö–çB&ö&RVæf–Æ&ÆS°¢ÒW†V7WF–öâôdbà ¤æòfÆ–BVçG&æ6Rö'&—fÂÖÆ–æ²v—FæW72v2ö'F–æVBg&öÒF†R–ç7V7FVBf–VÆG2à ¤æW‡B‡—6–6ÂF–væ÷7F–2×W7B&VBöff–6–Â´åô’÷2÷ö”–B÷'fÆvF—&V7FÇ’âVçG&æ6RfW&–f–VBÒäó²&÷WFRWF†÷&—¦VBÒäòà ¢22BÓcrÆö6ÂÖ¶W’cãRãB²(	B%T”ÄBõ4”täEU$Rô%D”d5B52ò…•4”4ÂD$tUBÔ%$”DtRTäD”ärÂ##bÓ’Ó#  ¤Æö6Â'V–ÆC ¢Ò%T”ÄB53°¢Ò4”täEU$R53°¢Òc"÷c26–væ–ær53°¢Ò÷WGWB6—¦RsÃ#CbÃƒb'—FW3°¢ÒÖöFVÂ–çFW'&WFW"6öæf–wW&VC°¢Ò¶W’fÇVW2æ÷B&–çFVBà ¥fW&–f–VB³ ¢Ò6¶vR6öÒç&–æ&÷w†öæSƒ’æ7&°¢ÒfW'6–öäæÖRãRãF°¢ÒfW'6–öä6öFRC6°¢Ò4„Ó#Sb†VC“scsVC#Fcs&V3cVSCc&SvVFc6#Fc–Fcscv“&f6S3CvV3&C“S–CF°¢Ò6–væW"6W'B4„Ó#Sbc#C#6&&fcS#FC“3cVSSsCvS#33–CƒVf““†S†–CSS3SCcfS#3–°¢Ò6öæ6—6RF&vWBÖ'&–FvR&ö&RÖ&¶W'2&W6VçBà ¦–G6–r4„Ó#Sc ¦C–#3–#6#†CƒCCVcs“ƒ–F&33sCc“CS““6cV#VFC3vV–c“CCF6cc&à ¥‡—6–6Â6öæ6—6R'&–FvR÷WGWB&VÖ–ç2VæF–ærâVçG&æ6RfW&–f–VBÒäó²&÷WFRWF†÷&—¦VBÒäòà ¢22BÓcbæG&ö–BcãRãB6öæ6—6R´å4D²F&vWBÖ'&–FvR&ö&R(	B4’52ò…•4”4ÂTäD”ärÂ##bÓ’Ó#  ¤–×ÆVÖVçFVB6öæ6—6RW†7BÖÖF6‚‡—6–6ÂF–væ÷7F–3 ¢ÒW†7B6×ÆRf6–Æ—G’ÖF6‚öæÇ“°¢Ò6V&6‚F÷FÂ÷vRö—4VæC°¢Ò´å6V&6…ô’´DT2²wV–FR×ö–çB6÷VçC°¢Ò4D²ÖæF—fR´åô’6öçfW'6–öã°¢ÒFW7F–æF–öâG—RòÆ–æ²f–ÇFW"ò&÷VæFVBÆ–æ²Ö–B7VÖÖ'“°¢ÒW†V7WF–öâôdbà ¤v—D‡V"7F–öç2'Vâ3Scsc333ƒ“&¢5T44U52à¢Ò&6¶VæBCs’52òd”Ã°¢ÒæG&ö–BVæ—Bö6ö×–ÆR53°¢ÒFV'Vr'V–ÆB53°¢Ò'F–f7BWÆöB52à ¤'F–f7B5$ÖFV'Vr×cãRãFÂ–Bcs3c33Â&6†—fR4„Ó#SbCC–SFF“&333v#SvCS&3SFVVf#s–fnxÓ«h‘éì¶»§q«^uÅÕ…±¥™¥•±½ÍÕÉ”½½¹™±¥Ğ½¹•…Ñ¥Ù”µ¡¥ÍÑ½ÉäÙ•Ñ½•Ì°ÍÑ…±”µÁ½Í¥Ñ¥Ù”‘½İ¹É…‘”Ñ¼U9-9=]8°İÉ½¹œµÍÕ‰©•Ğ¹•…Ñ¥Ù”¥Í½±…Ñ¥½¸°µ…¹‘…Ñ½ÉäÄ½¥‘•¹Ñ¥Ñä½É½ÕÑ”ÁÉ•Í•ÉÙ…Ñ¥½¸°ÕÉ•¹ä½…Ñ¥Ù”µÑÉ¥À½ÁÉ¥”µ‰É…¹ •á±ÕÍ¥½¸°•áÑÉ„Ù…±¥‘…Ñ•É•ÅÕ¥É•µ•¹ĞÁÉ•Í•ÉÙ…Ñ¥½¸°İ…É¹¥¹œ‘•±¥Ù•Éä°•¹•É…Ñ¥½¸µ‰½Õ¹½¹™¥Éµ…Ñ¥½¸°É•Ù¥Í¥½¸½É•ÍÑ…ÉĞ¥¹Ù…±¥‘…Ñ¥½¸°¥Í½±…Ñ•½ÁÑ¥½¹…°Í½ÕÉ”™…¥±ÕÉ•ÌÙ•ÉÍÕÌ…ÕÑ ½É¥¡ÑÌ½½¹ÑÉ½°‰±½­•ÉÌ°½±µ±¥•¹Ğ½Á½±¥ä™…¥°µ±½Í•‰•¡…Ù¥½È°¹¼ÁÉ¥”½A=$½É½ÕÑ”ÁÉ½µ½Ñ¥½¸°Á•ÈµÑ…É•Ğ•á±ÕÍ¥½¸…¹…±°µ‘•™…Õ±ĞÉÕ¹Ñ¥µ”=¸()¥Ñ!ÕˆÑ¥½¹ÌÉÕ¸€ÌÔØÄØàĞÌĞÀÑ€è€¨©MUML¨¨¸(´‰…­•¹9½‘”Ñ•ÍÑÌè€¨¨ĞØÄAML€¼€À%0¨¨(´¹‘É½¥Õ¹¥ĞÉ•É•ÍÍ¥½¹ÌèAML(´¹‘É½¥‘•‰Õœ‰Õ¥±èAML(´…ÉÑ¥™…ĞÕÁ±½…èAML()±°¹•ÜÁ½±¥ä½ÕÑÁÕÑÌÉ•µ…¥¸•á•ÕÑ¥½¹}…ÕÑ¡½É¥é•õ™…±Í•€¸9¼¹‘É½¥Í½ÕÉ”İ¥É¥¹œ°µ½‘•°Í¡•µ„€Ä¸Ì¡…¹”°•¹‘Á½¥¹Ğ°]LÉ•Í½ÕÉ”°±¥Ù”ÁÉ½Ù¥‘•ÈÉ•ÅÕ•ÍĞ°±¥Ù”É•¥ÍÑÉä…Ñ¥Ù…Ñ¥½¸½ÈÁ¡åÍ¥…°™Õ•°AML½ÕÉÉ•¸á¥ÍÑ¥¹œ€Ôà=A8±¥Ù”…Ñ•ÌÉ•µ…¥¸=A8¸(((ŒŒ´ÀĞÄ½Á•É…Ñ¥¹œ…ÁÁ±¥…‰¥±¥Ñä‘•¥Í¥½¸ƒŠP‘½Ìµ½¹±ä€¼9=P%5A159Q°€ÈÀÈØ´Àä´ÈÄ()mÌƒ
+œÄİt¡A!M|Õ}U1}=AIQ%9}Y%1	%1%Qe}=9QIP¹µ¤‘•™¥¹•ÌÑ¡”™ÕÑÕÉ”‰½Õ¹‘•½É‘¥¹…ÉäU9-9=]8µ½Á•É…Ñ¥¹œ‰É…¹ …¹Á±…¹¹•½™™±¥¹”…•ÁÑ…¹”…Í•Ì¸Q¡½Í”…Í•Ì…É”€¨©9=PaUQ¨¨ìÕÉÉ•¹Ğ¹‘É½¥™Õ•°™±½½ÈÍÑ¥±°É•ÅÕ¥É•Ì‰½Ñ ½Á•¹¥¹œÁÉ•‘¥…Ñ•Ì¸á¥ÍÑ¥¹œÑ½¥±•Ğ½U0´ÀÄ½U0´ÀÈÁ¡åÍ¥…°1=MAML…¹ËŠMà½™™±¥¹”•¹¥¹••É¥¹œAMLÉ•µ…¥¸Ù…±¥™½ÈÑ¡•¥ÈÉ•½É‘•Ù•ÉÍ¥½¹Ì¸()$lÌÔØÀÔÈÄĞÄĞÉt¡¡ÑÑÁÌè¼½¥Ñ¡Õˆ¹½´½É…¥¹‰½İÁ¡½¹”àäµµ½…ÍÉ„µ‘É¥Ù¥¹œµ…¤½…Ñ¥½¹Ì½ÉÕ¹Ì¼ÌÔØÀÔÈÄĞÄĞÈ¤É•¡•­•½µÁ±•Ñ•½ÍÕ•ÍÌ…ĞŒÉ˜á˜İˆÕ…‘ĞÌÔÍˆá…”ÉŒÌäÑ„Õ‘Œİ‰ÄÑ”äØä¸½µÁ…É¥Í½¸Ñ¼¥¹ÍÁ•Ñ•µ…¥¸”å‰”áŒÉˆàá‘”äÜá‰„Ñ„Ñ”İˆÙ˜ØÉ•ÜÔĞÄÍŒĞÁ˜Ìä¥Ì‘½Ìµ½¹±äì‰…­•¹€ĞÌäAML¼À%0…¹¹‘É½¥É•É•ÍÍ¥½¸½‰Õ¥±•Ù¥‘•¹”ÁÉ•Í•ÉÙ•°¹½ĞÉ•ÉÕ¸¸ÕÉÉ•¹ĞÁ…Ñ µ™¥±Ñ•É•İ½É­™±½Ü‘½•Ì¹½ĞÉÕ¸™½ÈÑ¡•Í”‘½Ì¡…¹•Ì¸((Ôà±¥Ù”…Ñ•ÌÉ•µ…¥¸=A8ìÌµL=A8½9=9…¹Äµ¸¹=A8¸9¼=A9}9=\½=A9}Q}II%Y0½I!	%1%Qd±¥Ù”Ù•É¥™¥…Ñ¥½¸°ÁÉ½Ù¥‘•È…±°°É•½µµ•¹‘…Ñ¥½¸°½¹Í•¹Ğ•á•ÕÑ¥½¸°•¹‘Á½¥¹Ğ½±•‘•ÈÉ•…Ñ¥½¸½È]L¡…¹”¸ÕÑÕÉ”‘¥Í±½ÍÕÉ”‘•±¥Ù•Éä…¹•¹•É…Ñ¥½¸µ‰½Õ¹±½…°½¹Í•¹ĞÉ•ÅÕ¥É”¹•Ü¥µÁ±•µ•¹Ñ…Ñ¥½¸½‘•Ù¥”•Ù¥‘•¹”Õ¹‘•ÈàìÑ¡¥Ì‘•¥Í¥½¸¥Ì¹½Ğ„Á¡åÍ¥…°AML¸((ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µàµ½™™±¥¹”½µÁ…Ñ¥‰¥±¥Ñä•Ù…±Õ…Ñ½È°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğàµ…ÑÉ¥àğàµPÀÄ¸¹àµPàÀ%5A159Qğ)ğ¥¹…°‰…­•¹$ğ€ÌÔØÀÔÈÄĞÄĞÈè€ĞÌäAML€¼€À%0ğ)ğ¹‘É½¥É•É•ÍÍ¥½¸ğAMLğ)ğ1¥Ù”‘•Á±½åµ•¹Ğğ%M	1ğ((ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µà‘•Í¥¸½¹±ä°€ÈÀÈØ´Àä´ÈÄ()m•Á±½åµ•¹Ğ½µÁ…Ñ¥‰¥±¥Ñä½¹ÑÉ…Ñt¡A!M|Õ}U1}A1=e59Q}=5AQ%	%1%Qe}=9QIP¹µ¤™É½é•¸ìàµPÀÄ¸¹àµPàÀA199€¼9=PaUQ¸9¼‰…­•¹½Í¡•µ„½¹‘É½¥½¥=L½Ñ•µÁ±…Ñ”½İ½É­™±½Ü¥µÁ±•µ•¹Ñ…Ñ¥½¸¡…¹”¸AÉ¥½È$€ÌÔÔäÔàÀÈàäàMUML…Ğ€ÜÄÌàÌÀØØÜÙÀÁ‘•˜Ù„Äİ…‘É•„å‘˜ÀáˆÈääÕ•„Ùè€ÌÔä‰…­•¹AML€¼€À%0°¹‘É½¥Õ¹¥Ğ½‰Õ¥±½ÕÁ±½…AML¸½µÁ…É¥Í½¸Ñ¼µ…¥¸™…™ˆÙ˜É‰ŒÅ˜Å”ÈÌÌÌÜÉ”äÁˆÅ”Èå™ŒÈØĞĞÌÉ‰„Á”¡…¹•Ì‘½Ì½¹±äì‘½Ìµ½¹±äÁ…Ñ ™¥±Ñ•ÉÌµ•…¸¹¼¹•Üà$AML¥Ì±…¥µ•¸()á¥ÍÑ¥¹œÁ¡åÍ¥…°1=MAMLÁÉ•Í•ÉÙ•¸%¹ÍÁ•Ñ¥½¸™½Õ¹ÕÉÉ•¹Ğ¹‘É½¥Õ¹­¹½İ¸•Ù¥‘•¹”½É…¹­¥¹œ™¥±Ñ•É¥¹œ…¹¹¼Ù…±¥‘…Ñ½ÈÍ¡•µ…Y•ÉÍ¥½¸…Ñ”ìÑ¡•É•™½É”…É‰¥ÑÉ…Éä™ÕÑÕÉ”İ¥É”Í…™•Ñä¥Ì¹½ĞÁÉ½Ù•¸¸àÉ•ÅÕ¥É•Ì™É½é•¸µ½‘•°€Ä¸Ì…¹„Í•Á…É…Ñ•±äÑ•ÍÑ•™ÕÑÕÉ”ÁÉ½Ù¥‘•È‘•½‘•È½‰É½­•È¸!¥ÍÑ½É¥…°A,½±‘•¸ÁÉ½Ù•¹…¹”°¥=LÁ…É¥Ñä°É•…°µ¥á•µİ½É­•È½±•‘•ÈÉ½±±‰…¬…¹…Ñ½µ¥Œ•á•ÕÑ¥½¸½É•Ù½…Ñ¥½¸É•µ…¥¸=A8¸]Lµ•Ñ…‘…Ñ„É•…‘Ì½¹±äèÍÑ…¬UAQ}=5A1Q°1…µ‰‘„Ñ¥Ù”½MÕ•ÍÍ™Õ°°…±¥…Í•Ì•µÁÑäì¹¼Í•É•Ğ½È‘•Á±½åµ•¹Ğ¸(((ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µÜµ½™™±¥¹”±½Õ½É”°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğAÉ•Í•ÉÙ•‰…Í•±¥¹”ğQ½¥±•Ğ½U0´ÀÄ½U0´ÀÈ1=MAMLìÈµ¸¹Øµ$AMLÁÉ•Í•ÉÙ•ğ)ğÜ‘•Í¥¸ğ±½Õ½ÁÉ½Ù¥‘•È½¹ÑÉ…ĞÉ•µ…¥¹Ì™É½é•¸ğ)ğÜµ…ÑÉ¥àğÜµPÀÄ¸¹ÜµPÜÈ%5A159Qğ)ğ¥¹…°‰…­•¹$ğIÕ¸€ÌÔÔäÔàÀÈàäàè€ÌÔäÑ•ÍÑÌAML€¼€À%0ğ)ğ¹‘É½¥É•É•ÍÍ¥½¸ğAMLğ)ğ1¥Ù”ÁÉ½Ù¥‘•Èğ%M	1ğ)ğ]Lğ9¼µÕÑ…Ñ¥½¸ğ((ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µÜ‘•Í¥¸½¹±ä°€ÈÀÈØ´Àä´ÈÄ()m±½Õ½ÁÉ½Ù¥‘•È½¹ÑÉ…Ñt¡A!M|Õ}U1}1=U}AI=Y%I}=9QIP¹µ¤™É½é•¸¸ÜµPÀÄ¸¹ÜµPÜÈA199€¼9=PaUQ¸9¼½‘”½Í¡•µ„½Ñ•µÁ±…Ñ”½İ½É­™±½Ü½¹‘É½¥¡…¹”¥¸Ñ¡¥Ì]½É¬¸AÉ¥½È$€ÌÔÔàäØÜÈÔàÄMUML…Ğ€ÅˆäáŒÄÄÍ™”ÑĞäÕÅ™…”ØàÙ˜å‘‰‰ˆÈàÜåÔÍ‘„Ìè€ÈàÜ‰…­•¹AML€¼€À%0…¹¹‘É½¥Õ¹¥Ğ½‰Õ¥±½ÕÁ±½…AML¸¥Ñ!Õˆ½µÁ…É¥Í½¸Ñ¼¥¹ÍÁ•Ñ•µ…¥¸€ÌÙ‘”Ìİ‘™„É”ÅˆÀÜàÜÄØÀÔÜÁ‘™™ŒÌÈÌÉ”Èá™‘˜ÀÄÌ¡…¹•Ì‘½Ì½¹±ä¸½Ìµ½¹±äİ½É­™±½Ü™¥±Ñ•É¥¹œµ•…¹Ì¹¼™É•Í Ü$AML¥Ì±…¥µ•¸()A¡åÍ¥…°1=MAML…¹Èµ¸¹ØµÉ•ÍÕ±ÑÌÁÉ•Í•ÉÙ•¸]L½É”µ•Ñ…‘…Ñ„É•…‘ÌÍÕ•ÍÍ™Õ°è•á¥ÍÑ¥¹œM•½Õ°ÍÑ…¬UAQ}=5A1Q…¹1…µ‰‘„Ñ¥Ù”½MÕ•ÍÍ™Õ°ì¹¼Í•É•ĞµÙ…±Õ”½±½œÉ•…½ÈµÕÑ…Ñ¥½¸¸I¥¡ÑÌ½•¹Ñ¥Ñ±•µ•¹Ğ½…ÕÑ ½±•…°½ÁÉ¥Ù…ä½É•Ñ•¹Ñ¥½¸½ÅÕ½Ñ„½½ÍĞ±¥Ù”…•ÁÑ…¹”É•µ…¥¹Ì=A8¸(((ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µØµ½™™±¥¹”•Ù…±Õ…Ñ½È°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğAÉ•Í•ÉÙ•‰…Í•±¥¹”ğQ½¥±•Ğ½U0´ÀÄ½U0´ÀÈ1=MAMLìÈµ½Ìµ½Ğµ½Ôµ$AMLÁÉ•Í•ÉÙ•ğ)ğØ‘•Í¥¸ğm•Ñ½ÕÈ½¹ÑÉ…Ñt¡A!M|Õ}U1}Q=UI}=9QIP¹µ¤É•µ…¥¹Ì™É½é•¸ğ)ğ=™™±¥¹”•Ù…±Õ…Ñ½ÈğÑ¥Ù”ÑÉ¥À½‰…Í•±¥¹”½Ù¥„½‘•ÍÑ¥¹…Ñ¥½¸½½¹Ñ•áĞ½™É•Í¡¹•ÍÌ½‘•±Ñ„½Õ¹•ÉÑ…¥¹Ñä½¥¹Ù…±¥‘…Ñ¥½¸½É…¹­¥¹œ‘¥…¹½ÍÑ¥Ì¥µÁ±•µ•¹Ñ•ğ)ğM¡…É•¹½¸µµ½‘•°Í¡•µ„ğ™Õ•°µ‘•Ñ½ÕÈµ•Ù¥‘•¹”¹Í¡•µ„¹©Í½¹€…‘‘•ìµ½‘•°Í¡•µ„Õ¹¡…¹•ğ)ğØµ…ÑÉ¥àğØµPÀÄ¸¹ØµPØĞ%5A159Qğ)ğ¥¹…°‰…­•¹$ğIÕ¸€ÌÔÔàäØÜÈÔàÄè€ÈàÜÑ•ÍÑÌAML€¼€À%0ğ)ğ¹‘É½¥É•É•ÍÍ¥½¸ğM…µ”ÉÕ¸è¹‘É½¥Õ¹¥ĞÑ•ÍÑÌAML…¹‘•‰Õœ‰Õ¥±½ÕÁ±½…AMLğ)ğ1¥Ù”Øğ5AQd½%M	1ğ)ğá•ÕÑ¥½¸ğ•á•ÕÑ¥½¹}…ÕÑ¡½É¥é•õ™…±Í”…±İ…åÌğ)ğ]Lğ9¼µÕÑ…Ñ¥½¸ğ((ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µØ‘•Í¥¸½¹±ä°€ÈÀÈØ´Àä´ÈÄ()mU0µØ½¹ÑÉ…Ñt¡A!M|Õ}U1}Q=UI}=9QIP¹µ¤™É½é•¸ìØµPÀÄ¸¹ØµPØĞA199€¼9=PaUQ¸9¼¹•Ü•Ù…±Õ…Ñ½È½ÈÑ•ÍĞ½‘”¥¸Ñ¡¥Ì]½É¬¸á¥ÍÑ¥¹œÉÕ¸€ÌÔÔàÜÌÔÀÀäÀMUML…ĞˆÌÔĞÅŒäĞäÌÙ”ÄÜÜÀÉ”àØá••‘•…”ĞÕ•ŒÜå˜ÌÜäÈÙ•É¥™¥•Ì€ÈÈÌ‰…­•¹Ñ•ÍÑÌ…¹¹‘É½¥É•É•ÍÍ¥½¸½‰Õ¥±½ÕÁ±½…¸¥Ñ!Õˆ½µÁ…É¥Í½¸Ñ¼‰…Í•±¥¹”µ…¥¸„Ù•„Õ…ŒÔÄÍ„ÔÙŒÌÍ˜Á˜ĞĞİáÑ”Õ‰‘ŒÀÅŒÔĞÈÀÜĞ¡…¹•Ì½¹±ä‘½Ìì•á•ÕÑ…‰±”‰…Í•±¥¹”ÁÉ•Í•ÉÙ•¸½Ìµ½¹±ä½µµ¥ÑÌ‘¼¹½ĞÑÉ¥•ÈÑ¡”•á¥ÍÑ¥¹œİ½É­™±½Üì¹¼™É•Í Ø$AML¥Ì±…¥µ•¸()Q½¥±•Ğ½U0´ÀÄ½U0´ÀÈ1=MAML…¹…±°ÈµÑ¡É½Õ ÔµÉ•ÍÕ±ÑÌÁÉ•Í•ÉÙ•¸±°±¥Ù”…Ñ•ÌÉ•µ…¥¸=A8½‘¥Í…‰±•¸]LÉ•…µ½¹±äÍÑ…¬UAQ}=5A1Q°1…µ‰‘„Ñ¥Ù”½MÕ•ÍÍ™Õ°ì¹¼É•Í½ÕÉ”½ÈÍ•É•Ğ¡…¹•Ì¸(((ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µÔµ½™™±¥¹”•Ù…±Õ…Ñ½È°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğAÉ•Í•ÉÙ•‰…Í•±¥¹”ğQ½¥±•Ğ½U0´ÀÄ½U0´ÀÈ1=MAMLìÈµ½Ìµ½Ğµ$AMLÁÉ•Í•ÉÙ•ğ)ğÔ‘•Í¥¸ğmAÉ¥”ÅÕ…±¥™¥…Ñ¥½¸½¹ÑÉ…Ñt¡A!M|Õ}U1}AI%}EU1%%Q%=9}=9QIP¹µ¤É•µ…¥¹Ì™É½é•¸ğ)ğ=™™±¥¹”•Ù…±Õ…Ñ½ÈğM½ÕÉ”µÑ¥µ”½‰…Í¥Ì½™É•Í¡¹•ÍÌ½Ğµ‰¥¹‘¥¹œ½É•½¹¥±¥…Ñ¥½¸½•¥±¥¹œ½½Ù•É…”½½ÁÑ¥µ¥é…Ñ¥½¸‘¥…¹½ÍÑ¥Ì¥µÁ±•µ•¹Ñ•ğ)ğM¡…É•¹½¸µµ½‘•°Í¡•µ„ğ™Õ•°µÁÉ¥”µÅÕ…±¥™¥…Ñ¥½¸µ•Ù¥‘•¹”¹Í¡•µ„¹©Í½¹€…‘‘•ìµ½‘•°Í¡•µ„Õ¹¡…¹•ğ)ğÔµ…ÑÉ¥àğÔµPÀÄ¸¹ÔµPØĞ%5A159Qğ)ğ%¹¥Ñ¥…°$ğ€ÌÔÔàÜÈÔÈĞÔÀ™½Õ¹½¹±äPÄÀ½PÄÈ™¥áÑÕÉ”‘•…‘±¥¹”½¹ÍÑÉÕÑ¥½¸•ÉÉ½ÉÌì½¹ÑÉ…Ğ±½¥ŒÉ•µ…¥¹•½¹Í•ÉÙ…Ñ¥Ù”ğ)ğ¥¹…°‰…­•¹$ğIÕ¸€ÌÔÔàÜÌÔÀÀäÀè€ÈÈÌÑ•ÍÑÌAML€¼€À%0ğ)ğ¹‘É½¥É•É•ÍÍ¥½¸ğM…µ”ÉÕ¸è¹‘É½¥Õ¹¥ĞÑ•ÍÑÌAML…¹‘•‰Õœ‰Õ¥±½ÕÁ±½…AMLğ)ğ1¥Ù”Ôğ5AQd½%M	1ì¹¼±¥Ù”Í½ÕÉ”Í•µ…¹Ñ¥Ì½Ñ¥µ•é½¹”½‰…Í¥Ì½™É•Í¡¹•ÍÌ½½Ù•É…”…ÕÑ¡½É¥Ñäğ)ğá•ÕÑ¥½¸ğI•½µµ•¹‘…Ñ¥½¸½½¹™¥Éµ…Ñ¥½¸½¹…Ù¥…Ñ¥½¸É•µ…¥¸‘¥Í…‰±•ğ)ğ]Lğ9¼É•Í½ÕÉ”½Ñ•µÁ±…Ñ”½‘•Á±½åµ•¹Ğ½Í•É•Ğ¡…¹”ğ(ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µĞµ½™™±¥¹”•Ù…±Õ…Ñ½È°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğAÉ•Í•ÉÙ•‰…Í•±¥¹”ğQ½¥±•Ğ½U0´ÀÄ½U0´ÀÈ1=MAMLìÈµ½Ìµ$AMLÁÉ•Í•ÉÙ•ğ)ğĞ‘•Í¥¸ğmMÑ…Ñ¥½¸¥‘•¹Ñ¥Ñä½¹ÑÉ…Ñt¡A!M|Õ}U1}MQQ%=9}%9Q%Qe}=9QIP¹µ¤É•µ…¥¹Ì™É½é•¸ğ)ğ=™™±¥¹”•Ù…±Õ…Ñ½Èğ‘‘É•ÍÌ½IL½½¹ÑÉ½°½™…¥±¥Ñä½•¹ÑÉ…¹”½…ÁÁÉ½… ½É•Ù¥Í¥½¸•Ù…±Õ…Ñ½È¥µÁ±•µ•¹Ñ•ğ)ğM¡…É•¹½¸µµ½‘•°Í¡•µ„ğ™Õ•°µÍÑ…Ñ¥½¸µ¥‘•¹Ñ¥Ñäµ•Ù¥‘•¹”¹Í¡•µ„¹©Í½¹€…‘‘•ìµ½‘•°Í¡•µ„Õ¹¡…¹•ğ)ğĞµ…ÑÉ¥àğĞµPÀÄ¸¹ĞµPÔĞ%5A159Qğ)ğ¥¹…°‰…­•¹$ğIÕ¸€ÌÔÔàÌÌÈØÀàÌè€ÄÔäÑ•ÍÑÌAML€¼€À%0ğ)ğ¹‘É½¥É•É•ÍÍ¥½¸ğM…µ”ÉÕ¸è¹‘É½¥Õ¹¥ĞÑ•ÍÑÌAML…¹‘•‰Õœ‰Õ¥±½ÕÁ±½…AMLğ)ğ1¥Ù”Ğğ5AQd½%M	1ì¹¼±¥Ù”ÑÉ…¹Í™½É´½ÁÉ½Ù¥‘•È½•¹ÑÉ…¹”½É½ÕÑ•È…ÕÑ¡½É¥Ñäğ)ğá•ÕÑ¥½¸ğI•½µµ•¹‘…Ñ¥½¸½½¹™¥Éµ…Ñ¥½¸½¹…Ù¥…Ñ¥½¸É•µ…¥¸‘¥Í…‰±•ğ)ğ]Lğ9¼É•Í½ÕÉ”½Ñ•µÁ±…Ñ”½‘•Á±½åµ•¹Ğ½Í•É•Ğ¡…¹”ğ(ŒŒÕÉÉ•¹ĞÙ•É¥™¥…Ñ¥½¸ƒŠPU0µÌµ½™™±¥¹”•Ù…±Õ…Ñ½È°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğAÉ•Í•ÉÙ•‰…Í•±¥¹”ğQ½¥±•Ğ½U0´ÀÄ½U0´ÀÈ1=MAMLìÈµ½™™±¥¹”$AMLÁÉ•Í•ÉÙ•ğ)ğÌ‘•Í¥¸ğm=Á•É…Ñ¥¹œ…Ù…¥±…‰¥±¥Ñä½¹ÑÉ…Ñt¡A!M|Õ}U1}=AIQ%9}Y%1	%1%Qe}=9QIP¹µ¤É•µ…¥¹Ì™É½é•¸ğ)ğ=™™±¥¹”•Ù…±Õ…Ñ½ÈğQåÁ•Í¡•‘Õ±”½½Á•É…Ñ¥½¸½•á•ÁÑ¥½¸°…±•¹‘…È°±½ÍÕÉ”½É•½Á•¸½½¹™±¥Ğ°=A9}9=\…¹=A9}Q}II%Y0•Ù…±Õ…Ñ½È¥µÁ±•µ•¹Ñ•ğ)ğM¡…É•¹½¸µµ½‘•°Í¡•µ„ğ™Õ•°µÍÑ…Ñ¥½¸µ…Ù…¥±…‰¥±¥Ñäµ•Ù¥‘•¹”¹Í¡•µ„¹©Í½¹€…‘‘•ìµ½‘•°Í¡•µ„Õ¹¡…¹•ğ)ğÌµ…ÑÉ¥àğÌµPÀÄ¸¹ÌµPÔÈ%5A159Qğ)ğ¥¹…°‰…­•¹$ğIÕ¸€ÌÔÔÜÜÈÜÜäÔàè€ÄÀÔÑ•ÍÑÌAML€¼€À%0ğ)ğ¹‘É½¥É•É•ÍÍ¥½¸ğM…µ”ÉÕ¸è¹‘É½¥Õ¹¥ĞÑ•ÍÑÌAML…¹‘•‰Õœ‰Õ¥±½ÕÁ±½…AMLğ)ğ1¥Ù”ÌÍ½ÕÉ”ğ5AQd½%M	1ì¹¼ÁÉ½Ù¥‘•È½İ•ˆ±¥•¹Ğ°É•‘•¹Ñ¥…°½È¹‘É½¥İ¥É¥¹œğ)ğ1¥Ù”Á½Í¥Ñ¥Ù”•Ù¥‘•¹”ğ9=P1%5ìÍ½ÕÉ”½…•ÍÌ½É¥¡ÑÌ½‰¥¹‘¥¹œ½™É•Í¡¹•ÍÌ½…ÉÉ¥Ù…°¹Õµ•É¥Œ…Ñ•ÌÉ•µ…¥¸=A8ğ)ğ]Lğ9¼Ñ•µÁ±…Ñ”½É•Í½ÕÉ”½‘•Á±½åµ•¹Ğ½Í•É•Ğ¡…¹”ğ(ŒŒ!¥ÍÑ½É¥…°Ù•É¥™¥…Ñ¥½¸ƒŠPU0µÈµ½™™±¥¹”½¹ÑÉ…Ğ½É”°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğA¡åÍ¥…°‰…Í•±¥¹”ğQ½¥±•Ğ½U0´ÀÄ½U0´ÀÈ1=MAMLÁÉ•Í•ÉÙ•ì¹¼¹•ÜÁ¡åÍ¥…°ÁÉ½Ù¥‘•È‰•¡…Ù¥½È•á¥ÍÑÌğ)ğ•Í¥¸ğm=Á¥¹•Ğ½¹ÑÉ…Ñt¡A!M|Õ}U1}=A%9Q}M=UI}=9QIP¹µ¤É•µ…¥¹Ì™É½é•¸ğ)ğ=™™±¥¹”½É”ğ%µÁ±•µ•¹Ñ•‘•½‘•Q<¹½Éµ…±¥é…Ñ¥½¸°ÁÉ½‘ÕĞ½‘•¥µ…°½Ñ¥µ”½™É•Í¡¹•ÍÌ½¥‘•¹Ñ¥Ñä½½Ù•É…”ÉÕ±•Ì°Í…¹¥Ñ¥é…Ñ¥½¸…¹™…­”‰Õ‘•Ğ½ÑÉ…¹ÍÁ½ÉĞ‰½Õ¹‘…É¥•Ìğ)ğM¡…É•¹½¸µµ½‘•°Í¡•µ„ğ™Õ•°µÍÑ…Ñ¥½¸µÁÉ¥”µ•Ù¥‘•¹”¹Í¡•µ„¹©Í½¹€…‘‘•ìµ½‘•°µ¥¹Ñ•ÉÁÉ•Ñ•ÈÍ¡•µ„Õ¹¡…¹•ğ)ğÈµ…ÑÉ¥àğÈµPÀÄ¸¹ÈµPĞÈ%5A159Qğ)ğ¥¹…°‰…­•¹Ñ•ÍĞÉ•ÍÕ±Ğğ¥Ñ!ÕˆÑ¥½¹Ì€ÌÔÔÜĞĞÔØÌÄÔè€ÔÌÑ•ÍÑÌAML€¼€À%0ğ)ğ¹‘É½¥É•É•ÍÍ¥½¸ğM…µ”ÉÕ¸è¹‘É½¥Õ¹¥ĞÑ•ÍÑÌAML…¹‘•‰ÕœA,‰Õ¥±½ÕÁ±½…AMLğ)ğIÕ¹Ñ¥µ”ÁÉ½Ù¥‘•Èğ%M	1ì¹¼!QQ@É½ÕÑ”½±¥•¹Ğ°É•‘•¹Ñ¥…°É•Í½±Ù•È°=Á¥¹•Ğ…±°½È¹‘É½¥İ¥É¥¹œğ)ğ1¥Ù”•Ù¥‘•¹”…Ñ•Ìğ¹Ñ¥Ñ±•µ•¹Ğ½É¥¡ÑÌ½…ÕÑ¡•¹Ñ¥…Ñ•İ¥É”½ÁÉ¥”‰…Í¥Ì½Ñ¥µ”™É•Í¡¹•ÍÌ½¥‘•¹Ñ¥Ñä½½Á•¹¥¹œ½ÁÉ¥Ù…ä½É•…¡…‰¥±¥ÑäÉ•µ…¥¸=A8ğ)ğ]Lğ9¼É•Í½ÕÉ”½Ñ•µÁ±…Ñ”½‘•Á±½åµ•¹Ğ¡…¹”…¹¹¼ÁÉ½Ù¥‘•ÈÍ•É•Ğ…•ÍÌğ()M•Ñ¥½¹Ì‰•±½ÜÉ•Ñ…¥¸¡¥ÍÑ½É¥…°•Ù¥‘•¹”¸ÄÌ€ÌØÑ•ÍÑÌİ•É”±…Ñ•È¥µÁ±•µ•¹Ñ•‰äU0´ÀÈìÑ¡¥Ì]½É¬…‘‘Ì½¹±äÈÌÁ±…¹¹•µ…ÑÉ¥à¸(((ŒŒ!¥ÍÑ½É¥…°Ù•É¥™¥…Ñ¥½¸ƒŠPU0µÄÁ½±¥ä‘•Í¥¸°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğ5…¥¸€¼Í½ÕÉ”ğ€ÔÔå…ˆå”ÈÀĞØØĞäÍˆÔÑŒÍŒÕ‘………˜ÌÜääàÅ„ÄÀÔØ…¹É•ÅÕ¥É•‘½ÌÉ•…¥¸½É‘•Èğ)ğAÉ•Í•ÉÙ•Á¡åÍ¥…°•Ù¥‘•¹”ğQ½¥±•Ğ…¹U0´ÀÄØÀ¸Ô¸ÄÀ1=MAMLÕ¹¡…¹•ì¹½ĞÉ•ÉÕ¸ğ)ğA½±¥ä‘•Í¥¸ğm½¹ÑÉ…Ñt¡A!M|Õ}U1}I!	%1%Qe}A=1%d¹µ¤™É½é•¸ì€ÌØÕ¹¥Ğ½½¹ÑÉ…Ğ…Í•ÌA199°¹½Ğ•á•ÕÑ•ğ)ğ9Õµ•É¥…°…±¥‰É…Ñ¥½¸ğ9=PAI=Y%€¼9=PAAI=Yì…±°±¥Ù”ÄÍÕ‰…Ñ•Ì=A8ğ)ğ½‘”¥¹ÍÁ•Ñ¥½¸ğÕ•±%¹ÁÕÑÙ¥‘•¹”…¹Ñ•ÍÑÌ°½¹”µÍ¡½Ğ•Ù¥•1½…Ñ¥½¹½¹ÑÉ½±±•È°5…¥¹Ñ¥Ù¥Ñä…¹İ½É­™±½Ü¥¹ÍÁ•Ñ•ì¹¼½¹Ñ¥¹Õ½ÕÌÙ•¡¥±”•Ù¥‘•¹”ğ)ğá¥ÍÑ¥¹œ$ğIÕ¸€ÌÔÔØÌÜÀÀÌÀØ½µÁ±•Ñ•MUML…Ğ„ÍÈÑ˜É‰„ÀÈÜÉ‰İ”àÔäÄÍˆÈÁ˜ÄÔÑŒäÍ˜Ñ”ÙŒàì½µÁ…É”Ñ¼¥¹ÍÁ•Ñ•µ…¥¸¡…Ì‘½Ìµ½¹±ä‘¥™™•É•¹•Ìğ)ğQ¡¥Ì½µµ¥Ğğ½Õµ•¹Ñ…Ñ¥½¸µ½¹±äìİ½É­™±½ÜÁ…Ñ ™¥±Ñ•ÉÌ‘¼¹½ĞÑÉ¥•È¹•Ü$ì¹¼¹•Ü$AML±…¥µ•ğ)ğ]L½É”ğá¥ÍÑ¥¹œ…Àµ¹½ÉÑ¡•…ÍĞ´ÈÍÑ…¬UAQ}=5A1Qì1…µ‰‘„Ñ¥Ù”½MÕ•ÍÍ™Õ°ìµ•Ñ…‘…Ñ„É•…‘Ì½¹±äğ)ğ9½ĞÁ•É™½Éµ•ğ¹‘É½¥¡…¹•Ì°Á¡åÍ¥…°U0´ÀÈÑ•ÍÑÌ°…±¥‰É…Ñ¥½¸½±±•Ñ¥½¸°±¥Ù”ÍÑ…Ñ¥½¸…±±Ì°µ½‘•°¥¹Ù½…Ñ¥½¸°]LµÕÑ…Ñ¥½¸½ÈÍ•É•ĞµÙ…±Õ”É•…‘Ìğ()AÉ¥½ÈÍ•Ñ¥½¹Ì…É”¡¥ÍÑ½É¥…°¸%¸Á…ÉÑ¥Õ±…ÈÑ¡”•…É±¥•ÈƒŠq¹¼ÑåÁ•ÕÍ•ÈµÉ…¹—Št™¥¹‘¥¹œÁÉ•‘…Ñ•ÌÑ¡”1=MAMLU0´ÀÄ¥µÁ±•µ•¹Ñ…Ñ¥½¸¸(((ŒŒ!¥ÍÑ½É¥…°Ù•É¥™¥…Ñ¥½¸ƒŠPU0‰…Í•±¥¹”‘•Í¥¸½¹±ä°€ÈÀÈØ´Àä´ÈÄ()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ñ…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğ1…Ñ•ÍĞµ…¥¸…¹É•ÅÕ•ÍÑ•‘½Õµ•¹ÑÌğ%¹ÍÁ•Ñ•…Ğ”Å…™‘„ÜÜÉ„á„Ñ‰„ØØÔÁ˜ÄÀİ˜ÈÙ…˜ààĞÅŒÕ”äÕ™ì½É‘•É•É•…‘Ì½µÁ±•Ñ•ğ)ğÕÉÉ•¹Ğ¹‘É½¥Ñ½¥±•Ğ…¹ØÀ¸Ô¸ä•Ù¥‘•¹”ğá¥ÍÑ¥¹œ1=MAMLÁÉ•Í•ÉÙ•°¹½ĞÉ•Á•…Ñ•ğ)ğÕ•°…É¡¥Ñ•ÑÕÉ”½•Ù¥‘•¹”½¹ÑÉ…Ğğ½Õµ•¹Ñ•¥¸A!M|Õ}U1}I!%QQUI}Y%9}=9QIP¹µì•á•ÕÑ…‰±”Í¡•µ…Ì¹½Ğ¡…¹•ğ)ğY•¡¥±”‘…Ñ„…Á…‰¥±¥Ñäğ9¼¥¹Ñ•É…Ñ•…ÕÑ½µ…Ñ¥ŒÙ•¡¥±”Í½ÕÉ”½ÈÑåÁ•ÕÍ•ÈµÉ…¹”Í•ÍÍ¥½¸™½Õ¹ì¹¼¥¹Ù•¹Ñ•Ù…±Õ•Ìğ)ğ=™™¥¥…°Í½ÕÉ”É•Í•…É ğ¹‘É½¥…ÈA$°-…­…¼1½…°…¹=Á¥¹•Ğ½™™¥¥…°½¹ÑÉ…ÑÌ¥¹ÍÁ•Ñ•ì…½Õ¹Ğ½ÁÉ½Ù¥‘•ÈÉÕ¹Ñ¥µ”…•ÍÌ¹½ĞÁÉ½Ù•¸ğ)ğ]L½É”ğI•…µ½¹±äÍÑ…¬UAQ}=5A1Q°1…µ‰‘„Ñ¥Ù”½MÕ•ÍÍ™Õ°ì¹¼¥¹Ù½…Ñ¥½¸½‘•Á±½åµ•¹Ğ½Í•É•ĞµÙ…±Õ”É•…‘Ìğ)ğá¥ÍÑ¥¹œ½‘”$ğIÕ¸€ÌÔÔØÄÌÌÀÌØĞMUML…Ğ€Å„ÑÔÔÈĞÈàĞÍˆÑ„Å„ÌÔØàÕŒáŒØÈå˜Ñ™˜ÀäĞÀİ˜Èğ)ğ9•Ü‘•Í¥¸$ğ½Ìµ½¹±äÁ…Ñ •á±Õ‘•‰äÕÉÉ•¹Ğİ½É­™±½Üì¹¼¹•Ü•á•ÕÑ…‰±”Ñ•ÍĞAML±…¥µ•ğ)ğÕ•°Õ¹¥Ğ½ÁÉ½Ù¥‘•È½Á¡åÍ¥…°Ñ•ÍÑÌğ9=PIU8ì…•ÁÑ…¹”µ…ÑÉ¥àÍÁ•¥™¥•¥¸U0½¹ÑÉ…Ğƒ
+œäğ)ğI•…¡…‰¥±¥Ñäµ…É¥¸€¼™É•Í¡¹•ÍÌÑ¡É•Í¡½±‘Ìğ9=P1%	IQì…™™•Ñ•±¥Ù”ÁÉ•‘¥…Ñ•Ì™…¥°±½Í•ğ()Q¡¥ÌÍ•Ñ¥½¸ÍÕÁ•ÉÍ•‘•Ì½‰Í½±•Ñ”¡•…‘•È½µ¥±•ÍÑ½¹”½¹•áĞµÑ…Í¬±…¥µÌ‰•±½Üì¡¥ÍÑ½É¥…°•Ù¥‘•¹”É•µ…¥¹ÌÕ¹¡…¹•¸Q¡”½¹±äÕÉÉ•¹Ğ¹•áĞÑ…Í¬¥ÌUII9Q}!9=ÌU0´ÀÄÍ±¥”¸(()UÁ‘…Ñ•è€ÈÀÈØ´Àä´ÈÀ€€)ÕÉÉ•¹ĞA¡…Í”è€¨©9I=%QI,A!M€Ô%8AI=IML€¼¥=LII¨¨)5¥±•ÍÑ½¹”è€¨©9I=%A!MĞ1=MAML€¼A!MÔ9I%M9I%<IM=1YHØÀ¸Ô¸È$­]LAML€¼A!eM%0A9%9¨¨)ÕÉÉ•¹Ğ…Ñ”…ÕÑ¡½É¥Ñäè%M%=9L´ÀÄÔ€¼U%Q}=IIQ%=9Lƒ
+œÄä¸€€)M½Á”è‘½Õµ•¹Ñ…Ñ¥½¸µ½¹±äì¹¼•á•ÕÑ…‰±”Ñ•ÍĞ™¥±•Ì½ÈÁÉ½Ñ½ÑåÁ”¸((ŒŒA¡…Í”Äµ¥±•ÍÑ½¹”€ÄÙ•É¥™¥…Ñ¥½¸()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ğğ)ğ´´µğ´´µğ)ğI•ÅÕ¥É•ÄÀ‘½Ì…¹ÍÑ…ÉÑ¥¹œµ…¥¸ğYI%%¥¸½É‘•Èìµ…¥¸€ĞÌå˜ÄÌäÙŒÅˆäÈÔàÀİ…„ÜÕ„ÄäÉ˜ØÌØÀàİ‰˜İˆÈÈäğ)ğI•Á½Í¥Ñ½ÉäÑÉ•”ğ%9MAQì‰½½ÑÍÑÉ…Àµ½¹±ä‰•™½É”A¡…Í”Äğ)ğ)M=8Í¡•µ„€¼¹‘É½¥a50€¼¥=LÁ±¥ÍĞ€¼e50Á…ÉÍ”ğAML¥¸]½É¬ÍÑ…¥¹œÙ…±¥‘…Ñ¥½¸ğ)ğM•É•Ğ…¹A¡…Í”ÈµÍ½Á”Í…¸ğAML™½Èµ¥±•ÍÑ½¹”Í½ÕÉ”ì¹¼É•‘•¹Ñ¥…°Ù…±Õ•Ì½ÈA¡…Í”È¥µÁ±•µ•¹Ñ…Ñ¥½¸ğ)ğ¹‘É½¥-½Ñ±¥¸½É…‘±”‰Õ¥±ğAML™½È-…­…¼µ¥¹Ñ•É…Ñ•Í½ÕÉ”¥¸¥Ñ!ÕˆÑ¥½¹ÌÉÕ¸€ÌÔĞĞĞĞäĞÀÔÔ…Ğ½µµ¥Ğ€å„äÁ‰ˆÈ¸UÍ•ÈµÁÉ½Ù¥‘•]¥¹‘½İÌ•Ù¥‘•¹”…±Í¼Í¡½İÌ„™É•Í Í•É•Ğµ¥¹©•Ñ•A,‰Õ¥±AML…™Ñ•È¥Í½±…Ñ¥¹œÑ¡”É…‘±”…¡”¸ğ)ğ¹‘É½¥Á¡åÍ¥…°ÕÉÉ•¹Ğ±½…Ñ¥½¸ğAML½¸Á¡åÍ¥…°‘•Ù¥”èÁ•Éµ¥ÍÍ¥½¸™±½Ü½µÁ±•Ñ•…¹MI‘¥ÍÁ±…å•„‘•Ù¥”µ±½…°]LàĞ±½…Ñ¥½¸İ¥Ñ É•Á½ÉÑ•…ÕÉ…ä¸Q¡¥ÌÁÉ½Ù•ÌÕÉÉ•¹Ğµ±½…Ñ¥½¸…ÅÕ¥Í¥Ñ¥½¸°¹½ĞÍ…Ñ•±±¥Ñ”µALÁÉ½Ù•¹…¹”¸ğ)ğ¹‘É½¥Á¡åÍ¥…°µ…ÀğAML½¸Á¡åÍ¥…°¹‘É½¥‘•Ù¥”è-…­…¼•µ‰•‘‘•¹…Ù¥…Ñ¥½¸µ…ÀÉ•¹‘•É•…™Ñ•ÈÁ•Éµ¥ÍÍ¥½¸…¹M,¥¹¥Ñ¥…±¥é…Ñ¥½¸¸9¼É½ÕÑ”Õ¥‘…¹”İ…ÌÍÑ…ÉÑ•¸™Ñ•Èé½½µ¥¹œ°Ñ¡”-9M,ÕÉÉ•¹Ğµ±½…Ñ¥½¸µ…É­•Èİ…ÌÙ¥ÍÕ…±±ä½‰Í•ÉÙ•…ĞÑ¡”½ÉÉ•ĞÉ•…°±½…Ñ¥½¸¸Q¡¥ÌÙ…±¥‘…Ñ•Ì-9M,Ì½İ¸±½…Ñ¥½¸µ…É­•È°¹½Ğ„…¹½¹¥…°µ]LàÓŠI-9M,¥¹©•Ñ¥½¸‰É¥‘”¸ğ)ğ¥=La½‘”½½‘•µ…¥Œ‰Õ¥±ğ9=PIU8ìÕ¹Í¥¹•İ½É­™±½ÜÁÉ•Á…É•ğ)ğQ•ÍÑ±¥¡Ğ½¥A¡½¹”µ…À½ALğ9=PIU8ìÍ¥¹¥¹œ½…½Õ¹Ğ¹½Ğ½¹™¥ÕÉ•ğ)ğ-…­…¼-9M,ğ¹‘É½¥MIÁ¥¸€ô½´¹­…­…½µ½‰¥±¥Ñä¹­¹Í‘¬é­¹Í‘­}Õ¤èÄ¸ÄÈ¸àµ¡½Ñ™¥àÀÈì‘•Á•¹‘•¹äÉ•Í½±ÕÑ¥½¸€¬½µÁ¥±”AML¥¸$¸¥=LMA4Ä¸ÄÈ¸Ää½‰Í•ÉÙ•ì¥=LÁ¥¸½ÉÕ¹Ñ¥µ”Á•¹‘¥¹œ¸ğ)ğ€ÄØ-Á…­…•¹…Ñ¥Ù”±¥‰É…É¥•Ìğ9=PIU8ì¹¼-…­…¼‰¥¹…ÉäÁ…­…•ğ)ğ¹‘É½¥A¡…Í”ÄÁ±…Ñ™½É´…Ñ”ğAML™½È™½Õ¹‘…Ñ¥½¸½µ…À½ÕÉÉ•¹Ğµ±½…Ñ¥½¸•Ù¥‘•¹”¸I½ÕÑ”Õ¥‘…¹”¥ÌA¡…Í”È¸ğ)ğ¹‘É½¥A¡…Í”È‘•Ñ•Éµ¥¹¥ÍÑ¥ŒÕ¥‘…¹”‰Õ¥±ğAMLƒŠP¥Ñ!ÕˆÑ¥½¹ÌÉÕ¸€ÌÔĞÔÌÌĞÄÌäÀ…ĞÁŒÌØÉˆ½µÁ¥±•Ñ¡”•áÁ±¥¥Ğ-9M,Õ¥‘…¹”‘•±•…Ñ•Ì½¥µÁ½ÉÑÌ°]LàÑQ½-QÍÑ…ÉĞ½¹Ù•ÉÍ¥½¸°-9QÉ¥ÀÉ½ÕÑ”É•ÅÕ•ÍĞ…¹-99…Ù¥Y¥•ÜÕ¥‘…¹”¥¹¥Ñ¥…±¥é…Ñ¥½¸¸A¡åÍ¥…°µ‘•Ù¥”É½ÕÑ”½Õ¥‘…¹”•Ù¥‘•¹”Á•¹‘¥¹œ¸ğ)ğ¹‘É½¥A¡…Í”ÈÁ¡åÍ¥…°É½ÕÑ”½Õ¥‘…¹”ğAMLƒŠPÁ¡åÍ¥…°µ‘•Ù¥”ÍÉ••¹Í¡½ÑÌÍ¡½ÜÉ½ÕÑ”É•¹‘•É¥¹œ™É½´ÕÉÉ•¹Ğ±½…Ñ¥½¸Ñ¼…¹¹…´MÑ…Ñ¥½¸°€ÄäÄ¸Ä­´€¼…‰½ÕĞ€ÄÌÀµ¥¸°‘•ÍÑ¥¹…Ñ¥½¸µ…É­•È°É½ÕÑ”Á½±å±¥¹”°…¹-99…Ù¥Y¥•ÜÕ¥‘…¹”U$İ¥Ñ ¥µµ•‘¥…Ñ”µ…¹•ÕÙ•È‰…¹¹•È¸Q¡¥ÌÁÉ½Ù•ÌÉ½ÕÑ”É•ÅÕ•ÍĞ½É•¹‘•È½Õ¥‘…¹”ÍÑ…ÉĞİ¡¥±”ÍÑ…Ñ¥½¹…Éäìµ½Ù¥¹œÉ•É½ÕÑ”½É•½Ù•Éä½…ÉÉ¥Ù…°…É”¹½Ğå•Ğ±…¥µ•¸ğ)ğ¹‘É½¥A¡…Í”È4ÈÁ±…”½…‘‘É•ÍÌÍ•…É ‰Õ¥±ğAMLƒŠPØÀ¸È¸Ä±½…°‰Õ¥±…¹¥Ñ!ÕˆÑ¥½¹ÌÉÕ¸€ÌÔĞÔÔÀàÄÄäØ½µÁ¥±”-…­…¼1½…°­•åİ½É½…‘‘É•ÍÌÍ•…É °É•±•Ù…¹”µ™¥ÉÍĞ…¹‘¥‘…Ñ•Ì°]LàĞ‘•ÍÑ¥¹…Ñ¥½¸½¹Ù•ÉÍ¥½¸°…¹Í•±•Ñ•µ…¹‘¥‘…Ñ”Õ¥‘…¹”™±½Ü¸ğ)ğ¹‘É½¥A¡…Í”È4ÈÁ¡åÍ¥…°Í•…É ½Õ¥‘…¹”ğAMLƒŠPÁ¡åÍ¥…°ÍÉ••¹Í¡½ÑÌÍ¡½Üƒ²b²ó²^´É…¹­•™¥ÉÍĞ…ÌÑ¡”…ÑÕ…°-Q`ÍÑ…Ñ¥½¸°…¹‘¥‘…Ñ”Í•±•Ñ¥½¸ÍÑ…ÉÑÌ„€Ì¸à­´€¼…‰½ÕĞ€äµ¥¸É½ÕÑ”°…¹ƒ²†Ã²VS®†p€ÜÈ´Ìä•á…Ğ…‘‘É•ÍÌÍ•…É ÍÑ…ÉÑÌ„€Ğ¸à­´€¼…‰½ÕĞ€ÄÀµ¥¸É½ÕÑ”¸M•…É£ŠI…¹‘¥‘…Ñ—ŠIÉ½ÕÑ—ŠIÕ¥‘…¹”¥ÌÁ¡åÍ¥…±±äÙ•É¥™¥•¸ğ)ğ¹‘É½¥A¡…Í”ÈØÀ¸È¸Ì…µ•É„É••¹Ñ•È½µÁ¥±”ğAML¥¸¥Ñ!ÕˆÑ¥½¹ÌÉÕ¸€ÌÔĞÔÜÜÜØÌÈĞ…Ğ½µµ¥Ğ…ŒáˆÉ„àäÄÉ”ÈÉŒÔá”ĞÀÄÍ”å˜ÅŒÌÔÀá‘ØÅ……™•ˆ…™Ñ•È½ÉÉ•Ñ¥¹œÑ¡”…µ•É„Ñ…É•Ğ™É½´]LàÑQ½-Q½Õ‰±•A½¥¹ĞÑ¼±½…ÑA½¥¹ĞÙ¥„Ñ½±½…ÑA½¥¹Ğ ¤¸ğ)ğ¹‘É½¥A¡…Í”ÈØÀ¸È¸Ì…µ•É„É••¹Ñ•ÈÁ¡åÍ¥…°ğAIQ%0AMLƒŠPÉ•½Ù•É•½Í¥¹•ØÀ¸È¸Ì¥¹ÍÑ…±±•ÍÕ•ÍÍ™Õ±±äì™¥ÉÍĞƒ¶b²z°ƒ²r²æ`ƒ¶fW²vàÉ••¹Ñ•ÉÌÑ¼Ñ¡”½ÉÉ•ĞÕÉÉ•¹Ğµ±½…Ñ¥½¸µ…É­•È¸I•Á•…Ñ•‰ÕÑÑ½¸ÁÉ•ÍÌ…™Ñ•Èµ…¹Õ…±±äÁ…¹¹¥¹œ…İ…äµ…ä¹½ĞÉ••¹Ñ•È¥µµ•‘¥…Ñ•±äİ¡¥±”ÍÑ…Ñ¥½¹…Éä‰•…ÕÍ”É••¹Ñ•Èİ…¥Ñ•™½È„¹•Ü±½…Ñ¥½¸…±±‰…¬¸ÕÉ¥¹œ…Ñ¥Ù”Õ¥‘…¹”°-99…Ù¥Y¥•ÜÕÉÉ•¹ĞµÁ½Í¥Ñ¥½¸ÑÉ…­¥¹œ…¹¥‘±”É•ÑÕÉ¸…™Ñ•Èµ…¹Õ…°Á…¸…É”Á¡åÍ¥…±±ä½‰Í•ÉÙ•İ½É­¥¹œ¸ğ)ğ¹‘É½¥A¡…Í”È¹½¸µÕ¥‘…¹”µ…¹Õ…°É••¹Ñ•ÈU`ğII€¼9=8µ	1=-%9ƒŠPÕÉÉ•¹Ğµ±½…Ñ¥½¸…ÅÕ¥Í¥Ñ¥½¸…¹™¥ÉÍĞÉ••¹Ñ•È…É”ÁÉ½Ù•¸ìÉ•Á•…Ñ•µ…¹Õ…°µÁ…¸…µ•É„É•ÑÕÉ¸¥Ì¹½Ğ„A¡…Í”È½É”…Ñ”™½ÈÑ¡”Ù½¥”µ™¥ÉÍĞXÄ¸I•Ù¥Í¥Ğ¥¸±…Ñ•ÈU$½A¡…Í”à‘É¥Ù¥¹œE¥˜¹••‘•¸ğ)ğ¥=LA¡…Í”Ä…Ñ”ğII‰ä´ÀÄÜÕ¹Ñ¥°¹‘É½¥XÄÑÉ…¬¥Ì½µÁ±•Ñ”ğ)ğÕ…°µÁ±…Ñ™½É´A¡…Í”Ä±½ÍÕÉ”ğA9%9ì¥¹Ñ•¹Ñ¥½¹…±±ä‘•™•ÉÉ•°¹½ĞÉ•ÅÕ¥É•Ñ¼…‘Ù…¹”Ñ¡”¹‘É½¥ÑÉ…¬ğ((ŒŒá•ÕÑ•‘½Õµ•¹Ñ…Éä¡•­ÌƒŠP½ÉÉ•Ñ¥½¸¡¥ÍÑ½ÉäÉ•Ñ…¥¹•()ğ¡•¬ğI•ÍÕ±ĞğÙ¥‘•¹”€¼±¥µ¥Ğğ)ğ´´µğ´´µğ´´µğ)ğI•ÅÕ¥É•äµ…¥¸‘½Ì¥¸Í•ÅÕ•¹”ğYI%%ğÕ±°É•…‘Ì°¥¹±Õ‘¥¹œ…Õ‘¥Ğµ¥‘‘±”É•ÍÑ½É•…™Ñ•È½ÕÑÁÕĞÑÉÕ¹…Ñ¥½¸ğ)ğ½ÉÉ•Ñ¥½¸‰…Í•±¥¹”ğYI%%ğµ…¥¸ÔÙ”ÉŒå”ÔÑ™•ˆÌØØÈÄİå™™˜Å…ÄÌÍ˜åÀÜá‰™Èğ)ğAÕ‰±¥ŒÅÕ½Ñ„½1½…°•¹ÕµÌ½M,‘½Ì­µ…¹¥™•ÍĞ½QL½Ñ½½±¡…¥¸ğI!-ğ=™™¥¥…°Í½ÕÉ•Ì±¥¹­•¥¸½ÉÉ•Ñ•‘½Ìğ)ğÀÇŠMÈĞ½Ù•É…”ğ=U59QğØ‘½Õµ•¹Ñ…Éä±½ÍÕÉ•Ì°Äà=A8ì¹½ĞÉÕ¹Ñ¥µ”Ù•É¥™¥…Ñ¥½¸ğ)ğ½½É‘¥¹…Ñ”½…Ñ¥½¸½…Õ‘¥¼½¹ÑÉ…ÑÌğ=U59PIY%\=91dğáÁ±¥¥ĞÍÑ…Ñ”½IL½½İ¹•ÉÍ¡¥ÀÉ•ÅÕ¥É•µ•¹ÑÌì¹¼M,•á•ÕÑ¥½¸ğ)ğ½ÍĞ…É¥Ñ¡µ•Ñ¥ŒğYI%%ğá¥ÍÑ¥¹œ¥¹‘•Á•¹‘•¹Ñ±ä¡•­•Ñ•áĞµ½¹±ä€¸ÀÌĞĞ½‘…ä…¹Ä¸ÀÌÈ¼ÌÁ‘…åÌì¹¼Ñ½Ñ…°µ‘É¥Ù•È™½É•…ÍĞğ)ğM½ÕÉ”…Õ‘¥ĞğI=Iğ=É¥¥¹…°A!M|Á}MQI}!%!}U%P¹µÁÉ•Í•ÉÙ•ğ)ğI•ÅÕ•ÍÑ•…Õ‘¥Ğµ½‘•°½•™™½ÉĞğU9YI%%ğ9¼AP´ØÍÑÉ„!¥ •á•ÕÑ¥½¸…ÑÑ•ÍÑ…Ñ¥½¸½ÈÄAMLğ)ğ1•…°É•Ù¥•Ü½¥¹Ù½¥”É•½¹¥±¥…Ñ¥½¸ğ9=PIU8ğAÕ‰±¥ŒÍ½ÕÉ”É•Ù¥•Ü¥Ì¹½Ğ±•…°½È‰¥±±¥¹œ±•…É…¹”ğ)ğM,½‰Õ¥±½‘•Ù¥”½Á…¥A$½]Lğ9=PIU8ğ9¼¥µÁ±•µ•¹Ñ…Ñ¥½¸½ÈÉ•Í½ÕÉ”É•…Ñ¥½¸ğ)ğéqMIÍÑ…ÑÕÌğU9-9=]8ğ9¼±½…°…•ÍÌì±•…¸½‘¥ÉÑä½Íå¹Œ¹½Ğ±…¥µ•ğ)ğ-…­…¼¥¹ÅÕ¥Éäğ9=PM9Pğ¥¹…°Á…¬¥¸½ÉÉ•Ñ¥½¹Ìƒ
+œÄÔğ)ğA¡…Í”Äğ9=PMQIQğ9¼…ÁÀ½ÁÉ½©•Ğ½ÁÉ½Ñ½ÑåÁ”ğ((ŒŒá¥Ğ¹½Éµ…±¥é…Ñ¥½¸¡•­ÌƒŠP€ÈÀÈØ´Àä´Ää()ğ¡•¬ğI•ÍÕ±Ğ€¼±¥µ¥Ğğ)ğ´´µğ´´µğ)ğÕÉÉ•¹Ğµ…¥¸€¼™Õ±°‘½Õµ•¹ĞÉ•…ğYI%%…Ğ˜àÉ‘Í˜ÈÜÄÌàÌÁ„ĞÔĞÀÌÄá•”ÔÄÈÈÌÑ˜ÜİÑàÔÉŒìÍ¥à‰…Í•±¥¹”½½¹Ñ¥¹Õ¥Ñä‘½ÌÁ±ÕÌ•…Í¥‰¥±¥Ñä°H°½É¥¥¹…°Õ‘¥Ğ…¹½ÉÉ•Ñ¥½¹Ìğ)ğM¥àA¡…Í”ÄÍÑ…ÉĞÉ•ÅÕ¥É•µ•¹ÑÌğMQ%M%PM%8½=U59P1Y0ì‘•Ñ…¥±••Ù¥‘•¹”¥¸½ÉÉ•Ñ¥½¹Ìƒ
+œÄäğ)ğA¡…Í”ÄÍÑ…ÉĞ‰±½­•ÉÌğ€À¥‘•¹Ñ¥™¥•™É½´ÕÉÉ•¹Ğ•Ù¥‘•¹”ì¹½Ğ„‰Õ¥±Õ…É…¹Ñ•”ğ)ğ¥¹‘¥¹œÍÑ…ÑÕÌÁÉ•Í•ÉÙ…Ñ¥½¸ğ€Äà=A8€ ÄÔ!% °€Ì5%U4¤ì€ØÁÉ¥½È‘½Õµ•¹Ğµ½¹±ä±½ÍÕÉ•ÌÕ¹¡…¹•ğ)ğY•¹‘½È¥¹ÅÕ¥ÉäÁÉ•É•ÅÕ¥Í¥Ñ”ğI•µ½Ù•™½ÈÁÕ‰±¥±ä‘½Õµ•¹Ñ•¥µÁ±•µ•¹Ñ…Ñ¥½¸ì¹¼¥¹ÅÕ¥ÉäÍ•¹Ğğ)ğIÕ¹Ñ¥µ”½‰Õ¥±½±•…°½‰¥±±¥¹œ…ÁÁÉ½Ù…°ğ9=PIU8€¼9=PI9Qì¹½Éµ…±¥é…Ñ¥½¸¡…¹•ÌÍ¡•‘Õ±¥¹œ½¹±äğ((ŒŒM¡•‘Õ±••Ù¥‘•¹”…Ñ•ÌƒŠP9=PIU8()±°É½İÌ‰•±½Ü…É”€¨©¹½¸µ‰±½­¥¹œ™½ÈA¡…Í”ÄMQIP¨¨¸Q¡•ä…¸‰±½¬Ñ¡”½ÉÉ•ÍÁ½¹‘¥¹œ™•…ÑÕÉ”°Á¡…Í”•á¥Ğ½ÈÉ•±•…Í”¸…¥±ÕÉ”½¸•¥Ñ¡•È=LÁÉ•Ù•¹ÑÌ±…¥µ¥¹œ‘Õ…°µÁ±…Ñ™½É´AML™½ÈÑ¡…Ğ…Ñ”¸()ğ=A8™¥¹‘¥¹œğY•É¥™¥…Ñ¥½¸Á¡…Í”€¼‘•…‘±¥¹”ğÙ¥‘•¹”€¼™…¥±ÕÉ”‰½Õ¹‘…Éäğ)ğ´´µğ´´µğ´´µğ)ğÀÄƒŠP½½É‘¥¹…Ñ”½¹ÑÉ…Ğ€¼½¹Ù•ÉÍ¥½¸ğA¡…Í”Ä¥¹Ñ•É…Ñ¥½¸ìA¡…Í”È‰•™½É”Á±…—ŠI¹…Ù¥…Ñ¥½¸•á•ÕÑ¥½¸ğ…¹½¹¥…°‘•Í¥¸•á¥ÍÑÌ¸Y•É¥™äÍÕÁÁ½ÉÑ•ÑÉ…¹Í™½É´°¥¹‘•Á•¹‘•¹Ğ­¹½İ¸µÁ½¥¹ÑÌ°…á•Ì½Õ¹¥ÑÌ½ÁÉ•¥Í¥½¸…¹É½Õ¹µÑÉ¥À‰•™½É”ÕÍ¥¹œ½¹Ù•ÉÑ•½½É‘¥¹…Ñ•Ì¸U¹­¹½İ¸ÑÉ…¹Í™½ÉµÌÉ•µ…¥¸‘¥Í…‰±•¸ğ)ğÀÈƒŠPÑ½µ¥ŒÉ½ÕÑ”¡…¹”€¼É½±±‰…¬ğA¡…Í”È¹…Ù¥…Ñ¥½¸…Ñ”ìA¡…Í”ĞÙ½¥”µÕÑ…Ñ¥½¸É•É•ÍÍ¥½¸ğ=‰Í•ÉÙ”…ÁÁ±¥•½™…¥±•½U9-9=]8…¹É•Í¥‘Õ…°M,ÍÑ…Ñ”ì¹¼…Ñ½µ¥¥ÑäÁÉ½µ¥Í”İ¥Ñ¡½ÕĞ•Ù¥‘•¹”¸ğ)ğÀĞƒŠP¹‘É½¥…ÉÑ¥™…ĞÁ¥¸ğA¡…Í”Ä‘•Á•¹‘•¹äÉ•Í½±ÕÑ¥½¸½‰Õ¥±…Ñ”ğI•Í½±Ù”½™™¥¥…°…ÉÑ¥™…Ğ°Á¥¸ÍÕÁÁ½ÉÑ•Ñ•ÍÑ•Ù•ÉÍ¥½¸…¹¡…Í ½‘•Á•¹‘•¹¥•Ìì±…Ñ•ÍĞÉ•µ…¥¹ÌU9-9=]8Õ¹Ñ¥°½‰Í•ÉÙ•¸ğ)ğÀØƒŠP9…Ñ¥Ù”½µÁ…É…Ñ¥Ù”É¥Í¬ğA¡…Í”Ä¥¹Ñ•É…Ñ¥½¸É”µ•Ù…±Õ…Ñ¥½¸¡•­Á½¥¹Ğ°‰•™½É”™½Õ¹‘…Ñ¥½¸…Ñ”ğ9…Ñ¥Ù”ÁÉ•™•ÉÉ•…¹‘¥‘…Ñ”¥ÌÍÕ™™¥¥•¹ĞÑ¼ÍÑ…ÉĞ¸I•½¹Í¥‘•È±ÕÑÑ•È½I8Í¡…É•Í¡•±°¥˜½µÁ¥±”½±¥™•å±”½Á…É¥Ñä½•™™½ÉĞ•Ù¥‘•¹”½¹ÑÉ…‘¥ÑÌÑ¡”¡½¥”ì¹¼µ…¹‘…Ñ½ÉäÁÉ”µÍÑ…ÉĞÍÁ¥­”¸ğ)ğÀÜƒŠPMİ¥™Ğ€¼=‰¨µ…‘…ÁÑ•ÈğA¡…Í”Ä¥=L½µÁ¥±”…¹µ…À½AL…Ñ”ğ½µÁ¥±”µ½‘Õ±”½¡•…‘•È½…ÍÍ•Ğ½ÁÉ¥Ù…ä‰½Õ¹‘…É¥•Ì½¸Í•±•Ñ•Ñ½½±¡…¥¸¸ğ)ğÀàƒŠPQLğA¡…Í”ÄM,¹•Ñİ½É¬½‰Õ¥±…Ñ”ì‰•™½É”•áÑ•É¹…°‰•Ñ„ğMÑ…ÉĞİ¥Ñ Í•ÕÉ”‘•™…Õ±ÑÌ¸Y•É¥™ä…ÑÕ…°•¹‘Á½¥¹Ğ¹••‘Ìì¥¹Ù•ÍÑ¥…Ñ”‰½Õ¹‘••á•ÁÑ¥½¹Ì½¹±ä¥˜É•ÅÕ¥É•¸U¹­¹½İ¸•á•ÁÑ¥½¸¹••‘½•Ì¹½ĞÁÉ½¡¥‰¥ĞÍ­•±•Ñ½¸¸ğ)ğÀäƒŠPM,½İ¹•ÉÍ¡¥À€¼½±±•Ñ¥½¸€¼µ•Ñ•ÈğA¡…Í”Ä‘•±•…Ñ”½±½…Ñ¥½¸¥¹Ù•¹Ñ½ÉäìA¡…Í”È¹…Ù¥…Ñ¥½¸ìA¡…Í”Ì…Õ‘¥¼ì•áÑ•É¹…°‰•Ñ„ÁÉ¥Ù…ä…¹Á…¥‰¥±±¥¹œ…Ñ•ÌğAÉ•Í•ÉÙ”M,™½Éİ…É‘¥¹œì¥¹ÍÁ•Ğ…ÑÕ…°½±±•Ñ¥½¸¸MÁ±¥Ğ…Õ‘¥¼½İ¹•ÉÍ¡¥À…¹µ•Ñ•È•Ù¥‘•¹”¥¹Ñ¼Ñ¡•¥È™•…ÑÕÉ”½É•±•…Í”…Ñ•Ì¸ğ)ğÄÀƒŠP¹‘É½¥±¥™•å±”ğA¡…Í”Äµ…À½AL½Á•Éµ¥ÍÍ¥½¹ÌìA¡…Í”È‰…­É½Õ¹¹…Ù¥…Ñ¥½¸ìA¡…Í”Ì…Õ‘¥¼ìA¡…Í”à‘É¥Ù¥¹œEğA¡åÍ¥…°‘•Ù¥”•Ù¥‘•¹”™½È•… •¹…‰±•™•…ÑÕÉ”ì¹¼‰…­É½Õ¹Ù½¥”AML¹½Ü¸ğ)ğÄÄƒŠP¥=L…Õ‘¥¼½•á¥ÍÑ•¹”ğA¡…Í”ÌÙ½¥”…Ñ”ìA¡…Í”Ø½¹Ù•ÉÍ…Ñ¥½¸…¹A¡…Í”à‘É¥Ù¥¹œÉ•É•ÍÍ¥½¸ğY•É¥™äµ¥Œ½Q	P½$½İ¹•ÉÍ¡¥À°±½¬½…±°½	P½ÍÕÍÁ•¹‰•¡…Ù¥½È¸ğ)ğÄÈƒŠP±½Õ‰Õ¥±€¼‘•Ù¥”‘•‰Õ¥¹œğA¡…Í”ÄÍ¥¹¥¹œ½½‘•µ…¥Œ½Q•ÍÑ±¥¡Ğ½¥A¡½¹”…Ñ”ğA¥¸‰Õ¥±¥µ…”°Ù•É¥™äÍ¥¹•‘•±¥Ù•Éä°‘Me4½Íåµ‰½±¥…Ñ¥½¸…¹‘•‰Õ¥¹œ…•ÍÌ¸ğ)ğÄÌƒŠPY½¥”…É¡¥Ñ•ÑÕÉ”½µÁ…É¥Í½¸ğÕÉ¥¹œA¡…Í”Ì‰•™½É”Ù½¥”…É¡¥Ñ•ÑÕÉ”™É••é”€¼Ù½¥”…Ñ”ìA¡…Í”Ø™½±±½ÜµÕÀğ½µÁ…É”¡…¥¹•½I•…±Ñ¥µ”½APµ1¥Ù”½¡å‰É¥İ¥Ñ Í…µ”Ù…±¥‘…Ñ½È…¹µ•…ÍÕÉ•ÕÍ•™Õ°½…ÁÁ±¥•½ÁÉ••µÁĞ±…Ñ•¹ä…¹½ÍĞ¸9½ĞÉ•ÅÕ¥É•‰•™½É”ÍÑ…ÉÑ¥¹œA¡…Í”Ì¸ğ)ğÄĞƒŠPÕ‘¥¼…É‰¥ÑÉ…Ñ¥½¸ğA¡…Í”ÌÙ½¥”…Ñ”ìA¡…Í”Ø¼àÉ•É•ÍÍ¥½¸ğQ•ÍĞ±…Ñ”¡Õ¹­Ì°½Ù•É±…À½µ¥ÍÍ¥¹œ…±±‰…­Ì°¥¹Ñ•ÉÉÕÁÑ¥½¸°Á±…å•½™™Í•Ğ…¹…Õ‘¥‰±”ÁÉ••µÁÑ¥½¸¸ğ)ğÄÔƒŠP5ÕÑ…Ñ¥½¸É…•Ì€¼É•ÍÑ…ÉĞğA¡…Í”È¹…Ù¥…Ñ¥½¸…Ñ”ìA¡…Í”Ğ¹…ÑÕÉ…°µ±…¹Õ…”µÕÑ…Ñ¥½¸…Ñ”ìA¡…Í”àÉ•É•ÍÍ¥½¸ğY•É¥™ä•Á½¡Ì°½¹™¥Éµ…Ñ¥½¹Ì°‘•‘ÕÀ°…•ÁÑ•“Š&…ÁÁ±¥•°É•É½ÕÑ”°ÍÑ½À½ÍÑ…ÉĞ°É•ÍÑ…ÉĞ…¹É•½¹¥±¥…Ñ¥½¸¸ğ)ğÄØƒŠPµ‰•‘‘•‰¥±±…‰±”•Ù•¹ĞğA¡…Í”ÜÉ•±¥…‰±”½ÍĞµ½‘•°ì‰•™½É”Á…¥ÁÉ½‘ÕÑ¥½¸€¼Á…¥Í…±”ğá…ĞÉ•ÅÕ•ÍĞ‘•™¥¹¥Ñ¥½¸°µ½‘”½É•ÑÉä½É•É½ÕÑ”…½Õ¹Ñ¥¹œ…¹ÅÕ½Ñ„½¹Ñ¥¹Õ¥ÑäÉ•µ…¥¸Õ¹­¹½İ¸ì¹¼É•ÅÕ•ÍĞõÍ•ÍÍ¥½¸½AL•ÅÕ¥Ù…±•¹”¸ğ)ğÄàƒŠP%¹Ù½¥”É•½¹¥±¥…Ñ¥½¸ğA¡…Í”Ü½ÍĞµ•¹¥¹”…Ñ”ì‰•™½É”Á…¥ÁÉ½‘ÕÑ¥½¸€¼Á…¥Í…±”ğM…µÁ±”ÕÍ…—ŠIµ•Ñ•ËŠI¥¹Ù½¥”°•¹Ñ¥Ñ±•µ•¹Ğ°…ÑÑÉ¥‰ÕÑ¥½¸ÅÕ…±¥Ñä…¹É•Ñ•¹Ñ¥½¸•Ù¥‘•¹”É•ÅÕ¥É•¸ğ)ğÈÀƒŠP$Í¡…É¥¹œÁ•Éµ¥ÍÍ¥½¸ğ	•™½É”…ÑÕ…°Á•ÉÍ½¹…°µ‘…Ñ„$Í¡…É¥¹œìA¡…Í”Ì¼Ğ¼Ô¼Ø…Ì…ÁÁ±¥…‰±”ì•áÑ•É¹…°‰•Ñ„…Ñ”ğ%µÁ±•µ•¹Ğ…¹Ù•É¥™ä…ÁÁÉ½ÁÉ¥…Ñ”‘¥Í±½ÍÕÉ”½Á•Éµ¥ÍÍ¥½¸‰•™½É”•¹…‰±¥¹œ…™™•Ñ•‘…Ñ„™±½Üìµ…À½AL™½Õ¹‘…Ñ¥½¸…¸ÁÉ½••İ¥Ñ¡½ÕĞÑ¡…Ğ™±½Ü¸ğ)ğÈÄƒŠPAÉ¥Ù…ä€¼±½…Ñ¥½¸±•…°…ÁÁ±¥…‰¥±¥Ñäğ	•™½É”•áÑ•É¹…°µÕÍ•È‘…Ñ„½±±•Ñ¥½¸€¼aQI90	Qì‰•™½É”Á…¥ÁÉ½‘ÕÑ¥½¸…¹µ…Ñ•É¥…°Í…±”¡…¹•ÌğI•Ù¥•Ü±…ÍÍ¥™¥…Ñ¥½¸°½¹ÑÉ…ÑÌ°ÑÉ…¹Í™•È°É•½É‘Ì°É•Ñ•¹Ñ¥½¸…¹M,‘¥É•Ğ½±±•Ñ¥½¸ì¹¼±•…°…ÁÁÉ½Ù…°±…¥µ•¸ğ)ğÈÈƒŠP-…­…¼µ‘•É¥Ù•$‘…Ñ„€¼…¡”É¥¡ÑÌğA¡…Í”Ğ¼Ô¼Ø…™™•Ñ•‰•¡…Ù¥½È…Ñ”ì‰•™½É”…ÑÕ…°ÁÉ½‘ÕÑ¥½¸ÑÉ…¹Í™•È½…¡”½É•ÕÍ”…¹aQI90	QÕÍ¥¹œÑ¡…Ğ‰•¡…Ù¥½Èğ-••ÀÕ¹…ÁÁÉ½Ù•-…­…¼µ‘•É¥Ù••áÑ•É¹…°µ$½…¡”½É•ÕÍ”™±½İÌ‘¥Í…‰±•¸UÍ”Íå¹Ñ¡•Ñ¥Œ™¥áÑÕÉ•Ì½È±•…É±äÁ•Éµ¥ÑÑ•‘…Ñ„Á…Ñ¡Ì™½È‘•Ù•±½Áµ•¹Ğì‘¼¹½Ğ¥¹™•ÈÁ•Éµ¥ÍÍ¥½¸¸ğ()ğI•Í¥‘Õ…°…Ñ”™É½´‘½Õµ•¹Ñ…Éä±½ÍÕÉ•ÌğQ¥µ¥¹œ€¼•Ù¥‘•¹”É•ÅÕ¥É•ğ)ğ´´µğ´´µğ)ğÀÌ‘¥ÍÑÉ¥‰ÕÑ¥½¸€¼ÀÔÑ½½±¡…¥¸ğA¡…Í”Ä…ÑÕ…°¥=L½¹‘É½¥Á¥¸°‘•Á•¹‘•¹¥•Ì½¡•­ÍÕ´°ÕÉÉ•¹ĞÑ…É•ĞÌØ¬½a½‘”ÈØ¬½¥=LÈÙM,½µÁ…Ñ¥‰¥±¥Ñä°™¥¹…°‰¥¹…ÉäÄÙ-ì‘½Õµ•¹Ñ…Ñ¥½¸±½ÍÕÉ”¥Ì¹½Ğ‰¥¹…ÉäAMLğ)ğÄÜ•¹Ñ¥Ñ±•µ•¹Ğğ¡•¬…½Õ¹Ğ…•ÍÌ½ÅÕ½Ñ„‰•™½É”M,ÕÍ”ì•ÍÑ…‰±¥Í …ÑÕ…°™É•”½Á…¥•¹Ñ¥Ñ±•µ•¹Ğ‰•™½É”É•±¥…‰±”½ÍĞ±…¥´€¼Á…¥ÁÉ½‘ÕÑ¥½¸ğ)ğÄäÉ½ÕÑ¥¹œÁ½±¥äğA¡…Í”Ü-½É•…¸Ñ…Í¬ÅÕ…±¥Ñä°ÕÍ•™Õ°±…Ñ•¹ä°É•ÑÉä½•Í…±…Ñ¥½¸½™…¸µ½ÕĞÑ½Ñ…°½ÍĞğ)ğÈÌ½¹ÑÉ½°½µ•‘¥„½Í…±”ğA¡…Í”Ìµ•‘¥„½µÁ…É¥Í½¸°A¡…Í”Ğ¼Ø½¹ÑÉ½°¥¹Ñ•É…Ñ¥½¸°A¡…Í”Ü½=55I%0M1Ñ¥µ•½ÕĞ½…¹•°½ÅÕ½Ñ„½½¹ÕÉÉ•¹ä½¡½Ğµ­•ä½•É•ÍÌ•Ù¥‘•¹”ğ)ğÈĞÁÉ½Ù¥‘•È½¹ÑÉ…ÑÌğA¡…Í”Ä…‘…ÁÑ•È‰½Õ¹‘…É¥•Ì°A¡…Í”È¹…Ù¥…Ñ¥½¸…¹A¡…Í”Ì…Õ‘¥¼½¹ÑÉ…ĞÑ•ÍÑÌì¹¼…±Ñ•É¹…Ñ”ÁÉ½Ù¥‘•È¥µÁ±•µ•¹Ñ…Ñ¥½¸ğ((ŒŒI•±•…Í”…Ñ•ÌƒŠP=A8()ğ…Ñ”ğ•…‘±¥¹”€¼É•ÍÑÉ¥Ñ¥½¸ğ)ğ´´µğ´´µğ)ğÀµ½µµ•É¥…°ğÁÁ±¥…‰±”•áÑ•É¹…°µ‘¥ÍÑÉ¥‰ÕÑ¥½¸Ñ•ÉµÌ‰•™½É”aQI90	Qì½µµ•É¥…°ÕÍ”€¼Í•Á…É…Ñ”½¹ÑÉ…Ğ‰•™½É”A%AI=UQ%=8ğ)ğÀµ‰É…¹‘¥¹œğÑÑÉ¥‰ÕÑ¥½¸½½Ù•É±…ä½ÕÍÑ½´U$½Ù½¥”É•Á±…•µ•¹ĞÉ¥¡ÑÌ‰•™½É”aQI90	Q½È…™™•Ñ•ÁÉ½‘ÕÑ¥½¸‰•¡…Ù¥½ÈìÁÉ•Í•ÉÙ”M,‰É…¹‘¥¹œµ•…¹İ¡¥±”ğ)ğÀµ‘…Ñ„µÉ¥¡ÑÌğ	•™½É”…ÑÕ…°…™™•Ñ•-…­…¼µ‘•É¥Ù•ÁÉ½‘ÕÑ¥½¸$ÑÉ…¹Í™•È½…¡”½É•ÕÍ”ìaQI90	Q¥˜•¹…‰±•ìµ…äÉ•ÍÑÉ¥ĞA¡…Í”Ğ¼Ô¼Øğ)ğÀµ‰¥±±¥¹œ€¼µ9P€¼µ%9Y=%ğA¡…Í”ÜÉ•±¥…‰±”½ÍĞµ½‘•°°‰•™½É”A%AI=UQ%=8€¼Á…¥Í…±”ì•ÍÑ¥µ…Ñ•½ÍĞ¥Ì¹½Ğ…ÑÕ…°¥¹Ù½¥”…ÑÑÉ¥‰ÕÑ¥½¸ğ)ğÀµÅÕ½Ñ„µÍ…±”ğ	•™½É”ÅÕ½Ñ„¥¹É•…Í”€¼=55I%0M1ì¹¼…ÍÍÕµ•ÅÕ½Ñ„•áÁ…¹Í¥½¸½È½¹Ñ¥¹Õ…Ñ¥½¸…™Ñ•È¡…É•á¡…ÕÍÑ¥½¸ğ)ğµ10€¼ÈÃŠMÈÈğ	•™½É”…™™•Ñ•Á•ÉÍ½¹…°µ‘…Ñ„$Í¡…É¥¹œ½È•áÑ•É¹…°µÕÍ•È‘…Ñ„½±±•Ñ¥½¸ì¹¼±•…°±•…É…¹”¥¹™•ÉÉ•™É½´‘•Ù•±½Áµ•¹ĞÉ•…‘¥¹•ÍÌğ)ğÄ…Õ‘¥ĞÁÉ½Ù•¹…¹”ğA¡…Í”äÁÉ”µ•áÑ•É¹…°µ‰•Ñ„É•Ù¥•ÜèÙ•É¥™äÉ•ÅÕ•ÍÑ•µ½‘•°½•™™½ÉĞ½ÈÉ•½É•áÁ±¥¥Ğ½Ù•É¹…¹”‘¥ÍÁ½Í¥Ñ¥½¸ìÉ•µ…¥¹ÌU9YI%%°¹½Ğ„A¡…Í”Ä½‘¥¹œ‰±½­•Èğ()Q•¡¹¥…°Õ¹•ÉÑ…¥¹Ñäµ…ä‰”É•Í½±Ù•Ñ¡É½Õ ½™™¥¥…°ÁÕ‰±¥Œ‘½Õµ•¹Ñ…Ñ¥½¸…¹…ÑÕ…°ÍÕÁÁ½ÉÑ•¥¹Ñ•É…Ñ¥½¸Ñ•ÍÑÌ¸Y•¹‘½È½ÉÉ•ÍÁ½¹‘•¹”¥Ì¹½Ğ„‰±…¹­•ĞÁÉ•É•ÅÕ¥Í¥Ñ”ì¥¹ÍÕ™™¥¥•¹Ğ•Ù¥‘•¹”ÍÑ¥±°‰±½­ÌÑ¡”…™™•Ñ••á•ÕÑ¥½¸½ÈÉ•±•…Í”°¹½ĞÕ¹É•±…Ñ•Í­•±•Ñ½¸É•…Ñ¥½¸¸¡…¥¹•½I•…±Ñ¥µ”½µÁ…É¥Í½¸¥ÌÁ•É™½Éµ•‘ÕÉ¥¹œA¡…Í”Ì‰•™½É”™É••é”½AML°¹½ĞÉ•ÅÕ¥É•Ñ¼ÍÑ…ÉĞA¡…Í”Ä½ÈA¡…Í”Ì¸9¼•á•ÕÑ…‰±”Ù…±¥‘…Ñ¥½¸½ÈA¡…Í”Ä¥µÁ±•µ•¹Ñ…Ñ¥½¸½ÕÉÌ¥¸Ñ¡¥ÌÑ…Í¬¸((ŒŒM•±˜µÉ•Ù¥•Ü¡•­±¥ÍĞ((´mátµ‰•‘‘•5½‰¥±¥Ñä9…Ù¥…Ñ¥½¸M,¥ÌÁÉ¥µ…Éä•¹¥¹”½É•¹‘•É•È¸(´mát5…ÁÌµ½‰¥±”¥Ì½ÁÑ¥½¹…°ì1½…°IMP…¹9…Ù¤IMPÉ½±•Ì…É”Í•Á…É…Ñ”ì…ÁÀµÑ¼µ…ÁÀ•á±Õ‘•…Ì½É”¸(´mát1½…°•¹Õ´½‰Í•ÉÙ•ì-Qµ…ÁÁ¥¹œ¹½Ğ¥¹Ù•¹Ñ•¸(´mát9…Ñ¥Ù”ÁÉ•™•ÉÉ•…¹‘¥‘…Ñ”ì±½İ•ÍĞµÉ¥Í¬Õ¹ÁÉ½Ù•¸ìMİ¥™ÑU$¹½Ğ•á±Õ‘•¸(´mát¡…¥¹•‰…Í•±¥¹”…¹‘¥‘…Ñ”ì™½ÕÈÙ½¥”…±Ñ•É¹…Ñ¥Ù•Ì…¹±½…°ÁÉ••µÁÑ¥½¸‰½Õ¹‘…Éä¸(´mát5ÕÑ…Ñ¥½¸•Á½¡Ì½½¹™¥Éµ…Ñ¥½¸½¥‘•µÁ½Ñ•¹ä½U9-9=]8½±…Ñ”Í¥‘”µ•™™•ÑÌ•áÁ±¥¥Ñ±ä¡…¹‘±•¸(´mátI•ÅÕ•ÍĞ¹½Ğ•ÅÕ…Ñ•Ñ¼Í•ÍÍ¥½¸½ALÑ¥¬½É•É½ÕÑ”ì•¹Ñ¥Ñ±•µ•¹ĞU9-9=]8¸(´mát%¹Ù½¥”‘¥µ•¹Í¥½¹Ì½¹Õ±±…‰±”Ù•¹‘½È%Ì½É•Ñ•¹Ñ¥½¸±¥µ¥ÑÌ…¹‘…Ñ„µ™±½Üµ…ÑÉ¥à¥¹±Õ‘•¸(´mátÀ½ÄÉ•µ…¥¸=A8ìØ‘½Õµ•¹Ñ…Éä±½ÍÕÉ•Ì‘¼¹½Ğ¥µÁ±äÉÕ¹Ñ¥µ”AML¸(´mát9¼…ÁÀ½‘”°A¡…Í”Ä°ÁÉ½Ñ½ÑåÁ”°]LÉ•Í½ÕÉ”°¥¹ÅÕ¥Éä½ÈÍ•É•Ğ•¹ÑÉä¸((ŒŒAÕ‰±¥…Ñ¥½¸Ù•É¥™¥…Ñ¥½¸ƒŠP¹½Éµ…±¥é…Ñ¥½¸()±±½İ•‘¥™˜è•á…Ñ±ä™½ÕÈ•á¥ÍÑ¥¹œ‘½ÌƒŠPUII9Q}!9=°QMQ}MQQUL°%M%=9L…¹U%Q}=IIQ%=9L¸)AÉ•Í•ÉÙ”½É¥¥¹…°U%P°M%	%1%Qd°H°=MQ}1H°5MQH°A!M5=0A18…¹…±°¹½¸µ‘½Œ‰±½‰Ì¸)	•™½É”µ…¥¸ÕÁ‘…Ñ”¥¹ÍÁ•ĞÁ…É•¹Ğ½‘¥™˜…¹É•¡•¬!ìÕÍ”¹½¸µ™½É”™…ÍĞµ™½Éİ…É¸™Ñ•ÈÕÁ‘…Ñ”É•…µ…¥¸…¹…±°™½ÕÈ‰½‘¥•Ì‰…¬…¹½µÁ…É”ÁÉ•Á…É•½¹Ñ•¹ĞìÙ•É¥™ä…±°½Ñ¡•È‰±½‰ÌÕ¹¡…¹•¸I•Á½ÉĞÑ¡”…ÑÕ…°M!…™Ñ•ÈÉ•…‘‰…¬ì¹¼Í•±˜µÉ•™•É•¹Ñ¥…°¡…Í ¡•É”¸()!¥ÍÑ½É¥…°¹•áĞÑ…Í¬€¡ÍÕÁ•ÉÍ•‘•¤è=¸Ñ¡”…±É•…‘äµ¥¹ÍÑ…±±•ØÀ¸Ğ¸Ô°É•Á•…Ğƒ²b²ó²^´ƒ²Š ƒªÂ²’a€°İ…¥Ğ™½ÈÑ¡”É•…°ƒ²b²ó²^´…¹‘¥‘…Ñ”°Ñ¡•¸Í…äƒ®‘€¸Y•É¥™äÑ¡”‰½Õ¹ÁÉ½Á½Í•…¹‘¥‘…Ñ”¥Ì‘¥ÍÁ…Ñ¡•…¹É•…°-9M,Õ¥‘…¹”ÍÑ…ÉÑÌÑ¼ƒ²b²ó²^´¸9¼É•‰Õ¥±¸()ğ¹‘É½¥A¡…Í”È4ÌÉ•É½ÕÑ”™¥•±Ù•É¥™¥…Ñ¥½¸ğAMLƒŠPÁ¡åÍ¥…°µ‘•Ù¥”½‰Í•ÉÙ…Ñ¥½¸½¹™¥Éµ•Ñ¡”¹…Ù¥…Ñ¥½¸…¹¹½Õ¹•É½ÕÑ”É•…±Õ±…Ñ¥½¸…¹½¹Ñ¥¹Õ•İ¥Ñ „É•…±Õ±…Ñ•É½ÕÑ”¸ğ)ğ¹‘É½¥A¡…Í”È4Ğ•áÁ±¥¥ĞÍÑ½À½É•ÍÑ…ÉĞğAMLƒŠPØÀ¸È¸äÁ¡åÍ¥…±±äÙ•É¥™¥••áÁ±¥¥ĞÉ½ÕÑ”…¹•±±…Ñ¥½¸°É•ÍÑ½É•‘•ÍÑ¥¹…Ñ¥½¸Í•…É °Í•±•Ñ¥½¸½˜„‘¥™™•É•¹Ğ‘•ÍÑ¥¹…Ñ¥½¸°…¹ÍÕ•ÍÍ™Õ°¹•ÜÕ¥‘…¹”ÍÑ…ÉĞ™É½´Á½ÍĞµ…¹•°Í…™”µ‘É¥Ù¥¹œµ½‘”¸ğ()ğ¹‘É½¥A¡…Í”È4Ô½±µÉ•ÍÑ…ÉĞÍÑ…±”µÍÑ…Ñ”É•½¹¥±¥…Ñ¥½¸ğAMLƒŠP™½É”µÍÑ½À½É•±…Õ¹ É•ÑÕÉ¹•Ñ¼„±•…¸¹½¸µÕ¥‘…¹”U$°‘•ÍÑ¥¹…Ñ¥½¸Í•…É İ½É­•°…¹„¹•ÜÕ¥‘…¹”Í•ÍÍ¥½¸ÍÑ…ÉÑ•¹½Éµ…±±ä¸AÉ•Ù¥½ÕÌµÉ½ÕÑ”É•ÍÕµ”¥Ì¹½Ğ±…¥µ•¸ğ)ğ¹‘É½¥A¡…Í”È4Øİ…åÁ½¥¹ĞÁÉ¥µ¥Ñ¥Ù”ğAMLƒŠPÁ¡åÍ¥…°µ‘•Ù¥”Ñ•ÍĞÍ•±•Ñ•„İ…åÁ½¥¹Ğ°Í•±•Ñ•„™¥¹…°‘•ÍÑ¥¹…Ñ¥½¸°•¹•É…Ñ•„É½ÕÑ”Ñ¡É½Õ Ñ¡”İ…åÁ½¥¹Ğ°…¹ÍÑ…ÉÑ•Õ¥‘…¹”¸ğ()ğ¹‘É½¥A¡…Í”È…ÉÉ¥Ù…°½µÁ±•Ñ¥½¸ğAMLƒŠP•…É±¥•ÈÁ¡åÍ¥…°µ‘•Ù¥”Ñ•ÍĞÉ•…¡•Ñ¡”‘•ÍÑ¥¹…Ñ¥½¸…¹Õ¥‘…¹”•¹‘•…ÕÑ½µ…Ñ¥…±±ä…Ğ…ÉÉ¥Ù…°¸ğ)ğ¹‘É½¥A¡…Í”È4ÜÉ½ÕÑ”µÁÉ¥½É¥ÑäÁÉ¥µ¥Ñ¥Ù”ğAMLƒŠPÁ¡åÍ¥…°µ‘•Ù¥”Ñ•ÍĞÍ•±•Ñ•ƒ².sªÂƒ²jÃ²€°‘¥ÍÁ±…å•ƒ².sªÂƒ²jÃ²€¥¸Ñ¡”É½ÕÑ”ÍÕµµ…Éä°…¹ÍÑ…ÉÑ•Õ¥‘…¹”¹½Éµ…±±ä¸¹‘É½¥A¡…Í”È…Ñ”¥Ì±½Í•AML¸ğ()ğ¹‘É½¥A¡…Í”Ì4Ä±½…°Ù½¥”$½<¡…É¹•ÍÌğAMLƒŠPØÀ¸Ì¸ÀÁ¡åÍ¥…°É•ÑÉäÉ•½¹¥é•ƒ¶J7ªâÃ²^·²ró®†pƒªÂ²zA€°QQL…Õ‘¥‰±äÉ•Á•…Ñ•Ñ¡”…­¹½İ±•‘•µ•¹Ğ°…¹U$É•Á½ÉÑ•MQPÉ•½¹¥é•€¼QQLÁ±…å‰…¬É•ÅÕ•ÍÑ•¸%¹¥Ñ¥…°ÑÉ…¹Í¥•¹Ğ¥¹ÁÕĞ™…¥±ÕÉ”É•½Ù•É•½¸É•ÑÉä¸…ÍĞÍÁ•• ½…Í¥½¹…±±äµ¥ÍÉ•½¹¥é•Ñ¡”‘•ÍÑ¥¹…Ñ¥½¸€¡ƒ¶J7ªÊ÷²ró®†pƒªÂ²zA€¤°É•½É‘•…Ì„±…Ñ•ÈÉ½‰ÕÍÑ¹•ÍÌ‰•¹¡µ…É¬¥Ñ•´¸ğ()ğ¹‘É½¥A¡…Í”Ì4ÈÕ¥‘…¹”Ù½¥”½•á¥ÍÑ•¹”ğ	M1%9AMLƒŠPØÀ¸Ì¸ÄÁ¡åÍ¥…±±äÙ•É¥™¥•MQPÉ•½¹¥Ñ¥½¸€¬…Õ‘¥‰±”QQLİ¡¥±”-9M,Õ¥‘…¹”É•µ…¥¹•…Ñ¥Ù”¸¥É•Ğ½Ù•É±…À½ÁÉ••µÁÑ¥½¸‰ä…¸…ÑÕ…°-…­…¼¹…Ù¥…Ñ¥½¸ÁÉ½µÁĞ¥Ì¹½Ğå•ĞÁ¡åÍ¥…±±äÙ•É¥™¥•…¹¥Ì…ÉÉ¥•¥¹Ñ¼4Ì¸ğ()ğ¹‘É½¥A¡…Í”Ì4Ì¹…Ù¥…Ñ¥½¸µ…Õ‘¥¼ÁÉ••µÁÑ¥½¸ğ9=P=	MIY€¼IIƒŠP¹¼É•…°½Ù•É±…À•Ù•¹Ğİ…Ì½‰Í•ÉÙ•¸9¼AML½È%0¥Ì¥¹™•ÉÉ•ìÉ•Ù¥Í¥Ğ‘ÕÉ¥¹œ±…Ñ•ÈÉ•…°µ‘É¥Ù¥¹œA¡…Í”Ì½A¡…Í”àE¸ğ)ğ¹‘É½¥A¡…Í”Ì4Ğ±½…°Ù½¥”±…Ñ•¹ä‰…Í•±¥¹”ğAMLƒŠPÕÍ•ÈÍ…µÁ±•ÌèÍÁ•• µ•¹“ŠIMQP€ÄĞÜ¼ÄÈÌ¼ÄÌàµÌ¸Y¥‘•¼Í…µÁ±•Ìèµ¥ŒµÉ•…‘ä€àÜ¼ÜÜ¼ÜÌµÌìÍÁ•• µ•¹“ŠIMQP€ÄÄÄ¼ÄĞÈ¼ÄÌÀµÌìMQSŠIQQL…Õ‘¥‰±”€ÄÌ¼ÄÜ¼ÄÌµÌìÍÁ•• µ•¹“ŠI…Õ‘¥‰±”QQL€ÄÈĞ¼ÄÔä¼ÄĞĞµÌ¸M¥àµÍ…µÁ±”MQPµ•…¸ƒŠ& ÄÌÈµÌ°É…¹”€ÄÄÇŠLÄĞÜµÌ¸1½…°…±±‰…¬‰…Í•±¥¹”½¹±ä¸ğ()ğ¹‘É½¥A¡…Í”Ì4ÔÕÍ•È‰…É”µ¥¸ğAMLƒŠPØÀ¸Ì¸ÌÁ¡åÍ¥…°Ñ•ÍĞ½¹™¥Éµ•…Ñ¥Ù”QQLÍÑ½ÁÌ¥µµ•‘¥…Ñ•±ä½¸„¹•ÜÙ½¥”…Ñ¥½¸°Ñ¡”¹•ÜÁ¡É…Í”¥ÌÉ•½¹¥é•°…¹„¹•ÜQQL…­¹½İ±•‘•µ•¹ĞÁ±…åÌ¸ğ()ğ¹‘É½¥A¡…Í”Ì4Ø¹‘É½¥…Õ‘¥¼™½ÕÌğAMLƒŠPØÀ¸Ì¸ĞÁ¡åÍ¥…°Ñ•ÍĞ½¹™¥Éµ•‰…­É½Õ¹µ•‘¥„‘Õ­•‘ÕÉ¥¹œMIQQL°É•½Ù•É•…™Ñ•Éİ…É°…¹MIQQLÉ•µ…¥¹•¹½Éµ…°İ¥Ñ¡½ÕĞ½µÁ•Ñ¥¹œµ•‘¥„¸¹‘É½¥A¡…Í”Ì‰…Í•±¥¹”…Ñ”¥Ì±½Í•ì…‘Ù…¹•	P½…±°½‰…­É½Õ¹½¹½¥Íäµ…‰¥¸…Í•ÌÉ•µ…¥¸‘•™•ÉÉ•Ñ¼A¡…Í”à¸ğ()ğ¹‘É½¥A¡…Í”Ğ4ÄÍ…™”Ñ¥½¸M¡•µ„ğAMLƒŠPØÀ¸Ğ¸ÀÁ¡åÍ¥…°Ñ•ÍĞÍ¡½İ•Ñ¥½¹M¡•µ„ØÄ¸À°ÑåÁ”õ9Y%Q}Q<°‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éä÷¶J7ªâÃ²^´°Ù…±¥‘…Ñ¥½¸õY1%°…¹¹¼¹…Ù¥…Ñ¥½¸ÍÑ…ÉÑ•¸ğ)ğ¹‘É½¥A¡…Í”Ğ4È…¹‘¥‘…Ñ”É•Í½±ÕÑ¥½¸€¬½¹™¥Éµ…Ñ¥½¸Õ…ÉğAMLƒŠPØÀ¸Ğ¸ÄÁ¡åÍ¥…°•Ù¥‘•¹”Í¡½İÌÍ•…É õIM=1Y°…¹‘¥‘…Ñ•}½Õ¹ĞôÔ°ÁÉ½Á½Í•‘}…¹‘¥‘…Ñ”÷¶J7ªâÃ²^´°½¹™¥Éµ…Ñ¥½¸õIEU%I°•á•ÕÑ¥½¸õ	1=-}4È°İ¥Ñ É•…°ƒ¶J7ªâÃ²^´É…¹­•™¥ÉÍĞ…¹¹¼¹…Ù¥…Ñ¥½¸ÍÑ…ÉÑ•¸ğ)ğ¹‘É½¥A¡…Í”Ğ4Ì½¹™¥Éµ•¹…Ù¥…Ñ¥½¸•á•ÕÑ¥½¸ğAMLƒŠPØÀ¸Ğ¸ÈÁ¡åÍ¥…°•Ù¥‘•¹”½¹™¥ÉµÌƒ¶J7ªâÃ²^·²ró®†pƒªÂ²zA€€¬ƒ®‘€ÍÑ…ÉÑÌÉ•…°Õ¥‘…¹”Ñ¼ÁÉ½Á½Í•ƒ¶J7ªâÃ²^´°İ¡¥±”ƒ²V®.!€…¹•±Ì…¹‘½•Ì¹½ĞÍÑ…ÉĞÕ¥‘…¹”¸ğ)ğ¹‘É½¥A¡…Í”Ğ4Ğ…‘‘É•ÍÌµ™½É´Ù½¥”ÉğAMLƒŠPØÀ¸Ğ¸ÈÁ¡åÍ¥…°•Ù¥‘•¹”Í¡½İÌƒ²†Ã²VS®†p€ÜÈ´Ìçªæ3² ƒ²V#®
+Ó¶VÓ²’a€Á…ÉÍ•Ñ¼‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éäõƒ²†Ã²VS®†p€ÜÈ´Ìå€°É•Í½±Ù••á…ĞƒªÊ÷®Úƒ²b²ó².pƒ²†Ã²VS®†p€ÜÈ´Ìå€°É•ÅÕ¥É•½¹™¥Éµ…Ñ¥½¸°…¹ƒ®‘€ÍÑ…ÉÑ•É•…°Õ¥‘…¹”Ñ¼Ñ¡…Ğ…‘‘É•ÍÌ¸ğ)ğ¹‘É½¥A¡…Í”Ğ4ÔÍÑ…¹‘…Éµ-½É•…¸½µµ…¹Ù…É¥…¹ÑÌğAMLƒŠPØÀ¸Ğ¸ÈÁ¡åÍ¥…°Ñ•ÍÑÌÍ¡½Ü‰½Ñ ƒ²b²ó²^´ƒªÂ²’a€…¹ƒ¶J7ªâÃ²^´ƒªâàƒ²V#®
+Ó¶VÓ²’a€É•Í½±Ù”Ñ¡”¥¹Ñ•¹‘•ÍÑ…Ñ¥½¸…¹‘¥‘…Ñ”°É•µ…¥¸½¹™¥Éµ…Ñ¥½¸µ…Ñ•°…¹ƒ²V®.!€…¹•±Ìİ¥Ñ¡½ÕĞ¹…Ù¥…Ñ¥½¸¸ğ)ğ¹‘É½¥A¡…Í”Ğ4Ø¡•Í¥Ñ…Ñ¥½¸½™¥±±•ÈÉ½‰ÕÍÑ¹•ÍÌğAMLƒŠPØÀ¸Ğ¸ÌÁ¡åÍ¥…°Ñ•ÍĞ½˜ƒ²v0¸¸¸ƒªŞà¸¸¸ƒ¶J7ªâÃ²^·²ró®†pƒªÂ²zA€¹½Éµ…±¥é•Ñ¼‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éäõƒ¶J7ªâÃ²^µ€°É•Í½±Ù•ÁÉ½Á½Í•‘}…¹‘¥‘…Ñ”õƒ¶J7ªâÃ²^µ€°…¹É•Ñ…¥¹•½¹™¥Éµ…Ñ¥½¸õIEU%I€¼•á•ÕÑ¥½¸õ	1=-}4È¸ğ)ğ¹‘É½¥A¡…Í”Ğ4Ü½¹Ñ•áÑÕ…°±½…Ñ¥½¸ÅÕ…±¥™¥•ÈğAMLƒŠPØÀ¸Ğ¸ĞÁ¡åÍ¥…°•Ù¥‘•¹”Í¡½İÌÑ¥½¹M¡•µ„ØÄ¸Äİ¥Ñ ±•…¸‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éä€¬±½…±¥Ñå}¡¥¹Ğ°Í•…É õIM=1Y°¥¹Ñ•¹‘•ÍÑ…Ñ¥½¸ÁÉ½Á½Í•°½¹™¥Éµ…Ñ¥½¸õIEU%I°…¹•á•ÕÑ¥½¸õ	1=-}4È¸ğ)ğ¹‘É½¥A¡…Í”Ğ4à‘•Ñ•Éµ¥¹¥ÍÑ¥ŒµÁ…ÉÍ•È‰½Õ¹‘…Éäğ=	MIY€¼9<I`AQ ƒŠPØÀ¸Ğ¸ĞÁ¡åÍ¥…°Ñ•ÍĞÁÉ½‘Õ•‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éäõƒ²b²ó²^´ƒ²Š€°Í•…É õ9=}9%Q°½¹™¥Éµ…Ñ¥½¸õIEU%I°•á•ÕÑ¥½¸õ	1=-}4È¸M…™•Ñä¡•±ìÑ¡¥Ì¥ÌÑ¡”Á±…¹¹•ÑÉ…¹Í¥Ñ¥½¸Á½¥¹ĞÑ¼µ½‘•°µ‰…­•¥¹Ñ•ÉÁÉ•Ñ…Ñ¥½¸É…Ñ¡•ÈÑ¡…¸…¹½Ñ¡•ÈÁ¡É…Í”µÍÁ•¥™¥ŒÉ••àÁ…Ñ ¸ğ)ğ¹‘É½¥A¡…Í”Ğ4ä5½‘•°%¹Ñ•ÉÁÉ•Ñ•ÈØÄğAMLƒŠP]L±¥Ù”Ù•É¥™¥…Ñ¥½¸Á…ÍÍ•°…¹ØÀ¸Ğ¸ÔÁ¡åÍ¥…°µ‘•Ù¥”•Ù¥‘•¹”Í¡½İÌ5=1}	-9Á•¹‘¥¹œƒŠHÑ¥½¹M¡•µ„ØÄ¸Ä9Y%Q}Q<‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éäõƒ²b²ó²^µ€ƒŠH±½…°Ù…±¥‘…Ñ¥½¸õY1%ƒŠH-…­…¼Í•…É õIM=1YƒŠHÁÉ½Á½Í•‘}…¹‘¥‘…Ñ”õƒ²b²ó²^µ€ƒŠH½¹™¥Éµ…Ñ¥½¸õIEU%I€¼•á•ÕÑ¥½¸õ	1=-}4È¸±½Õ‘]…Ñ …ĞÑ¡”Í…µ”‘•Ù¥”µÑ•ÍĞİ¥¹‘½Ü½¹™¥ÉµÌAP´Ô¸Ø1Õ¹„¡…¹‘±•Ñ¡”Á¡åÍ¥…°…±±Ì€ ĞĞØÑ½Ñ…°Ñ½­•¹Ìì€È°àĞÀµÌ…¹€È°ÄÈÄµÌµ½‘•°±…Ñ•¹ä¤°¹¼•Í…±…Ñ¥½¸¸9¼¹…Ù¥…Ñ¥½¸ÍÑ…ÉÑ•¸ğ()ğ¹‘É½¥A¡…Í”Ğ4ÄÀµ½‘•°µ‰…­•½¹™¥Éµ•¹…Ù¥…Ñ¥½¸ÉğAMLƒŠPØÀ¸Ğ¸ÔÁ¡åÍ¥…°•Ù¥‘•¹”½¹™¥ÉµÌÉ•µ½Ñ”µ½‘•°ÁÉ½Á½Í…°ƒŠH±½…°Ù…±¥‘…Ñ½ÈƒŠHÉ•…°-…­…¼ƒ²b²ó²^´…¹‘¥‘…Ñ”ƒŠH±½…°ƒ®‘€½¹™¥Éµ…Ñ¥½¸ƒŠHÉ•…°-9M,Õ¥‘…¹”ÍÑ…ÉĞÑ¼ƒ²b²ó²^´¸…ÁÑÕÉ•Õ¥‘…¹”Í¡½İ•ƒ²b²ó²^´É½ÕÑ”…Ñ¥Ù”€ Ì¸Ü­´€¼…‰½ÕĞ€ÄÀµ¥¸¤¸9¼É•‰Õ¥±İ…ÌÉ•ÅÕ¥É•°…¹Ñ¡”½¹™¥Éµ…Ñ¥½¸ÑÕÉ¸‘¥¹½ĞÉ•ÅÕ¥É”…¸…‘‘¥Ñ¥½¹…°µ½‘•°¥¹Ñ•ÉÁÉ•Ñ…Ñ¥½¸¸ğ()ğ¹‘É½¥A¡…Í”Ğ4ÄÄ‘¥…±•ĞÍÁ•• É½‰ÕÍÑ¹•ÍÌğAIQ%0AMLƒŠPÕÍ•ÈÍÁ½­”ƒ²b²ó²^·²ró®†pƒªÂ²vÓ²1€°¹‘É½¥MQP¹½Éµ…±¥é•¥ĞÑ¼ƒ²b²ó²^·²ró®†pƒªÂ²ã²jQ€ìÑ¡”µ½‘•°µ‰…­•Á¥Á•±¥¹”ÍÑ¥±°É•Í½±Ù•‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éäõƒ²b²ó²^µ€…¹Ñ¡”É•…°ƒ²b²ó²^´…¹‘¥‘…Ñ”İ¥Ñ ½¹™¥Éµ…Ñ¥½¸É•ÅÕ¥É•¸Q¡¥ÌÁÉ½Ù•ÌÍÁ•• µÁ¥Á•±¥¹”Ñ½±•É…¹”‰ÕĞ¹½Ğ¥¹‘•Á•¹‘•¹Ğµ½‘•°µ±•Ù•°‘¥…±•ĞÕ¹‘•ÉÍÑ…¹‘¥¹œ¸ğ()ğ¹‘É½¥A¡…Í”Ğ4ÄÄÁÉ½™…¹¥ÑäÉ½‰ÕÍÑ¹•ÍÌ…ÑÑ•µÁĞ€Äğ%9Y1%€¼9=PIƒŠPÑ¡”‘¥…±•ĞµÑ•ÍĞ…¹‘¥‘…Ñ”İ…ÌÍÑ¥±°Á•¹‘¥¹œ¸Q¡”ÁÉ½™…¹¥ÑäÕÑÑ•É…¹”İ…Ì¡…¹‘±•‰äÑ¡”±½…°½¹™¥Éµ…Ñ¥½¸ÍÑ…Ñ”µ…¡¥¹”…Ì½¹™¥Éµ…Ñ¥½¸õU9-9=]8€¼•á•ÕÑ¥½¸õ	1=-}4Ì°Í¼¥Ğ‘¥¹½Ğ•á•É¥Í”Ñ¡”5½‘•°%¹Ñ•ÉÁÉ•Ñ•È¸±½Õ‘]…Ñ Í¡½İ•¹¼¹•Üµ½‘•°¥¹Ñ•ÉÁÉ•Ñ…Ñ¥½¸™½ÈÑ¡¥Ì…ÑÑ•µÁĞìÑ¡”±…ÍĞ…±°‰•™½É”¥Ğİ…ÌÑ¡”‘¥…±•ĞÑ•ÍĞ¸ğ()ğ¹‘É½¥A¡…Í”Ğ4ÄÄÁÉ½™…¹¥Ñä½¹½¥Í”É½‰ÕÍÑ¹•ÍÌğAMLƒŠP…™Ñ•È±•…É¥¹œÑ¡”ÁÉ¥½ÈÁ•¹‘¥¹œ…¹‘¥‘…Ñ”İ¥Ñ ±½…°90°Ñ¡”±•…¸É•ÑÉäƒ²b²ó²^·²ró®†pƒ²Š ƒªÂ²z@ƒ²vĞƒ²R£®Âq€İ…ÌMQPµ•¹Í½É•½¹½Éµ…±¥é•‰ÕĞÍ•¹ĞÑ¡É½Õ 5=1}	-9¸Q¡”µ½‘•°É•ÑÕÉ¹•‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éäõƒ²b²ó²^µ€ì±½…°Ù…±¥‘…Ñ¥½¸…¹-…­…¼…¹‘¥‘…Ñ”É•Í½±ÕÑ¥½¸Á…ÍÍ•ì½¹™¥Éµ…Ñ¥½¸É•µ…¥¹•É•ÅÕ¥É•…¹•á•ÕÑ¥½¸‰±½­•¸±½Õ‘]…Ñ ½¹™¥ÉµÌAP´Ô¸Ø1Õ¹„9Y%Q}Q<°€ĞĞäÑ½Ñ…°Ñ½­•¹Ì°€Ì°ÌÄäµÌ°¹¼•Í…±…Ñ¥½¸¸ğ()ğ¹‘É½¥A¡…Í”Ğ4ÄÄÍ±…¹œµÍÑå±”½µµ…¹ğAMLƒŠPØÀ¸Ğ¸ÔÁ¡åÍ¥…°Ñ•ÍĞ½˜ƒ²b²ó²^´ƒ²Â7²ZÓ²’a€İ…ÌÉ•½¹¥é•…Ìƒ²b²ó²^´ƒ²Â7²ZĞƒ²’a€°•¹Ñ•É•5=1}	-9°ÁÉ½‘Õ•‘•ÍÑ¥¹…Ñ¥½¹}ÅÕ•Éäõƒ²b²ó²^µ€°É•Í½±Ù•Ñ¡”É•…°ƒ²b²ó²^´…¹‘¥‘…Ñ”°…¹É•µ…¥¹•½¹™¥Éµ…Ñ¥½¸õIEU%I€¼•á•ÕÑ¥½¸õ	1=-}4È¸±½Õ‘]…Ñ ½¹™¥ÉµÌAP´Ô¸Ø1Õ¹„°€ĞĞØÑ½Ñ…°Ñ½­•¹Ì°€È°ÈÜàµÌ°¹¼•Í…±…Ñ¥½¸¸ğ()ğ¹‘É½¥A¡…Í”Ğ4ÄÄ¥¹½µÁ±•Ñ”Á±…”¹…µ”ğAMLƒŠP™¥ÉÍĞ¹½¥ÍäMQP…ÑÑ•µÁĞ€¡ƒ²b²ğƒ²zC²vĞƒªÂ²†Å€¤Í…™•±äå¥•±‘•9=}9%QìÉ•ÑÉäMQP€¡ƒ²b²ğƒ²zC²vÓªÂ ƒ²’a€¤•¹Ñ•É•5=1}	-9°ÁÉ½‘Õ•Ñ¡”¹½¸µ™…‰É¥…Ñ•Á…ÉÑ¥…°ÅÕ•Éäƒ²b²ğƒ²zC²vÑ€°…¹-…­…¼É•Í½±Ù•€ÈÉ•…°…¹‘¥‘…Ñ•Ìİ¥Ñ ƒ²b²ó²zC²vÓ².sªŞã®.#²Êc²V¶23¶*à€ ÈÀÈÛ®ÄË²nS²b#²‚T¥€ÁÉ½Á½Í•™¥ÉÍĞ¸½¹™¥Éµ…Ñ¥½¸õIEU%I€¼•á•ÕÑ¥½¸õ	1=-}4È¸±½Õ‘]…Ñ ½¹™¥ÉµÌÑİ¼1Õ¹„9Y%Q}Q<…±±Ì€ ĞĞØÑ½­•¹Ì€¼€È°ØÌàµÌ…¹€ÔØØÑ½­•¹Ì€¼€Ì°ÀÜàµÌ¤°¹¼•Í…±…Ñ¥½¸¸ğ)ğ¹‘É½¥A¡…Í”Ğ…Ñ”ğ1=MAMLƒŠPÍ…™”¹…ÑÕÉ…°µ±…¹Õ…”Ñ¥½¹M¡•µ„°µ½‘•°µ‰…­••áÁ±¥¥Ğµ½¹™¥Éµ…Ñ¥½¸¹…Ù¥…Ñ¥½¸°…¹…±°É•ÁÉ•Í•¹Ñ…Ñ¥Ù”±…¹Õ…”…Ñ•½É¥•ÌÉ•ÅÕ¥É•‰äÑ¡”A¡…Í”Ğ•á•ÕÑ¥½¸Á±…¸¡…Ù”Á¡åÍ¥…°•Ù¥‘•¹”¸1¥Ñ•É…°‘¥…±•ĞÍ•µ…¹Ñ¥ÌÉ•µ…¥¸¹½Ğ¥Í½±…Ñ•‰•…ÕÍ”MQP¹½Éµ…±¥é•Ñ¡”‘¥…±•Ğ¸5MQHXÄ¹…ÑÕÉ…°µ±…¹Õ…”İ…åÁ½¥¹Ğ½É½ÕÑ”µ½‘¥™¥…Ñ¥½¸É•µ…¥¹Ì…¸•áÁ±¥¥Ğ…ÉÉå½Ù•È…¹¥Ì¹½Ğ±…¥µ•½µÁ±•Ñ”¸ğ()ğ¹‘É½¥A¡…Í”Ô4ÄÑ½¥±•ĞÍ•¹…É¥¼¥µÁ±•µ•¹Ñ…Ñ¥½¸ğ%5A159Q€¼$AML€¼]LUAQ€¼A!eM%0A9%9ƒŠPØÀ¸Ô¸À…‘‘Ì%9}Q=%1P°É•…°¹•…É‰ä-…­…¼ÁÉ½Ù¥‘•È‘¥Í½Ù•Éä°µÕ±Ñ¤µ‘•ÍÑ¥¹…Ñ¥½¸‘É¥Ù¥¹œQÉ…¹­¥¹œ‰äQ%5°™…ÍÑ•ÍĞ…¹‘¥‘…Ñ”ÁÉ½Á½Í…°°•áÁ±¥¥Ğ±½…°½¹™¥Éµ…Ñ¥½¸°…¹É•ÕÍ”½˜Ñ¡”•á¥ÍÑ¥¹œ-9M,¹…Ù¥…Ñ¥½¸Á…Ñ ¸¥Ñ!ÕˆÑ¥½¹ÌÉÕ¸€ÌÔÔÈäÈÄÔÄÀÄAML¸ğ()ğ¹‘É½¥A¡…Í”Ô4ÄØÀ¸Ô¸À™¥ÉÍĞÁ¡åÍ¥…°É•ÍÕ±Ğğ%0€¡MLM59Q%L¤€¼MQdAMLƒŠPƒ¶fS²z—².“²vĞƒªâ'¶VÑ€½ÉÉ•Ñ±ä‰•…µ”%9}Q=%1P…¹É•…°QÉ…¹­¥¹œÉ…¸°‰ÕĞÑ¡”½¹±äÁÉ½Á½Í•…¹‘¥‘…Ñ”İ…Ìƒ²V²æÓ®6Ã®¾ã®ª£¶Q€¸±½‘¥¹œµ…Ñ ‘½•Ì¹½ĞÁÉ½Ù”Á•Éµ¥ÍÍ¥½¸µ™É•”É•ÍÑÉ½½´…•ÍÌ¸½¹™¥Éµ…Ñ¥½¸õIEU%I€¼•á•ÕÑ¥½¸õ	1=-}@Õ}4ÄÁÉ•Ù•¹Ñ•Õ¹Í…™”…ÕÑ¼µ¹…Ù¥…Ñ¥½¸¸ğ)ğ¹‘É½¥A¡…Í”Ô4ÄØÀ¸Ô¸ÄÁÕ‰±¥Œ½½Á•¸µÉ•ÍÑÉ½½´™¥±Ñ•Èğ%5A159Q€¼$AMLƒŠPÁÉ¥Ù…Ñ”µ‰ÕÍ¥¹•ÍÌµ…Ñ¡•Ì…É”•á±Õ‘•…¹…¹‘¥‘…Ñ•ÌÉ•ÅÕ¥É”…¸•áÁ±¥¥ĞÉ•ÍÑÉ½½´½ÁÕ‰±¥Œµ½Á•¸Í¥¹…°‰•™½É”QÉ…¹­¥¹œ¸=Á•¹¥¹œ¡½ÕÉÌÉ•µ…¥¸•áÁ±¥¥Ñ±äÕ¹Ù•É¥™¥•ì€ÈÑ ½½Á•¸µ¹½ÜÙ•É¥™¥…Ñ¥½¸¥ÌÍÑ¥±°=A8¸ğ()ğ¹‘É½¥A¡…Í”Ô•¹•É¥ŒM•¹…É¥¼I•Í½±Ù•ÈØÀ¸Ô¸Èğ%5A159Q€¼$AML€¼]LUAQ€¼A!eM%0A9%9ƒŠPµ½‘•°½¹ÑÉ…ĞØÄ¸ÌÕÍ•ÌIM=1Y}M9I%<€¬•¹•É¥Œ½…°½¹••½™•…ÑÕÉ•Ì½…•ÍÌ½•Ù¥‘•¹”½É…¹­¥¹œ¥¹ÍÑ•…½˜Á•Èµ¹•••á•ÕÑ…‰±”…Ñ¥½¹Ì¸¹‘É½¥M•¹…É¥½á•ÕÑ¥½¹A±…¹¹•È½µÁ…É•ÌÉ•ÅÕ¥É••Ù¥‘•¹”İ¥Ñ …ÑÕ…°…‘…ÁÑ•È…Á…‰¥±¥Ñ¥•Ì…¹‰±½­Ì½¹™¥Éµ…Ñ¥½¸½•á•ÕÑ¥½¸İ¡•¸•Ù¥‘•¹”¥Ìµ¥ÍÍ¥¹œ¸¥Ñ!ÕˆÑ¥½¹ÌÉÕ¸€ÌÔÔĞäÈĞàÔÀÜAMLì]LÍÑ…¬UAQ}=5A1Q…¹€½¡•…±Ñ ôÈÀÀ¸ğ()ğ¹‘É½¥A¡…Í”ÔØÀ¸Ô¸ÈÁ¡åÍ¥…°…ÑÑ•µÁĞ€Äğ5=0II=H€¼I==PUM%aƒŠP‰½Ñ ƒ¶fS²z—².“²vĞƒªâ'¶VÑ€…¹ƒªÂC²zC¶Tƒ®¢çªÎ€ƒ².Û®.‘€É•…¡•5=1}	-9‰ÕĞ™…¥±•‰•…ÕÍ”=Á•¹$É•©•Ñ•Ñ¡”ØÄ¸ÌMÑÉÕÑÕÉ•=ÕÑÁÕÑÌÍ¡•µ„İ¥Ñ ½Á•¹…¥}¥¹Ù…±¥‘}©Í½¹}Í¡•µ…€¸U¹ÍÕÁÁ½ÉÑ•Õ¹¥ÅÕ•%Ñ•µÍ€İ…ÌÉ•µ½Ù•™É½´Ñ¡”ÁÉ½Ù¥‘•ÈÍ¡•µ„…¹Õ¹¥ÅÕ•¹•ÍÌµ½Ù•Ñ¼‰…­•¹‘•Ñ•Éµ¥¹¥ÍÑ¥ŒÙ…±¥‘…Ñ¥½¸¸$€ÌÔÔÔÀÀÔÜÜÀä€¬€ÌÔÔÔÀÀàÄÀÄÜAMLì]LÉ•‘•Á±½å•¸I•Ñ•ÍĞ…¸ÕÍ”Ñ¡”…±É•…‘äµ¥¹ÍÑ…±±•ØÀ¸Ô¸È¸ğ()ğ¹‘É½¥A¡…Í”Ô•¹•É¥ŒM•¹…É¥¼I•Í½±Ù•ÈØÀ¸Ô¸ÈÁ¡åÍ¥…°…Ñ”ğAMLƒŠPÉ•ÍÑÉ½½´°™½½°…¹½±±½ÅÕ¥…°‰½‘¥±äµ¹••ÕÑÑ•É…¹•Ì…±°‰•…µ”•¹•É¥ŒIM=1Y}M9I%<Á±…¹Ì¸I•…°ÁÉ½Ù¥‘•È½QÑ½½±ÌÉ…¸°İ¡¥±”µ¥ÍÍ¥¹œMM}A=1%d½=A9}9=\½È=A9}9=\½QUI}5Q ½EU1%Qd½ÉÉ•Ñ±äÁÉ½‘Õ•½¹™¥Éµ…Ñ¥½¸õ9=Q}11=]…¹•á•ÕÑ¥½¸õ	1=-}M9I%=}Y%9¸9¼Á¡É…Í”µÍÁ•¥™¥Œ¹‘É½¥…Ñ¥½¸İ…Ì¹••‘•¸ğ()ğ¹‘É½¥A¡…Í”ÔÙ¥‘•¹”	É½­•È™½Õ¹‘…Ñ¥½¸ğ%5A159Q€¼$A9%9€¼A!eM%0A9%9ƒŠPM•¹…É¥½Ù¥‘•¹•	É½­•ÈÍ•Á…É…Ñ•ÌÙ•É¥™¥•™…ÑÌ™É½´…‘…ÁÑ•È…Á…‰¥±¥Ñä°É•½É‘ÌÁÉ½Ù•¹…¹”½ÍÑ…ÑÕÌ½Ñ¥µ”°…¹‰±½­Ì½¹™¥Éµ…Ñ¥½¸Õ¹Ñ¥°…±°É•ÅÕ¥É••Ù¥‘•¹”¥ÌYI%%¸ØÀ¸Ô¸Ì¥ÌÑ¡”™¥ÉÍĞÁ¡åÍ¥…°‰É½­•È…Ñ”¸ğ()ğ¹‘É½¥A¡…Í”ÔÙ¥‘•¹”	É½­•ÈØÀ¸Ô¸ÌÁ¡åÍ¥…°…Ñ”ğAMLƒŠPƒ¶fS²z—².ƒªâ'¶VÑ€Á¡åÍ¥…±±äÍ¡½İ••Ù¥‘•¹•}Ù•É¥™¥•õI1}A1±QUI}5Q ±I%Y%9}Q…¹•Ù¥‘•¹•}µ¥ÍÍ¥¹œõMM}A=1%d±=A9}9=\ì½¹™¥Éµ…Ñ¥½¸õ9=Q}11=]€¼•á•ÕÑ¥½¸õ	1=-}M9I%=}Y%9¸•¹•É¥Œ¡…µ‰ÕÉ•È…¹Í¡½ÁÁ¥¹œÉ•ÅÕ•ÍÑÌİ•É”…±Í¼¥¹Ñ•ÉÁÉ•Ñ•İ¥Ñ¡½ÕĞÁ¡É…Í”µÍÁ•¥™¥Œ¹‘É½¥…Ñ¥½¹Ì…¹É•µ…¥¹•Í…™•±ä•Ù¥‘•¹”½…¹‘¥‘…Ñ”…Ñ•¸ğ)ğ¹‘É½¥A¡…Í”Ô=™™¥¥…°I•ÍÑÉ½½´Ù¥‘•¹”AÉ½Ù¥‘•ÈØÀ¸Ô¸ĞğA!eM%0Mµ	1=,AMLƒŠPƒ¶fS²z—².ƒªâ'¶VÑ€ÁÉ½‘Õ•½¹”É•…°É½ÕÑ•…‰±”…¹‘¥‘…Ñ”€¡ƒ²z—²"cªÎƒ²7²ó²rƒ²0ƒ¶fS²z—².‘€°Q€ääÄÌ€¼€ÄÌ°ÌäÄ´¤°‰ÕĞ½™™¥¥…±}µ…Ñ õ™…±Í•€ì½¹±äI1}A1½QUI}5Q ½I%Y%9}Qİ•É”YI%%°MM}A=1%d½=A9}9=\É•µ…¥¹•µ¥ÍÍ¥¹œ°½¹™¥Éµ…Ñ¥½¸õ9=Q}11=]°•á•ÕÑ¥½¸õ	1=-}M9I%=}Y%9¸Q¡¥ÌÁÉ½Ù•Ì™…¥°µ±½Í•½™™¥¥…°µ•Ù¥‘•¹”…Ñ¥¹œ°¹½Ğ„Á½Í¥Ñ¥Ù”½™™¥¥…°µ…Ñ ½È½µÁ±•Ñ•Ñ½¥±•Ğ¹…Ù¥…Ñ¥½¸¸½ÉÉ•±…Ñ•±½Õ‘]…Ñ Í¡½İÌ1Õ¹‡ŠIQ•ÉÉ„IM=1Y}M9I%<İ¥Ñ €È°ÄØĞÑ½Ñ…°Ñ½­•¹Ì…¹€Ô°ĞàÔµÌ½µ‰¥¹•µ½‘•°¥¹Ñ•ÉÁÉ•Ñ…Ñ¥½¸±…Ñ•¹ä¸ğ)ğ¹‘É½¥A¡…Í”Ô…ÕÑ¡½É¥Ñ…Ñ¥Ù”µÉ•ÍÑÉ½½´…¹‘¥‘…Ñ”‰É¥‘”ØÀ¸Ô¸ÔğA!eM%0	I%%0€¼MQdAMLƒŠPÕÉÉ•¹Ğ±½…±¥ÑäÉ•Í½±Ù•…ÌƒªÊ÷²®Ú®>ƒ²b²ó².pƒ²®w®>dì€ÄàĞ½™™¥¥…°É½İÌ…¹€ÄÜäÕÉÉ•¹Ñ±äµ½Á•¸•±¥¥‰±”É½İÌİ•É”™½Õ¹°‰ÕĞ½½É‘¥¹…Ñ•}É•Í½±Ù•‘}½Õ¹ĞôÀ°Í¼Í•…É õ9=}I=UQ	1}9%Q°½¹™¥Éµ…Ñ¥½¸õ9=Q}11=]…¹•á•ÕÑ¥½¸õ	1=-}M9I%=}9=}9%Q¸Q¡”½™™¥¥…°•Ù¥‘•¹”Á…Ñ İ½É­Ìì½™™¥¥…³ŠI-…­…¼½½É‘¥¹…Ñ”É•Í½±ÕÑ¥½¸‘¥¹½Ğ¸ğ)ğ¹‘É½¥A¡…Í”Ô½™™¥¥…°½-…­…¼…‘‘É•ÍÌ…¹½¹¥…±¥é…Ñ¥½¸ØÀ¸Ô¸ØğA!eM%0A=M%Q%YAIµ=9%I5Q%=8AMLƒŠPƒ¶fS²z—².ƒªâ'¶VÑ€É•Í½±Ù•ƒªÊ÷²®Ú®>ƒ²b²ó².pƒ²®w®>d°€ÄàĞ½™™¥¥…°É½İÌ€¼€ÄÜä½Á•¸É½İÌ€¼€ĞÀÁÉ½‰”É½İÌ€¼€ĞÀ½½É‘¥¹…Ñ”±½½­ÕÁÌ€¼€ÈÜ¥¸µÉ…¹”É•Í½±Ù•…¹‘¥‘…Ñ•Ìì€ÄÔÙ•É¥™¥•É½ÕÑ•…‰±”…¹‘¥‘…Ñ•Ìİ•É”É…¹­•¸AÉ½Á½Í•ƒ®2®ÂW².s²z”ƒ®
+Ğƒ¶fS²z—².‘€°Q€ÌÔØÌ°€Ä°àÀĞ´°½™™¥¥…±}µ…Ñ õÑÉÕ”°½™™¥¥…±}ÑåÁ”÷ªÎ×²’G¶fS²z—².°…±°É•ÅÕ¥É••Ù¥‘•¹”YI%%…¹•Ù¥‘•¹•}µ¥ÍÍ¥¹œõ9=9¸ÑÕ…°±½…°½¹™¥Éµ…Ñ¥½»ŠI-9M,¹…Ù¥…Ñ¥½¸É•µ…¥¹ÌÁ•¹‘¥¹œ¸ğ)ğ¹‘É½¥A¡…Í”ÔØÀ¸Ô¸Ü½¹™¥Éµ…Ñ¥½¸µ½¹ÑÉ½°É•…¡…‰¥±¥ÑäğA!eM%0AMLƒŠPÙ½¥”‰ÕÑÑ½¸É•µ…¥¹ÌÙ¥Í¥‰±”…™Ñ•È•Ù¥‘•¹”½…¹‘¥‘…Ñ”½ÕÑÁÕĞì‘¥…¹½ÍÑ¥Ì…É”‰½Õ¹‘•½ÍÉ½±±…‰±”¸ğ)ğ¹‘É½¥A¡…Í”ÔÑ½¥±•Ğ½¹™¥Éµ•¹…Ù¥…Ñ¥½¸ÉğAMLƒŠP…™Ñ•È¹‘É½¥MQP•Ù•¹ÑÕ…±±äÉ•½¹¥é•±½…°ƒ®‘€°Ñ¡”…±É•…‘äµ‰½Õ¹•Ù¥‘•¹”µ½µÁ±•Ñ”ƒ®2®ÂW².s²z”ƒ®
+Ğƒ¶fS²z—².‘€…¹‘¥‘…Ñ”İ…Ì…•ÁÑ•…¹É•…°-9M,Õ¥‘…¹”ÍÑ…ÉÑ•Ñ¼¥Ğ¸Q¡¥Ì±½Í•ÌÑ¡”Ñ½¥±•ĞÍ•¹…É¥¼ÉÁ…Ñ ¸ğ)ğ¹‘É½¥Í¡½ÉĞµ½¹™¥Éµ…Ñ¥½¸MQPÉ•±¥…‰¥±¥Ñäğ=A8€¼I=	UMQ9MLƒŠPƒ®‘€¹••‘•É½Õ¡±äÑ¡É•”…ÑÑ•µÁÑÌ¥¸Ñ¡”½‰Í•ÉÙ•ÉÕ¸…¹Ù…É¥•İ¥Ñ ÁÉ½¹Õ¹¥…Ñ¥½¸½¥¹Ñ½¹…Ñ¥½¸½Ù½¥”¡…É…Ñ•É¥ÍÑ¥Ì¸=¹”É•½¹¥é•°±½…°½¹™¥Éµ…Ñ¥½¸…¹¹…Ù¥…Ñ¥½¸İ•É”½ÉÉ•Ğ¸¼¹½Ğ±…¥´™¥ÉÍĞµÑÉä¼ÄÀÀ”MQPÉ•±¥…‰¥±¥Ñäì¥µÁÉ½Ù”µÕ±Ñ¤µ¡åÁ½Ñ¡•Í¥Ì½¹™¥Éµ…Ñ¥½¸¡…¹‘±¥¹œ…¹É”µÑ•ÍĞ¸ğ)ğ¹‘É½¥Í¡½ÉĞµ½¹™¥Éµ…Ñ¥½¸MQPÉ½‰ÕÍÑ¹•ÍÌØÀ¸Ô¸àğA!eM%0AIQ%0ƒŠP™¥ÉÍĞƒ®‘€…ÑÑ•µÁĞÍÑ¥±°É•ÑÕÉ¹•¹¼µµ…Ñ ìÁ•¹‘¥¹œ½¹™¥Éµ…Ñ¥½¸É•µ…¥¹•ÁÉ•Í•ÉÙ•ìÍ•½¹…ÑÑ•µÁĞÉ•½¹¥é•ƒ®‘€°ÁÉ½‘Õ•½¹™¥Éµ…Ñ¥½¸õAQ€¼•á•ÕÑ¥½¸õ%MAQ!}M9I%<°…¹É•…°-9M,Õ¥‘…¹”ÍÑ…ÉÑ•¸5Õ±Ñ¤µ¡åÁ½Ñ¡•Í¥Ì½ÍÑ…Ñ”µÁÉ•Í•ÉÙ…Ñ¥½¸±½¥Œ¥Ì½ÉÉ•Ğ°‰ÕĞ™¥ÉÍĞµÑÉä½¹”µÍå±±…‰±”…ÁÑÕÉ”É•µ…¥¹ÌÕ¹É•±¥…‰±”¸ğ)ğ¹‘É½¥•áÁ±¥¥Ğµ½¹™¥Éµ…Ñ¥½¸Á¡É…Í”É½‰ÕÍÑ¹•ÍÌØÀ¸Ô¸äğA!eM%0AMLƒŠPƒ²V#®
+Ó¶VÓ²’a€İ…ÌÉ•½¹¥é•…Ìƒ²V#®
+Ó¶VĞƒ²’a€ì½¹™¥Éµ…Ñ¥½¸õAQ€¼•á•ÕÑ¥½¸õ%MAQ!}M9I%<ìÉ•…°-9M,Õ¥‘…¹”ÍÑ…ÉÑ•Ñ¼Ñ¡”‰½Õ¹ƒ®2®ÂW².s²z”ƒ®
+Ğƒ¶fS²z—².‘€…¹‘¥‘…Ñ”¸=¹”µÍå±±…‰±”ƒ®‘€É•µ…¥¹ÌÍÕÁÁ½ÉÑ•‰ÕĞ™¥ÉÍĞµÑÉäÉ•±¥…‰¥±¥Ñä¥ÌÍÑ¥±°„A¡…Í”à‰•¹¡µ…É¬¥Ñ•´¸ğ)ğ¹‘É½¥A¡…Í”ÔÑ½¥±•ĞÍ•¹…É¥¼…Ñ”ğ1=MAMLƒŠP¹…ÑÕÉ…°µ±…¹Õ…”É•ÍÑÉ½½´¹••ƒŠH…ÕÑ¡½É¥Ñ…Ñ¥Ù”ÁÕ‰±¥Œ½½Á•¸•Ù¥‘•¹”ƒŠHÉ•…°-…­…¼½½É‘¥¹…Ñ•ÌƒŠHÉ•…°‘É¥Ù¥¹œQÉ…¹­¥¹œƒŠH•áÁ±¥¥Ğ±½…°½¹™¥Éµ…Ñ¥½¸ƒŠHÉ•…°-9M,¹…Ù¥…Ñ¥½¸¡…ÌÁ¡åÍ¥…°¹‘É½¥•Ù¥‘•¹”¸ğ)ğ¹‘É½¥A¡…Í”ÔU0´ÀÄØÀ¸Ô¸ÄÀğ1=MAMLƒŠP™Õ•°¥¹Ñ•¹ĞÉ½ÕÑ•Ñ¼U0ìµ¥ÍÍ¥¹œ½¥¹Ù…±¥¥¹ÁÕĞ‰±½­•ì€àÀ­´€¬ƒ¶rc®Âs²r€É•…‘‰…¬…¹Í•½¹µÍÑ•À½¹™¥Éµ…Ñ¥½¸ÁÉ½‘Õ•=9%I5}UMI}IA=IQ°UMI}IA=IQ°€àÀÀÀÀ´…¹Ù•¡¥±•}Í•¹Í½É}Ù•É¥™¥•õ™…±Í”¸¥¹…°‘¥…¹½ÍÑ¥Œ…ÁÑÕÉ”Í¡½İÌ•Ù¥‘•¹•}Ù•É¥™¥•õI9}%9AUP½¹±ä°•Ù¥‘•¹•}µ¥ÍÍ¥¹œõI1}A1±=A9}9=\±QUI}5Q ±I%Y%9}Q±=A9}Q}II%Y0±I!	%1%Qd°½¹™¥Éµ…Ñ¥½¸õ9=Q}11=]°•á•ÕÑ¥½¸õ	1=-}M9I%=}Y%9¸9¼ÍÑ…Ñ¥½¸É•½µµ•¹‘…Ñ¥½¸½È¹…Ù¥…Ñ¥½¸½ÕÉÉ•¸ğ)ğ¹‘É½¥A¡…Í”ÔU0´ÀÈØÀ¸Ô¸ÄÄğ1=MAMLƒŠPÁ¡åÍ¥…°‘•Ù¥”½¹™¥ÉµÌ5AQd±¥Ù”Á½±¥äÉ•¥ÍÑÉäå¥•±‘ÌÉ•…¡…‰¥±¥Ñå}ÍÑ…Ñ”õU9-9=]8°É•…¡…‰¥±¥Ñå}ÍÑ…ÑÕÌõU9YI%%°Í…Ñ¥Í™¥•õ¹Õ±°°É•…Í½¸õAAI=Y}A=1%e}I%MQIe}5AQdìUMI}IA=IQÉ…¹”É•µ…¥¹ÌÑ¡”½¹±äÙ•É¥™¥•™Õ•°™…ĞìÁÉ½Ù¥‘•È½É•…¡…‰¥±¥ÑäÉ•ÅÕ¥É•µ•¹ÑÌÉ•µ…¥¸µ¥ÍÍ¥¹œì½¹™¥Éµ…Ñ¥½¸õ9=Q}11=]…¹•á•ÕÑ¥½¸õ	1=-}M9I%=}Y%9¸9¼É•½µµ•¹‘…Ñ¥½¸½¹…Ù¥…Ñ¥½¸½ÕÉÉ•¸$ÉÕ¸€ÌÔÔÜÀØàÄÀÌÈAML¸ğ((
