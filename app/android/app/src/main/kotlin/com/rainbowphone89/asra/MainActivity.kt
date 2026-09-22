@@ -506,12 +506,15 @@ class MainActivity : AppCompatActivity(),
                 it.parameterCount == 0 &&
                     it.name.startsWith("toKNPoi")
             }
-            ?.let { method -> runCatching { method.invoke(match) }.getOrNull() }
+            ?.let { method -> runCatching { method.invoke(match) }.getOrNull() as? KNPOI }
 
-        val knX = knPoi?.let { invokePrefix(it, "getX") }
-        val knY = knPoi?.let { invokePrefix(it, "getY") }
+        val knPos = knPoi?.pos
+        val knX = knPos?.x
+        val knY = knPos?.y
+        val poiId = knPoi?.poiId
+        val rpFlag = knPoi?.rpFlag
         val destinationType = knPoi?.let { invokePrefix(it, "getDestinationType") }
-        val linkFilterType = knPoi?.let { invokePrefix(it, "getLinkFilterType") }
+        val linkFilterType = knPoi?.linkFilterType
         val linkId = knPoi?.let { invokePrefix(it, "getLinkId") }
 
         return buildString {
@@ -526,6 +529,8 @@ class MainActivity : AppCompatActivity(),
             append("\nsearch_katec=").append(leaf(searchX)).append(",").append(leaf(searchY))
             append("\nguide_points=").append(guideCount)
             append("\nknpoi_katec=").append(leaf(knX)).append(",").append(leaf(knY))
+            append("\npoi_id=").append(leaf(poiId))
+            append("\nrp_flag=").append(leaf(rpFlag))
             append("\ndestination_type=").append(leaf(destinationType))
             append("\nlink_filter_type=").append(leaf(linkFilterType))
             append("\nlink_id=").append(boundedObjectSummary(linkId))
