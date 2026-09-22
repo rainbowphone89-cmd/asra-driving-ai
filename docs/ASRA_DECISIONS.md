@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-056 — 2026-09-22 — Stable route snap is terminal-approach evidence, not entrance authority
+
+For sample station `A0010207`, four Kakao automobile routes from synthetic north/south/east/west origins all terminated on `역삼로14길` at the same guide point: max terminal spread 0 m, guide type 101 / `목적지`, 14.6 m from the Kakao POI point.
+
+Treat this as a bounded terminal-approach convergence PASS.
+
+Do not infer that the routing terminal is the legal/physical station vehicle entrance. G4-ENTRY and global G4-ROUTE remain OPEN, and no route authorization follows until independent entrance/ingress/egress authority is established and later KNSDK target preservation is verified.
+
 ## D-055 — 2026-09-22 — Brand-prefix name difference is compatible when independently corroborated
 
 For sample station `A0010207`, do not require literal name equality between Opinet `SK서광주유소` and Kakao `서광주유소`.
