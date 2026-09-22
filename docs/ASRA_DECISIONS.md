@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-078 — 2026-09-22 — Prove O→S→D preservation before touching active guidance
+
+After bounded Fuel entrance and route-target preservation passed, the next G6 evidence step is a no-guidance paired route probe.
+
+Use the same synthetic O and deterministic final D for:
+- baseline O→D;
+- via O→S→D, with S equal to the provider-native Fuel entrance KNPOI.
+
+Require exact via and final-destination preservation before interpreting route deltas.
+
+Do not mutate live guidance, do not claim G6-ACTIVE/G6-EXEC, and do not treat the synthetic pair as production detour authority.
+
 ## D-077 — 2026-09-22 — KNSDK route calculation preserves the Fuel entrance target; move to via-preservation evidence
 
 Physical v0.5.17 proves the exact Fuel entrance KNPOI `314863,544022 / poiId 16471499` survives KNTrip creation and route calculation unchanged, with route success and no guidance start.
