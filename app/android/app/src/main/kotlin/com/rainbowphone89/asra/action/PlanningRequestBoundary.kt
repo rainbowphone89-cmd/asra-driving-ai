@@ -20,6 +20,11 @@ fun interface PlanningBoundaryClock {
     fun sample(): PlanningBoundaryClockSample
 }
 
+/** Test-only seam around the unchanged offline admission adapters. */
+fun interface PlanningBoundaryValidationSeam {
+    fun before(stage: String)
+}
+
 /**
  * Test-only observer-owner seam. Both reads and the coordinator transition run
  * inside this one owner guard. It is not wired to live observation in D-099.
@@ -253,15 +258,18 @@ class PlanningBoundaryResult internal constructor(
         append("\nreason=").append(reason ?: "NONE")
         append("\nrequest_generation_present=").append(record != null)
         append("\nscope=").append(record?.station?.scope ?: "NOT_ADMITTED")
-        append("\nlineage_bound=").append(record != null)
-        append("\ntrip_reference_bound=").append(record != null)
-        append("\nroute_reference_bound=").append(record != null)
-        append("\nno_waypoint_admitted=").append(record?.noWaypoint?.admitted == true)
-        append("\nd_admitted=").append(record != null)
-        append("\no_admitted=").append(record != null)
-        append("\nconfig_admitted=").append(record != null)
-        append("\ns_admitted=").append(record != null)
-        append("\ndeadline_valid=").append(record != null)
+        append("\ncaptured_lineage_present=").append(record != null)
+        append("\ncaptured_no_waypoint_admitted=").append(record?.noWaypoint?.admitted == true)
+        append("\ncaptured_d_admitted=").append(record != null)
+        append("\ncaptured_o_admitted=").append(record != null)
+        append("\ncaptured_config_admitted=").append(record != null)
+        append("\ncaptured_s_admitted=").append(record != null)
+        // A detached result cannot prove the coordinator's current private ownership.
+        append("\ncurrently_owned=false")
+        append("\ntrip_reference_currently_bound=false")
+        append("\nroute_reference_currently_bound=false")
+        append("\ndeadline_currently_valid=false")
+        append("\npreflight_currently_valid=false")
         append("\nsame_context=SAME_CONTEXT_UNPROVEN")
         append("\natomicity=UNPROVEN")
         append("\nplanning_dispatch=false")
@@ -278,6 +286,8 @@ class PlanningRequestCoordinator(
     private val invocationMode: PlanningBoundaryInvocationMode,
     private val reader: PlanningBoundaryGuardedReader,
     private val clock: PlanningBoundaryClock,
+    private val validationSeam: PlanningBoundaryValidationSeam =
+        PlanningBoundaryValidationSeam { _ -> },
 ) {
     private data class Lease(
         val token: Any,
@@ -285,6 +295,20 @@ class PlanningRequestCoordinator(
         val activeTripReference: Any,
         val activeRouteReference: Any,
         val generation: Long,
+    )
+
+    private enum class AttemptKind { ADMISSION, PREFLIGHT }
+
+    private data class Attempt(
+        val token: Any,
+        val ownerToken: Any,
+        val ordinal: Long,
+        val kind: AttemptKind,
+        var generation: Long? = null,
+        var record: PlanningRequestRecord? = null,
+        var lease: Lease? = null,
+        var expectedState: String = "IDLE",
+        var expectedEventSequence: Long = 0L,
     )
 
     private val coordinatorToken = Any()
@@ -295,86 +319,109 @@ class PlanningRequestCoordinator(
     private var currentLease: Lease? = null
     private var terminalReason: String? = null
     private var eventSequence = 0L
+    private var attemptSequence = 0L
+    private var inFlightAttempt: Attempt? = null
+    private var counterExhausted = false
     private var lastClockNanos: Long? = null
 
-    fun admit(input: PlanningBoundaryInput): PlanningBoundaryResult =
-        reader.withOwnerGuard {
+    fun admit(input: PlanningBoundaryInput): PlanningBoundaryResult = reader.withOwnerGuard {
+        if (inFlightAttempt != null) {
+            return@withOwnerGuard PlanningBoundaryResult("INPUT_REJECTED", "OPERATION_IN_FLIGHT")
+        }
+        if (counterExhausted) {
+            return@withOwnerGuard PlanningBoundaryResult("INPUT_REJECTED", "COUNTER_EXHAUSTED")
+        }
+        val attemptOrdinal = allocateAttemptOrdinal()
+            ?: return@withOwnerGuard counterFailureForAdmission("ATTEMPT_GENERATION_EXHAUSTED")
+        val attempt = Attempt(Any(), coordinatorToken, attemptOrdinal, AttemptKind.ADMISSION)
+        inFlightAttempt = attempt
+        try {
             retireCurrent(PlanningRequestInvalidationEvent.NEWER_REQUEST)
+            if (counterExhausted) return@withOwnerGuard admissionLostResult()
+            state = "ADMISSION_IN_FLIGHT"
+            terminalReason = null
+            attempt.expectedState = state
+            attempt.expectedEventSequence = eventSequence
+
             if (invocationMode != PlanningBoundaryInvocationMode.OFFLINE_SYNTHETIC_TEST) {
-                return@withOwnerGuard rejected("TEST_ONLY_INVOCATION_REQUIRED")
+                return@withOwnerGuard rejectAdmission(attempt, "TEST_ONLY_INVOCATION_REQUIRED")
             }
             val generation = allocateGeneration()
-                ?: return@withOwnerGuard rejected("REQUEST_GENERATION_EXHAUSTED")
+                ?: return@withOwnerGuard counterFailureForAdmission("REQUEST_GENERATION_EXHAUSTED")
+            attempt.generation = generation
             val budget = input.engineeringBudgetNanos
                 ?.takeIf { it > 0L }
-                ?: return@withOwnerGuard rejected("ENGINEERING_BUDGET_INVALID")
+                ?: return@withOwnerGuard rejectAdmission(attempt, "ENGINEERING_BUDGET_INVALID")
             val stationEvidence = input.stationEvidence.copyForBoundary()
             if (!versionsSupported(input, stationEvidence)) {
-                return@withOwnerGuard rejected("UNSUPPORTED_POLICY_OR_VERSION")
+                return@withOwnerGuard rejectAdmission(attempt, "UNSUPPORTED_POLICY_OR_VERSION")
             }
 
             val clockA = clock.sample()
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
             val deadline = try {
                 Math.addExact(clockA.monotonicNanos, budget)
             } catch (_: ArithmeticException) {
-                return@withOwnerGuard rejected("DEADLINE_OVERFLOW")
+                return@withOwnerGuard rejectAdmission(attempt, "DEADLINE_OVERFLOW")
             }
-            if (clockA.epoch.isEmpty()) return@withOwnerGuard rejected("CLOCK_EPOCH_INVALID")
+            if (clockA.epoch.isEmpty()) {
+                return@withOwnerGuard rejectAdmission(attempt, "CLOCK_EPOCH_INVALID")
+            }
 
-            val sequenceBefore = eventSequence
             val readA = freeze(reader.readUnderOwnerGuard())
-            val readB = freeze(reader.readUnderOwnerGuard())
-            if (eventSequence != sequenceBefore) {
-                return@withOwnerGuard rejected("REENTRANT_INVALIDATION")
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
+            val observationReason = validateObservation(readA)
+            if (observationReason != null) {
+                return@withOwnerGuard rejectAdmission(attempt, observationReason)
             }
-            val stable = stablePair(readA, readB)
-                ?: return@withOwnerGuard rejected("GUARDED_READS_NOT_STABLE")
-            val observationReason = validateObservation(stable)
-            if (observationReason != null) return@withOwnerGuard rejected(observationReason)
 
-            val destinationResult = SupportedDestinationReconstructor.reconstruct(stable.currentTarget)
-            if (!destinationResult.matched) return@withOwnerGuard rejected("D_NOT_ADMITTED")
-            val originResult = PrimaryRouteOriginConverter.convert(stable.originKatecX, stable.originKatecY)
-            val origin = originResult.admission
-                ?: return@withOwnerGuard rejected("O_NOT_ADMITTED")
-            val configResult = RouteConfigurationReconstructor.reconstruct(stable.currentConfiguration)
-            if (!configResult.matched) return@withOwnerGuard rejected("CONFIG_NOT_ADMITTED")
-            val optionReason = validateOptions(stable.currentConfiguration)
-            if (optionReason != null) return@withOwnerGuard rejected(optionReason)
-            val stationResult = FuelStationEvidenceAdmission.admit(
+            validationSeam.before("D")
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
+            val destinationResult = SupportedDestinationReconstructor.reconstruct(readA.currentTarget)
+            if (!destinationResult.matched) return@withOwnerGuard rejectAdmission(attempt, "D_NOT_ADMITTED")
+
+            validationSeam.before("O")
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
+            val origin = PrimaryRouteOriginConverter.convert(readA.originKatecX, readA.originKatecY).admission
+                ?: return@withOwnerGuard rejectAdmission(attempt, "O_NOT_ADMITTED")
+
+            validationSeam.before("CONFIG")
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
+            val configResult = RouteConfigurationReconstructor.reconstruct(readA.currentConfiguration)
+            if (!configResult.matched) return@withOwnerGuard rejectAdmission(attempt, "CONFIG_NOT_ADMITTED")
+            val optionReason = validateOptions(readA.currentConfiguration)
+            if (optionReason != null) return@withOwnerGuard rejectAdmission(attempt, optionReason)
+
+            validationSeam.before("S")
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
+            val station = FuelStationEvidenceAdmission.admit(
                 stationEvidence,
                 FuelStationAdmissionContext.OFFLINE_SYNTHETIC_TEST,
-            )
-            val station = stationResult.admission
-                ?: return@withOwnerGuard rejected("S_NOT_ADMITTED")
+            ).admission ?: return@withOwnerGuard rejectAdmission(attempt, "S_NOT_ADMITTED")
             if (station.scope != FuelStationEvidenceScope.SYNTHETIC_TEST_ONLY) {
-                return@withOwnerGuard rejected("S_SCOPE_NOT_SYNTHETIC_TEST_ONLY")
+                return@withOwnerGuard rejectAdmission(attempt, "S_SCOPE_NOT_SYNTHETIC_TEST_ONLY")
             }
 
+            val readB = freeze(reader.readUnderOwnerGuard())
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
+            val stable = stablePair(readA, readB)
+                ?: return@withOwnerGuard rejectAdmission(attempt, "GUARDED_READS_NOT_STABLE")
+
             val clockB = clock.sample()
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
             if (clockB.epoch != clockA.epoch) {
-                return@withOwnerGuard rejected("CLOCK_EPOCH_DISCONTINUITY")
+                return@withOwnerGuard rejectAdmission(attempt, "CLOCK_EPOCH_DISCONTINUITY")
             }
             if (clockB.monotonicNanos < clockA.monotonicNanos) {
-                return@withOwnerGuard rejected("CLOCK_MOVED_BACKWARDS")
+                return@withOwnerGuard rejectAdmission(attempt, "CLOCK_MOVED_BACKWARDS")
             }
             if (clockB.monotonicNanos >= deadline) {
-                return@withOwnerGuard rejected("DEADLINE_EXPIRED")
-            }
-            if (eventSequence != sequenceBefore) {
-                return@withOwnerGuard rejected("REENTRANT_INVALIDATION")
+                return@withOwnerGuard rejectAdmission(attempt, "DEADLINE_EXPIRED")
             }
 
             // Temporary reconstructed SDK objects are now unreachable. Only copied scalars remain.
             val record = buildRecord(
-                generation,
-                input,
-                stable,
-                origin,
-                station,
-                stationEvidence,
-                clockA,
-                deadline,
+                generation, input, stable, origin, station, stationEvidence, clockA, deadline,
             )
             val leaseToken = Any()
             val lease = Lease(
@@ -384,71 +431,107 @@ class PlanningRequestCoordinator(
                 stable.activeRouteReferences.single(),
                 generation,
             )
+            if (!ownsAdmission(attempt)) return@withOwnerGuard admissionLostResult()
             currentRecord = record
             currentLease = lease
             lastClockNanos = clockB.monotonicNanos
             terminalReason = null
             state = "INPUT_ADMITTED"
+            attempt.record = record
+            attempt.lease = lease
+            attempt.expectedState = state
+            if (!ownsPublishedAdmission(attempt, record, lease)) {
+                return@withOwnerGuard admissionLostResult()
+            }
             PlanningBoundaryResult(
                 status = state,
                 record = record,
                 handle = PlanningRequestHandle.issue(coordinatorToken, leaseToken, generation),
             )
+        } catch (_: Exception) {
+            failAttempt(attempt, "OPERATION_EXCEPTION")
+        } finally {
+            if (inFlightAttempt === attempt) inFlightAttempt = null
         }
+    }
 
     internal fun preflight(
         handle: PlanningRequestHandle,
         presentedRecord: PlanningRequestRecord,
     ): PlanningBoundaryResult = reader.withOwnerGuard {
+        if (inFlightAttempt != null) {
+            return@withOwnerGuard PlanningBoundaryResult("PREFLIGHT_REJECTED", "OPERATION_IN_FLIGHT")
+        }
+        if (counterExhausted) {
+            return@withOwnerGuard PlanningBoundaryResult("PREFLIGHT_REJECTED", "COUNTER_EXHAUSTED")
+        }
         val record = currentRecord
         val lease = currentLease
         if (
             lease == null || !handle.matches(coordinatorToken, lease.token, lease.generation) ||
-            record == null || presentedRecord !== record ||
-            state != "INPUT_ADMITTED"
+            record == null || presentedRecord !== record || state != "INPUT_ADMITTED"
         ) return@withOwnerGuard PlanningBoundaryResult("PREFLIGHT_REJECTED", "NOT_CURRENT_PRIVATE_REQUEST")
 
-        val now = clock.sample()
-        if (now.epoch != record.clockEpoch) {
-            invalidateLocked(PlanningRequestInvalidationEvent.CLOCK_EPOCH_DISCONTINUITY)
-            return@withOwnerGuard terminalResult()
-        }
-        if (now.monotonicNanos < (lastClockNanos ?: record.createdMonotonicNanos)) {
-            invalidateLocked(PlanningRequestInvalidationEvent.CLOCK_EPOCH_DISCONTINUITY)
-            return@withOwnerGuard terminalResult()
-        }
-        if (now.monotonicNanos >= record.deadlineMonotonicNanos) {
-            invalidateLocked(PlanningRequestInvalidationEvent.DEADLINE_EXPIRED)
-            return@withOwnerGuard terminalResult()
-        }
-        lastClockNanos = now.monotonicNanos
+        val attemptOrdinal = allocateAttemptOrdinal()
+            ?: return@withOwnerGuard counterFailureForPreflight("ATTEMPT_GENERATION_EXHAUSTED")
+        val attempt = Attempt(
+            Any(), coordinatorToken, attemptOrdinal, AttemptKind.PREFLIGHT,
+            lease.generation, record, lease, state, eventSequence,
+        )
+        inFlightAttempt = attempt
+        try {
+            val now = clock.sample()
+            if (!ownsPreflight(attempt)) return@withOwnerGuard preflightLostResult()
+            if (now.epoch != record.clockEpoch ||
+                now.monotonicNanos < (lastClockNanos ?: record.createdMonotonicNanos)
+            ) {
+                invalidateLocked(PlanningRequestInvalidationEvent.CLOCK_EPOCH_DISCONTINUITY)
+                return@withOwnerGuard terminalResult()
+            }
+            if (now.monotonicNanos >= record.deadlineMonotonicNanos) {
+                invalidateLocked(PlanningRequestInvalidationEvent.DEADLINE_EXPIRED)
+                return@withOwnerGuard terminalResult()
+            }
+            lastClockNanos = now.monotonicNanos
 
-        val sequenceBefore = eventSequence
-        val readA = freeze(reader.readUnderOwnerGuard())
-        val readB = freeze(reader.readUnderOwnerGuard())
-        if (eventSequence != sequenceBefore) {
-            invalidateLocked(PlanningRequestInvalidationEvent.OBSERVATION_GENERATION_CHANGE)
-            return@withOwnerGuard terminalResult()
+            val readA = freeze(reader.readUnderOwnerGuard())
+            if (!ownsPreflight(attempt)) return@withOwnerGuard preflightLostResult()
+            val readB = freeze(reader.readUnderOwnerGuard())
+            if (!ownsPreflight(attempt)) return@withOwnerGuard preflightLostResult()
+            val stable = stablePair(readA, readB)
+            if (stable == null) {
+                invalidateLocked(PlanningRequestInvalidationEvent.OBSERVATION_GENERATION_CHANGE)
+                return@withOwnerGuard terminalResult()
+            }
+
+            validationSeam.before("PREFLIGHT_RECORD")
+            if (!ownsPreflight(attempt)) return@withOwnerGuard preflightLostResult()
+            if (!matchesRecordAndLease(stable, record, lease)) {
+                invalidateLocked(PlanningRequestInvalidationEvent.OBSERVATION_GENERATION_CHANGE)
+                return@withOwnerGuard terminalResult()
+            }
+            if (!ownsPreflight(attempt)) return@withOwnerGuard preflightLostResult()
+
+            val finalClock = clock.sample()
+            if (!ownsPreflight(attempt)) return@withOwnerGuard preflightLostResult()
+            if (finalClock.epoch != record.clockEpoch ||
+                finalClock.monotonicNanos < (lastClockNanos ?: record.createdMonotonicNanos)
+            ) {
+                invalidateLocked(PlanningRequestInvalidationEvent.CLOCK_EPOCH_DISCONTINUITY)
+                return@withOwnerGuard terminalResult()
+            }
+            if (finalClock.monotonicNanos >= record.deadlineMonotonicNanos) {
+                invalidateLocked(PlanningRequestInvalidationEvent.DEADLINE_EXPIRED)
+                return@withOwnerGuard terminalResult()
+            }
+            lastClockNanos = finalClock.monotonicNanos
+            if (!ownsPreflight(attempt)) return@withOwnerGuard preflightLostResult()
+            PlanningBoundaryResult("PREFLIGHT_VALID_DIAGNOSTIC_ONLY", record = record, handle = handle)
+        } catch (_: Exception) {
+            failAttempt(attempt, "OPERATION_EXCEPTION")
+        } finally {
+            if (inFlightAttempt === attempt) inFlightAttempt = null
         }
-        val stable = stablePair(readA, readB)
-        if (stable == null || !matchesRecordAndLease(stable, record, lease)) {
-            invalidateLocked(PlanningRequestInvalidationEvent.OBSERVATION_GENERATION_CHANGE)
-            return@withOwnerGuard terminalResult()
-        }
-        val finalClock = clock.sample()
-        if (
-            finalClock.epoch != record.clockEpoch ||
-            finalClock.monotonicNanos < (lastClockNanos ?: record.createdMonotonicNanos)
-        ) {
-            invalidateLocked(PlanningRequestInvalidationEvent.CLOCK_EPOCH_DISCONTINUITY)
-            return@withOwnerGuard terminalResult()
-        }
-        if (finalClock.monotonicNanos >= record.deadlineMonotonicNanos) {
-            invalidateLocked(PlanningRequestInvalidationEvent.DEADLINE_EXPIRED)
-            return@withOwnerGuard terminalResult()
-        }
-        lastClockNanos = finalClock.monotonicNanos
-        PlanningBoundaryResult("PREFLIGHT_VALID_DIAGNOSTIC_ONLY", record = record, handle = handle)
     }
 
     fun invalidate(event: PlanningRequestInvalidationEvent): PlanningBoundaryResult =
@@ -460,8 +543,12 @@ class PlanningRequestCoordinator(
     fun status(): String = reader.withOwnerGuard { state }
 
     private fun invalidateLocked(event: PlanningRequestInvalidationEvent) {
-        eventSequence = if (eventSequence == Long.MAX_VALUE) Long.MAX_VALUE else eventSequence + 1L
-        if (state == "INPUT_ADMITTED") {
+        if (eventSequence >= Long.MAX_VALUE - 1L) {
+            failCounters("EVENT_GENERATION_EXHAUSTED")
+            return
+        }
+        eventSequence += 1L
+        if (state == "INPUT_ADMITTED" || state == "ADMISSION_IN_FLIGHT") {
             state = "INVALIDATED_${event.name}"
             terminalReason = event.name
             currentLease = null
@@ -474,22 +561,125 @@ class PlanningRequestCoordinator(
         currentRecord = null
         currentLease = null
         lastClockNanos = null
-        terminalReason = null
+        if (!counterExhausted) terminalReason = null
     }
 
     private fun allocateGeneration(): Long? {
-        if (nextGeneration == Long.MAX_VALUE) return null
+        if (nextGeneration >= Long.MAX_VALUE - 1L) return null
         nextGeneration += 1L
         return nextGeneration
     }
 
-    private fun rejected(reason: String): PlanningBoundaryResult {
+    private fun allocateAttemptOrdinal(): Long? {
+        if (attemptSequence >= Long.MAX_VALUE - 1L) return null
+        attemptSequence += 1L
+        return attemptSequence
+    }
+
+    private fun rejectAdmission(attempt: Attempt, reason: String): PlanningBoundaryResult {
+        if (!ownsAdmission(attempt)) return admissionLostResult()
         state = "INPUT_REJECTED_$reason"
         terminalReason = reason
         currentRecord = null
         currentLease = null
         lastClockNanos = null
+        attempt.expectedState = state
         return PlanningBoundaryResult("INPUT_REJECTED", reason)
+    }
+
+    private fun admissionLostResult() = PlanningBoundaryResult(
+        "INPUT_REJECTED",
+        terminalReason ?: if (counterExhausted) "COUNTER_EXHAUSTED" else "OWNERSHIP_LOST",
+    )
+
+    private fun preflightLostResult(): PlanningBoundaryResult =
+        if (state.startsWith("INVALIDATED_") || state.startsWith("FAILED_")) {
+            terminalResult()
+        } else {
+            PlanningBoundaryResult("PREFLIGHT_REJECTED", "OWNERSHIP_LOST")
+        }
+
+    private fun failAttempt(attempt: Attempt, reason: String): PlanningBoundaryResult {
+        if (inFlightAttempt !== attempt || attempt.ownerToken !== coordinatorToken) {
+            return if (attempt.kind == AttemptKind.ADMISSION) admissionLostResult() else preflightLostResult()
+        }
+        val stillTargetsOwnedState = when (attempt.kind) {
+            AttemptKind.ADMISSION -> ownsAdmission(attempt)
+            AttemptKind.PREFLIGHT -> ownsPreflight(attempt)
+        }
+        if (!stillTargetsOwnedState) {
+            return if (attempt.kind == AttemptKind.ADMISSION) admissionLostResult() else preflightLostResult()
+        }
+        state = "FAILED_$reason"
+        terminalReason = reason
+        currentLease = null
+        lastClockNanos = null
+        return if (attempt.kind == AttemptKind.ADMISSION) {
+            currentRecord = null
+            PlanningBoundaryResult("INPUT_REJECTED", reason)
+        } else {
+            terminalResult()
+        }
+    }
+
+    private fun ownsAdmission(attempt: Attempt): Boolean =
+        !counterExhausted && inFlightAttempt === attempt &&
+            attempt.ownerToken === coordinatorToken && attempt.kind == AttemptKind.ADMISSION &&
+            state == attempt.expectedState && eventSequence == attempt.expectedEventSequence &&
+            currentRecord == null && currentLease == null &&
+            (attempt.generation == null || nextGeneration == attempt.generation)
+
+    private fun ownsPublishedAdmission(
+        attempt: Attempt,
+        record: PlanningRequestRecord,
+        lease: Lease,
+    ): Boolean =
+        !counterExhausted && inFlightAttempt === attempt &&
+            attempt.ownerToken === coordinatorToken && attempt.kind == AttemptKind.ADMISSION &&
+            state == "INPUT_ADMITTED" && eventSequence == attempt.expectedEventSequence &&
+            currentRecord === record && currentLease === lease &&
+            attempt.record === record && attempt.lease === lease &&
+            record.requestGeneration == attempt.generation && lease.generation == attempt.generation
+
+    private fun ownsPreflight(attempt: Attempt): Boolean {
+        val record = attempt.record ?: return false
+        val lease = attempt.lease ?: return false
+        return !counterExhausted && inFlightAttempt === attempt &&
+            attempt.ownerToken === coordinatorToken && attempt.kind == AttemptKind.PREFLIGHT &&
+            state == attempt.expectedState && state == "INPUT_ADMITTED" &&
+            eventSequence == attempt.expectedEventSequence &&
+            currentRecord === record && currentLease === lease &&
+            record.requestGeneration == attempt.generation && lease.generation == attempt.generation
+    }
+
+    private fun counterFailureForAdmission(reason: String): PlanningBoundaryResult {
+        failCounters(reason)
+        return PlanningBoundaryResult("INPUT_REJECTED", reason)
+    }
+
+    private fun counterFailureForPreflight(reason: String): PlanningBoundaryResult {
+        failCounters(reason)
+        return terminalResult()
+    }
+
+    private fun failCounters(reason: String) {
+        counterExhausted = true
+        state = "FAILED_COUNTER_EXHAUSTED"
+        terminalReason = reason
+        currentLease = null
+        lastClockNanos = null
+    }
+
+    internal fun seedCountersForTest(
+        requestGeneration: Long = nextGeneration,
+        attemptGeneration: Long = attemptSequence,
+        invalidationGeneration: Long = eventSequence,
+    ) = reader.withOwnerGuard {
+        check(state == "IDLE" && currentRecord == null && currentLease == null && inFlightAttempt == null)
+        require(requestGeneration >= 0L && attemptGeneration >= 0L && invalidationGeneration >= 0L)
+        nextGeneration = requestGeneration
+        attemptSequence = attemptGeneration
+        eventSequence = invalidationGeneration
     }
 
     private fun terminalResult() = PlanningBoundaryResult(
@@ -563,6 +753,14 @@ class PlanningRequestCoordinator(
         ) return false
         if (lineage(o) != record.lineage) return false
         if (o.currentTarget != record.destination.projection) return false
+        if (
+            o.continuityState != record.noWaypoint.continuityState ||
+            o.launchBinding != record.noWaypoint.launchBinding ||
+            o.launchStopsExplicitlyEmpty != record.noWaypoint.launchStopsExplicitlyEmpty ||
+            !stopReadMatches(o.vias, record.noWaypoint.viasState, record.noWaypoint.viasCount) ||
+            !stopReadMatches(o.passedVias, record.noWaypoint.passedViasState, record.noWaypoint.passedViasCount) ||
+            !record.noWaypoint.admitted
+        ) return false
         val origin = PrimaryRouteOriginConverter.convert(o.originKatecX, o.originKatecY).admission ?: return false
         if (
             origin.sourceX != record.origin.sourceX || origin.sourceY != record.origin.sourceY ||
@@ -577,6 +775,19 @@ class PlanningRequestCoordinator(
         if (o.currentConfiguration.useMultiRoute.value != record.configuration.useMultiRoute) return false
         return true
     }
+
+    private fun stopReadMatches(
+        read: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>,
+        expectedState: ActiveGuidanceReadState,
+        expectedCount: Int?,
+    ): Boolean =
+        read.state == expectedState && when (expectedState) {
+            ActiveGuidanceReadState.VALUE -> read.value?.size == expectedCount
+            ActiveGuidanceReadState.SDK_NULL -> expectedCount == null && read.value == null
+            ActiveGuidanceReadState.READ_ERROR,
+            ActiveGuidanceReadState.UNSUPPORTED,
+            -> false
+        }
 
     private fun buildRecord(
         generation: Long,
@@ -845,7 +1056,7 @@ class PlanningRequestCoordinator(
 
     companion object {
         const val SDK_VERSION = "1.12.8-hotfix02"
-        const val BOUNDARY_POLICY_VERSION = "D099_REQUEST_BOUNDARY_V1"
+        const val BOUNDARY_POLICY_VERSION = "D101_REQUEST_BOUNDARY_V2"
         const val DESTINATION_POLICY_VERSION = "D093_SUPPORTED_D_V1"
         const val CONFIGURATION_POLICY_VERSION = "D095_ROUTE_CONFIG_V1"
         const val STATION_POLICY_VERSION = "D097_S_ADMISSION_V1"
