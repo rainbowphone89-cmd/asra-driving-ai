@@ -1,7 +1,7 @@
 # Phase 5 G6 — Android v0.5.19 local APK provenance
 
 Date: 2026-09-22
-Status: LOCAL BUILD / UPLOADED-ARTIFACT CONSISTENCY PASS; PHYSICAL SNAPSHOT PROBE PENDING
+Status: LOCAL BUILD / UPLOADED-ARTIFACT CONSISTENCY PASS; PHYSICAL READ-ONLY ACTIVE SNAPSHOT PASS (BOUNDED)
 Build source: `d436bd64c9aa208185ca71789a11b957b0d25feb`
 Runtime implementation CI head: `a451d7bf043d8c98db35b7879f6f6118f31cb453`
 Decision basis: D-080 / D-081. No Fuel execution or waypoint mutation enabled.
@@ -63,3 +63,53 @@ Relevant expected/read-only fields include:
 `OBSERVATION_CAPTURED` is useful bounded evidence, but missing/UNKNOWN/PARTIAL/INVALIDATED outcomes are legitimate observations and must be returned as seen. Do not repeat indefinitely to manufacture a favorable result. The physical test cannot close G6-ACTIVE or G6-EXEC by itself.
 
 No Fuel waypoint insertion, active-trip mutation, AWS change, provider call, secret read or driving is authorized by this evidence record.
+
+
+## Physical read-only active snapshot result — PASS (bounded)
+
+Stationary physical Android screenshots from the verified v0.5.19 local-key APK show one ordinary guidance session to a user-selected destination with no intermediate waypoint and the following diagnostic result:
+
+- `G6_ACTIVE_SNAPSHOT_PROBE`
+- `mode=READ_ONLY`
+- `status=OBSERVATION_CAPTURED`
+- `sdk_version=1.12.8-hotfix02`
+- `guidance_start_observed=true`
+- `process_epoch_present=true (APP_LOCAL)`
+- `guidance_epoch=1 (APP_LOCAL)`
+- `guidance_state_available=true`
+- `trip_present=true`
+- `goal_present=true`
+- `goal_matches_launch=true`
+- `launch_stops_explicitly_empty=true`
+- `sdk_vias_is_null=true`
+- `sdk_vias_count=UNKNOWN`
+- `passed_vias_is_null=true`
+- `passed_vias_count=UNKNOWN`
+- `route_present=true`
+- `route_key_present=true`
+- `route_priority_available=true`
+- `route_avoid_options_available=true`
+- `route_epoch=1 (APP_LOCAL)`
+- `location_observed=true`
+- `raw_location_present=true`
+- `matched_location_present=true`
+- `primary_route_location_present=true`
+- `road_context_present=true`
+- `location_sequence=34 (APP_LOCAL)`
+- `progress_sequence=1 (APP_LOCAL)`
+- `lifecycle_epoch=3 (APP_LOCAL)`
+- `heading_semantics=UNKNOWN`
+- `measurement_time_semantics=UNKNOWN`
+- `accuracy_semantics=UNKNOWN`
+- `capture_bracket_stable=true`
+- `snapshot_invalidated=false`
+- `invalidation_reason=NONE`
+- `atomicity=UNPROVEN`
+- `observer_mutation_calls=0`
+- `fuel_execution=OFF`
+
+Verdict: the D-080/D-081 diagnostic physically demonstrates a bounded, stationary, process-local read-only observation of an already-running ordinary guidance session without observer mutation. It also demonstrates goal-to-launch equality and provider route/location presence for this no-intermediate-stop sample.
+
+This result does **not** establish an execution-grade active snapshot, durable SDK session/revision identity, nullable-via empty semantics, passed-stop occurrence semantics, qualified heading/time/accuracy, cross-object atomicity, complete revision coverage, same-context active baseline equivalence, or safe waypoint mutation. Therefore G6-ACTIVE and G6-EXEC remain OPEN.
+
+The next physical evidence step is a single post-stop fail-closed check using the same verified APK: the user ends guidance through the existing ordinary control, then invokes the read-only snapshot diagnostic once. The observer itself must not stop guidance.
