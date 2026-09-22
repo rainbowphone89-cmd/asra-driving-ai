@@ -1,5 +1,32 @@
 # ASRA TEST STATUS
 
+## D-075 Android v0.5.17 KNSDK entrance route-target preservation — CI PASS / PHYSICAL PENDING, 2026-09-22
+
+Implemented route-plan-only physical probe:
+- exact Diesel OilSt entrance KNPOI;
+- fixed non-user synthetic start;
+- KNTrip.goal preservation check;
+- routeWithPriority only;
+- no guidance start;
+- execution OFF.
+
+GitHub Actions run `35682120136`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug build PASS;
+- artifact upload PASS.
+
+Artifact:
+- `ASRA-debug-v0.5.17`;
+- id `10674693728`;
+- archive SHA-256 `7973ebf28f423ec8bc69689c960ece83567d1d94208b7044160408a1af2f7f04`.
+
+Physical route-target preservation output remains pending.
+
+Entrance global gate = OPEN.
+Route global gate = OPEN.
+Guidance execution = OFF.
+
 ## D-074 physical v0.5.16 Fuel-around entrance guide — PASS (bounded), 2026-09-22
 
 Observed on device:
