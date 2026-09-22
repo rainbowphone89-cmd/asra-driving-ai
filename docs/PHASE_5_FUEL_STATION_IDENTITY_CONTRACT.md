@@ -1,5 +1,47 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-056 — sample Kakao terminal-approach convergence PASS; entrance authority still OPEN, 2026-09-22
+
+A live sanitized Kakao automobile-directions probe was run for the bounded sample facility `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499` using four synthetic non-user origins north/south/east/west of the facility.
+
+All four routes returned `result_code=0` / route success.
+
+Observed terminal behavior:
+- final named road: `역삼로14길` for 4/4 origins;
+- final guide: `name=목적지`, `type=101`, `guidance=목적지` for 4/4 origins;
+- final guide residual to the sample POI target: **14.6 m** for 4/4;
+- last road-end residual to the sample POI target: **14.6 m** for 4/4;
+- terminal-road variants: 1;
+- maximum terminal-point spread across the four origins: **0 m**.
+
+Route totals varied by origin as expected, while the terminal road/guide point converged exactly.
+
+### Bounded decision
+
+This establishes a **sample terminal-approach convergence PASS** for Kakao Routing:
+- route requests from materially different approach directions converge to one adjacent named road and one terminal guide point;
+- the terminal guide and final road endpoint are internally consistent;
+- the route endpoint is distinct from the POI coordinate by 14.6 m, demonstrating that routing is snapping to a road-access point rather than blindly terminating at the POI centroid.
+
+This is useful G4-ROUTE evidence, but it is **not** authoritative entrance proof.
+
+The probe does not establish:
+- that the 14.6 m terminal point is the station's legal vehicle entrance,
+- ingress vs egress role,
+- one-way/carriageway direction compatibility,
+- barrier/restriction state,
+- pump-access geometry,
+- operator/road-authority certification,
+- KNSDK target preservation.
+
+Therefore:
+- sample TERMINAL_APPROACH = PASS (bounded);
+- G4-ROUTE global = OPEN;
+- G4-ENTRY = OPEN;
+- ENTRANCE_VERIFIED = NO;
+- ROUTE_AUTHORIZED = NO;
+- Fuel execution remains OFF.
+
 ## D-055 — sample Opinet↔Kakao facility identity bounded PASS; entrance remains OPEN, 2026-09-22
 
 A live sanitized identity probe was performed for official sample Opinet station `A0010207`.
