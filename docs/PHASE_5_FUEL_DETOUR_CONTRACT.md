@@ -1,729 +1,1 @@
-# PHASE 5 â€” FUEL-G6 Active-Trip Detour Evidence Contract
-
-## D-098 â€” Post-D-097 guarded request boundary before any B/V dispatch, 2026-09-22
-
-The [D-098 audit](PHASE_5_G6_POST_D097_REQUEST_BOUNDARY_AUDIT.md) specializes D-092 Â§Â§7â€“10 after bounded D/O/config/S offline PASS. The earliest remaining dependency is one privately issued, deeply immutable APP_LOCAL joint input record and dedicated permanent per-request invalidation owner, not a new S provider call. Select only its no-dispatch offline coordinator/guard/tests (Â§10); no MainActivity/live wiring or KNTrip/B/V creation.
-
-Bind continuous explicit-empty launch/start, all process/guidance/observation/route/location/progress/lifecycle/request generations, admitted D/O/config/options/S scope and finite monotonic deadline. Active trip/route exact references belong only in a separate private ephemeral lease. Global snapshot invalidation flags or caller-created ADMITTED results cannot authorize the request. ANY location event, equal-value route checks and every listed revision/error/expiry permanently retire the request; no resurrection or half-pair refresh.
-
-Synthetic S is usable offline and conditionally for a separately authorized future synthetic SDK response-mechanics experiment, never current-station evidence or current/production admission. Historical omissions remain NOT_RECORDED. Current S/new provider/physical evidence before the selected slice: NO. Future B then V async work uses serialized guarded transitions, independent object graphs and exact unique priority/avoid response selection, never arbitrary first route. Conservative failure under frequent stationary callbacks is accepted, not a reason to weaken invalidation.
-
-A-remain stays SDK_REPORTED_ACTIVE_REMAINING_DIAGNOSTIC_ONLY; fresh B is not active baseline; no V-A/B-A/%-vs-A. Only a future valid same-request fresh pair may expose signed V-B as FRESH_PLAN_PAIR_DIAGNOSTIC_ONLY / SAME_CONTEXT_UNPROVEN. Requested option equality, nearby calls and local serialization do not prove server context or SDK atomicity. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF. All prior bounded PASS preserved; CURRENT_HANDOFF alone owns the active successor.
-
-## D-096 â€” Qualified-S admission after D-093/D-094/D-095, 2026-09-22
-
-The [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md) specializes D-092 Â§7 without changing its separate-object/request safeguards. D/O/config offline prerequisites passed boundedly; the next single dependency is offline immutable S admission and tests. No B/V request is selected.
-
-Require provider-native intended station ID, same-observation facility/guide/converted-target/fuel-query binding, complete supported target reconstruction, explicit scope and validity. Historical sample may support offline fixtures, with omissions preserved and no current/production promotion. It lacks recorded S destinationType/indoor state and is not a complete positive planning input. New provider evidence is not required before offline admission tests.
-
-Hours/price/access UNKNOWN do not create a mechanics blocker or a positive production claim; D-041/D-045 applicability and all applicable production gates remain intact. APP_LOCAL S admission does not qualify shared traffic/map/engine/departure/effective options/directional origin, active baseline or SDK atomicity. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF. Earlier next-slice statements below are historical; CURRENT_HANDOFF owns the successor.
-
-## D-092 â€” Post-D-091 reconstruction/paired-planning audit, 2026-09-22
-
-Accept the [D-092 audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md). Earliest dependency is supported-D reconstruction admission, not additional observation capture: the pinned typed KNPOI constructor converts null RPFlag to `"*"`, while observation completeness preserves null. The next slice is only the offline D adapter and exact pinned round-trip tests (Â§11). Reject unsupported inputs; do not normalize target identity. destinationType/linkFilterType setters exist.
-
-Correction to earlier configuration prose: makeTripWithStart's fourth argument is nullable String csId, not config. D-091's literal config-argument marker is historical mislabeled output, not evidence of config transmission/default semantics. Current/start-equal trip.routeConfig observations remain bounded evidence.
-
-The audit freezes deferred O conversion, independent complete configuration reconstruction, qualified provider-native entrance S, B/V ownership, generation/callback invalidation and numeric boundaries. Fresh B-plan is NOT current active remaining baseline. A-remain must never be subtracted from fresh plans. Future paired V-B arithmetic is diagnostic only, never actual detour or recommendation while SAME_CONTEXT_UNPROVEN. Missing provider context blocks interpretation, not all later mechanics after local preconditions.
-
-No planning implementation/call now. D-091/D-088 and prior bounded PASS preserved. G6-ACTIVE/G6-EXEC OPEN; atomicity UNPROVEN; heading/time/accuracy and effective context UNKNOWN; Fuel mutation/execution OFF.
-
-## D-091 â€” v0.5.21 immutable observation-envelope physical PASS (bounded), 2026-09-22
-
-The D-089 envelope was exercised once on a safely stationary foreground ordinary no-waypoint guidance session.
-
-Observed bounded result:
-- continuously bound launch/start;
-- target projection complete and matching launch;
-- target extension SDK_NULL;
-- explicit-empty launch with readable SDK_NULL vias/passedVias admitted the strict no-waypoint basis;
-- route configuration readable/complete and matching start-bound projection;
-- launch route-configuration argument SDK_NULL;
-- finite primary-route origin available;
-- active remaining diagnostics available (43100 m / 2618 s);
-- projection and local capture brackets stable;
-- envelope complete;
-- effective context UNKNOWN;
-- heading/time/accuracy UNKNOWN;
-- atomicity UNPROVEN;
-- planning dispatch false;
-- observer mutation 0;
-- Fuel execution OFF.
-
-This closes only the bounded observation-input preservation prerequisite for one no-waypoint stationary sample. It does not make a fresh Oâ†’D plan the active baseline and does not authorize subtraction/comparison against a fresh Oâ†’Sâ†’D plan.
-
-Same traffic/map/engine/departure/effective-option/origin-direction equivalence remains unproven. All live G6 gates remain OPEN.
-
-## D-089 â€” Post-D-088 next-slice audit, 2026-09-22
-
-The [D-089 audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md) supersedes D-085's next-slice selection, whose bounded continuity prerequisite passed through D-086..D-088.
-
-The single next dependency is **A: a lossless generation-bound read-only target/configuration/origin observation envelope**, starting with incomplete D preservation. Audit Â§3 records the exact pinned typed target/configuration surfaces and internal-accessor exclusions; Â§9 freezes the minimum implementation/tests.
-
-Explicit-empty launch + continuous matching launch/start + no contradictory readable stop observation supports only a strict no-waypoint diagnostic. Null vias/passedVias stay UNKNOWN globally; nonempty lists or getter errors veto this scope. No multi-stop inference.
-
-SDK remainDist/remainTime can be independent diagnostic active-trip remaining observations. A fresh Oâ†’D plan is not the current active remaining baseline. Missing same-context evidence permits later bounded mechanics after input preservation, but blocks interpretation/qualification; no subtraction of SDK remaining totals from fresh via totals.
-
-This is not an execution snapshot: effective unknown settings, direction/heading/time/accuracy and SDK atomicity remain unqualified. No planning implementation/call is selected now. All live G6 gates, including G6-ACTIVE/G6-EXEC, remain OPEN; Fuel mutation/execution OFF. Existing bounded PASS records stand.
-
-## D-088 â€” v0.5.20 lifecycle continuity-loss physical PASS (bounded), 2026-09-22
-
-The D-085 sticky-continuity hardening was exercised on a safely stationary device with one ordinary no-waypoint guidance session, one background/return cycle and one post-return diagnostic capture.
-
-The post-return SDK still exposed current trip/goal, route/key/context and raw/matched/primary-route location observations, but the observer remained non-authoritative:
-- `BLOCKED_NO_ACTIVE_GUIDANCE`;
-- `continuity_state=LOST`;
-- sticky reason `ACTIVITY_PAUSE`;
-- launch binding NONE;
-- bound-guidance generation NONE;
-- guidance-start observation false;
-- zero observer mutation calls;
-- Fuel execution OFF.
-
-This closes only the bounded local continuity-resurrection counterexample targeted by D-085. Residual or resumed SDK object visibility cannot repair a broken app-local launch/start lineage.
-
-It does not establish durable SDK session identity, full target/remaining-stop semantics, heading/time/accuracy, cross-object atomicity, current remaining-route equivalence, shared traffic/map/departure context, or execution serialization. All live G6 gates remain OPEN.
-
-## D-085 â€” Post-D-080..D-084 next-slice audit, 2026-09-22
-
-The [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md) was the next-slice authority before D-086..D-088 completion; D-089 above now governs the successor. It reconciles D-080..D-084 against v0.5.19 source and official documentation.
-
-Select **A: minimal read-only observer launch/continuity hardening**. The earliest blocker is continuously bound launch/start/current-trip lineage: current lifecycle invalidation can be cleared by a later callback/capture, and trip replacement can be accepted by a subsequent capture. Static findings only; existing bounded physical PASS records stand.
-
-D-084 authority precedence is mandatory: no valid continuous start/session binding or no current trip/route means residual raw/matched location cannot establish active authority. Null stops remain UNKNOWN. An explicit-empty launch supports only a conditional no-waypoint diagnostic, not general remaining-stop semantics.
-
-A later separate-object planning diagnostic must obey audit Â§10 and is not selected or authorized now. Fresh Oâ†’D planning is not automatically the active remaining baseline; traffic/map/departure equivalence remains unproven. App-local stable bracket is not SDK atomicity. G6-ACTIVE/G6-EXEC and all other live gates remain OPEN.
-
-No implementation, new test/build/physical result, provider call, AWS change or Fuel activation in this audit. Historical next-test statements below are superseded by CURRENT_HANDOFF.
-
-## D-084 â€” v0.5.19 post-stop fail-closed physical PASS (bounded), 2026-09-22
-
-The user ended the same ordinary guidance session through the existing UI and then invoked the read-only observer once.
-
-Observed:
-- `BLOCKED_NO_ACTIVE_GUIDANCE`;
-- guidance-start observation false;
-- trip/goal absent;
-- route/key/context absent;
-- launch manifest is not reused as current SDK authority;
-- raw/matched location observations may continue or remain observable after stop;
-- primary-route location and road-context evidence absent;
-- stable capture bracket;
-- observer mutation calls 0;
-- Fuel execution OFF.
-
-This proves the observer does not treat residual location activity as sufficient to resurrect a stopped active trip in this bounded stationary sample.
-
-The result also provides an important negative authority rule: raw GPS/matched presence without an observed active guidance lineage + current trip/route cannot satisfy G6-ACTIVE.
-
-G6-ACTIVE, G6-CONTEXT, G6-TIME and G6-EXEC remain OPEN. No route comparison, Fuel waypoint insertion or execution occurred.
-
-## D-083 â€” v0.5.19 stationary read-only active snapshot physical PASS (bounded), 2026-09-22
-
-The D-081 diagnostic was exercised on a safely stationary Android device during an already-running ordinary guidance session with no intermediate waypoint.
-
-Observed physical result:
-- `OBSERVATION_CAPTURED`;
-- guidance start observed;
-- current trip/goal present;
-- current goal equals the launch manifest;
-- launch stops explicitly empty;
-- SDK vias and passedVias returned null, therefore their empty/remaining semantics stay UNKNOWN;
-- route and route-key presence observed, with priority/avoid context available;
-- KNSDK location callback evidence present for raw/matched/primary-route/road context;
-- before/after app observation bracket stable;
-- no current invalidation at capture;
-- heading/time/accuracy semantics UNKNOWN;
-- atomicity UNPROVEN;
-- observer mutation calls 0;
-- Fuel execution OFF.
-
-This closes only the bounded physical feasibility of the read-only observer for one stationary no-waypoint sample. It does not satisfy section 12 G6-ACTIVE evidence requirements and does not close any live G6 gate.
-
-Next bounded physical check: after the user ends ordinary guidance through the existing UI, invoke the observer once and verify fail-closed post-stop behavior. No Fuel mutation, reroute provocation, backgrounding or driving is required.
-
-## D-081 â€” v0.5.19 read-only active-guidance snapshot diagnostic CI PASS, 2026-09-22
-
-D-080's minimum observational diagnostic is implemented without changing guidance or enabling Fuel execution.
-
-### Android implementation
-
-- Android v0.5.19 / versionCode 48; KNSDK remains pinned at `1.12.8-hotfix02`.
-- A DEV control, `G6 Â· ACTIVE SNAPSHOT ì½ê¸° ì§„ë‹¨`, observes only an already-running ordinary guidance session. It never starts guidance.
-- `ActiveGuidanceObservationState` records process-local guidance/route/location/progress/lifecycle epochs. These are labelled `APP_LOCAL`; they are not SDK session, route or transaction revisions.
-- The ordinary launch path copies provider-native goal and ordered stop occurrences before start. The probe compares current `trip.goal`, nullable ordered `vias` and nullable `passedVias()` without treating null as empty or subtracting POI-ID sets.
-- The current primary route is observed through `routesOnGuide`; raw drkey is never displayed. The output exposes presence and supported route context only.
-- Active-origin facts come only from KNSDK location delegate observations: raw/matched presence, primary-route-location presence and bounded road-context presence. The one-shot DeviceLocationController fix is not used.
-- Heading, measurement-time and accuracy semantics remain `UNKNOWN`. No reflection or undocumented member guessing was added.
-- Capture copies a before/after app header and rejects an observed counter change as `INVALIDATED_DURING_CAPTURE`. Output always states `atomicity=UNPROVEN`.
-- Route checks/changes/updates, out-of-route, indoor-route updates, new location/progress, lifecycle discontinuity, SDK reinitialization, guidance start/stop, destination/waypoint mismatch and local object/context replacement invalidate or block the prior observation.
-- Existing KNSDK navigation/audio callback forwarding remains in place. The testable bridge forwards each callback before recording the read-only event.
-- Probe output contains no exact location, destination name/address, route-key value or provider payload. State is process memory only.
-- `observer_mutation_calls=0` and `fuel_execution=OFF`. The observer contains no guidance start/stop, destination/via mutation, trip/route request, search, provider, simulated-GPS or route-option call.
-
-### Synthetic tests and CI
-
-Added 15 unit cases covering app flag/stale route without observed SDK start; observed start/stop; null vias versus explicit-empty launch stops; duplicate ordered stop occurrences; destination/waypoint replacement; counter change during capture; same-key route update; trip/route/context replacement; location/progress and lifecycle invalidation; process restart/SDK reinitialization; unavailable heading/primary match; delegate forwarding/zero mutation; and missing trip/route fail-closed states.
-
-GitHub Actions run [35688268698](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35688268698): **SUCCESS**.
-- backend: 479 PASS / 0 FAIL;
-- Android unit contracts: 60 PASS / 0 FAIL;
-- Android debug APK build: PASS;
-- artifact upload: PASS.
-
-CI artifact: `ASRA-debug-v0.5.19`, artifact id `10677975752`, archive digest `sha256:4cc66bf8b3548b3632c60a3f9788ed17204afdfc8e32ee7334e20734255b4974`.
-
-The CI artifact does not contain the user's local KNSDK credentials and is not physical-test-ready. No physical result is claimed. G6-ACTIVE and G6-EXEC remain OPEN. The first physical check remains stationary, already-active ordinary guidance with no intermediate waypoint; it may prove bounded readout/invalidation behavior only, not execution-grade atomicity or moving-trip completeness.
-
-## D-080 â€” G6-ACTIVE read-only snapshot feasibility audit, 2026-09-22
-
-### Verdict and provenance
-
-Reviewed main `cff08725dda79a93b6260c45c5af6daa99de6841` and its authoritative D-079 handoff. **Read-only observational diagnostic is feasible; execution-grade active-trip snapshot is PARTIAL. G6-ACTIVE and G6-EXEC remain OPEN.** No implementation or new physical/CI PASS in this audit.
-
-D-079's physical v0.5.18 paired-route result supersedes the historical D-078 pending statement below: baseline 2088 m / 554 s, via 2847 m / 752 s, delta +759 m / +198 s, original D and one entrance waypoint preserved, guidance unstarted and execution OFF. This proves synthetic mechanics, not active-trip lineage. D-077/D-078/D-079 and all earlier bounded evidence remain intact.
-
-Code inspected at that SHA:
-- `app/android/app/build.gradle.kts`: `knsdk_ui:1.12.8-hotfix02`, v0.5.18 / code 47.
-- `MainActivity.kt`: `startGuidanceWithGoalPoi`, guide-state/location/route delegates, lifecycle and existing paired probe.
-- `location/CanonicalLocation.kt` and `DeviceLocationController.kt`: one-shot OS location is not a route-matched active-origin snapshot.
-
-The [official Kotlin reference index](https://developers.kakaomobility.com/reference/android-ref-kotlin/) displays SDK v1.12.8-hotfix02, matching the dependency. Sources were read on 2026-09-22. These are rolling public URLs, not immutable archived SDK documentation. Next implementation must compile against the existing pinned artifact; no SDK upgrade or inferred signatures.
-
-### Current code findings
-
-`guidanceActive` is set before confirmed SDK guidance start. It is an app UI flag, not authoritative active-trip evidence. `activeDestinationName` is a label, not final-destination identity. Current callbacks mostly forward to the navigation view; no immutable snapshot, session epoch or invalidation counters exist.
-
-The current compiled route-change callback includes from/to route, from/to location and change reason. Public reference abbreviates that signature. Preserve the compiled delegate signature and existing UI/audio forwarding; do not replace delegates with a separate observer that drops callbacks.
-
-CanonicalLocation has coordinates/accuracy/source/time but no heading or primary-route match. Its cached-fix timeout rules do not qualify an active baseline. Never substitute that fix or the synthetic D-079 origin for current active-route origin.
-
-### Required predicates and public SDK evidence
-
-AVAILABLE means a documented read surface, not physical predicate PASS. PARTIAL means useful surfaces exist but semantics/coverage or physical evidence are incomplete. MISSING means the required guarantee was not established from inspected public documentation, not that no vendor capability can exist.
-
-| Predicate | Verdict | Evidence / limitation |
-| --- | --- | --- |
-| Active guidance state | PARTIAL | [KNGuidance](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNGuidance.html) exposes guideState and trip. routesOnGuide can retain previous information after interruption; non-null route/trip alone is insufficient. Public [KNGuideState](https://developers.kakaomobility.com/reference/android-ref-kotlin/enumerate-KNGuideState.html) page did not expose usable enum semantics in retrieved content. |
-| Start/end observation | AVAILABLE | [GuideStateDelegate](https://developers.kakaomobility.com/reference/android-ref-kotlin/interface-KNGuidance_GuideStateDelegate.html) provides started/ended callbacks already implemented in app. This is process-local observation, not a durable SDK session ID. |
-| Authoritative durable trip/session ID | MISSING | No documented readable session identity/revision established. KNTrip constructor csId/transId are not proof of such a readable contract. App-generated epochs must remain labelled local. |
-| Current final D readout | AVAILABLE | [KNTrip](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNTrip.html) exposes goal. Original-D preservation additionally needs a copied launch manifest and continuous observed session; name equality is insufficient. |
-| Existing remaining stops and order | PARTIAL | KNTrip exposes vias and passedVias(). Public descriptions do not settle whether vias shrinks, null means empty, or duplicate occurrence reconciliation. Never subtract a set of POI IDs or sort stops. |
-| Current route/progress lineage | PARTIAL | [KNRoute](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNRoute.html) has nullable drkey, options and totals. Route-change/update callbacks help invalidate. drkey is not a transaction revision, traffic timestamp or proof that mutable contents did not change. |
-| Current primary-route matched position | AVAILABLE | [KNGuide_Location](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNGuide_Location.html) supplies gpsOrigin/gpsMatched and locationForPrimaryRoute; gpsMatched may equal raw GPS when no route exists. Require active-state context and a primary-route location; equality of coordinates is not map-match proof. |
-| Heading, measurement age and accuracy qualification | MISSING | Retrieved [KNGPSData](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNGPSData.html) page exposes no usable member semantics. Do not guess units, timestamp clock, bearing validity or public getters. Stationary heading can be unknown. |
-| Road context | PARTIAL | [KNLocation](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNLocation.html) exposes KATEC pos and road/facility/traffic fields. Traffic speed is not vehicle speed. Constructor link/poly indices are not established readable public properties. |
-| Atomic trip/route/location snapshot | MISSING | Main-thread callback delivery is documented, but no cross-object transaction, lock, atomic snapshot or compare-and-swap guarantee was found. Stable app counters do not establish SDK atomicity. |
-| Complete revision notification | PARTIAL | Route checking/change/update and location callbacks exist; no public proof that every destination/stop edit or internal revision is separately notified. Nulls, observation gaps and unexplained changes invalidate. |
-| Same-context remaining baseline | MISSING | No proof that current-trip remaining totals and a newly requested route share traffic/context. Full route totals include already traversed portions. Method names alone cannot qualify remaining-route calculations. |
-
-Additional source constraints:
-- [LocationGuideDelegate](https://developers.kakaomobility.com/reference/android-ref-kotlin/interface-KNGuidance_LocationGuideDelegate.html) describes callbacks when information changes and reuse of unchanged subobjects: copy scalar observations immediately, not mutable references.
-- [KNGuide_Route](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNGuide_Route.html) and [RouteGuideDelegate](https://developers.kakaomobility.com/reference/android-ref-kotlin/interface-KNGuidance_RouteGuideDelegate.html) supply maneuver guidance, not a complete remaining-stop/session identity contract.
-- [KNPOI](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNPOI.html) documents position, poiId, rpFlag and linkFilterType. Preserve values/nulls; a copy constructor does not establish a deep immutable snapshot.
-- [KNRouteConfiguration](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNRouteConfiguration.html) includes vehicle/fuel/Hi-pass/dimensions/usage. Public tables contain naming/type inconsistencies; typed access must be checked against the pinned artifact, not repaired by reflection guesses.
-- KNGuidance locationGuide/routeGuide type columns are inconsistent with their descriptions/current typed callbacks. Use already compiled callback types as evidence of availability, not those erroneous columns.
-- GuideStateDelegate includes route-data updates even without geometry change. Unchanged geometry/object identity cannot preserve a snapshot.
-
-### Minimum observational snapshot (design only)
-
-Device-memory record only; not a new wire schema, provider, execution token or persistent trip history:
-
-| Group | Minimum fields and meaning |
-| --- | --- |
-| Provenance | SDK/app build; local process/session epochs; observed start/end; raw guide state plus whether its semantics are qualified; local guidance/trip identity tokens. |
-| Capture bracket | Monotonic begin/end; lifecycle epoch; callback sequence and route/progress counters before/after; observation gaps and invalidation reasons. |
-| Destination/stops | Original launch manifest and current goal scalar copies; ordered vias and passedVias observations, explicit null flags and occurrence positions; remaining-order qualification UNKNOWN unless proven. |
-| Route/options | Primary route local token, nullable drkey kept local, route-update epoch, priority/avoid and supported configuration fields; unknown fields prevent complete-context qualification. |
-| Origin/progress | One location callback's copied raw/matched presence and primary-route position/road fields; qualified measurement metadata only; callback sequence. Heading/clock/accuracy remain UNKNOWN if unsupported. |
-| Costs | SDK remaining values, if available, labelled diagnostic only; never substitute total historical-trip distance or call them comparable baseline evidence. |
-| Result | OBSERVATION_ONLY; atomicity=UNPROVEN; predicate-specific availability/missing reasons; fuel_execution=OFF; observer mutation calls=0. |
-
-The local session epoch starts only after an observed SDK start associated with the existing ordinary launch. A diagnostic attached midway cannot invent the original manifest. Recovered objects after process restart do not inherit authority. For the first no-stop sample, an observed launch with explicitly empty stops plus matching SDK observations can support only that bounded empty-stop case; null alone is not empty.
-
-Capture on the existing main-thread delegate path without suspension: bracket counters/header, copy supported scalars, reread header/counters, reject a changed bracket. This detects observed races only; it does not close atomicity. No automatic retry loop or invented freshness TTL. Never default missing heading to north, route ID to an empty valid ID, or null stops to a proved empty list.
-
-Exact user location, destination/stops, raw GPS, route keys and route data stay in ephemeral device memory; no CloudWatch/logcat/GitHub/LLM upload or durable cache. Diagnostic evidence exported by the user contains only presence, counts, equality outcomes, local counters and reason codes. Clear captured sensitive state on invalidation/lifecycle loss. Do not hash user coordinates as an alleged privacy solution.
-
-### Invalidation contract
-
-These are conservative app observation rules, not claims of complete SDK notification:
-
-| Event | Required action |
-| --- | --- |
-| Route check/reroute begins, out-of-route, route change, routes update, indoor-route update | Invalidate immediately, increment local route epoch; same drkey/geometry is not an exemption. Unchanged/error callbacks do not restore the old snapshot. |
-| Destination, via sequence/occurrence, passed-stop observation, priority/avoid/configuration changes | Invalidate destination/stop/context binding; no automatic reconstruction or mutation. |
-| Any new location/progress observation | First diagnostic invalidates prior origin/progress capture conservatively, including stationary jitter. No distance/time tolerance invented. |
-| Foreground/background, pause/resume continuity loss, delegate gap | Invalidate and require a new observation bracket. Foreground return alone cannot restore session continuity. |
-| SDK stop/start, safe-driving-only mode, trip disappearance or replacement | End old local session; require new observed start/manifest for qualified origin-D lineage. Cached routes never resurrect it. |
-| App/process restart, SDK reinitialization, SDK/app version change | Discard snapshot/epochs; no persisted resurrection. |
-| Missing fix/permission, absent primary match, unknown state, contradictory objects, clock discontinuity | Mark required predicates UNKNOWN and reject readiness. Receipt time is not GPS measurement time. |
-
-Future dependent proposals/confirmation must invalidate with these revisions. This audit creates none. A failed observer must not stop otherwise ongoing navigation.
-
-### Binding D-079 mechanics to an active trip later
-
-A later qualified baseline must be Oâ†’remaining-stopsâ†’D; candidate via must be Oâ†’Sâ†’the identical remaining-stop occurrencesâ†’D. O is a qualified current primary-route origin with supported direction/road constraints, not the original start or synthetic O. Final D and stops preserve provider targeting fields, entrances and order, not names alone.
-
-Attach the same session, goal/stop, origin/progress, route/configuration and request-generation bindings to both independent route requests and reject results after any dependency changes. Never run routeWithPriority or via setters on the active trip object. Separate planning objects are required for any future probe, but are outside the next diagnostic.
-
-D-079 proves bounded construction/arithmetic only. It does not prove a newly computed baseline is the current active route, traffic equivalence, legal access or atomic execution. Those G6-CONTEXT/TIME/ACCESS/EXEC dependencies remain OPEN. Existing G1/G3/G4/G5 dependencies remain unchanged.
-
-### Smallest stationary physical diagnostic and next implementation boundary
-
-One future Android read-only diagnostic slice, GPT-5.6 Sol Medium:
-
-1. Add a DEV-only observer/read control to existing delegates/lifecycle, immutable local observations and invalidation tests. Preserve navigation-view/audio forwarding and existing callback signatures.
-2. Verify only necessary public symbols against the pinned SDK. Unsupported fields remain MISSING with reason codes; do not use private reflection or fabricate semantics.
-3. Diagnostic must not call start/stop, guideNewDestinations, add/remove/set vias, route calculation, search, simulated GPS, or any provider API. It must not change route options or enable Fuel. Ordinary user navigation remains the separate existing path.
-4. Test synthetic event sequences: pre-start flag true; stale non-null route; start/stop; null/duplicate stops; changing capture bracket; same-key route update; location/progress update; lifecycle/restart; unavailable heading/match; delegate forwarding. Prove zero observer mutation calls. Run existing regression/build CI and prepare the usual credential-safe APK path; no new key/account or SDK upgrade.
-5. Physical protocol (defined here, not executed): safely parked, no driving required. Observer is present before the user starts ordinary, non-Fuel guidance to a user-selected D using the existing flow, with explicitly no intermediate stops. After the actual started callback, manually capture a read-only observation. Record start-observed/state-qualified, goal-equals-launch, via/passed null flags/counts, primary-route/key/match presence, metadata availability, bracket outcome and fuel_execution=OFF.
-6. Repeat capture while stationary; a changed callback sequence invalidates the earlier record rather than pretending there was no progress. Background/foreground must invalidate; lack of session continuity remains UNKNOWN. User may stop guidance through existing controls to verify post-stop rejection; the observer never starts or stops guidance itself.
-7. Diagnostic success means supported fields were read without mutation and invalidation behaved as designed. Missing fields are a legitimate diagnostic result, not G6-ACTIVE PASS. Stationary testing cannot prove passed-stop order, all reroutes, driving-heading validity or execution atomicity. Do not provoke rerouting, add a fuel stop or require driving.
-
-No implementation performed in D-080. No AWS/secret/provider contact/live provider call. No new gate, rights change, activation or closure. Remaining exact evidence gaps are enum/metadata semantics, remaining-stop occurrence semantics, complete revision coverage, cross-object consistency and active-baseline same-context qualification.
-
-## D-078 â€” v0.5.18 bounded baseline-vs-via preservation probe CI PASS, 2026-09-22
-
-D-077 physically established that the provider-native Fuel entrance KNPOI survives KNTrip route calculation unchanged.
-
-Android v0.5.18 / versionCode 47 now exercises the next active-trip-shaped route-plan mechanics without starting guidance.
-
-### Probe topology
-
-Fixed synthetic/non-user test topology:
-
-`O â†’ D` baseline
-
-versus
-
-`O â†’ S â†’ D` via route
-
-where:
-- `S` is the exact KNSDK Fuel-around entrance KNPOI already qualified for the bounded sample;
-- `D` is the existing deterministic regression destination `ê°•ë‚¨ì—­ 2í˜¸ì„  ì…êµ¬`;
-- both route requests use `KNRoutePriority_Recommand` and avoid=0;
-- no current/user location is used in the route pair;
-- no guidance or active-trip mutation occurs.
-
-The probe verifies before publishing route deltas:
-- baseline goal remains D;
-- via trip contains exactly one via;
-- via[0] preserves S entrance KATEC + poiId;
-- via trip goal remains D;
-- both baseline and via routes succeed.
-
-It then reports:
-- baseline distance/time;
-- via distance/time;
-- signed delta distance/time;
-- via destination-side indicators;
-- `guidance_started=false`;
-- `execution=OFF`.
-
-### Scope
-
-This is a bounded mechanics probe for G6 destination/via preservation and paired route arithmetic.
-
-It does **not** establish:
-- a real active-guidance snapshot;
-- SDK current-route lineage;
-- traffic/freshness equivalence beyond the immediately paired test calls;
-- a complete candidate ranking domain;
-- production uncertainty policy;
-- legal access/egress;
-- atomic mutation of current guidance.
-
-Therefore all global G6 live gates remain OPEN.
-
-### CI
-
-GitHub Actions run `35683860137`: SUCCESS.
-- backend 479 PASS / 0 FAIL;
-- Android unit/compile PASS;
-- debug APK build PASS;
-- artifact upload PASS.
-
-CI artifact:
-- `ASRA-debug-v0.5.18`;
-- artifact id `10675917829`;
-- archive SHA-256 `6aed7fe839353a55597f0ef0b95fd9781bb10b41f5f116768be0657adcead3fd`.
-
-Historical D-078 status was pending; D-079 subsequently records bounded physical PASS, as preserved in D-080 above.
-
-
-## D-045 â€” active-trip fuel stop is the primary Phase 5 fuel UX
-
-The primary V1 fuel scenario is **not** a standalone destination replacement. When KNSDK guidance is active and the driver says naturally that fuel is needed, ASRA should preserve the existing final destination and insert the selected fuel station as the next waypoint/stop, then continue to the original destination.
-
-Canonical behavior:
-
-```text
-active guidance to D
-â†’ driver: "ì•„ìŠ¤ë¼ì•¼, ì£¼í–‰ê±°ë¦¬ 80kmë°–ì— ì•ˆ ë‚¨ì•˜ëŠ”ë° ì£¼ìœ ì†Œ ë“¤ë ¤ì•¼ê² ë‹¤"
-â†’ resolve current trip + USER_REPORTED DTE
-â†’ find qualified requested-fuel stations
-â†’ compute candidate Oâ†’Sâ†’remaining-stopsâ†’D routes
-â†’ prefer the candidate with the smallest additional driving burden
-â†’ speak a short natural proposal
-â†’ local semantic confirmation
-â†’ mutate guidance to S as next stop while preserving D
-```
-
-For an active trip, G6 is therefore **applicable and blocking** for the physical waypoint-preserving fuel PASS. The earlier D-044 classification of all nine G6 live gates as non-blocking applies only to the standalone fallback and is superseded for the primary active-trip scenario.
-
-### Product semantics
-
-- DTE is manufacturer-produced/user-reported context. ASRA does not claim to determine the vehicle's physical remaining range and does not invent an OEM safety margin.
-- D-043's raw `route/prefix distance <= USER_REPORTED DTE` diagnostic may be used only as a bounded screen. It is not VERIFIED reachability.
-- In an active trip, compare **additional remaining-route burden**, not geometric/current-to-station proximity alone. Preferred ordinary objective: smallest qualified detour time, then detour distance, then stable provider order. No price tradeoff unless price was explicitly requested and independently qualified.
-- The selected via route must preserve the original destination and every remaining stop/order. A successful route to the station alone is insufficient.
-- If no active guidance exists, the secondary standalone path may navigate directly to the selected station; that does not redefine the primary active-trip behavior.
-- If the user explicitly asks whether the car can definitely reach the station, affirmative reachability remains UNKNOWN unless full G1 evidence closes.
-- Operating status is claim-dependent. If a reliable source verifies 24-hour/current operation, ASRA may say so. If operation is unknown, say that naturally and do not imply OPEN.
-
-### Conversational voice UX
-
-Safety constraints belong in the decision layer; the spoken UX should remain concise and human.
-
-Acceptable ordinary examples:
-- Unknown operation: **"ì‘, ì§€ê¸ˆ ê²½ë¡œì—ì„œ ë§ì´ ì•ˆ ë²—ì–´ë‚˜ëŠ” ì£¼ìœ ì†Œê°€ ìˆì–´. ì˜ì—… ì—¬ë¶€ëŠ” í™•ì¸ì´ ì•ˆ ë˜ëŠ”ë°, ì—¬ê¸° ë“¤ë €ë‹¤ê°€ ì›ë˜ ê¸¸ë¡œ ê°ˆê¹Œ?"**
-- Verified 24-hour operation: **"ê°€ê¹Œìš´ 24ì‹œê°„ ì£¼ìœ ì†Œê°€ ìˆì–´. ì—¬ê¸° ë“¤ë €ë‹¤ê°€ ì›ë˜ ëª©ì ì§€ë¡œ ê³„ì† ê°ˆê¹Œ?"**
-- With useful distance: **"ê°€ê¹Œìš´ ì£¼ìœ ì†Œê°€ ì•½ 6kmì•¼. ì—¬ê¸° ë“¤ë €ë‹¤ê°€ ë‹¤ì‹œ ì›ë˜ ê²½ë¡œë¡œ ê°ˆê¹Œ?"**
-
-Do not speak internal evidence terms such as `REACHABILITY UNKNOWN`, `OPEN_AT_ARRIVAL UNKNOWN`, gate IDs or policy names to the driver.
-
-Do not say or imply:
-- "ë¬´ì¡°ê±´ ê°ˆ ìˆ˜ ìˆì–´"
-- "ì—°ë£Œê°€ ì¶©ë¶„í•´"
-- "ë°˜ë“œì‹œ ì˜ì—… ì¤‘ì´ì•¼"
-unless the exact affirmative predicate is independently qualified for that wording.
-
-A long mandatory engineering disclaimer is **not** required for every ordinary request. Claim control is achieved primarily by factual wording ("ê³„ê¸°íŒ ê¸°ì¤€", route distance, verified/unknown operation) and by avoiding guarantees. If operation is unknown and materially relevant, state it briefly.
-
-### Local confirmation semantics
-
-Confirmation remains device-local and bound to the current immutable proposal/revision set, but the user need not recite a fixed sentence. Natural affirmative forms such as `ì‘`, `ê·¸ë˜`, `ê±°ê¸°ë¡œ ê°€`, `ë“¤ë €ë‹¤ ê°€ì`, or equivalent deterministic local confirmation grammar may authorize only the currently proposed station/waypoint mutation.
-
-- Free-form LLM output never directly calls KNSDK.
-- An affirmative utterance without an active bound proposal cannot execute anything.
-- Candidate/route/destination/revision changes invalidate confirmation.
-- A negative/cancel utterance clears the proposal and preserves current guidance.
-- Existing guidance must remain intact on any failure before atomic waypoint mutation.
-
-### First physical target after D-045
-
-The meaningful Phase 5 fuel device PASS is:
-
-1. Start real KNSDK guidance to an original destination D.
-2. While safely stationary for the test, say a natural fuel need such as **"ì•„ìŠ¤ë¼ì•¼, ì£¼í–‰ê±°ë¦¬ 80kmë°–ì— ì•ˆ ë‚¨ì•˜ëŠ”ë° ì£¼ìœ ì†Œ ë“¤ë ¤ì•¼ê² ë‹¤."**
-3. Use the current confirmed USER_REPORTED DTE only as bounded context; no guaranteed-range claim.
-4. Resolve actual qualified fuel candidates and complete Oâ†’Sâ†’D comparisons.
-5. Select the smallest qualified detour candidate.
-6. Speak a concise natural proposal, including operation status only to the degree actually known.
-7. User confirms naturally.
-8. KNSDK starts/updates guidance exactly once with S as the next stop and D preserved as the final destination.
-9. Verify after mutation that the final destination remains D and the selected station/entrance is the inserted stop.
-
-This does not prove arrival, fuel purchase, price optimality, or affirmative physical reachability.
-
-
-## FUEL-G7 cloud-boundary refinement â€” 2026-09-21
-
-[FUEL-G7 cloud/provider contract](PHASE_5_FUEL_CLOUD_PROVIDER_CONTRACT.md) now freezes operation-level minimization, model/provider separation, secret/auth/rights/quota/retention/cost boundaries. Live acceptance remains OPEN; existing G1â€“G6 semantics and offline PASS are preserved. No implementation or provider activation here.
-
-G6 route operation may need O/D/remaining stops/options, but full travelled trace/SDK path upload is not selected. Active-route lineage remains device-local and unproven lineage blocks comparison; a new export requirement must reopen privacy/rights review. Baseline+N via fan-out is reserved before dispatch, partial coverage cannot claim optimum, and provider failure cannot cancel current guidance.
-
-
-Status: DESIGN FROZEN / FUEL-G6-A OFFLINE EVALUATOR CI PASS / LIVE QUALIFICATION OPEN.
-Design baseline: a6ea5ac513a56c33f0f447d8d4e5bdc01c542074. Reviewed 2026-09-21.
-Work allocation: Astra Medium design; subsequent Sol Medium offline implementation.
-Normative companion to G1/G2/G3/G4/G5; does not replace their predicates.
-
-## 1. Scope and preserved boundaries
-
-DETOUR means the additional **remaining driving** seconds/meters to the existing final destination when a fuel stop is inserted. It is not current-to-station distance, geometric proximity, queue/refuelling duration, guaranteed arrival delay, or net financial savings.
-
-Toilet/FUEL-01/FUEL-02 CLOSED PASS and G2-A/G3-A/G4-A/G5-A offline PASS remain intact. G1 registry EMPTY; G2 transport and G3/G4/G5 registries DISABLED. Real REACHABILITY remains UNKNOWN/UNVERIFIED. G6 live qualification registry is also EMPTY/DISABLED by design. Recommendation, confirmation and fuel navigation remain disabled. All offline results have execution_authorized=false.
-
-Existing generic RESOLVE_SCENARIO/Evidence Broker and Android local safety ownership remain. Neither model output nor a user assertion certifies routes, traffic, destination preservation or DETOUR. The existing minimal V1 standalone execution scope is not expanded to active-trip mutation by this design.
-
-## 2. Authority and capability inventory
-
-Public sources rechecked on 2026-09-21; documentation is design research, not evidence that any actual route is valid.
-
-| Source | Documented capability / bounded conclusion | Remaining qualification |
-|---|---|---|
-| [Kakao automobile directions](https://developers.kakaomobility.com/guide/navi-api/directions.html) | Origin/destination, ordered waypoints, priority and driving options; response route summaries and sections. | Does not establish equivalence to ASRA's active SDK route or approved route-age/error policy. |
-| [Kakao multi-waypoint directions](https://developers.kakaomobility.com/guide/navi-api/waypoints.html) | POST route with origin, final destination and waypoints; origin angle, priority/avoid/road-event and vehicle settings; summary plus optional road details. | Passing a waypoint is not proof of service access, legal exit or preserved destination entrance. |
-| [Kakao multi-destination directions](https://developers.kakaomobility.com/guide/navi-api/destinations.html) | Candidate-directed route summaries. | Separate candidate destinations are not a complete station-via-final-destination route. |
-| Current KakaoDrivingEtaClient.kt | Uses multi-destination API; ranks successful candidate summaries by duration/distance/provider rank. | No active-trip baseline/via pair or final-destination proof. Preserve toilet implementation; do not reuse this ranking as G6 certification. |
-| Current G1/G3/G4/G5 offline contracts | Typed range, arrival, identity/entrance, price and revisions. | Synthetic certificates have no live authority. |
-
-In these inspected public REST contracts, no qualified shared immutable traffic snapshot, computation-source-time/freshness guarantee, SDK/REST active-path equivalence or atomic SDK mutation capability was established. This is an evidence gap, not a claim that no provider/private capability exists. A request correlation ID, app-generated hash, response proximity in time or a shared batch ID does not prove traffic equivalence. Obtain versioned provider documentation and authorized conformance evidence before enabling live use.
-
-## 3. Typed records and trust boundary
-
-Records are immutable, versioned and non-model. IDs are namespace-qualified; hashes bind content, not authority. Reject missing/unknown required fields rather than substituting defaults.
-
-| Record | Required binding |
-|---|---|
-| A: ActiveTripSnapshot | navigation session/trip ID; active route ID+revision; route-progress revision; capture clock/epoch; destination subject+revision; exact final target/entrance/access constraints; ordered remaining stops+revisions; origin sample+revision, heading/map-match/carriageway; options/vehicle revisions; route lineage |
-| B: BaselineRouteEvidence | A digest; baseline route ID/revision; comparison generation; complete remaining-route totals; decoded path/legs; destination/stops proof; origin/options/context; source/computation time and retrieval interval; qualified authority/policy references; expiry |
-| V: ViaRouteEvidence | Same A/generation/context; G4 station incarnation/identity/entrance/approach revisions; insertion index; preserved remaining stops/D; connected ingress/service/egress path proof; complete totals and pre-fuel prefix; own response/time/expiry |
-| C: ComparisonContext | provider/product/API/decoder/profile versions; routing engine/map version or qualified equivalence certificate; traffic mode/dataset/model/context certificate; common departure epoch; all effective route options; vehicle/heading; numerical-unit/rounding policy |
-| Q: DetourAssessment | immutable B/V/C references; applicability; comparison status; evidence status+reason codes; signed diagnostic deltas; qualified estimate/intervals if permitted; evaluation time/deadline; dependency and request revision set |
-| Bundle | Q plus independent G1/G3/G4/G5 evidence, candidate coverage/ranking/request revisions and future local consent binding |
-
-Authority comes from an approved registry outside the untrusted payload. Self-declared VERIFIED, profile IDs, route hashes, user text and model/web summaries cannot register authority. Test profiles are explicit injected fixtures; no route transport or live registry admission belongs in G6-A.
-
-## 4. Baseline identity and applicability
-
-A is the actual current local guidance snapshot. B is a fresh, qualified estimate of the **remaining active route**, from the current origin through all unvisited existing stops to D, not the trip's original full length.
-
-A newly computed route to the same destination is not automatically B: it may select another road/path. Require an authoritative active-route lineage/path-preservation or qualified remaining-route equivalence proof. If only a newly optimized baseline is available, classify CURRENT_ROUTE_BASELINE_UNPROVEN. Rebaselining requires a separately accepted active reroute and new A; no silent replacement.
-
-| Trip state | DETOUR applicability | Evidence / value |
-|---|---|---|
-| Positively confirmed no active trip | NOT_APPLICABLE | UNVERIFIED; numeric value null, never zero |
-| Active trip but A/B absent, stale or unsupported | APPLICABLE | UNKNOWN/UNVERIFIED |
-| Active-state observation missing/ambiguous | UNKNOWN | UNKNOWN/UNVERIFIED, not NOT_APPLICABLE |
-| Active valid comparable pair | APPLICABLE | Evaluate remaining gates; existence alone is insufficient |
-
-No active D plus an explicit detour request requires clarification, not a fabricated baseline. Never subtract an old KNSDK remaining ETA or original-trip total from a fresh REST via total.
-
-## 5. Via route and destination-preservation proof
-
-Minimum frozen plan: insert fuel as the **next stop**, then retain every remaining original stop in exact order, then the original D. General insertion/reordering/stop removal is outside the minimum slice. Stop count/provider limits must be checked by a future adapter; inability to represent the plan blocks it, never truncates it.
-
-V must be a complete connected route Oâ†’Sâ†’remaining-stopsâ†’D. The via target is G4's qualified vehicle entrance with station incarnation, access point and direction binding; never the station/POI centroid by assumption. The service access and legal egress/continuation after refuelling must also be evidenced. A route passing the frontage road is insufficient. Unknown exit connectivity remains OPEN even with qualified ingress.
-
-Destination proof compares:
-- same namespace-qualified destination subject and revision;
-- same original final arrival target/entrance, directed approach and explicit access constraints;
-- authoritative request-to-response snapping/target binding;
-- all remaining stops, roles/order and route-progress revision;
-- V's terminal leg actually reaches that target.
-
-Same place name, facility ID, address or nearby coordinates alone cannot prove identical arrival. A different entrance/opposite carriageway is CONFLICT unless an approved equivalence certificate explicitly covers the original arrival constraints. No distance tolerance is invented. Illegal U-turn, inaccessible carriageway, disconnected sections or unknown terminal access block qualification.
-
-One complete qualified via route is the chosen minimum. Independently adding Oâ†’S and Sâ†’D requests is NOT supported: it can lose arrival heading, connector distance, downstream departure time, stops and traffic coherence. Future stitching requires a separate temporal/topological composition qualification.
-
-## 6. Same-context requirement
-
-B and every candidate V must share C and the same origin revision and departure epoch. Exact effective option binding includes priority, traffic mode, toll/highway/avoid settings, road-event handling, vehicle type/restrictions/fuel/Hi-Pass, heading and map-match, alternatives selection and provider/model/map versions. Resolve documented defaults explicitly under a qualified version; omitted/unproven defaults cannot establish equality. Equal request JSON alone does not prove the provider applied the settings.
-
-B/V may traverse different roads and reach segments at different times. Same context means a qualified common traffic dataset/model and departure semantics, not identical segment arrival times. A time-dependent model must consistently propagate each route's travel time. Different traffic snapshots are INCOMPARABLE unless a separately approved equivalence policy proves coverage; none is approved now. Simultaneous calls, similar traffic speeds or short elapsed intervals are insufficient.
-
-Transport request start/finish and retrieval time are recorded separately from provider computation/source time. Do not relabel retrieval as traffic-source time. No numeric request skew, traffic tolerance, TTL or map-snap threshold is approved.
-
-## 7. Totals, arithmetic and uncertainty
-
-B.total_seconds / B.total_meters cover the complete **remaining** active baseline O through remaining stops to D.
-V.total_seconds / V.total_meters cover the complete corresponding plan including S and continuation to D.
-Both use the same qualified provider driving-duration/distance semantics, units, precision and rounding. Require successful complete route results and ordered connected legs with reconciled totals under a documented rounding policy. Missing sections necessary for preservation/access proof cannot be inferred from summary success.
-
-Use exact safe arithmetic after validation; reject NaN, infinity, negative input totals, overflow, units mismatch and undocumented rounding discrepancy. Zero input legs are permitted only with explicit qualified zero-length/co-location semantics; missing is never zero.
-
-detour_seconds = V.total_seconds - B.total_seconds
-detour_distance_m = V.total_meters - B.total_meters
-
-A point delta is a conditional route estimate, not a promise of real-world delay. Retain seconds and meters separately. Queue, service dwell, parking and refuelling are not silently added to or hidden in driving totals. A drive-only counterfactual is labelled as such. Real elapsed arrival delay, including dwell-induced downstream traffic changes, requires a separately qualified model and service-time evidence; it is OPEN.
-
-If either signed delta is negative: retain it only in sanitized diagnostics, set NEGATIVE_DELTA_REVIEW_REQUIRED and UNVERIFIED; no zero clamp, savings claim, positive ranking or automatic absolute value. A negative distance with positive time may be plausible under routing objectives and is not by itself proof of provider fraud/conflict. Requery a complete new pair and inspect lineage/options/context. G6-A does not approve negative-delta qualification.
-
-Uncertainty policy must identify source, coverage, rounding and joint/correlated assumptions. With approved simultaneous bounds B=[bL,bU] and V=[vL,vU], conservative delta bounds are [vL-bU, vU-bL]; no independence assumption, arbitrary epsilon or guessed percentage. Bounds absent/unqualified â†’ uncertainty UNKNOWN. VERIFIED point-estimate arithmetic requires an approved comparison policy that explicitly permits its claim scope; without that policy Q remains UNVERIFIED. A hard upper detour limit or robust â€œless additional timeâ€ claim requires approved bounds and the relevant upper/worst-case comparison. Equality to an inclusive upper budget passes only when its qualified upper bound is within budget. A point estimate cannot stand in for such a guarantee.
-
-Pre-fuel cumulative V prefix, not full V length and not B, is supplied to independent G1 assessment; G3 station arrival uses that same prefix, departure and G4 entrance. Price does not establish any route fact.
-
-## 8. Freshness and asynchronous ordering
-
-An approved freshness profile must cover computation/source age, traffic/departure compatibility, retrieval delay, active-route progress/origin continuity and clock uncertainty. Policies/thresholds remain OPEN until documented/calibrated. Conservative assessment deadline is the earliest applicable source, retrieval, context, identity and dependency deadline. At the deadline, expired; no grace default. Unknown deadline/clock continuity/profile means UNVERIFIED.
-
-Refetch/cache/retry never renews source age. Record UTC instants plus monotonic local elapsed-time anchors and clock epoch; rollback/restart/unknown drift invalidates eligibility. Unspecified timezone/precision is not silently converted.
-
-Refresh begins by invalidating the published assessment, ranking and pending consent. Only a complete successful B/V pair under the newest generation can publish atomically. Late responses may remain historical diagnostics but cannot overwrite newer state or resurrect expired evidence. Pairing one new route with an old successful route is forbidden.
-
-## 9. State machine and failures
-
-Keep applicability, comparison status and evidence status separate.
-
-| Comparison status | Condition | Evidence |
-|---|---|---|
-| NOT_APPLICABLE | Confirmed no active trip | UNVERIFIED; null |
-| UNKNOWN | Missing authority/baseline/route/access/freshness/uncertainty policy | UNVERIFIED |
-| PENDING | Initial evaluation or refresh in flight | UNVERIFIED |
-| INCOMPARABLE | Unproven/different options, traffic, origins or total semantics | UNVERIFIED |
-| CONFLICT | Contradictory same-revision records or failed destination/stop/access preservation | UNVERIFIED |
-| STALE | Expired time/context or changed bound revision | UNVERIFIED |
-| ERROR | Auth/quota/network/timeout/provider/partial response failure | UNVERIFIED |
-| NEGATIVE_DELTA_REVIEW_REQUIRED | Either delta negative | UNVERIFIED |
-| QUALIFIED_ESTIMATE | Every required authority, preservation, pair/context, freshness and approved claim-policy gate passes | VERIFIED only for named estimate scope; never execution authority |
-
-Malformed input or a contradiction cannot be masked by another missing field. Return all bounded reason codes; blocking precedence is CONFLICT, ERROR, STALE, INCOMPARABLE, NEGATIVE_DELTA_REVIEW_REQUIRED, UNKNOWN, PENDING, then qualification. NOT_APPLICABLE requires positively known trip state and no contradictory active snapshot.
-
-Baseline succeeds / via fails â†’ ERROR, no delta. Via succeeds / baseline stale â†’ STALE, no delta. Partial candidate batches retain failures as unknown coverage; do not remove candidates to assert least detour. Auth/quota/network errors never reuse expired pairs or produce a geometric fallback. A failure is not proof the station is unreachable. Independent valid historical observations may survive, but no current bundle authorization survives.
-
-## 10. Revision graph, consent and local atomic recheck
-
-Raw immutable route records and mathematical diagnostics are distinct from a currently usable bound assessment. This prevents dependency cycles: V prefix informs G1/G3; G1/G3/G5 results do not manufacture V.
-
-| Change | Required invalidation |
-|---|---|
-| Active reroute/session/end/start, destination or remaining-stop edits/progress | A/B/V/Q, coverage/ranking, pending consent |
-| Origin movement/new sample, heading/carriageway/map-match change or unknown continuity | Current B/V/Q and bundle; no arbitrary movement tolerance |
-| Options/vehicle/provider/map/traffic/departure/profile revision | Pair/Q and all consumers |
-| G4 incarnation/identity/entrance/approach revision or revocation | V/access/prefix/Q plus bound price/open/reachability/ranking/consent |
-| G1 input/report/policy/reachability revision | Bound request/Q bundle, ranking/consent; raw route history may remain |
-| G3 OPEN_AT_ARRIVAL/window/source revision | Bound Q bundle/ranking/consent; raw route history may remain |
-| G5 price/basis/coverage/ranking revision, including identical-price refresh | Price-bearing bundle/ranking/consent; no route recomputation claim solely from price |
-| B/V refresh even same totals | New pair generation; old ranking/confirmation invalid |
-| Provider timeout, expiry, policy revocation or clock epoch change | Current eligible bundle and consent |
-
-A future pre-KNSDK local atomic recheck must compare a single immutable revision set:
-request/objective/fuel/range input; session/trip/A/route-progress; destination target+remaining stops; origin+heading+continuity; options+vehicle; map/provider/traffic/departure; G4 station/incarnation/entrance/approach; B/V/C/pair generation and policies/deadlines; G1 report/policy/assessment; G3 arrival assessment/window; G5 price/basis/coverage; candidate set/ranking/proposal and explicit consent revision; clock epoch.
-
-Any mismatch/expiry or refresh in progress rejects the command and requires reevaluation plus new explicit local confirmation. A previously spoken yes is not reusable. The SDK must support a qualified serialization/check-and-apply boundary without a race that changes destination between validation and mutation; otherwise execution remains blocked. G6 does not implement or prove that boundary. Trip mutation/failure recovery/rollback and preserved original guidance require a later separate contract.
-
-## 11. Objective, coverage and ranking semantics
-
-| Request | DETOUR requirement |
-|---|---|
-| Ordinary standalone â€œì£¼ìœ ì†Œ ì°¾ì•„ì¤˜â€, no active trip proven | NOT_APPLICABLE; independent driving ETA/distance can be used under existing contracts |
-| Active-trip refuel preserving current destination | Mandatory in this contract; no nearest/straight-line substitute |
-| Explicit least-detour, additional-time/distance ceiling or â€œê°€ëŠ” ê¸¸ì—â€ | Mandatory; no active baseline â†’ clarify/block |
-| Price-detour tradeoff | Both qualified G5 price and G6 metrics mandatory, all other evidence floors unchanged |
-
-Explicitly abandoning the original destination is a different user-confirmed action and outside G6; it cannot repair a failed preservation check automatically.
-
-Retain vector (qualified price/basis, added driving seconds, added road meters, uncertainty/coverage) and feasible set/Pareto frontier. No invented weights, monetized time, assumed fuel quantity/consumption or net-savings score. Unknown evidence is not zero and cannot dominate a known candidate.
-
-Deterministic ranking is permitted only with an explicit objective/lexicographic preference, complete declared candidate coverage, all mandatory G1/G3/G4/G5 gates, same cohort B/C/origin/generation, current comparable metrics and an approved ranking/uncertainty claim scope. For least reported added drive time: seconds then added road meters; for equal qualified metrics retain ties and use namespace-qualified stable ID only for deterministic display order, never to imply superiority. G5's exact equal-price tie may use qualified DETOUR; unavailable detour yields an unresolved tie, not automatic nearest.
-
-Robust superiority requires non-overlapping approved intervals in the relevant direction. Overlap retains an unresolved set for that claim; do not invent a tie tolerance. Declared estimate-only ordering must be labelled and authorized by a separate policy, not presented as guaranteed shortest delay. Partial/unknown route eligibility blocks whole-domain optimum claims in the same manner as G5 price coverage. Rebaseline changes the entire comparison cohort; mixed generations cannot rank.
-
-## 12. Qualification evidence and unresolved gates
-
-| Gate | Evidence required before live qualification | Current |
-|---|---|---|
-| G6-ACTIVE | Versioned SDK snapshot/remaining-path/stop-progress semantics, atomic origin capture and validated SDKâ†”route-provider lineage binding | OPEN |
-| G6-DEST | Authoritative requested-to-resolved final target/entrance/direction and stop-preservation proof; snapping qualification without guessed distance | OPEN |
-| G6-CONTEXT | Provider evidence for coherent traffic/departure/model/map/option semantics across B/V and candidate cohort | OPEN |
-| G6-TIME | Source/computation timestamp semantics, clock precision and justified freshness/expiry policy | OPEN |
-| G6-ACCESS | G4 entrance/approach plus service access and lawful egress/continuation topology | OPEN |
-| G6-NUMERIC | Units/rounding/complete total reconciliation and calibrated estimate uncertainty/claim policy | OPEN |
-| G6-RANK | Complete feasible candidate domain; explicit objective and uncertainty-aware comparison policy | OPEN |
-| G6-EXEC | Atomic local snapshot recheck, destination-preserving SDK mutation and recovery tests | OPEN; outside minimum |
-| G6-RIGHTS | Entitlement for route caching/comparison/derived display, location handling and bounded query cost | OPEN |
-
-Evidence collection plan: obtain official versioned provider/SDK statements and authorized decoded fixtures; independently verify ordered paths and entry/exit/terminal targets; exercise reroutes, moving origins, traffic refreshes, stop edits and partial failures; compare predictions to consented timestamped reference journeys across declared road/traffic/vehicle domains. Derive uncertainty coverage and expiry proposals from those records, evaluate held-out scenarios, document exclusions and obtain explicit policy approval. No universal numeric threshold is inferred from a few samples. Fixtures must strip keys and minimize location retention; real journeys are not collected in this Work.
-
-No location, route, Kakao object or driving trace is sent to the language model. Future authoritative routing data flow is separate from STT-only model interpretation. Exact positions/paths and consent contents are not default logs; diagnostics use bounded reason codes/revisions with approved retention. No new provider subscription/calls/polling/cache/AWS resource is authorized. Query multiplication for B plus candidate vias, retries and refresh needs a bounded entitlement/quota/cost plan before live work. Current AWS resources continue existing costs.
-
-## 13. Synthetic contract matrix â€” PLANNED, not executed
-
-Each test asserts status/reasons, null vs signed diagnostics, bound revisions and execution_authorized=false. All positive fixtures use explicitly synthetic qualification profiles, never production authority.
-
-| ID | Fixture | Expected |
-|---|---|---|
-| G6-T01 | Complete qualified pair | QUALIFIED_ESTIMATE; exact separate deltas |
-| G6-T02 | Confirmed no active trip | NOT_APPLICABLE; null, not zero |
-| G6-T03 | Unknown active state | UNKNOWN; not NOT_APPLICABLE |
-| G6-T04 | Active trip missing A | UNKNOWN |
-| G6-T05 | Original whole-trip baseline | Reject remaining-total semantics |
-| G6-T06 | Fresh alternate path same D without lineage | CURRENT_ROUTE_BASELINE_UNPROVEN |
-| G6-T07 | Different trip/session/route progress | STALE |
-| G6-T08 | Different final destination ID | CONFLICT |
-| G6-T09 | Same facility different final entrance | CONFLICT absent equivalence authority |
-| G6-T10 | Different final approach/carriageway | CONFLICT |
-| G6-T11 | Omitted existing stop | CONFLICT |
-| G6-T12 | Reordered existing stops | CONFLICT |
-| G6-T13 | Unqualified arbitrary insertion index | UNKNOWN/unsupported |
-| G6-T14 | Missing station-to-D continuation | CONFLICT/incomplete route |
-| G6-T15 | Only current-to-station summary | UNKNOWN; no DETOUR |
-| G6-T16 | Geometric distance input | Reject authority/semantics |
-| G6-T17 | POI centroid as vehicle entry | UNKNOWN |
-| G6-T18 | G4 qualified ingress but unknown egress | UNKNOWN |
-| G6-T19 | Opposite carriageway/illegal turn | CONFLICT/access blocked |
-| G6-T20 | Disconnected via sections | CONFLICT |
-| G6-T21 | Unproven target snap equivalence | UNKNOWN |
-| G6-T22 | Different priority | INCOMPARABLE |
-| G6-T23 | Different toll/highway/avoid | INCOMPARABLE (parameterized) |
-| G6-T24 | Different road-event/traffic mode | INCOMPARABLE |
-| G6-T25 | Different vehicle/fuel/Hi-Pass | INCOMPARABLE |
-| G6-T26 | Different heading/origin revision | STALE |
-| G6-T27 | Unknown effective defaults | INCOMPARABLE |
-| G6-T28 | Different provider/map/model without equivalence | INCOMPARABLE |
-| G6-T29 | Different traffic snapshots | INCOMPARABLE |
-| G6-T30 | Same request time/batch/hash only | UNKNOWN context authority |
-| G6-T31 | Qualified time-dependent common context | Allows different segment arrival times |
-| G6-T32 | Retrieval substituted for source time | UNKNOWN |
-| G6-T33 | Missing approved freshness policy | UNKNOWN |
-| G6-T34 | Exact expiry deadline | STALE |
-| G6-T35 | Refetch same source snapshot | No freshness reset |
-| G6-T36 | Clock rollback/restart/unknown drift | STALE/UNKNOWN |
-| G6-T37 | Via succeeds baseline stale | STALE; no qualified delta |
-| G6-T38 | Baseline succeeds via timeout | ERROR; no qualified delta |
-| G6-T39 | Auth/quota/network/provider errors | ERROR; no fallback (parameterized) |
-| G6-T40 | Partial candidate batch | Coverage incomplete; optimum blocked |
-| G6-T41 | Late previous-generation success | No current-state overwrite |
-| G6-T42 | Mixed pair generations | Reject; no publish |
-| G6-T43 | Refresh starts with pending consent | PENDING; consent invalid |
-| G6-T44 | Refresh completes same totals | New generation; new consent required |
-| G6-T45 | Wrong seconds/meters units | Reject |
-| G6-T46 | NaN/infinity/negative totals/overflow | Reject (parameterized) |
-| G6-T47 | Qualified zero-length leg | Allow zero input; never fill missing |
-| G6-T48 | Total vs sections discrepancy | CONFLICT unless qualified rounding accounts for it |
-| G6-T49 | Positive/zero exact signed deltas | No arbitrary rounding/clamp |
-| G6-T50 | Negative seconds only | NEGATIVE_DELTA_REVIEW_REQUIRED |
-| G6-T51 | Negative meters only or both | Retain signed diagnostics; review required |
-| G6-T52 | Missing uncertainty claim policy | UNVERIFIED; no robust claim |
-| G6-T53 | Approved joint intervals | Conservative subtraction bounds |
-| G6-T54 | Hard inclusive detour ceiling | Use approved upper bound; equality allowed |
-| G6-T55 | Dwell/queue hidden as driving delay | Reject claim-scope mismatch |
-| G6-T56 | G1 prefix vs full via route | Use pre-fuel prefix only |
-| G6-T57 | G1/G3 revision update | Invalidate bound bundle/consent; preserve raw history |
-| G6-T58 | G4 incarnation/entrance change | Invalidate via/Q and downstream evidence |
-| G6-T59 | G5 identical-price refresh/ranking revision | Invalidate bound price-bearing consent |
-| G6-T60 | Active reroute/motion/destination edit | Invalidate pair and ranking (parameterized) |
-| G6-T61 | Price-detour tradeoff | Vector/Pareto set; no weighted score |
-| G6-T62 | Equal metrics/overlapping uncertainty | Tied or unresolved set; ID is display-only |
-| G6-T63 | Incomplete coverage/different cohort baseline | Block whole-domain ranking; no candidate deletion |
-| G6-T64 | Self-issued authority/live path/atomic recheck mismatch | Reject authority or execution; authorization always false |
-
-## 14. Selected minimum implementation slice (not implemented here)
-
-**FUEL-G6-A: pure offline baseline/via detour evaluator + non-model shared schema + G6-T01..G6-T64.** Subsequent GPT-5.6 Sol Medium implements only:
-
-- `backend/src/providers/detour-contract.mjs`: immutable decoded synthetic records, strict validators, applicability/preservation/context/freshness checks, exact signed arithmetic, uncertainty diagnostics, revision invalidation and deterministic comparison diagnostics.
-- `shared/contracts/fuel-detour-evidence.schema.json`: non-model evidence and reason-code shape; no model action authority change.
-- `backend/test/detour-contract.test.mjs`: matrix above, parameterized variants and explicit permanently false execution authorization.
-
-Inject clock/profile fixtures; keep live registry EMPTY/DISABLED and no public API to enroll payload-supplied authority. Reuse compatible existing non-model revision/decimal conventions without weakening G1â€“G5. No wire decoder, transport, credentials, SDK bridge, Android wiring, waypoint mutation, AWS deployment or runtime recommendation. Run existing backend and Android CI regressions after that implementation and preserve all prior PASS records. Offline PASS will close engineering only, not any live gate in section 12.
-
-The authoritative single NEXT EXACT TASK is in [CURRENT_HANDOFF](ASRA_CURRENT_HANDOFF.md). This design Work stops after the documentation commit.
-
-## 15. FUEL-G6-A implementation verification
-
-The authorized offline detour slice is implemented without live route/provider/SDK mutation.
-
-Executable artifacts:
-- `backend/src/providers/detour-contract.mjs`,
-- `backend/test/detour-contract.test.mjs`,
-- `shared/contracts/fuel-detour-evidence.schema.json`.
-
-The live detour registry remains EMPTY/DISABLED. Synthetic route/freshness/uncertainty/numeric profiles are test-only and cannot establish live route authority.
-
-Implemented mechanics cover active-trip applicability, remaining-baseline lineage, destination/stop preservation, station ingress/egress, exact comparison context, route freshness, complete route totals/sections, signed deltas, uncertainty bounds, hard ceilings, prefix extraction, revision invalidation, candidate coverage/ranking, tradeoff vectors and permanently false execution authorization.
-
-G6-T01..G6-T64 are executable. CI fixture history:
-- `35589538303`: missing `source_time_proven` in synthetic defaults caused intended-positive fixtures to fail closed,
-- `35589608902`: explicit null policies in T33/T52 were replaced by test-helper defaults through `??`,
-- both fixture issues were corrected without changing production safety semantics.
-
-Final CI run `35589672581` passed:
-- 287 backend tests / 287 pass / 0 fail,
-- all existing Android unit regressions,
-- Android debug build/upload.
-
-This closes **FUEL-G6-A offline engineering only**. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live detour, active-SDK baseline equivalence, destination mutation or execution capability is claimed.
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛ{Ù:-jZ.¶›­–)Ş³R2„4RR(	BeTTÂÔsb7F—fRÕG&—FWF÷W"Wf–FVæ6R6öçG&7@ ¢22BÓ(	BG&ç67F–öæÂ6Æ÷7W&R&Vf÷&RÆ—fR÷"7–æ2Æææ–ærW‡ç6–öâÂ##bÓ’Ó#  ¥F†R·÷7BÔBÓ“’VF—EÒ…„4UóUôseõõ5EôC“•ôäU…Eõ4Ä”4UôTD•BæÖB’æ'&÷w2F†R–ÖÖVF–FRFWVæFVæ7’FòW†—7F–æröffÆ–æR&÷VæF'’÷væW'6†—6Æ÷7W&RŒ*s‚’âBÓ“’w2&÷VæFVB52&VÖ–ç2–çF7C²f–æÂV&Æ–6F–öâ×W7BFF—F–öæÆÇ’v—F‡7FæB6Æö6²÷&VFW"&VVçG&æ7’ÂæW7FVB—77Væ6RæB6VÒW†6WF–öç2ââöÆBGFV×B×W7BæWfW"V&Æ—6‚÷"&WF—&R&WÆ6VÖVçBâæòÆ—fRv—&–ærÂ6ÆÆ&6²W†V7WF÷"÷"4D²G&—÷&÷WFR÷W&F–öâ&VÆöæw2FòF†B6VÆV7FVB6Æ–6Rà ¤ÆFW"Æ—fR—77Væ6RFW&—fW2WF†÷&—G’–ç6–FRF†Rö'6W'fW"w26W&–Æ—¦F–öâ÷væW"Âv—F‚&—fFRW†VÖW&ÂW†7B×&VfW&Væ6RÆV6RæBVæ—VR&÷WFR6VÆV7F–öã²f—'7D÷$çVÆÂ—2æ÷B&–Ö'’×&÷WFRWF†÷&—G’â6ÆÆ&6²6÷'&VÆF–öâ×W7BW†—7B&Vf÷&RÖ¶UG&—v—F…7F'BÂæ÷BÖW&VÇ’&Vf÷&R&÷WFUv—F…&–÷&—G’â—G2f÷W'F‚7G&–ær&VÖ–ç274–Bâ–æFWVæFVçBG&—6öæf–r—2Æ–VB÷&VB&6²öæÇ’gFW"6÷'&VÆFVB÷vâ×G&—7&VF–öã²7F—fR´åG&—æWfW"×WFFW2â6WVVçF–Â"F†Vâb&VÖ–ç2FVfW'&VBÂv—F‚æò'F–Â&WW6RÂWFò×&WG'’÷"7FF–öæ'’W†6WF–öâFòå’ÖÆö6F–öâ–çfÆ–FF–öâà ¤6W&FVÇ’&Wf–WvVB7–çF†WF–2f—‡GW&R6â7W÷'BöæÇ’4Dµõ$UTU5EôÔT4„ä”55õDU5EôôäÅ’&Vf÷&R7W'&VçB2âBÓ“rF÷’f—‡GW&R—2æ÷B&÷fVB2Ö—2â7W'&VçB2öæWr&÷f–FW"÷‡—6–6Â÷Æææ–ær4D²W†V7WF–öâ&Vf÷&RöffÆ–æR†&FVæ–æs¢äòâVæ—VRW†7B&–÷&—G’öfö–BÖF6†–æræBf–æÂ&WVW7BfÆ–F—G’&V6VFRç’gWGW&R6–væVBÆöærbÔ"F–væ÷7F–73²×&VÖ–â—2æWfW"â÷W&æBæBg&W6‚"—2æ÷B7F—fR&6VÆ–æRâ4ÔUô4ôåDU…EõTå$õdTâæBFöÖ–6—G’Tå$õdTâ&VÖ–ââsbÔ5D•dRôsbÔU„T2õTã²Æææ–ærfÇ6S²gVVÂôdbà ¢22BÓ“‚(	B÷7BÔBÓ“rwV&FVB&WVW7B&÷VæF'’&Vf÷&Rç’"õbF—7F6‚Â##bÓ’Ó#  ¥F†R´BÓ“‚VF—EÒ…„4UóUôseõõ5EôC“uõ$UTU5Eô$õTäD%•ôTD•BæÖB’7V6–Æ—¦W2BÓ“"*|*s~(	3gFW"&÷VæFVBBôòö6öæf–rõ2öffÆ–æR52âF†RV&Æ–W7B&VÖ–æ–ærFWVæFVæ7’—2öæR&—fFVÇ’—77VVBÂFVWÇ’–Ö×WF&ÆRôÄô4Â¦ö–çB–çWB&V6÷&BæBFVF–6FVBW&ÖæVçBW"×&WVW7B–çfÆ–FF–öâ÷væW"Âæ÷BæWr2&÷f–FW"6ÆÂâ6VÆV7BöæÇ’—G2æòÖF—7F6‚öffÆ–æR6ö÷&F–æF÷"öwV&B÷FW7G2Œ*s“²æòÖ–ä7F—f—G’öÆ—fRv—&–ær÷"´åG&—ô"õb7&VF–öâà ¤&–æB6öçF–çV÷W2W‡Æ–6—BÖV×G’ÆVæ6‚÷7F'BÂÆÂ&ö6W72öwV–Fæ6Röö'6W'fF–öâ÷&÷WFRöÆö6F–öâ÷&öw&W72öÆ–fV7–6ÆR÷&WVW7BvVæW&F–öç2ÂFÖ—GFVBBôòö6öæf–rö÷F–öç2õ266÷RæBf–æ—FRÖöæ÷Föæ–2FVFÆ–æRâ7F—fRG&—÷&÷WFRW†7B&VfW&Væ6W2&VÆöæröæÇ’–â6W&FR&—fFRW†VÖW&ÂÆV6RâvÆö&Â6æ6†÷B–çfÆ–FF–öâfÆw2÷"6ÆÆW"Ö7&VFVBDÔ•EDTB&W7VÇG26ææ÷BWF†÷&—¦RF†R&WVW7Bâå’Æö6F–öâWfVçBÂWVÂ×fÇVR&÷WFR6†V6·2æBWfW'’Æ—7FVB&Wf—6–öâöW'&÷"öW‡—'’W&ÖæVçFÇ’&WF—&RF†R&WVW7C²æò&W7W'&V7F–öâ÷"†Æb×—"&Vg&W6‚à ¥7–çF†WF–22—2W6&ÆRöffÆ–æRæB6öæF—F–öæÆÇ’f÷"6W&FVÇ’WF†÷&—¦VBgWGW&R7–çF†WF–24D²&W7öç6RÖÖV6†æ–72W‡W&–ÖVçBÂæWfW"7W'&VçB×7FF–öâWf–FVæ6R÷"7W'&VçB÷&öGV7F–öâFÖ—76–öââ†—7F÷&–6ÂöÖ—76–öç2&VÖ–âäõEõ$T4õ$DTBâ7W'&VçB2öæWr&÷f–FW"÷‡—6–6ÂWf–FVæ6R&Vf÷&RF†R6VÆV7FVB6Æ–6S¢äòâgWGW&R"F†Vâb7–æ2v÷&²W6W26W&–Æ—¦VBwV&FVBG&ç6—F–öç2Â–æFWVæFVçBö&¦V7Bw&‡2æBW†7BVæ—VR&–÷&—G’öfö–B&W7öç6R6VÆV7F–öâÂæWfW"&&—G&'’f—'7B&÷WFRâ6öç6W'fF—fRf–ÇW&RVæFW"g&WVVçB7FF–öæ'’6ÆÆ&6·2—266WFVBÂæ÷B&V6öâFòvV¶Vâ–çfÆ–FF–öâà ¤×&VÖ–â7F—24Dµõ$Uõ%DTEô5D•dUõ$TÔ”ä”äuôD”täõ5D”5ôôäÅ“²g&W6‚"—2æ÷B7F—fR&6VÆ–æS²æòbÔô"ÔòR×g2ÔâöæÇ’gWGW&RfÆ–B6ÖR×&WVW7Bg&W6‚—"Ö’W‡÷6R6–væVBbÔ"2e$U4…õÄåõ•%ôD”täõ5D”5ôôäÅ’ò4ÔUô4ôåDU…EõTå$õdTââ&WVW7FVB÷F–öâWVÆ—G’ÂæV&'’6ÆÇ2æBÆö6Â6W&–Æ—¦F–öâFòæ÷B&÷fR6W'fW"6öçFW‡B÷"4D²FöÖ–6—G’âsbÔ5D•dRôsbÔU„T2õTã²Æææ–ærfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdbâÆÂ&–÷"&÷VæFVB52&W6W'fVC²5U%$TåEô„äDôdbÆöæR÷vç2F†R7F—fR7V66W76÷"à ¢22BÓ“b(	BVÆ–f–VBÕ2FÖ—76–öâgFW"BÓ“2ôBÓ“BôBÓ“RÂ##bÓ’Ó#  ¥F†R´BÓ“bVÆ–f–VBÕ2VF—EÒ…„4UóUôseõõ5EôC“UõTÄ”d”TEõ5ôDÔ•54”ôåôTD•BæÖB’7V6–Æ—¦W2BÓ“"*srv—F†÷WB6†æv–ær—G26W&FRÖö&¦V7B÷&WVW7B6fVwV&G2âBôòö6öæf–röffÆ–æR&W&WV—6—FW276VB&÷VæFVFÇ“²F†RæW‡B6–ævÆRFWVæFVæ7’—2öffÆ–æR–Ö×WF&ÆR2FÖ—76–öâæBFW7G2âæò"õb&WVW7B—26VÆV7FVBà ¥&WV—&R&÷f–FW"ÖæF—fR–çFVæFVB7FF–öâ”BÂ6ÖRÖö'6W'fF–öâf6–Æ—G’öwV–FRö6öçfW'FVB×F&vWBögVVÂ×VW'’&–æF–ærÂ6ö×ÆWFR7W÷'FVBF&vWB&V6öç7G'V7F–öâÂW‡Æ–6—B66÷RæBfÆ–F—G’â†—7F÷&–6Â6×ÆRÖ’7W÷'BöffÆ–æRf—‡GW&W2Âv—F‚öÖ—76–öç2&W6W'fVBæBæò7W'&VçB÷&öGV7F–öâ&öÖ÷F–öââ—BÆ6·2&V6÷&FVB2FW7F–æF–öåG—Rö–æFö÷"7FFRæB—2æ÷B6ö×ÆWFR÷6—F—fRÆææ–ær–çWBâæWr&÷f–FW"Wf–FVæ6R—2æ÷B&WV—&VB&Vf÷&RöffÆ–æRFÖ—76–öâFW7G2à ¤†÷W'2÷&–6Rö66W72Tä´äõtâFòæ÷B7&VFRÖV6†æ–72&Æö6¶W"÷"÷6—F—fR&öGV7F–öâ6Æ–Ó²BÓCôBÓCRÆ–6&–Æ—G’æBÆÂÆ–6&ÆR&öGV7F–öâvFW2&VÖ–â–çF7BâôÄô4Â2FÖ—76–öâFöW2æ÷BVÆ–g’6†&VBG&ff–2öÖöVæv–æRöFW'GW&RöVffV7F—fR÷F–öç2öF—&V7F–öæÂ÷&–v–âÂ7F—fR&6VÆ–æR÷"4D²FöÖ–6—G’âsbÔ5D•dRôsbÔU„T2õTã²Æææ–ærfÇ6S²gVVÂ×WFF–öâöW†V7WF–öâôdbâV&Æ–W"æW‡B×6Æ–6R7FFVÖVçG2&VÆ÷r&R†—7F÷&–6Ã²5U%$TåEô„äDôdb÷vç2F†R7V66W76÷"à ¢22BÓ“"(	B÷7BÔBÓ“&V6öç7G'V7F–öâ÷—&VB×Æææ–ærVF—BÂ##bÓ’Ó#  ¤66WBF†R´BÓ“"VF—EÒ…„4UóUôseõõ5EôC“õ4U$DUõÄää”äuôTD•BæÖB’âV&Æ–W7BFWVæFVæ7’—27W÷'FVBÔB&V6öç7G'V7F–öâFÖ—76–öâÂæ÷BFF—F–öæÂö'6W'fF–öâ6GW&S¢F†R–ææVBG—VB´åô’6öç7G'V7F÷"6öçfW'G2çVÆÂ%fÆrFò"¢&Âv†–ÆRö'6W'fF–öâ6ö×ÆWFVæW72&W6W'fW2çVÆÂâF†RæW‡B6Æ–6R—2öæÇ’F†RöffÆ–æRBFFW"æBW†7B–ææVB&÷VæB×G&—FW7G2Œ*s’â&V¦V7BVç7W÷'FVB–çWG3²Fòæ÷Bæ÷&ÖÆ—¦RF&vWB–FVçF—G’âFW7F–æF–öåG—RöÆ–æ´f–ÇFW%G—R6WGFW'2W†—7Bà ¤6÷'&V7F–öâFòV&Æ–W"6öæf–wW&F–öâ&÷6S¢Ö¶UG&—v—F…7F'Bw2f÷W'F‚&wVÖVçB—2çVÆÆ&ÆR7G&–ær74–BÂæ÷B6öæf–râBÓ“w2Æ—FW&Â6öæf–rÖ&wVÖVçBÖ&¶W"—2†—7F÷&–6ÂÖ—6Æ&VÆVB÷WGWBÂæ÷BWf–FVæ6Röb6öæf–rG&ç6Ö—76–öâöFVfVÇB6VÖçF–72â7W'&VçB÷7F'BÖWVÂG&—ç&÷WFT6öæf–rö'6W'fF–öç2&VÖ–â&÷VæFVBWf–FVæ6Rà ¥F†RVF—Bg&VW¦W2FVfW'&VBò6öçfW'6–öâÂ–æFWVæFVçB6ö×ÆWFR6öæf–wW&F–öâ&V6öç7G'V7F–öâÂVÆ–f–VB&÷f–FW"ÖæF—fRVçG&æ6R2Â"õb÷væW'6†—ÂvVæW&F–öâö6ÆÆ&6²–çfÆ–FF–öâæBçVÖW&–2&÷VæF&–W2âg&W6‚"×Æâ—2äõB7W'&VçB7F—fR&VÖ–æ–ær&6VÆ–æRâ×&VÖ–â×W7BæWfW"&R7V'G&7FVBg&öÒg&W6‚Æç2âgWGW&R—&VBbÔ"&—F†ÖWF–2—2F–væ÷7F–2öæÇ’ÂæWfW"7GVÂFWF÷W"÷"&V6öÖÖVæFF–öâv†–ÆR4ÔUô4ôåDU…EõTå$õdTââÖ—76–ær&÷f–FW"6öçFW‡B&Æö6·2–çFW'&WFF–öâÂæ÷BÆÂÆFW"ÖV6†æ–72gFW"Æö6Â&V6öæF—F–öç2à ¤æòÆææ–ær–×ÆVÖVçFF–öâö6ÆÂæ÷râBÓ“ôBÓƒ‚æB&–÷"&÷VæFVB52&W6W'fVBâsbÔ5D•dRôsbÔU„T2õTã²FöÖ–6—G’Tå$õdTã²†VF–ær÷F–ÖRö67W&7’æBVffV7F—fR6öçFW‡BTä´äõtã²gVVÂ×WFF–öâöW†V7WF–öâôdbà ¢22BÓ“(	BcãRã#–Ö×WF&ÆRö'6W'fF–öâÖVçfVÆ÷R‡—6–6Â52†&÷VæFVB’Â##bÓ’Ó#  ¥F†RBÓƒ’VçfVÆ÷Rv2W†W&6—6VBöæ6Röâ6fVÇ’7FF–öæ'’f÷&Vw&÷VæB÷&F–æ'’æò×v—ö–çBwV–Fæ6R6W76–öâà ¤ö'6W'fVB&÷VæFVB&W7VÇC ¢Ò6öçF–çV÷W6Ç’&÷VæBÆVæ6‚÷7F'C°¢ÒF&vWB&ö¦V7F–öâ6ö×ÆWFRæBÖF6†–ærÆVæ6ƒ°¢ÒF&vWBW‡FVç6–öâ4DµôåTÄÃ°¢ÒW‡Æ–6—BÖV×G’ÆVæ6‚v—F‚&VF&ÆR4DµôåTÄÂf–2÷76VEf–2FÖ—GFVBF†R7G&–7Bæò×v—ö–çB&6—3°¢Ò&÷WFR6öæf–wW&F–öâ&VF&ÆRö6ö×ÆWFRæBÖF6†–ær7F'BÖ&÷VæB&ö¦V7F–öã°¢ÒÆVæ6‚&÷WFRÖ6öæf–wW&F–öâ&wVÖVçB4DµôåTÄÃ°¢Òf–æ—FR&–Ö'’×&÷WFR÷&–v–âf–Æ&ÆS°¢Ò7F—fR&VÖ–æ–ærF–væ÷7F–72f–Æ&ÆRƒC3Òò#c‚2“°¢Ò&ö¦V7F–öâæBÆö6Â6GW&R'&6¶WG27F&ÆS°¢ÒVçfVÆ÷R6ö×ÆWFS°¢ÒVffV7F—fR6öçFW‡BTä´äõtã°¢Ò†VF–ær÷F–ÖRö67W&7’Tä´äõtã°¢ÒFöÖ–6—G’Tå$õdTã°¢ÒÆææ–ærF—7F6‚fÇ6S°¢Òö'6W'fW"×WFF–öâ°¢ÒgVVÂW†V7WF–öâôdbà ¥F†—26Æ÷6W2öæÇ’F†R&÷VæFVBö'6W'fF–öâÖ–çWB&W6W'fF–öâ&W&WV—6—FRf÷"öæRæò×v—ö–çB7FF–öæ'’6×ÆRâ—BFöW2æ÷BÖ¶Rg&W6‚ş(i$BÆâF†R7F—fR&6VÆ–æRæBFöW2æ÷BWF†÷&—¦R7V'G&7F–öâö6ö×&—6öâv–ç7Bg&W6‚ş(i%>(i$BÆâà ¥6ÖRG&ff–2öÖöVæv–æRöFW'GW&RöVffV7F—fRÖ÷F–öâö÷&–v–âÖF—&V7F–öâWV—fÆVæ6R&VÖ–ç2Vç&÷fVââÆÂÆ—fRsbvFW2&VÖ–âõTâà ¢22BÓƒ’(	B÷7BÔBÓƒ‚æW‡B×6Æ–6RVF—BÂ##bÓ’Ó#  ¥F†R´BÓƒ’VF—EÒ…„4UóUôseõõ5EôCƒ…ôäU…Eõ4Ä”4UôTD•BæÖB’7WW'6VFW2BÓƒRw2æW‡B×6Æ–6R6VÆV7F–öâÂv†÷6R&÷VæFVB6öçF–çV—G’&W&WV—6—FR76VBF‡&÷Vv‚BÓƒbâäBÓƒ‚à ¥F†R6–ævÆRæW‡BFWVæFVæ7’—2¢¤¢Æ÷76ÆW72vVæW&F–öâÖ&÷VæB&VBÖöæÇ’F&vWBö6öæf–wW&F–öâö÷&–v–âö'6W'fF–öâVçfVÆ÷R¢¢Â7F'F–ærv—F‚–æ6ö×ÆWFRB&W6W'fF–öââVF—B*s2&V6÷&G2F†RW†7B–ææVBG—VBF&vWBö6öæf–wW&F–öâ7W&f6W2æB–çFW&æÂÖ66W76÷"W†6ÇW6–öç3²*s’g&VW¦W2F†RÖ–æ–×VÒ–×ÆVÖVçFF–öâ÷FW7G2à ¤W‡Æ–6—BÖV×G’ÆVæ6‚²6öçF–çV÷W2ÖF6†–ærÆVæ6‚÷7F'B²æò6öçG&F–7F÷'’&VF&ÆR7F÷ö'6W'fF–öâ7W÷'G2öæÇ’7G&–7Bæò×v—ö–çBF–væ÷7F–2âçVÆÂf–2÷76VEf–27F’Tä´äõtâvÆö&ÆÇ“²æöæV×G’Æ—7G2÷"vWGFW"W'&÷'2fWFòF†—266÷Râæò×VÇF’×7F÷–æfW&Væ6Rà ¥4D²&VÖ–äF—7B÷&VÖ–åF–ÖR6â&R–æFWVæFVçBF–væ÷7F–27F—fR×G&—&VÖ–æ–ærö'6W'fF–öç2âg&W6‚ş(i$BÆâ—2æ÷BF†R7W'&VçB7F—fR&VÖ–æ–ær&6VÆ–æRâÖ—76–ær6ÖRÖ6öçFW‡BWf–FVæ6RW&Ö—G2ÆFW"&÷VæFVBÖV6†æ–72gFW"–çWB&W6W'fF–öâÂ'WB&Æö6·2–çFW'&WFF–öâ÷VÆ–f–6F–öã²æò7V'G&7F–öâöb4D²&VÖ–æ–ærF÷FÇ2g&öÒg&W6‚f–F÷FÇ2à ¥F†—2—2æ÷BâW†V7WF–öâ6æ6†÷C¢VffV7F—fRVæ¶æ÷vâ6WGF–æw2ÂF—&V7F–öâö†VF–ær÷F–ÖRö67W&7’æB4D²FöÖ–6—G’&VÖ–âVçVÆ–f–VBâæòÆææ–ær–×ÆVÖVçFF–öâö6ÆÂ—26VÆV7FVBæ÷râÆÂÆ—fRsbvFW2Â–æ6ÇVF–ærsbÔ5D•dRôsbÔU„T2Â&VÖ–âõTã²gVVÂ×WFF–öâöW†V7WF–öâôdbâW†—7F–ær&÷VæFVB52&V6÷&G27FæBà ¢22BÓƒ‚(	BcãRã#Æ–fV7–6ÆR6öçF–çV—G’ÖÆ÷72‡—6–6Â52†&÷VæFVB’Â##bÓ’Ó#  ¥F†RBÓƒR7F–6·’Ö6öçF–çV—G’†&FVæ–ærv2W†W&6—6VBöâ6fVÇ’7FF–öæ'’FWf–6Rv—F‚öæR÷&F–æ'’æò×v—ö–çBwV–Fæ6R6W76–öâÂöæR&6¶w&÷VæB÷&WGW&â7–6ÆRæBöæR÷7B×&WGW&âF–væ÷7F–26GW&Rà ¥F†R÷7B×&WGW&â4D²7F–ÆÂW‡÷6VB7W'&VçBG&—övöÂÂ&÷WFRö¶W’ö6öçFW‡BæB&röÖF6†VB÷&–Ö'’×&÷WFRÆö6F–öâö'6W'fF–öç2Â'WBF†Rö'6W'fW"&VÖ–æVBæöâÖWF†÷&—FF—fS ¢Ò$Äô4´TEôäõô5D•dUôuT”Dä4V°¢Ò6öçF–çV—G•÷7FFSÔÄõ5F°¢Ò7F–6·’&V6öâ5D•d•E•õU4V°¢ÒÆVæ6‚&–æF–æräôäS°¢Ò&÷VæBÖwV–Fæ6RvVæW&F–öâäôäS°¢ÒwV–Fæ6R×7F'Bö'6W'fF–öâfÇ6S°¢Ò¦W&òö'6W'fW"×WFF–öâ6ÆÇ3°¢ÒgVVÂW†V7WF–öâôdbà ¥F†—26Æ÷6W2öæÇ’F†R&÷VæFVBÆö6Â6öçF–çV—G’×&W7W'&V7F–öâ6÷VçFW&W†×ÆRF&vWFVB'’BÓƒRâ&W6–GVÂ÷"&W7VÖVB4D²ö&¦V7Bf—6–&–Æ—G’6ææ÷B&W—"'&ö¶VâÖÆö6ÂÆVæ6‚÷7F'BÆ–æVvRà ¤—BFöW2æ÷BW7F&Æ—6‚GW&&ÆR4D²6W76–öâ–FVçF—G’ÂgVÆÂF&vWB÷&VÖ–æ–ær×7F÷6VÖçF–72Â†VF–ær÷F–ÖRö67W&7’Â7&÷72Öö&¦V7BFöÖ–6—G’Â7W'&VçB&VÖ–æ–ær×&÷WFRWV—fÆVæ6RÂ6†&VBG&ff–2öÖöFW'GW&R6öçFW‡BÂ÷"W†V7WF–öâ6W&–Æ—¦F–öââÆÂÆ—fRsbvFW2&VÖ–âõTâà ¢22BÓƒR(	B÷7BÔBÓƒâäBÓƒBæW‡B×6Æ–6RVF—BÂ##bÓ’Ó#  ¥F†R´BÓƒRVF—EÒ…„4UóUôseõõ5EôCƒEôäU…Eõ4Ä”4UôTD•BæÖB’v2F†RæW‡B×6Æ–6RWF†÷&—G’&Vf÷&RBÓƒbâäBÓƒ‚6ö×ÆWF–öã²BÓƒ’&÷fRæ÷rv÷fW&ç2F†R7V66W76÷"â—B&V6öæ6–ÆW2BÓƒâäBÓƒBv–ç7BcãRã’6÷W&6RæBöff–6–ÂFö7VÖVçFF–öâà ¥6VÆV7B¢¤¢Ö–æ–ÖÂ&VBÖöæÇ’ö'6W'fW"ÆVæ6‚ö6öçF–çV—G’†&FVæ–ær¢¢âF†RV&Æ–W7B&Æö6¶W"—26öçF–çV÷W6Ç’&÷VæBÆVæ6‚÷7F'Bö7W'&VçB×G&—Æ–æVvS¢7W'&VçBÆ–fV7–6ÆR–çfÆ–FF–öâ6â&R6ÆV&VB'’ÆFW"6ÆÆ&6²ö6GW&RÂæBG&—&WÆ6VÖVçB6â&R66WFVB'’7V'6WVVçB6GW&Râ7FF–2f–æF–æw2öæÇ“²W†—7F–ær&÷VæFVB‡—6–6Â52&V6÷&G27FæBà ¤BÓƒBWF†÷&—G’&V6VFVæ6R—2ÖæFF÷'“¢æòfÆ–B6öçF–çV÷W27F'B÷6W76–öâ&–æF–ær÷"æò7W'&VçBG&—÷&÷WFRÖVç2&W6–GVÂ&röÖF6†VBÆö6F–öâ6ææ÷BW7F&Æ—6‚7F—fRWF†÷&—G’âçVÆÂ7F÷2&VÖ–âTä´äõtâââW‡Æ–6—BÖV×G’ÆVæ6‚7W÷'G2öæÇ’6öæF—F–öæÂæò×v—ö–çBF–væ÷7F–2Âæ÷BvVæW&Â&VÖ–æ–ær×7F÷6VÖçF–72à ¤ÆFW"6W&FRÖö&¦V7BÆææ–ærF–væ÷7F–2×W7Bö&W’VF—B*sæB—2æ÷B6VÆV7FVB÷"WF†÷&—¦VBæ÷râg&W6‚ş(i$BÆææ–ær—2æ÷BWFöÖF–6ÆÇ’F†R7F—fR&VÖ–æ–ær&6VÆ–æS²G&ff–2öÖöFW'GW&RWV—fÆVæ6R&VÖ–ç2Vç&÷fVââÖÆö6Â7F&ÆR'&6¶WB—2æ÷B4D²FöÖ–6—G’âsbÔ5D•dRôsbÔU„T2æBÆÂ÷F†W"Æ—fRvFW2&VÖ–âõTâà ¤æò–×ÆVÖVçFF–öâÂæWrFW7Bö'V–ÆB÷‡—6–6Â&W7VÇBÂ&÷f–FW"6ÆÂÂu26†ævR÷"gVVÂ7F—fF–öâ–âF†—2VF—Bâ†—7F÷&–6ÂæW‡B×FW7B7FFVÖVçG2&VÆ÷r&R7WW'6VFVB'’5U%$TåEô„äDôdbà ¢22BÓƒB(	BcãRã’÷7B×7F÷f–ÂÖ6Æ÷6VB‡—6–6Â52†&÷VæFVB’Â##bÓ’Ó#  ¥F†RW6W"VæFVBF†R6ÖR÷&F–æ'’wV–Fæ6R6W76–öâF‡&÷Vv‚F†RW†—7F–ærT’æBF†Vâ–çfö¶VBF†R&VBÖöæÇ’ö'6W'fW"öæ6Rà ¤ö'6W'fVC ¢Ò$Äô4´TEôäõô5D•dUôuT”Dä4V°¢ÒwV–Fæ6R×7F'Bö'6W'fF–öâfÇ6S°¢ÒG&—övöÂ'6VçC°¢Ò&÷WFRö¶W’ö6öçFW‡B'6VçC°¢ÒÆVæ6‚Öæ–fW7B—2æ÷B&WW6VB27W'&VçB4D²WF†÷&—G“°¢Ò&röÖF6†VBÆö6F–öâö'6W'fF–öç2Ö’6öçF–çVR÷"&VÖ–âö'6W'f&ÆRgFW"7F÷°¢Ò&–Ö'’×&÷WFRÆö6F–öâæB&öBÖ6öçFW‡BWf–FVæ6R'6VçC°¢Ò7F&ÆR6GW&R'&6¶WC°¢Òö'6W'fW"×WFF–öâ6ÆÇ2°¢ÒgVVÂW†V7WF–öâôdbà ¥F†—2&÷fW2F†Rö'6W'fW"FöW2æ÷BG&VB&W6–GVÂÆö6F–öâ7F—f—G’27Vff–6–VçBFò&W7W'&V7B7F÷VB7F—fRG&—–âF†—2&÷VæFVB7FF–öæ'’6×ÆRà ¥F†R&W7VÇBÇ6ò&÷f–FW2â–×÷'FçBæVvF—fRWF†÷&—G’'VÆS¢&ru2öÖF6†VB&W6Væ6Rv—F†÷WBâö'6W'fVB7F—fRwV–Fæ6RÆ–æVvR²7W'&VçBG&—÷&÷WFR6ææ÷B6F—6g’sbÔ5D•dRà ¤sbÔ5D•dRÂsbÔ4ôåDU…BÂsbÕD”ÔRæBsbÔU„T2&VÖ–âõTââæò&÷WFR6ö×&—6öâÂgVVÂv—ö–çB–ç6W'F–öâ÷"W†V7WF–öâö67W'&VBà ¢22BÓƒ2(	BcãRã’7FF–öæ'’&VBÖöæÇ’7F—fR6æ6†÷B‡—6–6Â52†&÷VæFVB’Â##bÓ’Ó#  ¥F†RBÓƒF–væ÷7F–2v2W†W&6—6VBöâ6fVÇ’7FF–öæ'’æG&ö–BFWf–6RGW&–ærâÇ&VG’×'Vææ–ær÷&F–æ'’wV–Fæ6R6W76–öâv—F‚æò–çFW&ÖVF–FRv—ö–çBà ¤ö'6W'fVB‡—6–6Â&W7VÇC ¢Òô%4U%dD”ôåô4EU$TF°¢ÒwV–Fæ6R7F'Bö'6W'fVC°¢Ò7W'&VçBG&—övöÂ&W6VçC°¢Ò7W'&VçBvöÂWVÇ2F†RÆVæ6‚Öæ–fW7C°¢ÒÆVæ6‚7F÷2W‡Æ–6—FÇ’V×G“°¢Ò4D²f–2æB76VEf–2&WGW&æVBçVÆÂÂF†W&Vf÷&RF†V—"V×G’÷&VÖ–æ–ær6VÖçF–727F’Tä´äõtã°¢Ò&÷WFRæB&÷WFRÖ¶W’&W6Væ6Rö'6W'fVBÂv—F‚&–÷&—G’öfö–B6öçFW‡Bf–Æ&ÆS°¢Ò´å4D²Æö6F–öâ6ÆÆ&6²Wf–FVæ6R&W6VçBf÷"&röÖF6†VB÷&–Ö'’×&÷WFR÷&öB6öçFW‡C°¢Ò&Vf÷&RögFW"ö'6W'fF–öâ'&6¶WB7F&ÆS°¢Òæò7W'&VçB–çfÆ–FF–öâB6GW&S°¢Ò†VF–ær÷F–ÖRö67W&7’6VÖçF–72Tä´äõtã°¢ÒFöÖ–6—G’Tå$õdTã°¢Òö'6W'fW"×WFF–öâ6ÆÇ2°¢ÒgVVÂW†V7WF–öâôdbà ¥F†—26Æ÷6W2öæÇ’F†R&÷VæFVB‡—6–6ÂfV6–&–Æ—G’öbF†R&VBÖöæÇ’ö'6W'fW"f÷"öæR7FF–öæ'’æò×v—ö–çB6×ÆRâ—BFöW2æ÷B6F—6g’6V7F–öâ"sbÔ5D•dRWf–FVæ6R&WV—&VÖVçG2æBFöW2æ÷B6Æ÷6Rç’Æ—fRsbvFRà ¤æW‡B&÷VæFVB‡—6–6Â6†V6³¢gFW"F†RW6W"VæG2÷&F–æ'’wV–Fæ6RF‡&÷Vv‚F†RW†—7F–ærT’Â–çfö¶RF†Rö'6W'fW"öæ6RæBfW&–g’f–ÂÖ6Æ÷6VB÷7B×7F÷&V†f–÷"âæògVVÂ×WFF–öâÂ&W&÷WFR&÷fö6F–öâÂ&6¶w&÷VæF–ær÷"G&—f–ær—2&WV—&VBà ¢22BÓƒ(	BcãRã’&VBÖöæÇ’7F—fRÖwV–Fæ6R6æ6†÷BF–væ÷7F–24’52Â##bÓ’Ó#  ¤BÓƒw2Ö–æ–×VÒö'6W'fF–öæÂF–væ÷7F–2—2–×ÆVÖVçFVBv—F†÷WB6†æv–ærwV–Fæ6R÷"Væ&Æ–ærgVVÂW†V7WF–öâà ¢222æG&ö–B–×ÆVÖVçFF–öà ¢ÒæG&ö–BcãRã’òfW'6–öä6öFRCƒ²´å4D²&VÖ–ç2–ææVBBã"ã‚Ö†÷Ff—ƒ&à¢ÒDUb6öçG&öÂÂsb+r5D•dR4ä4„õBÉÛŞ«‹ÊxN¸º†Âö'6W'fW2öæÇ’âÇ&VG’×'Vææ–ær÷&F–æ'’wV–Fæ6R6W76–öââ—BæWfW"7F'G2wV–Fæ6Rà¢Ò7F—fTwV–Fæ6Tö'6W'fF–öå7FFV&V6÷&G2&ö6W72ÖÆö6ÂwV–Fæ6R÷&÷WFRöÆö6F–öâ÷&öw&W72öÆ–fV7–6ÆRWö6‡2âF†W6R&RÆ&VÆÆVBôÄô4Æ²F†W’&Ræ÷B4D²6W76–öâÂ&÷WFR÷"G&ç67F–öâ&Wf—6–öç2à¢ÒF†R÷&F–æ'’ÆVæ6‚F‚6÷–W2&÷f–FW"ÖæF—fRvöÂæB÷&FW&VB7F÷ö67W'&Væ6W2&Vf÷&R7F'BâF†R&ö&R6ö×&W27W'&VçBG&—ævöÆÂçVÆÆ&ÆR÷&FW&VBf–6æBçVÆÆ&ÆR76VEf–2‚–v—F†÷WBG&VF–ærçVÆÂ2V×G’÷"7V'G&7F–ærô’Ô”B6WG2à¢ÒF†R7W'&VçB&–Ö'’&÷WFR—2ö'6W'fVBF‡&÷Vv‚&÷WFW4öäwV–FV²&rG&¶W’—2æWfW"F—7Æ–VBâF†R÷WGWBW‡÷6W2&W6Væ6RæB7W÷'FVB&÷WFR6öçFW‡BöæÇ’à¢Ò7F—fRÖ÷&–v–âf7G26öÖRöæÇ’g&öÒ´å4D²Æö6F–öâFVÆVvFRö'6W'fF–öç3¢&röÖF6†VB&W6Væ6RÂ&–Ö'’×&÷WFRÖÆö6F–öâ&W6Væ6RæB&÷VæFVB&öBÖ6öçFW‡B&W6Væ6RâF†RöæR×6†÷BFWf–6TÆö6F–öä6öçG&öÆÆW"f—‚—2æ÷BW6VBà¢Ò†VF–ærÂÖV7W&VÖVçB×F–ÖRæB67W&7’6VÖçF–72&VÖ–âTä´äõtæâæò&VfÆV7F–öâ÷"VæFö7VÖVçFVBÖVÖ&W"wVW76–ærv2FFVBà¢Ò6GW&R6÷–W2&Vf÷&RögFW"†VFW"æB&V¦V7G2âö'6W'fVB6÷VçFW"6†ævR2”ådÄ”DDTEôEU$”äuô4EU$Vâ÷WGWBÇv—27FFW2FöÖ–6—G“ÕTå$õdTæà¢Ò&÷WFR6†V6·2ö6†ævW2÷WFFW2Â÷WBÖöb×&÷WFRÂ–æFö÷"×&÷WFRWFFW2ÂæWrÆö6F–öâ÷&öw&W72ÂÆ–fV7–6ÆRF—66öçF–çV—G’Â4D²&V–æ—F–Æ—¦F–öâÂwV–Fæ6R7F'B÷7F÷ÂFW7F–æF–öâ÷v—ö–çBÖ—6ÖF6‚æBÆö6Âö&¦V7Bö6öçFW‡B&WÆ6VÖVçB–çfÆ–FFR÷"&Æö6²F†R&–÷"ö'6W'fF–öâà¢ÒW†—7F–ær´å4D²æf–vF–öâöVF–ò6ÆÆ&6²f÷'v&F–ær&VÖ–ç2–âÆ6RâF†RFW7F&ÆR'&–FvRf÷'v&G2V6‚6ÆÆ&6²&Vf÷&R&V6÷&F–ærF†R&VBÖöæÇ’WfVçBà¢Ò&ö&R÷WGWB6öçF–ç2æòW†7BÆö6F–öâÂFW7F–æF–öâæÖRöFG&W72Â&÷WFRÖ¶W’fÇVR÷"&÷f–FW"–ÆöBâ7FFR—2&ö6W72ÖVÖ÷'’öæÇ’à¢Òö'6W'fW%ö×WFF–öåö6ÆÇ3ÓæBgVVÅöW†V7WF–öãÔôdfâF†Rö'6W'fW"6öçF–ç2æòwV–Fæ6R7F'B÷7F÷ÂFW7F–æF–öâ÷f–×WFF–öâÂG&—÷&÷WFR&WVW7BÂ6V&6‚Â&÷f–FW"Â6–×VÆFVBÔu2÷"&÷WFRÖ÷F–öâ6ÆÂà ¢2227–çF†WF–2FW7G2æB4 ¤FFVBRVæ—B66W26÷fW&–ærfÆr÷7FÆR&÷WFRv—F†÷WBö'6W'fVB4D²7F'C²ö'6W'fVB7F'B÷7F÷²çVÆÂf–2fW'7W2W‡Æ–6—BÖV×G’ÆVæ6‚7F÷3²GWÆ–6FR÷&FW&VB7F÷ö67W'&Væ6W3²FW7F–æF–öâ÷v—ö–çB&WÆ6VÖVçC²6÷VçFW"6†ævRGW&–ær6GW&S²6ÖRÖ¶W’&÷WFRWFFS²G&—÷&÷WFRö6öçFW‡B&WÆ6VÖVçC²Æö6F–öâ÷&öw&W72æBÆ–fV7–6ÆR–çfÆ–FF–öã²&ö6W72&W7F'Bõ4D²&V–æ—F–Æ—¦F–öã²Væf–Æ&ÆR†VF–ær÷&–Ö'’ÖF6ƒ²FVÆVvFRf÷'v&F–ær÷¦W&ò×WFF–öã²æBÖ—76–ærG&—÷&÷WFRf–ÂÖ6Æ÷6VB7FFW2à ¤v—D‡V"7F–öç2'Vâ³3Scƒƒ#cƒc“…Ò†‡GG3¢òöv—F‡V"æ6öÒ÷&–æ&÷w†öæSƒ’Ö6ÖBö7&ÖG&—f–ærÖ’ö7F–öç2÷'Vç2ó3Scƒƒ#cƒc“‚“¢¢¥5T44U52¢¢à¢Ò&6¶VæC¢Cs’52òd”Ã°¢ÒæG&ö–BVæ—B6öçG&7G3¢c52òd”Ã°¢ÒæG&ö–BFV'Vr²'V–ÆC¢53°¢Ò'F–f7BWÆöC¢52à ¤4’'F–f7C¢5$ÖFV'Vr×cãRã–Â'F–f7B–Bcss“sSsS&Â&6†—fRF–vW7B6†#Sc£F63cf&c†#3SC†#3c3&3c6c“sƒ†VCs#FfFf3†S3&VSs33FS#s3C#SV#C“sFà ¥F†R4’'F–f7BFöW2æ÷B6öçF–âF†RW6W"w2Æö6Â´å4D²7&VFVçF–Ç2æB—2æ÷B‡—6–6Â×FW7B×&VG’âæò‡—6–6Â&W7VÇB—26Æ–ÖVBâsbÔ5D•dRæBsbÔU„T2&VÖ–âõTââF†Rf—'7B‡—6–6Â6†V6²&VÖ–ç27FF–öæ'’ÂÇ&VG’Ö7F—fR÷&F–æ'’wV–Fæ6Rv—F‚æò–çFW&ÖVF–FRv—ö–çC²—BÖ’&÷fR&÷VæFVB&VF÷WBö–çfÆ–FF–öâ&V†f–÷"öæÇ’Âæ÷BW†V7WF–öâÖw&FRFöÖ–6—G’÷"Ö÷f–ær×G&—6ö×ÆWFVæW72à ¢22BÓƒ(	BsbÔ5D•dR&VBÖöæÇ’6æ6†÷BfV6–&–Æ—G’VF—BÂ##bÓ’Ó#  ¢222fW&F–7BæB&÷fVææ6P ¥&Wf–WvVBÖ–â6fcƒs#VFFs–“6#c#c3CV3VcfF“–FScƒCæB—G2WF†÷&—FF—fRBÓs’†æFöfbâ¢¥&VBÖöæÇ’ö'6W'fF–öæÂF–væ÷7F–2—2fV6–&ÆS²W†V7WF–öâÖw&FR7F—fR×G&—6æ6†÷B—2%D”ÂâsbÔ5D•dRæBsbÔU„T2&VÖ–âõTââ¢¢æò–×ÆVÖVçFF–öâ÷"æWr‡—6–6Âô4’52–âF†—2VF—Bà ¤BÓs’w2‡—6–6ÂcãRã‚—&VB×&÷WFR&W7VÇB7WW'6VFW2F†R†—7F÷&–6ÂBÓs‚VæF–ær7FFVÖVçB&VÆ÷s¢&6VÆ–æR#ƒ‚ÒòSSB2Âf–#ƒCrÒòsS"2ÂFVÇF³sS’Òò³“‚2Â÷&–v–æÂBæBöæRVçG&æ6Rv—ö–çB&W6W'fVBÂwV–Fæ6RVç7F'FVBæBW†V7WF–öâôdbâF†—2&÷fW27–çF†WF–2ÖV6†æ–72Âæ÷B7F—fR×G&—Æ–æVvRâBÓsrôBÓs‚ôBÓs’æBÆÂV&Æ–W"&÷VæFVBWf–FVæ6R&VÖ–â–çF7Bà ¤6öFR–ç7V7FVBBF†B4„ ¢ÒöæG&ö–Böö'V–ÆBæw&FÆRæ·G6¢¶ç6Fµ÷V“£ã"ã‚Ö†÷Ff—ƒ&ÂcãRã‚ò6öFRCrà¢ÒÖ–ä7F—f—G’æ·F¢7F'DwV–Fæ6Uv—F„vöÅö–ÂwV–FR×7FFRöÆö6F–öâ÷&÷WFRFVÆVvFW2ÂÆ–fV7–6ÆRæBW†—7F–ær—&VB&ö&Rà¢ÒÆö6F–öâô6æöæ–6ÄÆö6F–öâæ·FæBFWf–6TÆö6F–öä6öçG&öÆÆW"æ·F¢öæR×6†÷Bõ2Æö6F–öâ—2æ÷B&÷WFRÖÖF6†VB7F—fRÖ÷&–v–â6æ6†÷Bà ¥F†R¶öff–6–Â¶÷FÆ–â&VfW&Væ6R–æFW…Ò†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âò’F—7Æ—24D²cã"ã‚Ö†÷Ff—ƒ"ÂÖF6†–ærF†RFWVæFVæ7’â6÷W&6W2vW&R&VBöâ##bÓ’Ó#"âF†W6R&R&öÆÆ–ærV&Æ–2U$Ç2Âæ÷B–Ö×WF&ÆR&6†—fVB4D²Fö7VÖVçFF–öââæW‡B–×ÆVÖVçFF–öâ×W7B6ö×–ÆRv–ç7BF†RW†—7F–ær–ææVB'F–f7C²æò4D²Ww&FR÷"–æfW'&VB6–væGW&W2à ¢2227W'&VçB6öFRf–æF–æw0 ¦wV–Fæ6T7F—fV—26WB&Vf÷&R6öæf—&ÖVB4D²wV–Fæ6R7F'Bâ—B—2âT’fÆrÂæ÷BWF†÷&—FF—fR7F—fR×G&—Wf–FVæ6Râ7F—fTFW7F–æF–öäæÖV—2Æ&VÂÂæ÷Bf–æÂÖFW7F–æF–öâ–FVçF—G’â7W'&VçB6ÆÆ&6·2Ö÷7FÇ’f÷'v&BFòF†Ræf–vF–öâf–Ws²æò–Ö×WF&ÆR6æ6†÷BÂ6W76–öâWö6‚÷"–çfÆ–FF–öâ6÷VçFW'2W†—7Bà ¥F†R7W'&VçB6ö×–ÆVB&÷WFRÖ6†ævR6ÆÆ&6²–æ6ÇVFW2g&öÒ÷Fò&÷WFRÂg&öÒ÷FòÆö6F–öâæB6†ævR&V6öââV&Æ–2&VfW&Væ6R&'&Wf–FW2F†B6–væGW&Râ&W6W'fRF†R6ö×–ÆVBFVÆVvFR6–væGW&RæBW†—7F–ærT’öVF–òf÷'v&F–æs²Fòæ÷B&WÆ6RFVÆVvFW2v—F‚6W&FRö'6W'fW"F†BG&÷26ÆÆ&6·2à ¤6æöæ–6ÄÆö6F–öâ†26ö÷&F–æFW2ö67W&7’÷6÷W&6R÷F–ÖR'WBæò†VF–ær÷"&–Ö'’×&÷WFRÖF6‚â—G266†VBÖf—‚F–ÖV÷WB'VÆW2Fòæ÷BVÆ–g’â7F—fR&6VÆ–æRâæWfW"7V'7F—GWFRF†Bf—‚÷"F†R7–çF†WF–2BÓs’÷&–v–âf÷"7W'&VçB7F—fR×&÷WFR÷&–v–âà ¢222&WV—&VB&VF–6FW2æBV&Æ–24D²Wf–FVæ6P ¤d”Ä$ÄRÖVç2Fö7VÖVçFVB&VB7W&f6RÂæ÷B‡—6–6Â&VF–6FR52â%D”ÂÖVç2W6VgVÂ7W&f6W2W†—7B'WB6VÖçF–72ö6÷fW&vR÷"‡—6–6ÂWf–FVæ6R&R–æ6ö×ÆWFRâÔ•54”ärÖVç2F†R&WV—&VBwV&çFVRv2æ÷BW7F&Æ—6†VBg&öÒ–ç7V7FVBV&Æ–2Fö7VÖVçFF–öâÂæ÷BF†BæòfVæF÷"6&–Æ—G’6âW†—7Bà §Â&VF–6FRÂfW&F–7BÂWf–FVæ6RòÆ–Ö—FF–öâÀ§ÂÒÒÒÂÒÒÒÂÒÒÒÀ§Â7F—fRwV–Fæ6R7FFRÂ%D”ÂÂ´´äwV–Fæ6UÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´äwV–Fæ6Ræ‡FÖÂ’W‡÷6W2wV–FU7FFRæBG&—â&÷WFW4öäwV–FR6â&WF–â&Wf–÷W2–æf÷&ÖF–öâgFW"–çFW''WF–öã²æöâÖçVÆÂ&÷WFR÷G&—ÆöæR—2–ç7Vff–6–VçBâV&Æ–2´´äwV–FU7FFUÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âöVçVÖW&FRÔ´äwV–FU7FFRæ‡FÖÂ’vRF–Bæ÷BW‡÷6RW6&ÆRVçVÒ6VÖçF–72–â&WG&–WfVB6öçFVçBâÀ§Â7F'BöVæBö'6W'fF–öâÂd”Ä$ÄRÂ´wV–FU7FFTFVÆVvFUÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö–çFW&f6RÔ´äwV–Fæ6UôwV–FU7FFTFVÆVvFRæ‡FÖÂ’&÷f–FW27F'FVBöVæFVB6ÆÆ&6·2Ç&VG’–×ÆVÖVçFVB–ââF†—2—2&ö6W72ÖÆö6Âö'6W'fF–öâÂæ÷BGW&&ÆR4D²6W76–öâ”BâÀ§ÂWF†÷&—FF—fRGW&&ÆRG&—÷6W76–öâ”BÂÔ•54”ärÂæòFö7VÖVçFVB&VF&ÆR6W76–öâ–FVçF—G’÷&Wf—6–öâW7F&Æ—6†VBâ´åG&—6öç7G'V7F÷"74–B÷G&ç4–B&Ræ÷B&ööböb7V6‚&VF&ÆR6öçG&7BâÖvVæW&FVBWö6‡2×W7B&VÖ–âÆ&VÆÆVBÆö6ÂâÀ§Â7W'&VçBf–æÂB&VF÷WBÂd”Ä$ÄRÂ´´åG&—Ò†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´åG&—æ‡FÖÂ’W‡÷6W2vöÂâ÷&–v–æÂÔB&W6W'fF–öâFF—F–öæÆÇ’æVVG26÷–VBÆVæ6‚Öæ–fW7BæB6öçF–çV÷W2ö'6W'fVB6W76–öã²æÖRWVÆ—G’—2–ç7Vff–6–VçBâÀ§ÂW†—7F–ær&VÖ–æ–ær7F÷2æB÷&FW"Â%D”ÂÂ´åG&—W‡÷6W2f–2æB76VEf–2‚’âV&Æ–2FW67&—F–öç2Fòæ÷B6WGFÆRv†WF†W"f–26‡&–æ·2ÂçVÆÂÖVç2V×G’Â÷"GWÆ–6FRö67W'&Væ6R&V6öæ6–Æ–F–öââæWfW"7V'G&7B6WBöbô’”G2÷"6÷'B7F÷2âÀ§Â7W'&VçB&÷WFR÷&öw&W72Æ–æVvRÂ%D”ÂÂ´´å&÷WFUÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´å&÷WFRæ‡FÖÂ’†2çVÆÆ&ÆRG&¶W’Â÷F–öç2æBF÷FÇ2â&÷WFRÖ6†ævR÷WFFR6ÆÆ&6·2†VÇ–çfÆ–FFRâG&¶W’—2æ÷BG&ç67F–öâ&Wf—6–öâÂG&ff–2F–ÖW7F×÷"&ööbF†B×WF&ÆR6öçFVçG2F–Bæ÷B6†ævRâÀ§Â7W'&VçB&–Ö'’×&÷WFRÖF6†VB÷6—F–öâÂd”Ä$ÄRÂ´´äwV–FUôÆö6F–öåÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´äwV–FUôÆö6F–öâæ‡FÖÂ’7WÆ–W2w4÷&–v–âöw4ÖF6†VBæBÆö6F–öäf÷%&–Ö'•&÷WFS²w4ÖF6†VBÖ’WVÂ&ru2v†Vâæò&÷WFRW†—7G2â&WV—&R7F—fR×7FFR6öçFW‡BæB&–Ö'’×&÷WFRÆö6F–öã²WVÆ—G’öb6ö÷&F–æFW2—2æ÷BÖÖÖF6‚&ööbâÀ§Â†VF–ærÂÖV7W&VÖVçBvRæB67W&7’VÆ–f–6F–öâÂÔ•54”ärÂ&WG&–WfVB´´äu4FFÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´äu4FFæ‡FÖÂ’vRW‡÷6W2æòW6&ÆRÖVÖ&W"6VÖçF–72âFòæ÷BwVW72Væ—G2ÂF–ÖW7F×6Æö6²Â&V&–ærfÆ–F—G’÷"V&Æ–2vWGFW'2â7FF–öæ'’†VF–ær6â&RVæ¶æ÷vââÀ§Â&öB6öçFW‡BÂ%D”ÂÂ´´äÆö6F–öåÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´äÆö6F–öâæ‡FÖÂ’W‡÷6W2´DT2÷2æB&öBöf6–Æ—G’÷G&ff–2f–VÆG2âG&ff–27VVB—2æ÷BfV†–6ÆR7VVBâ6öç7G'V7F÷"Æ–æ²÷öÇ’–æF–6W2&Ræ÷BW7F&Æ—6†VB&VF&ÆRV&Æ–2&÷W'F–W2âÀ§ÂFöÖ–2G&—÷&÷WFRöÆö6F–öâ6æ6†÷BÂÔ•54”ärÂÖ–â×F‡&VB6ÆÆ&6²FVÆ—fW'’—2Fö7VÖVçFVBÂ'WBæò7&÷72Öö&¦V7BG&ç67F–öâÂÆö6²ÂFöÖ–26æ6†÷B÷"6ö×&RÖæB×7vwV&çFVRv2f÷VæBâ7F&ÆR6÷VçFW'2Fòæ÷BW7F&Æ—6‚4D²FöÖ–6—G’âÀ§Â6ö×ÆWFR&Wf—6–öâæ÷F–f–6F–öâÂ%D”ÂÂ&÷WFR6†V6¶–ærö6†ævR÷WFFRæBÆö6F–öâ6ÆÆ&6·2W†—7C²æòV&Æ–2&ööbF†BWfW'’FW7F–æF–öâ÷7F÷VF—B÷"–çFW&æÂ&Wf—6–öâ—26W&FVÇ’æ÷F–f–VBâçVÆÇ2Âö'6W'fF–öâv2æBVæW‡Æ–æVB6†ævW2–çfÆ–FFRâÀ§Â6ÖRÖ6öçFW‡B&VÖ–æ–ær&6VÆ–æRÂÔ•54”ärÂæò&ööbF†B7W'&VçB×G&—&VÖ–æ–ærF÷FÇ2æBæWvÇ’&WVW7FVB&÷WFR6†&RG&ff–2ö6öçFW‡BâgVÆÂ&÷WFRF÷FÇ2–æ6ÇVFRÇ&VG’G&fW'6VB÷'F–öç2âÖWF†öBæÖW2ÆöæR6ææ÷BVÆ–g’&VÖ–æ–ær×&÷WFR6Æ7VÆF–öç2âÀ ¤FF—F–öæÂ6÷W&6R6öç7G&–çG3 ¢Ò´Æö6F–öäwV–FTFVÆVvFUÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö–çFW&f6RÔ´äwV–Fæ6UôÆö6F–öäwV–FTFVÆVvFRæ‡FÖÂ’FW67&–&W26ÆÆ&6·2v†Vâ–æf÷&ÖF–öâ6†ævW2æB&WW6RöbVæ6†ævVB7V&ö&¦V7G3¢6÷’66Æ"ö'6W'fF–öç2–ÖÖVF–FVÇ’Âæ÷B×WF&ÆR&VfW&Væ6W2à¢Ò´´äwV–FUõ&÷WFUÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´äwV–FUõ&÷WFRæ‡FÖÂ’æBµ&÷WFTwV–FTFVÆVvFUÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö–çFW&f6RÔ´äwV–Fæ6Uõ&÷WFTwV–FTFVÆVvFRæ‡FÖÂ’7WÇ’ÖæWWfW"wV–Fæ6RÂæ÷B6ö×ÆWFR&VÖ–æ–ær×7F÷÷6W76–öâ–FVçF—G’6öçG&7Bà¢Ò´´åô•Ò†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´åô’æ‡FÖÂ’Fö7VÖVçG2÷6—F–öâÂö”–BÂ'fÆræBÆ–æ´f–ÇFW%G—Râ&W6W'fRfÇVW2öçVÆÇ3²6÷’6öç7G'V7F÷"FöW2æ÷BW7F&Æ—6‚FVW–Ö×WF&ÆR6æ6†÷Bà¢Ò´´å&÷WFT6öæf–wW&F–öåÒ†‡GG3¢òöFWfVÆ÷W'2æ¶¶öÖö&–Æ—G’æ6öÒ÷&VfW&Væ6RöæG&ö–B×&VbÖ¶÷FÆ–âö6Æ72Ô´å&÷WFT6öæf–wW&F–öâæ‡FÖÂ’–æ6ÇVFW2fV†–6ÆRögVVÂô†’×72öF–ÖVç6–öç2÷W6vRâV&Æ–2F&ÆW26öçF–âæÖ–ær÷G—R–æ6öç6—7FVæ6–W3²G—VB66W72×W7B&R6†V6¶VBv–ç7BF†R–ææVB'F–f7BÂæ÷B&W—&VB'’&VfÆV7F–öâwVW76W2à¢Ò´äwV–Fæ6RÆö6F–öäwV–FR÷&÷WFTwV–FRG—R6öÇVÖç2&R–æ6öç6—7FVçBv—F‚F†V—"FW67&—F–öç2ö7W'&VçBG—VB6ÆÆ&6·2âW6RÇ&VG’6ö×–ÆVB6ÆÆ&6²G—W22Wf–FVæ6Röbf–Æ&–Æ—G’Âæ÷BF†÷6RW'&öæV÷W26öÇVÖç2à¢ÒwV–FU7FFTFVÆVvFR–æ6ÇVFW2&÷WFRÖFFWFFW2WfVâv—F†÷WBvVöÖWG'’6†ævRâVæ6†ævVBvVöÖWG'’öö&¦V7B–FVçF—G’6ææ÷B&W6W'fR6æ6†÷Bà ¢222Ö–æ–×VÒö'6W'fF–öæÂ6æ6†÷B†FW6–vâöæÇ’ ¤FWf–6RÖÖVÖ÷'’&V6÷&BöæÇ“²æ÷BæWrv—&R66†VÖÂ&÷f–FW"ÂW†V7WF–öâFö¶Vâ÷"W'6—7FVçBG&—†—7F÷'“  §Âw&÷WÂÖ–æ–×VÒf–VÆG2æBÖVæ–ærÀ§ÂÒÒÒÂÒÒÒÀ§Â&÷fVææ6RÂ4D²ö'V–ÆC²Æö6Â&ö6W72÷6W76–öâWö6‡3²ö'6W'fVB7F'BöVæC²&rwV–FR7FFRÇW2v†WF†W"—G26VÖçF–72&RVÆ–f–VC²Æö6ÂwV–Fæ6R÷G&—–FVçF—G’Fö¶Vç2âÀ§Â6GW&R'&6¶WBÂÖöæ÷Föæ–2&Vv–âöVæC²Æ–fV7–6ÆRWö6ƒ²6ÆÆ&6²6WVVæ6RæB&÷WFR÷&öw&W726÷VçFW'2&Vf÷&RögFW#²ö'6W'fF–öâv2æB–çfÆ–FF–öâ&V6öç2âÀ§ÂFW7F–æF–öâ÷7F÷2Â÷&–v–æÂÆVæ6‚Öæ–fW7BæB7W'&VçBvöÂ66Æ"6÷–W3²÷&FW&VBf–2æB76VEf–2ö'6W'fF–öç2ÂW‡Æ–6—BçVÆÂfÆw2æBö67W'&Væ6R÷6—F–öç3²&VÖ–æ–ærÖ÷&FW"VÆ–f–6F–öâTä¾¹ïkh‘éì¶»§q«^tÉ•µ…¥¹¥¹œÍÑ½ÁÌ­É•Ù¥Í¥½¹Ìì½É¥¥¸Í…µÁ±”­É•Ù¥Í¥½¸°¡•…‘¥¹œ½µ…Àµµ…Ñ ½…ÉÉ¥…•İ…äì½ÁÑ¥½¹Ì½Ù•¡¥±”É•Ù¥Í¥½¹ÌìÉ½ÕÑ”±¥¹•…”ğ)ğè	…Í•±¥¹•I½ÕÑ•Ù¥‘•¹”ğ‘¥•ÍĞì‰…Í•±¥¹”É½ÕÑ”%½É•Ù¥Í¥½¸ì½µÁ…É¥Í½¸•¹•É…Ñ¥½¸ì½µÁ±•Ñ”É•µ…¥¹¥¹œµÉ½ÕÑ”Ñ½Ñ…±Ìì‘•½‘•Á…Ñ ½±•Ìì‘•ÍÑ¥¹…Ñ¥½¸½ÍÑ½ÁÌÁÉ½½˜ì½É¥¥¸½½ÁÑ¥½¹Ì½½¹Ñ•áĞìÍ½ÕÉ”½½µÁÕÑ…Ñ¥½¸Ñ¥µ”…¹É•ÑÉ¥•Ù…°¥¹Ñ•ÉÙ…°ìÅÕ…±¥™¥•…ÕÑ¡½É¥Ñä½Á½±¥äÉ•™•É•¹•Ìì•áÁ¥Éäğ)ğXèY¥…I½ÕÑ•Ù¥‘•¹”ğM…µ”½•¹•É…Ñ¥½¸½½¹Ñ•áĞìĞÍÑ…Ñ¥½¸¥¹…É¹…Ñ¥½¸½¥‘•¹Ñ¥Ñä½•¹ÑÉ…¹”½…ÁÁÉ½… É•Ù¥Í¥½¹Ìì¥¹Í•ÉÑ¥½¸¥¹‘•àìÁÉ•Í•ÉÙ•É•µ…¥¹¥¹œÍÑ½ÁÌ½ì½¹¹•Ñ•¥¹É•ÍÌ½Í•ÉÙ¥”½•É•ÍÌÁ…Ñ ÁÉ½½˜ì½µÁ±•Ñ”Ñ½Ñ…±Ì…¹ÁÉ”µ™Õ•°ÁÉ•™¥àì½İ¸É•ÍÁ½¹Í”½Ñ¥µ”½•áÁ¥Éäğ)ğè½µÁ…É¥Í½¹½¹Ñ•áĞğÁÉ½Ù¥‘•È½ÁÉ½‘ÕĞ½A$½‘•½‘•È½ÁÉ½™¥±”Ù•ÉÍ¥½¹ÌìÉ½ÕÑ¥¹œ•¹¥¹”½µ…ÀÙ•ÉÍ¥½¸½ÈÅÕ…±¥™¥••ÅÕ¥Ù…±•¹”•ÉÑ¥™¥…Ñ”ìÑÉ…™™¥Œµ½‘”½‘…Ñ…Í•Ğ½µ½‘•°½½¹Ñ•áĞ•ÉÑ¥™¥…Ñ”ì½µµ½¸‘•Á…ÉÑÕÉ”•Á½ ì…±°•™™•Ñ¥Ù”É½ÕÑ”½ÁÑ¥½¹ÌìÙ•¡¥±”½¡•…‘¥¹œì¹Õµ•É¥…°µÕ¹¥Ğ½É½Õ¹‘¥¹œÁ½±¥äğ)ğDè•Ñ½ÕÉÍÍ•ÍÍµ•¹Ğğ¥µµÕÑ…‰±”½X½É•™•É•¹•Ìì…ÁÁ±¥…‰¥±¥Ñäì½µÁ…É¥Í½¸ÍÑ…ÑÕÌì•Ù¥‘•¹”ÍÑ…ÑÕÌ­É•…Í½¸½‘•ÌìÍ¥¹•‘¥…¹½ÍÑ¥Œ‘•±Ñ…ÌìÅÕ…±¥™¥••ÍÑ¥µ…Ñ”½¥¹Ñ•ÉÙ…±Ì¥˜Á•Éµ¥ÑÑ•ì•Ù…±Õ…Ñ¥½¸Ñ¥µ”½‘•…‘±¥¹”ì‘•Á•¹‘•¹ä…¹É•ÅÕ•ÍĞÉ•Ù¥Í¥½¸Í•Ğğ)ğ	Õ¹‘±”ğDÁ±ÕÌ¥¹‘•Á•¹‘•¹ĞÄ½Ì½Ğ½Ô•Ù¥‘•¹”°…¹‘¥‘…Ñ”½Ù•É…”½É…¹­¥¹œ½É•ÅÕ•ÍĞÉ•Ù¥Í¥½¹Ì…¹™ÕÑÕÉ”±½…°½¹Í•¹Ğ‰¥¹‘¥¹œğ()ÕÑ¡½É¥Ñä½µ•Ì™É½´…¸…ÁÁÉ½Ù•É•¥ÍÑÉä½ÕÑÍ¥‘”Ñ¡”Õ¹ÑÉÕÍÑ•Á…å±½…¸M•±˜µ‘•±…É•YI%%°ÁÉ½™¥±”%Ì°É½ÕÑ”¡…Í¡•Ì°ÕÍ•ÈÑ•áĞ…¹µ½‘•°½İ•ˆÍÕµµ…É¥•Ì…¹¹½ĞÉ•¥ÍÑ•È…ÕÑ¡½É¥Ñä¸Q•ÍĞÁÉ½™¥±•Ì…É”•áÁ±¥¥Ğ¥¹©•Ñ•™¥áÑÕÉ•Ìì¹¼É½ÕÑ”ÑÉ…¹ÍÁ½ÉĞ½È±¥Ù”É•¥ÍÑÉä…‘µ¥ÍÍ¥½¸‰•±½¹Ì¥¸Øµ¸((ŒŒ€Ğ¸	…Í•±¥¹”¥‘•¹Ñ¥Ñä…¹…ÁÁ±¥…‰¥±¥Ñä()¥ÌÑ¡”…ÑÕ…°ÕÉÉ•¹Ğ±½…°Õ¥‘…¹”Í¹…ÁÍ¡½Ğ¸¥Ì„™É•Í °ÅÕ…±¥™¥••ÍÑ¥µ…Ñ”½˜Ñ¡”€¨©É•µ…¥¹¥¹œ…Ñ¥Ù”É½ÕÑ”¨¨°™É½´Ñ¡”ÕÉÉ•¹Ğ½É¥¥¸Ñ¡É½Õ …±°Õ¹Ù¥Í¥Ñ••á¥ÍÑ¥¹œÍÑ½ÁÌÑ¼°¹½ĞÑ¡”ÑÉ¥ÀÌ½É¥¥¹…°™Õ±°±•¹Ñ ¸()¹•İ±ä½µÁÕÑ•É½ÕÑ”Ñ¼Ñ¡”Í…µ”‘•ÍÑ¥¹…Ñ¥½¸¥Ì¹½Ğ…ÕÑ½µ…Ñ¥…±±äè¥Ğµ…äÍ•±•Ğ…¹½Ñ¡•ÈÉ½…½Á…Ñ ¸I•ÅÕ¥É”…¸…ÕÑ¡½É¥Ñ…Ñ¥Ù”…Ñ¥Ù”µÉ½ÕÑ”±¥¹•…”½Á…Ñ µÁÉ•Í•ÉÙ…Ñ¥½¸½ÈÅÕ…±¥™¥•É•µ…¥¹¥¹œµÉ½ÕÑ”•ÅÕ¥Ù…±•¹”ÁÉ½½˜¸%˜½¹±ä„¹•İ±ä½ÁÑ¥µ¥é•‰…Í•±¥¹”¥Ì…Ù…¥±…‰±”°±…ÍÍ¥™äUII9Q}I=UQ}	M1%9}U9AI=Y8¸I•‰…Í•±¥¹¥¹œÉ•ÅÕ¥É•Ì„Í•Á…É…Ñ•±ä…•ÁÑ•…Ñ¥Ù”É•É½ÕÑ”…¹¹•Üì¹¼Í¥±•¹ĞÉ•Á±…•µ•¹Ğ¸()ğQÉ¥ÀÍÑ…Ñ”ğQ=UH…ÁÁ±¥…‰¥±¥ÑäğÙ¥‘•¹”€¼Ù…±Õ”ğ)ğ´´µğ´´µğ´´µğ)ğA½Í¥Ñ¥Ù•±ä½¹™¥Éµ•¹¼…Ñ¥Ù”ÑÉ¥Àğ9=Q}AA1%	1ğU9YI%%ì¹Õµ•É¥ŒÙ…±Õ”¹Õ±°°¹•Ù•Èé•É¼ğ)ğÑ¥Ù”ÑÉ¥À‰ÕĞ½…‰Í•¹Ğ°ÍÑ…±”½ÈÕ¹ÍÕÁÁ½ÉÑ•ğAA1%	1ğU9-9=]8½U9YI%%ğ)ğÑ¥Ù”µÍÑ…Ñ”½‰Í•ÉÙ…Ñ¥½¸µ¥ÍÍ¥¹œ½…µ‰¥Õ½ÕÌğU9-9=]8ğU9-9=]8½U9YI%%°¹½Ğ9=Q}AA1%	1ğ)ğÑ¥Ù”Ù…±¥½µÁ…É…‰±”Á…¥ÈğAA1%	1ğÙ…±Õ…Ñ”É•µ…¥¹¥¹œ…Ñ•Ìì•á¥ÍÑ•¹”…±½¹”¥Ì¥¹ÍÕ™™¥¥•¹Ğğ()9¼…Ñ¥Ù”Á±ÕÌ…¸•áÁ±¥¥Ğ‘•Ñ½ÕÈÉ•ÅÕ•ÍĞÉ•ÅÕ¥É•Ì±…É¥™¥…Ñ¥½¸°¹½Ğ„™…‰É¥…Ñ•‰…Í•±¥¹”¸9•Ù•ÈÍÕ‰ÑÉ…Ğ…¸½±-9M,É•µ…¥¹¥¹œQ½È½É¥¥¹…°µÑÉ¥ÀÑ½Ñ…°™É½´„™É•Í IMPÙ¥„Ñ½Ñ…°¸((ŒŒ€Ô¸Y¥„É½ÕÑ”…¹‘•ÍÑ¥¹…Ñ¥½¸µÁÉ•Í•ÉÙ…Ñ¥½¸ÁÉ½½˜()5¥¹¥µÕ´™É½é•¸Á±…¸è¥¹Í•ÉĞ™Õ•°…ÌÑ¡”€¨©¹•áĞÍÑ½À¨¨°Ñ¡•¸É•Ñ…¥¸•Ù•ÉäÉ•µ…¥¹¥¹œ½É¥¥¹…°ÍÑ½À¥¸•á…Ğ½É‘•È°Ñ¡•¸Ñ¡”½É¥¥¹…°¸•¹•É…°¥¹Í•ÉÑ¥½¸½É•½É‘•É¥¹œ½ÍÑ½ÀÉ•µ½Ù…°¥Ì½ÕÑÍ¥‘”Ñ¡”µ¥¹¥µÕ´Í±¥”¸MÑ½À½Õ¹Ğ½ÁÉ½Ù¥‘•È±¥µ¥ÑÌµÕÍĞ‰”¡•­•‰ä„™ÕÑÕÉ”…‘…ÁÑ•Èì¥¹…‰¥±¥ÑäÑ¼É•ÁÉ•Í•¹ĞÑ¡”Á±…¸‰±½­Ì¥Ğ°¹•Ù•ÈÑÉÕ¹…Ñ•Ì¥Ğ¸()XµÕÍĞ‰”„½µÁ±•Ñ”½¹¹•Ñ•É½ÕÑ”?ŠIOŠIÉ•µ…¥¹¥¹œµÍÑ½ÁÏŠI¸Q¡”Ù¥„Ñ…É•Ğ¥ÌĞÌÅÕ…±¥™¥•Ù•¡¥±”•¹ÑÉ…¹”İ¥Ñ ÍÑ…Ñ¥½¸¥¹…É¹…Ñ¥½¸°…•ÍÌÁ½¥¹Ğ…¹‘¥É•Ñ¥½¸‰¥¹‘¥¹œì¹•Ù•ÈÑ¡”ÍÑ…Ñ¥½¸½A=$•¹ÑÉ½¥‰ä…ÍÍÕµÁÑ¥½¸¸Q¡”Í•ÉÙ¥”…•ÍÌ…¹±•…°•É•ÍÌ½½¹Ñ¥¹Õ…Ñ¥½¸…™Ñ•ÈÉ•™Õ•±±¥¹œµÕÍĞ…±Í¼‰”•Ù¥‘•¹•¸É½ÕÑ”Á…ÍÍ¥¹œÑ¡”™É½¹Ñ…”É½…¥Ì¥¹ÍÕ™™¥¥•¹Ğ¸U¹­¹½İ¸•á¥Ğ½¹¹•Ñ¥Ù¥ÑäÉ•µ…¥¹Ì=A8•Ù•¸İ¥Ñ ÅÕ…±¥™¥•¥¹É•ÍÌ¸()•ÍÑ¥¹…Ñ¥½¸ÁÉ½½˜½µÁ…É•Ìè(´Í…µ”¹…µ•ÍÁ…”µÅÕ…±¥™¥•‘•ÍÑ¥¹…Ñ¥½¸ÍÕ‰©•Ğ…¹É•Ù¥Í¥½¸ì(´Í…µ”½É¥¥¹…°™¥¹…°…ÉÉ¥Ù…°Ñ…É•Ğ½•¹ÑÉ…¹”°‘¥É•Ñ•…ÁÁÉ½… …¹•áÁ±¥¥Ğ…•ÍÌ½¹ÍÑÉ…¥¹ÑÌì(´…ÕÑ¡½É¥Ñ…Ñ¥Ù”É•ÅÕ•ÍĞµÑ¼µÉ•ÍÁ½¹Í”Í¹…ÁÁ¥¹œ½Ñ…É•Ğ‰¥¹‘¥¹œì(´…±°É•µ…¥¹¥¹œÍÑ½ÁÌ°É½±•Ì½½É‘•È…¹É½ÕÑ”µÁÉ½É•ÍÌÉ•Ù¥Í¥½¸ì(´XÌÑ•Éµ¥¹…°±•œ…ÑÕ…±±äÉ•…¡•ÌÑ¡…ĞÑ…É•Ğ¸()M…µ”Á±…”¹…µ”°™…¥±¥Ñä%°…‘‘É•ÍÌ½È¹•…É‰ä½½É‘¥¹…Ñ•Ì…±½¹”…¹¹½ĞÁÉ½Ù”¥‘•¹Ñ¥…°…ÉÉ¥Ù…°¸‘¥™™•É•¹Ğ•¹ÑÉ…¹”½½ÁÁ½Í¥Ñ”…ÉÉ¥…•İ…ä¥Ì=91%PÕ¹±•ÍÌ…¸…ÁÁÉ½Ù••ÅÕ¥Ù…±•¹”•ÉÑ¥™¥…Ñ”•áÁ±¥¥Ñ±ä½Ù•ÉÌÑ¡”½É¥¥¹…°…ÉÉ¥Ù…°½¹ÍÑÉ…¥¹ÑÌ¸9¼‘¥ÍÑ…¹”Ñ½±•É…¹”¥Ì¥¹Ù•¹Ñ•¸%±±•…°TµÑÕÉ¸°¥¹…•ÍÍ¥‰±”…ÉÉ¥…•İ…ä°‘¥Í½¹¹•Ñ•Í•Ñ¥½¹Ì½ÈÕ¹­¹½İ¸Ñ•Éµ¥¹…°…•ÍÌ‰±½¬ÅÕ…±¥™¥…Ñ¥½¸¸()=¹”½µÁ±•Ñ”ÅÕ…±¥™¥•Ù¥„É½ÕÑ”¥ÌÑ¡”¡½Í•¸µ¥¹¥µÕ´¸%¹‘•Á•¹‘•¹Ñ±ä…‘‘¥¹œ?ŠIL…¹OŠIÉ•ÅÕ•ÍÑÌ¥Ì9=PÍÕÁÁ½ÉÑ•è¥Ğ…¸±½Í”…ÉÉ¥Ù…°¡•…‘¥¹œ°½¹¹•Ñ½È‘¥ÍÑ…¹”°‘½İ¹ÍÑÉ•…´‘•Á…ÉÑÕÉ”Ñ¥µ”°ÍÑ½ÁÌ…¹ÑÉ…™™¥Œ½¡•É•¹”¸ÕÑÕÉ”ÍÑ¥Ñ¡¥¹œÉ•ÅÕ¥É•Ì„Í•Á…É…Ñ”Ñ•µÁ½É…°½Ñ½Á½±½¥…°½µÁ½Í¥Ñ¥½¸ÅÕ…±¥™¥…Ñ¥½¸¸((ŒŒ€Ø¸M…µ”µ½¹Ñ•áĞÉ•ÅÕ¥É•µ•¹Ğ()…¹•Ù•Éä…¹‘¥‘…Ñ”XµÕÍĞÍ¡…É”…¹Ñ¡”Í…µ”½É¥¥¸É•Ù¥Í¥½¸…¹‘•Á…ÉÑÕÉ”•Á½ ¸á…Ğ•™™•Ñ¥Ù”½ÁÑ¥½¸‰¥¹‘¥¹œ¥¹±Õ‘•ÌÁÉ¥½É¥Ñä°ÑÉ…™™¥Œµ½‘”°Ñ½±°½¡¥¡İ…ä½…Ù½¥Í•ÑÑ¥¹Ì°É½…µ•Ù•¹Ğ¡…¹‘±¥¹œ°Ù•¡¥±”ÑåÁ”½É•ÍÑÉ¥Ñ¥½¹Ì½™Õ•°½!¤µA…ÍÌ°¡•…‘¥¹œ…¹µ…Àµµ…Ñ °…±Ñ•É¹…Ñ¥Ù•ÌÍ•±•Ñ¥½¸…¹ÁÉ½Ù¥‘•È½µ½‘•°½µ…ÀÙ•ÉÍ¥½¹Ì¸I•Í½±Ù”‘½Õµ•¹Ñ•‘•™…Õ±ÑÌ•áÁ±¥¥Ñ±äÕ¹‘•È„ÅÕ…±¥™¥•Ù•ÉÍ¥½¸ì½µ¥ÑÑ•½Õ¹ÁÉ½Ù•¸‘•™…Õ±ÑÌ…¹¹½Ğ•ÍÑ…‰±¥Í •ÅÕ…±¥Ñä¸ÅÕ…°É•ÅÕ•ÍĞ)M=8…±½¹”‘½•Ì¹½ĞÁÉ½Ù”Ñ¡”ÁÉ½Ù¥‘•È…ÁÁ±¥•Ñ¡”Í•ÑÑ¥¹Ì¸()½Xµ…äÑÉ…Ù•ÉÍ”‘¥™™•É•¹ĞÉ½…‘Ì…¹É•… Í•µ•¹ÑÌ…Ğ‘¥™™•É•¹ĞÑ¥µ•Ì¸M…µ”½¹Ñ•áĞµ•…¹Ì„ÅÕ…±¥™¥•½µµ½¸ÑÉ…™™¥Œ‘…Ñ…Í•Ğ½µ½‘•°…¹‘•Á…ÉÑÕÉ”Í•µ…¹Ñ¥Ì°¹½Ğ¥‘•¹Ñ¥…°Í•µ•¹Ğ…ÉÉ¥Ù…°Ñ¥µ•Ì¸Ñ¥µ”µ‘•Á•¹‘•¹Ğµ½‘•°µÕÍĞ½¹Í¥ÍÑ•¹Ñ±äÁÉ½Á……Ñ”•… É½ÕÑ”ÌÑÉ…Ù•°Ñ¥µ”¸¥™™•É•¹ĞÑÉ…™™¥ŒÍ¹…ÁÍ¡½ÑÌ…É”%9=5AI	1Õ¹±•ÍÌ„Í•Á…É…Ñ•±ä…ÁÁÉ½Ù••ÅÕ¥Ù…±•¹”Á½±¥äÁÉ½Ù•Ì½Ù•É…”ì¹½¹”¥Ì…ÁÁÉ½Ù•¹½Ü¸M¥µÕ±Ñ…¹•½ÕÌ…±±Ì°Í¥µ¥±…ÈÑÉ…™™¥ŒÍÁ••‘Ì½ÈÍ¡½ÉĞ•±…ÁÍ•¥¹Ñ•ÉÙ…±Ì…É”¥¹ÍÕ™™¥¥•¹Ğ¸()QÉ…¹ÍÁ½ÉĞÉ•ÅÕ•ÍĞÍÑ…ÉĞ½™¥¹¥Í …¹É•ÑÉ¥•Ù…°Ñ¥µ”…É”É•½É‘•Í•Á…É…Ñ•±ä™É½´ÁÉ½Ù¥‘•È½µÁÕÑ…Ñ¥½¸½Í½ÕÉ”Ñ¥µ”¸¼¹½ĞÉ•±…‰•°É•ÑÉ¥•Ù…°…ÌÑÉ…™™¥ŒµÍ½ÕÉ”Ñ¥µ”¸9¼¹Õµ•É¥ŒÉ•ÅÕ•ÍĞÍ­•Ü°ÑÉ…™™¥ŒÑ½±•É…¹”°QQ0½Èµ…ÀµÍ¹…ÀÑ¡É•Í¡½±¥Ì…ÁÁÉ½Ù•¸((ŒŒ€Ü¸Q½Ñ…±Ì°…É¥Ñ¡µ•Ñ¥Œ…¹Õ¹•ÉÑ…¥¹Ñä()¹Ñ½Ñ…±}Í•½¹‘Ì€¼¹Ñ½Ñ…±}µ•Ñ•ÉÌ½Ù•ÈÑ¡”½µÁ±•Ñ”€¨©É•µ…¥¹¥¹œ¨¨…Ñ¥Ù”‰…Í•±¥¹”<Ñ¡É½Õ É•µ…¥¹¥¹œÍÑ½ÁÌÑ¼¸)X¹Ñ½Ñ…±}Í•½¹‘Ì€¼X¹Ñ½Ñ…±}µ•Ñ•ÉÌ½Ù•ÈÑ¡”½µÁ±•Ñ”½ÉÉ•ÍÁ½¹‘¥¹œÁ±…¸¥¹±Õ‘¥¹œL…¹½¹Ñ¥¹Õ…Ñ¥½¸Ñ¼¸)	½Ñ ÕÍ”Ñ¡”Í…µ”ÅÕ…±¥™¥•ÁÉ½Ù¥‘•È‘É¥Ù¥¹œµ‘ÕÉ…Ñ¥½¸½‘¥ÍÑ…¹”Í•µ…¹Ñ¥Ì°Õ¹¥ÑÌ°ÁÉ•¥Í¥½¸…¹É½Õ¹‘¥¹œ¸I•ÅÕ¥É”ÍÕ•ÍÍ™Õ°½µÁ±•Ñ”É½ÕÑ”É•ÍÕ±ÑÌ…¹½É‘•É•½¹¹•Ñ•±•Ìİ¥Ñ É•½¹¥±•Ñ½Ñ…±ÌÕ¹‘•È„‘½Õµ•¹Ñ•É½Õ¹‘¥¹œÁ½±¥ä¸5¥ÍÍ¥¹œÍ•Ñ¥½¹Ì¹••ÍÍ…Éä™½ÈÁÉ•Í•ÉÙ…Ñ¥½¸½…•ÍÌÁÉ½½˜…¹¹½Ğ‰”¥¹™•ÉÉ•™É½´ÍÕµµ…ÉäÍÕ•ÍÌ¸()UÍ”•á…ĞÍ…™”…É¥Ñ¡µ•Ñ¥Œ…™Ñ•ÈÙ…±¥‘…Ñ¥½¸ìÉ•©•Ğ9…8°¥¹™¥¹¥Ñä°¹•…Ñ¥Ù”¥¹ÁÕĞÑ½Ñ…±Ì°½Ù•É™±½Ü°Õ¹¥ÑÌµ¥Íµ…Ñ …¹Õ¹‘½Õµ•¹Ñ•É½Õ¹‘¥¹œ‘¥ÍÉ•Á…¹ä¸i•É¼¥¹ÁÕĞ±•Ì…É”Á•Éµ¥ÑÑ•½¹±äİ¥Ñ •áÁ±¥¥ĞÅÕ…±¥™¥•é•É¼µ±•¹Ñ ½¼µ±½…Ñ¥½¸Í•µ…¹Ñ¥Ììµ¥ÍÍ¥¹œ¥Ì¹•Ù•Èé•É¼¸()‘•Ñ½ÕÉ}Í•½¹‘Ì€ôX¹Ñ½Ñ…±}Í•½¹‘Ì€´¹Ñ½Ñ…±}Í•½¹‘Ì)‘•Ñ½ÕÉ}‘¥ÍÑ…¹•}´€ôX¹Ñ½Ñ…±}µ•Ñ•ÉÌ€´¹Ñ½Ñ…±}µ•Ñ•ÉÌ()Á½¥¹Ğ‘•±Ñ„¥Ì„½¹‘¥Ñ¥½¹…°É½ÕÑ”•ÍÑ¥µ…Ñ”°¹½Ğ„ÁÉ½µ¥Í”½˜É•…°µİ½É±‘•±…ä¸I•Ñ…¥¸Í•½¹‘Ì…¹µ•Ñ•ÉÌÍ•Á…É…Ñ•±ä¸EÕ•Õ”°Í•ÉÙ¥”‘İ•±°°Á…É­¥¹œ…¹É•™Õ•±±¥¹œ…É”¹½ĞÍ¥±•¹Ñ±ä…‘‘•Ñ¼½È¡¥‘‘•¸¥¸‘É¥Ù¥¹œÑ½Ñ…±Ì¸‘É¥Ù”µ½¹±ä½Õ¹Ñ•É™…ÑÕ…°¥Ì±…‰•±±•…ÌÍÕ ¸I•…°•±…ÁÍ•…ÉÉ¥Ù…°‘•±…ä°¥¹±Õ‘¥¹œ‘İ•±°µ¥¹‘Õ•‘½İ¹ÍÑÉ•…´ÑÉ…™™¥Œ¡…¹•Ì°É•ÅÕ¥É•Ì„Í•Á…É…Ñ•±äÅÕ…±¥™¥•µ½‘•°…¹Í•ÉÙ¥”µÑ¥µ”•Ù¥‘•¹”ì¥Ğ¥Ì=A8¸()%˜•¥Ñ¡•ÈÍ¥¹•‘•±Ñ„¥Ì¹•…Ñ¥Ù”èÉ•Ñ…¥¸¥Ğ½¹±ä¥¸Í…¹¥Ñ¥é•‘¥…¹½ÍÑ¥Ì°Í•Ğ9Q%Y}1Q}IY%]}IEU%I…¹U9YI%%ì¹¼é•É¼±…µÀ°Í…Ù¥¹Ì±…¥´°Á½Í¥Ñ¥Ù”É…¹­¥¹œ½È…ÕÑ½µ…Ñ¥Œ…‰Í½±ÕÑ”Ù…±Õ”¸¹•…Ñ¥Ù”‘¥ÍÑ…¹”İ¥Ñ Á½Í¥Ñ¥Ù”Ñ¥µ”µ…ä‰”Á±…ÕÍ¥‰±”Õ¹‘•ÈÉ½ÕÑ¥¹œ½‰©•Ñ¥Ù•Ì…¹¥Ì¹½Ğ‰ä¥ÑÍ•±˜ÁÉ½½˜½˜ÁÉ½Ù¥‘•È™É…Õ½½¹™±¥Ğ¸I•ÅÕ•Éä„½µÁ±•Ñ”¹•ÜÁ…¥È…¹¥¹ÍÁ•Ğ±¥¹•…”½½ÁÑ¥½¹Ì½½¹Ñ•áĞ¸Øµ‘½•Ì¹½Ğ…ÁÁÉ½Ù”¹•…Ñ¥Ù”µ‘•±Ñ„ÅÕ…±¥™¥…Ñ¥½¸¸()U¹•ÉÑ…¥¹ÑäÁ½±¥äµÕÍĞ¥‘•¹Ñ¥™äÍ½ÕÉ”°½Ù•É…”°É½Õ¹‘¥¹œ…¹©½¥¹Ğ½½ÉÉ•±…Ñ•…ÍÍÕµÁÑ¥½¹Ì¸]¥Ñ …ÁÁÉ½Ù•Í¥µÕ±Ñ…¹•½ÕÌ‰½Õ¹‘Ìõm‰0±‰Ut…¹XõmÙ0±ÙUt°½¹Í•ÉÙ…Ñ¥Ù”‘•±Ñ„‰½Õ¹‘Ì…É”mÙ0µ‰T°ÙTµ‰1tì¹¼¥¹‘•Á•¹‘•¹”…ÍÍÕµÁÑ¥½¸°…É‰¥ÑÉ…Éä•ÁÍ¥±½¸½ÈÕ•ÍÍ•Á•É•¹Ñ…”¸	½Õ¹‘Ì…‰Í•¹Ğ½Õ¹ÅÕ…±¥™¥•ƒŠHÕ¹•ÉÑ…¥¹ÑäU9-9=]8¸YI%%Á½¥¹Ğµ•ÍÑ¥µ…Ñ”…É¥Ñ¡µ•Ñ¥ŒÉ•ÅÕ¥É•Ì…¸…ÁÁÉ½Ù•½µÁ…É¥Í½¸Á½±¥äÑ¡…Ğ•áÁ±¥¥Ñ±äÁ•Éµ¥ÑÌ¥ÑÌ±…¥´Í½Á”ìİ¥Ñ¡½ÕĞÑ¡…ĞÁ½±¥äDÉ•µ…¥¹ÌU9YI%%¸¡…ÉÕÁÁ•È‘•Ñ½ÕÈ±¥µ¥Ğ½ÈÉ½‰ÕÍĞƒŠq±•ÍÌ…‘‘¥Ñ¥½¹…°Ñ¥µ—Št±…¥´É•ÅÕ¥É•Ì…ÁÁÉ½Ù•‰½Õ¹‘Ì…¹Ñ¡”É•±•Ù…¹ĞÕÁÁ•È½İ½ÉÍĞµ…Í”½µÁ…É¥Í½¸¸ÅÕ…±¥ÑäÑ¼…¸¥¹±ÕÍ¥Ù”ÕÁÁ•È‰Õ‘•ĞÁ…ÍÍ•Ì½¹±äİ¡•¸¥ÑÌÅÕ…±¥™¥•ÕÁÁ•È‰½Õ¹¥Ìİ¥Ñ¡¥¸‰Õ‘•Ğ¸Á½¥¹Ğ•ÍÑ¥µ…Ñ”…¹¹½ĞÍÑ…¹¥¸™½ÈÍÕ „Õ…É…¹Ñ•”¸()AÉ”µ™Õ•°ÕµÕ±…Ñ¥Ù”XÁÉ•™¥à°¹½Ğ™Õ±°X±•¹Ñ …¹¹½Ğ°¥ÌÍÕÁÁ±¥•Ñ¼¥¹‘•Á•¹‘•¹ĞÄ…ÍÍ•ÍÍµ•¹ĞìÌÍÑ…Ñ¥½¸…ÉÉ¥Ù…°ÕÍ•ÌÑ¡…ĞÍ…µ”ÁÉ•™¥à°‘•Á…ÉÑÕÉ”…¹Ğ•¹ÑÉ…¹”¸AÉ¥”‘½•Ì¹½Ğ•ÍÑ…‰±¥Í …¹äÉ½ÕÑ”™…Ğ¸((ŒŒ€à¸É•Í¡¹•ÍÌ…¹…Íå¹¡É½¹½ÕÌ½É‘•É¥¹œ()¸…ÁÁÉ½Ù•™É•Í¡¹•ÍÌÁÉ½™¥±”µÕÍĞ½Ù•È½µÁÕÑ…Ñ¥½¸½Í½ÕÉ”…”°ÑÉ…™™¥Œ½‘•Á…ÉÑÕÉ”½µÁ…Ñ¥‰¥±¥Ñä°É•ÑÉ¥•Ù…°‘•±…ä°…Ñ¥Ù”µÉ½ÕÑ”ÁÉ½É•ÍÌ½½É¥¥¸½¹Ñ¥¹Õ¥Ñä…¹±½¬Õ¹•ÉÑ…¥¹Ñä¸A½±¥¥•Ì½Ñ¡É•Í¡½±‘ÌÉ•µ…¥¸=A8Õ¹Ñ¥°‘½Õµ•¹Ñ•½…±¥‰É…Ñ•¸½¹Í•ÉÙ…Ñ¥Ù”…ÍÍ•ÍÍµ•¹Ğ‘•…‘±¥¹”¥ÌÑ¡”•…É±¥•ÍĞ…ÁÁ±¥…‰±”Í½ÕÉ”°É•ÑÉ¥•Ù…°°½¹Ñ•áĞ°¥‘•¹Ñ¥Ñä…¹‘•Á•¹‘•¹ä‘•…‘±¥¹”¸ĞÑ¡”‘•…‘±¥¹”°•áÁ¥É•ì¹¼É…”‘•™…Õ±Ğ¸U¹­¹½İ¸‘•…‘±¥¹”½±½¬½¹Ñ¥¹Õ¥Ñä½ÁÉ½™¥±”µ•…¹ÌU9YI%%¸()I•™•Ñ ½…¡”½É•ÑÉä¹•Ù•ÈÉ•¹•İÌÍ½ÕÉ”…”¸I•½ÉUQ¥¹ÍÑ…¹ÑÌÁ±ÕÌµ½¹½Ñ½¹¥Œ±½…°•±…ÁÍ•µÑ¥µ”…¹¡½ÉÌ…¹±½¬•Á½ ìÉ½±±‰…¬½É•ÍÑ…ÉĞ½Õ¹­¹½İ¸‘É¥™Ğ¥¹Ù…±¥‘…Ñ•Ì•±¥¥‰¥±¥Ñä¸U¹ÍÁ•¥™¥•Ñ¥µ•é½¹”½ÁÉ•¥Í¥½¸¥Ì¹½ĞÍ¥±•¹Ñ±ä½¹Ù•ÉÑ•¸()I•™É•Í ‰•¥¹Ì‰ä¥¹Ù…±¥‘…Ñ¥¹œÑ¡”ÁÕ‰±¥Í¡•…ÍÍ•ÍÍµ•¹Ğ°É…¹­¥¹œ…¹Á•¹‘¥¹œ½¹Í•¹Ğ¸=¹±ä„½µÁ±•Ñ”ÍÕ•ÍÍ™Õ°½XÁ…¥ÈÕ¹‘•ÈÑ¡”¹•İ•ÍĞ•¹•É…Ñ¥½¸…¸ÁÕ‰±¥Í …Ñ½µ¥…±±ä¸1…Ñ”É•ÍÁ½¹Í•Ìµ…äÉ•µ…¥¸¡¥ÍÑ½É¥…°‘¥…¹½ÍÑ¥Ì‰ÕĞ…¹¹½Ğ½Ù•ÉİÉ¥Ñ”¹•İ•ÈÍÑ…Ñ”½ÈÉ•ÍÕÉÉ•Ğ•áÁ¥É••Ù¥‘•¹”¸A…¥É¥¹œ½¹”¹•ÜÉ½ÕÑ”İ¥Ñ …¸½±ÍÕ•ÍÍ™Õ°É½ÕÑ”¥Ì™½É‰¥‘‘•¸¸((ŒŒ€ä¸MÑ…Ñ”µ…¡¥¹”…¹™…¥±ÕÉ•Ì()-••À…ÁÁ±¥…‰¥±¥Ñä°½µÁ…É¥Í½¸ÍÑ…ÑÕÌ…¹•Ù¥‘•¹”ÍÑ…ÑÕÌÍ•Á…É…Ñ”¸()ğ½µÁ…É¥Í½¸ÍÑ…ÑÕÌğ½¹‘¥Ñ¥½¸ğÙ¥‘•¹”ğ)ğ´´µğ´´µğ´´µğ)ğ9=Q}AA1%	1ğ½¹™¥Éµ•¹¼…Ñ¥Ù”ÑÉ¥ÀğU9YI%%ì¹Õ±°ğ)ğU9-9=]8ğ5¥ÍÍ¥¹œ…ÕÑ¡½É¥Ñä½‰…Í•±¥¹”½É½ÕÑ”½…•ÍÌ½™É•Í¡¹•ÍÌ½Õ¹•ÉÑ…¥¹ÑäÁ½±¥äğU9YI%%ğ)ğA9%9ğ%¹¥Ñ¥…°•Ù…±Õ…Ñ¥½¸½ÈÉ•™É•Í ¥¸™±¥¡ĞğU9YI%%ğ)ğ%9=5AI	1ğU¹ÁÉ½Ù•¸½‘¥™™•É•¹Ğ½ÁÑ¥½¹Ì°ÑÉ…™™¥Œ°½É¥¥¹Ì½ÈÑ½Ñ…°Í•µ…¹Ñ¥ÌğU9YI%%ğ)ğ=91%Pğ½¹ÑÉ…‘¥Ñ½ÉäÍ…µ”µÉ•Ù¥Í¥½¸É•½É‘Ì½È™…¥±•‘•ÍÑ¥¹…Ñ¥½¸½ÍÑ½À½…•ÍÌÁÉ•Í•ÉÙ…Ñ¥½¸ğU9YI%%ğ)ğMQ1ğáÁ¥É•Ñ¥µ”½½¹Ñ•áĞ½È¡…¹•‰½Õ¹É•Ù¥Í¥½¸ğU9YI%%ğ)ğII=HğÕÑ ½ÅÕ½Ñ„½¹•Ñİ½É¬½Ñ¥µ•½ÕĞ½ÁÉ½Ù¥‘•È½Á…ÉÑ¥…°É•ÍÁ½¹Í”™…¥±ÕÉ”ğU9YI%%ğ)ğ9Q%Y}1Q}IY%]}IEU%Iğ¥Ñ¡•È‘•±Ñ„¹•…Ñ¥Ù”ğU9YI%%ğ)ğEU1%%}MQ%5QğÙ•ÉäÉ•ÅÕ¥É•…ÕÑ¡½É¥Ñä°ÁÉ•Í•ÉÙ…Ñ¥½¸°Á…¥È½½¹Ñ•áĞ°™É•Í¡¹•ÍÌ…¹…ÁÁÉ½Ù•±…¥´µÁ½±¥ä…Ñ”Á…ÍÍ•ÌğYI%%½¹±ä™½È¹…µ••ÍÑ¥µ…Ñ”Í½Á”ì¹•Ù•È•á•ÕÑ¥½¸…ÕÑ¡½É¥Ñäğ()5…±™½Éµ•¥¹ÁÕĞ½È„½¹ÑÉ…‘¥Ñ¥½¸…¹¹½Ğ‰”µ…Í­•‰ä…¹½Ñ¡•Èµ¥ÍÍ¥¹œ™¥•±¸I•ÑÕÉ¸…±°‰½Õ¹‘•É•…Í½¸½‘•Ìì‰±½­¥¹œÁÉ••‘•¹”¥Ì=91%P°II=H°MQ1°%9=5AI	1°9Q%Y}1Q}IY%]}IEU%I°U9-9=]8°A9%9°Ñ¡•¸ÅÕ…±¥™¥…Ñ¥½¸¸9=Q}AA1%	1É•ÅÕ¥É•ÌÁ½Í¥Ñ¥Ù•±ä­¹½İ¸ÑÉ¥ÀÍÑ…Ñ”…¹¹¼½¹ÑÉ…‘¥Ñ½Éä…Ñ¥Ù”Í¹…ÁÍ¡½Ğ¸()	…Í•±¥¹”ÍÕ••‘Ì€¼Ù¥„™…¥±ÌƒŠHII=H°¹¼‘•±Ñ„¸Y¥„ÍÕ••‘Ì€¼‰…Í•±¥¹”ÍÑ…±”ƒŠHMQ1°¹¼‘•±Ñ„¸A…ÉÑ¥…°…¹‘¥‘…Ñ”‰…Ñ¡•ÌÉ•Ñ…¥¸™…¥±ÕÉ•Ì…ÌÕ¹­¹½İ¸½Ù•É…”ì‘¼¹½ĞÉ•µ½Ù”…¹‘¥‘…Ñ•ÌÑ¼…ÍÍ•ÉĞ±•…ÍĞ‘•Ñ½ÕÈ¸ÕÑ ½ÅÕ½Ñ„½¹•Ñİ½É¬•ÉÉ½ÉÌ¹•Ù•ÈÉ•ÕÍ”•áÁ¥É•Á…¥ÉÌ½ÈÁÉ½‘Õ”„•½µ•ÑÉ¥Œ™…±±‰…¬¸™…¥±ÕÉ”¥Ì¹½ĞÁÉ½½˜Ñ¡”ÍÑ…Ñ¥½¸¥ÌÕ¹É•…¡…‰±”¸%¹‘•Á•¹‘•¹ĞÙ…±¥¡¥ÍÑ½É¥…°½‰Í•ÉÙ…Ñ¥½¹Ìµ…äÍÕÉÙ¥Ù”°‰ÕĞ¹¼ÕÉÉ•¹Ğ‰Õ¹‘±”…ÕÑ¡½É¥é…Ñ¥½¸ÍÕÉÙ¥Ù•Ì¸((ŒŒ€ÄÀ¸I•Ù¥Í¥½¸É…Á °½¹Í•¹Ğ…¹±½…°…Ñ½µ¥ŒÉ•¡•¬()I…Ü¥µµÕÑ…‰±”É½ÕÑ”É•½É‘Ì…¹µ…Ñ¡•µ…Ñ¥…°‘¥…¹½ÍÑ¥Ì…É”‘¥ÍÑ¥¹Ğ™É½´„ÕÉÉ•¹Ñ±äÕÍ…‰±”‰½Õ¹…ÍÍ•ÍÍµ•¹Ğ¸Q¡¥ÌÁÉ•Ù•¹ÑÌ‘•Á•¹‘•¹äå±•ÌèXÁÉ•™¥à¥¹™½ÉµÌÄ½ÌìÄ½Ì½ÔÉ•ÍÕ±ÑÌ‘¼¹½Ğµ…¹Õ™…ÑÕÉ”X¸()ğ¡…¹”ğI•ÅÕ¥É•¥¹Ù…±¥‘…Ñ¥½¸ğ)ğ´´µğ´´µğ)ğÑ¥Ù”É•É½ÕÑ”½Í•ÍÍ¥½¸½•¹½ÍÑ…ÉĞ°‘•ÍÑ¥¹…Ñ¥½¸½ÈÉ•µ…¥¹¥¹œµÍÑ½À•‘¥ÑÌ½ÁÉ½É•ÍÌğ½½X½D°½Ù•É…”½É…¹­¥¹œ°Á•¹‘¥¹œ½¹Í•¹Ğğ)ğ=É¥¥¸µ½Ù•µ•¹Ğ½¹•ÜÍ…µÁ±”°¡•…‘¥¹œ½…ÉÉ¥…•İ…ä½µ…Àµµ…Ñ ¡…¹”½ÈÕ¹­¹½İ¸½¹Ñ¥¹Õ¥ÑäğÕÉÉ•¹Ğ½X½D…¹‰Õ¹‘±”ì¹¼…É‰¥ÑÉ…Éäµ½Ù•µ•¹ĞÑ½±•É…¹”ğ)ğ=ÁÑ¥½¹Ì½Ù•¡¥±”½ÁÉ½Ù¥‘•È½µ…À½ÑÉ…™™¥Œ½‘•Á…ÉÑÕÉ”½ÁÉ½™¥±”É•Ù¥Í¥½¸ğA…¥È½D…¹…±°½¹ÍÕµ•ÉÌğ)ğĞ¥¹…É¹…Ñ¥½¸½¥‘•¹Ñ¥Ñä½•¹ÑÉ…¹”½…ÁÁÉ½… É•Ù¥Í¥½¸½ÈÉ•Ù½…Ñ¥½¸ğX½…•ÍÌ½ÁÉ•™¥à½DÁ±ÕÌ‰½Õ¹ÁÉ¥”½½Á•¸½É•…¡…‰¥±¥Ñä½É…¹­¥¹œ½½¹Í•¹Ğğ)ğÄ¥¹ÁÕĞ½É•Á½ÉĞ½Á½±¥ä½É•…¡…‰¥±¥ÑäÉ•Ù¥Í¥½¸ğ	½Õ¹É•ÅÕ•ÍĞ½D‰Õ¹‘±”°É…¹­¥¹œ½½¹Í•¹ĞìÉ…ÜÉ½ÕÑ”¡¥ÍÑ½Éäµ…äÉ•µ…¥¸ğ)ğÌ=A9}Q}II%Y0½İ¥¹‘½Ü½Í½ÕÉ”É•Ù¥Í¥½¸ğ	½Õ¹D‰Õ¹‘±”½É…¹­¥¹œ½½¹Í•¹ĞìÉ…ÜÉ½ÕÑ”¡¥ÍÑ½Éäµ…äÉ•µ…¥¸ğ)ğÔÁÉ¥”½‰…Í¥Ì½½Ù•É…”½É…¹­¥¹œÉ•Ù¥Í¥½¸°¥¹±Õ‘¥¹œ¥‘•¹Ñ¥…°µÁÉ¥”É•™É•Í ğAÉ¥”µ‰•…É¥¹œ‰Õ¹‘±”½É…¹­¥¹œ½½¹Í•¹Ğì¹¼É½ÕÑ”É•½µÁÕÑ…Ñ¥½¸±…¥´Í½±•±ä™É½´ÁÉ¥”ğ)ğ½XÉ•™É•Í •Ù•¸Í…µ”Ñ½Ñ…±Ìğ9•ÜÁ…¥È•¹•É…Ñ¥½¸ì½±É…¹­¥¹œ½½¹™¥Éµ…Ñ¥½¸¥¹Ù…±¥ğ)ğAÉ½Ù¥‘•ÈÑ¥µ•½ÕĞ°•áÁ¥Éä°Á½±¥äÉ•Ù½…Ñ¥½¸½È±½¬•Á½ ¡…¹”ğÕÉÉ•¹Ğ•±¥¥‰±”‰Õ¹‘±”…¹½¹Í•¹Ğğ()™ÕÑÕÉ”ÁÉ”µ-9M,±½…°…Ñ½µ¥ŒÉ•¡•¬µÕÍĞ½µÁ…É”„Í¥¹±”¥µµÕÑ…‰±”É•Ù¥Í¥½¸Í•Ğè)É•ÅÕ•ÍĞ½½‰©•Ñ¥Ù”½™Õ•°½É…¹”¥¹ÁÕĞìÍ•ÍÍ¥½¸½ÑÉ¥À½½É½ÕÑ”µÁÉ½É•ÍÌì‘•ÍÑ¥¹…Ñ¥½¸Ñ…É•Ğ­É•µ…¥¹¥¹œÍÑ½ÁÌì½É¥¥¸­¡•…‘¥¹œ­½¹Ñ¥¹Õ¥Ñäì½ÁÑ¥½¹Ì­Ù•¡¥±”ìµ…À½ÁÉ½Ù¥‘•È½ÑÉ…™™¥Œ½‘•Á…ÉÑÕÉ”ìĞÍÑ…Ñ¥½¸½¥¹…É¹…Ñ¥½¸½•¹ÑÉ…¹”½…ÁÁÉ½… ì½X½½Á…¥È•¹•É…Ñ¥½¸…¹Á½±¥¥•Ì½‘•…‘±¥¹•ÌìÄÉ•Á½ÉĞ½Á½±¥ä½…ÍÍ•ÍÍµ•¹ĞìÌ…ÉÉ¥Ù…°…ÍÍ•ÍÍµ•¹Ğ½İ¥¹‘½ÜìÔÁÉ¥”½‰…Í¥Ì½½Ù•É…”ì…¹‘¥‘…Ñ”Í•Ğ½É…¹­¥¹œ½ÁÉ½Á½Í…°…¹•áÁ±¥¥Ğ½¹Í•¹ĞÉ•Ù¥Í¥½¸ì±½¬•Á½ ¸()¹äµ¥Íµ…Ñ ½•áÁ¥Éä½ÈÉ•™É•Í ¥¸ÁÉ½É•ÍÌÉ•©•ÑÌÑ¡”½µµ…¹…¹É•ÅÕ¥É•ÌÉ••Ù…±Õ…Ñ¥½¸Á±ÕÌ¹•Ü•áÁ±¥¥Ğ±½…°½¹™¥Éµ…Ñ¥½¸¸ÁÉ•Ù¥½ÕÍ±äÍÁ½­•¸å•Ì¥Ì¹½ĞÉ•ÕÍ…‰±”¸Q¡”M,µÕÍĞÍÕÁÁ½ÉĞ„ÅÕ…±¥™¥•Í•É¥…±¥é…Ñ¥½¸½¡•¬µ…¹µ…ÁÁ±ä‰½Õ¹‘…Éäİ¥Ñ¡½ÕĞ„É…”Ñ¡…Ğ¡…¹•Ì‘•ÍÑ¥¹…Ñ¥½¸‰•Ñİ••¸Ù…±¥‘…Ñ¥½¸…¹µÕÑ…Ñ¥½¸ì½Ñ¡•Éİ¥Í”•á•ÕÑ¥½¸É•µ…¥¹Ì‰±½­•¸Ø‘½•Ì¹½Ğ¥µÁ±•µ•¹Ğ½ÈÁÉ½Ù”Ñ¡…Ğ‰½Õ¹‘…Éä¸QÉ¥ÀµÕÑ…Ñ¥½¸½™…¥±ÕÉ”É•½Ù•Éä½É½±±‰…¬…¹ÁÉ•Í•ÉÙ•½É¥¥¹…°Õ¥‘…¹”É•ÅÕ¥É”„±…Ñ•ÈÍ•Á…É…Ñ”½¹ÑÉ…Ğ¸((ŒŒ€ÄÄ¸=‰©•Ñ¥Ù”°½Ù•É…”…¹É…¹­¥¹œÍ•µ…¹Ñ¥Ì()ğI•ÅÕ•ÍĞğQ=UHÉ•ÅÕ¥É•µ•¹Ğğ)ğ´´µğ´´µğ)ğ=É‘¥¹…ÉäÍÑ…¹‘…±½¹”ƒŠs²ó²rƒ²0ƒ²Âû²V²’cŠt°¹¼…Ñ¥Ù”ÑÉ¥ÀÁÉ½Ù•¸ğ9=Q}AA1%	1ì¥¹‘•Á•¹‘•¹Ğ‘É¥Ù¥¹œQ½‘¥ÍÑ…¹”…¸‰”ÕÍ•Õ¹‘•È•á¥ÍÑ¥¹œ½¹ÑÉ…ÑÌğ)ğÑ¥Ù”µÑÉ¥ÀÉ•™Õ•°ÁÉ•Í•ÉÙ¥¹œÕÉÉ•¹Ğ‘•ÍÑ¥¹…Ñ¥½¸ğ5…¹‘…Ñ½Éä¥¸Ñ¡¥Ì½¹ÑÉ…Ğì¹¼¹•…É•ÍĞ½ÍÑÉ…¥¡Ğµ±¥¹”ÍÕ‰ÍÑ¥ÑÕÑ”ğ)ğáÁ±¥¥Ğ±•…ÍĞµ‘•Ñ½ÕÈ°…‘‘¥Ñ¥½¹…°µÑ¥µ”½‘¥ÍÑ…¹”•¥±¥¹œ½ÈƒŠsªÂ®*Pƒªâã²^CŠtğ5…¹‘…Ñ½Éäì¹¼…Ñ¥Ù”‰…Í•±¥¹”ƒŠH±…É¥™ä½‰±½¬ğ)ğAÉ¥”µ‘•Ñ½ÕÈÑÉ…‘•½™˜ğ	½Ñ ÅÕ…±¥™¥•ÔÁÉ¥”…¹Øµ•ÑÉ¥Ìµ…¹‘…Ñ½Éä°…±°½Ñ¡•È•Ù¥‘•¹”™±½½ÉÌÕ¹¡…¹•ğ()áÁ±¥¥Ñ±ä…‰…¹‘½¹¥¹œÑ¡”½É¥¥¹…°‘•ÍÑ¥¹…Ñ¥½¸¥Ì„‘¥™™•É•¹ĞÕÍ•Èµ½¹™¥Éµ•…Ñ¥½¸…¹½ÕÑÍ¥‘”Øì¥Ğ…¹¹½ĞÉ•Á…¥È„™…¥±•ÁÉ•Í•ÉÙ…Ñ¥½¸¡•¬…ÕÑ½µ…Ñ¥…±±ä¸()I•Ñ…¥¸Ù•Ñ½È€¡ÅÕ…±¥™¥•ÁÉ¥”½‰…Í¥Ì°…‘‘•‘É¥Ù¥¹œÍ•½¹‘Ì°…‘‘•É½…µ•Ñ•ÉÌ°Õ¹•ÉÑ…¥¹Ñä½½Ù•É…”¤…¹™•…Í¥‰±”Í•Ğ½A…É•Ñ¼™É½¹Ñ¥•È¸9¼¥¹Ù•¹Ñ•İ•¥¡ÑÌ°µ½¹•Ñ¥é•Ñ¥µ”°…ÍÍÕµ•™Õ•°ÅÕ…¹Ñ¥Ñä½½¹ÍÕµÁÑ¥½¸½È¹•ĞµÍ…Ù¥¹ÌÍ½É”¸U¹­¹½İ¸•Ù¥‘•¹”¥Ì¹½Ğé•É¼…¹…¹¹½Ğ‘½µ¥¹…Ñ”„­¹½İ¸…¹‘¥‘…Ñ”¸()•Ñ•Éµ¥¹¥ÍÑ¥ŒÉ…¹­¥¹œ¥ÌÁ•Éµ¥ÑÑ•½¹±äİ¥Ñ …¸•áÁ±¥¥Ğ½‰©•Ñ¥Ù”½±•á¥½É…Á¡¥ŒÁÉ•™•É•¹”°½µÁ±•Ñ”‘•±…É•…¹‘¥‘…Ñ”½Ù•É…”°…±°µ…¹‘…Ñ½ÉäÄ½Ì½Ğ½Ô…Ñ•Ì°Í…µ”½¡½ÉĞ½½½É¥¥¸½•¹•É…Ñ¥½¸°ÕÉÉ•¹Ğ½µÁ…É…‰±”µ•ÑÉ¥Ì…¹…¸…ÁÁÉ½Ù•É…¹­¥¹œ½Õ¹•ÉÑ…¥¹Ñä±…¥´Í½Á”¸½È±•…ÍĞÉ•Á½ÉÑ•…‘‘•‘É¥Ù”Ñ¥µ”èÍ•½¹‘ÌÑ¡•¸…‘‘•É½…µ•Ñ•ÉÌì™½È•ÅÕ…°ÅÕ…±¥™¥•µ•ÑÉ¥ÌÉ•Ñ…¥¸Ñ¥•Ì…¹ÕÍ”¹…µ•ÍÁ…”µÅÕ…±¥™¥•ÍÑ…‰±”%½¹±ä™½È‘•Ñ•Éµ¥¹¥ÍÑ¥Œ‘¥ÍÁ±…ä½É‘•È°¹•Ù•ÈÑ¼¥µÁ±äÍÕÁ•É¥½É¥Ñä¸ÔÌ•á…Ğ•ÅÕ…°µÁÉ¥”Ñ¥”µ…äÕÍ”ÅÕ…±¥™¥•Q=UHìÕ¹…Ù…¥±…‰±”‘•Ñ½ÕÈå¥•±‘Ì…¸Õ¹É•Í½±Ù•Ñ¥”°¹½Ğ…ÕÑ½µ…Ñ¥Œ¹•…É•ÍĞ¸()I½‰ÕÍĞÍÕÁ•É¥½É¥ÑäÉ•ÅÕ¥É•Ì¹½¸µ½Ù•É±…ÁÁ¥¹œ…ÁÁÉ½Ù•¥¹Ñ•ÉÙ…±Ì¥¸Ñ¡”É•±•Ù…¹Ğ‘¥É•Ñ¥½¸¸=Ù•É±…ÀÉ•Ñ…¥¹Ì…¸Õ¹É•Í½±Ù•Í•Ğ™½ÈÑ¡…Ğ±…¥´ì‘¼¹½Ğ¥¹Ù•¹Ğ„Ñ¥”Ñ½±•É…¹”¸•±…É••ÍÑ¥µ…Ñ”µ½¹±ä½É‘•É¥¹œµÕÍĞ‰”±…‰•±±•…¹…ÕÑ¡½É¥é•‰ä„Í•Á…É…Ñ”Á½±¥ä°¹½ĞÁÉ•Í•¹Ñ•…ÌÕ…É…¹Ñ••Í¡½ÉÑ•ÍĞ‘•±…ä¸A…ÉÑ¥…°½Õ¹­¹½İ¸É½ÕÑ”•±¥¥‰¥±¥Ñä‰±½­Ìİ¡½±”µ‘½µ…¥¸½ÁÑ¥µÕ´±…¥µÌ¥¸Ñ¡”Í…µ”µ…¹¹•È…ÌÔÁÉ¥”½Ù•É…”¸I•‰…Í•±¥¹”¡…¹•ÌÑ¡”•¹Ñ¥É”½µÁ…É¥Í½¸½¡½ÉĞìµ¥á••¹•É…Ñ¥½¹Ì…¹¹½ĞÉ…¹¬¸((ŒŒ€ÄÈ¸EÕ…±¥™¥…Ñ¥½¸•Ù¥‘•¹”…¹Õ¹É•Í½±Ù•…Ñ•Ì()ğ…Ñ”ğÙ¥‘•¹”É•ÅÕ¥É•‰•™½É”±¥Ù”ÅÕ…±¥™¥…Ñ¥½¸ğÕÉÉ•¹Ğğ)ğ´´µğ´´µğ´´µğ)ğØµQ%YğY•ÉÍ¥½¹•M,Í¹…ÁÍ¡½Ğ½É•µ…¥¹¥¹œµÁ…Ñ ½ÍÑ½ÀµÁÉ½É•ÍÌÍ•µ…¹Ñ¥Ì°…Ñ½µ¥Œ½É¥¥¸…ÁÑÕÉ”…¹Ù…±¥‘…Ñ•M/ŠQÉ½ÕÑ”µÁÉ½Ù¥‘•È±¥¹•…”‰¥¹‘¥¹œğ=A8ğ)ğØµMPğÕÑ¡½É¥Ñ…Ñ¥Ù”É•ÅÕ•ÍÑ•µÑ¼µÉ•Í½±Ù•™¥¹…°Ñ…É•Ğ½•¹ÑÉ…¹”½‘¥É•Ñ¥½¸…¹ÍÑ½ÀµÁÉ•Í•ÉÙ…Ñ¥½¸ÁÉ½½˜ìÍ¹…ÁÁ¥¹œÅÕ…±¥™¥…Ñ¥½¸İ¥Ñ¡½ÕĞÕ•ÍÍ•‘¥ÍÑ…¹”ğ=A8ğ)ğØµ=9QaPğAÉ½Ù¥‘•È•Ù¥‘•¹”™½È½¡•É•¹ĞÑÉ…™™¥Œ½‘•Á…ÉÑÕÉ”½µ½‘•°½µ…À½½ÁÑ¥½¸Í•µ…¹Ñ¥Ì…É½ÍÌ½X…¹…¹‘¥‘…Ñ”½¡½ÉĞğ=A8ğ)ğØµQ%5ğM½ÕÉ”½½µÁÕÑ…Ñ¥½¸Ñ¥µ•ÍÑ…µÀÍ•µ…¹Ñ¥Ì°±½¬ÁÉ•¥Í¥½¸…¹©ÕÍÑ¥™¥•™É•Í¡¹•ÍÌ½•áÁ¥ÉäÁ½±¥äğ=A8ğ)ğØµMLğĞ•¹ÑÉ…¹”½…ÁÁÉ½… Á±ÕÌÍ•ÉÙ¥”…•ÍÌ…¹±…İ™Õ°•É•ÍÌ½½¹Ñ¥¹Õ…Ñ¥½¸Ñ½Á½±½äğ=A8ğ)ğØµ9U5I%ğU¹¥ÑÌ½É½Õ¹‘¥¹œ½½µÁ±•Ñ”Ñ½Ñ…°É•½¹¥±¥…Ñ¥½¸…¹…±¥‰É…Ñ••ÍÑ¥µ…Ñ”Õ¹•ÉÑ…¥¹Ñä½±…¥´Á½±¥äğ=A8ğ)ğØµI9,ğ½µÁ±•Ñ”™•…Í¥‰±”…¹‘¥‘…Ñ”‘½µ…¥¸ì•áÁ±¥¥Ğ½‰©•Ñ¥Ù”…¹Õ¹•ÉÑ…¥¹Ñäµ…İ…É”½µÁ…É¥Í½¸Á½±¥äğ=A8ğ)ğØµağÑ½µ¥Œ±½…°Í¹…ÁÍ¡½ĞÉ•¡•¬°‘•ÍÑ¥¹…Ñ¥½¸µÁÉ•Í•ÉÙ¥¹œM,µÕÑ…Ñ¥½¸…¹É•½Ù•ÉäÑ•ÍÑÌğ=A8ì½ÕÑÍ¥‘”µ¥¹¥µÕ´ğ)ğØµI%!QLğ¹Ñ¥Ñ±•µ•¹Ğ™½ÈÉ½ÕÑ”…¡¥¹œ½½µÁ…É¥Í½¸½‘•É¥Ù•‘¥ÍÁ±…ä°±½…Ñ¥½¸¡…¹‘±¥¹œ…¹‰½Õ¹‘•ÅÕ•Éä½ÍĞğ=A8ğ()Ù¥‘•¹”½±±•Ñ¥½¸Á±…¸è½‰Ñ…¥¸½™™¥¥…°Ù•ÉÍ¥½¹•ÁÉ½Ù¥‘•È½M,ÍÑ…Ñ•µ•¹ÑÌ…¹…ÕÑ¡½É¥é•‘•½‘•™¥áÑÕÉ•Ìì¥¹‘•Á•¹‘•¹Ñ±äÙ•É¥™ä½É‘•É•Á…Ñ¡Ì…¹•¹ÑÉä½•á¥Ğ½Ñ•Éµ¥¹…°Ñ…É•ÑÌì•á•É¥Í”É•É½ÕÑ•Ì°µ½Ù¥¹œ½É¥¥¹Ì°ÑÉ…™™¥ŒÉ•™É•Í¡•Ì°ÍÑ½À•‘¥ÑÌ…¹Á…ÉÑ¥…°™…¥±ÕÉ•Ìì½µÁ…É”ÁÉ•‘¥Ñ¥½¹ÌÑ¼½¹Í•¹Ñ•Ñ¥µ•ÍÑ…µÁ•É•™•É•¹”©½ÕÉ¹•åÌ…É½ÍÌ‘•±…É•É½…½ÑÉ…™™¥Œ½Ù•¡¥±”‘½µ…¥¹Ì¸•É¥Ù”Õ¹•ÉÑ…¥¹Ñä½Ù•É…”…¹•áÁ¥ÉäÁÉ½Á½Í…±Ì™É½´Ñ¡½Í”É•½É‘Ì°•Ù…±Õ…Ñ”¡•±µ½ÕĞÍ•¹…É¥½Ì°‘½Õµ•¹Ğ•á±ÕÍ¥½¹Ì…¹½‰Ñ…¥¸•áÁ±¥¥ĞÁ½±¥ä…ÁÁÉ½Ù…°¸9¼Õ¹¥Ù•ÉÍ…°¹Õµ•É¥ŒÑ¡É•Í¡½±¥Ì¥¹™•ÉÉ•™É½´„™•ÜÍ…µÁ±•Ì¸¥áÑÕÉ•ÌµÕÍĞÍÑÉ¥À­•åÌ…¹µ¥¹¥µ¥é”±½…Ñ¥½¸É•Ñ•¹Ñ¥½¸ìÉ•…°©½ÕÉ¹•åÌ…É”¹½Ğ½±±•Ñ•¥¸Ñ¡¥Ì]½É¬¸()9¼±½…Ñ¥½¸°É½ÕÑ”°-…­…¼½‰©•Ğ½È‘É¥Ù¥¹œÑÉ…”¥ÌÍ•¹ĞÑ¼Ñ¡”±…¹Õ…”µ½‘•°¸ÕÑÕÉ”…ÕÑ¡½É¥Ñ…Ñ¥Ù”É½ÕÑ¥¹œ‘…Ñ„™±½Ü¥ÌÍ•Á…É…Ñ”™É½´MQPµ½¹±äµ½‘•°¥¹Ñ•ÉÁÉ•Ñ…Ñ¥½¸¸á…ĞÁ½Í¥Ñ¥½¹Ì½Á…Ñ¡Ì…¹½¹Í•¹Ğ½¹Ñ•¹ÑÌ…É”¹½Ğ‘•™…Õ±Ğ±½Ìì‘¥…¹½ÍÑ¥ÌÕÍ”‰½Õ¹‘•É•…Í½¸½‘•Ì½É•Ù¥Í¥½¹Ìİ¥Ñ …ÁÁÉ½Ù•É•Ñ•¹Ñ¥½¸¸9¼¹•ÜÁÉ½Ù¥‘•ÈÍÕ‰ÍÉ¥ÁÑ¥½¸½…±±Ì½Á½±±¥¹œ½…¡”½]LÉ•Í½ÕÉ”¥Ì…ÕÑ¡½É¥é•¸EÕ•ÉäµÕ±Ñ¥Á±¥…Ñ¥½¸™½ÈÁ±ÕÌ…¹‘¥‘…Ñ”Ù¥…Ì°É•ÑÉ¥•Ì…¹É•™É•Í ¹••‘Ì„‰½Õ¹‘••¹Ñ¥Ñ±•µ•¹Ğ½ÅÕ½Ñ„½½ÍĞÁ±…¸‰•™½É”±¥Ù”İ½É¬¸ÕÉÉ•¹Ğ]LÉ•Í½ÕÉ•Ì½¹Ñ¥¹Õ”•á¥ÍÑ¥¹œ½ÍÑÌ¸((ŒŒ€ÄÌ¸Må¹Ñ¡•Ñ¥Œ½¹ÑÉ…Ğµ…ÑÉ¥àƒŠPA199°¹½Ğ•á•ÕÑ•()… Ñ•ÍĞ…ÍÍ•ÉÑÌÍÑ…ÑÕÌ½É•…Í½¹Ì°¹Õ±°ÙÌÍ¥¹•‘¥…¹½ÍÑ¥Ì°‰½Õ¹É•Ù¥Í¥½¹Ì…¹•á•ÕÑ¥½¹}…ÕÑ¡½É¥é•õ™…±Í”¸±°Á½Í¥Ñ¥Ù”™¥áÑÕÉ•ÌÕÍ”•áÁ±¥¥Ñ±äÍå¹Ñ¡•Ñ¥ŒÅÕ…±¥™¥…Ñ¥½¸ÁÉ½™¥±•Ì°¹•Ù•ÈÁÉ½‘ÕÑ¥½¸…ÕÑ¡½É¥Ñä¸()ğ%ğ¥áÑÕÉ”ğáÁ•Ñ•ğ)ğ´´µğ´´µğ´´µğ)ğØµPÀÄğ½µÁ±•Ñ”ÅÕ…±¥™¥•Á…¥ÈğEU1%%}MQ%5Qì•á…ĞÍ•Á…É…Ñ”‘•±Ñ…Ìğ)ğØµPÀÈğ½¹™¥Éµ•¹¼…Ñ¥Ù”ÑÉ¥Àğ9=Q}AA1%	1ì¹Õ±°°¹½Ğé•É¼ğ)ğØµPÀÌğU¹­¹½İ¸…Ñ¥Ù”ÍÑ…Ñ”ğU9-9=]8ì¹½Ğ9=Q}AA1%	1ğ)ğØµPÀĞğÑ¥Ù”ÑÉ¥Àµ¥ÍÍ¥¹œğU9-9=]8ğ)ğØµPÀÔğ=É¥¥¹…°İ¡½±”µÑÉ¥À‰…Í•±¥¹”ğI•©•ĞÉ•µ…¥¹¥¹œµÑ½Ñ…°Í•µ…¹Ñ¥Ìğ)ğØµPÀØğÉ•Í …±Ñ•É¹…Ñ”Á…Ñ Í…µ”İ¥Ñ¡½ÕĞ±¥¹•…”ğUII9Q}I=UQ}	M1%9}U9AI=Y8ğ)ğØµPÀÜğ¥™™•É•¹ĞÑÉ¥À½Í•ÍÍ¥½¸½É½ÕÑ”ÁÉ½É•ÍÌğMQ1ğ)ğØµPÀàğ¥™™•É•¹Ğ™¥¹…°‘•ÍÑ¥¹…Ñ¥½¸%ğ=91%Pğ)ğØµPÀäğM…µ”™…¥±¥Ñä‘¥™™•É•¹Ğ™¥¹…°•¹ÑÉ…¹”ğ=91%P…‰Í•¹Ğ•ÅÕ¥Ù…±•¹”…ÕÑ¡½É¥Ñäğ)ğØµPÄÀğ¥™™•É•¹Ğ™¥¹…°…ÁÁÉ½… ½…ÉÉ¥…•İ…äğ=91%Pğ)ğØµPÄÄğ=µ¥ÑÑ••á¥ÍÑ¥¹œÍÑ½Àğ=91%Pğ)ğØµPÄÈğI•½É‘•É••á¥ÍÑ¥¹œÍÑ½ÁÌğ=91%Pğ)ğØµPÄÌğU¹ÅÕ…±¥™¥•…É‰¥ÑÉ…Éä¥¹Í•ÉÑ¥½¸¥¹‘•àğU9-9=]8½Õ¹ÍÕÁÁ½ÉÑ•ğ)ğØµPÄĞğ5¥ÍÍ¥¹œÍÑ…Ñ¥½¸µÑ¼µ½¹Ñ¥¹Õ…Ñ¥½¸ğ=91%P½¥¹½µÁ±•Ñ”É½ÕÑ”ğ)ğØµPÄÔğ=¹±äÕÉÉ•¹ĞµÑ¼µÍÑ…Ñ¥½¸ÍÕµµ…ÉäğU9-9=]8ì¹¼Q=UHğ)ğØµPÄØğ•½µ•ÑÉ¥Œ‘¥ÍÑ…¹”¥¹ÁÕĞğI•©•Ğ…ÕÑ¡½É¥Ñä½Í•µ…¹Ñ¥Ìğ)ğØµPÄÜğA=$•¹ÑÉ½¥…ÌÙ•¡¥±”•¹ÑÉäğU9-9=]8ğ)ğØµPÄàğĞÅÕ…±¥™¥•¥¹É•ÍÌ‰ÕĞÕ¹­¹½İ¸•É•ÍÌğU9-9=]8ğ)ğØµPÄäğ=ÁÁ½Í¥Ñ”…ÉÉ¥…•İ…ä½¥±±•…°ÑÕÉ¸ğ=91%P½…•ÍÌ‰±½­•ğ)ğØµPÈÀğ¥Í½¹¹•Ñ•Ù¥„Í•Ñ¥½¹Ìğ=91%Pğ)ğØµPÈÄğU¹ÁÉ½Ù•¸Ñ…É•ĞÍ¹…À•ÅÕ¥Ù…±•¹”ğU9-9=]8ğ)ğØµPÈÈğ¥™™•É•¹ĞÁÉ¥½É¥Ñäğ%9=5AI	1ğ)ğØµPÈÌğ¥™™•É•¹ĞÑ½±°½¡¥¡İ…ä½…Ù½¥ğ%9=5AI	1€¡Á…É…µ•Ñ•É¥é•¤ğ)ğØµPÈĞğ¥™™•É•¹ĞÉ½…µ•Ù•¹Ğ½ÑÉ…™™¥Œµ½‘”ğ%9=5AI	1ğ)ğØµPÈÔğ¥™™•É•¹ĞÙ•¡¥±”½™Õ•°½!¤µA…ÍÌğ%9=5AI	1ğ)ğØµPÈØğ¥™™•É•¹Ğ¡•…‘¥¹œ½½É¥¥¸É•Ù¥Í¥½¸ğMQ1ğ)ğØµPÈÜğU¹­¹½İ¸•™™•Ñ¥Ù”‘•™…Õ±ÑÌğ%9=5AI	1ğ)ğØµPÈàğ¥™™•É•¹ĞÁÉ½Ù¥‘•È½µ…À½µ½‘•°İ¥Ñ¡½ÕĞ•ÅÕ¥Ù…±•¹”ğ%9=5AI	1ğ)ğØµPÈäğ¥™™•É•¹ĞÑÉ…™™¥ŒÍ¹…ÁÍ¡½ÑÌğ%9=5AI	1ğ)ğØµPÌÀğM…µ”É•ÅÕ•ÍĞÑ¥µ”½‰…Ñ ½¡…Í ½¹±äğU9-9=]8½¹Ñ•áĞ…ÕÑ¡½É¥Ñäğ)ğØµPÌÄğEÕ…±¥™¥•Ñ¥µ”µ‘•Á•¹‘•¹Ğ½µµ½¸½¹Ñ•áĞğ±±½İÌ‘¥™™•É•¹ĞÍ•µ•¹Ğ…ÉÉ¥Ù…°Ñ¥µ•Ìğ)ğØµPÌÈğI•ÑÉ¥•Ù…°ÍÕ‰ÍÑ¥ÑÕÑ•™½ÈÍ½ÕÉ”Ñ¥µ”ğU9-9=]8ğ)ğØµPÌÌğ5¥ÍÍ¥¹œ…ÁÁÉ½Ù•™É•Í¡¹•ÍÌÁ½±¥äğU9-9=]8ğ)ğØµPÌĞğá…Ğ•áÁ¥Éä‘•…‘±¥¹”ğMQ1ğ)ğØµPÌÔğI•™•Ñ Í…µ”Í½ÕÉ”Í¹…ÁÍ¡½Ğğ9¼™É•Í¡¹•ÍÌÉ•Í•Ğğ)ğØµPÌØğ±½¬É½±±‰…¬½É•ÍÑ…ÉĞ½Õ¹­¹½İ¸‘É¥™ĞğMQ1½U9-9=]8ğ)ğØµPÌÜğY¥„ÍÕ••‘Ì‰…Í•±¥¹”ÍÑ…±”ğMQ1ì¹¼ÅÕ…±¥™¥•‘•±Ñ„ğ)ğØµPÌàğ	…Í•±¥¹”ÍÕ••‘ÌÙ¥„Ñ¥µ•½ÕĞğII=Hì¹¼ÅÕ…±¥™¥•‘•±Ñ„ğ)ğØµPÌäğÕÑ ½ÅÕ½Ñ„½¹•Ñİ½É¬½ÁÉ½Ù¥‘•È•ÉÉ½ÉÌğII=Hì¹¼™…±±‰…¬€¡Á…É…µ•Ñ•É¥é•¤ğ)ğØµPĞÀğA…ÉÑ¥…°…¹‘¥‘…Ñ”‰…Ñ ğ½Ù•É…”¥¹½µÁ±•Ñ”ì½ÁÑ¥µÕ´‰±½­•ğ)ğØµPĞÄğ1…Ñ”ÁÉ•Ù¥½ÕÌµ•¹•É…Ñ¥½¸ÍÕ•ÍÌğ9¼ÕÉÉ•¹ĞµÍÑ…Ñ”½Ù•ÉİÉ¥Ñ”ğ)ğØµPĞÈğ5¥á•Á…¥È•¹•É…Ñ¥½¹ÌğI•©•Ğì¹¼ÁÕ‰±¥Í ğ)ğØµPĞÌğI•™É•Í ÍÑ…ÉÑÌİ¥Ñ Á•¹‘¥¹œ½¹Í•¹ĞğA9%9ì½¹Í•¹Ğ¥¹Ù…±¥ğ)ğØµPĞĞğI•™É•Í ½µÁ±•Ñ•ÌÍ…µ”Ñ½Ñ…±Ìğ9•Ü•¹•É…Ñ¥½¸ì¹•Ü½¹Í•¹ĞÉ•ÅÕ¥É•ğ)ğØµPĞÔğ]É½¹œÍ•½¹‘Ì½µ•Ñ•ÉÌÕ¹¥ÑÌğI•©•Ğğ)ğØµPĞØğ9…8½¥¹™¥¹¥Ñä½¹•…Ñ¥Ù”Ñ½Ñ…±Ì½½Ù•É™±½ÜğI•©•Ğ€¡Á…É…µ•Ñ•É¥é•¤ğ)ğØµPĞÜğEÕ…±¥™¥•é•É¼µ±•¹Ñ ±•œğ±±½Üé•É¼¥¹ÁÕĞì¹•Ù•È™¥±°µ¥ÍÍ¥¹œğ)ğØµPĞàğQ½Ñ…°ÙÌÍ•Ñ¥½¹Ì‘¥ÍÉ•Á…¹äğ=91%PÕ¹±•ÍÌÅÕ…±¥™¥•É½Õ¹‘¥¹œ…½Õ¹ÑÌ™½È¥Ğğ)ğØµPĞäğA½Í¥Ñ¥Ù”½é•É¼•á…ĞÍ¥¹•‘•±Ñ…Ìğ9¼…É‰¥ÑÉ…ÉäÉ½Õ¹‘¥¹œ½±…µÀğ)ğØµPÔÀğ9•…Ñ¥Ù”Í•½¹‘Ì½¹±äğ9Q%Y}1Q}IY%]}IEU%Iğ)ğØµPÔÄğ9•…Ñ¥Ù”µ•Ñ•ÉÌ½¹±ä½È‰½Ñ ğI•Ñ…¥¸Í¥¹•‘¥…¹½ÍÑ¥ÌìÉ•Ù¥•ÜÉ•ÅÕ¥É•ğ)ğØµPÔÈğ5¥ÍÍ¥¹œÕ¹•ÉÑ…¥¹Ñä±…¥´Á½±¥äğU9YI%%ì¹¼É½‰ÕÍĞ±…¥´ğ)ğØµPÔÌğÁÁÉ½Ù•©½¥¹Ğ¥¹Ñ•ÉÙ…±Ìğ½¹Í•ÉÙ…Ñ¥Ù”ÍÕ‰ÑÉ…Ñ¥½¸‰½Õ¹‘Ìğ)ğØµPÔĞğ!…É¥¹±ÕÍ¥Ù”‘•Ñ½ÕÈ•¥±¥¹œğUÍ”…ÁÁÉ½Ù•ÕÁÁ•È‰½Õ¹ì•ÅÕ…±¥Ñä…±±½İ•ğ)ğØµPÔÔğİ•±°½ÅÕ•Õ”¡¥‘‘•¸…Ì‘É¥Ù¥¹œ‘•±…äğI•©•Ğ±…¥´µÍ½Á”µ¥Íµ…Ñ ğ)ğØµPÔØğÄÁÉ•™¥àÙÌ™Õ±°Ù¥„É½ÕÑ”ğUÍ”ÁÉ”µ™Õ•°ÁÉ•™¥à½¹±äğ)ğØµPÔÜğÄ½ÌÉ•Ù¥Í¥½¸ÕÁ‘…Ñ”ğ%¹Ù…±¥‘…Ñ”‰½Õ¹‰Õ¹‘±”½½¹Í•¹ĞìÁÉ•Í•ÉÙ”É…Ü¡¥ÍÑ½Éäğ)ğØµPÔàğĞ¥¹…É¹…Ñ¥½¸½•¹ÑÉ…¹”¡…¹”ğ%¹Ù…±¥‘…Ñ”Ù¥„½D…¹‘½İ¹ÍÑÉ•…´•Ù¥‘•¹”ğ)ğØµPÔäğÔ¥‘•¹Ñ¥…°µÁÉ¥”É•™É•Í ½É…¹­¥¹œÉ•Ù¥Í¥½¸ğ%¹Ù…±¥‘…Ñ”‰½Õ¹ÁÉ¥”µ‰•…É¥¹œ½¹Í•¹Ğğ)ğØµPØÀğÑ¥Ù”É•É½ÕÑ”½µ½Ñ¥½¸½‘•ÍÑ¥¹…Ñ¥½¸•‘¥Ğğ%¹Ù…±¥‘…Ñ”Á…¥È…¹É…¹­¥¹œ€¡Á…É…µ•Ñ•É¥é•¤ğ)ğØµPØÄğAÉ¥”µ‘•Ñ½ÕÈÑÉ…‘•½™˜ğY•Ñ½È½A…É•Ñ¼Í•Ğì¹¼İ•¥¡Ñ•Í½É”ğ)ğØµPØÈğÅÕ…°µ•ÑÉ¥Ì½½Ù•É±…ÁÁ¥¹œÕ¹•ÉÑ…¥¹ÑäğQ¥•½ÈÕ¹É•Í½±Ù•Í•Ğì%¥Ì‘¥ÍÁ±…äµ½¹±äğ)ğØµPØÌğ%¹½µÁ±•Ñ”½Ù•É…”½‘¥™™•É•¹Ğ½¡½ÉĞ‰…Í•±¥¹”ğ	±½¬İ¡½±”µ‘½µ…¥¸É…¹­¥¹œì¹¼…¹‘¥‘…Ñ”‘•±•Ñ¥½¸ğ)ğØµPØĞğM•±˜µ¥ÍÍÕ•…ÕÑ¡½É¥Ñä½±¥Ù”Á…Ñ ½…Ñ½µ¥ŒÉ•¡•¬µ¥Íµ…Ñ ğI•©•Ğ…ÕÑ¡½É¥Ñä½È•á•ÕÑ¥½¸ì…ÕÑ¡½É¥é…Ñ¥½¸…±İ…åÌ™…±Í”ğ((ŒŒ€ÄĞ¸M•±•Ñ•µ¥¹¥µÕ´¥µÁ±•µ•¹Ñ…Ñ¥½¸Í±¥”€¡¹½Ğ¥µÁ±•µ•¹Ñ•¡•É”¤((¨©U0µØµèÁÕÉ”½™™±¥¹”‰…Í•±¥¹”½Ù¥„‘•Ñ½ÕÈ•Ù…±Õ…Ñ½È€¬¹½¸µµ½‘•°Í¡…É•Í¡•µ„€¬ØµPÀÄ¸¹ØµPØĞ¸¨¨MÕ‰Í•ÅÕ•¹ĞAP´Ô¸ØM½°5•‘¥Õ´¥µÁ±•µ•¹ÑÌ½¹±äè((´‰…­•¹½ÍÉŒ½ÁÉ½Ù¥‘•ÉÌ½‘•Ñ½ÕÈµ½¹ÑÉ…Ğ¹µ©Í€è¥µµÕÑ…‰±”‘•½‘•Íå¹Ñ¡•Ñ¥ŒÉ•½É‘Ì°ÍÑÉ¥ĞÙ…±¥‘…Ñ½ÉÌ°…ÁÁ±¥…‰¥±¥Ñä½ÁÉ•Í•ÉÙ…Ñ¥½¸½½¹Ñ•áĞ½™É•Í¡¹•ÍÌ¡•­Ì°•á…ĞÍ¥¹•…É¥Ñ¡µ•Ñ¥Œ°Õ¹•ÉÑ…¥¹Ñä‘¥…¹½ÍÑ¥Ì°É•Ù¥Í¥½¸¥¹Ù…±¥‘…Ñ¥½¸…¹‘•Ñ•Éµ¥¹¥ÍÑ¥Œ½µÁ…É¥Í½¸‘¥…¹½ÍÑ¥Ì¸(´Í¡…É•½½¹ÑÉ…ÑÌ½™Õ•°µ‘•Ñ½ÕÈµ•Ù¥‘•¹”¹Í¡•µ„¹©Í½¹€è¹½¸µµ½‘•°•Ù¥‘•¹”…¹É•…Í½¸µ½‘”Í¡…Á”ì¹¼µ½‘•°…Ñ¥½¸…ÕÑ¡½É¥Ñä¡…¹”¸(´‰…­•¹½Ñ•ÍĞ½‘•Ñ½ÕÈµ½¹ÑÉ…Ğ¹Ñ•ÍĞ¹µ©Í€èµ…ÑÉ¥à…‰½Ù”°Á…É…µ•Ñ•É¥é•Ù…É¥…¹ÑÌ…¹•áÁ±¥¥ĞÁ•Éµ…¹•¹Ñ±ä™…±Í”•á•ÕÑ¥½¸…ÕÑ¡½É¥é…Ñ¥½¸¸()%¹©•Ğ±½¬½ÁÉ½™¥±”™¥áÑÕÉ•Ìì­••À±¥Ù”É•¥ÍÑÉä5AQd½%M	1…¹¹¼ÁÕ‰±¥ŒA$Ñ¼•¹É½±°Á…å±½…µÍÕÁÁ±¥•…ÕÑ¡½É¥Ñä¸I•ÕÍ”½µÁ…Ñ¥‰±”•á¥ÍÑ¥¹œ¹½¸µµ½‘•°É•Ù¥Í¥½¸½‘•¥µ…°½¹Ù•¹Ñ¥½¹Ìİ¥Ñ¡½ÕĞİ•…­•¹¥¹œÇŠMÔ¸9¼İ¥É”‘•½‘•È°ÑÉ…¹ÍÁ½ÉĞ°É•‘•¹Ñ¥…±Ì°M,‰É¥‘”°¹‘É½¥İ¥É¥¹œ°İ…åÁ½¥¹ĞµÕÑ…Ñ¥½¸°]L‘•Á±½åµ•¹Ğ½ÈÉÕ¹Ñ¥µ”É•½µµ•¹‘…Ñ¥½¸¸IÕ¸•á¥ÍÑ¥¹œ‰…­•¹…¹¹‘É½¥$É•É•ÍÍ¥½¹Ì…™Ñ•ÈÑ¡…Ğ¥µÁ±•µ•¹Ñ…Ñ¥½¸…¹ÁÉ•Í•ÉÙ”…±°ÁÉ¥½ÈAMLÉ•½É‘Ì¸=™™±¥¹”AMLİ¥±°±½Í”•¹¥¹••É¥¹œ½¹±ä°¹½Ğ…¹ä±¥Ù”…Ñ”¥¸Í•Ñ¥½¸€ÄÈ¸()Q¡”…ÕÑ¡½É¥Ñ…Ñ¥Ù”Í¥¹±”9aPaPQM,¥Ì¥¸mUII9Q}!9=t¡MI}UII9Q}!9=¹µ¤¸Q¡¥Ì‘•Í¥¸]½É¬ÍÑ½ÁÌ…™Ñ•ÈÑ¡”‘½Õµ•¹Ñ…Ñ¥½¸½µµ¥Ğ¸((ŒŒ€ÄÔ¸U0µØµ¥µÁ±•µ•¹Ñ…Ñ¥½¸Ù•É¥™¥…Ñ¥½¸()Q¡”…ÕÑ¡½É¥é•½™™±¥¹”‘•Ñ½ÕÈÍ±¥”¥Ì¥µÁ±•µ•¹Ñ•İ¥Ñ¡½ÕĞ±¥Ù”É½ÕÑ”½ÁÉ½Ù¥‘•È½M,µÕÑ…Ñ¥½¸¸()á•ÕÑ…‰±”…ÉÑ¥™…ÑÌè(´‰…­•¹½ÍÉŒ½ÁÉ½Ù¥‘•ÉÌ½‘•Ñ½ÕÈµ½¹ÑÉ…Ğ¹µ©Í€°(´‰…­•¹½Ñ•ÍĞ½‘•Ñ½ÕÈµ½¹ÑÉ…Ğ¹Ñ•ÍĞ¹µ©Í€°(´Í¡…É•½½¹ÑÉ…ÑÌ½™Õ•°µ‘•Ñ½ÕÈµ•Ù¥‘•¹”¹Í¡•µ„¹©Í½¹€¸()Q¡”±¥Ù”‘•Ñ½ÕÈÉ•¥ÍÑÉäÉ•µ…¥¹Ì5AQd½%M	1¸Må¹Ñ¡•Ñ¥ŒÉ½ÕÑ”½™É•Í¡¹•ÍÌ½Õ¹•ÉÑ…¥¹Ñä½¹Õµ•É¥ŒÁÉ½™¥±•Ì…É”Ñ•ÍĞµ½¹±ä…¹…¹¹½Ğ•ÍÑ…‰±¥Í ±¥Ù”É½ÕÑ”…ÕÑ¡½É¥Ñä¸()%µÁ±•µ•¹Ñ•µ•¡…¹¥Ì½Ù•È…Ñ¥Ù”µÑÉ¥À…ÁÁ±¥…‰¥±¥Ñä°É•µ…¥¹¥¹œµ‰…Í•±¥¹”±¥¹•…”°‘•ÍÑ¥¹…Ñ¥½¸½ÍÑ½ÀÁÉ•Í•ÉÙ…Ñ¥½¸°ÍÑ…Ñ¥½¸¥¹É•ÍÌ½•É•ÍÌ°•á…Ğ½µÁ…É¥Í½¸½¹Ñ•áĞ°É½ÕÑ”™É•Í¡¹•ÍÌ°½µÁ±•Ñ”É½ÕÑ”Ñ½Ñ…±Ì½Í•Ñ¥½¹Ì°Í¥¹•‘•±Ñ…Ì°Õ¹•ÉÑ…¥¹Ñä‰½Õ¹‘Ì°¡…É•¥±¥¹Ì°ÁÉ•™¥à•áÑÉ…Ñ¥½¸°É•Ù¥Í¥½¸¥¹Ù…±¥‘…Ñ¥½¸°…¹‘¥‘…Ñ”½Ù•É…”½É…¹­¥¹œ°ÑÉ…‘•½™˜Ù•Ñ½ÉÌ…¹Á•Éµ…¹•¹Ñ±ä™…±Í”•á•ÕÑ¥½¸…ÕÑ¡½É¥é…Ñ¥½¸¸()ØµPÀÄ¸¹ØµPØĞ…É”•á•ÕÑ…‰±”¸$™¥áÑÕÉ”¡¥ÍÑ½Éäè(´€ÌÔÔàäÔÌàÌÀÍ€èµ¥ÍÍ¥¹œÍ½ÕÉ•}Ñ¥µ•}ÁÉ½Ù•¹€¥¸Íå¹Ñ¡•Ñ¥Œ‘•™…Õ±ÑÌ…ÕÍ•¥¹Ñ•¹‘•µÁ½Í¥Ñ¥Ù”™¥áÑÕÉ•ÌÑ¼™…¥°±½Í•°(´€ÌÔÔàäØÀàäÀÉ€è•áÁ±¥¥Ğ¹Õ±°Á½±¥¥•Ì¥¸PÌÌ½PÔÈİ•É”É•Á±…•‰äÑ•ÍĞµ¡•±Á•È‘•™…Õ±ÑÌÑ¡É½Õ €üı€°(´‰½Ñ ™¥áÑÕÉ”¥ÍÍÕ•Ìİ•É”½ÉÉ•Ñ•İ¥Ñ¡½ÕĞ¡…¹¥¹œÁÉ½‘ÕÑ¥½¸Í…™•ÑäÍ•µ…¹Ñ¥Ì¸()¥¹…°$ÉÕ¸€ÌÔÔàäØÜÈÔàÅ€Á…ÍÍ•è(´€ÈàÜ‰…­•¹Ñ•ÍÑÌ€¼€ÈàÜÁ…ÍÌ€¼€À™…¥°°(´…±°•á¥ÍÑ¥¹œ¹‘É½¥Õ¹¥ĞÉ•É•ÍÍ¥½¹Ì°(´¹‘É½¥‘•‰Õœ‰Õ¥±½ÕÁ±½…¸()Q¡¥Ì±½Í•Ì€¨©U0µØµ½™™±¥¹”•¹¥¹••É¥¹œ½¹±ä¨¨¸ØµQ%Y½MP½=9QaP½Q%5½ML½9U5I%½I9,½a½I%!QLÉ•µ…¥¸=A8¸9¼±¥Ù”‘•Ñ½ÕÈ°…Ñ¥Ù”µM,‰…Í•±¥¹”•ÅÕ¥Ù…±•¹”°‘•ÍÑ¥¹…Ñ¥½¸µÕÑ…Ñ¥½¸½È•á•ÕÑ¥½¸…Á…‰¥±¥Ñä¥Ì±…¥µ•¸(
