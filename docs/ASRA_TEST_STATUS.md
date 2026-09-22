@@ -1,5 +1,29 @@
 # ASRA TEST STATUS
 
+## D-079 physical v0.5.18 G6 baseline-via preservation — PASS (bounded), 2026-09-22
+
+Physical result from the verified local-key v0.5.18 APK:
+- `status=SUCCESS`;
+- `around_status=EXACT_MATCH`, match_count=1;
+- exact provider-native station entrance preserved: KATEC 314863,544022, poiId 16471499;
+- synthetic start KATEC 315509,543629;
+- original final KATEC 314217,544415;
+- `baseline_goal_preserved=true`;
+- `via_count=1`;
+- `via_entrance_preserved=true`;
+- `final_destination_preserved=true`;
+- baseline 2088 m / 554 s;
+- via 2847 m / 752 s;
+- delta +759 m / +198 s;
+- via_destination_on_left=true;
+- via_has_other_side_route=false;
+- guidance_started=false;
+- execution=OFF.
+
+Bounded no-guidance O→S→D mechanics PASS.
+No active guidance snapshot/mutation occurred.
+G6-ACTIVE/G6-EXEC and all global live G6 gates remain OPEN.
+
 ## D-078 Android v0.5.18 G6 baseline-via probe — CI PASS / PHYSICAL PENDING, 2026-09-22
 
 v0.5.18 / versionCode 47 implements:
