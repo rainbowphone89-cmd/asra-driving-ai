@@ -1,5 +1,39 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-061 — local-key v0.5.12 physical APK build PASS; credentialed KNSDK probe artifact ready, 2026-09-22
+
+User pulled current main and executed the repository's credential-safe local build path:
+`scripts/build-android-kakao-debug.ps1`.
+
+Observed local build result:
+- Android compile/build: PASS;
+- APK signature verification: PASS;
+- v2 signature: true;
+- v3 signature: true;
+- one signer;
+- output: `%USERPROFILE%\Downloads\ASRA-kakao-debug-v0.5.12.apk`;
+- output size: **71,246,086 bytes**;
+- Kakao key values were not printed;
+- Model Interpreter configuration present: `MODEL_INTERPRETER_CONFIGURED=True`.
+
+The user then supplied the exact generated APK for verification.
+
+Verified supplied local APK:
+- size: **71,246,086 bytes**;
+- SHA-256: `4bd601c103064232a7d2219ef7fa467a1c7677d8e353473b697af141a69886ae`;
+- ZIP entries: 4,631;
+- AndroidManifest.xml SHA-256: `22d0ec094cff90ac7e67ba641510093b29e35f268119d1edf686336304595e3d`;
+- classes.dex SHA-256: `366c7823a51cdb8b186b72b9849676f88bf360247ff6d8fa28edc62563505237`;
+- resources.arsc SHA-256: `d71db75b39c8798cea53cdf54825745678abcd215d5f1b83f281e91d0dce0b9c`.
+
+Supplied idsig:
+- size: 570,755 bytes;
+- SHA-256: `672caa5bf5aed4979adef7a12d684a0dd391889f6b6bdb4364b5fc8422aed84b`.
+
+This is the **credentialed physical-test artifact**. It is intentionally different from the CI artifact because the local build injects the user's local Kakao/model properties and uses the local Android debug signing identity.
+
+No physical KNSDK `reqSearch` result has been observed yet. G4-ENTRY/G4-ROUTE remain OPEN and Fuel execution remains OFF.
+
 ## D-060 — v0.5.12 physical probe blocked by CI artifact missing Kakao Native App Key, 2026-09-22
 
 Physical screenshots of the installed v0.5.12 CI artifact showed:
