@@ -1,5 +1,20 @@
 # ASRA DECISIONS
 
+## D-086 — 2026-09-22 — Enforce app-local launch/start continuity before any planning probe
+
+Implement the D-085 minimum slice in Android v0.5.20 / versionCode 49.
+
+The read-only observer now binds each ordinary launch manifest, asynchronous trip completion and matching guidance-start callback to one app-local launch generation using exact in-process trip references. Superseded completion/failure/start callbacks cannot clear or certify the newer attempt. These references and generations are diagnostic association hints only; they are not KNSDK session/revision IDs or execution tokens.
+
+Continuity loss is sticky after lifecycle gaps, stop/reset, association contradiction and unexplained trip/route replacement. Foreground/resume, route/location/progress callbacks, unchanged goal/route key and repeated capture cannot restore it. Only a new ordinary launch plus its matching SDK start can create a new bounded observer session. Within a continuously bound session, route/location/progress events invalidate the old observation generation and permit a refreshed read-only capture once current required data is present.
+
+Preserve nullable vias/passedVias as UNKNOWN, heading/time/accuracy as UNKNOWN and atomicity as UNPROVEN. The observer still initiates zero SDK/provider/mutation calls; ordinary navigation and delegate forwarding remain intact. Fuel execution and waypoint mutation remain OFF.
+
+Implementation head `b1294776b113644a8f772939a1c374e89334eb48` passed GitHub Actions run [35694558547](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35694558547): backend contract step, Android unit contracts, debug APK build and artifact upload all succeeded. The CI artifact is not local-key physical-test evidence.
+
+This closes only the D-085 synthetic implementation slice. G6-ACTIVE and G6-EXEC remain OPEN. The next dependency is local-key v0.5.20 artifact provenance, followed later by the single stationary background/return physical check already defined in the D-085 audit.
+
+
 ## D-085 — 2026-09-22 — Bind observer continuity before active-derived planning
 
 Accept the [post-D-084 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md). Select A with only launch-to-start association and sticky continuity-loss hardening, preserving ordinary guidance and callback forwarding.

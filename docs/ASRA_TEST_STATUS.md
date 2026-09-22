@@ -1,5 +1,32 @@
 # ASRA TEST STATUS
 
+## D-086 Android v0.5.20 observer continuity hardening — CI PASS / LOCAL-KEY AND PHYSICAL PENDING, 2026-09-22
+
+Implementation head: `b1294776b113644a8f772939a1c374e89334eb48`.
+Version: `0.5.20`, versionCode 49.
+Source/CI record: [v0.5.20 source and CI provenance](PHASE_5_G6_ANDROID_V0_5_20_SOURCE_CI_PROVENANCE.md).
+
+Implemented and synthetically verified:
+- launch-attempt generation guards at makeTrip, route completion, failure and start boundaries;
+- exact in-process trip-reference binding from manifest through matching SDK start;
+- superseded A callbacks cannot overwrite, clear or certify pending B;
+- sticky loss after lifecycle gap, stop, SDK reset, delegate-gap signal, association contradiction and unexplained trip/route replacement;
+- location plus repeated capture cannot resurrect a lost session;
+- a new legitimate ordinary launch/start can requalify under a new generation;
+- route/location/progress events invalidate the old observation and allow a refreshed capture only in a continuously bound session;
+- nullable vias/passedVias and heading/time/accuracy remain UNKNOWN;
+- delegate forwarding preserved and observer mutation-call count remains zero.
+
+The focused observer suite contains 16 cases, including all minimum D-085 §7 branches. GitHub Actions run [35694558547](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35694558547): **SUCCESS**.
+- model interpreter contract step: PASS;
+- Android unit contract step: PASS;
+- Android debug APK build: PASS;
+- artifact upload: PASS;
+- artifact `ASRA-debug-v0.5.20`, id `10679623780`, archive SHA-256 `a53391fd05cf9f899cd15acd43d9a02eb733717f6a0baa2b1f851984b1e5ed6c`.
+
+No local-key APK build/signature verification or physical test ran. The CI artifact is not approved for the credentialed device scenario. D-079/D-083/D-084 bounded physical PASS remain preserved. G6-ACTIVE/G6-EXEC remain OPEN; Fuel execution and waypoint mutation remain OFF.
+
+
 ## D-085 post-D-084 design/evidence audit — COMPLETE; implementation/physical evidence NOT RUN, 2026-09-22
 
 Reviewed main `26d6a205812c940d9fe6453cb022ca39a17a03f1`, current observer/integration/tests and official pinned-version reference. See [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md).

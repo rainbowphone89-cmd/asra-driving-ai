@@ -1,32 +1,43 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-085 post-D-084 G6 next-slice audit, 2026-09-22
+## Current authoritative handoff — D-086 v0.5.20 observer continuity implementation CI PASS; local-key artifact provenance next, 2026-09-22
 
-Reviewed actual main `26d6a205812c940d9fe6453cb022ca39a17a03f1`; GitHub reads succeeded in this session.
+Started from verified main `bcb09cad3b1f4372c08489ab9ac0c68fdbf96d36`.
 
-**Verdict: design/evidence audit complete; select A, minimal observer launch/continuity hardening before active-trip planning.**
+**Verdict: D-085 minimum observer launch/start association and sticky continuity-loss hardening is implemented and CI-verified at `b1294776b113644a8f772939a1c374e89334eb48`.**
 
-EARLIEST TRUE BLOCKER: the current observer does not enforce a continuously bound launch → SDK start → current trip lineage after observation loss. Static code inspection shows lifecycle invalidation can be cleared by a later primary-location callback/capture, and a replaced trip can be accepted on a second capture. These are code-path findings, not newly run tests or physical failures.
+Android v0.5.20 / versionCode 49 now:
+- binds the launch manifest, guarded async trip completion, exact in-process trip reference and matching SDK guidance start to one app-local generation;
+- ignores superseded launch callbacks so late A cannot clear or certify B;
+- makes lifecycle/stop/reset/delegate-gap/association/replacement loss sticky;
+- prevents foreground, location, progress, route, stable bracket and repeated capture from restoring lost continuity;
+- permits a new observation after route/location/progress invalidation only while the launch/start binding remains continuous;
+- permits recovery only through a new legitimate ordinary launch and matching start;
+- exposes bounded state/reason/generations without raw identifiers;
+- preserves delegate forwarding, `observer_mutation_calls=0`, `fuel_execution=OFF`, nullable stop UNKNOWN semantics and `atomicity=UNPROVEN`.
 
-Full authority: [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md) — evidence reconciliation, predicate matrix, dependency chain, minimum implementation/synthetic cases, future physical protocol, conditional planning boundary and official-source gaps.
+GitHub Actions run [35694558547](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35694558547) succeeded for backend contracts, Android unit contracts, debug build and artifact upload. The uploaded CI artifact is `ASRA-debug-v0.5.20` (id `10679623780`, archive SHA-256 `a53391fd05cf9f899cd15acd43d9a02eb733717f6a0baa2b1f851984b1e5ed6c`). It is not local-key physical-test evidence.
 
 Preserved:
 - D-079 synthetic O→S→D mechanics PASS (bounded).
 - D-083 stationary active readout PASS (bounded).
-- D-084 post-stop fail-closed PASS (bounded); residual raw/matched location cannot restore authority.
+- D-084 post-stop fail-closed PASS (bounded).
+- SDK vias/passedVias null semantics, heading, measurement time, accuracy and SDK atomicity remain unqualified.
+- Active remaining-path and same traffic/map/departure context equivalence remain unproven.
 - G6-ACTIVE OPEN; G6-EXEC OPEN; all other live gates unchanged.
 - Fuel waypoint mutation/execution OFF.
-- No new Android/backend implementation, APK build, CI/physical PASS, AWS/secret/provider/vendor action.
+- No backend/AWS/provider/secret change, live route calculation or physical test occurred.
 
-The no-waypoint launch can support only a future continuously bound no-stop diagnostic; SDK null vias/passedVias remain UNKNOWN. Heading/time/accuracy remain UNKNOWN. Stable app bracket remains distinct from SDK atomicity. Same-context active remaining baseline is not established, and no claim/gate requirement has been relaxed.
+Source/CI details: [v0.5.20 source and CI provenance](PHASE_5_G6_ANDROID_V0_5_20_SOURCE_CI_PROVENANCE.md).
+
+The later physical scenario remains exactly one stationary ordinary no-waypoint guidance session: establish a bound observation, background once, return once, wait for one new location callback, then capture once. Expected result is `BLOCKED_NO_ACTIVE_GUIDANCE` or a stricter continuity-loss state with sticky reason, old generation invalid and zero mutation. That physical test is not authorized until local-key artifact provenance is verified.
 
 ### NEXT EXACT TASK — Work only
 
-**GPT-5.6 Sol — Medium reasoning — implement only D-085 read-only observer launch-to-start binding and sticky continuity-loss hardening, with the targeted synthetic cases and existing regression/build verification defined in docs/PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md §7; preserve ordinary navigation and delegate forwarding, prepare the diagnostic artifact/provenance handoff, and STOP before physical testing, planning/provider calls, Fuel mutation or activation.**
+**GPT-5.6 Sol — Medium reasoning — on the Windows authoritative workspace `D:\ASRA`, sync and verify current GitHub main contains runtime head `b1294776b113644a8f772939a1c374e89334eb48` with only subsequent documentation changes, build/sign v0.5.20 using `scripts/build-android-kakao-debug.ps1`, then return the APK, idsig and sanitized build transcript for byte/hash/manifest/signature/compiled-marker provenance verification; update only the necessary provenance/status/handoff docs, commit, and STOP before installation or physical testing.**
 
-The future minimum physical scenario is one stationary background/return continuity-loss check after implementation and verified local-key artifact preparation, as defined in audit §8. It is not to be performed in this audit or repeated on v0.5.19. No D-079/D-083/D-084 rework.
+Exactly one active task. No D-079/D-083/D-084 retest, planning/provider call, Fuel mutation/activation, AWS action or secret read.
 
-Exactly one active task. This audit session stops after its documentation commit.
 
 ---
 
