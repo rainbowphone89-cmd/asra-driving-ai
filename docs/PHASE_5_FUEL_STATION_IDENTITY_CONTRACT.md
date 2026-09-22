@@ -1,5 +1,55 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-071 — physical v0.5.15 confirms generic reqSearch has no POI ID or explicit RPFlag, 2026-09-22
+
+Physical v0.5.15 result for the exact bounded sample:
+
+- `status=SUCCESS`
+- `bridge_status=EXACT_MATCH`
+- search total = 20
+- page count = 10
+- `is_end=false`
+- exact match count = 1
+- name = `서광주유소`
+- lot address = `서울 강남구 역삼동 834-47`
+- road address = `서울 강남구 역삼로 142`
+- search KATEC = `314873,544012`
+- KNPOI KATEC = `314873,544012`
+- `poi_id=null`
+- `rp_flag=*`
+- destination type = `KNPOIDestinationType_Destination`
+- link filter = `KNPOILinkFilterType_None`
+- link id = `-1`
+- guide-point probe unavailable
+- `execution=OFF`
+
+### Official RPFlag interpretation
+
+Current Kakao Mobility routing documentation defines `*` as the RPFlag default used when no RPFlag code is configured; unit attributes remain unset (`-1`).
+
+Therefore `rp_flag=*` is **not** an entrance/arrival-link witness.
+
+`poi_id=null` also means this generic reqSearch result cannot be used as the ID input to `reqPoiDetail(idList)`.
+
+### Next provider-native Fuel path
+
+KNSDK exposes `reqPoiSearchAround`, specifically designed for nearby category POIs and parameterized by vehicle fuel. Current public docs identify:
+- Oil station category = 10;
+- diesel fuel enum = `KNCarFuel_Diesel`.
+
+Inspection of the bundled KNSDK 1.12.8-hotfix02 binary in the verified physical APK additionally shows:
+- runtime `reqPoiSearchAround` result type = `KNPoiSearchAroundResult`;
+- result exposes `getPoiList/getTotalCnt/getEnd/getExtendsIdx`;
+- POI item type `KNPoiAroundData` exposes:
+  `getName/getAddr/getRnaddr/getPoiId/getX/getY/getGuideList/getOilPrice/toKNPOI`;
+- guide type exposes `getName/getX/getY/getRpFlag`.
+
+This is materially better aligned with Fuel entrance evidence than generic keyword search.
+
+Next task: bounded fixed-coordinate diesel OilSt `reqPoiSearchAround` probe for the same sample area, execution OFF.
+
+G4-ENTRY/global G4-ROUTE remain OPEN.
+
 ## D-070 — verified local-key v0.5.15 KNPOI-property APK ready, 2026-09-22
 
 User pulled current main and built v0.5.15 through the credential-safe local Windows builder.
