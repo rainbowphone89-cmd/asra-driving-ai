@@ -1,5 +1,47 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-070 — verified local-key v0.5.15 KNPOI-property APK ready, 2026-09-22
+
+User pulled current main and built v0.5.15 through the credential-safe local Windows builder.
+
+Observed local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- APK Signature Scheme v2=true;
+- APK Signature Scheme v3=true;
+- one signer;
+- output `ASRA-kakao-debug-v0.5.15.apk`;
+- output size **71,246,086 bytes**;
+- Kakao key values not printed;
+- `MODEL_INTERPRETER_CONFIGURED=True`.
+
+Independent verification of the supplied APK:
+- size: **71,246,086 bytes**;
+- SHA-256: `de431ab68b23ec0e2e105efb3bc9e22fae22bc543c03be5391c5a350e7143100`;
+- package: `com.rainbowphone89.asra`;
+- versionName: `0.5.15`;
+- versionCode: `44`;
+- compileSdkVersion: 36;
+- AndroidManifest.xml SHA-256: `4ba5ab6aab84b117920120baba6d81ee46954e1a7145c8a3de73672d3514424c`;
+- classes.dex SHA-256: `366c7823a51cdb8b186b72b9849676f88bf360247ff6d8fa28edc62563505237`;
+- v0.5.15 markers `poi_id=`, `rp_flag=`, `bridge_status=EXACT_MATCH`, and `link_filter_type=` are present in `classes3.dex`.
+
+APK Signing Block v2 signer:
+- subject/issuer: `C=US,O=Android,CN=Android Debug`;
+- certificate SHA-256: `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- certificate SHA-1: `d62f98aa9bf2dd3721a8c61b65200454df010505`;
+- serial: 1.
+
+The signer certificate matches the previously verified credentialed local-key APK lineage, so v0.5.15 is eligible for in-place update installation.
+
+Supplied idsig:
+- size: **570,755 bytes**;
+- SHA-256: `b3f7f062866a4e008cf363c5fbe2d62c1a7065369562abaa76a352943599c776`.
+
+This is now the authoritative credentialed physical-test artifact for reading official KNPOI `pos/poiId/rpFlag/linkFilterType` values.
+
+No v0.5.15 physical output has yet been observed. G4-ENTRY/global G4-ROUTE remain OPEN and Fuel execution remains OFF.
+
 ## D-069 — v0.5.15 official KNPOI property probe CI PASS, 2026-09-22
 
 D-068 established a unique physical KNSDK facility match but no usable arrival-link witness through the previously inspected generic fields.
