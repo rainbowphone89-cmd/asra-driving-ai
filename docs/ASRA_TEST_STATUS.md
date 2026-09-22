@@ -1,5 +1,26 @@
 # ASRA TEST STATUS
 
+## D-087 Android v0.5.20 local-key APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL PENDING, 2026-09-22
+
+Build source: `15bdf971c59d8bfdf58eb10be75694b56938d4c4`.
+Runtime implementation ancestor: `b1294776b113644a8f772939a1c374e89334eb48`.
+
+Verified:
+- versionName `0.5.20`, versionCode 49;
+- BUILD SUCCESSFUL / BUILD PASS / SIGNATURE PASS;
+- APK Signature Scheme v2/v3 PASS, one signer;
+- APK 71,278,854 bytes;
+- APK SHA-256 `804034D588E238C81B6C08328711E8069EAEE3A30873B0CC136EAD15A931ACAC`;
+- idsig 570,755 bytes;
+- idsig SHA-256 `D6440D3CA77A496680427CB8B88D9206CE684746BF82AA5B4008830234F61E45`;
+- uploaded APK ZIP CRC PASS;
+- manifest package `com.rainbowphone89.asra`, versionName `0.5.20`, versionCode 49;
+- D-085 continuity markers present in compiled DEX;
+- signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, matching prior verified local signer lineage.
+
+Physical lifecycle-continuity test remains PENDING.
+G6-ACTIVE/G6-EXEC remain OPEN. Fuel mutation/execution remain OFF.
+
 ## D-086 Android v0.5.20 observer continuity hardening — CI PASS / LOCAL-KEY AND PHYSICAL PENDING, 2026-09-22
 
 Implementation head: `b1294776b113644a8f772939a1c374e89334eb48`.
