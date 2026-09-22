@@ -1,6 +1,49 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-082 v0.5.19 local-key artifact PASS; stationary read-only snapshot physical probe next, 2026-09-22
+## Current authoritative handoff — D-083 v0.5.19 stationary read-only active snapshot physical PASS; post-stop rejection next, 2026-09-22
+
+Verified physical result from the previously approved v0.5.19 local-key APK:
+- `G6_ACTIVE_SNAPSHOT_PROBE`;
+- `mode=READ_ONLY`;
+- `status=OBSERVATION_CAPTURED`;
+- sdk 1.12.8-hotfix02;
+- guidance start observed;
+- process/guidance/route/location/progress/lifecycle counters are explicitly APP_LOCAL;
+- trip and goal present;
+- `goal_matches_launch=true`;
+- launch had explicitly no intermediate stops;
+- SDK vias/passedVias returned null; count/remaining semantics remain UNKNOWN rather than being treated as zero;
+- route/key presence plus route priority/avoid context observed;
+- KNSDK raw/matched/primary-route/road-context location presence observed;
+- `capture_bracket_stable=true`;
+- `snapshot_invalidated=false`, reason NONE at capture;
+- heading/time/accuracy semantics UNKNOWN;
+- `atomicity=UNPROVEN`;
+- `observer_mutation_calls=0`;
+- `fuel_execution=OFF`.
+
+Verdict: **bounded stationary read-only active-guidance observation PASS**. This proves the observer can read this no-waypoint active session without mutation. It does not establish an execution-grade active snapshot.
+
+G6-ACTIVE remains OPEN.
+G6-EXEC remains OPEN.
+All other global live G6 gates remain unchanged.
+Fuel recommendation/confirmation/waypoint mutation/navigation execution remains disabled.
+
+### NEXT EXACT TASK — one post-stop fail-closed physical check, same APK
+
+While still safely stationary:
+1. End the currently running ordinary guidance using the existing **길안내 종료** control. The user action may stop guidance; the observer must not.
+2. Wait until the app shows guidance ended.
+3. Tap **G6 · ACTIVE SNAPSHOT 읽기 진단** exactly once.
+4. Return one or more screenshots showing the complete result.
+
+Expected class of result is fail-closed, preferably `status=BLOCKED_NO_ACTIVE_GUIDANCE` with `guidance_start_observed=false`. Do not repeat the probe to force a particular output. Any different result must be returned exactly as observed.
+
+Do not start a new destination, use the Fuel-via probe, set a waypoint, background the app, drive, mutate Fuel state, deploy AWS or call providers.
+
+Exactly one active task. STOP after the post-stop screenshots are returned.
+
+## Historical authoritative handoff — D-082 v0.5.19 local-key artifact PASS; stationary read-only snapshot physical probe next, 2026-09-22
 
 Build source: `d436bd64c9aa208185ca71789a11b957b0d25feb`.
 Runtime implementation CI head remains `a451d7bf043d8c98db35b7879f6f6118f31cb453`; later commits before the local build changed docs and local-builder artifact naming only, not Android runtime source.
