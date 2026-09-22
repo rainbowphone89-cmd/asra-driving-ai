@@ -427,58 +427,159 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun sanitizeKnsdkProbeObject(root: Any): String {
-        val allow = Regex("(?i)(id|poi|name|address|addr|x|y|pos|rp|flag|item|list|result)")
         val seen = java.util.IdentityHashMap<Any, Boolean>()
         val lines = mutableListOf<String>()
+        val blockedMethodNames = setOf(
+            "getClass",
+            "hashCode",
+            "toString",
+            "clone",
+            "finalize",
+            "notify",
+            "notifyAll",
+            "wait",
+        )
+
+        fun appendLine(line: String) {
+            if (lines.size < 140) {
+                lines += line.take(240)
+            }
+        }
+
+        fun isLeaf(value: Any): Boolean =
+            value is String ||
+                value is Number ||
+                value is Boolean ||
+                value is Char ||
+                value is Enum<*>
+
+        fun safeLeaf(value: Any): String =
+            value.toString()
+                .replace("\n", " ")
+                .replace("\r", " ")
+                .take(180)
+
+        fun isSdkObject(value: Any): Boolean =
+            value.javaClass.name.startsWith("com.kakaomobility.knsdk.")
 
         fun visit(value: Any?, path: String, depth: Int) {
-            if (value == null || lines.size >= 80 || depth > 3) return
+            if (value == null || lines.size >= 140 || depth > 4) return
 
-            when (value) {
-                is String, is Number, is Boolean, is Enum<*> -> {
-                    if (allow.containsMatchIn(path)) {
-                        val safe = value.toString().replace("\n", " ").take(180)
-                        lines += path + "=" + safe
-                    }
-                    return
+            if (isLeaf(value)) {
+                appendLine(path + "=" + safeLeaf(value))
+                return
+            }
+
+            if (value is Iterable<*>) {
+                val items = value.take(10)
+                appendLine(path + ".collection_class=" + value.javaClass.name)
+                appendLine(path + ".collection_count=" + items.size)
+                items.forEachIndexed { index, item ->
+                    visit(item, path + "[" + index + "]", depth + 1)
                 }
-                is Iterable<*> -> {
-                    value.take(10).forEachIndexed { index, item ->
-                        visit(item, path + "[" + index + "]", depth + 1)
-                    }
-                    return
+                return
+            }
+
+            if (value is Array<*>) {
+                appendLine(path + ".array_count=" + value.size)
+                value.take(10).forEachIndexed { index, item ->
+                    visit(item, path + "[" + index + "]", depth + 1)
                 }
-                is Array<*> -> {
-                    value.take(10).forEachIndexed { index, item ->
-                        visit(item, path + "[" + index + "]", depth + 1)
-                    }
-                    return
-                }
+                return
             }
 
             if (seen.put(value, true) != null) return
 
-            val methods = value.javaClass.methods
-                .asSequence()
-                .filter { it.parameterCount == 0 }
-                .filter { it.name.startsWith("get") || it.name.startsWith("is") }
-                .filterNot { it.name == "getClass" }
-                .filter { allow.containsMatchIn(it.name) }
+            val clazz = value.javaClass
+            appendLine(path + ".class=" + clazz.name)
+
+            val fields = (clazz.declaredFields.asSequence() + clazz.fields.asSequence())
+                .filterNot { it.isSynthetic }
+                .distinctBy { it.name }
                 .sortedBy { it.name }
-                .take(30)
+                .take(40)
                 .toList()
 
-            for (method in methods) {
-                val child = runCatching { method.invoke(value) }.getOrNull() ?: continue
-                val childPath = path + "." + method.name
-                visit(child, childPath, depth + 1)
+            appendLine(
+                path + ".fields=" +
+                    if (fields.isEmpty()) {
+                        "NONE"
+                    } else {
+                        fields.joinToString(",") { it.name + ":" + it.type.simpleName }
+                    },
+            )
+
+            val methods = (clazz.declaredMethods.asSequence() + clazz.methods.asSequence())
+                .filter { it.parameterCount == 0 }
+                .filterNot { it.isSynthetic }
+                .filterNot { blockedMethodNames.contains(it.name) }
+                .distinctBy { it.name + ":" + it.returnType.name }
+                .sortedBy { it.name }
+                .take(50)
+                .toList()
+
+            appendLine(
+                path + ".methods=" +
+                    if (methods.isEmpty()) {
+                        "NONE"
+                    } else {
+                        methods.joinToString(",") { it.name + "():" + it.returnType.simpleName }
+                    },
+            )
+
+            if (depth >= 4) return
+
+            for (field in fields.take(30)) {
+                val child = runCatching {
+                    field.isAccessible = true
+                    field.get(value)
+                }.getOrNull() ?: continue
+
+                val childPath = path + ".field." + field.name
+
+                if (
+                    isLeaf(child) ||
+                    child is Iterable<*> ||
+                    child is Array<*> ||
+                    isSdkObject(child)
+                ) {
+                    visit(child, childPath, depth + 1)
+                }
+            }
+
+            for (method in methods.take(30)) {
+                val returnType = method.returnType
+                val potentiallyUseful =
+                    method.name.startsWith("get") ||
+                        method.name.startsWith("is") ||
+                        Iterable::class.java.isAssignableFrom(returnType) ||
+                        returnType.isArray ||
+                        returnType.name.startsWith("com.kakaomobility.knsdk.")
+
+                if (!potentiallyUseful) continue
+
+                val child = runCatching {
+                    method.isAccessible = true
+                    method.invoke(value)
+                }.getOrNull() ?: continue
+
+                val childPath = path + ".method." + method.name
+
+                if (
+                    isLeaf(child) ||
+                    child is Iterable<*> ||
+                    child is Array<*> ||
+                    isSdkObject(child)
+                ) {
+                    visit(child, childPath, depth + 1)
+                }
             }
         }
 
         visit(root, "result", 0)
 
         if (lines.isEmpty()) {
-            lines += "public_probe_fields=NONE"
+            lines += "structural_probe=NONE"
         }
 
         return lines.joinToString("\n")
