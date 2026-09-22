@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-103 — Offline fake async coordinator PASS bounded, 2026-09-22
+
+[D-103 provenance](PHASE_5_G6_D103_OFFLINE_FAKE_PLANNING_COORDINATOR_PROVENANCE.md) implements D-102 §§4–8/10 only. The D-101 request owner now holds a separate private fake run with an opaque callback capability, nonwrapping operation nonce, expected B/V side and create/route state. Callback authority is installed before invocation; synchronous completion is buffered provisionally and reconciled by one nonrecursive iterative drain. Callback-then-throw, duplicate/stale delivery, reentrant seams, supersession, deadline/clock failure, every frozen invalidation and nonce exhaustion fail closed against exact ownership.
+
+Fake B has no stop; fake V has exactly one copied S and the same copied O/D/config/useMultiRoute binding. Opaque active/B/V alias checks, exact owned-trip route binding, readable full-list metadata and exactly one priority+avoid match are required. No first-route fallback or numeric route arithmetic exists. Final success after a last D-101 preflight is only `PAIR_MECHANICS_COMPLETE / FAKE_STATE_MACHINE_ONLY`; later invalidation removes eligibility.
+
+Focused 27 and preserved 131 tests passed locally (158 total); GitHub Actions 35754776064 SUCCESS. No real KNSDK trip/route/provider object or call, live observer/MainActivity integration, routeable-fixture approval, physical test, current S acquisition, guidance mutation or Fuel activation occurred. Fresh B remains distinct from active remaining route; A-remain stays non-arithmetic. SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN, G6-ACTIVE OPEN and G6-EXEC OPEN remain.
+
 ## D-102 — Async operation authority before the first real SDK factory, 2026-09-22
 
 [D-102 audit](PHASE_5_G6_POST_D101_NEXT_SLICE_AUDIT.md) preserves D-101 bounded synchronous ownership PASS and selects only offline fake-executor callback coordination next. D-101 Attempt is not future async authority. The private request owner must install a separate run/nonce/side/operation/once-only capability before invocation, reconcile synchronous completion through a nonrecursive drain, and target every callback/failure/timeout to exact current ownership. Minimum handoff/invalidation hooks remain entirely under the simulated owner.
@@ -753,4 +761,3 @@ Final CI run `35589672581` passed:
 - Android debug build/upload.
 
 This closes **FUEL-G6-A offline engineering only**. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live detour, active-SDK baseline equivalence, destination mutation or execution capability is claimed.
-

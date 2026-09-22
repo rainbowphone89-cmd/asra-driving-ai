@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-103 offline fake async planning coordinator — SOURCE / TEST / CI PASS (bounded), 2026-09-22
+
+Implementation head `1c482d47c1d40af07d2b97d369db0ac6cee2129b`; [focused provenance](PHASE_5_G6_D103_OFFLINE_FAKE_PLANNING_COORDINATOR_PROVENANCE.md). The D-101 private owner now retains one separate fake-only run and exact operation capability across async waits. Authority installs before invocation; synchronous completions remain provisional until normal return; one iterative drain enforces B create/route then V create/route. Exact request/run/operation identity, once-only reservation, targeted exception handling, the same D-101 deadline and permanent invalidation prevent stale advancement or revival.
+
+D-103 focused suite: **27 PASS / 0 FAIL**. D-101: **29**, D-093: **16**, D-094: **15**, D-095: **26**, D-097: **24**, observer: **21**; combined local pinned-SDK harness: **158 PASS / 0 FAIL**. Static scan found **0 real SDK/provider/guidance/waypoint/Fuel dispatch calls** in D-103 changes and no MainActivity wiring. GitHub Actions [35754776064](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35754776064): **SUCCESS**; backend **479 PASS / 0 FAIL**, Android unit contracts/build and artifact upload PASS.
+
+Positive output is only `PAIR_MECHANICS_COMPLETE / FAKE_STATE_MACHINE_ONLY`. It proves fake ownership/callback control flow, not real trip/route independence, route correctness, active-baseline equivalence or same context. `planning_dispatch=false`, execution authority false, Fuel OFF, `SAME_CONTEXT_UNPROVEN` and `atomicity=UNPROVEN`. Version remains 0.5.21/code50; no local APK, physical test, provider/route call or runtime activation.
+
 ## D-102 post-D-101 async-operation audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
 
 Remote main `572bf866ba7116cfb2475c251e485e9ae0591412` verified before edits. [D-102 audit](PHASE_5_G6_POST_D101_NEXT_SLICE_AUDIT.md) identifies private async operation ownership/once-only issuance-completion reconciliation as the single earliest remaining dependency. Select only the offline fake-executor coordinator and minimum same-owner handoff hooks; live observer integration, approved routeable fixture and current S are not prerequisites to fake work.
@@ -1453,4 +1461,3 @@ Historical next task (superseded): On the already-installed v0.4.5, repeat `영�
 | Android Phase5 toilet scenario gate | CLOSED PASS — natural-language restroom need → authoritative public/open evidence → real Kakao coordinates → real driving ETA ranking → explicit local confirmation → real KNSDK navigation has physical Android evidence. |
 | Android Phase5 FUEL-01 v0.5.10 | CLOSED PASS — fuel intent routed to FUEL; missing/invalid input blocked; 80 km + 휘발유 readback and second-step confirmation produced CONFIRMED_USER_REPORTED, USER_REPORTED, 80000 m and vehicle_sensor_verified=false. Final diagnostic capture shows evidence_verified=RANGE_INPUT only, evidence_missing=REAL_PLACE,OPEN_NOW,FEATURE_MATCH,DRIVING_ETA,OPEN_AT_ARRIVAL,REACHABILITY, confirmation=NOT_ALLOWED, execution=BLOCKED_SCENARIO_EVIDENCE. No station recommendation or navigation occurred. |
 | Android Phase5 FUEL-02 v0.5.11 | CLOSED PASS — physical device confirms EMPTY live policy registry yields reachability_state=UNKNOWN, reachability_status=UNVERIFIED, satisfied=null, reason=APPROVED_POLICY_REGISTRY_EMPTY; USER_REPORTED range remains the only verified fuel fact; provider/reachability requirements remain missing; confirmation=NOT_ALLOWED and execution=BLOCKED_SCENARIO_EVIDENCE. No recommendation/navigation occurred. CI run 35570681032 PASS. |
-
