@@ -1,6 +1,83 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-090 v0.5.21 local-key artifact PASS; one stationary foreground envelope physical sample next, 2026-09-22
+## Current authoritative handoff — D-091 v0.5.21 foreground immutable observation-envelope physical PASS; separate-planning design audit next, 2026-09-22
+
+Verified physical result from the approved v0.5.21 local-key APK:
+- `G6_ACTIVE_OBSERVATION_ENVELOPE`;
+- `mode=OBSERVATION_ONLY`;
+- `status=OBSERVATION_CAPTURED`;
+- sdk 1.12.8-hotfix02;
+- continuity BOUND, launch binding START_BOUND;
+- bound guidance generation 1 APP_LOCAL;
+- guidance start observed;
+- trip/goal VALUE and goal matches launch;
+- target projection complete;
+- target extension SDK_NULL;
+- launch stops explicitly empty;
+- vias SDK_NULL / passedVias SDK_NULL with counts UNKNOWN;
+- strict no-waypoint basis admitted;
+- route configuration VALUE and complete;
+- launch route-configuration argument SDK_NULL;
+- configuration matches start-bound projection;
+- route priority / avoid / useMultiRoute VALUE;
+- finite primary-route origin VALUE;
+- SDK active remaining diagnostics 43100 m / 2618 s;
+- capture projection/bracket stable;
+- envelope complete;
+- snapshot not invalidated;
+- effective context UNKNOWN;
+- heading/time/accuracy UNKNOWN;
+- atomicity UNPROVEN;
+- planning dispatch false;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+Verdict: **D-089 immutable target/config/origin observation-envelope physical PASS (bounded)** for one stationary explicitly no-waypoint session.
+
+This does not qualify durable SDK identity, hidden arrival/link equivalence, server-effective configuration/defaults, direction/heading/time/accuracy, SDK atomicity, active remaining-path vs fresh-plan equivalence, same traffic/map/engine/departure context, planning interpretation or execution.
+
+Preserved:
+- D-079 synthetic O→S→D mechanics PASS (bounded);
+- D-083 active read-only PASS (bounded);
+- D-084 post-stop fail-closed PASS (bounded);
+- D-088 sticky lifecycle continuity PASS (bounded);
+- D-089 source/CI PASS;
+- D-090 local artifact PASS.
+
+G6-ACTIVE remains OPEN.
+G6-EXEC remains OPEN.
+planning_dispatch=false.
+Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — perform one post-D-091 separate-planning pre-implementation design/evidence audit.**
+
+Mandatory order:
+MASTER → PHASE MODEL PLAN → CURRENT_HANDOFF → D-089 audit → FUEL_DETOUR_CONTRACT → DECISIONS → TEST_STATUS → v0.5.21 observer/navigation code and tests → pinned KNSDK/Kakao routing documentation.
+
+The audit must:
+1. reconcile D-079 and D-083..D-091 without reopening completed bounded evidence;
+2. identify the single earliest blocker to a **separate-object, no-waypoint, non-mutating planning mechanics diagnostic**;
+3. decide whether current envelope evidence is sufficient to authorize construction-only B-plan/V-plan mechanics, or whether one smaller prerequisite remains;
+4. define the exact supported reconstruction of copied D into an independent planning KNPOI, including which target fields can be faithfully set and which hidden/link semantics remain UNKNOWN;
+5. define the explicit Double→planning-coordinate conversion/precision policy for O; no silent `toInt()` and no heading/direction claim;
+6. define how copied route configuration/request options are reconstructed into independent planner objects without aliasing active-trip mutable SDK objects;
+7. freeze B-plan as a **fresh separate O→D recomputation**, never the current active baseline;
+8. freeze V-plan as a **fresh separate O→S→D recomputation**, with S a separately qualified provider-native entrance target when later supplied; no station search in this audit;
+9. define one immutable request generation and pre-dispatch/post-callback rechecks against the observation envelope;
+10. specify invalidation on any launch/session/target/stop/config/route/progress/location/envelope change;
+11. determine whether B-plan/V-plan may be calculated close together only for construction/response mechanics while `SAME_CONTEXT_UNPROVEN` blocks detour interpretation;
+12. forbid subtraction against SDK remainDist/remainTime or calling B-plan the active baseline;
+13. preserve heading/time/accuracy UNKNOWN and atomicity UNPROVEN;
+14. make no Android/backend implementation, no APK build, no physical test, no route/provider call, no Fuel mutation/activation, no AWS/secret action;
+15. update only necessary docs, commit, and leave exactly one NEXT EXACT TASK.
+
+STOP after audit/documentation commit.
+
+Exactly one active task.
+
+## Historical authoritative handoff — D-090 v0.5.21 local-key artifact PASS; one stationary foreground envelope physical sample next, 2026-09-22
 
 Verified local-key artifact built from main `4416cf87f600f16ba9ca2f5d12915985b6ba6f8f`, containing runtime implementation `fdf819626fa9ea044d865b870b5f653030f62adf`.
 
