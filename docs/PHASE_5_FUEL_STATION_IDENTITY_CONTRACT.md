@@ -1,5 +1,47 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-077 — physical v0.5.17 KNSDK entrance route-target preservation PASS (bounded), 2026-09-22
+
+Physical v0.5.17 route-plan-only probe completed successfully.
+
+Observed:
+- mode = `FUEL_ENTRANCE_ROUTE_TARGET`;
+- exact Fuel-around sample match;
+- POI center KATEC `314873,544012`;
+- provider guide name `입구`;
+- entrance/goal KATEC `314863,544022`;
+- goal poiId `16471499`;
+- synthetic fixed start KATEC `314217,544415`;
+- KNTrip goal KATEC `314863,544022`;
+- KNTrip goal poiId `16471499`;
+- `target_preserved=true`;
+- route status SUCCESS;
+- route count = 1;
+- route distance = 1,045 m;
+- route duration = 291 s;
+- destination_on_left = false;
+- has_other_side_route = true;
+- `guidance_started=false`;
+- `execution=OFF`.
+
+### Bounded decision
+
+For the single bounded sample, the provider-declared Fuel entrance KNPOI survives KNTrip creation and route calculation without silent replacement:
+- entrance coordinate preserved exactly;
+- poiId preserved exactly;
+- route computation succeeds;
+- guidance was never started.
+
+Therefore:
+- **sample G4 route-target preservation = CLOSED PASS (bounded)**;
+- **sample route-plan connectivity to the provider entrance = CLOSED PASS (bounded)**.
+
+Official KNRoute semantics define `isDestinationOnLeftSide=false` as destination on the route's right side and `hasTheOtherSideRoute=true` as an opposite-side route existing. This directional signal is retained as evidence; it is not converted into legal ingress/egress authority.
+
+Global G4-ENTRY and G4-ROUTE remain OPEN because legal/restriction/directional access, broader coverage and active-guidance mutation are not yet qualified.
+
+Next serial evidence target moves to G6: preserve an original final destination while inserting this exact entrance KNPOI as a via in a route-plan-only O→S→D trip.
+
 ## D-076 — verified local-key v0.5.17 no-guidance route-target APK ready, 2026-09-22
 
 User pulled current main and built v0.5.17 through the credential-safe local Windows builder.
