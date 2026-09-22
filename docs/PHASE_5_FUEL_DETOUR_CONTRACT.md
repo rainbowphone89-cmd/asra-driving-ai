@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-107 — Observer-owned live input lease PASS bounded, 2026-09-22
+
+[D-107 provenance](PHASE_5_G6_D107_LIVE_INPUT_LEASE_PROVENANCE.md) implements D-106 §9 only. The existing observer monitor owns a private scalar record and ephemeral exact owner/trip/singleton-route lease. Raw routesOnGuide cardinality is exactly one or admission rejects; two reads bind exact references and D/O/full config/options/stop states. Finite deadlines, fail-closed counters, supersession and private preflight prevent reuse or revival.
+
+Relevant event entry retires lease/in-flight admission before location copying, SDK getter/conversion and external forwarding; eventProcessing blocks reentrant issuance/preflight until finally closes the event. ANY location, unchanged progress/route events, guidance end/cancel and lifecycle/reset remain permanent for an old lease. MainActivity is only the read/event/forward adapter. Existing DEFAULT/CURRENT_LIVE full-request rejection and S requirement remain; no fake/live connection, planning dispatch or active-trip mutation.
+
+D-107 focused 16 and preserved suites total **182 PASS / 0 FAIL**. CI run 35796814681 passed model contracts, Android unit contracts and debug compilation; overall workflow failed only because artifact storage quota blocked the final automatic upload. No local APK/physical evidence. Version 0.5.21/code50.
+
+Live lease mechanics do not prove approved routeable inputs, call scope, callback threading/object lifetime, factory/config/route behavior, current S, same context, atomicity, numeric detour or execution. Fresh B != active baseline and A-remain remains non-arithmetic. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF. CURRENT_HANDOFF assigns one post-D-107 audit.
+
 ## D-106 — Trusted live input authority before real factory work, 2026-09-22
 
 [D-106 audit](PHASE_5_G6_POST_D105_NEXT_SLICE_AUDIT.md) preserves D-105 single-component SOURCE / TEST / CI PASS bounded (35 focused / 166 combined; CI 35760126183 SUCCESS). Next is only observer-owned private live input-lease integration, not real planning. Same observer serialization owner must bind continuous matching launch/start trip, raw singleton routesOnGuide exact ref, D/O/full config/options/stops and deadline; event entry retires authority before copying/getters/forwarding and blocks positive reentrant admission until the event finishes. Stable brackets remain non-atomic SDK observations.

@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-107 trusted live input lease — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; artifact upload quota failure, 2026-09-22
+
+Implementation head `3a4f547ca472e91e5bd8cd582f04ace2ca1041fe`; [focused provenance](PHASE_5_G6_D107_LIVE_INPUT_LEASE_PROVENANCE.md). The existing observer owner privately issues scalar-only live input authority bound to exact launch/start trip, raw singleton route, two stable reads, current D/O/full config/options/exact no-waypoint states and a finite deadline. Event entry retires authority before copy/getter/forwarding; event processing rejects halfway reentry. No full request, S, fake/live planner connection or SDK planning call.
+
+D-107 focused **16 PASS / 0 FAIL**. D-105/D-103 coordinator **35**, D-101 **29**, D-093 **16**, D-094 **15**, D-095 **26**, D-097 **24**, historical observer **21**; combined pinned offline harness **182 PASS / 0 FAIL**. Static changed-file check found zero new factory/route/provider/search/guidance/waypoint/Fuel dispatch and no `planning_dispatch=true`. Version 0.5.21/code50.
+
+GitHub Actions [35796814681](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35796814681), exact implementation head: model contracts, Android unit contracts and debug APK compilation **PASS**. The workflow conclusion is **failure only at automatic artifact upload** because repository artifact storage quota was exhausted. No code/test/build failure, local APK, install or physical test. The local Gradle attempt stopped before configuration for absent cached AGP 9.3.3 and ran no task; the direct pinned harness supplied local test evidence.
+
+G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Next is one design/evidence audit, not execution.
+
 ## D-106 post-D-105 next-slice audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
 
 [D-106 audit](PHASE_5_G6_POST_D105_NEXT_SLICE_AUDIT.md) reviewed guarded main `5171e57cdbefb5a1d2747bd5dec0d58764dede6f`. Preserve D-105 focused 35 / combined 166 PASS and CI [35760126183](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35760126183) SUCCESS at `d772f450fcdb6ff6dae4d45be708203b162632c7`, directly rechecked without rerun. No new PASS count, physical/SDK evidence or fixture approval.

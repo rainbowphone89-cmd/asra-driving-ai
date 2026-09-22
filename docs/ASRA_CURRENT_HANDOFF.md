@@ -1,6 +1,22 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-106 audit COMPLETE; trusted live input lease next, 2026-09-22
+## Current authoritative handoff — D-107 live input lease SOURCE / TEST / CI UNIT+COMPILE PASS bounded; post-D-107 audit next, 2026-09-22
+
+Guarded main `f9dca24dc81cebdf9e012d5583c1163ad1629450` matched before work. D-107 implementation head `3a4f547ca472e91e5bd8cd582f04ace2ca1041fe`; [provenance](PHASE_5_G6_D107_LIVE_INPUT_LEASE_PROVENANCE.md). The existing observer monitor now privately issues a scalar-only live input record plus ephemeral exact owner/trip/singleton-route capability. Raw route cardinality must be exactly one; two reads bind exact refs, D/O/full config/options and exact no-waypoint states. Finite deadline, nonwrapping counters, supersession and private preflight fail closed.
+
+Event entry now retires lease/admission before copy/getter/forwarding seams, marks event processing, forwards once and closes in finally. Reentrant issuance/preflight during forwarding rejects. MainActivity remains a getter/event/forward adapter; it owns no request/planning authority. Existing full request DEFAULT/CURRENT_LIVE rejection and S requirements remain unchanged; fake planning is not attached; zero planning dispatch.
+
+D-107 focused **16 PASS / 0 FAIL**. Preserved D-105/D-103 35, D-101 29, D-093 16, D-094 15, D-095 26, D-097 24 and observer 21; combined **182 PASS / 0 FAIL**. GitHub Actions [35796814681](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35796814681) at exact implementation head: model contracts, Android unit contracts and debug APK compilation PASS; workflow conclusion failure only because automatic artifact upload hit storage quota. No code/test/build failure, local APK or physical test.
+
+Version 0.5.21/code50. Active KNTrip untouched; ANY location invalidates; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF. MASTER/PHASE v1.4 and Learning/Data Flywheel unchanged.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — perform exactly one post-D-107 G6 next-slice design/evidence audit only. Reconcile D-107 source, 182 local tests and CI run 35796814681 (unit/build PASS; artifact-upload quota failure) without promoting live lease mechanics to physical or SDK execution evidence. Determine the single earliest justified dependency before any real `makeTripWithStart`: an explicit S-free B-only live request/input profile, review of the actual routeable O/D graph and any later V-only S fixture, exact SDK call-authorization contract, real adapter/main-thread/callback-object-lifetime boundary, or a smaller prerequisite. Preserve the observer-owned private lease, singleton route, event-before-forwarding, exact deadline/counters, active-trip immutability, full DEFAULT/CURRENT_LIVE rejection, no S-less full request, fresh B != active baseline, non-arithmetic A-remain, SAME_CONTEXT_UNPROVEN and atomicity UNPROVEN. No runtime implementation, SDK/provider/factory/setter/route call, fixture approval, current S, numeric B/V, version/APK/physical/AWS/secrets/guidance/waypoint/Fuel work. Update only necessary audit/status/contract/handoff docs, commit, verify remote main and STOP.**
+
+Mandatory read order: MASTER v1.4 → PHASE MODEL PLAN v1.4 → this handoff → D-107 provenance/source/tests/CI → D-106 audit §§2–9 → D-105/D-103/D-101 provenance and current request/fake coordinator → detour/DECISIONS/TEST_STATUS → pinned/official evidence needed by the audit. Exactly one active task; all successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-106 audit COMPLETE; trusted live input lease next, 2026-09-22
 
 Remote main `5171e57cdbefb5a1d2747bd5dec0d58764dede6f` matched the guard before edits. [D-106 audit](PHASE_5_G6_POST_D105_NEXT_SLICE_AUDIT.md) is documentation only; no implementation/tests/build/SDK/provider/physical work. D-105 source/test/CI PASS bounded remains: implementation `d772f450fcdb6ff6dae4d45be708203b162632c7`, focused 35, combined 166, CI 35760126183 SUCCESS (rechecked, not rerun).
 
@@ -8,7 +24,7 @@ Single earliest blocker: no private trusted live observer issuer with exact trip
 
 Preserve version 0.5.21/code50, MASTER/PHASE v1.4 and Learning/Data Flywheel. Active KNTrip untouched; ANY location invalidates; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-5.6 Sol — Medium reasoning — implement only D-106 §9 trusted live observer-owner/private input-lease integration with zero planning execution. Keep the observer's existing serialization owner; derive exact continuous launch/start trip authority privately; require raw routesOnGuide cardinality exactly one with its sole non-null exact reference; bind two-read lineage/D/O/full config/options/exact no-waypoint states and finite deadline; retire leases at event entry before copy/getter/forwarding seams and reject positive admission during event processing. MainActivity remains a read/event/forward adapter. Keep existing offline full-request DEFAULT/CURRENT_LIVE rejection, S policies, D-101/D-103/D-105 protocol and nonresetting component/nonce; no full planning request without separately approved S/scope. Add the audit's live-simulated ownership, singleton/ref-replacement, A/B/input, event/reentry/failure/deadline/lifetime/zero-dispatch tests and preserve all 166 regressions; report actual test/CI evidence. No real executor, factory/config setter/route/provider call, fixture approval/current S acquisition, UI expansion, numeric B/V, backend/version/local APK/physical/AWS/secrets/guidance/waypoint/Fuel work. Update necessary provenance/status/handoff docs, commit and STOP.**
 
