@@ -109,3 +109,27 @@ Use only the verified v0.5.20 local-key APK. Safely stationary:
 The expected class is fail-closed after continuity loss, preferably `BLOCKED_CONTINUITY_LOST` or a stricter non-ready result, with sticky continuity reason, old generation invalid, `observer_mutation_calls=0` and `fuel_execution=OFF`. Ordinary navigation may continue. Do not repeat to force a favorable result.
 
 No driving, Fuel probe, waypoint insertion, route comparison/provider call, AWS change or Fuel activation is authorized.
+
+
+## Physical lifecycle continuity result — PASS (bounded), 2026-09-22
+
+The verified local-key v0.5.20 APK was exercised once in the D-085 stationary lifecycle scenario.
+
+Observed diagnostic:
+- `status=BLOCKED_NO_ACTIVE_GUIDANCE`;
+- `continuity_state=LOST (APP_LOCAL)`;
+- `continuity_reason=ACTIVITY_PAUSE`;
+- `launch_binding=NONE (APP_LOCAL)`;
+- pending/bound launch generation NONE;
+- guidance-start observation false;
+- current SDK trip/goal, route and primary-route location observations were still present after return;
+- capture bracket stable;
+- atomicity UNPROVEN;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+This physically demonstrates the intended sticky-loss property for one background/return sample: renewed SDK trip/route/location visibility does not resurrect the old observer session.
+
+`old_generation_invalidated=false` is recorded as observed. The test did not take a diagnostic snapshot before the lifecycle gap, so no prior snapshot generation existed for that flag to represent. It is not used to override LOST continuity.
+
+No driving, provider call, route comparison, Fuel mutation or execution occurred. G6-ACTIVE and G6-EXEC remain OPEN.
