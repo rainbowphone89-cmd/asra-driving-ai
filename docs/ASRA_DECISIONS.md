@@ -1,5 +1,24 @@
 # ASRA DECISIONS
 
+## D-091 — 2026-09-22 — Accept bounded physical observation-envelope completeness; audit separate planning next
+
+Accept the verified v0.5.21 stationary foreground result as bounded PASS for D-089's immutable observation envelope.
+
+For one explicitly no-waypoint ordinary guidance session, the app observed a continuously bound launch/start, matching full supported destination projection, readable complete route-configuration projection, finite primary-route origin, strict no-waypoint basis, stable local/value brackets and independent SDK remaining-distance/time diagnostics. The envelope was complete while planning dispatch, observer mutation and Fuel execution remained OFF.
+
+Preserve the important limits:
+- SDK_NULL vias/passedVias remain globally UNKNOWN and are tolerated only under the independent explicit-empty launch predicate;
+- launch route-configuration argument was SDK_NULL, so readable current/start configuration equality does not establish provider/server-effective default semantics;
+- remainDist/remainTime are independent active-trip diagnostics only;
+- effective context remains UNKNOWN;
+- heading/time/accuracy remain UNKNOWN;
+- app-local brackets do not establish SDK atomicity;
+- no fresh O→D or O→S→D route was calculated.
+
+Do not promote this result to G6-ACTIVE or G6-EXEC closure.
+
+The next step is one Astra Medium design/evidence audit before any separate planning implementation, to determine the exact minimum reconstruction/conversion/request-generation contract for a no-waypoint B-plan/V-plan mechanics probe and to keep active-route vs fresh-plan semantics separated.
+
 ## D-089 — 2026-09-22 — Preserve a complete supported observation envelope before separate planning
 
 Accept the [post-D-088 audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md). Select A: one read-only immutable target/configuration/origin envelope slice.
