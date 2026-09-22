@@ -1,5 +1,22 @@
 # ASRA TEST STATUS
 
+## D-061 local-key v0.5.12 APK — BUILD/SIGNATURE PASS / PHYSICAL SEARCH PENDING, 2026-09-22
+
+Local Windows build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2=true, v3=true;
+- output size 71,246,086 bytes;
+- Model Interpreter configured;
+- key values not printed.
+
+Uploaded APK independently hashed:
+`4bd601c103064232a7d2219ef7fa467a1c7677d8e353473b697af141a69886ae`.
+
+This is now the authoritative artifact for the next credentialed KNSDK physical probe.
+
+No KNSDK-native POI result has yet been captured. Entrance verified = NO; route authorized = NO.
+
 ## D-060 v0.5.12 physical attempt — BLOCKED BY CI ARTIFACT CONFIG, 2026-09-22
 
 Observed on device:
