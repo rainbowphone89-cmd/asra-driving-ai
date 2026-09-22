@@ -1,7 +1,7 @@
 # Phase 5 G6 — Android v0.5.18 local APK provenance
 
 Date: 2026-09-22
-Status: LOCAL BUILD / UPLOADED-ARTIFACT CONSISTENCY PASS; PHYSICAL PROBE PENDING
+Status: LOCAL BUILD / UPLOADED-ARTIFACT CONSISTENCY PASS; PHYSICAL O→S→D PROBE PASS (BOUNDED)
 Build source: `fed3efb9207d3591801283411874079f4f17cf38`
 Decision: D-078. No architecture or runtime-policy change.
 
@@ -63,13 +63,57 @@ execution=OFF
 
 Capture the associated guide/goal/via/original-final coordinates and IDs, both distance/duration pairs, signed delta_distance_m/delta_duration_s, and destination-side indicators. Do not fabricate expected route totals, clamp a negative delta, or infer entrance access from destination-side indicators.
 
-## NEXT EXACT TASK — one stationary physical diagnostic
+## Physical result received — PASS (bounded)
 
-The D-078 local-build submission prerequisite has now been reviewed. Proceed only to the existing bounded physical probe:
+Physical Android screenshots from the verified v0.5.18 local-key APK show:
 
-1. User copies the verified APK to the phone's Download folder and taps it to install/update. Do not require USB/ADB installation. Do not uninstall the existing app as a troubleshooting shortcut.
-2. Open ASRA with no active guidance; allow SDK initialization. Use current-location permission control if needed. The diagnostic route origin remains synthetic, not the displayed GPS location.
-3. Tap **G6 · 주유소 경유 경로 진단** once. Do not press **회귀 테스트 길안내 · 강남역**, set another destination, or start a driving test.
-4. Return overlapping screenshots of the full scrollable diagnostic text, including all preservation booleans and distance/time/delta fields. An error or false preservation field must be returned as observed; do not mark physical PASS or repeat calls indefinitely.
+- `G6_FUEL_VIA_ROUTE_PROBE`
+- `mode=BASELINE_VS_VIA`
+- `status=SUCCESS`
+- `around_status=EXACT_MATCH`
+- `match_count=1`
+- around POI ID `16471499`
+- facility KATEC `314873,544012`
+- provider guide `입구`
+- guide/goal KATEC `314863,544022`
+- goal POI ID `16471499`
+- synthetic start KATEC `315509,543629`
+- original final KATEC `314217,544415`
+- `baseline_goal_preserved=true`
+- `via_count=1`
+- via[0] KATEC `314863,544022`
+- via[0] POI ID `16471499`
+- `via_entrance_preserved=true`
+- via goal KATEC `314217,544415`
+- `final_destination_preserved=true`
+- baseline = 2088 m / 554 s
+- via = 2847 m / 752 s
+- signed delta = +759 m / +198 s
+- `via_destination_on_left=true`
+- `via_has_other_side_route=false`
+- `guidance_started=false`
+- `execution=OFF`
 
-No new build, Work implementation task, AWS deployment, model call, provider activation, or subsequent active-guidance test is authorized by this evidence record. G6-ACTIVE/G6-EXEC remain OPEN; global G4 and other outstanding live gates are unchanged. Fuel execution remains OFF. Physical result is PENDING until the actual screenshots are reviewed.
+Verdict: the bounded synthetic no-guidance O→S→D mechanics PASS. The exact provider-native station entrance survives waypoint insertion and the original final destination remains preserved while both paired routes calculate successfully.
+
+This is not a live active-guidance snapshot, current-route-lineage proof, legal ingress/egress proof, complete candidate-ranking proof or waypoint-mutation execution proof. No G6 live gate in the detour contract is closed by this bounded device result. In particular G6-ACTIVE and G6-EXEC remain OPEN.
+
+The destination-side indicators are recorded as provider outputs only. They do not establish lawful or unrestricted station access.
+
+## NEXT EXACT TASK — G6-ACTIVE read-only semantics audit in Work
+
+Use **GPT-6 Astra, Medium reasoning**.
+
+Perform a read-only G6-ACTIVE feasibility/evidence audit before any active-guidance mutation implementation. Read MASTER → PHASE MODEL PLAN → CURRENT_HANDOFF → PHASE_5_FUEL_DETOUR_CONTRACT → current Android KNSDK integration and relevant official/versioned KNSDK documentation.
+
+Determine the smallest supported way to capture, on a safely stationary Android device with guidance already active:
+- authoritative current trip/session identity;
+- original final destination D and remaining stops/order;
+- current-route/progress lineage;
+- an atomic/current origin + heading/map-match snapshot suitable for a baseline;
+- the exact SDK semantics needed to prove that a later O→S→D comparison belongs to the same active trip;
+- failure/reroute/revision conditions that invalidate the snapshot.
+
+Prefer a **read-only diagnostic first**. Do not mutate guidance, insert a waypoint, enable Fuel execution, deploy AWS, change provider rights, read secret values, call unrelated live APIs, or claim G6-ACTIVE/G6-EXEC closed. If public SDK documentation is insufficient, identify the exact missing provider statement/API evidence rather than guessing.
+
+Finish by committing any audit/documentation only and record exactly one next task.
