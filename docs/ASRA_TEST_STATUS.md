@@ -1,5 +1,24 @@
 # ASRA TEST STATUS
 
+## D-077 physical v0.5.17 entrance route-target preservation — PASS (bounded), 2026-09-22
+
+Physical result:
+- target_preserved=true;
+- entrance KATEC 314863,544022 preserved in KNTrip goal;
+- poiId 16471499 preserved;
+- route_status=SUCCESS;
+- route_count=1;
+- route_distance_m=1045;
+- route_duration_s=291;
+- destination_on_left=false;
+- has_other_side_route=true;
+- guidance_started=false;
+- execution=OFF.
+
+Bounded sample route-target preservation PASS.
+No navigation/guidance started.
+Global entrance/access/route and G6 execution remain OPEN.
+
 ## D-076 local-key v0.5.17 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL ROUTE-TARGET PROBE PENDING, 2026-09-22
 
 Local build:
