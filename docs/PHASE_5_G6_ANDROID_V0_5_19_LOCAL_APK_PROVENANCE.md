@@ -113,3 +113,21 @@ Verdict: the D-080/D-081 diagnostic physically demonstrates a bounded, stationar
 This result does **not** establish an execution-grade active snapshot, durable SDK session/revision identity, nullable-via empty semantics, passed-stop occurrence semantics, qualified heading/time/accuracy, cross-object atomicity, complete revision coverage, same-context active baseline equivalence, or safe waypoint mutation. Therefore G6-ACTIVE and G6-EXEC remain OPEN.
 
 The next physical evidence step is a single post-stop fail-closed check using the same verified APK: the user ends guidance through the existing ordinary control, then invokes the read-only snapshot diagnostic once. The observer itself must not stop guidance.
+
+
+## Post-stop physical fail-closed result — PASS (bounded)
+
+Using the same installed verified APK, the user ended ordinary guidance through the existing control and invoked the read-only diagnostic once.
+
+Observed:
+- `status=BLOCKED_NO_ACTIVE_GUIDANCE`;
+- `guidance_start_observed=false`;
+- current trip/goal/route absent;
+- route key/context absent;
+- capture bracket stable;
+- raw/matched location observation can remain present, but primary-route location and road-context evidence are absent;
+- atomicity remains UNPROVEN;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+This is bounded negative evidence that residual location observation does not resurrect active guidance. No new APK, route request, Fuel mutation or provider action was used.
