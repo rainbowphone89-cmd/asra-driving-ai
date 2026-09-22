@@ -1,57 +1,29 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-066 v0.5.14 concise KNSDK target-bridge probe CI PASS, local-key physical build next, 2026-09-22
+## Current authoritative handoff — D-067 verified local-key v0.5.14 ready for concise physical target-bridge probe, 2026-09-22
 
-### What the 39 v0.5.13 screenshots proved
+### Preserved evidence
 
-Physical KNSDK-native search:
-- `reqSearch("서광주유소")` = SUCCESS;
-- result class = `com.kakaomobility.knsdk.api.objects.KNSearchResult`;
-- place-result total count = 20;
-- first page count = 10;
-- `isEnd=false`.
-
-The first KNSDK place candidate is the exact bounded sample facility:
-- name `서광주유소`;
-- lot address `서울 강남구 역삼동 834-47`;
-- road address `서울 강남구 역삼로 142`.
-
-This establishes bounded KNSDK-native sample facility identity without assuming Local REST place ID equals KNSDK internal ID.
-
-Observed KNSearchPOI API:
-- getAddress;
-- getGuidePoints;
-- getName;
-- getPos;
-- getRnAddress;
-- toKNPoi → KNPOI.
-
-Observed returned KNPOI API includes:
-- getAddress;
-- getDestinationType;
-- getIndoorInfo;
-- getLinkFilterType;
-- getLinkId;
-- getX/getY.
-
-Therefore the bounded architecture now preserves SDK-native route-link metadata by using the exact matched KNSearchPOI's own KNPOI conversion. Do not copy Kakao Local IDs into KNSDK.
-
-### Preserved gate state
-
-- bounded G2 Opinet source/wire readiness = PASS for private DEV;
-- sample Opinet↔Kakao Local facility identity = bounded PASS;
-- sample KNSDK-native facility identity/KNPOI bridge = bounded PASS;
-- generic terminal approach convergence = bounded PASS;
-- REST entrance/parking correction unavailable;
-- G4-ENTRY = OPEN;
-- global G4-ROUTE = OPEN;
+- Bounded G2 Opinet source/wire readiness = PASS for private DEV evidence.
+- G2-R production/commercial/cross-provider rights = OPEN.
+- KTM empirical transform candidate = bounded PASS; G4-CRS/G4-CONTROL globally OPEN.
+- Sample facility identity = bounded PASS: `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`.
+- Physical KNSDK-native search = PASS.
+- Exact first KNSDK candidate matches the bounded sample by name + lot address + road address.
+- KNSearchPOI exposes name/address/road-address/position/guide-points and toKNPoi.
+- Returned KNPOI exposes destination type, link filter type, link ID and x/y route-target surfaces.
+- Do not copy Kakao Local place IDs into KNSDK. Preserve SDK-native KNPOI from the exact matched KNSearchPOI.
+- Generic terminal approach = bounded PASS.
+- REST entrance/parking correction = unavailable for sample.
+- G4-ENTRY = OPEN.
+- Global G4-ROUTE = OPEN.
 - Fuel execution = OFF.
 
-### v0.5.14
+### v0.5.14 concise target-bridge probe
 
-Android v0.5.14 / versionCode 43 replaces the 39-screen structural dump with a concise exact-match summary:
-- search total/page/isEnd;
-- exact match count;
+Android v0.5.14 / versionCode 43 replaces the prior long structural output with a concise exact-match summary:
+- search total / page count / isEnd;
+- exact-match count;
 - matched name / lot / road;
 - KNSearchPOI KATEC;
 - guide-point count;
@@ -61,30 +33,54 @@ Android v0.5.14 / versionCode 43 replaces the 39-screen structural dump with a c
 - bounded link-id summary;
 - execution OFF.
 
-GitHub Actions run `35676333892`: **SUCCESS**
+GitHub Actions run `35676333892`: SUCCESS
 - backend 479 PASS / 0 FAIL;
 - Android unit/compile PASS;
 - debug APK build PASS;
 - artifact upload PASS.
 
-CI artifact:
-- name `ASRA-debug-v0.5.14`;
-- id `10673600331`;
-- archive SHA-256 `d49e1dda92c337b57d52c54aeefb079affe8007d705397c9e06b4f0bb8306f24`.
+### Authoritative credentialed physical-test APK
 
-Do not use CI APK for credentialed KNSDK physical testing.
+Local build result:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2/v3 signatures PASS;
+- output size **71,246,086 bytes**;
+- Model Interpreter configured;
+- Kakao keys not printed.
 
-Local builder now outputs:
-`%USERPROFILE%\Downloads\ASRA-kakao-debug-v0.5.14.apk`.
+Verified supplied APK:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.14`;
+- versionCode `43`;
+- SHA-256 `8ed971f75ad24f72ec65e462e7edaa63b4f9a1df70f7a92fce347ec0bd1959d4`;
+- signer certificate SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- signer matches the verified local-key v0.5.12/v0.5.13 lineage;
+- concise bridge probe markers present.
 
-### NEXT EXACT TASK — local-key build only
+Verified idsig:
+- SHA-256 `d9b039b3b8d1841d5f79819dbc30711469451993f5b0edd37ea09f9444cf01f2`;
+- size 570,755 bytes.
 
-On Windows:
-1. `git pull --ff-only origin main`;
-2. run `.\scripts\build-android-kakao-debug.ps1`;
-3. return the full build output plus generated `ASRA-kakao-debug-v0.5.14.apk` and idsig if present.
+### NEXT EXACT TASK — physical phone, stationary
 
-Do not install until the generated local-key APK is verified.
+1. Update-install the verified local-key `ASRA-kakao-debug-v0.5.14.apk` over v0.5.13.
+2. Open ASRA and confirm Kakao map is ready.
+3. While stationary, tap **`G4 · KNSDK POI 진단`** exactly once.
+4. Do not start navigation.
+5. Return a screenshot of the concise `G4_KNSDK_POI_PROBE` output. One or two screenshots should be enough.
+
+Primary evidence sought:
+- `bridge_status=EXACT_MATCH`;
+- `match_count=1`;
+- `search_katec`;
+- `guide_points`;
+- `knpoi_katec`;
+- `destination_type`;
+- `link_filter_type`;
+- `link_id`.
+
+No Opinet key entry required.
 
 Exactly one active task.
 
