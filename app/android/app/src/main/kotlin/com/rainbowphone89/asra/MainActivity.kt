@@ -27,6 +27,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.kakaomobility.knsdk.KNLanguageType
+import com.kakaomobility.knsdk.common.util.MBR
+import com.kakaomobility.knsdk.common.util.IntPoint
+import com.kakaomobility.knsdk.common.util.DoublePoint
+import com.kakaomobility.knsdk.KNCarFuel
 import com.kakaomobility.knsdk.KNRoutePriority
 import com.kakaomobility.knsdk.KNSearchReqType
 import com.kakaomobility.knsdk.KNSDK
@@ -385,23 +389,28 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
-        statusView.text = "G4 · KNSDK 자체 POI 검색 중"
-        voiceView.text = "G4_KNSDK_POI_PROBE\nquery=서광주유소\nexecution=OFF\nsearch=PENDING"
+        statusView.text = "G4 · KNSDK 주유소 주변검색 중"
+        voiceView.text = "G4_KNSDK_POI_PROBE\nmode=AROUND_DIESEL_OILST\nexecution=OFF\nsearch=PENDING"
 
-        KNSDK.reqSearch(
-            aKeyword = "서광주유소",
-            aPageNo = 1,
-            aPageSize = 10,
-            aRequest = KNSearchReqType.KNSearchReqType_3,
-            aX = G4_SAMPLE_KATEC_X,
-            aY = G4_SAMPLE_KATEC_Y,
-        ) { error, searchResult ->
+        val center = DoublePoint(G4_SAMPLE_KATEC_X.toDouble(), G4_SAMPLE_KATEC_Y.toDouble())
+        val searchMbr = MBR(
+            IntPoint(G4_SAMPLE_KATEC_X - G4_AROUND_HALF_SPAN_M, G4_SAMPLE_KATEC_Y - G4_AROUND_HALF_SPAN_M),
+            IntPoint(G4_SAMPLE_KATEC_X + G4_AROUND_HALF_SPAN_M, G4_SAMPLE_KATEC_Y + G4_AROUND_HALF_SPAN_M),
+        )
+
+        KNSDK.reqPoiSearchAround(
+            10,
+            KNCarFuel.KNCarFuel_Diesel,
+            center,
+            searchMbr,
+        ) { error, aroundResult ->
             runOnUiThread {
-                if (error != null || searchResult == null) {
+                if (error != null || aroundResult == null) {
                     val code = error?.code?.toString() ?: "UNKNOWN"
-                    statusView.text = "G4 · KNSDK POI 검색 실패 · " + code
+                    statusView.text = "G4 · KNSDK 주유소 주변검색 실패 · " + code
                     voiceView.text = buildString {
                         append("G4_KNSDK_POI_PROBE")
+                        append("\nmode=AROUND_DIESEL_OILST")
                         append("\nstatus=ERROR")
                         append("\nerror_code=").append(code)
                         append("\nexecution=OFF")
@@ -409,24 +418,24 @@ class MainActivity : AppCompatActivity(),
                     return@runOnUiThread
                 }
 
-                val dump = summarizeG4KnsdkTargetBridge(searchResult)
-                statusView.text = "G4 · KNSDK POI 검색 응답 확보"
+                val dump = summarizeG4KnsdkAroundResult(aroundResult)
+                statusView.text = "G4 · KNSDK 주유소 주변검색 응답 확보"
                 voiceView.text = buildString {
                     append("G4_KNSDK_POI_PROBE")
+                    append("\nmode=AROUND_DIESEL_OILST")
                     append("\nstatus=SUCCESS")
-                    append("\nquery=서광주유소")
                     append("\nsample_katec_x=").append(G4_SAMPLE_KATEC_X)
                     append("\nsample_katec_y=").append(G4_SAMPLE_KATEC_Y)
-                    append("\nresult_class=").append(searchResult.javaClass.name)
+                    append("\nresult_class=").append(aroundResult.javaClass.name)
                     append("\n").append(dump)
                     append("\nexecution=OFF")
                 }
-                Log.i(TAG, "G4 KNSDK POI probe result class=" + searchResult.javaClass.name)
+                Log.i(TAG, "G4 KNSDK around probe result class=" + aroundResult.javaClass.name)
             }
         }
     }
 
-    private fun summarizeG4KnsdkTargetBridge(root: Any): String {
+    private fun summarizeG4KnsdkAroundResult(root: Any): String {
         fun invokePrefix(target: Any, prefix: String): Any? =
             target.javaClass.methods
                 .firstOrNull { it.parameterCount == 0 && it.name.startsWith(prefix) }
@@ -438,102 +447,72 @@ class MainActivity : AppCompatActivity(),
             else -> value.javaClass.simpleName
         }
 
-        fun boundedObjectSummary(value: Any?): String {
-            if (value == null) return "null"
-            if (value is String || value is Number || value is Boolean || value is Enum<*>) {
-                return value.toString().take(120)
-            }
-            val parts = mutableListOf<String>()
-            value.javaClass.declaredFields
-                .asSequence()
-                .filterNot { it.isSynthetic }
-                .take(8)
-                .forEach { field ->
-                    val child = runCatching {
-                        field.isAccessible = true
-                        field.get(value)
-                    }.getOrNull()
-                    if (child is String || child is Number || child is Boolean || child is Enum<*>) {
-                        parts += field.name + "=" + child.toString().take(60)
-                    }
-                }
-            return if (parts.isEmpty()) {
-                value.javaClass.name
-            } else {
-                value.javaClass.simpleName + "{" + parts.joinToString(",") + "}"
-            }
-        }
+        val total = invokePrefix(root, "getTotalCnt")
+        val end = invokePrefix(root, "getEnd")
+        val extendsIdx = invokePrefix(root, "getExtendsIdx")
+        val poiList = invokePrefix(root, "getPoiList") as? Iterable<*>
+            ?: return "around_status=NO_POI_LIST"
+        val items = poiList.take(50)
 
-        val placeResult = invokePrefix(root, "getPlaceResult")
-            ?: return "bridge_status=NO_PLACE_RESULT"
-        val total = invokePrefix(placeResult, "getTotalCnt")
-        val isEnd = invokePrefix(placeResult, "isEnd")
-        val poiList = invokePrefix(placeResult, "getPoiList") as? Iterable<*>
-            ?: return "bridge_status=NO_POI_LIST"
-        val pageItems = poiList.take(10)
-
-        val matches = pageItems.filter { item ->
+        val matches = items.filter { item ->
             if (item == null) return@filter false
             val name = invokePrefix(item, "getName")?.toString().orEmpty()
-            val lot = invokePrefix(item, "getAddress")?.toString().orEmpty()
-            val road = invokePrefix(item, "getRnAddress")?.toString().orEmpty()
-            name == G4_SAMPLE_NAME &&
-                lot == G4_SAMPLE_LOT_ADDRESS &&
-                road == G4_SAMPLE_ROAD_ADDRESS
+            val lot = invokePrefix(item, "getAddr")?.toString().orEmpty()
+            val road = invokePrefix(item, "getRnaddr")?.toString().orEmpty()
+            val nameCompatible = name == G4_SAMPLE_NAME || name.removePrefix("SK") == G4_SAMPLE_NAME
+            nameCompatible && lot == G4_SAMPLE_LOT_ADDRESS && road == G4_SAMPLE_ROAD_ADDRESS
         }
 
         val match = matches.singleOrNull()
             ?: return buildString {
-                append("bridge_status=")
+                append("around_status=")
                 append(if (matches.isEmpty()) "NO_EXACT_MATCH" else "AMBIGUOUS_MATCH")
-                append("\nsearch_total=").append(leaf(total))
-                append("\npage_count=").append(pageItems.size)
-                append("\nis_end=").append(leaf(isEnd))
+                append("\naround_total=").append(leaf(total))
+                append("\naround_count=").append(items.size)
+                append("\naround_end=").append(leaf(end))
+                append("\nextends_idx=").append(leaf(extendsIdx))
                 append("\nmatch_count=").append(matches.size)
             }
 
         val name = invokePrefix(match, "getName")
-        val lot = invokePrefix(match, "getAddress")
-        val road = invokePrefix(match, "getRnAddress")
-        val pos = invokePrefix(match, "getPos")
-        val searchX = pos?.let { invokePrefix(it, "getX") }
-        val searchY = pos?.let { invokePrefix(it, "getY") }
-        val guidePoints = invokePrefix(match, "getGuidePoints") as? Iterable<*>
-        val guideCount = guidePoints?.count() ?: -1
+        val lot = invokePrefix(match, "getAddr")
+        val road = invokePrefix(match, "getRnaddr")
+        val poiId = invokePrefix(match, "getPoiId")
+        val x = invokePrefix(match, "getX")
+        val y = invokePrefix(match, "getY")
+        val guideList = invokePrefix(match, "getGuideList") as? Iterable<*>
+        val guides = guideList?.take(5).orEmpty()
 
         val knPoi = match.javaClass.methods
-            .firstOrNull {
-                it.parameterCount == 0 &&
-                    it.name.startsWith("toKNPoi")
-            }
+            .firstOrNull { it.parameterCount == 0 && it.name == "toKNPOI" }
             ?.let { method -> runCatching { method.invoke(match) }.getOrNull() as? KNPOI }
 
-        val knPos = knPoi?.pos
-        val knX = knPos?.x
-        val knY = knPos?.y
-        val poiId = knPoi?.poiId
-        val rpFlag = knPoi?.rpFlag
-        val destinationType = knPoi?.let { invokePrefix(it, "getDestinationType") }
-        val linkFilterType = knPoi?.linkFilterType
-        val linkId = knPoi?.let { invokePrefix(it, "getLinkId") }
-
         return buildString {
-            append("bridge_status=EXACT_MATCH")
-            append("\nsearch_total=").append(leaf(total))
-            append("\npage_count=").append(pageItems.size)
-            append("\nis_end=").append(leaf(isEnd))
+            append("around_status=EXACT_MATCH")
+            append("\naround_total=").append(leaf(total))
+            append("\naround_count=").append(items.size)
+            append("\naround_end=").append(leaf(end))
+            append("\nextends_idx=").append(leaf(extendsIdx))
             append("\nmatch_count=1")
             append("\nmatch_name=").append(leaf(name))
             append("\nmatch_lot=").append(leaf(lot))
             append("\nmatch_road=").append(leaf(road))
-            append("\nsearch_katec=").append(leaf(searchX)).append(",").append(leaf(searchY))
-            append("\nguide_points=").append(guideCount)
-            append("\nknpoi_katec=").append(leaf(knX)).append(",").append(leaf(knY))
-            append("\npoi_id=").append(leaf(poiId))
-            append("\nrp_flag=").append(leaf(rpFlag))
-            append("\ndestination_type=").append(leaf(destinationType))
-            append("\nlink_filter_type=").append(leaf(linkFilterType))
-            append("\nlink_id=").append(boundedObjectSummary(linkId))
+            append("\naround_poi_id=").append(leaf(poiId))
+            append("\naround_katec=").append(leaf(x)).append(",").append(leaf(y))
+            append("\nguide_count=").append(guides.size)
+            guides.forEachIndexed { index, guide ->
+                if (guide != null) {
+                    append("\nguide_").append(index).append("_name=").append(leaf(invokePrefix(guide, "getName")))
+                    append("\nguide_").append(index).append("_katec=")
+                        .append(leaf(invokePrefix(guide, "getX"))).append(",")
+                        .append(leaf(invokePrefix(guide, "getY")))
+                    append("\nguide_").append(index).append("_rp_flag=").append(leaf(invokePrefix(guide, "getRpFlag")))
+                }
+            }
+            append("\nknpoi_katec=").append(leaf(knPoi?.pos?.x)).append(",").append(leaf(knPoi?.pos?.y))
+            append("\nknpoi_poi_id=").append(leaf(knPoi?.poiId))
+            append("\nknpoi_rp_flag=").append(leaf(knPoi?.rpFlag))
+            append("\nknpoi_link_filter=").append(leaf(knPoi?.linkFilterType))
         }
     }
     private fun sanitizeKnsdkProbeObject(root: Any): String {
@@ -3049,6 +3028,7 @@ class MainActivity : AppCompatActivity(),
         private const val G4_SAMPLE_NAME = "서광주유소"
         private const val G4_SAMPLE_LOT_ADDRESS = "서울 강남구 역삼동 834-47"
         private const val G4_SAMPLE_ROAD_ADDRESS = "서울 강남구 역삼로 142"
+        private const val G4_AROUND_HALF_SPAN_M = 3000
         private const val PHASE5_TOILET_PRIMARY_RADIUS_METERS = 5_000
         private const val PHASE5_TOILET_FALLBACK_RADIUS_METERS = 10_000
         private const val PHASE5_TOILET_MAX_CANDIDATES = 15
