@@ -1,6 +1,58 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-089 v0.5.21 observation envelope implementation/CI PASS; local-key artifact next, 2026-09-22
+## Current authoritative handoff — D-090 v0.5.21 local-key artifact PASS; one stationary foreground envelope physical sample next, 2026-09-22
+
+Verified local-key artifact built from main `4416cf87f600f16ba9ca2f5d12915985b6ba6f8f`, containing runtime implementation `fdf819626fa9ea044d865b870b5f653030f62adf`.
+
+Artifact:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.21`, versionCode 50;
+- APK SHA-256 `FEBE2E96B6B9F7E4D138CB615D38BE7FA46E13DF492E6B75F849A9E08D979071`;
+- idsig SHA-256 `CC9BCCAADC6EF0C5100080006A7D62650D37ED65136DB15D72287FFA8640D0A6`;
+- local apksigner v2/v3 PASS, one signer;
+- signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, matching prior signer lineage;
+- ZIP CRC and manifest package/version independently verified;
+- compiled markers confirm D-089 observation envelope, target/config/no-stop/origin diagnostics, planning dispatch OFF, effective context UNKNOWN, atomicity UNPROVEN and Fuel execution OFF.
+
+No v0.5.21 physical envelope result is claimed yet.
+D-079/D-083/D-084/D-088 bounded physical PASS remain preserved.
+G6-ACTIVE OPEN.
+G6-EXEC OPEN.
+planning_dispatch=false.
+Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — one stationary foreground read-only envelope physical sample, same verified APK
+
+1. Copy/install `ASRA-kakao-debug-v0.5.21.apk` through the phone Download folder; do not uninstall first and do not use USB/ADB.
+2. Safely stationary, open ASRA and start one ordinary destination guidance with **no waypoint**.
+3. Keep ASRA in the foreground. Do **not** press Home/background and do not stop/change the route.
+4. After guidance has actually started and the primary-route location is visible/updated, tap the G6 read-only observation-envelope diagnostic exactly once.
+5. Return overlapping screenshots from the first line through the final line of the sanitized diagnostic.
+
+Capture as observed:
+- `G6_ACTIVE_OBSERVATION_ENVELOPE`;
+- status;
+- envelope_present / envelope_complete;
+- target_projection_complete / target_matches_launch / target_extension_state;
+- no_waypoint_basis_admitted / vias_read_state / passed_vias_read_state;
+- configuration_complete / configuration_matches_bound;
+- origin_position_present / origin_finite;
+- remaining distance/time read states and diagnostic values if shown;
+- APP_LOCAL generations and capture bracket;
+- `planning_dispatch=false`;
+- `effective_context=UNKNOWN`;
+- heading/time/accuracy UNKNOWN;
+- `atomicity=UNPROVEN`;
+- `observer_mutation_calls=0`;
+- `fuel_execution=OFF`.
+
+PARTIAL/UNKNOWN/BLOCKED is acceptable evidence. Do not repeat the diagnostic to force a favorable result.
+
+Do not background the app, drive, use the Fuel-via probe, set a waypoint, start another destination, make planning/provider calls, mutate guidance, deploy AWS or enable Fuel.
+
+Exactly one active task. STOP after screenshots are returned.
+
+## Historical authoritative handoff — D-089 v0.5.21 observation envelope implementation/CI PASS; local-key artifact next, 2026-09-22
 
 Runtime implementation head: `fdf819626fa9ea044d865b870b5f653030f62adf`.
 Source/CI record: [v0.5.21 source and CI provenance](PHASE_5_G6_ANDROID_V0_5_21_SOURCE_CI_PROVENANCE.md).
