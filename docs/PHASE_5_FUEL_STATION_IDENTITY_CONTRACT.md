@@ -1,5 +1,48 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-076 — verified local-key v0.5.17 no-guidance route-target APK ready, 2026-09-22
+
+User pulled current main and built v0.5.17 through the credential-safe local Windows builder.
+
+Observed local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- APK Signature Scheme v2=true;
+- APK Signature Scheme v3=true;
+- one signer;
+- output `ASRA-kakao-debug-v0.5.17.apk`;
+- output size **71,246,086 bytes**;
+- Kakao key values not printed;
+- `MODEL_INTERPRETER_CONFIGURED=True`.
+
+Independent verification of the supplied APK:
+- size: **71,246,086 bytes**;
+- SHA-256: `3cbfc62fd14e07e163582e40bc6089d4de4e285e00ec39f2f68957c4b6c38089`;
+- package: `com.rainbowphone89.asra`;
+- versionName: `0.5.17`;
+- versionCode: `46`;
+- compileSdkVersion: 36;
+- AndroidManifest.xml SHA-256: `c6b5262541208059f1ee3d512957cda07c86278db078076951b06bea3991e161`;
+- classes.dex SHA-256: `366c7823a51cdb8b186b72b9849676f88bf360247ff6d8fa28edc62563505237`;
+- route-target probe markers `target_preserved=`, `route_count=`, `destination_on_left=`, `has_other_side_route=`, and `guidance_started=false` are present in the DEX set.
+
+APK Signing Block v2 signer:
+- subject/issuer: `C=US,O=Android,CN=Android Debug`;
+- certificate SHA-256: `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- certificate SHA-1: `d62f98aa9bf2dd3721a8c61b65200454df010505`;
+- public-key SHA-256: `9313ebdae7d568eac4887aa551613d83fe8d4faa9ab0bb5073bb1ca55a876f70`;
+- serial: 1.
+
+The signer certificate matches the verified credentialed local-key APK lineage, so v0.5.17 is eligible for in-place update installation.
+
+Supplied idsig:
+- size: **570,755 bytes**;
+- SHA-256: `9c91741f142e711d57f228cccd3bfdc79be6845b435144c766eb16269bd40fad`.
+
+This is now the authoritative credentialed physical-test artifact for the no-guidance route-target preservation probe.
+
+No v0.5.17 physical route result has yet been observed. G4-ENTRY global / G4-ROUTE global remain OPEN and Fuel execution remains OFF.
+
 ## D-074 — physical KNSDK Fuel-specific around search returns explicit entrance guide point, 2026-09-22
 
 Physical v0.5.16 `reqPoiSearchAround` probe completed successfully on the credentialed Android test device.
