@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-058 — 2026-09-22 — Do not map Kakao Local place ID into KNSDK poiId without namespace proof
+
+For the bounded sample station, both `building_entrance` and `parking` point-correction requests returned `correction_result=none`; no explicit corrected entrance point is available from that REST path.
+
+KNSDK exposes a richer `KNPOI` surface with `poiId`, `rpFlag`, and `KNPOIRPFlagType`. Current ASRA does not use those fields.
+
+Do not assume Kakao Local REST `place.id` equals KNSDK `poiId`. Establish the namespace relation first. Until then, leave rpFlag unset, do not fabricate an arrival-link value, and keep G4-ENTRY/route authorization OPEN.
+
 ## D-057 — 2026-09-22 — Prefer Kakao's explicit entrance/parking correction over inferred route snap
 
 Kakao Mobility's current official directions contract exposes `point_correction=building_entrance` and `point_correction=parking`, with `correction_result` in the returned destination/waypoint summary.
