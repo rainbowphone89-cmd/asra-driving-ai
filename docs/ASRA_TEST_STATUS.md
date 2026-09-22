@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## D-071 physical v0.5.15 KNPOI properties — PASS for position / NEGATIVE for generic arrival metadata, 2026-09-22
+
+Observed:
+- exact facility match = PASS;
+- KNPOI KATEC = 314873,544012;
+- poiId = null;
+- rpFlag = * (provider default / unset);
+- linkFilterType = None;
+- linkId = -1;
+- execution OFF.
+
+Generic keyword search does not provide usable arrival-link evidence for the bounded sample.
+
+Next evidence path: KNSDK diesel OilSt `reqPoiSearchAround` at the same fixed sample region.
+
+Entrance verified = NO.
+Route authorized = NO.
+
 ## D-070 local-key v0.5.15 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL KNPOI PROPERTY PROBE PENDING, 2026-09-22
 
 Local build:
