@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-083 — 2026-09-22 — Accept bounded stationary active-guidance readout; verify fail-closed after user stop next
+
+Physical v0.5.19 demonstrates that the D-080 observer can read one already-running ordinary no-waypoint guidance session on-device with a stable observed bracket, launch-goal equality, route/location presence, zero observer mutation calls and Fuel execution OFF.
+
+Accept this as bounded physical evidence for the read-only observer only.
+
+Do not promote it to execution-grade G6-ACTIVE. Nullable vias/passed-vias remain semantically UNKNOWN, heading/time/accuracy remain UNKNOWN, atomicity remains UNPROVEN, and no durable SDK session/revision, same-context baseline equivalence or mutation serialization is established.
+
+The next smallest physical check is post-stop fail-closed behavior using the existing ordinary guidance-stop control. The user may stop guidance; the observer must not. After the stop callback, one read-only probe must reject active-guidance capture rather than reuse cached trip/route state.
+
 ## D-080 — 2026-09-22 — Observe active guidance before attempting Fuel mutation
 
 Accept feasibility of a bounded, device-local, read-only observational diagnostic on the pinned KNSDK 1.12.8-hotfix02. Do not claim an execution-grade snapshot: the public SDK surfaces do not establish a durable session/revision identity, complete remaining-stop occurrence semantics, qualified heading/time metadata, or atomic cross-object capture.
