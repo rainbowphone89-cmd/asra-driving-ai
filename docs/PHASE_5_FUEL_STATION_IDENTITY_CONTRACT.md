@@ -1,5 +1,48 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-067 — verified local-key v0.5.14 concise target-bridge APK ready, 2026-09-22
+
+User pulled the D-066 handoff and built v0.5.14 through the credential-safe local builder.
+
+Observed local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- APK Signature Scheme v2=true;
+- APK Signature Scheme v3=true;
+- one signer;
+- output `ASRA-kakao-debug-v0.5.14.apk`;
+- output size **71,246,086 bytes**;
+- Kakao key values not printed;
+- `MODEL_INTERPRETER_CONFIGURED=True`.
+
+Independent verification of the supplied APK:
+- size: **71,246,086 bytes**;
+- SHA-256: `8ed971f75ad24f72ec65e462e7edaa63b4f9a1df70f7a92fce347ec0bd1959d4`;
+- package: `com.rainbowphone89.asra`;
+- versionName: `0.5.14`;
+- versionCode: `43`;
+- minSdk: 26;
+- targetSdk: 36;
+- compileSdk: 36;
+- APK signer certificate SHA-256: `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- signer subject/issuer: `C=US,O=Android,CN=Android Debug`;
+- signer serial: 1.
+
+The signer certificate matches the previously verified credentialed local-key v0.5.12/v0.5.13 APK lineage, so v0.5.14 is eligible for in-place update installation.
+
+The supplied APK contains the concise D-066 diagnostic markers including:
+- `bridge_status=EXACT_MATCH`;
+- `link_filter_type=`;
+- `link_id=`.
+
+Supplied idsig:
+- size: **570,755 bytes**;
+- SHA-256: `d9b039b3b8d1841d5f79819dbc30711469451993f5b0edd37ea09f9444cf01f2`.
+
+This is now the authoritative credentialed physical-test artifact for the concise KNSDK target-bridge probe.
+
+No v0.5.14 physical output has yet been observed. G4-ENTRY/global G4-ROUTE remain OPEN and Fuel execution remains OFF.
+
 ## D-066 — concise exact-match KNSDK target-bridge probe implemented in v0.5.14, 2026-09-22
 
 D-065 established that the physical KNSDK search returns the exact bounded sample facility and that the matched KNSearchPOI can be converted to a KNPOI carrying KNSDK destination/link metadata.
