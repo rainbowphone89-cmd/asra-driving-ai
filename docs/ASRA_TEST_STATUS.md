@@ -1,5 +1,27 @@
 # ASRA TEST STATUS
 
+## D-083 physical v0.5.19 read-only active snapshot — PASS (bounded), 2026-09-22
+
+Stationary ordinary-guidance result:
+- `status=OBSERVATION_CAPTURED`;
+- sdk 1.12.8-hotfix02;
+- guidance-start callback observed;
+- trip/goal present and `goal_matches_launch=true`;
+- launch stops explicitly empty;
+- SDK vias/passed-vias are null and their semantic count remains UNKNOWN;
+- current route/key presence plus route priority/avoid context available;
+- route-local epoch observed;
+- route-location callback observed with raw/matched/primary-route/road-context presence;
+- capture bracket stable;
+- snapshot not invalidated at capture;
+- heading / measurement-time / accuracy semantics UNKNOWN;
+- atomicity UNPROVEN;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+Bounded stationary read-only observation PASS.
+This does not close G6-ACTIVE or G6-EXEC and does not qualify execution-grade snapshot semantics.
+
 ## D-082 Android v0.5.19 local-key APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL PENDING, 2026-09-22
 
 Build source: `d436bd64c9aa208185ca71789a11b957b0d25feb`.
