@@ -1,5 +1,21 @@
 # ASRA TEST STATUS
 
+## D-085 post-D-084 design/evidence audit — COMPLETE; implementation/physical evidence NOT RUN, 2026-09-22
+
+Reviewed main `26d6a205812c940d9fe6453cb022ca39a17a03f1`, current observer/integration/tests and official pinned-version reference. See [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md).
+
+Static control-flow findings:
+- lifecycle gap → new primary location → capture can return OBSERVATION_CAPTURED without new bound launch/start;
+- replacement trip rejection stores the replacement token, allowing later acceptance;
+- existing lifecycle unit case does not assert post-gap location/capture refusal before SDK reset;
+- no launch-attempt generation is associated with the observer's started callback.
+
+These are inspected code paths, not newly executed FAIL results. No Android/backend test, CI build, APK build or device test ran in this audit. Existing recorded CI and D-079/D-083/D-084 bounded physical PASS remain preserved.
+
+Selected future tests: sticky refusal after gap plus new location/repeated reads; repeated replacement rejection; superseded launch callbacks; no resurrection after stop/reset; new matching launch recovery; old-generation invalidation; preserved delegate forwarding and zero observer mutation. Full assertions: audit §7.
+
+Future physical evidence is one stationary background/return continuity-loss scenario on a later verified artifact (§8). No prior physical test is reopened. G6-ACTIVE/G6-EXEC OPEN; Fuel execution/waypoint mutation OFF.
+
 ## D-084 physical v0.5.19 post-stop read-only snapshot rejection — PASS (bounded), 2026-09-22
 
 After the user ended the existing ordinary guidance through the normal UI, the same verified v0.5.19 APK returned:

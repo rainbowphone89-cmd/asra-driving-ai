@@ -1,6 +1,38 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-084 v0.5.19 post-stop fail-closed physical PASS; next G6 slice audit next, 2026-09-22
+## Current authoritative handoff — D-085 post-D-084 G6 next-slice audit, 2026-09-22
+
+Reviewed actual main `26d6a205812c940d9fe6453cb022ca39a17a03f1`; GitHub reads succeeded in this session.
+
+**Verdict: design/evidence audit complete; select A, minimal observer launch/continuity hardening before active-trip planning.**
+
+EARLIEST TRUE BLOCKER: the current observer does not enforce a continuously bound launch → SDK start → current trip lineage after observation loss. Static code inspection shows lifecycle invalidation can be cleared by a later primary-location callback/capture, and a replaced trip can be accepted on a second capture. These are code-path findings, not newly run tests or physical failures.
+
+Full authority: [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md) — evidence reconciliation, predicate matrix, dependency chain, minimum implementation/synthetic cases, future physical protocol, conditional planning boundary and official-source gaps.
+
+Preserved:
+- D-079 synthetic O→S→D mechanics PASS (bounded).
+- D-083 stationary active readout PASS (bounded).
+- D-084 post-stop fail-closed PASS (bounded); residual raw/matched location cannot restore authority.
+- G6-ACTIVE OPEN; G6-EXEC OPEN; all other live gates unchanged.
+- Fuel waypoint mutation/execution OFF.
+- No new Android/backend implementation, APK build, CI/physical PASS, AWS/secret/provider/vendor action.
+
+The no-waypoint launch can support only a future continuously bound no-stop diagnostic; SDK null vias/passedVias remain UNKNOWN. Heading/time/accuracy remain UNKNOWN. Stable app bracket remains distinct from SDK atomicity. Same-context active remaining baseline is not established, and no claim/gate requirement has been relaxed.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement only D-085 read-only observer launch-to-start binding and sticky continuity-loss hardening, with the targeted synthetic cases and existing regression/build verification defined in docs/PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md §7; preserve ordinary navigation and delegate forwarding, prepare the diagnostic artifact/provenance handoff, and STOP before physical testing, planning/provider calls, Fuel mutation or activation.**
+
+The future minimum physical scenario is one stationary background/return continuity-loss check after implementation and verified local-key artifact preparation, as defined in audit §8. It is not to be performed in this audit or repeated on v0.5.19. No D-079/D-083/D-084 rework.
+
+Exactly one active task. This audit session stops after its documentation commit.
+
+---
+
+The records below are historical; all successor instructions below are superseded by the single current task above.
+
+## Historical authoritative handoff — D-084 v0.5.19 post-stop fail-closed physical PASS; next G6 slice audit next, 2026-09-22
 
 Physical post-stop result from the same verified v0.5.19 APK:
 - `G6_ACTIVE_SNAPSHOT_PROBE`;
@@ -28,7 +60,7 @@ G6-EXEC remains OPEN.
 All other live G6 gates remain unchanged.
 Fuel recommendation/confirmation/waypoint mutation/navigation execution remains disabled.
 
-### NEXT EXACT TASK — Work only
+### Historical next task (superseded) — Work only
 
 **GPT-6 Astra — Medium reasoning — post-D-080..D-084 G6 next-slice design/evidence audit.**
 
@@ -50,7 +82,7 @@ It must:
 6. if observer hardening is required first, define the minimum implementation/test/physical evidence only;
 7. preserve G6-ACTIVE/G6-EXEC OPEN unless evidence actually supports closure;
 8. make no Android/backend implementation, no AWS change/deploy, no secret read, no provider call, no waypoint mutation and no Fuel activation in this Work;
-9. update only necessary docs, commit, and leave exactly one NEXT EXACT TASK.
+9. update only necessary docs, commit, and leave exactly one Historical next task (superseded).
 
 STOP after the audit/documentation commit.
 
@@ -85,7 +117,7 @@ G6-EXEC remains OPEN.
 All other global live G6 gates remain unchanged.
 Fuel recommendation/confirmation/waypoint mutation/navigation execution remains disabled.
 
-### NEXT EXACT TASK — one post-stop fail-closed physical check, same APK
+### Historical next task (superseded) — one post-stop fail-closed physical check, same APK
 
 While still safely stationary:
 1. End the currently running ordinary guidance using the existing **길안내 종료** control. The user action may stop guidance; the observer must not.
@@ -119,7 +151,7 @@ No physical PASS is claimed yet. G6-ACTIVE/G6-EXEC remain OPEN, atomicity remain
 
 Detailed artifact evidence: [v0.5.19 local APK provenance](PHASE_5_G6_ANDROID_V0_5_19_LOCAL_APK_PROVENANCE.md).
 
-### NEXT EXACT TASK — one stationary physical read-only diagnostic
+### Historical next task (superseded) — one stationary physical read-only diagnostic
 
 1. Copy/install the verified v0.5.19 APK through the phone Download folder; no USB/ADB installation.
 2. Safely stationary, initialize ASRA.
@@ -150,7 +182,7 @@ Implementation head: `a451d7bf043d8c98db35b7879f6f6118f31cb453`.
 - Local builder artifact naming was corrected after the Work handoff so the current script emits `ASRA-kakao-debug-v0.5.19.apk` (and its `.idsig`) rather than the stale v0.5.18 filename. This is build-evidence hygiene only; no app/runtime behavior changed and no additional CI/physical PASS is claimed.
 - No physical PASS is claimed. G6-ACTIVE and G6-EXEC remain OPEN. Fuel recommendation/confirmation/navigation and live registries remain disabled. D-079 and all prior bounded/CLOSED PASS evidence are preserved. Model schema 1.3 and `POST /v1/interpret` are unchanged. AWS/secret/provider/vendor actions NONE.
 
-### NEXT EXACT TASK — local-key build only
+### Historical next task (superseded) — local-key build only
 
 On Windows at `D:\ASRA`, fast-forward to the final docs HEAD and run the existing `.\scripts\build-android-kakao-debug.ps1`. Return the complete build output plus `ASRA-kakao-debug-v0.5.19.apk` and its `.idsig` if generated. Do not install or run the stationary diagnostic until APK version, signer and artifact hashes are verified.
 
@@ -243,7 +275,7 @@ Determine the smallest supported read-only path to prove, before any mutation:
 
 Prefer a stationary physical diagnostic first. Do not implement waypoint mutation, enable Fuel execution, deploy AWS, read secrets, change provider rights, call unrelated live APIs, or claim G6-ACTIVE/G6-EXEC closed. If public KNSDK evidence is insufficient, identify the exact missing SDK/provider evidence instead of guessing.
 
-Audit/documentation commit only. Finish with exactly one NEXT EXACT TASK and STOP.
+Audit/documentation commit only. Finish with exactly one Historical next task (superseded) and STOP.
 
 Exactly one active task.
 
@@ -373,7 +405,7 @@ The audit must:
 - identify which existing gates are still mandatory for the bounded fallback, especially real station discovery/identity/fuel match, directed driving route, applicable rights/privacy/auth/quota/cost, G8 client/version/execution controls and physical Android confirmation/navigation;
 - distinguish what can be completed with connected GitHub/AWS/public-document tools from provider/account/legal/user actions that are genuinely unavoidable;
 - determine the earliest existing live gate or bounded implementation slice that can actually be closed next;
-- produce one ordered critical path, one minimum first-live Android test definition, and exactly one NEXT EXACT TASK;
+- produce one ordered critical path, one minimum first-live Android test definition, and exactly one Historical next task (superseded);
 - do not implement Android/backend, deploy AWS, contact vendors, apply for keys/accounts, accept terms, read secrets, call live provider APIs or activate fuel flow in this audit;
 - do not create FUEL-G9 or reopen completed offline slices.
 
@@ -538,7 +570,7 @@ The audit must:
 - identify any user action that is truly unavoidable (for example provider application/contract/legal approval) and do not ask for actions that can be done via connected tools,
 - prevent live provider deployment until G7/G8 prerequisites are met,
 - preserve G1 EMPTY and all live provider registries DISABLED unless the specific activation gate is explicitly closed,
-- produce one ordered critical path with blockers, closure evidence and one NEXT EXACT TASK,
+- produce one ordered critical path with blockers, closure evidence and one Historical next task (superseded),
 - update handoff/decision docs only; do not implement, deploy, create accounts/keys, read secrets or call live providers.
 
 Do not invent a FUEL-G9 feature gate. This is a sequencing/audit step within Phase 5, because the Phase 5 Android gate still requires a real fuel scenario PASS.

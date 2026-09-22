@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-085 — Post-D-080..D-084 next-slice audit, 2026-09-22
+
+The [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md) is the current next-slice authority. It reconciles D-080..D-084 against v0.5.19 source and official documentation.
+
+Select **A: minimal read-only observer launch/continuity hardening**. The earliest blocker is continuously bound launch/start/current-trip lineage: current lifecycle invalidation can be cleared by a later callback/capture, and trip replacement can be accepted by a subsequent capture. Static findings only; existing bounded physical PASS records stand.
+
+D-084 authority precedence is mandatory: no valid continuous start/session binding or no current trip/route means residual raw/matched location cannot establish active authority. Null stops remain UNKNOWN. An explicit-empty launch supports only a conditional no-waypoint diagnostic, not general remaining-stop semantics.
+
+A later separate-object planning diagnostic must obey audit §10 and is not selected or authorized now. Fresh O→D planning is not automatically the active remaining baseline; traffic/map/departure equivalence remains unproven. App-local stable bracket is not SDK atomicity. G6-ACTIVE/G6-EXEC and all other live gates remain OPEN.
+
+No implementation, new test/build/physical result, provider call, AWS change or Fuel activation in this audit. Historical next-test statements below are superseded by CURRENT_HANDOFF.
+
 ## D-084 — v0.5.19 post-stop fail-closed physical PASS (bounded), 2026-09-22
 
 The user ended the same ordinary guidance session through the existing UI and then invoked the read-only observer once.

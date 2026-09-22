@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-085 — 2026-09-22 — Bind observer continuity before active-derived planning
+
+Accept the [post-D-084 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md). Select A with only launch-to-start association and sticky continuity-loss hardening, preserving ordinary guidance and callback forwarding.
+
+The first dependency is local continuity admission, not broad metadata completion: current code can accept renewed location after a lifecycle gap without a new bound launch/start. Repeated capture also must not certify a replacement trip. No new device failure is claimed.
+
+Never use residual raw/matched location, a retained manifest, UI flag or stable local bracket to restore broken session authority. Explicit-empty launch is conditionally sufficient for the stop basis of a future no-waypoint diagnostic; SDK null remains UNKNOWN. Heading/time/accuracy may remain UNKNOWN for readout/mechanics only, never as qualified production origin/freshness.
+
+Separate planning objects remain required for any later diagnostic, but planning is deferred. Active remaining-path and same traffic/map/departure equivalence remain unproven. Preserve D-079/D-083/D-084 bounded PASS; G6-ACTIVE/G6-EXEC OPEN and Fuel mutation/execution OFF.
+
+Docs-only decision. Exact minimum next implementation and future physical evidence are audit §§7–8; CURRENT_HANDOFF contains the sole active task.
+
 ## D-084 — 2026-09-22 — Post-stop location callbacks cannot resurrect active guidance
 
 Physical v0.5.19 evidence after the user ends ordinary guidance shows `BLOCKED_NO_ACTIVE_GUIDANCE`, no current trip/goal/route, and zero observer mutation calls.
