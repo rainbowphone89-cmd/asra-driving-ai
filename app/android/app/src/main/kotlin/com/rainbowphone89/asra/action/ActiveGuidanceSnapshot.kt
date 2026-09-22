@@ -124,6 +124,8 @@ data class ActiveGuidanceConfigurationObservation(
 data class ActiveGuidanceRequestedRouteOptions(
     val routePriority: String,
     val routeAvoidOptions: Int,
+    val routeConfigurationArgumentState: ActiveGuidanceReadState =
+        ActiveGuidanceReadState.SDK_NULL,
 )
 
 data class ActiveGuidanceLocationObservation(
@@ -184,6 +186,7 @@ data class ActiveGuidanceObservationEnvelope(
     val target: ActiveGuidancePoiObservation,
     val vias: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>,
     val passedVias: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>,
+    val requestedRouteOptions: ActiveGuidanceRequestedRouteOptions,
     val configuration: ActiveGuidanceConfigurationObservation,
     val originKatecX: Double,
     val originKatecY: Double,
@@ -272,6 +275,9 @@ data class ActiveGuidanceSnapshotResult(
         append("\nroute_present=").append(routePresent)
         append("\nroute_key_present=").append(routeKeyPresent)
         append("\nroute_configuration_state=").append(routeConfigurationState)
+        append("\nlaunch_route_configuration_argument_state=").append(
+            envelope?.requestedRouteOptions?.routeConfigurationArgumentState ?: "UNKNOWN",
+        )
         append("\nconfiguration_complete=").append(configurationComplete)
         append("\nconfiguration_matches_start=").append(configurationMatchesStart ?: "UNKNOWN")
         append("\nroute_priority_state=").append(routePriorityState)
@@ -605,6 +611,7 @@ class ActiveGuidanceObservationState(
                 sdk.goal.value.copy(),
                 sdk.vias.copyList(),
                 sdk.passedVias.copyList(),
+                binding!!.manifest.requestedRouteOptions.copy(),
                 sdk.configuration.copy(),
                 originX,
                 originY,

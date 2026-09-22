@@ -272,6 +272,10 @@ class ActiveGuidanceSnapshotTest {
         assertEquals("OBSERVATION_CAPTURED", result.status)
         assertEquals(10.25, result.envelope?.originKatecX)
         assertEquals(20.75, result.envelope?.originKatecY)
+        assertEquals(
+            ActiveGuidanceReadState.SDK_NULL,
+            result.envelope?.requestedRouteOptions?.routeConfigurationArgumentState,
+        )
         assertTrue(result.originFinite)
         assertTrue(
             result.envelope!!.captureFinishedMonotonicNanos >=
