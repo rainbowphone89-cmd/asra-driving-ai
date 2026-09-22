@@ -1,5 +1,51 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-068 — physical v0.5.14 exact bridge PASS, but no usable arrival-link metadata observed, 2026-09-22
+
+Physical v0.5.14 concise probe result:
+
+- `status=SUCCESS`
+- `bridge_status=EXACT_MATCH`
+- search total = 20
+- page count = 10
+- `is_end=false`
+- exact match count = 1
+- name = `서광주유소`
+- lot address = `서울 강남구 역삼동 834-47`
+- road address = `서울 강남구 역삼로 142`
+- search KATEC = `314873,544012`
+- guide-point count probe = `-1`
+- reflected KNPOI KATEC probe = `null,null`
+- destination type = `KNPOIDestinationType_Destination`
+- link filter type = `KNPOILinkFilterType_None`
+- link id = `-1`
+- `execution=OFF`
+
+### Bounded interpretation
+
+Facility identity remains a strong bounded PASS. The KNSDK-native result is unique and exactly matches the already qualified facility subject.
+
+However, the observed converted KNPOI does **not** carry a usable arrival-link witness through the currently inspected fields:
+- link id is the sentinel `-1`;
+- link filter is `None`;
+- no guide-point collection was obtained.
+
+Do not interpret the exact facility match as G4-ENTRY or route authorization.
+
+The `knpoi_katec=null,null` line is treated as an instrumentation limitation, not proof that KNPOI has no position. Current official KNPOI reference exposes `pos`, `poiId`, `rpFlag` and `linkFilterType` as first-class properties. `rpFlag` is the route option used to describe arrival-link behavior.
+
+### Next evidence task
+
+Read the exact matched KNPOI's official properties directly:
+- `pos`;
+- `poiId`;
+- `rpFlag`;
+- `linkFilterType`.
+
+Do not infer or synthesize RPFlag. If a real `poiId` is present, it may become the input for official `KNSDK.reqPoiDetail(idList)` in the subsequent step.
+
+G4-ENTRY and global G4-ROUTE remain OPEN; execution remains OFF.
+
 ## D-067 — verified local-key v0.5.14 concise target-bridge APK ready, 2026-09-22
 
 User pulled the D-066 handoff and built v0.5.14 through the credential-safe local builder.
