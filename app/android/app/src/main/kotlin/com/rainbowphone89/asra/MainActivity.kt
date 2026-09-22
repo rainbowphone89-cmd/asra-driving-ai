@@ -28,6 +28,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.kakaomobility.knsdk.KNLanguageType
 import com.kakaomobility.knsdk.KNRoutePriority
+import com.kakaomobility.knsdk.KNSearchReqType
 import com.kakaomobility.knsdk.KNSDK
 import com.kakaomobility.knsdk.common.gps.WGS84ToKATEC
 import com.kakaomobility.knsdk.common.objects.KNError
@@ -120,6 +121,7 @@ class MainActivity : AppCompatActivity(),
     private lateinit var waypointButton: Button
     private lateinit var routeOptionButton: Button
     private lateinit var voiceButton: Button
+    private lateinit var g4PoiProbeButton: Button
     private lateinit var voiceView: TextView
     private lateinit var fuelInputContainer: LinearLayout
     private lateinit var fuelRangeInput: EditText
@@ -299,6 +301,10 @@ class MainActivity : AppCompatActivity(),
             text = "PHASE4 · 음성 명령 테스트"
             setOnClickListener { ensureMicrophoneAndStartVoiceTest() }
         }
+        g4PoiProbeButton = Button(this).apply {
+            text = "G4 · KNSDK POI 진단"
+            setOnClickListener { runG4KnsdkPoiProbe() }
+        }
         fuelRangeInput = EditText(this).apply {
             hint = "남은 주행가능거리 (예: 80)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
@@ -362,6 +368,7 @@ class MainActivity : AppCompatActivity(),
         panel.addView(routeOptionButton)
         // Keep the primary voice action reachable even when diagnostic output becomes long.
         panel.addView(voiceButton)
+        panel.addView(g4PoiProbeButton)
         panel.addView(fuelInputContainer)
         panel.addView(voiceView)
         panel.addView(searchResults)
@@ -371,6 +378,111 @@ class MainActivity : AppCompatActivity(),
         return root
     }
 
+    private fun runG4KnsdkPoiProbe() {
+        if (!sdkInitialized) {
+            statusView.text = "G4 · KNSDK 초기화 필요"
+            voiceView.text = "G4_KNSDK_POI_PROBE\nstatus=BLOCKED_SDK_NOT_READY\nexecution=OFF"
+            return
+        }
+
+        statusView.text = "G4 · KNSDK 자체 POI 검색 중"
+        voiceView.text = "G4_KNSDK_POI_PROBE\nquery=서광주유소\nexecution=OFF\nsearch=PENDING"
+
+        KNSDK.reqSearch(
+            keyword = "서광주유소",
+            pageNo = 1,
+            pageSize = 10,
+            request = KNSearchReqType.KNSearchReqType_3,
+            x = G4_SAMPLE_KATEC_X,
+            y = G4_SAMPLE_KATEC_Y,
+        ) { error, searchResult ->
+            runOnUiThread {
+                if (error != null || searchResult == null) {
+                    val code = error?.code?.toString() ?: "UNKNOWN"
+                    statusView.text = "G4 · KNSDK POI 검색 실패 · " + code
+                    voiceView.text = buildString {
+                        append("G4_KNSDK_POI_PROBE")
+                        append("\nstatus=ERROR")
+                        append("\nerror_code=").append(code)
+                        append("\nexecution=OFF")
+                    }
+                    return@runOnUiThread
+                }
+
+                val dump = sanitizeKnsdkProbeObject(searchResult)
+                statusView.text = "G4 · KNSDK POI 검색 응답 확보"
+                voiceView.text = buildString {
+                    append("G4_KNSDK_POI_PROBE")
+                    append("\nstatus=SUCCESS")
+                    append("\nquery=서광주유소")
+                    append("\nsample_katec_x=").append(G4_SAMPLE_KATEC_X)
+                    append("\nsample_katec_y=").append(G4_SAMPLE_KATEC_Y)
+                    append("\nresult_class=").append(searchResult.javaClass.name)
+                    append("\n").append(dump)
+                    append("\nexecution=OFF")
+                }
+                Log.i(TAG, "G4 KNSDK POI probe result class=" + searchResult.javaClass.name)
+            }
+        }
+    }
+
+    private fun sanitizeKnsdkProbeObject(root: Any): String {
+        val allow = Regex("(?i)(id|poi|name|address|addr|x|y|pos|rp|flag|item|list|result)")
+        val seen = java.util.IdentityHashMap<Any, Boolean>()
+        val lines = mutableListOf<String>()
+
+        fun visit(value: Any?, path: String, depth: Int) {
+            if (value == null || lines.size >= 80 || depth > 3) return
+
+            when (value) {
+                is String, is Number, is Boolean, is Enum<*> -> {
+                    if (allow.containsMatchIn(path)) {
+                        val safe = value.toString().replace("\n", " ").take(180)
+                        lines += path + "=" + safe
+                    }
+                    return
+                }
+                is Iterable<*> -> {
+                    value.take(10).forEachIndexed { index, item ->
+                        visit(item, path + "[" + index + "]", depth + 1)
+                    }
+                    return
+                }
+                is Array<*> -> {
+                    value.take(10).forEachIndexed { index, item ->
+                        visit(item, path + "[" + index + "]", depth + 1)
+                    }
+                    return
+                }
+            }
+
+            if (seen.put(value, true) != null) return
+
+            val methods = value.javaClass.methods
+                .asSequence()
+                .filter { it.parameterCount == 0 }
+                .filter { it.name.startsWith("get") || it.name.startsWith("is") }
+                .filterNot { it.name == "getClass" }
+                .filter { allow.containsMatchIn(it.name) }
+                .sortedBy { it.name }
+                .take(30)
+                .toList()
+
+            for (method in methods) {
+                val child = runCatching { method.invoke(value) }.getOrNull() ?: continue
+                val childPath = path + "." + method.name
+                visit(child, childPath, depth + 1)
+            }
+        }
+
+        visit(root, "result", 0)
+
+        if (lines.isEmpty()) {
+            lines += "public_probe_fields=NONE"
+        }
+
+        return lines.joinToString("\n")
+    }
     private fun initializeKakaoNavigationSdk() {
         if (sdkInitialized) return
 
@@ -2721,6 +2833,8 @@ class MainActivity : AppCompatActivity(),
         private val TEST_ROUTE_PRIORITY = KNRoutePriority.KNRoutePriority_Recommand
         private const val TEST_AVOID_OPTIONS = 0
         private const val MAX_SEARCH_RESULTS = 5
+        private const val G4_SAMPLE_KATEC_X = 314872
+        private const val G4_SAMPLE_KATEC_Y = 544012
         private const val PHASE5_TOILET_PRIMARY_RADIUS_METERS = 5_000
         private const val PHASE5_TOILET_FALLBACK_RADIUS_METERS = 10_000
         private const val PHASE5_TOILET_MAX_CANDIDATES = 15
