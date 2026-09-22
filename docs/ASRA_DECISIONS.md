@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-074 — 2026-09-22 — Prefer Fuel-specific KNSDK entrance guide over generic POI centroid
+
+For the bounded sample station, KNSDK Fuel-specific `reqPoiSearchAround` returns one guide explicitly named `입구` at KATEC `314863,544022`, distinct from the facility point `314873,544012`.
+
+The matched result's own `toKNPOI()` output targets exactly that entrance guide coordinate and preserves poiId `16471499`.
+
+Accept this as bounded provider-native entrance-target evidence for the sample. Do not synthesize RPFlag when the returned RPFlag is empty.
+
+The preferred Fuel route target for a qualified station is therefore the exact matched KNSDK around-search item's own `toKNPOI()`, not a manually constructed KNPOI from Opinet/Kakao Local centroid coordinates.
+
+This does not yet authorize live active-trip waypoint mutation; G6/KNSDK mutation preservation remains separately required.
+
 ## D-074 — 2026-09-22 — Use Fuel-around provider entrance guide, not POI centroid, as the bounded sample KNSDK target
 
 Physical KNSDK Fuel-around search returns the exact sample station with POI ID `16471499`, one guide explicitly named `입구` at KATEC `314863,544022`, and `toKNPOI()` resolves to that same entrance coordinate rather than the POI center `314873,544012`.
