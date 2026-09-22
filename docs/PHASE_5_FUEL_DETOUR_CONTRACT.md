@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-096 — Qualified-S admission after D-093/D-094/D-095, 2026-09-22
+
+The [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md) specializes D-092 §7 without changing its separate-object/request safeguards. D/O/config offline prerequisites passed boundedly; the next single dependency is offline immutable S admission and tests. No B/V request is selected.
+
+Require provider-native intended station ID, same-observation facility/guide/converted-target/fuel-query binding, complete supported target reconstruction, explicit scope and validity. Historical sample may support offline fixtures, with omissions preserved and no current/production promotion. It lacks recorded S destinationType/indoor state and is not a complete positive planning input. New provider evidence is not required before offline admission tests.
+
+Hours/price/access UNKNOWN do not create a mechanics blocker or a positive production claim; D-041/D-045 applicability and all applicable production gates remain intact. APP_LOCAL S admission does not qualify shared traffic/map/engine/departure/effective options/directional origin, active baseline or SDK atomicity. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF. Earlier next-slice statements below are historical; CURRENT_HANDOFF owns the successor.
+
 ## D-092 — Post-D-091 reconstruction/paired-planning audit, 2026-09-22
 
 Accept the [D-092 audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md). Earliest dependency is supported-D reconstruction admission, not additional observation capture: the pinned typed KNPOI constructor converts null RPFlag to `"*"`, while observation completeness preserves null. The next slice is only the offline D adapter and exact pinned round-trip tests (§11). Reject unsupported inputs; do not normalize target identity. destinationType/linkFilterType setters exist.

@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-096 post-D-095 qualified-S admission audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
+
+Reviewed exact main `9d0011fba9be9941efcb9ed329e71e6ad7a50f6c`. [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md) reconciles D-074/D-077/D-079 and D-091..D-095, inspects existing provider extraction/scalar models/tests and defines the minimum S record, failure classes and future test matrix.
+
+Verdict: existing historical evidence plus explicitly synthetic fixtures suffice for the next offline admission adapter/tests; new provider acquisition before that task is NOT required. Faithful historical S remains incomplete (destinationType/indoor not recorded), so it is a negative/incomplete fixture, not a new positive current S. The old sample and its bounded physical PASS are preserved.
+
+Verification in this Work is document/static consistency only. No Android/backend tests, SDK execution, CI/APK build, physical test, provider/search/route call or implementation performed. Audit §11 is the future test definition, not executed evidence. D-093 16, D-094 15, D-095 26 and observer 21 prior PASS counts remain historical.
+
+G6-ACTIVE/G6-EXEC OPEN; version 0.5.21/code50 unchanged; planning_dispatch=false; Fuel mutation/execution OFF. Same-context, active-baseline equivalence and SDK atomicity remain unproven.
+
 ## D-095 offline route-configuration reconstruction — SOURCE / TEST / CI PASS (bounded), 2026-09-22
 
 Implementation head: `437c909fc2e15b65475b1ee52fe07ac1c704bc2a`. [Focused provenance](PHASE_5_G6_D095_ROUTE_CONFIGURATION_RECONSTRUCTION_PROVENANCE.md).

@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-096 — 2026-09-22 — Qualify immutable S evidence offline before planning
+
+Accept the [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md). Earliest S dependency is one immutable, scope-checked admission boundary binding intended provider-native station, same-observation entrance/product provenance and exact supported target reconstruction. Select only the offline S adapter and focused tests; no B/V integration.
+
+Existing evidence suffices for that next offline slice; no new provider observation required beforehand. Historical D-074/D-077/D-079 sample may be frozen as HISTORICAL_TEST_FIXTURE_ONLY, with separate experiment provenance. Missing S destinationType/indoor reads remain NOT_RECORDED, so the faithful fixture rejects positive reconstruction. Explicit complete synthetic fixtures test the positive branch; they cannot become current/production S. Historical sample is not admitted as-is for a future planning request.
+
+Reuse D-093 mechanics after stricter nonempty exact S poiId, identity, single-guide/same-observation, Diesel/OilSt and scope checks. Empty RPFlag stays empty and is individually reconstructible; SDK_NULL rejects. No invented flags, defaults, source freshness TTL or global Local-ID equality. Provider age/revision UNKNOWN cannot be replaced by APP_LOCAL generation/receipt time.
+
+Unknown hours, price and legal/directional access do not block isolated mechanics-only tests or become positive claims. Preserve D-041 and D-045's claim-dependent hours applicability, qualified-negative/conflict holds and all applicable production gates. S admission does not establish provider-context equivalence, active baseline, atomicity or execution authority.
+
+Design only; no new runtime/test/CI/physical PASS. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF. All completed bounded evidence preserved.
+
 ## D-092 — 2026-09-22 — Reconstruct and round-trip supported D before separate planning
 
 Accept the [post-D-091 audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md). Select exactly one smaller prerequisite: offline supported-D reconstruction admission and pinned constructor tests.

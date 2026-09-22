@@ -1,6 +1,24 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-095 offline route-configuration reconstruction PASS bounded; qualified-S admission audit next, 2026-09-22
+## Current authoritative handoff — D-096 qualified-S admission audit COMPLETE; offline S adapter next, 2026-09-22
+
+Reviewed main `9d0011fba9be9941efcb9ed329e71e6ad7a50f6c`; [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md). Documentation-only audit, no implementation/tests/provider call. D-095 implementation head remains `437c909fc2e15b65475b1ee52fe07ac1c704bc2a`; version 0.5.21/code50.
+
+Earliest blocker: immutable scope-checked S admission must bind intended provider-native station, same-observation entrance/fuel provenance and exact supported reconstruction. Existing evidence suffices for offline tests; no new provider observation needed before that slice. Freeze the historical sample only as HISTORICAL_TEST_FIXTURE_ONLY with missing destinationType/indoor reads NOT_RECORDED; it rejects positive target admission. Complete synthetic fixtures may test positive mechanics, with no current/production authority. Historical S is not admitted as-is for a planning request.
+
+Preserve D-074/D-077/D-079/D-083/D-084/D-088/D-091 bounded physical PASS and D-093/D-094/D-095 bounded offline PASS, all CI/artifact evidence. D-093 RPFlag null rejection remains; empty stays empty. No global Local-ID equality, guessed freshness TTL or manufactured provider generation. Unknown hours follow D-041/D-045 applicability; price/access/context remain independent claim-specific obligations.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF. Null stops globally UNKNOWN; atomicity UNPROVEN; heading/time/accuracy/effective context UNKNOWN. Active remaining values are independent diagnostics; fresh B is not active baseline.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement exactly one offline immutable S-evidence admission adapter and focused tests under D-096 audit §11. Consume copied scalar evidence; enforce test-only scope, exact intended/provider/target ID relation, same-observation single entrance-guide association, Diesel/OilSt query/product binding, explicit validity and D-093 supported-target round-trip admission; return only S_ADMITTED_DIAGNOSTIC_ONLY or typed rejection with zero planning/execution authority. Keep the faithful historical fixture incomplete and test-only, and label complete positive fixtures explicitly synthetic. No live capture, provider/Opinet/Kakao REST call, B/V/KNTrip planning, observer/UI wiring, Android/backend behavior change outside this isolated adapter, APK/physical work, AWS/secrets, guidance/waypoint mutation or Fuel activation. Run focused offline tests and relevant D/O/config/observer regressions; update necessary provenance/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER → PHASE MODEL PLAN → this handoff → D-096 audit → D-092 §§7–8 → D-093/D-094/D-095 provenance → D-074/D-077/D-079 evidence → detour/identity/operating/cloud contracts → DECISIONS → TEST_STATUS → current scalar/reconstruction models and tests.
+
+Exactly one active task. All successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-095 offline route-configuration reconstruction PASS bounded; qualified-S admission audit next, 2026-09-22
 
 Implementation head `437c909fc2e15b65475b1ee52fe07ac1c704bc2a`; [source/test provenance](PHASE_5_G6_D095_ROUTE_CONFIGURATION_RECONSTRUCTION_PROVENANCE.md). Focused real pinned-config tests 26 PASS, D-093 regressions 16 PASS, D-094 regressions 15 PASS, observer regressions 21 PASS, zero-planning static check 0 matches and GitHub Actions run 35712609309 SUCCESS. Initial run 35712076661 exposed and was superseded by the recorded Kotlin block-body compatibility fix.
 
@@ -12,7 +30,7 @@ Preserve D-079/D-083/D-084/D-088/D-091 bounded physical PASS, D-086/D-089 source
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-6 Astra — Medium reasoning — perform one post-D-095 qualified-S admission design/evidence audit only. Reconcile D-074/D-077/D-079 and D-091..D-095 without reopening bounded PASS; inspect current Fuel provider-native station/entrance evidence and contracts; define the exact minimum copied scalar projection, station identity, entrance-target association, provenance, freshness/validity and fail-closed reconstruction/admission rules for S; determine whether an existing historical fixture can support test-only offline admission or whether new provider evidence is the earliest blocker; and select exactly one next implementation/evidence slice. No Android/backend implementation, provider call/contact, Opinet call, AWS/secret action, KNTrip/B/V planning, APK/physical work, guidance mutation or Fuel activation. Update only necessary audit/status/handoff docs, commit and STOP.**
 
