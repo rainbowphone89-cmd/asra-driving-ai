@@ -3,11 +3,8 @@ package com.rainbowphone89.asra.action
 import java.util.UUID
 
 /**
- * Read-only, process-local observations for D-080.
- *
- * None of these epochs are KNSDK session or route revisions. They only describe
- * which callbacks this app process observed. A captured record is diagnostic
- * evidence and is never an execution token.
+ * Read-only, process-local observations for D-085. Every generation is an
+ * app-local diagnostic counter, not a KNSDK/provider revision or execution token.
  */
 data class ActiveGuidancePoiObservation(
     val katecX: Int,
@@ -28,12 +25,12 @@ data class ActiveGuidanceLocationObservation(
 data class ActiveGuidanceSdkObservation(
     val guidanceStateAvailable: Boolean,
     val tripPresent: Boolean,
-    val tripLocalToken: Int?,
+    val tripLocalReference: Any?,
     val goal: ActiveGuidancePoiObservation?,
     val vias: List<ActiveGuidancePoiObservation>?,
     val passedVias: List<ActiveGuidancePoiObservation>?,
     val routePresent: Boolean,
-    val routeLocalToken: Int?,
+    val routeLocalReference: Any?,
     val routeKeyPresent: Boolean,
     val routePriority: String?,
     val routeAvoidOptions: Int?,
@@ -48,6 +45,8 @@ data class ActiveGuidanceLaunchManifest(
 
 data class ActiveGuidanceObservationHeader(
     val processEpoch: String,
+    val launchGeneration: Long,
+    val observationGeneration: Long,
     val guidanceEpoch: Long,
     val routeEpoch: Long,
     val locationSequence: Long,
@@ -58,6 +57,12 @@ data class ActiveGuidanceObservationHeader(
 data class ActiveGuidanceSnapshotResult(
     val status: String,
     val header: ActiveGuidanceObservationHeader,
+    val continuityState: String,
+    val continuityReason: String?,
+    val launchBinding: String,
+    val pendingLaunchGeneration: Long?,
+    val boundGuidanceGeneration: Long?,
+    val oldGenerationInvalidated: Boolean,
     val guidanceStartObserved: Boolean,
     val guidanceStateAvailable: Boolean,
     val tripPresent: Boolean,
@@ -85,8 +90,16 @@ data class ActiveGuidanceSnapshotResult(
         append("\nmode=READ_ONLY")
         append("\nstatus=").append(status)
         append("\nsdk_version=").append(sdkVersion)
+        append("\ncontinuity_state=").append(continuityState).append(" (APP_LOCAL)")
+        append("\ncontinuity_reason=").append(continuityReason ?: "NONE")
+        append("\nlaunch_binding=").append(launchBinding).append(" (APP_LOCAL)")
+        append("\npending_launch_generation=").append(pendingLaunchGeneration ?: "NONE").append(" (APP_LOCAL)")
+        append("\nbound_guidance_generation=").append(boundGuidanceGeneration ?: "NONE").append(" (APP_LOCAL)")
+        append("\nobservation_generation=").append(header.observationGeneration).append(" (APP_LOCAL)")
+        append("\nold_generation_invalidated=").append(oldGenerationInvalidated)
         append("\nguidance_start_observed=").append(guidanceStartObserved)
         append("\nprocess_epoch_present=true (APP_LOCAL)")
+        append("\nlaunch_generation=").append(header.launchGeneration).append(" (APP_LOCAL)")
         append("\nguidance_epoch=").append(header.guidanceEpoch).append(" (APP_LOCAL)")
         append("\nguidance_state_available=").append(guidanceStateAvailable)
         append("\ntrip_present=").append(tripPresent)
@@ -125,179 +138,324 @@ data class ActiveGuidanceSnapshotResult(
 class ActiveGuidanceObservationState(
     val processEpoch: String = UUID.randomUUID().toString(),
 ) {
+    private enum class Continuity { UNBOUND, PENDING, BOUND, LOST }
+
+    private data class LaunchBinding(
+        val generation: Long,
+        val manifest: ActiveGuidanceLaunchManifest,
+        val tripReference: Any?,
+    )
+
+    private var launchGeneration = 0L
+    private var observationGeneration = 0L
     private var guidanceEpoch = 0L
     private var routeEpoch = 0L
     private var locationSequence = 0L
     private var progressSequence = 0L
     private var lifecycleEpoch = 0L
+    private var continuity = Continuity.UNBOUND
+    private var continuityReason: String? = null
+    private var pendingLaunch: LaunchBinding? = null
+    private var boundGuidance: LaunchBinding? = null
+    private val retiredTripReferences = mutableListOf<Any>()
     private var guidanceStartObserved = false
-    private var launchManifest: ActiveGuidanceLaunchManifest? = null
     private var latestLocation: ActiveGuidanceLocationObservation? = null
+    private var boundRouteReference: Any? = null
+    private var routeBindingOpen = false
+    private var boundRouteContext: Pair<String?, Int?>? = null
     private var lastSnapshotExists = false
-    private var lastSnapshotInvalidated = false
+    private var priorCaptureInvalidated = false
     private var lastInvalidationReason: String? = null
-    private var lastTripLocalToken: Int? = null
-    private var lastRouteLocalToken: Int? = null
-    private var lastRouteContext: Pair<String?, Int?>? = null
 
     val observerMutationCalls: Int
         get() = 0
 
-    fun recordLaunchManifest(
+    @Synchronized
+    fun beginLaunch(
         goal: ActiveGuidancePoiObservation,
         orderedStops: List<ActiveGuidancePoiObservation>,
-    ) {
-        launchManifest = ActiveGuidanceLaunchManifest(
-            goal = goal.copy(),
-            orderedStops = orderedStops.map { it.copy() },
-            stopsExplicitlyEmpty = orderedStops.isEmpty(),
+    ): Long {
+        pendingLaunch?.tripReference?.let(::retireTripReference)
+        boundGuidance?.tripReference?.let(::retireTripReference)
+        launchGeneration += 1
+        pendingLaunch = LaunchBinding(
+            launchGeneration,
+            ActiveGuidanceLaunchManifest(
+                goal.copy(),
+                orderedStops.map { it.copy() },
+                orderedStops.isEmpty(),
+            ),
+            null,
         )
-        invalidate("LAUNCH_MANIFEST_CHANGED")
-    }
-
-    fun clearPendingLaunch() {
-        launchManifest = null
-        invalidate("LAUNCH_FAILED")
-    }
-
-    fun onGuidanceStarted() {
-        guidanceEpoch += 1
-        guidanceStartObserved = true
-        latestLocation = null
-        invalidate("NEW_GUIDANCE_START")
-    }
-
-    fun onGuidanceEnded(reason: String = "GUIDANCE_STOP") {
-        guidanceEpoch += 1
+        boundGuidance = null
+        continuity = Continuity.PENDING
+        continuityReason = null
         guidanceStartObserved = false
         latestLocation = null
-        invalidate(reason)
+        boundRouteReference = null
+        routeBindingOpen = false
+        boundRouteContext = null
+        invalidate("NEW_LAUNCH_ATTEMPT")
+        return launchGeneration
     }
 
+    @Synchronized
+    fun bindPendingTrip(generation: Long, tripReference: Any): Boolean {
+        val pending = pendingLaunch
+        if (continuity != Continuity.PENDING || pending?.generation != generation) return false
+        pendingLaunch = pending.copy(tripReference = tripReference)
+        invalidate("TRIP_COMPLETION_BOUND")
+        return true
+    }
+
+    @Synchronized
+    fun isCurrentPendingLaunch(generation: Long, tripReference: Any): Boolean {
+        val pending = pendingLaunch
+        return continuity == Continuity.PENDING &&
+            pending?.generation == generation &&
+            pending.tripReference === tripReference
+    }
+
+    @Synchronized
+    fun failPendingLaunch(generation: Long, reason: String = "LAUNCH_FAILED"): Boolean {
+        if (continuity != Continuity.PENDING || pendingLaunch?.generation != generation) return false
+        pendingLaunch = null
+        continuity = Continuity.UNBOUND
+        continuityReason = reason
+        invalidate(reason)
+        return true
+    }
+
+    @Synchronized
+    fun onGuidanceStarted(
+        tripReference: Any?,
+        goal: ActiveGuidancePoiObservation?,
+        vias: List<ActiveGuidancePoiObservation>?,
+    ): Boolean {
+        if (tripReference != null && retiredTripReferences.any { it === tripReference }) {
+            return false
+        }
+        val pending = pendingLaunch
+        val matches = continuity == Continuity.PENDING &&
+            pending != null &&
+            tripReference != null &&
+            pending.tripReference === tripReference &&
+            goal == pending.manifest.goal &&
+            (vias == null || vias == pending.manifest.orderedStops)
+        if (!matches) {
+            loseContinuity("GUIDANCE_START_ASSOCIATION_CONTRADICTION")
+            return false
+        }
+
+        guidanceEpoch += 1
+        guidanceStartObserved = true
+        continuity = Continuity.BOUND
+        continuityReason = null
+        boundGuidance = pending
+        pendingLaunch = null
+        latestLocation = null
+        boundRouteReference = null
+        routeBindingOpen = true
+        boundRouteContext = null
+        invalidate("MATCHING_GUIDANCE_START")
+        return true
+    }
+
+    @Synchronized
+    fun onGuidanceEnded(reason: String = "GUIDANCE_STOP") {
+        guidanceEpoch += 1
+        loseContinuity(reason)
+    }
+
+    @Synchronized
     fun onRouteEvent(reason: String) {
         routeEpoch += 1
+        if (continuity == Continuity.BOUND) {
+            boundRouteReference = null
+            routeBindingOpen = true
+            boundRouteContext = null
+        }
         latestLocation = null
         invalidate(reason)
     }
 
+    @Synchronized
     fun onLocation(observation: ActiveGuidanceLocationObservation) {
         locationSequence += 1
         latestLocation = observation.copy()
         invalidate("LOCATION_UPDATE")
     }
 
+    @Synchronized
     fun onProgress(reason: String = "ROUTE_PROGRESS_UPDATE") {
         progressSequence += 1
         latestLocation = null
         invalidate(reason)
     }
 
+    @Synchronized
     fun onLifecycleDiscontinuity(reason: String) {
         lifecycleEpoch += 1
-        latestLocation = null
-        invalidate(reason)
+        if (continuity == Continuity.PENDING || continuity == Continuity.BOUND) {
+            loseContinuity(reason)
+        } else {
+            invalidate(reason)
+        }
     }
 
+    @Synchronized
     fun onSdkReinitialized() {
         lifecycleEpoch += 1
-        guidanceStartObserved = false
-        latestLocation = null
-        invalidate("SDK_REINITIALIZED")
+        if (continuity == Continuity.PENDING || continuity == Continuity.BOUND) {
+            loseContinuity("SDK_REINITIALIZED")
+        } else {
+            invalidate("SDK_REINITIALIZED")
+        }
     }
 
+    @Synchronized
     fun capture(readSdk: () -> ActiveGuidanceSdkObservation): ActiveGuidanceSnapshotResult {
         val before = header()
         val sdk = readSdk()
         val after = header()
         val stable = before == after
-        val launch = launchManifest
-        // Only a delegate callback observed in this process qualifies the origin.
-        // A readable/cached guidance property is not substituted for callback lineage.
+        val binding = boundGuidance
         val location = latestLocation
-        val tripReplaced =
-            lastTripLocalToken != null && sdk.tripLocalToken != null && lastTripLocalToken != sdk.tripLocalToken
-        val routeReplaced =
-            lastRouteLocalToken != null && sdk.routeLocalToken != null && lastRouteLocalToken != sdk.routeLocalToken
-        val routeContext = sdk.routePriority to sdk.routeAvoidOptions
-        val routeContextChanged = lastRouteContext != null && lastRouteContext != routeContext
+        val oldGenerationWasInvalidated = priorCaptureInvalidated
 
-        val status = when {
+        var status = when {
             !guidanceStartObserved -> "BLOCKED_NO_ACTIVE_GUIDANCE"
+            continuity != Continuity.BOUND || binding == null -> "BLOCKED_CONTINUITY_LOST"
             !stable -> "INVALIDATED_DURING_CAPTURE"
-            !sdk.tripPresent || sdk.goal == null -> "BLOCKED_TRIP_MISSING"
-            launch == null -> "PARTIAL_LAUNCH_MANIFEST_MISSING"
-            sdk.goal != launch.goal -> "INVALIDATED_DESTINATION_CHANGED"
-            sdk.vias != null && sdk.vias != launch.orderedStops -> "INVALIDATED_WAYPOINT_CHANGED"
-            tripReplaced -> "INVALIDATED_TRIP_REPLACED"
-            routeReplaced -> "INVALIDATED_ROUTE_REPLACED"
-            routeContextChanged -> "INVALIDATED_ROUTE_CONTEXT_CHANGED"
-            !sdk.routePresent -> "PARTIAL_ROUTE_MISSING"
+            !sdk.guidanceStateAvailable -> "PARTIAL_GUIDANCE_STATE_UNAVAILABLE"
+            !sdk.tripPresent || sdk.tripLocalReference == null || sdk.goal == null -> "BLOCKED_TRIP_MISSING"
+            sdk.tripLocalReference !== binding.tripReference -> "INVALIDATED_TRIP_REPLACED"
+            sdk.goal != binding.manifest.goal -> "INVALIDATED_DESTINATION_CHANGED"
+            sdk.vias != null && sdk.vias != binding.manifest.orderedStops -> "INVALIDATED_WAYPOINT_CHANGED"
+            !sdk.routePresent || sdk.routeLocalReference == null -> "PARTIAL_ROUTE_MISSING"
             location?.primaryRoutePresent != true -> "PARTIAL_PRIMARY_ROUTE_LOCATION_MISSING"
             else -> "OBSERVATION_CAPTURED"
         }
 
+        if (status == "OBSERVATION_CAPTURED") {
+            val routeContext = sdk.routePriority to sdk.routeAvoidOptions
+            when {
+                boundRouteReference == null && routeBindingOpen -> {
+                    boundRouteReference = sdk.routeLocalReference
+                    boundRouteContext = routeContext
+                    routeBindingOpen = false
+                }
+                boundRouteReference !== sdk.routeLocalReference -> status = "INVALIDATED_ROUTE_REPLACED"
+                boundRouteContext != routeContext -> status = "INVALIDATED_ROUTE_CONTEXT_CHANGED"
+            }
+        }
+
+        val contradictionReason = when (status) {
+            "INVALIDATED_TRIP_REPLACED" -> "TRIP_REPLACED"
+            "INVALIDATED_DESTINATION_CHANGED" -> "DESTINATION_CHANGED"
+            "INVALIDATED_WAYPOINT_CHANGED" -> "WAYPOINT_CHANGED"
+            "INVALIDATED_ROUTE_REPLACED" -> "ROUTE_REPLACED"
+            "INVALIDATED_ROUTE_CONTEXT_CHANGED" -> "ROUTE_CONTEXT_CHANGED"
+            else -> null
+        }
+        if (contradictionReason != null) loseContinuity(contradictionReason)
+
+        val invalidationReason = when {
+            !stable -> lastInvalidationReason ?: "COUNTER_CHANGED"
+            contradictionReason != null -> contradictionReason
+            else -> null
+        }
+        val snapshotInvalidated = !stable || status.startsWith("INVALIDATED_")
         val result = ActiveGuidanceSnapshotResult(
-            status = status,
-            header = after,
-            guidanceStartObserved = guidanceStartObserved,
-            guidanceStateAvailable = sdk.guidanceStateAvailable,
-            tripPresent = sdk.tripPresent,
-            goalPresent = sdk.goal != null,
-            goalMatchesLaunch = if (launch != null && sdk.goal != null) sdk.goal == launch.goal else null,
-            launchStopsExplicitlyEmpty = launch?.stopsExplicitlyEmpty,
-            sdkVias = sdk.vias?.map { it.copy() },
-            passedVias = sdk.passedVias?.map { it.copy() },
-            routePresent = sdk.routePresent,
-            routeKeyPresent = sdk.routeKeyPresent,
-            routePriorityAvailable = sdk.routePriority != null,
-            routeAvoidOptionsAvailable = sdk.routeAvoidOptions != null,
-            locationObserved = locationSequence > 0,
-            rawLocationPresent = location?.rawPresent == true,
-            matchedLocationPresent = location?.matchedPresent == true,
-            primaryRouteLocationPresent = location?.primaryRoutePresent == true,
-            roadContextPresent = location?.roadContextPresent == true,
-            captureBracketStable = stable,
-            snapshotInvalidated = !stable || status.startsWith("INVALIDATED_"),
-            invalidationReason = when {
-                !stable -> lastInvalidationReason ?: "COUNTER_CHANGED"
-                status == "INVALIDATED_DESTINATION_CHANGED" -> "DESTINATION_CHANGED"
-                status == "INVALIDATED_WAYPOINT_CHANGED" -> "WAYPOINT_CHANGED"
-                status == "INVALIDATED_TRIP_REPLACED" -> "TRIP_REPLACED"
-                status == "INVALIDATED_ROUTE_REPLACED" -> "ROUTE_REPLACED"
-                status == "INVALIDATED_ROUTE_CONTEXT_CHANGED" -> "ROUTE_CONTEXT_CHANGED"
-                else -> null
+            status,
+            header(),
+            continuity.name,
+            continuityReason,
+            when {
+                continuity == Continuity.BOUND -> "START_BOUND"
+                pendingLaunch?.tripReference != null -> "TRIP_BOUND"
+                continuity == Continuity.PENDING -> "MANIFEST_ONLY"
+                else -> "NONE"
             },
-            observerMutationCalls = observerMutationCalls,
+            pendingLaunch?.generation,
+            boundGuidance?.generation,
+            oldGenerationWasInvalidated,
+            guidanceStartObserved,
+            sdk.guidanceStateAvailable,
+            sdk.tripPresent,
+            sdk.goal != null,
+            if (binding != null && sdk.goal != null) sdk.goal == binding.manifest.goal else null,
+            binding?.manifest?.stopsExplicitlyEmpty ?: pendingLaunch?.manifest?.stopsExplicitlyEmpty,
+            sdk.vias?.map { it.copy() },
+            sdk.passedVias?.map { it.copy() },
+            sdk.routePresent,
+            sdk.routeKeyPresent,
+            sdk.routePriority != null,
+            sdk.routeAvoidOptions != null,
+            locationSequence > 0,
+            location?.rawPresent == true,
+            location?.matchedPresent == true,
+            location?.primaryRoutePresent == true,
+            location?.roadContextPresent == true,
+            stable,
+            snapshotInvalidated,
+            invalidationReason,
+            observerMutationCalls,
         )
         lastSnapshotExists = true
-        lastSnapshotInvalidated = result.snapshotInvalidated
-        lastInvalidationReason = result.invalidationReason
-        lastTripLocalToken = sdk.tripLocalToken
-        lastRouteLocalToken = sdk.routeLocalToken
-        lastRouteContext = routeContext
+        if (status == "OBSERVATION_CAPTURED") {
+            priorCaptureInvalidated = false
+            lastInvalidationReason = null
+        } else if (snapshotInvalidated) {
+            priorCaptureInvalidated = true
+            lastInvalidationReason = invalidationReason
+        }
         return result
     }
 
-    fun hasInvalidatedSnapshot(): Boolean = lastSnapshotExists && lastSnapshotInvalidated
+    @Synchronized
+    fun hasInvalidatedSnapshot(): Boolean = lastSnapshotExists && priorCaptureInvalidated
 
+    @Synchronized
     fun currentInvalidationReason(): String? = lastInvalidationReason
 
-    private fun header(): ActiveGuidanceObservationHeader = ActiveGuidanceObservationHeader(
-        processEpoch = processEpoch,
-        guidanceEpoch = guidanceEpoch,
-        routeEpoch = routeEpoch,
-        locationSequence = locationSequence,
-        progressSequence = progressSequence,
-        lifecycleEpoch = lifecycleEpoch,
+    private fun header() = ActiveGuidanceObservationHeader(
+        processEpoch,
+        launchGeneration,
+        observationGeneration,
+        guidanceEpoch,
+        routeEpoch,
+        locationSequence,
+        progressSequence,
+        lifecycleEpoch,
     )
 
     private fun invalidate(reason: String) {
-        if (lastSnapshotExists) lastSnapshotInvalidated = true
+        observationGeneration += 1
+        if (lastSnapshotExists) priorCaptureInvalidated = true
         lastInvalidationReason = reason
+    }
+
+    private fun loseContinuity(reason: String) {
+        if (continuity != Continuity.LOST) continuityReason = reason
+        continuity = Continuity.LOST
+        guidanceStartObserved = false
+        pendingLaunch = null
+        boundGuidance = null
+        latestLocation = null
+        boundRouteReference = null
+        routeBindingOpen = false
+        boundRouteContext = null
+        invalidate(continuityReason ?: reason)
+    }
+
+    private fun retireTripReference(reference: Any) {
+        if (retiredTripReferences.none { it === reference }) retiredTripReferences += reference
+        while (retiredTripReferences.size > 8) retiredTripReferences.removeAt(0)
     }
 }
 
-/** Keeps the production delegate forwarding explicit and testable. */
+/** Keeps production delegate forwarding explicit and testable. */
 class ActiveGuidanceReadOnlyCallbackBridge(
     private val state: ActiveGuidanceObservationState,
 ) {

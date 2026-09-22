@@ -419,12 +419,12 @@ class MainActivity : AppCompatActivity(),
             return ActiveGuidanceSdkObservation(
                 guidanceStateAvailable = false,
                 tripPresent = false,
-                tripLocalToken = null,
+                tripLocalReference = null,
                 goal = null,
                 vias = null,
                 passedVias = null,
                 routePresent = false,
-                routeLocalToken = null,
+                routeLocalReference = null,
                 routeKeyPresent = false,
                 routePriority = null,
                 routeAvoidOptions = null,
@@ -440,12 +440,12 @@ class MainActivity : AppCompatActivity(),
         return ActiveGuidanceSdkObservation(
             guidanceStateAvailable = runCatching { guidance.guideState }.isSuccess,
             tripPresent = trip != null,
-            tripLocalToken = trip?.let(System::identityHashCode),
+            tripLocalReference = trip,
             goal = runCatching { trip?.goal?.let(::copyPoiObservation) }.getOrNull(),
             vias = vias,
             passedVias = passedVias,
             routePresent = route != null,
-            routeLocalToken = route?.let(System::identityHashCode),
+            routeLocalReference = route,
             routeKeyPresent = runCatching { !route?.drkey.isNullOrBlank() }.getOrDefault(false),
             routePriority = runCatching { route?.priority?.toString() }.getOrNull(),
             routeAvoidOptions = runCatching { route?.avoidOptions }.getOrNull(),
@@ -2966,7 +2966,7 @@ class MainActivity : AppCompatActivity(),
         )
 
         activeDestinationName = destinationName
-        activeGuidanceObservation.recordLaunchManifest(
+        val launchGeneration = activeGuidanceObservation.beginLaunch(
             goal = copyPoiObservation(goalPoi),
             orderedStops = viaPois?.map(::copyPoiObservation) ?: emptyList(),
         )
@@ -2990,14 +2990,21 @@ class MainActivity : AppCompatActivity(),
             ) { tripError, trip ->
                 if (tripError != null || trip == null) {
                     runOnUiThread {
+                        if (!activeGuidanceObservation.failPendingLaunch(launchGeneration)) {
+                            Log.i(TAG, "Ignoring superseded trip failure generation=$launchGeneration")
+                            return@runOnUiThread
+                        }
                         val code = tripError?.code?.toString() ?: "UNKNOWN"
                         val message = tripError?.msg ?: "KNTrip 생성 실패"
                         statusView.text = "경로 생성 실패 · $code"
                         locationView.text = message
                         guidanceActive = false
-                        activeGuidanceObservation.clearPendingLaunch()
                         updateInteractionState()
                     }
+                    return@makeTripWithStart
+                }
+                if (!activeGuidanceObservation.bindPendingTrip(launchGeneration, trip)) {
+                    Log.i(TAG, "Ignoring superseded trip completion generation=$launchGeneration")
                     return@makeTripWithStart
                 }
 
@@ -3006,13 +3013,17 @@ class MainActivity : AppCompatActivity(),
                     TEST_AVOID_OPTIONS,
                 ) { routeError, routes ->
                     runOnUiThread {
+                        if (!activeGuidanceObservation.isCurrentPendingLaunch(launchGeneration, trip)) {
+                            Log.i(TAG, "Ignoring superseded route completion generation=$launchGeneration")
+                            return@runOnUiThread
+                        }
                         if (routeError != null || routes.isNullOrEmpty()) {
                             val code = routeError?.code?.toString() ?: "NO_ROUTE"
                             val message = routeError?.msg ?: "사용 가능한 경로가 없습니다."
                             statusView.text = "경로 요청 실패 · $code"
                             locationView.text = message
                             guidanceActive = false
-                            activeGuidanceObservation.clearPendingLaunch()
+                            activeGuidanceObservation.failPendingLaunch(launchGeneration)
                             updateInteractionState()
                             return@runOnUiThread
                         }
@@ -3022,7 +3033,7 @@ class MainActivity : AppCompatActivity(),
                             statusView.text = "길안내 시작 실패"
                             locationView.text = "KNGuidance를 가져오지 못했습니다."
                             guidanceActive = false
-                            activeGuidanceObservation.clearPendingLaunch()
+                            activeGuidanceObservation.failPendingLaunch(launchGeneration)
                             updateInteractionState()
                             return@runOnUiThread
                         }
@@ -3073,8 +3084,11 @@ class MainActivity : AppCompatActivity(),
                         startResult.onSuccess {
                             safeDrivingAfterCancel = false
                         }.onFailure { error ->
+                            if (!activeGuidanceObservation.failPendingLaunch(launchGeneration)) {
+                                Log.i(TAG, "Ignoring superseded guidance-start failure generation=$launchGeneration")
+                                return@onFailure
+                            }
                             guidanceActive = false
-                            activeGuidanceObservation.clearPendingLaunch()
                             guideButton.text = "회귀 테스트 길안내 · 강남역"
                             activeDestinationName = null
                             statusView.text = "PHASE2 · 새 길안내 시작 실패"
@@ -3090,7 +3104,13 @@ class MainActivity : AppCompatActivity(),
 
     override fun guidanceGuideStarted(guidance: KNGuidance) {
         naviView?.guidanceGuideStarted(guidance)
-        activeGuidanceObservation.onGuidanceStarted()
+        val trip = runCatching { guidance.trip }.getOrNull()
+        val goal = runCatching { trip?.goal?.let(::copyPoiObservation) }.getOrNull()
+        val vias = runCatching { trip?.vias?.map(::copyPoiObservation) }.getOrNull()
+        if (!activeGuidanceObservation.onGuidanceStarted(trip, goal, vias)) {
+            Log.w(TAG, "Guidance start was not associated with the current app-local launch generation")
+            return
+        }
         statusView.text = "PHASE2 · 실제 길안내 시작됨 · " + (activeDestinationName ?: "목적지")
     }
 
