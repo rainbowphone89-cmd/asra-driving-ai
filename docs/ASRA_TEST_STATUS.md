@@ -1,5 +1,25 @@
 # ASRA TEST STATUS
 
+## D-082 Android v0.5.19 local-key APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL PENDING, 2026-09-22
+
+Build source: `d436bd64c9aa208185ca71789a11b957b0d25feb`.
+
+Local Windows evidence:
+- source HEAD matched expected main;
+- versionName `0.5.19`, versionCode 48;
+- BUILD SUCCESSFUL / BUILD PASS / SIGNATURE PASS;
+- APK Signature Scheme v2/v3 PASS; one signer;
+- APK 71,278,854 bytes;
+- APK SHA-256 `7EDC3721C212E07A38AE158ED09DE2DFE7F7A5142DE4E58C25A9EEE3C8514493`;
+- idsig 570,755 bytes;
+- idsig SHA-256 `88AF3F852B8405D6F1F023A61EBEF730D53F2FAF666885A47AA4C71590C03721`;
+- uploaded APK manifest independently confirms package `com.rainbowphone89.asra`, versionName `0.5.19`, versionCode 48;
+- uploaded APK ZIP CRC PASS and compiled D-080 diagnostic markers present;
+- v2 signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, matching the prior verified v0.5.18 local signer.
+
+Physical active-guidance snapshot diagnostic remains PENDING.
+G6-ACTIVE/G6-EXEC remain OPEN. Fuel execution remains OFF.
+
 ## D-081 Android v0.5.19 active-guidance read-only diagnostic — CI PASS / PHYSICAL PENDING, 2026-09-22
 
 Implementation head: `a451d7bf043d8c98db35b7879f6f6118f31cb453`.
