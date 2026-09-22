@@ -1,6 +1,71 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-087 v0.5.20 local-key artifact PASS; one stationary continuity-loss physical test next, 2026-09-22
+## Current authoritative handoff — D-088 v0.5.20 lifecycle continuity-loss physical PASS; next G6 slice audit next, 2026-09-22
+
+Verified physical result from the approved v0.5.20 local-key APK:
+- one ordinary no-waypoint guidance session;
+- one Home/background and return cycle;
+- one post-return read-only capture;
+- `status=BLOCKED_NO_ACTIVE_GUIDANCE`;
+- `continuity_state=LOST (APP_LOCAL)`;
+- `continuity_reason=ACTIVITY_PAUSE`;
+- `launch_binding=NONE (APP_LOCAL)`;
+- pending/bound guidance generation NONE;
+- `guidance_start_observed=false`;
+- current SDK trip/goal remained present;
+- route/key/priority/avoid remained present;
+- raw/matched/primary-route/road-context location remained present after return;
+- capture bracket stable;
+- heading/time/accuracy UNKNOWN;
+- atomicity UNPROVEN;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+Verdict: **D-085 sticky lifecycle continuity hardening physical PASS (bounded).** Resumed SDK trip/route/location visibility did not resurrect the lost launch/start observer authority.
+
+Observed `old_generation_invalidated=false` does not negate the result because this protocol did not create a pre-gap diagnostic snapshot. Continuity authority is carried by LOST + sticky reason + absent binding + guidance-start false.
+
+Preserved:
+- D-079 synthetic O→S→D mechanics PASS (bounded);
+- D-083 stationary active readout PASS (bounded);
+- D-084 post-stop fail-closed PASS (bounded);
+- D-086 implementation/CI PASS;
+- D-087 local artifact PASS.
+
+G6-ACTIVE remains OPEN.
+G6-EXEC remains OPEN.
+All other live G6 gates remain unchanged.
+Fuel waypoint mutation/execution remain OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — perform one post-D-088 G6 next-slice design/evidence audit.**
+
+Mandatory order:
+MASTER → PHASE MODEL PLAN → CURRENT_HANDOFF → D-085 audit → PHASE_5_FUEL_DETOUR_CONTRACT → DECISIONS → TEST_STATUS → v0.5.20 observer/navigation code → relevant official/versioned KNSDK/Kakao routing docs.
+
+The audit must:
+1. reconcile D-080 through D-088, treating launch/start sticky continuity as bounded physical PASS but not durable SDK identity;
+2. identify the single earliest remaining blocker for a safe non-mutating active-trip baseline/via diagnostic;
+3. decide whether the next slice is:
+   - complete target/config/origin envelope hardening,
+   - separate-object no-waypoint planning mechanics diagnostic,
+   - provider/context evidence acquisition,
+   - or another smaller prerequisite;
+4. preserve null vias/passedVias as UNKNOWN globally while deciding whether the explicitly no-waypoint bounded launch can support a narrow next diagnostic;
+5. distinguish current active remaining-route authority from a newly recomputed O→D plan;
+6. determine whether any KNSDK remaining-distance/time surface can be used diagnostically without pretending it shares traffic/map/departure context with a fresh via plan;
+7. identify exactly what same-context/provider evidence remains missing and whether it blocks even a mechanics-only planning probe or only blocks interpretation/qualification;
+8. keep heading/time/accuracy UNKNOWN unless official evidence qualifies them;
+9. preserve app-local bracket != SDK atomic snapshot;
+10. make no Android/backend implementation, no APK build, no AWS/secret/provider call, no waypoint mutation and no Fuel activation;
+11. update only necessary docs, commit, and leave exactly one NEXT EXACT TASK.
+
+STOP after audit/documentation commit.
+
+Exactly one active task.
+
+## Historical authoritative handoff — D-087 v0.5.20 local-key artifact PASS; one stationary continuity-loss physical test next, 2026-09-22
 
 Verified local artifact built from current main `15bdf971c59d8bfdf58eb10be75694b56938d4c4`, containing runtime implementation `b1294776b113644a8f772939a1c374e89334eb48`.
 
