@@ -1,5 +1,63 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-059 — KNSDK-native POI diagnostic implemented in v0.5.12; physical evidence pending, 2026-09-22
+
+After D-058 showed no usable REST `building_entrance` / `parking` correction for the bounded sample station, the next identity/access evidence path was moved to KNSDK-native POI discovery rather than guessing a Local→SDK ID mapping.
+
+### Official SDK basis
+
+KNSDK 1.12.8-hotfix02 exposes:
+- `reqSearch` for KNSDK-native place search,
+- `reqPoiDetail` for KNSDK-native POI detail,
+- `reqPoiSearchAround` for category/fuel-aware nearby POI search,
+- `KNPOI.poiId` and `KNPOI.rpFlag` arrival-link surfaces.
+
+The public evidence still does not establish that Kakao Local REST `place.id` equals KNSDK `poiId`. D-058's no-assumption rule remains.
+
+### v0.5.12 diagnostic implementation
+
+Android v0.5.12 / versionCode 41 adds one non-executing button:
+
+`G4 · KNSDK POI 진단`
+
+Behavior:
+- requires initialized KNSDK;
+- calls KNSDK `reqSearch` for `서광주유소`;
+- uses the fixed non-user sample KATEC point near the already-bounded sample facility;
+- request type = place-name search;
+- prints only a bounded, allow-listed reflection of public result getters related to ID/POI/name/address/x/y/position/rp/flag/items/results;
+- never constructs a trip from the result;
+- never mutates guidance;
+- `execution=OFF`.
+
+This implementation is an evidence probe only. It does not authorize Local→KNSDK ID mapping, entrance binding, route authorization or live Fuel execution.
+
+### CI verification
+
+Initial CI run `35672589889` failed only because Kotlin named arguments were written without the SDK's compiled `a*` prefixes. The compiler confirmed the actual method expects `aKeyword/aPageNo/aPageSize/aRequest/aX/aY`.
+
+After correction, compile/build validation passed, and final v0.5.12 run `35672953026` passed:
+- backend Node tests: **479 PASS / 0 FAIL**;
+- Android unit/compile: PASS;
+- debug APK assemble: PASS;
+- artifact upload: PASS.
+
+Artifact:
+- name: `ASRA-debug-v0.5.12`
+- artifact id: `10670994477`
+- GitHub archive SHA-256: `e041ecba3c8efdd4f2a4c4deacc0dff7a16924216b440d530c7f7099dcfd49f2`
+- inner APK size: `70,857,007` bytes
+- inner APK SHA-256: `7499ba4f7dfc002fc567bb6ac0dbb88aef47cc0bdd45bf7470a0f105286baeb3`
+
+### Current evidence boundary
+
+KNSDK-native POI search physical output is still PENDING. Until the device shows the actual result fields:
+- G4-ENTRY remains OPEN;
+- global G4-ROUTE remains OPEN;
+- Local place ID↔KNSDK POI ID relationship remains UNPROVEN;
+- rpFlag applicability remains UNPROVEN;
+- Fuel execution remains OFF.
+
 ## D-058 — Kakao point-correction negative result; Local place ID must not be assumed to equal KNSDK POI ID, 2026-09-22
 
 The bounded sample facility `KAKAO_LOCAL:16471499` was tested through Kakao Mobility automobile directions from two synthetic origins under three destination modes: no correction, `building_entrance`, and `parking`.
