@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-079 v0.5.18 G6 paired-route physical PASS; G6-ACTIVE read-only audit next, 2026-09-22
+## Current authoritative handoff — D-080 G6-ACTIVE snapshot audit, 2026-09-22
+
+Reviewed main `cff08725dda79a93b6260c45c5af6daa99de6841`; D-079 matches the latest physical evidence. This docs-only successor adds no runtime change or new CI/physical PASS.
+
+- **Read-only observational diagnostic feasible; execution-grade snapshot PARTIAL. G6-ACTIVE / G6-EXEC OPEN.**
+- Official Kotlin reference displays the pinned SDK `1.12.8-hotfix02`. State/trip/goal/vias/passedVias/route/location callbacks exist, but durable session identity, remaining-stop semantics and atomic capture are not established.
+- App `guidanceActive` is not SDK authority. Stable local counters or drkey do not prove SDK atomicity.
+- Heading/measurement-time semantics and guide-state enum details were not established from retrieved public pages; report missing evidence, never guess.
+- Full predicate matrix, minimum record, invalidation rules and stationary test are in [D-080 detour audit](PHASE_5_FUEL_DETOUR_CONTRACT.md#d-080--g6-active-read-only-snapshot-feasibility-audit-2026-09-22).
+- D-079 v0.5.18/code47 synthetic O→S→D physical bounded PASS is preserved (+759 m / +198 s, guidance unstarted, execution OFF). No completed D-077–079 work is reopened.
+- Prior CI `35683860137` SUCCESS / backend 479 PASS and Android regression/build remain historical evidence; no new CI PASS claimed.
+- Primary D-045 active-trip UX, prior Toilet/FUEL-01/FUEL-02 PASS, all global open gates, model schema 1.3 and POST /v1/interpret remain unchanged. No fuel execution or live registry activation. AWS/secret/provider/vendor actions NONE.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement only the D-080 Android read-only active-guidance snapshot diagnostic, its synthetic invalidation/zero-mutation tests and existing regression/build verification, preparing the stationary diagnostic APK. Preserve the pinned SDK and existing navigation delegates; no Fuel waypoint insertion, route calculation from the observer, execution activation, AWS change or provider access.**
+
+The physical procedure is specified, not yet executed. A diagnostic result must not be promoted to G6-ACTIVE/G6-EXEC closure. Exactly one active task; stop after that bounded implementation and handoff.
+
+
+## Historical authoritative handoff — D-079 v0.5.18 G6 paired-route physical PASS; G6-ACTIVE read-only audit next, 2026-09-22
 
 ### Newly closed bounded evidence
 
@@ -44,7 +64,7 @@ The provider outputs `via_destination_on_left=true` and `via_has_other_side_rout
 
 All prior Toilet/FUEL-01/FUEL-02 physical CLOSED PASS, D-041/D-043 bounded policies, G2 bounded Opinet wire evidence, KNSDK entrance evidence and v0.5.17 route-target preservation remain preserved.
 
-### NEXT EXACT TASK — Work only
+### Historical next task — superseded
 
 **GPT-6 Astra — Medium reasoning — G6-ACTIVE read-only active-guidance snapshot feasibility/evidence audit.**
 
@@ -150,7 +170,7 @@ Do not use the CI APK for credentialed physical testing.
 Local builder outputs:
 `%USERPROFILE%\Downloads\ASRA-kakao-debug-v0.5.18.apk`.
 
-### NEXT EXACT TASK — local-key build only
+### Historical next task — superseded
 
 On Windows:
 1. `git pull --ff-only origin main`;

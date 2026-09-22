@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-080 — 2026-09-22 — Observe active guidance before attempting Fuel mutation
+
+Accept feasibility of a bounded, device-local, read-only observational diagnostic on the pinned KNSDK 1.12.8-hotfix02. Do not claim an execution-grade snapshot: the public SDK surfaces do not establish a durable session/revision identity, complete remaining-stop occurrence semantics, qualified heading/time metadata, or atomic cross-object capture.
+
+Use existing delegate callbacks without replacing navigation/audio forwarding. App flags, nullable cached route objects, drkey and locally generated epochs are insufficient alone. Copy supported scalar observations; bracket app counters, invalidate conservatively and label atomicity UNPROVEN. No mutation, observer route/search calls, private reflection, invented thresholds or runtime authorization.
+
+D-079 remains bounded synthetic O→S→D physical PASS. G6-ACTIVE/G6-EXEC and other live gates remain OPEN. Next work is only the Sol Medium read-only Android diagnostic defined in [D-080 detour audit](PHASE_5_FUEL_DETOUR_CONTRACT.md#d-080--g6-active-read-only-snapshot-feasibility-audit-2026-09-22); physical observation cannot by itself establish moving-trip or execution guarantees.
+
+Docs-only decision; no new CI/physical PASS, AWS change, secret access, provider/vendor contact or Fuel activation.
+
 ## D-079 — 2026-09-22 — Accept bounded O→S→D preservation; inspect active-trip snapshot semantics before mutation
 
 Physical v0.5.18 proves the synthetic no-guidance paired-route mechanics required by D-078:

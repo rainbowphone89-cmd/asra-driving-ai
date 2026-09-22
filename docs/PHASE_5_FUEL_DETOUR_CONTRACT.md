@@ -1,5 +1,113 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-080 — G6-ACTIVE read-only snapshot feasibility audit, 2026-09-22
+
+### Verdict and provenance
+
+Reviewed main `cff08725dda79a93b6260c45c5af6daa99de6841` and its authoritative D-079 handoff. **Read-only observational diagnostic is feasible; execution-grade active-trip snapshot is PARTIAL. G6-ACTIVE and G6-EXEC remain OPEN.** No implementation or new physical/CI PASS in this audit.
+
+D-079's physical v0.5.18 paired-route result supersedes the historical D-078 pending statement below: baseline 2088 m / 554 s, via 2847 m / 752 s, delta +759 m / +198 s, original D and one entrance waypoint preserved, guidance unstarted and execution OFF. This proves synthetic mechanics, not active-trip lineage. D-077/D-078/D-079 and all earlier bounded evidence remain intact.
+
+Code inspected at that SHA:
+- `app/android/app/build.gradle.kts`: `knsdk_ui:1.12.8-hotfix02`, v0.5.18 / code 47.
+- `MainActivity.kt`: `startGuidanceWithGoalPoi`, guide-state/location/route delegates, lifecycle and existing paired probe.
+- `location/CanonicalLocation.kt` and `DeviceLocationController.kt`: one-shot OS location is not a route-matched active-origin snapshot.
+
+The [official Kotlin reference index](https://developers.kakaomobility.com/reference/android-ref-kotlin/) displays SDK v1.12.8-hotfix02, matching the dependency. Sources were read on 2026-09-22. These are rolling public URLs, not immutable archived SDK documentation. Next implementation must compile against the existing pinned artifact; no SDK upgrade or inferred signatures.
+
+### Current code findings
+
+`guidanceActive` is set before confirmed SDK guidance start. It is an app UI flag, not authoritative active-trip evidence. `activeDestinationName` is a label, not final-destination identity. Current callbacks mostly forward to the navigation view; no immutable snapshot, session epoch or invalidation counters exist.
+
+The current compiled route-change callback includes from/to route, from/to location and change reason. Public reference abbreviates that signature. Preserve the compiled delegate signature and existing UI/audio forwarding; do not replace delegates with a separate observer that drops callbacks.
+
+CanonicalLocation has coordinates/accuracy/source/time but no heading or primary-route match. Its cached-fix timeout rules do not qualify an active baseline. Never substitute that fix or the synthetic D-079 origin for current active-route origin.
+
+### Required predicates and public SDK evidence
+
+AVAILABLE means a documented read surface, not physical predicate PASS. PARTIAL means useful surfaces exist but semantics/coverage or physical evidence are incomplete. MISSING means the required guarantee was not established from inspected public documentation, not that no vendor capability can exist.
+
+| Predicate | Verdict | Evidence / limitation |
+| --- | --- | --- |
+| Active guidance state | PARTIAL | [KNGuidance](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNGuidance.html) exposes guideState and trip. routesOnGuide can retain previous information after interruption; non-null route/trip alone is insufficient. Public [KNGuideState](https://developers.kakaomobility.com/reference/android-ref-kotlin/enumerate-KNGuideState.html) page did not expose usable enum semantics in retrieved content. |
+| Start/end observation | AVAILABLE | [GuideStateDelegate](https://developers.kakaomobility.com/reference/android-ref-kotlin/interface-KNGuidance_GuideStateDelegate.html) provides started/ended callbacks already implemented in app. This is process-local observation, not a durable SDK session ID. |
+| Authoritative durable trip/session ID | MISSING | No documented readable session identity/revision established. KNTrip constructor csId/transId are not proof of such a readable contract. App-generated epochs must remain labelled local. |
+| Current final D readout | AVAILABLE | [KNTrip](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNTrip.html) exposes goal. Original-D preservation additionally needs a copied launch manifest and continuous observed session; name equality is insufficient. |
+| Existing remaining stops and order | PARTIAL | KNTrip exposes vias and passedVias(). Public descriptions do not settle whether vias shrinks, null means empty, or duplicate occurrence reconciliation. Never subtract a set of POI IDs or sort stops. |
+| Current route/progress lineage | PARTIAL | [KNRoute](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNRoute.html) has nullable drkey, options and totals. Route-change/update callbacks help invalidate. drkey is not a transaction revision, traffic timestamp or proof that mutable contents did not change. |
+| Current primary-route matched position | AVAILABLE | [KNGuide_Location](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNGuide_Location.html) supplies gpsOrigin/gpsMatched and locationForPrimaryRoute; gpsMatched may equal raw GPS when no route exists. Require active-state context and a primary-route location; equality of coordinates is not map-match proof. |
+| Heading, measurement age and accuracy qualification | MISSING | Retrieved [KNGPSData](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNGPSData.html) page exposes no usable member semantics. Do not guess units, timestamp clock, bearing validity or public getters. Stationary heading can be unknown. |
+| Road context | PARTIAL | [KNLocation](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNLocation.html) exposes KATEC pos and road/facility/traffic fields. Traffic speed is not vehicle speed. Constructor link/poly indices are not established readable public properties. |
+| Atomic trip/route/location snapshot | MISSING | Main-thread callback delivery is documented, but no cross-object transaction, lock, atomic snapshot or compare-and-swap guarantee was found. Stable app counters do not establish SDK atomicity. |
+| Complete revision notification | PARTIAL | Route checking/change/update and location callbacks exist; no public proof that every destination/stop edit or internal revision is separately notified. Nulls, observation gaps and unexplained changes invalidate. |
+| Same-context remaining baseline | MISSING | No proof that current-trip remaining totals and a newly requested route share traffic/context. Full route totals include already traversed portions. Method names alone cannot qualify remaining-route calculations. |
+
+Additional source constraints:
+- [LocationGuideDelegate](https://developers.kakaomobility.com/reference/android-ref-kotlin/interface-KNGuidance_LocationGuideDelegate.html) describes callbacks when information changes and reuse of unchanged subobjects: copy scalar observations immediately, not mutable references.
+- [KNGuide_Route](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNGuide_Route.html) and [RouteGuideDelegate](https://developers.kakaomobility.com/reference/android-ref-kotlin/interface-KNGuidance_RouteGuideDelegate.html) supply maneuver guidance, not a complete remaining-stop/session identity contract.
+- [KNPOI](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNPOI.html) documents position, poiId, rpFlag and linkFilterType. Preserve values/nulls; a copy constructor does not establish a deep immutable snapshot.
+- [KNRouteConfiguration](https://developers.kakaomobility.com/reference/android-ref-kotlin/class-KNRouteConfiguration.html) includes vehicle/fuel/Hi-pass/dimensions/usage. Public tables contain naming/type inconsistencies; typed access must be checked against the pinned artifact, not repaired by reflection guesses.
+- KNGuidance locationGuide/routeGuide type columns are inconsistent with their descriptions/current typed callbacks. Use already compiled callback types as evidence of availability, not those erroneous columns.
+- GuideStateDelegate includes route-data updates even without geometry change. Unchanged geometry/object identity cannot preserve a snapshot.
+
+### Minimum observational snapshot (design only)
+
+Device-memory record only; not a new wire schema, provider, execution token or persistent trip history:
+
+| Group | Minimum fields and meaning |
+| --- | --- |
+| Provenance | SDK/app build; local process/session epochs; observed start/end; raw guide state plus whether its semantics are qualified; local guidance/trip identity tokens. |
+| Capture bracket | Monotonic begin/end; lifecycle epoch; callback sequence and route/progress counters before/after; observation gaps and invalidation reasons. |
+| Destination/stops | Original launch manifest and current goal scalar copies; ordered vias and passedVias observations, explicit null flags and occurrence positions; remaining-order qualification UNKNOWN unless proven. |
+| Route/options | Primary route local token, nullable drkey kept local, route-update epoch, priority/avoid and supported configuration fields; unknown fields prevent complete-context qualification. |
+| Origin/progress | One location callback's copied raw/matched presence and primary-route position/road fields; qualified measurement metadata only; callback sequence. Heading/clock/accuracy remain UNKNOWN if unsupported. |
+| Costs | SDK remaining values, if available, labelled diagnostic only; never substitute total historical-trip distance or call them comparable baseline evidence. |
+| Result | OBSERVATION_ONLY; atomicity=UNPROVEN; predicate-specific availability/missing reasons; fuel_execution=OFF; observer mutation calls=0. |
+
+The local session epoch starts only after an observed SDK start associated with the existing ordinary launch. A diagnostic attached midway cannot invent the original manifest. Recovered objects after process restart do not inherit authority. For the first no-stop sample, an observed launch with explicitly empty stops plus matching SDK observations can support only that bounded empty-stop case; null alone is not empty.
+
+Capture on the existing main-thread delegate path without suspension: bracket counters/header, copy supported scalars, reread header/counters, reject a changed bracket. This detects observed races only; it does not close atomicity. No automatic retry loop or invented freshness TTL. Never default missing heading to north, route ID to an empty valid ID, or null stops to a proved empty list.
+
+Exact user location, destination/stops, raw GPS, route keys and route data stay in ephemeral device memory; no CloudWatch/logcat/GitHub/LLM upload or durable cache. Diagnostic evidence exported by the user contains only presence, counts, equality outcomes, local counters and reason codes. Clear captured sensitive state on invalidation/lifecycle loss. Do not hash user coordinates as an alleged privacy solution.
+
+### Invalidation contract
+
+These are conservative app observation rules, not claims of complete SDK notification:
+
+| Event | Required action |
+| --- | --- |
+| Route check/reroute begins, out-of-route, route change, routes update, indoor-route update | Invalidate immediately, increment local route epoch; same drkey/geometry is not an exemption. Unchanged/error callbacks do not restore the old snapshot. |
+| Destination, via sequence/occurrence, passed-stop observation, priority/avoid/configuration changes | Invalidate destination/stop/context binding; no automatic reconstruction or mutation. |
+| Any new location/progress observation | First diagnostic invalidates prior origin/progress capture conservatively, including stationary jitter. No distance/time tolerance invented. |
+| Foreground/background, pause/resume continuity loss, delegate gap | Invalidate and require a new observation bracket. Foreground return alone cannot restore session continuity. |
+| SDK stop/start, safe-driving-only mode, trip disappearance or replacement | End old local session; require new observed start/manifest for qualified origin-D lineage. Cached routes never resurrect it. |
+| App/process restart, SDK reinitialization, SDK/app version change | Discard snapshot/epochs; no persisted resurrection. |
+| Missing fix/permission, absent primary match, unknown state, contradictory objects, clock discontinuity | Mark required predicates UNKNOWN and reject readiness. Receipt time is not GPS measurement time. |
+
+Future dependent proposals/confirmation must invalidate with these revisions. This audit creates none. A failed observer must not stop otherwise ongoing navigation.
+
+### Binding D-079 mechanics to an active trip later
+
+A later qualified baseline must be O→remaining-stops→D; candidate via must be O→S→the identical remaining-stop occurrences→D. O is a qualified current primary-route origin with supported direction/road constraints, not the original start or synthetic O. Final D and stops preserve provider targeting fields, entrances and order, not names alone.
+
+Attach the same session, goal/stop, origin/progress, route/configuration and request-generation bindings to both independent route requests and reject results after any dependency changes. Never run routeWithPriority or via setters on the active trip object. Separate planning objects are required for any future probe, but are outside the next diagnostic.
+
+D-079 proves bounded construction/arithmetic only. It does not prove a newly computed baseline is the current active route, traffic equivalence, legal access or atomic execution. Those G6-CONTEXT/TIME/ACCESS/EXEC dependencies remain OPEN. Existing G1/G3/G4/G5 dependencies remain unchanged.
+
+### Smallest stationary physical diagnostic and next implementation boundary
+
+One future Android read-only diagnostic slice, GPT-5.6 Sol Medium:
+
+1. Add a DEV-only observer/read control to existing delegates/lifecycle, immutable local observations and invalidation tests. Preserve navigation-view/audio forwarding and existing callback signatures.
+2. Verify only necessary public symbols against the pinned SDK. Unsupported fields remain MISSING with reason codes; do not use private reflection or fabricate semantics.
+3. Diagnostic must not call start/stop, guideNewDestinations, add/remove/set vias, route calculation, search, simulated GPS, or any provider API. It must not change route options or enable Fuel. Ordinary user navigation remains the separate existing path.
+4. Test synthetic event sequences: pre-start flag true; stale non-null route; start/stop; null/duplicate stops; changing capture bracket; same-key route update; location/progress update; lifecycle/restart; unavailable heading/match; delegate forwarding. Prove zero observer mutation calls. Run existing regression/build CI and prepare the usual credential-safe APK path; no new key/account or SDK upgrade.
+5. Physical protocol (defined here, not executed): safely parked, no driving required. Observer is present before the user starts ordinary, non-Fuel guidance to a user-selected D using the existing flow, with explicitly no intermediate stops. After the actual started callback, manually capture a read-only observation. Record start-observed/state-qualified, goal-equals-launch, via/passed null flags/counts, primary-route/key/match presence, metadata availability, bracket outcome and fuel_execution=OFF.
+6. Repeat capture while stationary; a changed callback sequence invalidates the earlier record rather than pretending there was no progress. Background/foreground must invalidate; lack of session continuity remains UNKNOWN. User may stop guidance through existing controls to verify post-stop rejection; the observer never starts or stops guidance itself.
+7. Diagnostic success means supported fields were read without mutation and invalidation behaved as designed. Missing fields are a legitimate diagnostic result, not G6-ACTIVE PASS. Stationary testing cannot prove passed-stop order, all reroutes, driving-heading validity or execution atomicity. Do not provoke rerouting, add a fuel stop or require driving.
+
+No implementation performed in D-080. No AWS/secret/provider contact/live provider call. No new gate, rights change, activation or closure. Remaining exact evidence gaps are enum/metadata semantics, remaining-stop occurrence semantics, complete revision coverage, cross-object consistency and active-baseline same-context qualification.
+
 ## D-078 — v0.5.18 bounded baseline-vs-via preservation probe CI PASS, 2026-09-22
 
 D-077 physically established that the provider-native Fuel entrance KNPOI survives KNTrip route calculation unchanged.
@@ -66,7 +174,7 @@ CI artifact:
 - artifact id `10675917829`;
 - archive SHA-256 `6aed7fe839353a55597f0ef0b95fd9781bb10b41f5f116768be0657adcead3fd`.
 
-Credentialed physical O→S→D result is pending.
+Historical D-078 status was pending; D-079 subsequently records bounded physical PASS, as preserved in D-080 above.
 
 
 ## D-045 — active-trip fuel stop is the primary Phase 5 fuel UX
