@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-099 no-dispatch guarded APP_LOCAL request boundary — SOURCE / TEST / CI PASS (bounded), 2026-09-22
+
+Implementation head `73b7bcec24d43ec1b6e7cafb8bfa2c02d7cd3ef3`; [focused provenance](PHASE_5_G6_D099_REQUEST_BOUNDARY_PROVENANCE.md). The explicit offline synthetic-only coordinator privately issues a scalar D/O/config/S generation after stable guarded two-read lineage/reference checks and existing D-093/D-094/D-095/D-097 admission. It owns an ephemeral in-process observer/trip/route lease, exact typed options and a finite monotonic deadline. Default/current/live modes reject. No SDK object is retained, no caller result creates authority and preflight has no dispatch hook.
+
+Focused D-099: **19 PASS / 0 FAIL**. D-093: **16 PASS / 0 FAIL**. D-094: **15 PASS / 0 FAIL**. D-095: **26 PASS / 0 FAIL**. D-097: **24 PASS / 0 FAIL**. Observer: **21 PASS / 0 FAIL**. Combined pinned-SDK harness: **121 PASS / 0 FAIL**. Rejection, every frozen invalidation event, no revival, newer-generation retirement, deep ownership/anti-tamper, equal-value reference replacement, deadline edges, wrong owner, interleaving/reentrancy and sanitization passed.
+
+New-file static scan: **0 forbidden dispatch-call matches**; `planning_dispatch=true` absent; no MainActivity reference. GitHub Actions [35726662175](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35726662175): **SUCCESS**. Version remains 0.5.21/code50. CI debug artifact is a workflow by-product only; no local APK, installation, physical test, provider/route call, backend behavior change, AWS/secrets, guidance mutation or Fuel activation occurred.
+
+Result is `INPUT_ADMITTED` / `PREFLIGHT_VALID_DIAGNOSTIC_ONLY`, not planning/recommendation/execution readiness. A-remain stays non-arithmetic diagnostic metadata. `SAME_CONTEXT_UNPROVEN`, atomicity UNPROVEN, G6-ACTIVE/G6-EXEC OPEN, planning false and Fuel mutation/execution OFF remain. Trusted live integration, current/approved S, independent B/V mechanics/callbacks, route/physical evidence and interpretation remain deferred.
+
 ## D-098 post-D-097 request-boundary audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
 
 Reviewed exact main `6d3a74c20aab257a0a60e4de5825c6454278262f`. [D-098 audit](PHASE_5_G6_POST_D097_REQUEST_BOUNDARY_AUDIT.md) selects only a guarded immutable APP_LOCAL input/request-generation/preflight/permanent-invalidation coordinator with zero dispatch. Current S, new provider evidence and physical evidence are NOT required before that offline slice. Synthetic fixtures remain test-only; any later real SDK call needs separate authorization.
