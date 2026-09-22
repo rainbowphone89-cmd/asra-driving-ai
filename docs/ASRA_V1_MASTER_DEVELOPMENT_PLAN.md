@@ -1,6 +1,6 @@
 # ASRA V1 — MASTER DEVELOPMENT PLAN
 
-Version: 1.3
+Version: 1.4
 Status: OFFICIAL DEVELOPMENT BASELINE
 Local Source of Truth: D:\ASRA
 Platforms: Android + iOS
@@ -29,6 +29,20 @@ Phase 0 compared Flutter + native bridge, React Native + native bridge, and nati
 ## UX
 Full-screen map + minimal ASRA status + essential route info. Voice is primary.
 
+### CONVERSATIONAL VOICE QUALITY — V1 REQUIREMENT
+ASRA must sound and behave like a conversational AI, not a rigid legacy navigation TTS.
+
+V1 quality target:
+- natural Korean prosody, pacing, pauses and emphasis suitable for ordinary conversation;
+- low-latency turn taking;
+- immediate barge-in: when the driver starts speaking, noncritical ASRA speech yields promptly;
+- navigation safety audio keeps higher priority than general AI conversation;
+- after an interruption, ASRA resumes or cleanly abandons the prior conversational turn without losing context;
+- short driving-friendly answers by default, with expansion on request;
+- no robotic phrase stitching for ordinary dialogue when a conversational voice path is available.
+
+This is a product-quality gate, not a promise that one specific vendor/model will always be used. Phase 3 establishes the audio/interruption foundation; Phase 6 establishes conversational behavior; Phase 8 validates perceived naturalness and real-driving interruption/resume.
+
 ## SAFETY PRIORITY
 1. safety/urgent navigation
 2. turn-by-turn
@@ -42,6 +56,12 @@ Never fabricate a destination.
 Natural Language → Structured Action Schema → Validation/Safety → Tool execution.
 Never connect free-form LLM output directly to navigation SDK calls.
 
+ASRA has two cooperating behavior layers:
+1. Conversation layer: understand, explain, ask/answer, maintain context, and learn bounded user preferences/corrections.
+2. Action layer: convert only validated structured intent into navigation/tool actions.
+
+A conversational correction must never directly rewrite or bypass the Action Schema safety boundary.
+
 ## RUNTIME MODELS
 LOCAL/CODE: deterministic operations
 Luna: simple intent/parameters
@@ -50,6 +70,95 @@ Sol: current information/news/web research/difficult explanations
 Astra: complex planning/reasoning only when justified
 
 Verify current API capabilities/pricing before implementation.
+
+
+## LEARNING & DATA FLYWHEEL — PRODUCT ASSET
+
+ASRA should improve from real user corrections without performing uncontrolled live model-weight training.
+
+Example:
+- User: "가는 길에 싼 주유소 찾아줘."
+- ASRA misinterprets or chooses the wrong intent/result.
+- User: "아니, 그거 말고 지금 경로에서 거의 안 돌아가는 데."
+- ASRA corrects the interpretation.
+- The correction event becomes structured learning evidence.
+
+### ADAPTATION LEVELS
+
+1. SESSION CORRECTION
+- Apply the correction immediately inside the current conversation/session.
+- Prefer the corrected interpretation for later similar turns in the same session when context supports it.
+
+2. USER-SPECIFIC MEMORY
+- With user control/consent, retain bounded preferences and stable correction patterns for that user.
+- Examples: preferred answer style, preferred interpretation of recurring phrases, route/search preferences.
+- Do not turn one correction into an irreversible rule; allow overwrite, contradiction and deletion.
+
+3. RETRIEVAL-BASED PRODUCT LEARNING
+- Store validated/de-identified correction patterns in a retrieval/evaluation knowledge layer.
+- For later similar inputs, retrieve prior accepted correction patterns as evidence for intent interpretation, ranking or response generation.
+- This does not require fine-tuning and can improve behavior immediately after safe validation/deployment.
+
+4. OFFLINE GLOBAL IMPROVEMENT
+- Aggregate correction events into evaluation sets, failure taxonomies, prompt/schema/tool rules, router policies and product logic.
+- Fine-tuning or model training is optional later, not required for the flywheel.
+- No single user's correction may automatically become a global rule.
+
+### CORRECTION EVENT — MINIMUM LOGICAL RECORD
+
+A correction-learning record should be able to represent:
+- original user utterance or privacy-preserving derived representation;
+- relevant bounded driving/conversation context;
+- original ASRA interpretation/answer/action proposal;
+- model/router/tool/schema versions;
+- user rejection/correction signal;
+- corrected user intent or accepted interpretation;
+- final accepted answer/action outcome when known;
+- confidence and ambiguity;
+- safety relevance;
+- consent/retention/provenance metadata.
+
+Raw audio, exact location traces and unnecessary personal content should not be retained merely because they are available.
+
+### PROMOTION RULE
+
+A correction may move from raw event → candidate pattern → validated pattern → production retrieval/rule only after evidence checks appropriate to its risk.
+
+Navigation/action corrections require stricter validation than harmless conversational style corrections.
+
+Global learning must be:
+- reversible;
+- versioned;
+- testable against held-out regressions;
+- attributable to data/provenance;
+- protected against one-user poisoning, sarcasm, abuse, accidental corrections and contradictory feedback.
+
+### DATA MOAT
+
+The valuable asset is not simply "a lot of raw logs." The durable ASRA asset is a high-quality proprietary corpus of:
+- real driving-language utterances;
+- correction pairs;
+- accepted intent/action labels;
+- failure cases and recovery sequences;
+- route/place/fuel/toilet conversational patterns;
+- Korean slang/dialect/hesitation mappings;
+- barge-in/interruption/recovery traces;
+- evaluation sets and failure taxonomy;
+- user-preference patterns where lawfully retained;
+- model/tool/router performance outcomes.
+
+Data value depends on lawful rights, user controls, provenance, label quality, de-identification, deletion capability, security and reproducibility. Poorly governed raw location/voice data can be a liability rather than an asset.
+
+### SAFETY BOUNDARY
+
+Learning may change what ASRA proposes or how it interprets language, but it may not silently weaken:
+- destination validation;
+- active-navigation ownership/invalidation contracts;
+- route safety gates;
+- provider evidence requirements;
+- execution confirmation rules.
+
+Learned behavior still passes the same structured validation/safety/tool-execution boundary.
 
 ## COST TELEMETRY
 Track request/session/platform/model/tokens/voice/search/map usage/latency/success/retry/cost.
@@ -109,6 +218,13 @@ If Work usage is exhausted, continue in normal Chat from MASTER + PHASE PLAN + C
 
 ## SECURITY
 Never store API keys/secrets/tokens in Git/docs. Do not commit secret .env files. Minimize exact location/driving-data storage.
+
+For learning/telemetry data:
+- collect the minimum needed for the stated product purpose;
+- separate product analytics from correction-learning datasets;
+- prefer derived/de-identified features when exact raw content is unnecessary;
+- support retention limits, deletion and provenance tracking;
+- never treat silent collection as permission for unrestricted model training or resale.
 
 ## SUCCESS QUESTION
 > TMAP이 있는데도 사용자가 다시 ASRA를 켜는가?
