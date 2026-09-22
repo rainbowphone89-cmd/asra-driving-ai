@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-105 single-owner fake coordinator — SOURCE / TEST / CI PASS (bounded), 2026-09-22
+
+Implementation head `d772f450fcdb6ff6dae4d45be708203b162632c7`; [focused provenance](PHASE_5_G6_D105_SINGLE_OWNER_FAKE_COORDINATOR_PROVENANCE.md). The four fake-planner accessors now serialize lookup/construction/publication/use under the existing reader-owner guard. Lifecycle hooks address the already-created component without constructing or replacing it. The one component, run state, nonwrapping nonce and exhaustion persist across request retirement.
+
+Focused coordinator suite: **35 PASS / 0 FAIL** (preserved D-103 27 + D-105 8). D-101: **29**, D-093: **16**, D-094: **15**, D-095: **26**, D-097: **24**, observer: **21**; combined local pinned-SDK harness: **166 PASS / 0 FAIL**. Deterministic latches cover concurrent first use/start/start/mixed access, invalidation, supersession, lifetime nonce/exhaustion and all retirement paths; existing reentry and other-thread callback cases remain passing.
+
+GitHub Actions [35760126183](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35760126183), exact implementation head: **SUCCESS**. Model-interpreter contracts, Android unit contracts, debug build and artifact upload passed. Artifact `ASRA-debug-v0.5.21` ID `10709043703`, digest `sha256:e6ca9b5446f316ef2f1409ec51d0f799331f74f23fa0e9cadbff9fde502c3326`, is a CI by-product only. No local APK, installation or physical test.
+
+No live integration, SDK/provider call, fixture approval, current S, numeric planning, guidance mutation or Fuel activation. Version 0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
+
 ## D-104 post-D-103 next-slice audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
 
 [D-104 audit](PHASE_5_G6_POST_D103_NEXT_SLICE_AUDIT.md) reviewed guarded main `2dcf1edf8ff46f74d3e6c18c6866350f2a597818`. Static source inspection found lazy fake-component construction/publication outside the shared owner guard, permitting distinct components on concurrent first use. D-103's cross-thread callback test initializes first and does not cover that schedule. This is an unexecuted counterexample, not a new test failure or withdrawal of bounded PASS.

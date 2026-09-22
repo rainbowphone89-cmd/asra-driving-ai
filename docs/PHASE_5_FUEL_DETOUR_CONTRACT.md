@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-105 — One offline fake component per request owner PASS bounded, 2026-09-22
+
+[D-105 provenance](PHASE_5_G6_D105_SINGLE_OWNER_FAKE_COORDINATOR_PROVENANCE.md) closes D-104 §9 only. Existing reader-owner serialization now covers fake-component lookup, construction, publication and use. Lifecycle hooks never create or replace a component. Exactly one component, nonce sequence and exhaustion state persist for the `PlanningRequestCoordinator` lifetime.
+
+Deterministic concurrency/lifecycle evidence and preserved regressions passed: focused 35, combined 166; GitHub Actions 35760126183 SUCCESS at implementation head `d772f450fcdb6ff6dae4d45be708203b162632c7`. No physical test is required for this offline ownership repair.
+
+This adds no live authority or real planning. Trusted observer-owner integration, unique active-route lease, invalidation before forwarding, routeable fixture/call authorization, real SDK factory/config/route/callback evidence, current S and later qualification remain OPEN. Active KNTrip never mutates; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF. CURRENT_HANDOFF alone assigns the next audit.
+
 ## D-104 — One component owner before live integration, 2026-09-22
 
 [D-104 audit](PHASE_5_G6_POST_D103_NEXT_SLICE_AUDIT.md) preserves D-101/D-103 bounded PASS and identifies a smaller untested first-use boundary: lazy fake-coordinator lookup/construction/publication currently precedes the shared owner guard. Per-component guarded methods do not guarantee one component per parent. Select only same-owner publication hardening and offline tests (audit §9), before live integration or real SDK execution.

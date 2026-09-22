@@ -1,6 +1,22 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-104 audit COMPLETE; single-owner fake-component publication hardening next, 2026-09-22
+## Current authoritative handoff — D-105 single-owner fake coordinator SOURCE / TEST / CI PASS bounded; post-D-105 audit next, 2026-09-22
+
+Guarded remote main `baacf8e13660ee9c1cbe2fbb35d0d94485bdec8d` matched exactly before work. D-105 implementation head `d772f450fcdb6ff6dae4d45be708203b162632c7`; [provenance](PHASE_5_G6_D105_SINGLE_OWNER_FAKE_COORDINATOR_PROVENANCE.md). All fake-planner lookup, construction, publication and accessor use now occurs in one turn of the existing reader-owner guard. Lifecycle hooks address only the already-created unique component. No second lock or component reset exists, so run state, nonce and exhaustion remain owner-lifetime state.
+
+Deterministic concurrent first-use, start/start, start/status, start/timeout, invalidation, supersession, nonce continuity and retirement-path tests passed. Focused coordinator suite **35 PASS / 0 FAIL**; combined D-101/D-093/D-094/D-095/D-097/observer regression **166 PASS / 0 FAIL**. GitHub Actions [35760126183](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35760126183) SUCCESS at the exact implementation head; Android unit contracts/build and artifact upload passed. Version remains 0.5.21/code50. CI artifact is a by-product only; no local APK or physical work.
+
+This closes only the D-104 offline first-use publication blocker. No live observer/MainActivity wiring, unique active-route authority, routeable fixture approval, current S, real KNTrip/KNRoute factory/config/route/provider call or numeric work was added. Preserve D-101/D-103 ownership/callback rules, active KNTrip immutability, ANY-location/unchanged-route invalidation, fresh B != active baseline and non-arithmetic A-remain. SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — perform exactly one post-D-105 G6 next-slice design/evidence audit only. Reconcile D-104's deferred real-call predicates with D-105 source/tests/CI and determine the single earliest justified dependency before any real `makeTripWithStart` call: trusted live observer-owner/private-lease integration including fail-closed unique active-route admission and event-before-forwarding invalidation, separately reviewed `SDK_REQUEST_MECHANICS_TEST_ONLY` routeable fixture plus exact call authorization, or another smaller prerequisite. Define only the minimum successor and tests/evidence. Preserve one owner-lifetime fake component/nonresetting nonce, D-101/D-103 authority, active KNTrip immutability, exact options, ANY-location invalidation, fresh B != active baseline, A-remain separation, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN and zero Fuel authority. No Android/backend implementation, MainActivity/live wiring, fixture approval, provider/search/route/SDK call, KNTrip construction, version/APK/physical/AWS/secrets/guidance/waypoint/Fuel work. Update only necessary audit/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER v1.4 → PHASE MODEL PLAN v1.4 → this handoff → D-105 provenance/source/tests → D-104 audit §§2–10 → D-103 provenance → D-102 §§4–8/10 → detour/DECISIONS/TEST_STATUS → current observer/navigation source and relevant pinned/official KNSDK evidence. Exactly one active task; all successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-104 audit COMPLETE; single-owner fake-component publication hardening next, 2026-09-22
 
 Reviewed remote main `2dcf1edf8ff46f74d3e6c18c6866350f2a597818` matched the SHA guard. [D-104 audit](PHASE_5_G6_POST_D103_NEXT_SLICE_AUDIT.md) is documentation only: no implementation, tests, SDK/provider execution, fixture approval, build or physical work.
 
@@ -12,7 +28,7 @@ Preserve D-101/D-103 private request/run/operation/deadline rules, ANY-location 
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **Implement only D-104 §9: offline single-owner fake-coordinator construction/publication hardening and focused regression tests. Ensure exactly one private OfflineFakePlanningCoordinator per PlanningRequestCoordinator lifetime using the existing shared reader-owner guard for lookup/construction/publication/access; no second lock or component reset. Cover deterministic concurrent first use, start/start and mixed accessors, retirement/supersession, owner-lifetime nonce/exhaustion, reentry and preserved 158 cases; report actual test/CI evidence. Preserve the existing D-101/D-103 protocol and all diagnostic-only boundaries. No live observer/MainActivity wiring, new SDK executor, fixture approval, current S/provider acquisition, KNTrip construction or factory/route call, numeric B/V work, backend/version/local APK/physical/AWS/secrets/guidance/waypoint/Fuel changes. Update only necessary provenance/status/handoff docs, commit and STOP.**
 
