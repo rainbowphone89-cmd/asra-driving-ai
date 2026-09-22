@@ -1,6 +1,6 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-063 v0.5.13 KNSDK result-structure probe CI PASS, local-key physical build next, 2026-09-22
+## Current authoritative handoff — D-064 verified local-key v0.5.13 ready for physical KNSearchResult structure probe, 2026-09-22
 
 ### Preserved evidence
 
@@ -9,61 +9,84 @@
 - KTM empirical transform candidate = bounded PASS; G4-CRS/G4-CONTROL globally OPEN.
 - Sample facility identity = bounded PASS: `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`.
 - Generic terminal approach = bounded PASS.
-- REST entrance/parking point correction = unavailable for sample.
+- REST `building_entrance` / `parking` point correction = unavailable for sample.
 - G4-ENTRY = OPEN.
 - Global G4-ROUTE = OPEN.
 - Fuel execution = OFF.
 
 ### Physical v0.5.12 result
 
-Credentialed local-key v0.5.12 physically initialized KNSDK/map successfully.
+Credentialed v0.5.12 initialized KNSDK/map and physically executed:
+`reqSearch("서광주유소")`
 
-One stationary `G4 · KNSDK POI 진단` tap produced:
+Observed:
 - `status=SUCCESS`;
-- query `서광주유소`;
-- sample KATEC `314872,544012`;
 - result class `com.kakaomobility.knsdk.api.objects.KNSearchResult`;
 - `execution=OFF`.
 
-This is a physical KNSDK-native `reqSearch` PASS.
+This is a physical KNSDK-native search PASS.
 
-`public_probe_fields=NONE` is only a v0.5.12 instrumentation limitation; it does not prove an empty KNSearchResult.
+v0.5.12's `public_probe_fields=NONE` was an instrumentation limitation only.
 
-### v0.5.13 implementation
+### v0.5.13 structural probe
 
-Android v0.5.13 / versionCode 42 expands the evidence-only diagnostic to expose bounded KNSDK result structure:
-- field names/types;
-- zero-argument method names/return types;
-- bounded recursion into KNSDK objects/collections;
-- bounded primitive/string/enum values;
-- no raw object dump;
-- no trip/navigation mutation;
-- `execution=OFF`.
+Android v0.5.13 / versionCode 42 expands the evidence-only diagnostic to:
+- print KNSearchResult field names/types;
+- print zero-argument method names/return types;
+- recursively inspect only bounded KNSDK objects/arrays/collections;
+- emit bounded primitive/string/enum values;
+- never dump raw unrestricted objects;
+- never create/mutate a trip;
+- keep `execution=OFF`.
 
-GitHub Actions run `35674255589`: **SUCCESS**
+CI run `35674255589`: **SUCCESS**
 - backend 479 PASS / 0 FAIL;
 - Android unit/compile PASS;
-- debug APK build PASS;
+- debug build PASS;
 - artifact upload PASS.
 
-CI artifact:
-- `ASRA-debug-v0.5.13`;
-- artifact id `10672486647`;
-- archive SHA-256 `b518ae8b25f7eb796c7315bf7cd4b02477c1fb4df7b0f0c450f5f57e222efe80`.
+### Authoritative credentialed physical APK
 
-Do not use the CI APK for physical KNSDK testing because it lacks the user's Kakao local credentials.
+User built v0.5.13 through the repository local-key builder after pulling current main.
 
-The credential-safe local builder has been updated to output:
-`%USERPROFILE%\Downloads\ASRA-kakao-debug-v0.5.13.apk`.
+Local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2/v3 signature PASS;
+- output size 71,246,086 bytes;
+- Model Interpreter configured;
+- Kakao keys not printed.
 
-### NEXT EXACT TASK — local-key build only
+Verified supplied APK:
+- package: `com.rainbowphone89.asra`;
+- versionName: `0.5.13`;
+- versionCode: `42`;
+- SHA-256: `4b664b4ac3c46e365f2ead581b7856ef796c80678923105f3ecf3f5fbb73442f`;
+- signer certificate SHA-256: `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- structural-probe code marker present;
+- obsolete v0.5.12 getter-only marker absent.
 
-On the user's Windows repository:
-1. `git pull --ff-only origin main`;
-2. run `.\scripts\build-android-kakao-debug.ps1`;
-3. return the complete build output and generated `ASRA-kakao-debug-v0.5.13.apk` (plus idsig if produced).
+Verified idsig:
+- SHA-256: `d82d871b016a0ce2bb5cd9822cc1d02e3ab847f8235bc6749ca3317413e04e54`.
 
-Do not install yet until the generated local APK provenance is checked.
+Signer certificate is identical to the verified credentialed v0.5.12 local-key APK, so v0.5.13 is expected to update-install over v0.5.12 without uninstalling.
+
+### NEXT EXACT TASK — physical phone, stationary
+
+1. Update-install the verified local-key **ASRA-kakao-debug-v0.5.13.apk** over the current local-key v0.5.12.
+2. Open ASRA and confirm Kakao map is ready.
+3. While stationary, tap **`G4 · KNSDK POI 진단`** exactly once.
+4. Do not start navigation.
+5. Return screenshots showing the diagnostic text beginning `G4_KNSDK_POI_PROBE`. If the text is longer than one screen, scroll and send enough screenshots to capture the structure lines.
+
+Primary evidence sought:
+- KNSearchResult field/method container names;
+- SDK-native POI/result identifiers;
+- name/address;
+- KATEC x/y;
+- rp/rpFlag/arrival-link related fields if present.
+
+No Opinet key entry required.
 
 Exactly one active task.
 
