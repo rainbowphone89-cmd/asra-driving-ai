@@ -1,5 +1,29 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-083 — v0.5.19 stationary read-only active snapshot physical PASS (bounded), 2026-09-22
+
+The D-081 diagnostic was exercised on a safely stationary Android device during an already-running ordinary guidance session with no intermediate waypoint.
+
+Observed physical result:
+- `OBSERVATION_CAPTURED`;
+- guidance start observed;
+- current trip/goal present;
+- current goal equals the launch manifest;
+- launch stops explicitly empty;
+- SDK vias and passedVias returned null, therefore their empty/remaining semantics stay UNKNOWN;
+- route and route-key presence observed, with priority/avoid context available;
+- KNSDK location callback evidence present for raw/matched/primary-route/road context;
+- before/after app observation bracket stable;
+- no current invalidation at capture;
+- heading/time/accuracy semantics UNKNOWN;
+- atomicity UNPROVEN;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+This closes only the bounded physical feasibility of the read-only observer for one stationary no-waypoint sample. It does not satisfy section 12 G6-ACTIVE evidence requirements and does not close any live G6 gate.
+
+Next bounded physical check: after the user ends ordinary guidance through the existing UI, invoke the observer once and verify fail-closed post-stop behavior. No Fuel mutation, reroute provocation, backgrounding or driving is required.
+
 ## D-081 — v0.5.19 read-only active-guidance snapshot diagnostic CI PASS, 2026-09-22
 
 D-080's minimum observational diagnostic is implemented without changing guidance or enabling Fuel execution.
