@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-093 offline supported-D reconstruction PASS bounded; offline O conversion next, 2026-09-22
+## Current authoritative handoff — D-094 offline primary-route O conversion PASS bounded; offline route-configuration reconstruction next, 2026-09-22
+
+Implementation head `056d8ab58c11ffaa5583c06e0e66e683c56ba9e4`; [source/test provenance](PHASE_5_G6_D094_ORIGIN_CONVERSION_PROVENANCE.md). Focused O conversion tests 15 PASS, preserved D-093 reconstruction tests 16 PASS, observer regressions 21 PASS, zero-planning static check 0 matches, and GitHub Actions run 35709188294 SUCCESS.
+
+The scalar-only adapter consumes copied primary-route KATEC Double X/Y reads. Both axes must be VALUE, finite and inside the closed Int domain before explicit nearest/ties-to-even rounding. Rounded Double values must remain finite, integral and in range before Int conversion; exact back-conversion and <=0.5 numeric coordinate-unit error are required per axis. Policy provenance is APP_LOCAL `KATEC_DOUBLE_TO_INT_TIES_EVEN_V1`. Exact coordinates are excluded from sanitized output.
+
+This is representation mechanics only. It does not prove physical accuracy, freshness, heading, direction, carriageway, link identity, active-route equivalence, effective context, atomicity or planning authority. No D/config/S/B/V change, UI/observer/planner wiring, KNTrip/route/search/provider call, active mutation, version bump, local APK or physical test occurred. Version remains 0.5.21/code50.
+
+Preserve D-079/D-083/D-084/D-088/D-091 bounded physical PASS, D-086/D-089 source/CI, D-087/D-090 artifact, D-093 supported-D reconstruction and D-094 O conversion. Null stops globally UNKNOWN; atomicity UNPROVEN; heading/time/accuracy/effective context UNKNOWN. Active remaining values are independent diagnostics; fresh B is not the active baseline.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement and verify only the offline full route-configuration reconstruction/admission adapter frozen by D-092 §6: consume copied configuration scalars/read states only; require every top-level and required autonomous field VALUE, preserve nullable freight/preferred parents only with consistent child states, uniquely map pinned typed enums without defaults, rebuild a NEW KNRouteConfiguration with independent NEW nested objects, and require exact supported getter projection round-trip. Keep useMultiRoute and priority/avoid as copied request-binding evidence only—no KNTrip, route call or planner/UI/observer wiring. Add focused pinned-SDK constructor/null/enum/boundary/independence/fail-closed tests and sanitized diagnostic output; no D/O changes, S/B/V work, APK/version/physical/provider work or Fuel activation. Update necessary provenance/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER → PHASE MODEL PLAN → this handoff → D-092 audit §6/§10/§13 → D-093 provenance → D-094 provenance → FUEL_DETOUR_CONTRACT → DECISIONS → TEST_STATUS → current configuration observation types/tests → pinned route-configuration constructor evidence.
+
+Exactly one active task. All successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-093 offline supported-D reconstruction PASS bounded; offline O conversion next, 2026-09-22
 
 Implementation head `b5e87a2eb7f55eaf62508caa33ace63dcbff2a8f`; [source/test provenance](PHASE_5_G6_D093_SUPPORTED_D_RECONSTRUCTION_PROVENANCE.md). Focused real pinned-KNPOI tests 16 PASS, existing observer regressions 21 PASS, GitHub Actions run 35706612243 SUCCESS, zero-planning static check 0 matches.
 
@@ -12,7 +32,7 @@ Preserve D-079/D-083/D-084/D-088/D-091 bounded physical PASS, D-086/D-089 source
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical next task (superseded) — Work only
 
 **GPT-5.6 Sol — Medium reasoning — implement and verify only the offline O-coordinate Double→Int conversion/admission adapter frozen by D-092 §5: consume copied finite primary-route KATEC doubles only; enforce closed Int bounds before and after explicit nearest/ties-to-even rounding, exact Int conversion and <=0.5-per-axis round-trip error; reject non-VALUE/non-finite/out-of-range input; add focused boundary tests and sanitized diagnostic output; no D/config/S/B/V/planner/UI/observer wiring, no route/provider call, APK/version/physical work or Fuel activation. Update necessary provenance/status/handoff docs, commit and STOP.**
 

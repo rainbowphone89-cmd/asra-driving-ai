@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## D-094 offline primary-route O conversion — SOURCE / TEST / CI PASS (bounded), 2026-09-22
+
+Implementation head: `056d8ab58c11ffaa5583c06e0e66e683c56ba9e4`. [Focused provenance](PHASE_5_G6_D094_ORIGIN_CONVERSION_PROVENANCE.md).
+
+Implemented only a copied-scalar Double KATEC to Int KATEC representation adapter. Both axes require VALUE, finite values and closed-Int range before and after explicit nearest/ties-to-even `Math.rint`; Int conversion occurs only after integral/range guards, followed by exact back-conversion and a <=0.5 numeric coordinate-unit error bound per axis. No clamp, saturation, direct truncation or fallback exists. Policy is APP_LOCAL `KATEC_DOUBLE_TO_INT_TIES_EVEN_V1`; exact coordinates are absent from sanitized output.
+
+Focused O suite: **15 PASS / 0 FAIL**. Preserved D-093 reconstruction suite: **16 PASS / 0 FAIL**. Observer regressions: **21 PASS / 0 FAIL**. Static forbidden KNPOI/KNTrip/planning/guidance/search/provider/Opinet/waypoint/Fuel-call check over the new files: **0 matches**.
+
+GitHub Actions [35709188294](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35709188294): **SUCCESS**; model contracts, Android unit contracts, automatic debug compilation and artifact upload PASS. Artifact `ASRA-debug-v0.5.21`, ID `10685379108`, 48,488,744 bytes, archive digest `sha256:a78ce8d3583e6f24a4f59d8b484473673f216915485146422a3d4364b049910e`, is a workflow by-product only. No version bump, local APK, install, physical test, route/provider call, active mutation or Fuel activation occurred.
+
+Version remains 0.5.21/code50. This closes only offline copied-O representation mechanics. Accuracy/freshness/heading/direction/carriageway/link semantics, configuration/S, planning and execution remain OPEN or UNKNOWN. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF.
+
 ## D-093 offline supported-D reconstruction — SOURCE / TEST / CI PASS (bounded), 2026-09-22
 
 Implementation head: `b5e87a2eb7f55eaf62508caa33ace63dcbff2a8f`. [Focused provenance](PHASE_5_G6_D093_SUPPORTED_D_RECONSTRUCTION_PROVENANCE.md).
