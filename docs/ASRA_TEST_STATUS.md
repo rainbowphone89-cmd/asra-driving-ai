@@ -1,5 +1,25 @@
 # ASRA TEST STATUS
 
+## D-074 physical v0.5.16 Fuel-around entrance guide — PASS (bounded), 2026-09-22
+
+Observed on device:
+- Fuel-specific around search SUCCESS;
+- exact sample match count 1;
+- around poiId 16471499;
+- POI KATEC 314873,544012;
+- one guide named `입구`;
+- entrance-guide KATEC 314863,544022;
+- converted KNPOI KATEC 314863,544022;
+- converted KNPOI poiId 16471499;
+- execution OFF.
+
+Bounded sample provider-declared entrance-coordinate evidence PASS.
+
+Global G4-ENTRY remains OPEN for legal/directional/restriction authority.
+Global G4-ROUTE remains OPEN pending KNSDK route-target preservation.
+
+No navigation started.
+
 ## D-073 local-key v0.5.16 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL FUEL AROUND PROBE PENDING, 2026-09-22
 
 Local build:
