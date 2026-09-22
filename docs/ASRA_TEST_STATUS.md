@@ -1,5 +1,28 @@
 # ASRA TEST STATUS
 
+## D-067 local-key v0.5.14 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL TARGET-BRIDGE PENDING, 2026-09-22
+
+Local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2/v3 signing PASS;
+- output size 71,246,086 bytes;
+- Model Interpreter configured;
+- key values not printed.
+
+Verified APK:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.14`;
+- versionCode `43`;
+- SHA-256 `8ed971f75ad24f72ec65e462e7edaa63b4f9a1df70f7a92fce347ec0bd1959d4`;
+- signer cert SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- concise target-bridge probe markers present.
+
+idsig SHA-256:
+`d9b039b3b8d1841d5f79819dbc30711469451993f5b0edd37ea09f9444cf01f2`.
+
+Physical concise bridge output remains pending. Entrance verified = NO; route authorized = NO.
+
 ## D-066 Android v0.5.14 concise KNSDK target-bridge probe — CI PASS / PHYSICAL PENDING, 2026-09-22
 
 Implemented concise exact-match physical diagnostic:
