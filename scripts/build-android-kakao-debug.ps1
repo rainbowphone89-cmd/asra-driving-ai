@@ -15,8 +15,8 @@ $gradleHome = Join-Path $toolRoot "gradle-$gradleVersion"
 $gradle = Join-Path $gradleHome 'bin\gradle.bat'
 
 $builtApk = Join-Path $androidRoot 'app\build\outputs\apk\debug\app-debug-unsigned.apk'
-$outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.5.14.apk'
-$tempAlignedApk = Join-Path $asraLocalRoot 'ASRA-kakao-debug-v0.5.14-aligned.apk'
+$outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.5.15.apk'
+$tempAlignedApk = Join-Path $asraLocalRoot 'ASRA-kakao-debug-v0.5.15-aligned.apk'
 
 Write-Host "===== ASRA — KAKAO ANDROID DEBUG BUILD =====" -ForegroundColor Cyan
 
