@@ -1,6 +1,6 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-070 verified local-key v0.5.15 ready for physical KNPOI property probe, 2026-09-22
+## Current authoritative handoff — D-072 v0.5.16 KNSDK diesel OilSt around-search CI PASS, local-key build next, 2026-09-22
 
 ### Preserved evidence
 
@@ -8,7 +8,7 @@
 - G2-R production/commercial/cross-provider rights = OPEN.
 - KTM empirical transform candidate = bounded PASS; G4-CRS/G4-CONTROL globally OPEN.
 - Sample facility identity = bounded PASS: `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`.
-- Physical KNSDK-native search = PASS.
+- Physical KNSDK-native generic search = PASS.
 - Exact KNSDK sample candidate = unique exact match by name + lot address + road address.
 - Generic terminal approach = bounded PASS.
 - REST entrance/parking correction = unavailable for sample.
@@ -16,90 +16,69 @@
 - Global G4-ROUTE = OPEN.
 - Fuel execution = OFF.
 
-### Physical v0.5.14 result
+### Physical v0.5.15 result
 
-Credentialed v0.5.14 physically produced:
+Credentialed v0.5.15 physically produced:
 - `bridge_status=EXACT_MATCH`;
-- match count 1;
-- exact sample name/lot/road;
-- search KATEC `314873,544012`;
+- exact sample subject;
+- KNSearchPOI KATEC `314873,544012`;
+- KNPOI KATEC `314873,544012`;
+- `poi_id=null`;
+- `rp_flag=*`;
 - destination type = Destination;
 - link filter = None;
 - link ID = -1;
-- guide-point probe unavailable;
 - execution OFF.
 
-Interpretation:
-- facility identity/SDK-native candidate bridge remains bounded PASS;
-- currently inspected generic link witness is negative/unavailable;
-- no entrance or route authorization follows.
+Official RPFlag documentation defines `*` as the default used when no RPFlag code is set. Therefore this is not an entrance/arrival-link witness.
 
-### v0.5.15
+Because `poi_id=null`, generic reqSearch does not provide an ID that can be used for `reqPoiDetail(idList)`.
 
-Official KNPOI properties now read directly:
-- `pos`;
-- `poiId`;
-- `rpFlag`;
-- `linkFilterType`.
+### v0.5.16 — Fuel-specific KNSDK around search
 
-v0.5.15 / versionCode 44 prints:
-- `knpoi_katec`;
-- `poi_id`;
-- `rp_flag`;
-- `link_filter_type`;
-plus the existing exact-match lines.
+Android v0.5.16 / versionCode 45 switches the diagnostic to KNSDK `reqPoiSearchAround`:
+- OilSt category = 10;
+- fuel = `KNCarFuel_Diesel`;
+- fixed sample KATEC center;
+- bounded 3 km half-span MBR;
+- no user/current location used for the provider search.
 
-No RPFlag is synthesized or modified. Navigation execution remains OFF.
+The probe outputs only the exact sample facility:
+- around total/count/end/extends index;
+- exact name/lot/road;
+- around POI ID;
+- KATEC;
+- guide count;
+- guide name/KATEC/RPFlag;
+- converted KNPOI KATEC/poiId/rpFlag/linkFilterType;
+- execution OFF.
 
-GitHub Actions run `35677573188`: SUCCESS.
+Bundled KNSDK 1.12.8-hotfix02 binary inspection confirms the result model exposes poiId and guide/RPFlag fields. It also shows an implementation/documentation divergence: the compiled `reqPoiSearchAround` search-point parameter is `DoublePoint`, while the current public documentation labels it `FloatPoint`. v0.5.16 follows the compiled runtime signature.
+
+GitHub Actions run `35679202906`: **SUCCESS**
 - backend 479 PASS / 0 FAIL;
 - Android unit/compile PASS;
-- debug build PASS;
+- debug APK build PASS;
 - artifact upload PASS.
 
-### Authoritative credentialed physical-test APK
+CI artifact:
+- `ASRA-debug-v0.5.16`;
+- artifact id `10674875253`;
+- archive SHA-256 `b3452a8619402092dcf74bc13919f34181934645fcf0b2d4d6e73695c49f318c`.
 
-Local build:
-- BUILD PASS;
-- SIGNATURE PASS;
-- v2/v3 signatures PASS;
-- output size **71,246,086 bytes**;
-- Model Interpreter configured;
-- Kakao keys not printed.
+Do not use the CI APK for credentialed KNSDK physical testing.
 
-Verified supplied APK:
-- package `com.rainbowphone89.asra`;
-- versionName `0.5.15`;
-- versionCode `44`;
-- SHA-256 `de431ab68b23ec0e2e105efb3bc9e22fae22bc543c03be5391c5a350e7143100`;
-- signer certificate SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
-- direct KNPOI property markers `poi_id=` and `rp_flag=` present.
+Local builder now outputs:
+`%USERPROFILE%\Downloads\ASRA-kakao-debug-v0.5.16.apk`.
 
-Verified idsig:
-- SHA-256 `b3f7f062866a4e008cf363c5fbe2d62c1a7065369562abaa76a352943599c776`;
-- size 570,755 bytes.
+### NEXT EXACT TASK — local-key build only
 
-Signer matches the prior local-key APK lineage, so v0.5.15 may be update-installed in place.
+On Windows:
+1. `git pull --ff-only origin main`;
+2. run `.\scripts\build-android-kakao-debug.ps1`;
+3. return the full build output plus generated `ASRA-kakao-debug-v0.5.16.apk` and idsig if present.
 
-### NEXT EXACT TASK — physical phone, stationary
-
-1. Update-install the verified local-key `ASRA-kakao-debug-v0.5.15.apk` over v0.5.14.
-2. Open ASRA and confirm Kakao map is ready.
-3. While stationary, tap **`G4 · KNSDK POI 진단`** exactly once.
-4. Do not start navigation.
-5. Return one or two screenshots showing the concise `G4_KNSDK_POI_PROBE` output.
-
-Primary evidence sought:
-- `bridge_status=EXACT_MATCH`;
-- `knpoi_katec`;
-- `poi_id`;
-- `rp_flag`;
-- `link_filter_type`;
-- `link_id`.
-
-If `poi_id` is nonempty/non-sentinel, the next step may use official `KNSDK.reqPoiDetail(idList)` for the same bounded sample subject.
-
-No Opinet key entry required.
+Do not install until the local-key APK provenance is verified.
 
 Exactly one active task.
 
