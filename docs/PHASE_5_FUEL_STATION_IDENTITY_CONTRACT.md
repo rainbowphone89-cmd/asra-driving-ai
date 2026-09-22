@@ -1,5 +1,42 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-066 — concise exact-match KNSDK target-bridge probe implemented in v0.5.14, 2026-09-22
+
+D-065 established that the physical KNSDK search returns the exact bounded sample facility and that the matched KNSearchPOI can be converted to a KNPOI carrying KNSDK destination/link metadata.
+
+To avoid another long structural dump, Android v0.5.14 / versionCode 43 replaces the user-visible 140-line structure output with a concise exact-match bridge summary.
+
+The probe now:
+- reads KNSearchResult place result;
+- reports total count / current page count / isEnd;
+- selects only candidates whose name + lot address + road address exactly match the bounded sample:
+  - `서광주유소`
+  - `서울 강남구 역삼동 834-47`
+  - `서울 강남구 역삼로 142`;
+- reports exact-match count;
+- reports KNSearchPOI KATEC position and guide-point count;
+- converts the exact matched KNSearchPOI to its own SDK-native KNPOI;
+- reports KNPOI KATEC, destination type, link filter type and a bounded link-id object summary;
+- never constructs a trip or starts/mutates navigation;
+- keeps `execution=OFF`.
+
+This directly tests whether the SDK-native target contains stable route-link metadata while preserving the exact facility subject.
+
+GitHub Actions run `35676333892`: SUCCESS.
+- backend: 479 PASS / 0 FAIL;
+- Android unit/compile: PASS;
+- debug APK build: PASS;
+- artifact upload: PASS.
+
+CI artifact:
+- `ASRA-debug-v0.5.14`;
+- artifact id `10673600331`;
+- archive SHA-256 `d49e1dda92c337b57d52c54aeefb079affe8007d705397c9e06b4f0bb8306f24`.
+
+As before, the CI artifact is compile/regression evidence only; credentialed physical testing must use the local-key builder, now outputting `ASRA-kakao-debug-v0.5.14.apk`.
+
+G4-ENTRY/global G4-ROUTE remain OPEN until the concise physical target metadata is observed and route-target behavior is separately qualified.
+
 ## D-065 — physical KNSearchResult structure proves an SDK-native facility→KNPOI bridge, 2026-09-22
 
 All 39 physical v0.5.13 screenshots were reviewed in sequence.
