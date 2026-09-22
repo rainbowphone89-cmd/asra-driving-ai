@@ -1,5 +1,52 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-064 — verified local-key v0.5.13 physical APK ready, 2026-09-22
+
+User pulled current main and built v0.5.13 through the credential-safe local Windows builder.
+
+Observed build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- APK Signature Scheme v2 = true;
+- APK Signature Scheme v3 = true;
+- one signer;
+- output `ASRA-kakao-debug-v0.5.13.apk`;
+- output size **71,246,086 bytes**;
+- Kakao key values were not printed;
+- `MODEL_INTERPRETER_CONFIGURED=True`.
+
+The user supplied the generated APK and idsig. Independent artifact verification:
+
+### APK
+- size: **71,246,086 bytes**
+- SHA-256: `4b664b4ac3c46e365f2ead581b7856ef796c80678923105f3ecf3f5fbb73442f`
+- package: `com.rainbowphone89.asra`
+- versionName: `0.5.13`
+- versionCode: `42`
+- compileSdkVersion: `36`
+- ZIP entries: 4,631
+- AndroidManifest.xml SHA-256: `564d002b4f2f891bf82ca640510a1f20b0153b2b9e985188c0eb3f2b909062cb`
+- classes.dex SHA-256: `366c7823a51cdb8b186b72b9849676f88bf360247ff6d8fa28edc62563505237`
+- resources.arsc SHA-256: `d71db75b39c8798cea53cdf54825745678abcd215d5f1b83f281e91d0dce0b9c`
+- v0.5.13 structural-probe marker `structural_probe=NONE` is present in `classes3.dex`;
+- obsolete v0.5.12 marker `public_probe_fields=NONE` is absent.
+
+### Signing identity
+APK Signing Block v2 signer certificate:
+- subject/issuer: `C=US,O=Android,CN=Android Debug`
+- certificate SHA-256: `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`
+- serial: 1.
+
+The v0.5.13 signer certificate hash is identical to the previously verified credentialed v0.5.12 local-key APK. Therefore the physical device should be able to update v0.5.12→v0.5.13 in place under the same debug signing identity.
+
+### idsig
+- size: **570,755 bytes**
+- SHA-256: `d82d871b016a0ce2bb5cd9822cc1d02e3ab847f8235bc6749ca3317413e04e54`
+
+This APK is now the authoritative credentialed physical-test artifact for D-063's KNSearchResult structure probe.
+
+No physical v0.5.13 KNSearchResult structure output has yet been observed. G4-ENTRY/G4-ROUTE remain OPEN and Fuel execution remains OFF.
+
 ## D-063 — v0.5.13 bounded KNSearchResult structural probe CI PASS, 2026-09-22
 
 D-062 physically proved credentialed KNSDK-native `reqSearch("서광주유소")` succeeds and returns `com.kakaomobility.knsdk.api.objects.KNSearchResult`, while the v0.5.12 allow-listed getter probe failed to expose internal result members.
