@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-102 — Async operation authority before the first real SDK factory, 2026-09-22
+
+[D-102 audit](PHASE_5_G6_POST_D101_NEXT_SLICE_AUDIT.md) preserves D-101 bounded synchronous ownership PASS and selects only offline fake-executor callback coordination next. D-101 Attempt is not future async authority. The private request owner must install a separate run/nonce/side/operation/once-only capability before invocation, reconcile synchronous completion through a nonrecursive drain, and target every callback/failure/timeout to exact current ownership. Minimum handoff/invalidation hooks remain entirely under the simulated owner.
+
+A synchronous callback is provisional until invocation returns normally; callback-then-throw fails only the still-owned issuing request before any next stage. Stale/wrong/duplicate callbacks DROP without damaging newer requests; correctly correlated malformed responses FAIL current only. Sequential fake B then V, opaque alias checks, exact fake option selection, same finite request deadline, immediate ANY-location/unchanged-route invalidation, no revival or automatic retry are frozen in audit §§4–8. Fake success means FAKE_STATE_MACHINE_ONLY; no real SDK semantics or numeric pair claim.
+
+Current S, trusted live integration, routeable fixture approval, new provider evidence, physical evidence and real SDK execution are not required for the selected fake-only slice. They retain their later claim-specific boundaries; the toy fixture is not approved. Before real active-associated makeTripWithStart (fourth argument csId), later live unique-route authority and reviewed fixture/call scope are still required. Active KNTrip never mutates; independent returned-trip config/readback precedes route submission. No first-route authority is inferred.
+
+D-102 is docs only; no tests/build/physical/provider/SDK execution. Fresh B != active baseline; A-remain stays non-arithmetic diagnostic; SAME_CONTEXT_UNPROVEN and atomicity UNPROVEN. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF. Earlier next-slice statements below are historical; CURRENT_HANDOFF alone owns the active successor.
+
 ## D-101 — Offline request ownership closed for tested synchronous seams, 2026-09-22
 
 [D-101 provenance](PHASE_5_G6_D101_REQUEST_OWNERSHIP_HARDENING_PROVENANCE.md) closes D-100 §8 boundedly. One private exclusive attempt owns admission/preflight across clock, observer-read and validation-test seams; nested operations cannot allocate or publish; explicit events still invalidate; exact final request/lease/state/event checks precede positive return. Operational exceptions are targeted and sanitized, stop read states/counts remain exact authority, counters fail closed without reuse and detached diagnostics never claim current eligibility.

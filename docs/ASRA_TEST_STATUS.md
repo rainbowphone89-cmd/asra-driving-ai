@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-102 post-D-101 async-operation audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
+
+Remote main `572bf866ba7116cfb2475c251e485e9ae0591412` verified before edits. [D-102 audit](PHASE_5_G6_POST_D101_NEXT_SLICE_AUDIT.md) identifies private async operation ownership/once-only issuance-completion reconciliation as the single earliest remaining dependency. Select only the offline fake-executor coordinator and minimum same-owner handoff hooks; live observer integration, approved routeable fixture and current S are not prerequisites to fake work.
+
+Preserve D-101 policy D101_REQUEST_BOUNDARY_V2, implementation `62e282238830a547f8b951eac4aeab8be836c977`, 29 focused (19 preserved + 10 new), combined 131 PASS / 0 FAIL and CI 35732700432 SUCCESS, directly rechecked at that head. These are historical results, not new D-102 tests. No runtime changes, tests, build, SDK/provider execution, fixture approval or physical work occurred.
+
+Audit §10 defines future positive sequential B/V fake flow, installed callback authority, sync/reentrant/duplicate/stale/wrong-order/exception cases, targeted supersession/timeout, ANY-location and unchanged-route invalidation at every stage, opaque alias/config/option checks, counter exhaustion, terminal no-revival, sanitization/zero dispatch and all existing regressions. No physical test is required for that slice. Fake completion cannot claim real trip/route/independence PASS.
+
+Version 0.5.21/code50. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. All previous bounded PASS preserved.
+
 ## D-101 offline request-ownership/reentrancy hardening — SOURCE / TEST / CI PASS (bounded), 2026-09-22
 
 Implementation head `62e282238830a547f8b951eac4aeab8be836c977`; [focused provenance](PHASE_5_G6_D101_REQUEST_OWNERSHIP_HARDENING_PROVENANCE.md). Private exclusive attempt ownership now encloses every clock/reader/validation-test seam; nested admit/preflight rejects without outer mutation while explicit invalidation remains effective. Final admission/preflight requires unchanged attempt/request/lease/state/event authority. Operational exceptions retire only the still-owned captured attempt; counter exhaustion is terminal. Exact vias/passedVias read states/counts remain bound and detached diagnostics never claim current eligibility. Policy is `D101_REQUEST_BOUNDARY_V2`.

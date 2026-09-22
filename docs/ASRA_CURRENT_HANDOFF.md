@@ -1,6 +1,22 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-101 offline request-ownership hardening PASS bounded; post-D-101 audit next, 2026-09-22
+## Current authoritative handoff — D-102 post-D-101 audit COMPLETE; offline fake async coordinator next, 2026-09-22
+
+Reviewed remote main `572bf866ba7116cfb2475c251e485e9ae0591412` matched exactly before edits. [D-102 audit](PHASE_5_G6_POST_D101_NEXT_SLICE_AUDIT.md) selects exactly one successor: offline fake-executor async planning-operation / callback coordinator. Earliest blocker is private operation ownership and once-only completion reconciliation surviving beyond D-101's synchronous Attempt. Its same-owner handoff/retirement hooks belong to that one offline slice.
+
+D-101 remains SOURCE / TEST / CI PASS bounded: implementation `62e282238830a547f8b951eac4aeab8be836c977`, policy D101_REQUEST_BOUNDARY_V2, 29 focused (19 preserved + 10 new), combined 131 PASS / 0 FAIL; CI 35732700432 rechecked SUCCESS. D-102 ran no tests, build, SDK/provider call or physical experiment. Preserve all prior bounded PASS and version 0.5.21/code50.
+
+Current S, trusted live integration, routeable fixture approval, new provider evidence, physical evidence and real SDK execution before/in the next fake-only slice: all NO. Existing toy fixture remains NOT approved for route calls. Real active-associated factory execution still requires later live-owner/unique-route integration and reviewed fixture/call scope. Fresh B != active baseline; A-remain non-arithmetic; ANY location invalidates permanently; SAME_CONTEXT_UNPROVEN and atomicity=UNPROVEN remain.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement only D-102 audit §§4–8/10 offline fake-executor async planning-operation/callback coordinator on the D-101 private request owner. Use the same simulated owner guard and exact handle/record/lease relation; keep synchronous Attempt distinct from private run/operation nonce/once-only callback authority; install authority before all four fake B/V invocations, defer synchronous completions through an issuance-reconciled iterative drain, target exceptions/invalidation/supersession/timeout to exact ownership, retain the existing request deadline and ANY-location invalidation, and require sequential fake B then V with opaque alias/input/config/unique-option checks. Add only the minimum internal owner handoff/retirement hooks, test-only fake executor/results and the focused matrix in §10 plus all D-101/D-093/D-094/D-095/D-097/observer regressions; report actual source/test/CI evidence. Output FAKE_STATE_MACHINE_ONLY with zero real planning/Fuel authority; no numeric pair arithmetic. No live observer/MainActivity wiring, runtime SDK executor, routeable fixture approval, current S/provider acquisition, KNTrip construction, SDK factory/route/provider call, backend/version/local APK/physical/AWS/secrets/guidance/waypoint/Fuel work. Update necessary provenance/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER → PHASE MODEL PLAN → this handoff → D-102 audit in full → D-101 provenance/current boundary source/tests → D-100 §§2–8 → D-099 provenance → D-098 §§4–11 → D-092 §§7–10 → detour/DECISIONS/TEST_STATUS → observer/navigation source as read-only context. Exactly one active task; all instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-101 offline request-ownership hardening PASS bounded; post-D-101 audit next, 2026-09-22
 
 Implementation head `62e282238830a547f8b951eac4aeab8be836c977`; [D-101 provenance](PHASE_5_G6_D101_REQUEST_OWNERSHIP_HARDENING_PROVENANCE.md). The offline synthetic-test-only boundary now owns a private exclusive attempt before external seams, rejects nested admit/preflight without mutation, keeps explicit invalidation effective, rechecks exact attempt/request/lease/state/event ownership after every clock/reader/validation seam and immediately before positive return, sanitizes targeted operational exceptions, binds exact stop read states/counts and fails closed on request/attempt/event counter exhaustion. Boundary policy is `D101_REQUEST_BOUNDARY_V2`.
 
@@ -10,7 +26,7 @@ Preserve all prior bounded PASS. ANY location update and every frozen invalidati
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-6 Astra — Medium reasoning — perform exactly one post-D-101 G6 next-slice design/evidence audit. Starting from the bounded hardened offline request owner, determine the single earliest justified dependency before any real `makeTripWithStart` or `routeWithPriority` call: an offline fake-executor async planning-operation/callback coordinator, trusted live observer-owner/private-lease integration with unique active-route authority, explicit `SDK_REQUEST_MECHANICS_TEST_ONLY` routeable fixture approval, or a smaller prerequisite. Reconcile D-100 §§2–8 with D-101 source/tests/CI; define the minimum states, operation nonce/once-only callback correlation, sync/reentrant/duplicate/stale/exception/timeout/location-invalidation rules, ownership handoff and exact test boundary. Decide whether live authority or fixture approval blocks the fake-only slice. No Android/backend runtime implementation, MainActivity/live wiring, fixture approval, provider/current-S acquisition, KNTrip construction, SDK factory/route/provider call, version/APK/physical work, AWS/secrets, guidance/waypoint mutation or Fuel activation. Update only necessary audit/status/handoff docs, commit and STOP.**
 
