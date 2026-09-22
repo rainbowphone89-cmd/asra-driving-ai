@@ -1,5 +1,42 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-058 — Kakao point-correction negative result; Local place ID must not be assumed to equal KNSDK POI ID, 2026-09-22
+
+The bounded sample facility `KAKAO_LOCAL:16471499` was tested through Kakao Mobility automobile directions from two synthetic origins under three destination modes: no correction, `building_entrance`, and `parking`.
+
+Observed for both origins:
+- no-correction mode: `correction_result` absent;
+- `building_entrance`: `correction_result=none`;
+- `parking`: `correction_result=none`;
+- corrected destination shift from the Local POI point: ~0.8 m in every case;
+- final road remained `역삼로14길`;
+- corrected-target spread across origins: 0 m.
+
+Therefore this facility has **no provider-declared building-entrance or parking correction through the tested Kakao REST route path**. Do not reinterpret `none` as entrance evidence.
+
+### KNSDK arrival-link surface
+
+Current official KNSDK reference shows:
+- `KNPOI(name, x, y, address, poiId, rpFlag)`;
+- `KNPOI.poiId` = POI identifier;
+- `KNPOI.rpFlag` = route option;
+- `setRpFlagType(KNPOIRPFlagType)` / `resetRpFlagType(...)`;
+- SDK map POI events return a `Long poiId` plus KATEC coordinate.
+
+Current ASRA Android code constructs destination/via `KNPOI` using only name, KATEC coordinates and address. It does **not** pass a POI ID or rpFlag.
+
+However, no official evidence has yet established that a Kakao Local REST `place.id` and a KNSDK map/search `poiId` are the same namespace or are safely interchangeable. Do not set `KNPOI.poiId = Kakao Local place.id` by inference.
+
+### Gate consequence
+
+- sample REST point-correction entrance evidence = negative / unavailable;
+- G4-ENTRY remains OPEN;
+- G4-ROUTE remains OPEN globally;
+- KNSDK POI/rpFlag bridge is a new evidence dependency, not yet implementation authority;
+- current Android runtime drops any possible SDK arrival-link identity because it has no qualified KNSDK POI ID/rpFlag source.
+
+Next evidence task: establish or falsify Local-place-ID ↔ KNSDK-POI-ID equivalence using official Kakao documentation or a bounded SDK observation before any runtime plumbing.
+
 ## D-057 — Kakao official destination point-correction is the next entrance-evidence path, 2026-09-22
 
 After D-056 terminal convergence, current Kakao Mobility official routing documentation was rechecked.
