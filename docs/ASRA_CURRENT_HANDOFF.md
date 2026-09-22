@@ -1,6 +1,77 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-078 v0.5.18 G6 baseline-via preservation probe CI PASS, local-key build next, 2026-09-22
+## Current authoritative handoff — D-079 v0.5.18 G6 paired-route physical PASS; G6-ACTIVE read-only audit next, 2026-09-22
+
+### Newly closed bounded evidence
+
+Physical Android v0.5.18 / versionCode 47 no-guidance paired-route probe = **PASS (bounded)**.
+
+Observed:
+- `G6_FUEL_VIA_ROUTE_PROBE`;
+- `mode=BASELINE_VS_VIA`;
+- `status=SUCCESS`;
+- exact station match count 1, poiId `16471499`;
+- provider-native entrance/goal KATEC `314863,544022`;
+- synthetic O `315509,543629`;
+- original final D `314217,544415`;
+- `baseline_goal_preserved=true`;
+- `via_count=1`;
+- via[0] preserves entrance KATEC + poiId;
+- `via_entrance_preserved=true`;
+- via goal remains D;
+- `final_destination_preserved=true`;
+- baseline 2088 m / 554 s;
+- via 2847 m / 752 s;
+- signed delta +759 m / +198 s;
+- via_destination_on_left=true;
+- via_has_other_side_route=false;
+- guidance_started=false;
+- execution=OFF.
+
+The bounded O→S→D waypoint/final-destination preservation mechanics and paired-route arithmetic are therefore physically demonstrated for this fixed synthetic sample.
+
+### Boundaries preserved
+
+This does **not** close any global live G6 gate in PHASE_5_FUEL_DETOUR_CONTRACT.
+- G6-ACTIVE remains OPEN.
+- G6-DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/RIGHTS remain OPEN.
+- G6-EXEC remains OPEN.
+- Global G4-ENTRY/G4-ROUTE remain OPEN beyond the existing bounded sample evidence.
+- Fuel recommendation/confirmation/navigation execution remains OFF.
+- No active guidance was mutated.
+
+The provider outputs `via_destination_on_left=true` and `via_has_other_side_route=false` are recorded only as directional indicators, not lawful/unrestricted access authority.
+
+All prior Toilet/FUEL-01/FUEL-02 physical CLOSED PASS, D-041/D-043 bounded policies, G2 bounded Opinet wire evidence, KNSDK entrance evidence and v0.5.17 route-target preservation remain preserved.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — G6-ACTIVE read-only active-guidance snapshot feasibility/evidence audit.**
+
+Read in mandatory order:
+1. docs/ASRA_V1_MASTER_DEVELOPMENT_PLAN.md
+2. docs/ASRA_V1_PHASE_MODEL_EXECUTION_PLAN.md
+3. docs/ASRA_CURRENT_HANDOFF.md
+4. docs/PHASE_5_FUEL_DETOUR_CONTRACT.md
+5. docs/ASRA_DECISIONS.md
+6. docs/ASRA_TEST_STATUS.md
+7. current Android KNSDK integration and relevant official/versioned KNSDK documentation.
+
+Determine the smallest supported read-only path to prove, before any mutation:
+- current active trip/session identity;
+- original final destination D and remaining stops/order;
+- current route/progress lineage;
+- atomic/current origin, heading and map-match state suitable for the baseline;
+- how a later baseline/via comparison can be bound to that same active trip;
+- reroute, destination/stop edit, progress, background/restart and other revisions that invalidate the snapshot.
+
+Prefer a stationary physical diagnostic first. Do not implement waypoint mutation, enable Fuel execution, deploy AWS, read secrets, change provider rights, call unrelated live APIs, or claim G6-ACTIVE/G6-EXEC closed. If public KNSDK evidence is insufficient, identify the exact missing SDK/provider evidence instead of guessing.
+
+Audit/documentation commit only. Finish with exactly one NEXT EXACT TASK and STOP.
+
+Exactly one active task.
+
+## Historical authoritative handoff — D-078 v0.5.18 G6 baseline-via preservation probe CI PASS, local-key build next, 2026-09-22
 
 ### Preserved evidence
 
