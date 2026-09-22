@@ -389,8 +389,8 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
-        statusView.text = "G4 · KNSDK 주유소 주변검색 중"
-        voiceView.text = "G4_KNSDK_POI_PROBE\nmode=AROUND_DIESEL_OILST\nexecution=OFF\nsearch=PENDING"
+        statusView.text = "G4 · KNSDK 주유소 입구 경로검증 중"
+        voiceView.text = "G4_KNSDK_POI_PROBE\nmode=FUEL_ENTRANCE_ROUTE_TARGET\nexecution=OFF\nsearch=PENDING"
 
         val center = DoublePoint(G4_SAMPLE_KATEC_X.toDouble(), G4_SAMPLE_KATEC_Y.toDouble())
         val searchMbr = MBR(
@@ -403,39 +403,136 @@ class MainActivity : AppCompatActivity(),
             KNCarFuel.KNCarFuel_Diesel,
             center,
             searchMbr,
-        ) { error, aroundResult ->
-            runOnUiThread {
-                if (error != null || aroundResult == null) {
-                    val code = error?.code?.toString() ?: "UNKNOWN"
-                    statusView.text = "G4 · KNSDK 주유소 주변검색 실패 · " + code
+        ) { searchError, aroundResult ->
+            if (searchError != null || aroundResult == null) {
+                runOnUiThread {
+                    val code = searchError?.code?.toString() ?: "UNKNOWN"
+                    statusView.text = "G4 · 주유소 주변검색 실패 · " + code
                     voiceView.text = buildString {
                         append("G4_KNSDK_POI_PROBE")
-                        append("\nmode=AROUND_DIESEL_OILST")
-                        append("\nstatus=ERROR")
+                        append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
+                        append("\nstatus=ERROR_AROUND")
                         append("\nerror_code=").append(code)
+                        append("\nguidance_started=false")
                         append("\nexecution=OFF")
                     }
-                    return@runOnUiThread
+                }
+                return@reqPoiSearchAround
+            }
+
+            val evidence = extractG4AroundTarget(aroundResult)
+            val goalPoi = evidence.goalPoi
+            if (goalPoi == null || evidence.matchCount != 1) {
+                runOnUiThread {
+                    statusView.text = "G4 · 정확한 주유소 입구 후보 없음"
+                    voiceView.text = buildString {
+                        append("G4_KNSDK_POI_PROBE")
+                        append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
+                        append("\nstatus=BLOCKED_TARGET")
+                        append("\n").append(evidence.summary)
+                        append("\nguidance_started=false")
+                        append("\nexecution=OFF")
+                    }
+                }
+                return@reqPoiSearchAround
+            }
+
+            val syntheticStart = KNPOI(
+                "G4_SYNTHETIC_START",
+                TEST_GOAL_KATEC_X,
+                TEST_GOAL_KATEC_Y,
+                "G4 synthetic fixed start",
+            )
+
+            KNSDK.makeTripWithStart(
+                syntheticStart,
+                goalPoi,
+                null,
+                null,
+            ) { tripError, trip ->
+                if (tripError != null || trip == null) {
+                    runOnUiThread {
+                        val code = tripError?.code?.toString() ?: "UNKNOWN"
+                        statusView.text = "G4 · KNTrip 생성 실패 · " + code
+                        voiceView.text = buildString {
+                            append("G4_KNSDK_POI_PROBE")
+                            append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
+                            append("\nstatus=ERROR_TRIP")
+                            append("\n").append(evidence.summary)
+                            append("\ntrip_error_code=").append(code)
+                            append("\nguidance_started=false")
+                            append("\nexecution=OFF")
+                        }
+                    }
+                    return@makeTripWithStart
                 }
 
-                val dump = summarizeG4KnsdkAroundResult(aroundResult)
-                statusView.text = "G4 · KNSDK 주유소 주변검색 응답 확보"
-                voiceView.text = buildString {
-                    append("G4_KNSDK_POI_PROBE")
-                    append("\nmode=AROUND_DIESEL_OILST")
-                    append("\nstatus=SUCCESS")
-                    append("\nsample_katec_x=").append(G4_SAMPLE_KATEC_X)
-                    append("\nsample_katec_y=").append(G4_SAMPLE_KATEC_Y)
-                    append("\nresult_class=").append(aroundResult.javaClass.name)
-                    append("\n").append(dump)
-                    append("\nexecution=OFF")
+                val tripGoal = trip.goal
+                val targetPreserved =
+                    tripGoal.pos.x == goalPoi.pos.x &&
+                        tripGoal.pos.y == goalPoi.pos.y &&
+                        tripGoal.poiId == goalPoi.poiId
+
+                trip.routeWithPriority(
+                    KNRoutePriority.KNRoutePriority_Recommand,
+                    TEST_AVOID_OPTIONS,
+                ) { routeError, routes ->
+                    runOnUiThread {
+                        if (routeError != null || routes.isNullOrEmpty()) {
+                            val code = routeError?.code?.toString() ?: "NO_ROUTE"
+                            statusView.text = "G4 · 입구 대상 경로계산 실패 · " + code
+                            voiceView.text = buildString {
+                                append("G4_KNSDK_POI_PROBE")
+                                append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
+                                append("\nstatus=ERROR_ROUTE")
+                                append("\n").append(evidence.summary)
+                                append("\ntrip_goal_katec=")
+                                    .append(tripGoal.pos.x).append(",").append(tripGoal.pos.y)
+                                append("\ntrip_goal_poi_id=").append(tripGoal.poiId ?: "null")
+                                append("\ntarget_preserved=").append(targetPreserved)
+                                append("\nroute_error_code=").append(code)
+                                append("\nguidance_started=false")
+                                append("\nexecution=OFF")
+                            }
+                            return@runOnUiThread
+                        }
+
+                        val primary = routes.first()
+                        statusView.text = "G4 · 입구 KNPOI 경로계산 성공 · 길안내 미시작"
+                        voiceView.text = buildString {
+                            append("G4_KNSDK_POI_PROBE")
+                            append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
+                            append("\nstatus=SUCCESS")
+                            append("\n").append(evidence.summary)
+                            append("\nsynthetic_start_katec=")
+                                .append(TEST_GOAL_KATEC_X).append(",").append(TEST_GOAL_KATEC_Y)
+                            append("\ntrip_goal_katec=")
+                                .append(tripGoal.pos.x).append(",").append(tripGoal.pos.y)
+                            append("\ntrip_goal_poi_id=").append(tripGoal.poiId ?: "null")
+                            append("\ntrip_goal_rp_flag=").append(tripGoal.rpFlag ?: "null")
+                            append("\ntarget_preserved=").append(targetPreserved)
+                            append("\nroute_status=SUCCESS")
+                            append("\nroute_count=").append(routes.size)
+                            append("\nroute_distance_m=").append(primary.totalDist)
+                            append("\nroute_duration_s=").append(primary.totalTime)
+                            append("\ndestination_on_left=").append(primary.isDestinationOnLeftSide)
+                            append("\nhas_other_side_route=").append(primary.hasTheOtherSideRoute)
+                            append("\nguidance_started=false")
+                            append("\nexecution=OFF")
+                        }
+                    }
                 }
-                Log.i(TAG, "G4 KNSDK around probe result class=" + aroundResult.javaClass.name)
             }
         }
     }
 
-    private fun summarizeG4KnsdkAroundResult(root: Any): String {
+    private data class G4AroundTargetEvidence(
+        val matchCount: Int,
+        val goalPoi: KNPOI?,
+        val summary: String,
+    )
+
+    private fun extractG4AroundTarget(root: Any): G4AroundTargetEvidence {
         fun invokePrefix(target: Any, prefix: String): Any? =
             target.javaClass.methods
                 .firstOrNull { it.parameterCount == 0 && it.name.startsWith(prefix) }
@@ -447,13 +544,13 @@ class MainActivity : AppCompatActivity(),
             else -> value.javaClass.simpleName
         }
 
-        val total = invokePrefix(root, "getTotalCnt")
-        val end = invokePrefix(root, "getEnd")
-        val extendsIdx = invokePrefix(root, "getExtendsIdx")
         val poiList = invokePrefix(root, "getPoiList") as? Iterable<*>
-            ?: return "around_status=NO_POI_LIST"
+            ?: return G4AroundTargetEvidence(
+                0,
+                null,
+                "around_status=NO_POI_LIST",
+            )
         val items = poiList.take(50)
-
         val matches = items.filter { item ->
             if (item == null) return@filter false
             val name = invokePrefix(item, "getName")?.toString().orEmpty()
@@ -462,58 +559,34 @@ class MainActivity : AppCompatActivity(),
             val nameCompatible = name == G4_SAMPLE_NAME || name.removePrefix("SK") == G4_SAMPLE_NAME
             nameCompatible && lot == G4_SAMPLE_LOT_ADDRESS && road == G4_SAMPLE_ROAD_ADDRESS
         }
-
         val match = matches.singleOrNull()
-            ?: return buildString {
-                append("around_status=")
-                append(if (matches.isEmpty()) "NO_EXACT_MATCH" else "AMBIGUOUS_MATCH")
-                append("\naround_total=").append(leaf(total))
-                append("\naround_count=").append(items.size)
-                append("\naround_end=").append(leaf(end))
-                append("\nextends_idx=").append(leaf(extendsIdx))
-                append("\nmatch_count=").append(matches.size)
-            }
-
-        val name = invokePrefix(match, "getName")
-        val lot = invokePrefix(match, "getAddr")
-        val road = invokePrefix(match, "getRnaddr")
-        val poiId = invokePrefix(match, "getPoiId")
-        val x = invokePrefix(match, "getX")
-        val y = invokePrefix(match, "getY")
-        val guideList = invokePrefix(match, "getGuideList") as? Iterable<*>
-        val guides = guideList?.take(5).orEmpty()
-
-        val knPoi = match.javaClass.methods
-            .firstOrNull { it.parameterCount == 0 && it.name == "toKNPOI" }
+        val poiId = match?.let { invokePrefix(it, "getPoiId") }
+        val x = match?.let { invokePrefix(it, "getX") }
+        val y = match?.let { invokePrefix(it, "getY") }
+        val guideList = match?.let { invokePrefix(it, "getGuideList") as? Iterable<*> }
+        val guide = guideList?.firstOrNull()
+        val guideName = guide?.let { invokePrefix(it, "getName") }
+        val guideX = guide?.let { invokePrefix(it, "getX") }
+        val guideY = guide?.let { invokePrefix(it, "getY") }
+        val guideRpFlag = guide?.let { invokePrefix(it, "getRpFlag") }
+        val goalPoi = match?.javaClass?.methods
+            ?.firstOrNull { it.parameterCount == 0 && it.name == "toKNPOI" }
             ?.let { method -> runCatching { method.invoke(match) }.getOrNull() as? KNPOI }
 
-        return buildString {
-            append("around_status=EXACT_MATCH")
-            append("\naround_total=").append(leaf(total))
-            append("\naround_count=").append(items.size)
-            append("\naround_end=").append(leaf(end))
-            append("\nextends_idx=").append(leaf(extendsIdx))
-            append("\nmatch_count=1")
-            append("\nmatch_name=").append(leaf(name))
-            append("\nmatch_lot=").append(leaf(lot))
-            append("\nmatch_road=").append(leaf(road))
+        val summary = buildString {
+            append("around_status=")
+            append(if (match != null) "EXACT_MATCH" else if (matches.isEmpty()) "NO_EXACT_MATCH" else "AMBIGUOUS_MATCH")
+            append("\nmatch_count=").append(matches.size)
             append("\naround_poi_id=").append(leaf(poiId))
             append("\naround_katec=").append(leaf(x)).append(",").append(leaf(y))
-            append("\nguide_count=").append(guides.size)
-            guides.forEachIndexed { index, guide ->
-                if (guide != null) {
-                    append("\nguide_").append(index).append("_name=").append(leaf(invokePrefix(guide, "getName")))
-                    append("\nguide_").append(index).append("_katec=")
-                        .append(leaf(invokePrefix(guide, "getX"))).append(",")
-                        .append(leaf(invokePrefix(guide, "getY")))
-                    append("\nguide_").append(index).append("_rp_flag=").append(leaf(invokePrefix(guide, "getRpFlag")))
-                }
-            }
-            append("\nknpoi_katec=").append(leaf(knPoi?.pos?.x)).append(",").append(leaf(knPoi?.pos?.y))
-            append("\nknpoi_poi_id=").append(leaf(knPoi?.poiId))
-            append("\nknpoi_rp_flag=").append(leaf(knPoi?.rpFlag))
-            append("\nknpoi_link_filter=").append(leaf(knPoi?.linkFilterType))
+            append("\nguide_name=").append(leaf(guideName))
+            append("\nguide_katec=").append(leaf(guideX)).append(",").append(leaf(guideY))
+            append("\nguide_rp_flag=").append(leaf(guideRpFlag))
+            append("\ngoal_katec=").append(leaf(goalPoi?.pos?.x)).append(",").append(leaf(goalPoi?.pos?.y))
+            append("\ngoal_poi_id=").append(leaf(goalPoi?.poiId))
+            append("\ngoal_rp_flag=").append(leaf(goalPoi?.rpFlag))
         }
+        return G4AroundTargetEvidence(matches.size, goalPoi, summary)
     }
     private fun sanitizeKnsdkProbeObject(root: Any): String {
         val seen = java.util.IdentityHashMap<Any, Boolean>()
