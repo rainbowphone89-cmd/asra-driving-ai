@@ -1,51 +1,69 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-057 terminal convergence PASS → Kakao explicit entrance-correction probe, 2026-09-22
+## Current authoritative handoff — D-059 v0.5.12 KNSDK-native POI diagnostic CI PASS, physical probe next, 2026-09-22
 
-- Bounded G2 Opinet live source/wire prerequisite remains PASS.
-- Sample facility identity remains bounded PASS: `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`.
-- KTM empirical transform candidate remains PASS only; G4-CRS/G4-CONTROL globally OPEN.
-- D-056 sample Kakao directions from four synthetic origins:
-  - 4/4 route success;
-  - one terminal road variant: `역삼로14길`;
-  - final guide type 101 / `목적지` for all four;
-  - final guide and last road-end residual = 14.6 m from POI for all four;
-  - max terminal-point spread = 0 m.
-- This closes only bounded sample terminal-approach convergence evidence.
-- **G4-ENTRY = OPEN.**
-- **G4-ROUTE global = OPEN.**
-- `ENTRANCE_VERIFIED=NO`, `ROUTE_AUTHORIZED=NO`.
+### Preserved state
 
-### New official capability
+- Bounded G2 Opinet live source/wire prerequisite = PASS for private DEV evidence.
+- G2-R production/commercial/cross-provider rights = OPEN.
+- KTM empirical KATEC transform candidate = PASS for bounded evidence only; G4-CRS/G4-CONTROL globally OPEN.
+- Sample facility identity = bounded PASS:
+  `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`.
+- Sample generic terminal approach convergence = bounded PASS:
+  four synthetic origins converge to `역삼로14길`, type-101 destination guide, max spread 0 m.
+- Kakao REST point-correction negative:
+  `building_entrance` and `parking` both returned `correction_result=none` for the sample.
+- Therefore G4-ENTRY = OPEN and global G4-ROUTE = OPEN.
+- Kakao Local REST `place.id` must NOT be assumed to equal KNSDK `poiId`.
+- Current pre-v0.5.12 navigation path constructs `KNPOI` from name/KATEC/address only and does not pass poiId/rpFlag.
+- Fuel recommendation/navigation execution remains OFF.
 
-Current Kakao Mobility automobile-directions documentation explicitly supports destination/waypoint `point_correction`:
-- `none`;
-- `building_entrance`;
-- `parking`.
+### v0.5.12 implementation
 
-The route response exposes `correction_result` for corrected guide points.
+Android v0.5.12 / versionCode 41 adds one evidence-only control:
 
-### NEXT EXACT TASK
+**`G4 · KNSDK POI 진단`**
 
-Using only the existing locally stored Kakao REST key and the already-bound Kakao place `16471499`:
-1. resolve the same Kakao place and obtain its current WGS84 POI coordinates;
-2. from two synthetic non-user origins, request the same destination under:
-   - no correction,
-   - `point_correction=building_entrance`,
-   - `point_correction=parking`;
-3. print only sanitized:
-   - route result,
-   - summary.destination coordinates,
-   - destination `correction_result`,
-   - final road/guide,
-   - corrected-target displacement from POI,
-   - final-guide residual to corrected target,
-   - cross-origin corrected-target stability;
-4. do not infer entrance authority if the correction is absent/none/unstable.
+It calls KNSDK-native `reqSearch("서광주유소")` at fixed sample KATEC coordinates and displays only bounded allow-listed public result fields related to ID/POI/name/address/x/y/position/rp/flag/items/results.
 
-No Opinet key is required for this task. No user/current location. No KNSDK mutation, recommendation or Fuel activation.
+It never starts or changes navigation and reports `execution=OFF`.
 
-After results, decide whether Kakao provides a stable provider-declared entrance/parking guide point for this sample facility and what bounded G4-ENTRY evidence that can support.
+### Verification
+
+Final executable head: `816ea0b94764dc42dc4df99611aeb8f4202c6982`.
+
+GitHub Actions run `35672953026`: **SUCCESS**
+- backend: **479 PASS / 0 FAIL**
+- Android unit/compile: PASS
+- debug APK: PASS
+- artifact upload: PASS
+
+Artifact:
+- name: `ASRA-debug-v0.5.12`
+- id: `10670994477`
+- archive SHA-256: `e041ecba3c8efdd4f2a4c4deacc0dff7a16924216b440d530c7f7099dcfd49f2`
+- inner APK size: `70,857,007` bytes
+- inner APK SHA-256: `7499ba4f7dfc002fc567bb6ac0dbb88aef47cc0bdd45bf7470a0f105286baeb3`
+
+The artifact APK is from executable head `816ea0b9...`; later commits are documentation-only.
+
+### NEXT EXACT TASK — physical device, no driving required
+
+1. Install **ASRA-kakao-debug-v0.5.12.apk** directly on the Android test phone.
+2. Open ASRA and wait until Kakao SDK/map initialization succeeds.
+3. While safely stationary, tap **`G4 · KNSDK POI 진단`** exactly once.
+4. Do **not** start navigation.
+5. Capture/paste the diagnostic text beginning with:
+   `G4_KNSDK_POI_PROBE`
+6. The key evidence is whether KNSDK itself returns:
+   - SDK-native POI/result IDs,
+   - place name/address,
+   - KATEC position,
+   - any rp/rpFlag/arrival-link fields.
+
+Do not manually compare/copy a Kakao Local ID into the SDK. Do not enter Opinet key for this physical test.
+
+After the output is returned, decide whether KNSDK-native identity/rpFlag evidence can support the sample entrance/arrival binding or whether a different official entrance source is required.
 
 Exactly one active task.
 
