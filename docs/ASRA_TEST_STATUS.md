@@ -1,5 +1,25 @@
 # ASRA TEST STATUS
 
+## D-066 Android v0.5.14 concise KNSDK target-bridge probe — CI PASS / PHYSICAL PENDING, 2026-09-22
+
+Implemented concise exact-match physical diagnostic:
+- exact sample facility match only;
+- search total/page/isEnd;
+- KNSearchPOI KATEC + guide-point count;
+- SDK-native KNPOI conversion;
+- destination type / link filter / bounded link-id summary;
+- execution OFF.
+
+GitHub Actions run `35676333892`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug build PASS;
+- artifact upload PASS.
+
+Artifact `ASRA-debug-v0.5.14`, id `10673600331`, archive SHA-256 `d49e1dda92c337b57d52c54aeefb079affe8007d705397c9e06b4f0bb8306f24`.
+
+Credentialed physical output remains pending. Entrance verified = NO; route authorized = NO.
+
 ## D-065 physical v0.5.13 KNSearchResult structure — PASS (bounded), 2026-09-22
 
 39 screenshots reviewed.
