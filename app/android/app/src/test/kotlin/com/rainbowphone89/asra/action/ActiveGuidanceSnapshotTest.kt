@@ -155,7 +155,12 @@ class ActiveGuidanceSnapshotTest {
     }
 
     @Test fun missingHeadingAndPrimaryMatchRemainExplicit() {
-        val result = activeState().capture { sdk(primary = false) }
+        val state = ActiveGuidanceObservationState("process-a").apply {
+            recordLaunchManifest(goal, emptyList())
+            onGuidanceStarted()
+            onLocation(location.copy(primaryRoutePresent = false))
+        }
+        val result = state.capture { sdk(primary = false) }
         assertEquals("PARTIAL_PRIMARY_ROUTE_LOCATION_MISSING", result.status)
         assertTrue(result.toDisplayText("1.12.8-hotfix02").contains("heading_semantics=UNKNOWN"))
         assertTrue(result.toDisplayText("1.12.8-hotfix02").contains("measurement_time_semantics=UNKNOWN"))
@@ -173,8 +178,7 @@ class ActiveGuidanceSnapshotTest {
     }
 
     @Test fun missingTripAndRouteFailClosed() {
-        val state = activeState()
-        assertEquals("BLOCKED_TRIP_MISSING", state.capture { sdk(trip = false) }.status)
-        assertEquals("PARTIAL_ROUTE_MISSING", state.capture { sdk(route = false) }.status)
+        assertEquals("BLOCKED_TRIP_MISSING", activeState().capture { sdk(trip = false) }.status)
+        assertEquals("PARTIAL_ROUTE_MISSING", activeState().capture { sdk(route = false) }.status)
     }
 }
