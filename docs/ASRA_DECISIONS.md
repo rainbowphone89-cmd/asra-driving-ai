@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-074 — 2026-09-22 — Use Fuel-around provider entrance guide, not POI centroid, as the bounded sample KNSDK target
+
+Physical KNSDK Fuel-around search returns the exact sample station with POI ID `16471499`, one guide explicitly named `입구` at KATEC `314863,544022`, and `toKNPOI()` resolves to that same entrance coordinate rather than the POI center `314873,544012`.
+
+For this bounded sample, accept the provider-declared entrance-coordinate evidence and preserve the KNSDK-generated KNPOI as the route-target candidate.
+
+Do not generalize Local↔KNSDK ID equality beyond this sample. Do not infer legal ingress/egress or unrestricted vehicle access from the word `입구` alone.
+
+Before any Fuel execution, prove route-target preservation using KNSDK route calculation without starting guidance.
+
 ## D-071 — 2026-09-22 — Stop using generic reqSearch for arrival-link evidence
 
 The exact matched generic KNSDK search result has valid KATEC position but `poiId=null`, default `rpFlag=*`, link filter None and link ID -1.
