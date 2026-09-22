@@ -1,5 +1,22 @@
 # ASRA TEST STATUS
 
+## D-068 physical v0.5.14 concise target bridge — PASS for exact identity / NEGATIVE for current link witness, 2026-09-22
+
+Observed on device:
+- exact-match bridge = PASS;
+- match count = 1;
+- exact sample name/lot/road;
+- KNSearchPOI KATEC = 314873,544012;
+- destination type = Destination;
+- link filter = None;
+- link ID = -1;
+- guide-point probe unavailable;
+- execution OFF.
+
+No valid entrance/arrival-link witness was obtained from the inspected fields.
+
+Next physical diagnostic must read official KNPOI `pos/poiId/rpFlag` directly. Entrance verified = NO; route authorized = NO.
+
 ## D-067 local-key v0.5.14 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL TARGET-BRIDGE PENDING, 2026-09-22
 
 Local build:
