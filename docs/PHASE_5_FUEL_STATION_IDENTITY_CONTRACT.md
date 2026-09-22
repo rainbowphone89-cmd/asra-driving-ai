@@ -1,5 +1,55 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-075 — v0.5.17 no-guidance KNSDK route-target preservation probe CI PASS, 2026-09-22
+
+D-074 physically established a provider-declared Fuel entrance guide for the bounded sample:
+- POI center KATEC `314873,544012`;
+- one guide named `입구`;
+- entrance-guide KATEC `314863,544022`;
+- converted KNPOI uses the entrance coordinate and poiId `16471499`.
+
+Android v0.5.17 / versionCode 46 now performs a **route-plan-only** verification:
+1. repeat Diesel OilSt `reqPoiSearchAround`;
+2. exact-match the bounded sample;
+3. preserve the returned KNSDK-native entrance KNPOI;
+4. create a KNTrip from a fixed non-user Seoul synthetic start point;
+5. verify `KNTrip.goal` still carries the exact entrance coordinate and poiId;
+6. call `routeWithPriority(Recommand, avoid=0)`;
+7. report route count/distance/duration plus destination-side indicators;
+8. never call `initWithGuidance`, `startWithTrip`, `guideNewDestinations`, or another guidance-start API.
+
+The probe explicitly emits:
+- target/guide/goal KATEC and poiId;
+- `trip_goal_katec`;
+- `trip_goal_poi_id`;
+- `target_preserved`;
+- route success/count/distance/duration;
+- `destination_on_left`;
+- `has_other_side_route`;
+- `guidance_started=false`;
+- `execution=OFF`.
+
+This is designed to qualify KNSDK target preservation without beginning navigation.
+
+Official KNSDK documentation confirms `KNTrip` retains `start/goal/vias` and provides asynchronous `routeWithPriority`; guidance start is a separate API surface.
+
+GitHub Actions run `35682120136`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug APK build PASS;
+- artifact upload PASS.
+
+CI artifact:
+- `ASRA-debug-v0.5.17`;
+- artifact id `10674693728`;
+- archive SHA-256 `7973ebf28f423ec8bc69689c960ece83567d1d94208b7044160408a1af2f7f04`.
+
+Credentialed physical target-preservation output remains pending.
+
+Global G4-ENTRY remains OPEN for legal/directional/restriction authority.
+Global G4-ROUTE remains OPEN pending this physical route-plan result and later legal connectivity evidence.
+Fuel execution remains OFF.
+
 ## D-074 — physical KNSDK Fuel around-search yields provider-declared entrance guide, 2026-09-22
 
 Credentialed physical v0.5.16 `reqPoiSearchAround` probe completed for:
