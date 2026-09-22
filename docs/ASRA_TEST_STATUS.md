@@ -1,5 +1,32 @@
 # ASRA TEST STATUS
 
+## D-076 local-key v0.5.17 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL ROUTE-TARGET PROBE PENDING, 2026-09-22
+
+Local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2/v3 signing PASS;
+- output size 71,246,086 bytes;
+- Model Interpreter configured;
+- key values not printed.
+
+Verified APK:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.17`;
+- versionCode `46`;
+- SHA-256 `3cbfc62fd14e07e163582e40bc6089d4de4e285e00ec39f2f68957c4b6c38089`;
+- signer cert SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- no-guidance route-target diagnostic markers present.
+
+idsig SHA-256:
+`9c91741f142e711d57f228cccd3bfdc79be6845b435144c766eb16269bd40fad`.
+
+Physical route-target preservation output remains pending.
+
+Guidance started = NO.
+Entrance global = OPEN.
+Route authorized = NO.
+
 ## D-074 physical v0.5.16 Fuel-specific entrance guide — PASS (bounded sample), 2026-09-22
 
 Physical device result:
