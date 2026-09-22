@@ -1,7 +1,7 @@
 # Phase 5 G6 — Android v0.5.21 source and CI provenance
 
 Date: 2026-09-22
-Status: SOURCE / CI PASS; LOCAL-KEY ARTIFACT AND PHYSICAL EVIDENCE PENDING
+Status: SOURCE / CI / LOCAL-KEY ARTIFACT PROVENANCE PASS; PHYSICAL EVIDENCE PENDING
 Runtime implementation head: `fdf819626fa9ea044d865b870b5f653030f62adf`
 Decision basis: D-089 §9
 Version: `0.5.21`, versionCode 50
@@ -65,3 +65,76 @@ G6-ACTIVE and G6-EXEC remain OPEN. Fuel waypoint mutation and execution remain O
 Build the exact final main with the established Windows local-key workflow and verify source/version, signature, APK/idsig hashes, manifest and compiled D-089 markers. Stop before installation, physical testing or any planning/provider action.
 
 Only after local-key provenance passes may the separate D-089 §10 stationary read-only envelope sample be authorized.
+
+
+## Local-key artifact provenance — PASS, 2026-09-22
+
+Windows build source:
+- authoritative workspace used: `C:\ASRA`;
+- remote/source main: `4416cf87f600f16ba9ca2f5d12915985b6ba6f8f`;
+- runtime implementation ancestor: `fdf819626fa9ea044d865b870b5f653030f62adf`;
+- post-runtime changes verified docs-only;
+- versionName `0.5.21`, versionCode 50;
+- builder output `ASRA-kakao-debug-v0.5.21.apk`;
+- BUILD SUCCESSFUL / BUILD PASS / SIGNATURE PASS;
+- APK Signature Scheme v2=true, v3=true, one signer;
+- model interpreter configured and key values not printed.
+
+Uploaded artifacts independently inspected:
+
+| Check | Result |
+|---|---|
+| APK bytes | 71,311,622 |
+| APK SHA-256 | `FEBE2E96B6B9F7E4D138CB615D38BE7FA46E13DF492E6B75F849A9E08D979071` |
+| idsig bytes | 574,851 |
+| idsig SHA-256 | `CC9BCCAADC6EF0C5100080006A7D62650D37ED65136DB15D72287FFA8640D0A6` |
+| transcript byte/hash agreement | exact |
+| ZIP CRC | PASS |
+| manifest package | `com.rainbowphone89.asra` |
+| manifest versionName | `0.5.21` |
+| manifest versionCode | `50` |
+| signer certificate SHA-256 | `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239` |
+| signer lineage | matches previously verified local signer |
+
+Compiled D-089 markers present in the APK:
+- `G6_ACTIVE_OBSERVATION_ENVELOPE`;
+- `target_projection_complete`;
+- `configuration_complete`;
+- `no_waypoint_basis_admitted`;
+- `origin_finite`;
+- `planning_dispatch=false`;
+- `effective_context=UNKNOWN`;
+- `atomicity=UNPROVEN`;
+- `observer_mutation_calls`;
+- `fuel_execution=OFF`.
+
+This is artifact provenance only. It is not a reproducible-build proof, provider-rights audit, effective-context qualification or physical envelope PASS.
+
+## Authorized next physical evidence
+
+Use only the verified v0.5.21 local-key APK.
+
+Safely stationary, foreground only:
+1. install/update through the phone Download folder; no USB/ADB and no uninstall-first shortcut;
+2. start one ordinary destination guidance with explicitly no waypoint;
+3. keep ASRA foregrounded; do not Home/background;
+4. after matching guidance start and a primary-route observation, invoke the read-only G6 observation-envelope diagnostic exactly once;
+5. return overlapping screenshots covering the complete sanitized envelope output.
+
+Record as observed:
+- envelope presence/completeness;
+- target projection completeness/equality;
+- target extension state;
+- no-waypoint admission plus vias/passed read states;
+- configuration completeness/equality;
+- origin presence/finite status;
+- remainDist/remainTime diagnostic availability;
+- app-local generations/bracket;
+- `planning_dispatch=false`;
+- `effective_context=UNKNOWN`;
+- heading/time/accuracy UNKNOWN;
+- `atomicity=UNPROVEN`;
+- `observer_mutation_calls=0`;
+- `fuel_execution=OFF`.
+
+PARTIAL/UNKNOWN/BLOCKED is valid evidence. Do not repeat to force COMPLETE/PASS. No Home/return, post-stop retest, driving, Fuel probe, planning route calculation, provider call, guidance mutation or Fuel activation is authorized.
