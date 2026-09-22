@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-057 — 2026-09-22 — Prefer Kakao's explicit entrance/parking correction over inferred route snap
+
+Kakao Mobility's current official directions contract exposes `point_correction=building_entrance` and `point_correction=parking`, with `correction_result` in the returned destination/waypoint summary.
+
+For G4 entrance evidence, test these explicit provider semantics before considering screenshots, generic POI centroids or manually guessed road points.
+
+A successful correction is provider-declared guide-point evidence, not yet legal/operator entrance authority. Keep final route authorization false until facility binding, access direction/restrictions and KNSDK behavior are separately proven.
+
 ## D-056 — 2026-09-22 — Stable route snap is terminal-approach evidence, not entrance authority
 
 For sample station `A0010207`, four Kakao automobile routes from synthetic north/south/east/west origins all terminated on `역삼로14길` at the same guide point: max terminal spread 0 m, guide type 101 / `목적지`, 14.6 m from the Kakao POI point.
