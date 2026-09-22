@@ -138,3 +138,34 @@ Record as observed:
 - `fuel_execution=OFF`.
 
 PARTIAL/UNKNOWN/BLOCKED is valid evidence. Do not repeat to force COMPLETE/PASS. No Home/return, post-stop retest, driving, Fuel probe, planning route calculation, provider call, guidance mutation or Fuel activation is authorized.
+
+
+## Physical foreground observation-envelope result — PASS (bounded), 2026-09-22
+
+Using the verified local-key v0.5.21 APK, one stationary foreground ordinary no-waypoint guidance session produced:
+
+- `G6_ACTIVE_OBSERVATION_ENVELOPE`;
+- `mode=OBSERVATION_ONLY`;
+- `status=OBSERVATION_CAPTURED`;
+- continuity BOUND / START_BOUND launch binding;
+- current trip and goal VALUE with goal matching launch;
+- complete supported target projection;
+- target extension SDK_NULL;
+- explicit-empty launch plus SDK_NULL vias/passedVias admitted the narrow no-waypoint basis while their global semantics remain UNKNOWN;
+- current route configuration VALUE and complete, matching the start-bound copied projection;
+- launch configuration argument state SDK_NULL;
+- route priority, avoid options and useMultiRoute VALUE;
+- finite primary-route origin VALUE;
+- SDK-reported active remaining distance 43100 m and remaining time 2618 s as diagnostic-only values;
+- stable projection and local capture brackets;
+- complete envelope;
+- effective context UNKNOWN;
+- heading/time/accuracy UNKNOWN;
+- atomicity UNPROVEN;
+- planning dispatch false;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+The output remained sanitized; no exact target/origin coordinates, destination identifiers or route key values were exposed.
+
+This closes only the bounded physical field-copy/envelope sample defined by D-089 §10. It does not establish current-route/fresh-plan equivalence, provider-effective defaults, same traffic/map/engine/departure context, hidden arrival-link equivalence, planning qualification or execution authority.
