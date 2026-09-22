@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-089 — Post-D-088 next-slice audit, 2026-09-22
+
+The [D-089 audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md) supersedes D-085's next-slice selection, whose bounded continuity prerequisite passed through D-086..D-088.
+
+The single next dependency is **A: a lossless generation-bound read-only target/configuration/origin observation envelope**, starting with incomplete D preservation. Audit §3 records the exact pinned typed target/configuration surfaces and internal-accessor exclusions; §9 freezes the minimum implementation/tests.
+
+Explicit-empty launch + continuous matching launch/start + no contradictory readable stop observation supports only a strict no-waypoint diagnostic. Null vias/passedVias stay UNKNOWN globally; nonempty lists or getter errors veto this scope. No multi-stop inference.
+
+SDK remainDist/remainTime can be independent diagnostic active-trip remaining observations. A fresh O→D plan is not the current active remaining baseline. Missing same-context evidence permits later bounded mechanics after input preservation, but blocks interpretation/qualification; no subtraction of SDK remaining totals from fresh via totals.
+
+This is not an execution snapshot: effective unknown settings, direction/heading/time/accuracy and SDK atomicity remain unqualified. No planning implementation/call is selected now. All live G6 gates, including G6-ACTIVE/G6-EXEC, remain OPEN; Fuel mutation/execution OFF. Existing bounded PASS records stand.
+
 ## D-088 — v0.5.20 lifecycle continuity-loss physical PASS (bounded), 2026-09-22
 
 The D-085 sticky-continuity hardening was exercised on a safely stationary device with one ordinary no-waypoint guidance session, one background/return cycle and one post-return diagnostic capture.
@@ -20,7 +32,7 @@ It does not establish durable SDK session identity, full target/remaining-stop s
 
 ## D-085 — Post-D-080..D-084 next-slice audit, 2026-09-22
 
-The [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md) is the current next-slice authority. It reconciles D-080..D-084 against v0.5.19 source and official documentation.
+The [D-085 audit](PHASE_5_G6_POST_D084_NEXT_SLICE_AUDIT.md) was the next-slice authority before D-086..D-088 completion; D-089 above now governs the successor. It reconciles D-080..D-084 against v0.5.19 source and official documentation.
 
 Select **A: minimal read-only observer launch/continuity hardening**. The earliest blocker is continuously bound launch/start/current-trip lineage: current lifecycle invalidation can be cleared by a later callback/capture, and trip replacement can be accepted by a subsequent capture. Static findings only; existing bounded physical PASS records stand.
 

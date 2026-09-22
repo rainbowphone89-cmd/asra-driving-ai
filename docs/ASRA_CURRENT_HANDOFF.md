@@ -1,6 +1,46 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-088 v0.5.20 lifecycle continuity-loss physical PASS; next G6 slice audit next, 2026-09-22
+## Current authoritative handoff — D-089 post-D-088 audit complete; read-only observation envelope next, 2026-09-22
+
+Reviewed main exactly `266b3ab8329c383aa9f596ed28919652a5f243bc`.
+Audit: [post-D-088 design/evidence audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md).
+
+**Verdict: select A — read-only immutable target/configuration/origin observation-envelope hardening.**
+
+**EARLIEST TRUE BLOCKER:** no lossless generation-bound active-derived planning-input envelope; first concrete failure is incomplete original-D copying (link filter omitted and null/blank RPFlag/ID collapsed). Priority/avoid alone also omits the pinned route configuration; primary-route doubles are not returned in an immutable envelope.
+
+D-088 bounded sticky launch/start continuity physical PASS is preserved. It is not durable SDK session identity. D-079/D-083/D-084 bounded PASS, D-086 CI PASS and D-087 artifact PASS remain preserved.
+
+Strict no-waypoint stop basis is allowed only with explicit-empty launch, continuous matching launch/start and no contradiction in readable vias/passedVias. Null remains UNKNOWN globally; read errors and nonempty lists block. No general multi-stop support.
+
+The pinned UI AAR was inspected statically. Audit §3 records hashes and typed surfaces, including linkFilterType/destinationType, full configuration getters/nested options and the internal-only link-ID accessors. No unsupported field may be guessed or accessed through reflection.
+
+SDK remainDist/remainTime may be recorded as independent diagnostic observations. Fresh O→D is B-plan, never automatically the current active remaining baseline. Same-context evidence gaps permit later mechanics after input preservation, but block detour interpretation/qualification. Heading/time/accuracy remain UNKNOWN; atomicity=UNPROVEN.
+
+G6-ACTIVE = OPEN.
+G6-EXEC = OPEN.
+Fuel waypoint mutation = OFF.
+Fuel execution = OFF.
+
+This audit changed documentation only. No runtime edit, APK build, physical test, route/Opinet call, AWS/secret action, vendor contact or activation.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement only D-089 §9 read-only immutable target/configuration/origin observation-envelope hardening and its minimum synthetic tests against pinned KNSDK 1.12.8-hotfix02; preserve D-088 continuity and ordinary navigation, record implementation/CI provenance, update necessary docs with one successor, commit, and STOP before local-key APK work, physical testing or any planning/provider call.**
+
+Read MASTER → PHASE MODEL PLAN → this current handoff → D-089 audit → FUEL_DETOUR_CONTRACT → DECISIONS → TEST_STATUS → current observer/navigation/tests and pinned SDK evidence.
+
+Scope: supported lossless target/configuration values, finite primary-route O doubles, explicit no-stop/read-state checks, immutable generation binding/invalidation, diagnostic-only remaining values, sanitized output, and minimum tests specified in D-089 §9. No separate planning KNTrip creation, route/search calls, active-trip mutation, backend change, AWS action, secret read, KNSDK upgrade or Fuel activation. Unsupported semantics stay UNKNOWN.
+
+The future physical protocol in D-089 §10 is deferred, not part of this successor. Do not repeat D-079/D-083/D-084/D-088.
+
+Exactly one active task.
+
+---
+
+All records below are historical. Their successor instructions are superseded by the current task above.
+
+## Historical authoritative handoff — D-088 v0.5.20 lifecycle continuity-loss physical PASS; next G6 slice audit next, 2026-09-22
 
 Verified physical result from the approved v0.5.20 local-key APK:
 - one ordinary no-waypoint guidance session;
@@ -37,7 +77,7 @@ G6-EXEC remains OPEN.
 All other live G6 gates remain unchanged.
 Fuel waypoint mutation/execution remain OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical next task (superseded) — Work only
 
 **GPT-6 Astra — Medium reasoning — perform one post-D-088 G6 next-slice design/evidence audit.**
 
@@ -59,7 +99,7 @@ The audit must:
 8. keep heading/time/accuracy UNKNOWN unless official evidence qualifies them;
 9. preserve app-local bracket != SDK atomic snapshot;
 10. make no Android/backend implementation, no APK build, no AWS/secret/provider call, no waypoint mutation and no Fuel activation;
-11. update only necessary docs, commit, and leave exactly one NEXT EXACT TASK.
+11. update only necessary docs, commit, and leave exactly one Historical next task (superseded).
 
 STOP after audit/documentation commit.
 
@@ -81,7 +121,7 @@ Artifact:
 
 No physical v0.5.20 PASS is claimed yet. D-079/D-083/D-084 remain preserved. G6-ACTIVE OPEN; G6-EXEC OPEN; Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — one stationary lifecycle-continuity physical check, same verified APK
+### Historical next task (superseded) — one stationary lifecycle-continuity physical check, same verified APK
 
 1. Copy/install `ASRA-kakao-debug-v0.5.20.apk` through the phone Download folder; do not uninstall first and do not use USB/ADB.
 2. Safely stationary, open ASRA and start one ordinary destination guidance with **no waypoint**.
@@ -130,7 +170,7 @@ Source/CI details: [v0.5.20 source and CI provenance](PHASE_5_G6_ANDROID_V0_5_20
 
 The later physical scenario remains exactly one stationary ordinary no-waypoint guidance session: establish a bound observation, background once, return once, wait for one new location callback, then capture once. Expected result is `BLOCKED_NO_ACTIVE_GUIDANCE` or a stricter continuity-loss state with sticky reason, old generation invalid and zero mutation. That physical test is not authorized until local-key artifact provenance is verified.
 
-### NEXT EXACT TASK — Work only
+### Historical next task (superseded) — Work only
 
 **GPT-5.6 Sol — Medium reasoning — on the Windows authoritative workspace `D:\ASRA`, sync and verify current GitHub main contains runtime head `b1294776b113644a8f772939a1c374e89334eb48` with only subsequent documentation changes, build/sign v0.5.20 using `scripts/build-android-kakao-debug.ps1`, then return the APK, idsig and sanitized build transcript for byte/hash/manifest/signature/compiled-marker provenance verification; update only the necessary provenance/status/handoff docs, commit, and STOP before installation or physical testing.**
 

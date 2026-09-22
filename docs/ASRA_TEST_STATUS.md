@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-089 post-D-088 design/evidence audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
+
+Verified main `266b3ab8329c383aa9f596ed28919652a5f243bc`; reconciled D-080..D-088 and inspected current observer/navigation/tests plus official docs and the exact pinned UI AAR without executing it. [Audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md) records source blobs, AAR/classes.jar hashes, remaining predicates, ordered dependencies and minimum future tests.
+
+Selected A: read-only target/configuration/origin envelope hardening. Static findings: incomplete target projection, blank/null normalization, priority/avoid-only binding, no returned immutable O/D/config envelope, passedVias not used as a no-stop veto, getter errors collapsed into null. These are input-preservation gaps, not newly executed test FAIL results.
+
+D-079/D-083/D-084/D-088 bounded physical PASS, D-086 CI PASS and D-087 artifact PASS remain preserved. Earlier PENDING headings below and in provenance history are historical and superseded by their later evidence.
+
+No Android/backend test, CI/APK build, physical test, route/provider call, AWS/secret action or Fuel activation in this audit. Future tests and one deferred read-only envelope sample are audit §§9–10. G6-ACTIVE/G6-EXEC OPEN; heading/time/accuracy UNKNOWN; atomicity UNPROVEN; Fuel mutation/execution OFF.
+
 ## D-088 physical v0.5.20 lifecycle continuity-loss rejection — PASS (bounded), 2026-09-22
 
 Stationary physical scenario on the verified v0.5.20 local-key APK:

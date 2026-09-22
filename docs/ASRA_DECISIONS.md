@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-089 — 2026-09-22 — Preserve a complete supported observation envelope before separate planning
+
+Accept the [post-D-088 audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md). Select A: one read-only immutable target/configuration/origin envelope slice.
+
+The single earliest blocker is lossless generation-bound planning inputs, first exposed by incomplete D copying. Preserve exact nullable/blank target values, supported link filter/type, typed configuration/nested options/useMultiRoute, finite primary-route doubles and explicit read states. No internal link-ID accessors, undocumented semantics or default substitution.
+
+D-088 remains bounded physical continuity PASS, never durable SDK identity. Explicit-empty launch plus continuous matching start and no contradictory readable vias/passedVias supports only a strict no-waypoint diagnostic; null stays UNKNOWN globally and getter errors block.
+
+SDK remaining totals may be recorded independently as diagnostic observations. New O→D plans are not current active baselines. Missing shared traffic/map/engine/departure/effective-option/origin-direction evidence blocks interpretation/qualification, while permitting later mechanics after local input preservation.
+
+Audit §9 defines the minimum implementation/tests; §10 defines deferred physical evidence. No planning call is selected now. G6-ACTIVE/G6-EXEC OPEN; atomicity UNPROVEN; Fuel mutation/execution OFF. Preserve all prior bounded PASS. Documentation only; no new runtime/CI/physical PASS.
+
 ## D-088 — 2026-09-22 — Lifecycle loss remains sticky despite resumed trip/route/location visibility
 
 Accept the verified v0.5.20 stationary background/return physical result as bounded PASS for D-085 continuity hardening.
