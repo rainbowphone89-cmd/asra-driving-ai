@@ -1,5 +1,55 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-074 — physical KNSDK Fuel around-search yields provider-declared entrance guide, 2026-09-22
+
+Credentialed physical v0.5.16 `reqPoiSearchAround` probe completed for:
+- category = OilSt (10);
+- fuel = Diesel;
+- fixed bounded sample area;
+- execution OFF.
+
+Observed:
+- `status=SUCCESS`;
+- result class `KNPoiSearchAroundResult`;
+- exact sample match count = 1;
+- name `서광주유소`;
+- lot address `서울 강남구 역삼동 834-47`;
+- road address `서울 강남구 역삼로 142`;
+- around POI ID = **16471499**;
+- POI KATEC = **314873,544012**;
+- guide count = **1**;
+- guide 0 name = **입구**;
+- guide 0 KATEC = **314863,544022**;
+- guide 0 RPFlag = blank/unset;
+- converted KNPOI KATEC = **314863,544022**;
+- converted KNPOI poiId = **16471499**;
+- converted KNPOI rpFlag = blank/unset;
+- converted KNPOI link filter = None;
+- execution OFF.
+
+### Bounded sample findings
+
+1. **Local↔KNSDK ID equivalence is empirically proven for this sample only.**
+   Kakao Local place ID `16471499` and KNSDK Fuel-around POI ID `16471499` match for the exact same facility. Do not generalize this to all POIs without separate evidence.
+
+2. **Provider-declared entrance-coordinate evidence = PASS for the bounded sample.**
+   KNSDK's Fuel-specific POI record contains a guide explicitly named `입구` with its own coordinate.
+
+3. **KNSDK target conversion preserves the entrance guide coordinate.**
+   The source POI center is `314873,544012`, while the produced KNPOI is `314863,544022`, exactly matching the provider-declared entrance guide rather than the POI center.
+
+4. The POI-center→entrance displacement is about **14.1 m** in the KATEC plane. This is strongly consistent with D-056's independent Kakao road-route terminal observation of about 14.6 m from the POI centroid and zero spread across four approach origins.
+
+### Gate consequence
+
+This is materially stronger than generic POI geometry and satisfies a **bounded sample provider-declared entrance-coordinate evidence PASS**.
+
+However, the frozen global G4-ENTRY gate remains OPEN because it additionally requires authoritative vehicle-ingress/egress direction, directed carriageway, legal/restricted-access and effective restriction evidence. A provider label `입구` is not by itself road-authority/legal-access certification.
+
+Global G4-ROUTE also remains OPEN until KNSDK route computation is shown to preserve this exact KNPOI target and terminal approach without silently replacing the entrance.
+
+Next evidence task: route-plan-only KNSDK probe using the exact Fuel-around KNPOI, with no guidance start.
+
 ## D-073 — verified local-key v0.5.16 Fuel around-search APK ready, 2026-09-22
 
 User pulled current main and built v0.5.16 through the credential-safe local Windows builder.
