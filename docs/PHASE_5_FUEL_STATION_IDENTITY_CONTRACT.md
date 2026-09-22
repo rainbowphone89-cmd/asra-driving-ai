@@ -1,5 +1,33 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-057 — Kakao official destination point-correction is the next entrance-evidence path, 2026-09-22
+
+After D-056 terminal convergence, current Kakao Mobility official routing documentation was rechecked.
+
+The automobile directions API now explicitly supports destination/waypoint `point_correction` values:
+- `none`: no guide-point correction;
+- `building_entrance`: building entrance;
+- `parking`: parking-lot entrance.
+
+Official response contracts also expose `correction_result` for corrected destination/waypoint guide points.
+
+### Architectural consequence
+
+This is stronger and more relevant than inferring an entrance from a generic POI centroid or generic route terminal.
+
+For the bounded sample station, the next evidence task is therefore:
+1. hold the same confirmed facility subject fixed;
+2. route to the same source POI coordinate under three correction modes: none / building_entrance / parking;
+3. capture only sanitized destination correction_result, corrected destination coordinates, final guide/road terminal, and distances between corrected targets / prior terminal / POI;
+4. repeat from multiple synthetic origins only as needed to determine whether the corrected target is stable.
+
+Interpretation:
+- a returned `building_entrance` or `parking` correction_result is provider-declared guide-point correction evidence;
+- it is materially stronger G4-ENTRY evidence than generic route snap;
+- it still does not prove station-operator legal ingress/egress, pump access, restrictions or KNSDK preservation by itself.
+
+No route authorization follows until the corrected point is bound to this facility and directional/access constraints are separately resolved.
+
 ## D-056 — sample Kakao terminal-approach convergence PASS; entrance authority still OPEN, 2026-09-22
 
 A live sanitized Kakao automobile-directions probe was run for the bounded sample facility `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499` using four synthetic non-user origins north/south/east/west of the facility.
