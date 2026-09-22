@@ -1,6 +1,40 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-081 v0.5.19 read-only active snapshot CI PASS, local-key build next, 2026-09-22
+## Current authoritative handoff — D-082 v0.5.19 local-key artifact PASS; stationary read-only snapshot physical probe next, 2026-09-22
+
+Build source: `d436bd64c9aa208185ca71789a11b957b0d25feb`.
+Runtime implementation CI head remains `a451d7bf043d8c98db35b7879f6f6118f31cb453`; later commits before the local build changed docs and local-builder artifact naming only, not Android runtime source.
+
+Verified local artifact:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.19`, versionCode 48;
+- APK 71,278,854 bytes;
+- APK SHA-256 `7EDC3721C212E07A38AE158ED09DE2DFE7F7A5142DE4E58C25A9EEE3C8514493`;
+- idsig 570,755 bytes;
+- idsig SHA-256 `88AF3F852B8405D6F1F023A61EBEF730D53F2FAF666885A47AA4C71590C03721`;
+- local apksigner v2/v3 PASS, one signer;
+- signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, same as prior verified local v0.5.18 signer;
+- uploaded APK CRC PASS and D-080 compiled diagnostic markers present.
+
+No physical PASS is claimed yet. G6-ACTIVE/G6-EXEC remain OPEN, atomicity remains UNPROVEN and Fuel execution/waypoint mutation remain OFF.
+
+Detailed artifact evidence: [v0.5.19 local APK provenance](PHASE_5_G6_ANDROID_V0_5_19_LOCAL_APK_PROVENANCE.md).
+
+### NEXT EXACT TASK — one stationary physical read-only diagnostic
+
+1. Copy/install the verified v0.5.19 APK through the phone Download folder; no USB/ADB installation.
+2. Safely stationary, initialize ASRA.
+3. Start one ordinary destination guidance using the existing destination-search flow with **no waypoint**.
+4. After KNSDK guidance-start is observed, tap **G6 · ACTIVE SNAPSHOT 읽기 진단** exactly once.
+5. Return overlapping screenshots of the complete diagnostic text as observed. Do not repeat indefinitely to force `OBSERVATION_CAPTURED`.
+
+Do not use the G6 Fuel-via probe, set a waypoint, drive for this test, background the app intentionally, mutate guidance, deploy AWS, call providers or enable Fuel execution.
+
+A physical read result, including PARTIAL/UNKNOWN/INVALIDATED, is evidence only and must not be promoted to G6-ACTIVE/G6-EXEC closure without separate qualification.
+
+Exactly one active task. STOP after the screenshots are returned.
+
+## Historical authoritative handoff — D-081 v0.5.19 read-only active snapshot CI PASS, local-key build next, 2026-09-22
 
 Implementation head: `a451d7bf043d8c98db35b7879f6f6118f31cb453`.
 
