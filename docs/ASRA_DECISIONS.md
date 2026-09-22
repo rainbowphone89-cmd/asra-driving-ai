@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-065 — 2026-09-22 — Preserve KNSDK-native route metadata by converting the matched KNSearchPOI
+
+Physical v0.5.13 evidence shows the first KNSDK place result is the exact bounded sample facility by name + lot address + road address, and that KNSearchPOI exposes `toKNPoi()` returning a KNPOI with destination/link-related methods including `getLinkId` and `getLinkFilterType`.
+
+Stop pursuing a guessed Local-place-ID→KNSDK-poiId assignment for the bounded path.
+
+Instead, cross-qualify the KNSDK search candidate against the already bound facility and preserve the SDK-native `KNPOI` produced by that candidate. This retains provider-native route-link metadata without inventing an ID crosswalk.
+
+This does not yet close vehicle entrance or route authorization. The next evidence step must extract the matched candidate's concise position/link metadata and then test the KNPOI as a non-guidance route target.
+
 ## D-059 — 2026-09-22 — Bridge Fuel identity through KNSDK-native POI evidence, not Local-ID injection
 
 After REST point-correction returned no entrance/parking correction for the bounded sample facility, use KNSDK's own `reqSearch/reqPoiDetail/reqPoiSearchAround` surfaces to obtain SDK-native POI identity/arrival metadata.
