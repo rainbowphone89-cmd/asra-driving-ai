@@ -240,6 +240,18 @@ class ActiveGuidanceSnapshotTest {
                 sdk(config = configuration(useMultiRoute = value(true)))
             }.status,
         )
+        assertEquals(
+            "INVALIDATED_ROUTE_CONTEXT_CHANGED",
+            activeState().capture {
+                sdk(config = configuration(priority = value("OTHER")))
+            }.status,
+        )
+        assertEquals(
+            "INVALIDATED_ROUTE_CONTEXT_CHANGED",
+            activeState().capture {
+                sdk(config = configuration(avoid = value(1)))
+            }.status,
+        )
     }
 
     @Test fun configurationReadStatesArePreservedAndMissingConfigurationBlocks() {
@@ -261,6 +273,10 @@ class ActiveGuidanceSnapshotTest {
         assertEquals(10.25, result.envelope?.originKatecX)
         assertEquals(20.75, result.envelope?.originKatecY)
         assertTrue(result.originFinite)
+        assertTrue(
+            result.envelope!!.captureFinishedMonotonicNanos >=
+                result.envelope.captureStartedMonotonicNanos,
+        )
     }
 
     @Test fun absentNanAndInfiniteOriginsAreRejected() {
