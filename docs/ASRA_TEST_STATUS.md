@@ -1,5 +1,32 @@
 # ASRA TEST STATUS
 
+## D-078 Android v0.5.18 G6 baseline-via probe — CI PASS / PHYSICAL PENDING, 2026-09-22
+
+v0.5.18 / versionCode 47 implements:
+- fixed synthetic O;
+- deterministic original final destination D;
+- exact Fuel entrance S;
+- baseline O→D route;
+- via O→S→D route;
+- via/final-destination preservation checks;
+- baseline/via distance and duration;
+- signed delta distance and duration;
+- guidance OFF / execution OFF.
+
+GitHub Actions run `35683860137`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug build PASS;
+- artifact upload PASS.
+
+Artifact:
+- `ASRA-debug-v0.5.18`;
+- id `10675917829`;
+- archive SHA-256 `6aed7fe839353a55597f0ef0b95fd9781bb10b41f5f116768be0657adcead3fd`.
+
+Physical G6 via-preservation result remains pending.
+No active guidance mutation occurred.
+
 ## D-077 physical v0.5.17 entrance route-target preservation — PASS (bounded), 2026-09-22
 
 Physical result:
