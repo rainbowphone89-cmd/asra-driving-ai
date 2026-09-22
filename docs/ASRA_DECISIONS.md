@@ -1,5 +1,13 @@
 # ASRA DECISIONS
 
+## D-068 — 2026-09-22 — Exact KNSDK facility match does not imply entrance metadata
+
+Physical v0.5.14 proves a unique KNSDK-native facility match for the sample, but the converted target exposed `link_id=-1`, `link_filter_type=None` and no guide-point witness.
+
+Keep facility identity separate from entrance/arrival-link authority.
+
+Before using the matched KNPOI as a Fuel route target, read its official `poiId`, `rpFlag` and `pos` properties directly. Never fabricate RPFlag or treat a sentinel link ID as a valid entrance.
+
 ## D-065 — 2026-09-22 — Preserve KNSDK-native route metadata by converting the matched KNSearchPOI
 
 Physical v0.5.13 evidence shows the first KNSDK place result is the exact bounded sample facility by name + lot address + road address, and that KNSearchPOI exposes `toKNPoi()` returning a KNPOI with destination/link-related methods including `getLinkId` and `getLinkFilterType`.
