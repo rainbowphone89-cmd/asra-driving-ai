@@ -1,5 +1,24 @@
 # ASRA TEST STATUS
 
+## D-056 sample terminal-approach convergence — PASS (bounded), 2026-09-22
+
+Four synthetic-origin Kakao directions to the bounded sample facility all succeeded.
+
+Observed:
+- successful terminals: 4/4;
+- terminal road variants: 1;
+- terminal road: `역삼로14길` for all four;
+- final guide type: 101 / `목적지` for all four;
+- POI residual: 14.6 m for all four;
+- max terminal-point spread: 0 m.
+
+This is terminal-approach evidence only.
+
+Entrance verified = NO.
+Route authorized = NO.
+G4-ENTRY and global G4-ROUTE remain OPEN.
+No KNSDK mutation, Android Fuel execution or deployment occurred.
+
 ## D-055 live Opinet↔Kakao sample facility identity — PASS (bounded), 2026-09-22
 
 For Opinet `A0010207`:
