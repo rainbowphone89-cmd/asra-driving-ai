@@ -1,5 +1,28 @@
 # ASRA TEST STATUS
 
+## D-070 local-key v0.5.15 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL KNPOI PROPERTY PROBE PENDING, 2026-09-22
+
+Local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2/v3 signing PASS;
+- output size 71,246,086 bytes;
+- Model Interpreter configured;
+- key values not printed.
+
+Verified APK:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.15`;
+- versionCode `44`;
+- SHA-256 `de431ab68b23ec0e2e105efb3bc9e22fae22bc543c03be5391c5a350e7143100`;
+- signer cert SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- direct KNPOI pos/poiId/rpFlag diagnostic markers present.
+
+idsig SHA-256:
+`b3f7f062866a4e008cf363c5fbe2d62c1a7065369562abaa76a352943599c776`.
+
+Physical KNPOI property output remains pending. Entrance verified = NO; route authorized = NO.
+
 ## D-069 Android v0.5.15 KNPOI property probe — CI PASS / PHYSICAL PENDING, 2026-09-22
 
 v0.5.15 / versionCode 44 now reads official KNPOI properties directly:
