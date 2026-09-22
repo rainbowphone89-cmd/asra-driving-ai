@@ -323,6 +323,7 @@ class PlanningRequestCoordinator(
     private var inFlightAttempt: Attempt? = null
     private var counterExhausted = false
     private var lastClockNanos: Long? = null
+    private var fakePlanningCoordinator: OfflineFakePlanningCoordinator? = null
 
     fun admit(input: PlanningBoundaryInput): PlanningBoundaryResult = reader.withOwnerGuard {
         if (inFlightAttempt != null) {
@@ -542,6 +543,75 @@ class PlanningRequestCoordinator(
 
     fun status(): String = reader.withOwnerGuard { state }
 
+    /** D-103 remains reachable only from same-module offline tests. */
+    internal fun startOfflineFakePlanning(
+        handle: PlanningRequestHandle,
+        record: PlanningRequestRecord,
+        executor: OfflineFakePlanningExecutor,
+        validationSeam: FakePlanningValidationSeam = FakePlanningValidationSeam { _ -> },
+    ): FakePlanningResult = fakePlanner().start(handle, record, executor, validationSeam)
+
+    internal fun offlineFakePlanningStatus(): FakePlanningResult =
+        fakePlanner().status()
+
+    internal fun timeoutOfflineFakePlanning(
+        handle: PlanningRequestHandle,
+        record: PlanningRequestRecord,
+    ): FakePlanningResult = fakePlanner().timeout(handle, record)
+
+    internal fun seedFakeOperationNonceForTest(value: Long) =
+        fakePlanner().seedOperationNonceForTest(value)
+
+    private fun fakePlanner(): OfflineFakePlanningCoordinator =
+        fakePlanningCoordinator ?: OfflineFakePlanningCoordinator(
+            object : OfflineFakePlanningOwnerPort {
+                override fun <T> withOwnerGuard(block: () -> T): T = reader.withOwnerGuard(block)
+
+                override fun preflight(
+                    handle: PlanningRequestHandle,
+                    record: PlanningRequestRecord,
+                ): PlanningBoundaryResult = this@PlanningRequestCoordinator.preflight(handle, record)
+
+                override fun ownsCurrentRequest(
+                    handle: PlanningRequestHandle,
+                    record: PlanningRequestRecord,
+                ): Boolean = ownsCurrentPrivateRequestLocked(handle, record)
+
+                override fun activeTripReference(
+                    handle: PlanningRequestHandle,
+                    record: PlanningRequestRecord,
+                ): Any? = if (ownsCurrentPrivateRequestLocked(handle, record)) {
+                    currentLease?.activeTripReference
+                } else {
+                    null
+                }
+
+                override fun failCurrentRequest(
+                    handle: PlanningRequestHandle,
+                    record: PlanningRequestRecord,
+                    reason: String,
+                ): Boolean {
+                    if (!ownsCurrentPrivateRequestLocked(handle, record)) return false
+                    state = "FAILED_$reason"
+                    terminalReason = reason
+                    currentLease = null
+                    lastClockNanos = null
+                    return true
+                }
+            },
+        ).also { fakePlanningCoordinator = it }
+
+    private fun ownsCurrentPrivateRequestLocked(
+        handle: PlanningRequestHandle,
+        record: PlanningRequestRecord,
+    ): Boolean {
+        val lease = currentLease ?: return false
+        return !counterExhausted && state == "INPUT_ADMITTED" &&
+            currentRecord === record &&
+            handle.matches(coordinatorToken, lease.token, lease.generation) &&
+            record.requestGeneration == lease.generation
+    }
+
     private fun invalidateLocked(event: PlanningRequestInvalidationEvent) {
         if (eventSequence >= Long.MAX_VALUE - 1L) {
             failCounters("EVENT_GENERATION_EXHAUSTED")
@@ -553,11 +623,14 @@ class PlanningRequestCoordinator(
             terminalReason = event.name
             currentLease = null
             lastClockNanos = null
+            fakePlanningCoordinator?.onRequestInvalidated(currentRecord, event.name)
         }
     }
 
     private fun retireCurrent(event: PlanningRequestInvalidationEvent) {
+        val retiredRecord = currentRecord
         if (state == "INPUT_ADMITTED") invalidateLocked(event)
+        fakePlanningCoordinator?.onRequestRetired(retiredRecord, event.name)
         currentRecord = null
         currentLease = null
         lastClockNanos = null
@@ -614,6 +687,7 @@ class PlanningRequestCoordinator(
         terminalReason = reason
         currentLease = null
         lastClockNanos = null
+        fakePlanningCoordinator?.onRequestFailed(currentRecord, reason)
         return if (attempt.kind == AttemptKind.ADMISSION) {
             currentRecord = null
             PlanningBoundaryResult("INPUT_REJECTED", reason)
@@ -668,6 +742,7 @@ class PlanningRequestCoordinator(
         terminalReason = reason
         currentLease = null
         lastClockNanos = null
+        fakePlanningCoordinator?.onRequestFailed(currentRecord, reason)
     }
 
     internal fun seedCountersForTest(

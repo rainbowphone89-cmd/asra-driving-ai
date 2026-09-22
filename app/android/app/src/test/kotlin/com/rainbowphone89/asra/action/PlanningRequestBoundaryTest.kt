@@ -19,10 +19,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlanningRequestBoundaryTest {
-    private fun <T> read(value: T) = ActiveGuidanceRead.value(value)
-    private fun <T> copied(value: T) = FuelStationCopiedValue.value(value)
+    internal fun <T> read(value: T) = ActiveGuidanceRead.value(value)
+    internal fun <T> copied(value: T) = FuelStationCopiedValue.value(value)
 
-    private class FakeClock(
+    internal class FakeClock(
         var epoch: String = "CLOCK-1",
         var now: Long = 100L,
     ) : PlanningBoundaryClock {
@@ -38,7 +38,7 @@ class PlanningRequestBoundaryTest {
         }
     }
 
-    private class FakeReader(var observation: PlanningBoundaryObservation) :
+    internal class FakeReader(var observation: PlanningBoundaryObservation) :
         PlanningBoundaryGuardedReader {
         private val ownerGuard = Any()
         var queued: MutableList<PlanningBoundaryObservation> = mutableListOf()
@@ -56,7 +56,7 @@ class PlanningRequestBoundaryTest {
         }
     }
 
-    private fun target(
+    internal fun target(
         rpFlag: ActiveGuidanceRead<String> = read(""),
         indoor: ActiveGuidanceTargetExtensionState = ActiveGuidanceTargetExtensionState.SDK_NULL,
     ) = ActiveGuidancePoiObservation(
@@ -69,7 +69,7 @@ class PlanningRequestBoundaryTest {
         indoorInfoState = indoor,
     )
 
-    private fun configProjection() = ActiveGuidanceRouteConfigurationProjection(
+    internal fun configProjection() = ActiveGuidanceRouteConfigurationProjection(
         carType = read(KNCarType.values().first().toString()),
         fuel = read(KNCarFuel.values().first().toString()),
         useHipass = read(true),
@@ -91,7 +91,7 @@ class PlanningRequestBoundaryTest {
         preferredPredefinedOptionExtra = read("opaque-extra"),
     )
 
-    private fun configuration(
+    internal fun configuration(
         projection: ActiveGuidanceRead<ActiveGuidanceRouteConfigurationProjection> =
             read(configProjection()),
         priority: ActiveGuidanceRead<String> = read(KNRoutePriority.values().first().toString()),
@@ -99,7 +99,7 @@ class PlanningRequestBoundaryTest {
         multi: ActiveGuidanceRead<Boolean> = read(false),
     ) = ActiveGuidanceConfigurationObservation(projection, multi, priority, avoid)
 
-    private fun observation(
+    internal fun observation(
         owner: Any = Any(),
         trip: Any? = Any(),
         routes: List<Any> = listOf(Any()),
@@ -147,7 +147,7 @@ class PlanningRequestBoundaryTest {
         remainTime,
     )
 
-    private fun syntheticStation(
+    internal fun syntheticStation(
         references: List<String> = mutableListOf("SYNTHETIC:D097:COMPLETE:1"),
     ): FuelStationEvidence {
         val key = "SYNTHETIC:D097:ACQUISITION:1"
@@ -205,7 +205,7 @@ class PlanningRequestBoundaryTest {
         )
     }
 
-    private fun input(
+    internal fun input(
         station: FuelStationEvidence = syntheticStation(),
         budget: Long? = 1_000L,
         sdk: String = PlanningRequestCoordinator.SDK_VERSION,
@@ -227,13 +227,13 @@ class PlanningRequestBoundaryTest {
         fixture,
     )
 
-    private data class Rig(
+    internal data class Rig(
         val reader: FakeReader,
         val clock: FakeClock,
         val coordinator: PlanningRequestCoordinator,
     )
 
-    private fun rig(
+    internal fun rig(
         o: PlanningBoundaryObservation = observation(),
         mode: PlanningBoundaryInvocationMode = PlanningBoundaryInvocationMode.OFFLINE_SYNTHETIC_TEST,
         clock: FakeClock = FakeClock(),
