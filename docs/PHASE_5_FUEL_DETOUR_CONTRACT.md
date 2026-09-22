@@ -1,5 +1,31 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-091 — v0.5.21 immutable observation-envelope physical PASS (bounded), 2026-09-22
+
+The D-089 envelope was exercised once on a safely stationary foreground ordinary no-waypoint guidance session.
+
+Observed bounded result:
+- continuously bound launch/start;
+- target projection complete and matching launch;
+- target extension SDK_NULL;
+- explicit-empty launch with readable SDK_NULL vias/passedVias admitted the strict no-waypoint basis;
+- route configuration readable/complete and matching start-bound projection;
+- launch route-configuration argument SDK_NULL;
+- finite primary-route origin available;
+- active remaining diagnostics available (43100 m / 2618 s);
+- projection and local capture brackets stable;
+- envelope complete;
+- effective context UNKNOWN;
+- heading/time/accuracy UNKNOWN;
+- atomicity UNPROVEN;
+- planning dispatch false;
+- observer mutation 0;
+- Fuel execution OFF.
+
+This closes only the bounded observation-input preservation prerequisite for one no-waypoint stationary sample. It does not make a fresh O→D plan the active baseline and does not authorize subtraction/comparison against a fresh O→S→D plan.
+
+Same traffic/map/engine/departure/effective-option/origin-direction equivalence remains unproven. All live G6 gates remain OPEN.
+
 ## D-089 — Post-D-088 next-slice audit, 2026-09-22
 
 The [D-089 audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md) supersedes D-085's next-slice selection, whose bounded continuity prerequisite passed through D-086..D-088.
