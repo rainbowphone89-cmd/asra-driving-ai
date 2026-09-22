@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## D-069 Android v0.5.15 KNPOI property probe — CI PASS / PHYSICAL PENDING, 2026-09-22
+
+v0.5.15 / versionCode 44 now reads official KNPOI properties directly:
+- pos;
+- poiId;
+- rpFlag;
+- linkFilterType.
+
+GitHub Actions run `35677573188`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug build PASS;
+- artifact upload PASS.
+
+Artifact `ASRA-debug-v0.5.15`, id `10673532558`, archive SHA-256 `9b7437cb99dd9cb27c15570a7c232aac1fa2cb9a049766e2087d60fd65d4093e`.
+
+Credentialed physical output remains pending. Entrance verified = NO; route authorized = NO.
+
 ## D-068 physical v0.5.14 concise target bridge — PASS for exact identity / NEGATIVE for current link witness, 2026-09-22
 
 Observed on device:
