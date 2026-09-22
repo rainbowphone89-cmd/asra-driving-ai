@@ -1,6 +1,6 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-069 v0.5.15 official KNPOI property probe CI PASS, local-key build next, 2026-09-22
+## Current authoritative handoff — D-070 verified local-key v0.5.15 ready for physical KNPOI property probe, 2026-09-22
 
 ### Preserved evidence
 
@@ -19,68 +19,87 @@
 ### Physical v0.5.14 result
 
 Credentialed v0.5.14 physically produced:
-- `status=SUCCESS`;
 - `bridge_status=EXACT_MATCH`;
-- search total 20 / page count 10 / isEnd=false;
 - match count 1;
 - exact sample name/lot/road;
 - search KATEC `314873,544012`;
-- guide_points = -1;
-- reflected KNPOI KATEC = null,null;
 - destination type = Destination;
 - link filter = None;
 - link ID = -1;
+- guide-point probe unavailable;
 - execution OFF.
 
 Interpretation:
-- bounded KNSDK facility identity remains PASS;
-- current generic link witness is negative/unavailable;
-- reflected KNPOI coordinates were an instrumentation limitation;
-- no entrance/route authorization follows.
+- facility identity/SDK-native candidate bridge remains bounded PASS;
+- currently inspected generic link witness is negative/unavailable;
+- no entrance or route authorization follows.
 
 ### v0.5.15
 
-Official KNSDK reference exposes KNPOI first-class properties:
-- pos;
-- poiId;
-- rpFlag;
-- linkFilterType.
+Official KNPOI properties now read directly:
+- `pos`;
+- `poiId`;
+- `rpFlag`;
+- `linkFilterType`.
 
-v0.5.15 / versionCode 44 reads those exact properties directly from the matched KNSearchPOI's own converted KNPOI and prints:
+v0.5.15 / versionCode 44 prints:
 - `knpoi_katec`;
 - `poi_id`;
 - `rp_flag`;
 - `link_filter_type`;
-plus the preserved exact-match lines.
+plus the existing exact-match lines.
 
 No RPFlag is synthesized or modified. Navigation execution remains OFF.
-
-Executable head for CI: `466b57a7ce4d7ccaad34e6e4e5326d024072c88a`.
 
 GitHub Actions run `35677573188`: SUCCESS.
 - backend 479 PASS / 0 FAIL;
 - Android unit/compile PASS;
-- debug APK build PASS;
+- debug build PASS;
 - artifact upload PASS.
 
-CI artifact:
-- `ASRA-debug-v0.5.15`;
-- artifact id `10673532558`;
-- archive SHA-256 `9b7437cb99dd9cb27c15570a7c232aac1fa2cb9a049766e2087d60fd65d4093e`.
+### Authoritative credentialed physical-test APK
 
-Do not use the CI APK for physical KNSDK testing; it lacks local Kakao credentials.
+Local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2/v3 signatures PASS;
+- output size **71,246,086 bytes**;
+- Model Interpreter configured;
+- Kakao keys not printed.
 
-The local-key builder now outputs:
-`%USERPROFILE%\Downloads\ASRA-kakao-debug-v0.5.15.apk`.
+Verified supplied APK:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.15`;
+- versionCode `44`;
+- SHA-256 `de431ab68b23ec0e2e105efb3bc9e22fae22bc543c03be5391c5a350e7143100`;
+- signer certificate SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- direct KNPOI property markers `poi_id=` and `rp_flag=` present.
 
-### NEXT EXACT TASK — local-key build only
+Verified idsig:
+- SHA-256 `b3f7f062866a4e008cf363c5fbe2d62c1a7065369562abaa76a352943599c776`;
+- size 570,755 bytes.
 
-On Windows:
-1. `git pull --ff-only origin main`;
-2. run `.\scripts\build-android-kakao-debug.ps1`;
-3. return the full build output plus generated `ASRA-kakao-debug-v0.5.15.apk` and idsig if present.
+Signer matches the prior local-key APK lineage, so v0.5.15 may be update-installed in place.
 
-Do not install until the generated local-key APK is verified.
+### NEXT EXACT TASK — physical phone, stationary
+
+1. Update-install the verified local-key `ASRA-kakao-debug-v0.5.15.apk` over v0.5.14.
+2. Open ASRA and confirm Kakao map is ready.
+3. While stationary, tap **`G4 · KNSDK POI 진단`** exactly once.
+4. Do not start navigation.
+5. Return one or two screenshots showing the concise `G4_KNSDK_POI_PROBE` output.
+
+Primary evidence sought:
+- `bridge_status=EXACT_MATCH`;
+- `knpoi_katec`;
+- `poi_id`;
+- `rp_flag`;
+- `link_filter_type`;
+- `link_id`.
+
+If `poi_id` is nonempty/non-sentinel, the next step may use official `KNSDK.reqPoiDetail(idList)` for the same bounded sample subject.
+
+No Opinet key entry required.
 
 Exactly one active task.
 
