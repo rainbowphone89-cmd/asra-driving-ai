@@ -1,6 +1,62 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-083 v0.5.19 stationary read-only active snapshot physical PASS; post-stop rejection next, 2026-09-22
+## Current authoritative handoff — D-084 v0.5.19 post-stop fail-closed physical PASS; next G6 slice audit next, 2026-09-22
+
+Physical post-stop result from the same verified v0.5.19 APK:
+- `G6_ACTIVE_SNAPSHOT_PROBE`;
+- `mode=READ_ONLY`;
+- `status=BLOCKED_NO_ACTIVE_GUIDANCE`;
+- `guidance_start_observed=false`;
+- guidance_epoch=2 APP_LOCAL;
+- guidance state readable;
+- trip and goal absent;
+- launch goal equality UNKNOWN;
+- SDK vias/passedVias null with semantic counts UNKNOWN;
+- route/key/priority/avoid context absent;
+- route_epoch=2 APP_LOCAL;
+- raw/matched location observation may still be present after stop;
+- primary-route location and road-context evidence absent;
+- capture bracket stable;
+- atomicity UNPROVEN;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+Verdict: **bounded post-stop fail-closed PASS**. Residual raw/matched location observations do not resurrect active-guidance authority. D-083 bounded active-session readout PASS and all prior evidence remain preserved.
+
+G6-ACTIVE remains OPEN.
+G6-EXEC remains OPEN.
+All other live G6 gates remain unchanged.
+Fuel recommendation/confirmation/waypoint mutation/navigation execution remains disabled.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — post-D-080..D-084 G6 next-slice design/evidence audit.**
+
+Read MASTER → PHASE MODEL PLAN → CURRENT_HANDOFF → PHASE_5_FUEL_DETOUR_CONTRACT → ASRA_DECISIONS → ASRA_TEST_STATUS → current v0.5.19 Android observer/navigation code → relevant official/versioned KNSDK and Kakao routing documentation.
+
+Goal: select exactly one smallest justified next G6 engineering/evidence slice after the bounded active-session readout and post-stop rejection PASS.
+
+The audit must specifically decide whether the next slice should be:
+- observer/continuity hardening first (including lifecycle/session continuity, remaining-stop/null semantics, heading/time/accuracy evidence), or
+- a separate non-mutating active-trip baseline/via planning probe,
+and must not assume either answer in advance.
+
+It must:
+1. compare D-080 requirements against actual D-083/D-084 physical evidence and current implementation;
+2. account for the observed fact that raw/matched location callbacks may persist after guidance stop while trip/route authority is gone;
+3. identify which remaining G6-ACTIVE predicate is the earliest true blocker for a safe active-trip baseline;
+4. determine whether public SDK/provider evidence is sufficient or an exact external evidence gap remains;
+5. if a planning probe is justified, define how it uses separate planning objects without touching the active trip, how O/remaining stops/D are bound, and which context/freshness claims remain forbidden;
+6. if observer hardening is required first, define the minimum implementation/test/physical evidence only;
+7. preserve G6-ACTIVE/G6-EXEC OPEN unless evidence actually supports closure;
+8. make no Android/backend implementation, no AWS change/deploy, no secret read, no provider call, no waypoint mutation and no Fuel activation in this Work;
+9. update only necessary docs, commit, and leave exactly one NEXT EXACT TASK.
+
+STOP after the audit/documentation commit.
+
+Exactly one active task.
+
+## Historical authoritative handoff — D-083 v0.5.19 stationary read-only active snapshot physical PASS; post-stop rejection next, 2026-09-22
 
 Verified physical result from the previously approved v0.5.19 local-key APK:
 - `G6_ACTIVE_SNAPSHOT_PROBE`;
