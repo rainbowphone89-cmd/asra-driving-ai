@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## D-089 Android v0.5.21 immutable active observation envelope — SOURCE / CI PASS; LOCAL-KEY AND PHYSICAL PENDING, 2026-09-22
+
+Runtime implementation head: `fdf819626fa9ea044d865b870b5f653030f62adf`. Version `0.5.21`, versionCode 50. Source/CI record: [v0.5.21 provenance](PHASE_5_G6_ANDROID_V0_5_21_SOURCE_CI_PROVENANCE.md).
+
+Implemented and verified:
+- explicit VALUE / SDK_NULL / READ_ERROR / UNSUPPORTED states and target extension states;
+- lossless supported D projection, including blank/null identifiers and link/destination types;
+- strict explicit-empty-launch no-waypoint predicate over vias and passedVias;
+- complete pinned route-configuration/nested projection, useMultiRoute and route priority/avoid binding;
+- exact finite primary-route Double origin and independent remainDist/remainTime diagnostics;
+- immutable copied envelope, app-local generation/monotonic bracket and second projection read;
+- value-based invalidation plus preserved sticky lifecycle/stop/reset/supersession rejection;
+- sanitized observation-only output with zero mutation/planning/Fuel execution.
+
+Local focused observer compilation/test: 21 PASS. Pinned KNSDK typed getter compilation: PASS. Backend regression: 479 PASS / 0 FAIL. GitHub Actions run [35701733296](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35701733296): SUCCESS; backend contracts, Android unit contracts, debug APK build and artifact upload all PASS. Artifact `ASRA-debug-v0.5.21`, ID `10682233146`, 48,480,626 bytes, archive SHA-256 `905b40a7b5a93d09b72fe5f63dc7225e03b57ab59ba56a1050f9f729cba9e386`.
+
+The CI artifact is not local-key or physical evidence. No planning trip/route/provider call, guidance mutation, waypoint insertion, AWS/secret action or Fuel activation occurred. D-088 remains bounded physical continuity PASS only. G6-ACTIVE/G6-EXEC OPEN; heading/time/accuracy and effective context UNKNOWN; atomicity UNPROVEN.
+
 ## D-089 post-D-088 design/evidence audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
 
 Verified main `266b3ab8329c383aa9f596ed28919652a5f243bc`; reconciled D-080..D-088 and inspected current observer/navigation/tests plus official docs and the exact pinned UI AAR without executing it. [Audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md) records source blobs, AAR/classes.jar hashes, remaining predicates, ordered dependencies and minimum future tests.

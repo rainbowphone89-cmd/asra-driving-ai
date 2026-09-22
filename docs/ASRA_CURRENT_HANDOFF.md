@@ -1,38 +1,28 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-089 post-D-088 audit complete; read-only observation envelope next, 2026-09-22
+## Current authoritative handoff — D-089 v0.5.21 observation envelope implementation/CI PASS; local-key artifact next, 2026-09-22
 
-Reviewed main exactly `266b3ab8329c383aa9f596ed28919652a5f243bc`.
-Audit: [post-D-088 design/evidence audit](PHASE_5_G6_POST_D088_NEXT_SLICE_AUDIT.md).
+Runtime implementation head: `fdf819626fa9ea044d865b870b5f653030f62adf`.
+Source/CI record: [v0.5.21 source and CI provenance](PHASE_5_G6_ANDROID_V0_5_21_SOURCE_CI_PROVENANCE.md).
 
-**Verdict: select A — read-only immutable target/configuration/origin observation-envelope hardening.**
+D-089 §9 is implemented and CI-verified as an observation-only immutable envelope. It preserves the supported target projection, explicit target-extension/read states, strict bounded no-waypoint admission, the pinned typed route configuration plus requested option binding, exact finite primary-route doubles, diagnostic remaining values, app-local generations and monotonic/value brackets. Output remains sanitized.
 
-**EARLIEST TRUE BLOCKER:** no lossless generation-bound active-derived planning-input envelope; first concrete failure is incomplete original-D copying (link filter omitted and null/blank RPFlag/ID collapsed). Priority/avoid alone also omits the pinned route configuration; primary-route doubles are not returned in an immutable envelope.
+No planning KNTrip, route/search/provider call, guidance mutation, waypoint insertion or Fuel execution was added. `planning_dispatch=false`, effective context UNKNOWN, heading/time/accuracy UNKNOWN and atomicity UNPROVEN remain explicit.
 
-D-088 bounded sticky launch/start continuity physical PASS is preserved. It is not durable SDK session identity. D-079/D-083/D-084 bounded PASS, D-086 CI PASS and D-087 artifact PASS remain preserved.
+D-079/D-083/D-084/D-088 bounded physical PASS, D-086 CI PASS and D-087 artifact PASS remain preserved. D-088 is not durable SDK identity. Null vias/passedVias remain UNKNOWN globally.
 
-Strict no-waypoint stop basis is allowed only with explicit-empty launch, continuous matching launch/start and no contradiction in readable vias/passedVias. Null remains UNKNOWN globally; read errors and nonempty lists block. No general multi-stop support.
-
-The pinned UI AAR was inspected statically. Audit §3 records hashes and typed surfaces, including linkFilterType/destinationType, full configuration getters/nested options and the internal-only link-ID accessors. No unsupported field may be guessed or accessed through reflection.
-
-SDK remainDist/remainTime may be recorded as independent diagnostic observations. Fresh O→D is B-plan, never automatically the current active remaining baseline. Same-context evidence gaps permit later mechanics after input preservation, but block detour interpretation/qualification. Heading/time/accuracy remain UNKNOWN; atomicity=UNPROVEN.
+**Earliest remaining dependency:** v0.5.21 has source/CI evidence only. A verified local-key APK/idsig tied to the exact main/runtime head is required before the single D-089 §10 stationary physical envelope sample.
 
 G6-ACTIVE = OPEN.
 G6-EXEC = OPEN.
 Fuel waypoint mutation = OFF.
 Fuel execution = OFF.
 
-This audit changed documentation only. No runtime edit, APK build, physical test, route/Opinet call, AWS/secret action, vendor contact or activation.
-
 ### NEXT EXACT TASK — Work only
 
-**GPT-5.6 Sol — Medium reasoning — implement only D-089 §9 read-only immutable target/configuration/origin observation-envelope hardening and its minimum synthetic tests against pinned KNSDK 1.12.8-hotfix02; preserve D-088 continuity and ordinary navigation, record implementation/CI provenance, update necessary docs with one successor, commit, and STOP before local-key APK work, physical testing or any planning/provider call.**
+**GPT-5.6 Sol — Medium reasoning — produce only Android v0.5.21 local-key APK provenance for the exact GitHub main containing runtime head `fdf819626fa9ea044d865b870b5f653030f62adf`: use the established Windows builder workflow, verify source/remote ancestry, versionName `0.5.21` / versionCode 50, BUILD and v2/v3 signature, APK/idsig sizes and SHA-256, manifest package/version, signer lineage and compiled D-089 markers; upload/review only those sanitized artifacts, update necessary provenance/status/handoff docs with exactly one successor, commit, and STOP before installation, physical testing, planning/provider calls, guidance mutation or Fuel activation.**
 
-Read MASTER → PHASE MODEL PLAN → this current handoff → D-089 audit → FUEL_DETOUR_CONTRACT → DECISIONS → TEST_STATUS → current observer/navigation/tests and pinned SDK evidence.
-
-Scope: supported lossless target/configuration values, finite primary-route O doubles, explicit no-stop/read-state checks, immutable generation binding/invalidation, diagnostic-only remaining values, sanitized output, and minimum tests specified in D-089 §9. No separate planning KNTrip creation, route/search calls, active-trip mutation, backend change, AWS action, secret read, KNSDK upgrade or Fuel activation. Unsupported semantics stay UNKNOWN.
-
-The future physical protocol in D-089 §10 is deferred, not part of this successor. Do not repeat D-079/D-083/D-084/D-088.
+Expected compiled markers include `G6_ACTIVE_OBSERVATION_ENVELOPE`, `target_projection_complete`, `configuration_complete`, `no_waypoint_basis_admitted`, `origin_finite`, `planning_dispatch=false`, `effective_context=UNKNOWN`, `atomicity=UNPROVEN`, `observer_mutation_calls` and `fuel_execution=OFF`.
 
 Exactly one active task.
 
