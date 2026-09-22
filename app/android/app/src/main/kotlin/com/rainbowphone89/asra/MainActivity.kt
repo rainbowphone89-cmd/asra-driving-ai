@@ -57,6 +57,11 @@ import com.kakaomobility.knsdk.guidance.knguidance.voiceguide.KNGuide_Voice
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.action.EmptyFuelReachabilityPolicyRegistry
+import com.rainbowphone89.asra.action.ActiveGuidanceLocationObservation
+import com.rainbowphone89.asra.action.ActiveGuidanceObservationState
+import com.rainbowphone89.asra.action.ActiveGuidancePoiObservation
+import com.rainbowphone89.asra.action.ActiveGuidanceReadOnlyCallbackBridge
+import com.rainbowphone89.asra.action.ActiveGuidanceSdkObservation
 import com.rainbowphone89.asra.action.FuelContinuityState
 import com.rainbowphone89.asra.action.FuelInputEvidenceGate
 import com.rainbowphone89.asra.action.FuelInputSession
@@ -126,6 +131,7 @@ class MainActivity : AppCompatActivity(),
     private lateinit var routeOptionButton: Button
     private lateinit var voiceButton: Button
     private lateinit var g4PoiProbeButton: Button
+    private lateinit var activeGuidanceSnapshotButton: Button
     private lateinit var voiceView: TextView
     private lateinit var fuelInputContainer: LinearLayout
     private lateinit var fuelRangeInput: EditText
@@ -137,6 +143,9 @@ class MainActivity : AppCompatActivity(),
     private lateinit var locationController: DeviceLocationController
     private lateinit var audioManager: AudioManager
     private val modelInterpreterClient = ModelInterpreterClient()
+    private val activeGuidanceObservation = ActiveGuidanceObservationState()
+    private val activeGuidanceCallbackBridge =
+        ActiveGuidanceReadOnlyCallbackBridge(activeGuidanceObservation)
 
     private var sdkInitialized = false
     private var naviView: KNNaviView? = null
@@ -189,6 +198,7 @@ class MainActivity : AppCompatActivity(),
 
     override fun onStart() {
         super.onStart()
+        activeGuidanceObservation.onLifecycleDiscontinuity("FOREGROUND_ENTER")
         if (sdkInitialized) {
             KNSDK.handleWillEnterForeground()
         }
@@ -197,6 +207,7 @@ class MainActivity : AppCompatActivity(),
 
     override fun onResume() {
         super.onResume()
+        activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_RESUME")
         if (sdkInitialized) {
             KNSDK.handleDidBecomeActive()
             naviView?.let { view ->
@@ -206,6 +217,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onPause() {
+        activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_PAUSE")
         naviView?.let { view ->
             runCatching { view.mapComponent.mapView.onPause() }
         }
@@ -216,6 +228,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onStop() {
+        activeGuidanceObservation.onLifecycleDiscontinuity("BACKGROUND_ENTER")
         locationController.stop()
         if (sdkInitialized) {
             KNSDK.handleDidEnterBackground()
@@ -309,6 +322,10 @@ class MainActivity : AppCompatActivity(),
             text = "G6 · 주유소 경유 경로 진단"
             setOnClickListener { runG4KnsdkPoiProbe() }
         }
+        activeGuidanceSnapshotButton = Button(this).apply {
+            text = "G6 · ACTIVE SNAPSHOT 읽기 진단"
+            setOnClickListener { runActiveGuidanceSnapshotProbe() }
+        }
         fuelRangeInput = EditText(this).apply {
             hint = "남은 주행가능거리 (예: 80)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
@@ -373,6 +390,7 @@ class MainActivity : AppCompatActivity(),
         // Keep the primary voice action reachable even when diagnostic output becomes long.
         panel.addView(voiceButton)
         panel.addView(g4PoiProbeButton)
+        panel.addView(activeGuidanceSnapshotButton)
         panel.addView(fuelInputContainer)
         panel.addView(voiceView)
         panel.addView(searchResults)
@@ -380,6 +398,79 @@ class MainActivity : AppCompatActivity(),
 
         root.addView(panel, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         return root
+    }
+
+    private fun runActiveGuidanceSnapshotProbe() {
+        val guidance = if (sdkInitialized) KNSDK.sharedGuidance() else null
+        val result = activeGuidanceObservation.capture {
+            readActiveGuidanceObservation(guidance)
+        }
+
+        statusView.text = when (result.status) {
+            "OBSERVATION_CAPTURED" -> "G6 · ACTIVE SNAPSHOT 읽기 완료"
+            "BLOCKED_NO_ACTIVE_GUIDANCE" -> "G6 · 실행 중인 길안내 관찰 없음"
+            else -> "G6 · ACTIVE SNAPSHOT · " + result.status
+        }
+        voiceView.text = result.toDisplayText(KNSDK_PINNED_VERSION)
+    }
+
+    private fun readActiveGuidanceObservation(guidance: KNGuidance?): ActiveGuidanceSdkObservation {
+        if (guidance == null) {
+            return ActiveGuidanceSdkObservation(
+                guidanceStateAvailable = false,
+                tripPresent = false,
+                tripLocalToken = null,
+                goal = null,
+                vias = null,
+                passedVias = null,
+                routePresent = false,
+                routeLocalToken = null,
+                routeKeyPresent = false,
+                routePriority = null,
+                routeAvoidOptions = null,
+                location = null,
+            )
+        }
+
+        val trip = runCatching { guidance.trip }.getOrNull()
+        val route = runCatching { guidance.routesOnGuide?.firstOrNull() as? KNRoute }.getOrNull()
+        val vias = runCatching { trip?.vias?.map(::copyPoiObservation) }.getOrNull()
+        val passedVias = runCatching { trip?.passedVias()?.map(::copyPoiObservation) }.getOrNull()
+
+        return ActiveGuidanceSdkObservation(
+            guidanceStateAvailable = runCatching { guidance.guideState }.isSuccess,
+            tripPresent = trip != null,
+            tripLocalToken = trip?.let(System::identityHashCode),
+            goal = runCatching { trip?.goal?.let(::copyPoiObservation) }.getOrNull(),
+            vias = vias,
+            passedVias = passedVias,
+            routePresent = route != null,
+            routeLocalToken = route?.let(System::identityHashCode),
+            routeKeyPresent = runCatching { !route?.drkey.isNullOrBlank() }.getOrDefault(false),
+            routePriority = runCatching { route?.priority?.toString() }.getOrNull(),
+            routeAvoidOptions = runCatching { route?.avoidOptions }.getOrNull(),
+            location = null,
+        )
+    }
+
+    private fun copyPoiObservation(poi: KNPOI): ActiveGuidancePoiObservation =
+        ActiveGuidancePoiObservation(
+            katecX = poi.pos.x.toInt(),
+            katecY = poi.pos.y.toInt(),
+            poiId = poi.poiId?.toString()?.takeIf { it.isNotBlank() },
+            rpFlag = poi.rpFlag?.toString()?.takeIf { it.isNotBlank() },
+        )
+
+    private fun copyLocationObservation(locationGuide: KNGuide_Location): ActiveGuidanceLocationObservation {
+        val primary = runCatching { locationGuide.locationForPrimaryRoute }.getOrNull()
+        return ActiveGuidanceLocationObservation(
+            rawPresent = runCatching { locationGuide.gpsOrigin }.isSuccess,
+            matchedPresent = runCatching { locationGuide.gpsMatched }.isSuccess,
+            primaryRoutePresent = primary != null,
+            primaryKatecX = primary?.pos?.x,
+            primaryKatecY = primary?.pos?.y,
+            roadContextPresent = primary != null,
+        )
     }
 
     private fun runG4KnsdkPoiProbe() {
@@ -838,6 +929,7 @@ class MainActivity : AppCompatActivity(),
                     showCanvasPlaceholder("KAKAO SDK\n인증 실패\n$code")
                 } else {
                     sdkInitialized = true
+                    activeGuidanceObservation.onSdkReinitialized()
                     attachNavigationViewSafely()
                 }
             }
@@ -2701,6 +2793,7 @@ class MainActivity : AppCompatActivity(),
             view.guideCancel()
         }.onSuccess {
             safeDrivingAfterCancel = true
+            activeGuidanceObservation.onGuidanceEnded("APP_GUIDANCE_CANCEL")
             resetGuidanceState("PHASE2 · 길안내 종료됨 · 안전운행 모드")
         }.onFailure { error ->
             statusView.text = "PHASE2 · 길안내 종료 실패"
@@ -2873,6 +2966,10 @@ class MainActivity : AppCompatActivity(),
         )
 
         activeDestinationName = destinationName
+        activeGuidanceObservation.recordLaunchManifest(
+            goal = copyPoiObservation(goalPoi),
+            orderedStops = viaPois?.map(::copyPoiObservation) ?: emptyList(),
+        )
         guidanceActive = false
         updateInteractionState()
         val selectedRoutePriority = currentRoutePriority
@@ -2898,6 +2995,7 @@ class MainActivity : AppCompatActivity(),
                         statusView.text = "경로 생성 실패 · $code"
                         locationView.text = message
                         guidanceActive = false
+                        activeGuidanceObservation.clearPendingLaunch()
                         updateInteractionState()
                     }
                     return@makeTripWithStart
@@ -2914,6 +3012,7 @@ class MainActivity : AppCompatActivity(),
                             statusView.text = "경로 요청 실패 · $code"
                             locationView.text = message
                             guidanceActive = false
+                            activeGuidanceObservation.clearPendingLaunch()
                             updateInteractionState()
                             return@runOnUiThread
                         }
@@ -2923,6 +3022,7 @@ class MainActivity : AppCompatActivity(),
                             statusView.text = "길안내 시작 실패"
                             locationView.text = "KNGuidance를 가져오지 못했습니다."
                             guidanceActive = false
+                            activeGuidanceObservation.clearPendingLaunch()
                             updateInteractionState()
                             return@runOnUiThread
                         }
@@ -2974,6 +3074,7 @@ class MainActivity : AppCompatActivity(),
                             safeDrivingAfterCancel = false
                         }.onFailure { error ->
                             guidanceActive = false
+                            activeGuidanceObservation.clearPendingLaunch()
                             guideButton.text = "회귀 테스트 길안내 · 강남역"
                             activeDestinationName = null
                             statusView.text = "PHASE2 · 새 길안내 시작 실패"
@@ -2989,29 +3090,38 @@ class MainActivity : AppCompatActivity(),
 
     override fun guidanceGuideStarted(guidance: KNGuidance) {
         naviView?.guidanceGuideStarted(guidance)
+        activeGuidanceObservation.onGuidanceStarted()
         statusView.text = "PHASE2 · 실제 길안내 시작됨 · " + (activeDestinationName ?: "목적지")
     }
 
     override fun guidanceCheckingRouteChange(guidance: KNGuidance) {
-        naviView?.guidanceCheckingRouteChange(guidance)
+        activeGuidanceCallbackBridge.routeEvent("ROUTE_CHECK_BEGIN") {
+            naviView?.guidanceCheckingRouteChange(guidance)
+        }
         statusView.text = "PHASE2 · 경로 재탐색 확인 중"
         Log.i(TAG, "Guidance checking route change")
     }
 
     override fun guidanceRouteUnchanged(guidance: KNGuidance) {
-        naviView?.guidanceRouteUnchanged(guidance)
+        activeGuidanceCallbackBridge.routeEvent("ROUTE_CHECK_UNCHANGED") {
+            naviView?.guidanceRouteUnchanged(guidance)
+        }
         statusView.text = "PHASE2 · 기존 경로 유지"
         Log.i(TAG, "Guidance route unchanged")
     }
 
     override fun guidanceRouteUnchangedWithError(guidance: KNGuidance, error: KNError) {
-        naviView?.guidanceRouteUnchangedWithError(guidance, error)
+        activeGuidanceCallbackBridge.routeEvent("ROUTE_CHECK_ERROR") {
+            naviView?.guidanceRouteUnchangedWithError(guidance, error)
+        }
         statusView.text = "PHASE2 · 경로 재탐색 실패 · " + error.code
         Log.w(TAG, "Guidance route unchanged with error code=" + error.code + " message=" + error.msg)
     }
 
     override fun guidanceOutOfRoute(guidance: KNGuidance) {
-        naviView?.guidanceOutOfRoute(guidance)
+        activeGuidanceCallbackBridge.routeEvent("OUT_OF_ROUTE") {
+            naviView?.guidanceOutOfRoute(guidance)
+        }
         statusView.text = "PHASE2 · 경로 이탈 감지 · 재탐색 대기"
         Log.i(TAG, "Guidance out of route")
     }
@@ -3024,7 +3134,9 @@ class MainActivity : AppCompatActivity(),
         toLocation: KNLocation,
         changeReason: KNGuideRouteChangeReason,
     ) {
-        naviView?.guidanceRouteChanged(guidance)
+        activeGuidanceCallbackBridge.routeEvent("ROUTE_CHANGED") {
+            naviView?.guidanceRouteChanged(guidance)
+        }
         statusView.text = "PHASE2 · 경로 재탐색 적용됨"
         Log.i(TAG, "Guidance route changed reason=" + changeReason)
     }
@@ -3033,11 +3145,14 @@ class MainActivity : AppCompatActivity(),
         guidance: KNGuidance,
         route: KNRoute?,
     ) {
-        naviView?.guidanceDidUpdateIndoorRoute(guidance, route)
+        activeGuidanceCallbackBridge.routeEvent("INDOOR_ROUTE_UPDATED") {
+            naviView?.guidanceDidUpdateIndoorRoute(guidance, route)
+        }
     }
 
     override fun guidanceGuideEnded(guidance: KNGuidance) {
         naviView?.guidanceGuideEnded(guidance)
+        activeGuidanceObservation.onGuidanceEnded()
         resetGuidanceState("PHASE2 · 길안내 종료")
     }
 
@@ -3046,21 +3161,27 @@ class MainActivity : AppCompatActivity(),
         routes: List<KNRoute>,
         multiRouteInfo: KNMultiRouteInfo?,
     ) {
-        naviView?.guidanceDidUpdateRoutes(guidance, routes, multiRouteInfo)
+        activeGuidanceCallbackBridge.routeEvent("ROUTES_UPDATED") {
+            naviView?.guidanceDidUpdateRoutes(guidance, routes, multiRouteInfo)
+        }
     }
 
     override fun guidanceDidUpdateLocation(
         guidance: KNGuidance,
         locationGuide: KNGuide_Location,
     ) {
-        naviView?.guidanceDidUpdateLocation(guidance, locationGuide)
+        activeGuidanceCallbackBridge.locationEvent(copyLocationObservation(locationGuide)) {
+            naviView?.guidanceDidUpdateLocation(guidance, locationGuide)
+        }
     }
 
     override fun guidanceDidUpdateRouteGuide(
         guidance: KNGuidance,
         routeGuide: KNGuide_Route,
     ) {
-        naviView?.guidanceDidUpdateRouteGuide(guidance, routeGuide)
+        activeGuidanceCallbackBridge.progressEvent {
+            naviView?.guidanceDidUpdateRouteGuide(guidance, routeGuide)
+        }
     }
 
     override fun guidanceDidUpdateSafetyGuide(
@@ -3147,6 +3268,7 @@ class MainActivity : AppCompatActivity(),
         private const val TEST_GOAL_KATEC_Y = 544415
         private val TEST_ROUTE_PRIORITY = KNRoutePriority.KNRoutePriority_Recommand
         private const val TEST_AVOID_OPTIONS = 0
+        private const val KNSDK_PINNED_VERSION = "1.12.8-hotfix02"
         private const val MAX_SEARCH_RESULTS = 5
         private const val G4_SAMPLE_KATEC_X = 314872
         private const val G4_SAMPLE_KATEC_Y = 544012
