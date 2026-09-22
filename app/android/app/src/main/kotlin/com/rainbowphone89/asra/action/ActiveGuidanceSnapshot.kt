@@ -20,8 +20,8 @@ data class ActiveGuidanceLocationObservation(
     val rawPresent: Boolean,
     val matchedPresent: Boolean,
     val primaryRoutePresent: Boolean,
-    val primaryKatecX: Float?,
-    val primaryKatecY: Float?,
+    val primaryKatecX: Double?,
+    val primaryKatecY: Double?,
     val roadContextPresent: Boolean,
 )
 

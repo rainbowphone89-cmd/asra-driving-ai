@@ -9,7 +9,7 @@ import org.junit.Test
 
 class ActiveGuidanceSnapshotTest {
     private val goal = ActiveGuidancePoiObservation(100, 200, "goal", "G")
-    private val location = ActiveGuidanceLocationObservation(true, true, true, 10f, 20f, true)
+    private val location = ActiveGuidanceLocationObservation(true, true, true, 10.0, 20.0, true)
 
     private fun sdk(
         trip: Boolean = true,
@@ -88,7 +88,7 @@ class ActiveGuidanceSnapshotTest {
     @Test fun counterChangeInsideCaptureRejectsBracket() {
         val state = activeState()
         val result = state.capture {
-            state.onLocation(location.copy(primaryKatecX = 11f))
+            state.onLocation(location.copy(primaryKatecX = 11.0))
             sdk()
         }
         assertEquals("INVALIDATED_DURING_CAPTURE", result.status)
