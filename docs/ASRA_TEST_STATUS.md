@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## D-095 offline route-configuration reconstruction — SOURCE / TEST / CI PASS (bounded), 2026-09-22
+
+Implementation head: `437c909fc2e15b65475b1ee52fe07ac1c704bc2a`. [Focused provenance](PHASE_5_G6_D095_ROUTE_CONFIGURATION_RECONSTRUCTION_PROVENANCE.md).
+
+Implemented only copied scalar/read-state configuration → NEW real pinned KNRouteConfiguration/nested objects → exact supported getter round-trip, or fail-closed rejection. Required top-level fields must be VALUE; all top/nested enums use unique exact pinned tokens; nullable freight/preferred parents require consistent absent children; autonomous is required; preferred extra preserves null/empty/nonempty. useMultiRoute/priority/avoid are copied evidence only, with no trip/request use.
+
+Focused real-SDK D-095 suite: **26 PASS / 0 FAIL**. D-093 regressions: **16 PASS / 0 FAIL**. D-094 regressions: **15 PASS / 0 FAIL**. Observer regressions: **21 PASS / 0 FAIL**. Static forbidden KNTrip/planning/guidance/search/provider/Opinet/waypoint/Fuel-call check: **0 matches**.
+
+Initial GitHub Actions run [35712076661](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35712076661) **FAILED** on three expression-body early returns rejected by the repository Kotlin compiler. The block-body-only compatibility fix preserved focused 26/26 PASS. Corrected-head run [35712609309](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35712609309): **SUCCESS**; model contracts, Android unit contracts, automatic debug compilation and artifact upload PASS. Artifact `ASRA-debug-v0.5.21`, ID `10688100336`, 48,500,790 bytes, digest `sha256:c7227521c3cf4741e275fefdd440d23ebf6325d053bdb9630b0b5da16bcdde86`, is a workflow by-product only. No version bump, local APK, install, physical test, provider/route call, active mutation or Fuel activation occurred.
+
+Version remains 0.5.21/code50. This closes only offline supported configuration reconstruction. Server-effective options, S, request generation, B/V planning, same-context interpretation and execution remain OPEN/UNKNOWN. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF.
+
 ## D-094 offline primary-route O conversion — SOURCE / TEST / CI PASS (bounded), 2026-09-22
 
 Implementation head: `056d8ab58c11ffaa5583c06e0e66e683c56ba9e4`. [Focused provenance](PHASE_5_G6_D094_ORIGIN_CONVERSION_PROVENANCE.md).

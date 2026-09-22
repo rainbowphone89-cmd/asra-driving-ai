@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-094 offline primary-route O conversion PASS bounded; offline route-configuration reconstruction next, 2026-09-22
+## Current authoritative handoff — D-095 offline route-configuration reconstruction PASS bounded; qualified-S admission audit next, 2026-09-22
+
+Implementation head `437c909fc2e15b65475b1ee52fe07ac1c704bc2a`; [source/test provenance](PHASE_5_G6_D095_ROUTE_CONFIGURATION_RECONSTRUCTION_PROVENANCE.md). Focused real pinned-config tests 26 PASS, D-093 regressions 16 PASS, D-094 regressions 15 PASS, observer regressions 21 PASS, zero-planning static check 0 matches and GitHub Actions run 35712609309 SUCCESS. Initial run 35712076661 exposed and was superseded by the recorded Kotlin block-body compatibility fix.
+
+The offline adapter consumes only copied configuration scalar/read states. It requires all top-level constructor inputs, exact unique pinned enum mapping and a required true autonomous presence. Nullable freight/preferred parents admit SDK_NULL only with consistently SDK_NULL children; present parents require exact constructor children. It constructs a NEW KNRouteConfiguration and NEW present nested objects and requires exact supported getter round-trip. Constructor/getter errors and any mismatch reject. useMultiRoute/priority/avoid remain copied request-binding evidence only and are never attached to KNTrip or a route call.
+
+This proves only supported configuration reconstruction mechanics. It does not prove server-effective defaults/overrides, effective context, same-context planning, SDK atomicity or execution readiness. makeTripWithStart's fourth nullable String remains csId, not configuration. No D/O behavior change, S/B/V implementation, UI/observer/planner wiring, route/provider call, version bump, local APK or physical test occurred. Version remains 0.5.21/code50.
+
+Preserve D-079/D-083/D-084/D-088/D-091 bounded physical PASS, D-086/D-089 source/CI, D-087/D-090 artifact and D-093/D-094/D-095 bounded offline PASS. Null stops globally UNKNOWN; atomicity UNPROVEN; heading/time/accuracy/effective context UNKNOWN. Active remaining values remain independent diagnostics; fresh B is not the active baseline.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — perform one post-D-095 qualified-S admission design/evidence audit only. Reconcile D-074/D-077/D-079 and D-091..D-095 without reopening bounded PASS; inspect current Fuel provider-native station/entrance evidence and contracts; define the exact minimum copied scalar projection, station identity, entrance-target association, provenance, freshness/validity and fail-closed reconstruction/admission rules for S; determine whether an existing historical fixture can support test-only offline admission or whether new provider evidence is the earliest blocker; and select exactly one next implementation/evidence slice. No Android/backend implementation, provider call/contact, Opinet call, AWS/secret action, KNTrip/B/V planning, APK/physical work, guidance mutation or Fuel activation. Update only necessary audit/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER → PHASE MODEL PLAN → this handoff → D-092 audit §§7/10/13 → D-095 provenance → D-079 provenance → D-077/D-074 provider evidence → FUEL_DETOUR_CONTRACT → OPERATING_AVAILABILITY_CONTRACT → CLOUD_PROVIDER_CONTRACT → DECISIONS → TEST_STATUS → current station/evidence models.
+
+Exactly one active task. All successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-094 offline primary-route O conversion PASS bounded; offline route-configuration reconstruction next, 2026-09-22
 
 Implementation head `056d8ab58c11ffaa5583c06e0e66e683c56ba9e4`; [source/test provenance](PHASE_5_G6_D094_ORIGIN_CONVERSION_PROVENANCE.md). Focused O conversion tests 15 PASS, preserved D-093 reconstruction tests 16 PASS, observer regressions 21 PASS, zero-planning static check 0 matches, and GitHub Actions run 35709188294 SUCCESS.
 
@@ -12,7 +32,7 @@ Preserve D-079/D-083/D-084/D-088/D-091 bounded physical PASS, D-086/D-089 source
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical next task (superseded) — Work only
 
 **GPT-5.6 Sol — Medium reasoning — implement and verify only the offline full route-configuration reconstruction/admission adapter frozen by D-092 §6: consume copied configuration scalars/read states only; require every top-level and required autonomous field VALUE, preserve nullable freight/preferred parents only with consistent child states, uniquely map pinned typed enums without defaults, rebuild a NEW KNRouteConfiguration with independent NEW nested objects, and require exact supported getter projection round-trip. Keep useMultiRoute and priority/avoid as copied request-binding evidence only—no KNTrip, route call or planner/UI/observer wiring. Add focused pinned-SDK constructor/null/enum/boundary/independence/fail-closed tests and sanitized diagnostic output; no D/O changes, S/B/V work, APK/version/physical/provider work or Fuel activation. Update necessary provenance/status/handoff docs, commit and STOP.**
 
