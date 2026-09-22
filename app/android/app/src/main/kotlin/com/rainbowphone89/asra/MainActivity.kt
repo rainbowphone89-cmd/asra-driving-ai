@@ -58,10 +58,17 @@ import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.action.EmptyFuelReachabilityPolicyRegistry
 import com.rainbowphone89.asra.action.ActiveGuidanceLocationObservation
+import com.rainbowphone89.asra.action.ActiveGuidanceConfigurationObservation
 import com.rainbowphone89.asra.action.ActiveGuidanceObservationState
 import com.rainbowphone89.asra.action.ActiveGuidancePoiObservation
+import com.rainbowphone89.asra.action.ActiveGuidanceRead
+import com.rainbowphone89.asra.action.ActiveGuidanceReadState
 import com.rainbowphone89.asra.action.ActiveGuidanceReadOnlyCallbackBridge
+import com.rainbowphone89.asra.action.ActiveGuidanceRemainingObservation
+import com.rainbowphone89.asra.action.ActiveGuidanceRequestedRouteOptions
+import com.rainbowphone89.asra.action.ActiveGuidanceRouteConfigurationProjection
 import com.rainbowphone89.asra.action.ActiveGuidanceSdkObservation
+import com.rainbowphone89.asra.action.ActiveGuidanceTargetExtensionState
 import com.rainbowphone89.asra.action.FuelContinuityState
 import com.rainbowphone89.asra.action.FuelInputEvidenceGate
 import com.rainbowphone89.asra.action.FuelInputSession
@@ -419,59 +426,197 @@ class MainActivity : AppCompatActivity(),
             return ActiveGuidanceSdkObservation(
                 guidanceStateAvailable = false,
                 tripPresent = false,
+                tripReadState = ActiveGuidanceReadState.SDK_NULL,
                 tripLocalReference = null,
-                goal = null,
-                vias = null,
-                passedVias = null,
+                goal = ActiveGuidanceRead.sdkNull(),
+                vias = ActiveGuidanceRead.sdkNull(),
+                passedVias = ActiveGuidanceRead.sdkNull(),
                 routePresent = false,
                 routeLocalReference = null,
                 routeKeyPresent = false,
-                routePriority = null,
-                routeAvoidOptions = null,
-                location = null,
+                configuration = emptyActiveGuidanceConfiguration(),
+                remainDist = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.SDK_NULL),
+                remainTime = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.SDK_NULL),
             )
         }
 
-        val trip = runCatching { guidance.trip }.getOrNull()
-        val route = runCatching { guidance.routesOnGuide?.firstOrNull() as? KNRoute }.getOrNull()
-        val vias = runCatching { trip?.vias?.map(::copyPoiObservation) }.getOrNull()
-        val passedVias = runCatching { trip?.passedVias()?.map(::copyPoiObservation) }.getOrNull()
+        val tripRead = readSdkNullable { guidance.trip }
+        val trip = tripRead.value
+        val routeRead = readSdkNullable { guidance.routesOnGuide?.firstOrNull() }
+        val route = routeRead.value
 
         return ActiveGuidanceSdkObservation(
             guidanceStateAvailable = runCatching { guidance.guideState }.isSuccess,
             tripPresent = trip != null,
+            tripReadState = tripRead.state,
             tripLocalReference = trip,
-            goal = runCatching { trip?.goal?.let(::copyPoiObservation) }.getOrNull(),
-            vias = vias,
-            passedVias = passedVias,
+            goal = readSdkNullable { trip?.goal?.let(::copyPoiObservation) },
+            vias = readSdkNullable { trip?.vias?.map(::copyPoiObservation) },
+            passedVias = readSdkNullable { trip?.passedVias()?.map(::copyPoiObservation) },
             routePresent = route != null,
             routeLocalReference = route,
             routeKeyPresent = runCatching { !route?.drkey.isNullOrBlank() }.getOrDefault(false),
-            routePriority = runCatching { route?.priority?.toString() }.getOrNull(),
-            routeAvoidOptions = runCatching { route?.avoidOptions }.getOrNull(),
-            location = null,
+            configuration = copyActiveGuidanceConfiguration(trip, route),
+            remainDist = readRemainingDiagnostic { trip?.remainDist() },
+            remainTime = readRemainingDiagnostic { trip?.remainTime() },
         )
     }
 
     private fun copyPoiObservation(poi: KNPOI): ActiveGuidancePoiObservation =
-        ActiveGuidancePoiObservation(
-            katecX = poi.pos.x.toInt(),
-            katecY = poi.pos.y.toInt(),
-            poiId = poi.poiId?.toString()?.takeIf { it.isNotBlank() },
-            rpFlag = poi.rpFlag?.toString()?.takeIf { it.isNotBlank() },
-        )
+        readSdkNullable { poi.pos }.let { position ->
+            ActiveGuidancePoiObservation(
+                katecX = position.mapValue { it.x },
+                katecY = position.mapValue { it.y },
+                poiId = readSdkNullable { poi.poiId },
+                rpFlag = readSdkNullable { poi.rpFlag },
+                linkFilterType = readSdkValue { poi.linkFilterType.toString() },
+                destinationType = readSdkValue { poi.destinationType.toString() },
+                indoorInfoState = try {
+                    if (poi.indoorInfo == null) {
+                        ActiveGuidanceTargetExtensionState.SDK_NULL
+                    } else {
+                        ActiveGuidanceTargetExtensionState.VALUE_PRESENT_UNSUPPORTED
+                    }
+                } catch (_: Throwable) {
+                    ActiveGuidanceTargetExtensionState.READ_ERROR
+                },
+            )
+        }
 
     private fun copyLocationObservation(locationGuide: KNGuide_Location): ActiveGuidanceLocationObservation {
-        val primary = runCatching { locationGuide.locationForPrimaryRoute }.getOrNull()
+        val primary = readSdkNullable { locationGuide.locationForPrimaryRoute }
+        val position = when (primary.state) {
+            ActiveGuidanceReadState.VALUE -> readSdkNullable { primary.value?.pos }
+            ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+            ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+            ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+        }
         return ActiveGuidanceLocationObservation(
-            rawPresent = runCatching { locationGuide.gpsOrigin }.isSuccess,
-            matchedPresent = runCatching { locationGuide.gpsMatched }.isSuccess,
-            primaryRoutePresent = primary != null,
-            primaryKatecX = primary?.pos?.x,
-            primaryKatecY = primary?.pos?.y,
-            roadContextPresent = primary != null,
+            rawPresent = readSdkNullable { locationGuide.gpsOrigin }.state == ActiveGuidanceReadState.VALUE,
+            matchedPresent = readSdkNullable { locationGuide.gpsMatched }.state == ActiveGuidanceReadState.VALUE,
+            primaryRoutePresent = primary.state == ActiveGuidanceReadState.VALUE,
+            primaryKatecX = position.mapValue { it.x },
+            primaryKatecY = position.mapValue { it.y },
+            roadContextPresent = primary.state == ActiveGuidanceReadState.VALUE,
         )
     }
+
+    private fun copyActiveGuidanceConfiguration(
+        trip: com.kakaomobility.knsdk.trip.kntrip.KNTrip?,
+        route: KNRoute?,
+    ): ActiveGuidanceConfigurationObservation {
+        val routeConfiguration = readSdkNullable { trip?.routeConfig }
+        val projection = when (routeConfiguration.state) {
+            ActiveGuidanceReadState.VALUE -> {
+                val config = routeConfiguration.value!!
+                val freight = readSdkNullable { config.freightOption }
+                val autonomous = readSdkNullable { config.autonomousDrivingOption }
+                val preferred = readSdkNullable { config.preferredRouteOption }
+                ActiveGuidanceRead.value(
+                    ActiveGuidanceRouteConfigurationProjection(
+                        carType = readSdkValue { config.carType.toString() },
+                        fuel = readSdkValue { config.fuel.toString() },
+                        useHipass = readSdkValue { config.useHipass },
+                        usage = readSdkValue { config.usage.toString() },
+                        carWidth = readSdkValue { config.carWidth },
+                        carHeight = readSdkValue { config.carHeight },
+                        carLength = readSdkValue { config.carLength },
+                        carWeight = readSdkValue { config.carWeight },
+                        freightOption = freight.presenceRead(),
+                        freightAvoidUTurn = freight.flatMapValue { readSdkValue { it.avoidUTurn } },
+                        freightAvoidLaneCnt = freight.flatMapValue { readSdkValue { it.avoidLaneCnt } },
+                        freightAvoidWaterProtection =
+                            freight.flatMapValue { readSdkValue { it.avoidWaterProtection } },
+                        freightAvoidCityRestriction =
+                            freight.flatMapValue { readSdkValue { it.avoidCityRestriction.toString() } },
+                        autonomousDrivingOption = autonomous.presenceRead(),
+                        autonomousUseAutonomousDrivingLink =
+                            autonomous.flatMapValue { readSdkValue { it.useAutonomousDrivingLink } },
+                        autonomousOddId = autonomous.flatMapValue { readSdkValue { it.oddId } },
+                        preferredRouteOption = preferred.presenceRead(),
+                        preferredPredefinedOptionType =
+                            preferred.flatMapValue { readSdkValue { it.predefinedOptionType.toString() } },
+                        preferredPredefinedOptionExtra =
+                            preferred.flatMapValue { readSdkNullable { it.predefinedOptionExtra } },
+                    ),
+                )
+            }
+            ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+            ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+            ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+        }
+        return ActiveGuidanceConfigurationObservation(
+            routeConfiguration = projection,
+            useMultiRoute = if (trip == null) ActiveGuidanceRead.sdkNull() else readSdkValue { trip.useMultiRoute },
+            routePriority = readSdkNullable { route?.priority?.toString() },
+            routeAvoidOptions = readSdkNullable { route?.avoidOptions },
+        )
+    }
+
+    private fun emptyActiveGuidanceConfiguration() = ActiveGuidanceConfigurationObservation(
+        routeConfiguration = ActiveGuidanceRead.sdkNull(),
+        useMultiRoute = ActiveGuidanceRead.sdkNull(),
+        routePriority = ActiveGuidanceRead.sdkNull(),
+        routeAvoidOptions = ActiveGuidanceRead.sdkNull(),
+    )
+
+    private inline fun <T : Any> readSdkNullable(block: () -> T?): ActiveGuidanceRead<T> =
+        try {
+            block()?.let { ActiveGuidanceRead.value(it) } ?: ActiveGuidanceRead.sdkNull()
+        } catch (_: Throwable) {
+            ActiveGuidanceRead.readError()
+        }
+
+    private inline fun <T : Any> readSdkValue(block: () -> T): ActiveGuidanceRead<T> =
+        try {
+            ActiveGuidanceRead.value(block())
+        } catch (_: Throwable) {
+            ActiveGuidanceRead.readError()
+        }
+
+    private inline fun readRemainingDiagnostic(block: () -> Int?): ActiveGuidanceRemainingObservation =
+        try {
+            val value = block()
+            when {
+                value == null -> ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.SDK_NULL)
+                value < 0 -> ActiveGuidanceRemainingObservation(
+                    ActiveGuidanceReadState.UNSUPPORTED,
+                    unavailableReason = "NEGATIVE_VALUE",
+                )
+                else -> ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.VALUE, value)
+            }
+        } catch (_: Throwable) {
+            ActiveGuidanceRemainingObservation(
+                ActiveGuidanceReadState.READ_ERROR,
+                unavailableReason = "GETTER_ERROR",
+            )
+        }
+
+    private fun <T : Any, R : Any> ActiveGuidanceRead<T>.mapValue(
+        transform: (T) -> R,
+    ): ActiveGuidanceRead<R> = when (state) {
+        ActiveGuidanceReadState.VALUE -> readSdkValue { transform(value!!) }
+        ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+        ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+        ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+    }
+
+    private fun <T : Any, R : Any> ActiveGuidanceRead<T>.flatMapValue(
+        transform: (T) -> ActiveGuidanceRead<R>,
+    ): ActiveGuidanceRead<R> = when (state) {
+        ActiveGuidanceReadState.VALUE -> transform(value!!)
+        ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+        ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+        ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+    }
+
+    private fun <T : Any> ActiveGuidanceRead<T>.presenceRead(): ActiveGuidanceRead<Boolean> =
+        when (state) {
+            ActiveGuidanceReadState.VALUE -> ActiveGuidanceRead.value(true)
+            ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+            ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+            ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+        }
 
     private fun runG4KnsdkPoiProbe() {
         if (!sdkInitialized) {
@@ -2966,14 +3111,18 @@ class MainActivity : AppCompatActivity(),
         )
 
         activeDestinationName = destinationName
+        val selectedRoutePriority = currentRoutePriority
+        val selectedRoutePriorityLabel = routePriorityLabel(selectedRoutePriority)
         val launchGeneration = activeGuidanceObservation.beginLaunch(
             goal = copyPoiObservation(goalPoi),
             orderedStops = viaPois?.map(::copyPoiObservation) ?: emptyList(),
+            requestedRouteOptions = ActiveGuidanceRequestedRouteOptions(
+                routePriority = selectedRoutePriority.toString(),
+                routeAvoidOptions = TEST_AVOID_OPTIONS,
+            ),
         )
         guidanceActive = false
         updateInteractionState()
-        val selectedRoutePriority = currentRoutePriority
-        val selectedRoutePriorityLabel = routePriorityLabel(selectedRoutePriority)
 
         statusView.text = if (waypointName != null) {
             "PHASE2 · " + selectedRoutePriorityLabel + " · 경유지 포함 경로 생성 중 · " + waypointName + " → " + destinationName
@@ -3104,10 +3253,14 @@ class MainActivity : AppCompatActivity(),
 
     override fun guidanceGuideStarted(guidance: KNGuidance) {
         naviView?.guidanceGuideStarted(guidance)
-        val trip = runCatching { guidance.trip }.getOrNull()
-        val goal = runCatching { trip?.goal?.let(::copyPoiObservation) }.getOrNull()
-        val vias = runCatching { trip?.vias?.map(::copyPoiObservation) }.getOrNull()
-        if (!activeGuidanceObservation.onGuidanceStarted(trip, goal, vias)) {
+        val observation = readActiveGuidanceObservation(guidance)
+        if (!activeGuidanceObservation.onGuidanceStarted(
+                observation.tripLocalReference,
+                observation.goal,
+                observation.vias,
+                observation.configuration,
+            )
+        ) {
             Log.w(TAG, "Guidance start was not associated with the current app-local launch generation")
             return
         }
