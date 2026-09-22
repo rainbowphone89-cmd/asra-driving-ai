@@ -1,5 +1,31 @@
 # ASRA TEST STATUS
 
+## D-073 local-key v0.5.16 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL FUEL AROUND PROBE PENDING, 2026-09-22
+
+Local build:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2/v3 signing PASS;
+- output size 71,246,086 bytes;
+- Model Interpreter configured;
+- key values not printed.
+
+Verified APK:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.16`;
+- versionCode `45`;
+- SHA-256 `8438ecad7906e0171fefeb6a24406feeba79488d3c001b6f31c2a8bd33539085`;
+- signer cert SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- Fuel-around diagnostic markers present.
+
+idsig SHA-256:
+`53b0c75c2de3a7c726c4419ced9a6b2e9cfe263c2cb10ccf2bcd32aa77ff9d6f`.
+
+Physical Fuel-around output remains pending.
+
+Entrance verified = NO.
+Route authorized = NO.
+
 ## D-072 Android v0.5.16 diesel OilSt around-search probe — CI PASS / PHYSICAL PENDING, 2026-09-22
 
 Implemented KNSDK Fuel-specific `reqPoiSearchAround` diagnostic:
