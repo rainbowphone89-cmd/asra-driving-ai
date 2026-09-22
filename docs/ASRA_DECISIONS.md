@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-084 — 2026-09-22 — Post-stop location callbacks cannot resurrect active guidance
+
+Physical v0.5.19 evidence after the user ends ordinary guidance shows `BLOCKED_NO_ACTIVE_GUIDANCE`, no current trip/goal/route, and zero observer mutation calls.
+
+Raw/matched location observations may still be present after guidance ends while primary-route location and road-context evidence are absent. Therefore raw/matched location presence alone must never re-establish active-trip authority, session continuity, route lineage or snapshot readiness.
+
+Accept the post-stop observer rejection as bounded fail-closed PASS. Preserve `guidance_start_observed=false` plus current trip/route requirements as stronger blockers than cached/recent location observations.
+
+This does not close G6-ACTIVE or G6-EXEC. Before moving from observation to any active-trip route comparison implementation, run one Astra Medium design/evidence audit against D-080 through D-084 and the current v0.5.19 code to select the next smallest justified G6 slice.
+
 ## D-083 — 2026-09-22 — Accept bounded stationary active-guidance readout; verify fail-closed after user stop next
 
 Physical v0.5.19 demonstrates that the D-080 observer can read one already-running ordinary no-waypoint guidance session on-device with a stable observed bracket, launch-goal equality, route/location presence, zero observer mutation calls and Fuel execution OFF.
