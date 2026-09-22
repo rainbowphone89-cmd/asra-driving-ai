@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-059 — 2026-09-22 — Bridge Fuel identity through KNSDK-native POI evidence, not Local-ID injection
+
+After REST point-correction returned no entrance/parking correction for the bounded sample facility, use KNSDK's own `reqSearch/reqPoiDetail/reqPoiSearchAround` surfaces to obtain SDK-native POI identity/arrival metadata.
+
+Do not copy Kakao Local REST `place.id` into `KNPOI.poiId` without proof.
+
+Android v0.5.12 adds a bounded KNSDK POI diagnostic only. It searches the known sample place through KNSDK and exposes allow-listed public ID/name/address/coordinate/rp-related getters for evidence collection. Navigation execution remains OFF.
+
+CI run `35672953026` passed 479 backend tests, Android unit/compile, debug APK build and artifact upload. Physical result is still required before any KNSDK POI/rpFlag bridge decision.
+
 ## D-058 — 2026-09-22 — Do not map Kakao Local place ID into KNSDK poiId without namespace proof
 
 For the bounded sample station, both `building_entrance` and `parking` point-correction requests returned `correction_result=none`; no explicit corrected entrance point is available from that REST path.
