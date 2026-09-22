@@ -1,6 +1,6 @@
 # ASRA V1 — PHASE & MODEL EXECUTION PLAN
 
-Version: 1.3
+Version: 1.4
 Platforms: Android + iOS (Android-first implementation sequence)
 
 ## MODEL POLICY
@@ -30,14 +30,26 @@ iOS Phase2 parity is deferred to the iOS catch-up track; final dual-platform clo
 
 ## PHASE 3
 Astra Medium design + Sol Medium implementation.
-Microphone, speech input, TTS, interruption, audio session, latency, navigation-audio priority.
-Android-track gate: voice command works on Android with physical-device evidence.
+Microphone, speech input, conversational TTS, interruption, barge-in, audio session, latency, navigation-audio priority.
+
+Voice foundation requirements:
+- natural conversational Korean voice path rather than legacy robotic phrase stitching for ordinary dialogue;
+- driver speech can interrupt noncritical ASRA speech promptly;
+- navigation safety audio wins priority;
+- interruption/resume state is explicit and testable;
+- latency/prosody metrics are recorded for later Phase 8 quality gates.
+
+Android-track gate: voice command works on Android with physical-device evidence, including interruption/barge-in behavior.
 iOS audio/session parity is deferred to the iOS catch-up track.
 
 ## PHASE 4
 Astra Medium design + Sol Medium implementation.
 Natural language → safe Action Schema. Test standard Korean, slang, profanity, dialect, hesitation, addresses, incomplete place names, contextual phrases.
 Never execute free-form model output directly.
+
+Add structured correction capture for interpretation failures:
+original interpretation → user rejection/correction → corrected structured intent/action candidate → accepted/rejected outcome.
+Corrections may inform session/user retrieval, but never bypass Action Schema validation.
 
 ## PHASE 5
 Astra Medium design + Sol Medium implementation.
@@ -50,18 +62,58 @@ iOS scenario parity is deferred to the iOS catch-up track.
 Astra Medium design + Sol Medium implementation.
 General AI conversation, current news, market info, web-backed answers, short driving-friendly speech, navigation interruption/resume.
 
+Add conversational adaptation:
+- session-level correction memory;
+- bounded user-specific preference/correction memory with user controls;
+- retrieval of validated prior correction patterns;
+- contextual follow-up and clarification;
+- natural conversational TTS behavior with barge-in and clean resume/abandon semantics.
+
+Phase 6 does not directly retrain foundation-model weights online.
+
 ## PHASE 7
 Astra Medium + Astra High audit once + Sol Medium implementation.
 LOCAL/Luna/Terra/Sol/Astra router; accuracy/latency/cost fallback; cost ledger; budget guardrails; driver/day/month cost.
 
+Build the ASRA Learning/Data Flywheel:
+- correction-event schema and provenance;
+- de-identification/minimization pipeline;
+- user-vs-global learning separation;
+- candidate-pattern retrieval store;
+- failure taxonomy and evaluation datasets;
+- promotion/version/rollback rules;
+- poisoning/contradiction/low-confidence guards;
+- model/router/tool/prompt performance attribution.
+
+Fine-tuning is optional and must never be the only learning mechanism.
+
 ## PHASE 8
 Astra Medium analysis + Sol Medium fixes.
 Android-first: complete Android real-driving QA first on Windows → physical Android device, including at least 100 real voice-command scenarios.
+
+QA must include:
+- naturalness of conversational voice;
+- barge-in and interruption latency;
+- navigation-audio priority;
+- conversation resume after turn-by-turn interruption;
+- user correction/recovery scenarios where the first interpretation is wrong;
+- repeated/similar-query checks showing validated correction retrieval improves the next answer without weakening action safety;
+- regression checks preventing one correction from incorrectly generalizing.
+
 Then run the iOS catch-up/parity track through GitHub → Codemagic → TestFlight → iPhone, including corresponding iOS real-driving QA before Phase9.
 
 ## PHASE 9
 Astra Medium/High audit once + Sol Medium fixes.
 Freeze scope, crash/recovery, privacy, cost guardrails, telemetry, Android/iOS parity, documentation and HANDOFF.
+
+V1 freeze also audits:
+- conversational voice quality gates;
+- correction-memory behavior and user controls;
+- learning-data retention/deletion/provenance;
+- separation of personal memory from de-identified/global learning;
+- reproducible evaluation of promoted correction patterns;
+- confirmation that learning cannot bypass navigation safety contracts.
+
 Output: ASRA_V1_RELEASE_CANDIDATE_REPORT.md.
 
 ## CONTINUITY
