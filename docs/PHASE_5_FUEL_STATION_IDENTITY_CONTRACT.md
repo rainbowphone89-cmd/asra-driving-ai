@@ -1,5 +1,84 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-074 — physical KNSDK Fuel-specific around search returns explicit entrance guide point, 2026-09-22
+
+Physical v0.5.16 `reqPoiSearchAround` probe completed successfully on the credentialed Android test device.
+
+Probe mode:
+- `AROUND_DIESEL_OILST`
+- category = OilSt (10)
+- fuel = Diesel
+- fixed non-user sample KATEC area
+- execution OFF
+
+### Physical result
+
+Observed provider result:
+- class = `com.kakaomobility.knsdk.api.objects.KNPoiSearchAroundResult`
+- `status=SUCCESS`
+- `around_status=EXACT_MATCH`
+- current returned item count = 30
+- `around_end=false`
+- exact sample match count = 1
+- name = `서광주유소`
+- lot address = `서울 강남구 역삼동 834-47`
+- road address = `서울 강남구 역삼로 142`
+- `around_poi_id=16471499`
+- facility/POI KATEC = `314873,544012`
+- guide count = 1
+- guide 0 name = `입구`
+- guide 0 KATEC = `314863,544022`
+- guide 0 RPFlag = empty
+- converted KNPOI KATEC = `314863,544022`
+- converted KNPOI poiId = `16471499`
+- converted KNPOI RPFlag = empty
+- converted KNPOI link filter = `KNPOILinkFilterType_None`
+- `execution=OFF`
+
+### Critical evidence
+
+The Fuel-specific KNSDK result distinguishes:
+1. **facility POI point** = `314873,544012`
+2. **provider-declared entrance guide point** = `314863,544022`
+
+The matched item's own `toKNPOI()` output uses the entrance guide point, not the facility centroid:
+`KNPOI.pos == guide_0_katec == 314863,544022`.
+
+This is materially stronger than:
+- generic Local POI coordinates;
+- generic REST route snapping;
+- REST point-correction, which returned no entrance correction for this sample;
+- generic KNSDK keyword search, which had no guide/arrival metadata.
+
+### Bounded G4 entrance decision
+
+For the **single bounded sample station**, KNSDK has now provided explicit provider-native entrance evidence:
+- exact facility subject preserved;
+- fuel-specific station search;
+- unique exact facility match;
+- guide name explicitly `입구`;
+- dedicated entrance coordinate distinct from facility centroid;
+- converted KNPOI automatically targets that entrance coordinate;
+- same provider-native poiId is preserved.
+
+Therefore:
+
+- **Sample G4-ENTRY = CLOSED PASS (bounded sample only).**
+- **Sample SDK-native entrance target binding = CLOSED PASS.**
+
+This does **not** prove:
+- universal entrance availability for all stations;
+- ingress vs egress legality/direction;
+- one-way carriageway suitability;
+- temporary barriers/restrictions;
+- pump-lane accessibility;
+- production error tolerance;
+- final KNSDK route mutation/preservation.
+
+`rpFlag` being empty is not treated as a failure because the provider supplies an explicit named entrance guide and the converted KNPOI position is already bound to that guide coordinate. RPFlag remains unset and must not be synthesized.
+
+Global G4-ENTRY and G4-ROUTE remain OPEN until broader policy/coverage and route-target execution behavior are qualified.
+
 ## D-075 — v0.5.17 no-guidance KNSDK route-target preservation probe CI PASS, 2026-09-22
 
 D-074 physically established a provider-declared Fuel entrance guide for the bounded sample:
