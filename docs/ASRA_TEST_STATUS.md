@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## D-093 offline supported-D reconstruction — SOURCE / TEST / CI PASS (bounded), 2026-09-22
+
+Implementation head: `b5e87a2eb7f55eaf62508caa33ace63dcbff2a8f`. [Focused provenance](PHASE_5_G6_D093_SUPPORTED_D_RECONSTRUCTION_PROVENANCE.md).
+
+Implemented only a scalar-observation-to-new-KNPOI adapter with exact supported projection round-trip and conservative rejection. It has no UI/observer/planner wiring. rpFlag SDK_NULL is rejected because a separately executed real pinned constructor characterization confirms null returns `"*"`; empty, `"*"`, and other VALUE strings are admitted only after exact round-trip. poiId null/empty/value, every pinned link/destination enum value, indoor refusal, non-VALUE required fields, mismatch, source immutability, object/position independence and sanitized output are covered.
+
+Local real `1.12.8-hotfix02` KNPOI focused suite: **16 PASS / 0 FAIL**. Existing observer regressions: **21 PASS / 0 FAIL**. Static forbidden planning/search/guidance/provider/Fuel-call check: **0 matches**.
+
+GitHub Actions [35706612243](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35706612243): **SUCCESS**; model contracts, Android unit tests, automatic debug compilation and artifact upload PASS. The CI artifact is an unrelated workflow by-product, not local-key or physical evidence. No version bump, local APK, install, physical test, route/provider call, active mutation or Fuel activation occurred.
+
+Version remains 0.5.21/code50. This closes only offline supported-D reconstruction mechanics. Hidden arrival/link equivalence, O/config/S, planning and all execution qualifications remain OPEN. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF.
+
 ## D-092 post-D-091 pre-planning audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
 
 Reviewed exact main `960b0d72438a487f5ac2bdfb774437e242af5fbd`, v0.5.21 observer/navigation/tests and unchanged public pinned AAR. [Audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md) records source blobs, hashes, constructor evidence, all deferred planning contracts and the single immediate offline D-adapter slice.

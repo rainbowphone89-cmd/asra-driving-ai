@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-092 post-D-091 audit COMPLETE; offline D reconstruction admission next, 2026-09-22
+## Current authoritative handoff — D-093 offline supported-D reconstruction PASS bounded; offline O conversion next, 2026-09-22
+
+Implementation head `b5e87a2eb7f55eaf62508caa33ace63dcbff2a8f`; [source/test provenance](PHASE_5_G6_D093_SUPPORTED_D_RECONSTRUCTION_PROVENANCE.md). Focused real pinned-KNPOI tests 16 PASS, existing observer regressions 21 PASS, GitHub Actions run 35706612243 SUCCESS, zero-planning static check 0 matches.
+
+The adapter consumes only copied scalar target observations, creates an independent KNPOI, restores exact typed link/destination values and returns success only after full supported getter round-trip. Pinned constructor characterization confirms null rpFlag becomes `"*"`; source SDK_NULL is therefore rejected as `RPFLAG_NULL_NOT_ROUNDTRIPPABLE`, never normalized. Hidden arrival/link equivalence remains UNKNOWN.
+
+No UI/observer/planner wiring, KNTrip/route/search/provider call, active mutation, version bump, local APK or physical test occurred. Automatic CI debug output is not local-key/physical evidence. Version remains 0.5.21/code50.
+
+Preserve D-079/D-083/D-084/D-088/D-091 bounded physical PASS, D-086/D-089 source/CI and D-087/D-090 artifact PASS. Null stops globally UNKNOWN; atomicity UNPROVEN; heading/time/accuracy/effective context UNKNOWN. Active remaining values are independent diagnostics; fresh B is not the active baseline.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement and verify only the offline O-coordinate Double→Int conversion/admission adapter frozen by D-092 §5: consume copied finite primary-route KATEC doubles only; enforce closed Int bounds before and after explicit nearest/ties-to-even rounding, exact Int conversion and <=0.5-per-axis round-trip error; reject non-VALUE/non-finite/out-of-range input; add focused boundary tests and sanitized diagnostic output; no D/config/S/B/V/planner/UI/observer wiring, no route/provider call, APK/version/physical work or Fuel activation. Update necessary provenance/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER → PHASE MODEL PLAN → this handoff → D-092 audit §§5,10,13 → D-093 provenance → FUEL_DETOUR_CONTRACT → DECISIONS → TEST_STATUS → current scalar observation types/tests.
+
+Exactly one active task. All successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-092 post-D-091 audit COMPLETE; offline D reconstruction admission next, 2026-09-22
 
 Reviewed main `960b0d72438a487f5ac2bdfb774437e242af5fbd` matched exactly. [D-092 audit](PHASE_5_G6_POST_D091_SEPARATE_PLANNING_AUDIT.md) is documentation only; no runtime changes, tests, build, physical sample or route/provider call.
 
@@ -12,7 +32,7 @@ Preserve D-079/D-083/D-084/D-088/D-091 bounded physical PASS, D-086/D-089 source
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical next task (superseded) — Work only
 
 **GPT-5.6 Sol — Medium reasoning — implement and verify only the offline supported-D reconstruction/admission adapter in D-092 audit §11 against pinned KNSDK 1.12.8-hotfix02: preserve exact supported fields, reject non-reconstructible null RPFlag/required-field states, restore typed destination/link-filter values, require exact getter round-trip and independent objects, and run focused local constructor tests; no live observer/UI wiring, KNTrip/planning/provider calls, O/config/S implementation, APK build, physical test or Fuel activation. Update necessary provenance/status/handoff docs, commit and STOP.**
 
