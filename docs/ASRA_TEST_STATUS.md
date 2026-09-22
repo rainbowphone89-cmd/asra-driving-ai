@@ -1,5 +1,31 @@
 # ASRA TEST STATUS
 
+## D-084 physical v0.5.19 post-stop read-only snapshot rejection — PASS (bounded), 2026-09-22
+
+After the user ended the existing ordinary guidance through the normal UI, the same verified v0.5.19 APK returned:
+- `status=BLOCKED_NO_ACTIVE_GUIDANCE`;
+- `guidance_start_observed=false`;
+- app-local guidance_epoch advanced to 2;
+- `guidance_state_available=true`;
+- `trip_present=false`;
+- `goal_present=false`;
+- `goal_matches_launch=UNKNOWN`;
+- launch manifest still records explicitly-empty stops but is not treated as current SDK trip authority;
+- SDK vias/passed-vias remain null with semantic counts UNKNOWN;
+- `route_present=false`;
+- `route_key_present=false`;
+- route priority/avoid availability false;
+- app-local route_epoch=2;
+- raw/matched location observation can still be present after guidance stop, while `primary_route_location_present=false` and `road_context_present=false`;
+- capture bracket stable;
+- atomicity UNPROVEN;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+Bounded post-stop fail-closed behavior PASS.
+Post-stop raw/matched callbacks are not active-guidance authority.
+G6-ACTIVE/G6-EXEC remain OPEN.
+
 ## D-083 physical v0.5.19 read-only active snapshot — PASS (bounded), 2026-09-22
 
 Stationary ordinary-guidance result:
