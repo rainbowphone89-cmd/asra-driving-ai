@@ -1,5 +1,24 @@
 # ASRA TEST STATUS
 
+## D-065 physical v0.5.13 KNSearchResult structure — PASS (bounded), 2026-09-22
+
+39 screenshots reviewed.
+
+Physical findings:
+- KNSearchResult class and place-result structure exposed;
+- place total count 20, current page count 10, isEnd=false;
+- KNSearchPOI exposes name/address/road-address/position/guide-points/toKNPoi;
+- first candidate = `서광주유소`;
+- first candidate lot address = `서울 강남구 역삼동 834-47`;
+- first candidate road address = `서울 강남구 역삼로 142`;
+- toKNPoi returns KNPOI;
+- KNPOI exposes destination type, link filter type, link ID, x/y and address surfaces;
+- navigation execution remained OFF.
+
+Bounded KNSDK-native sample facility identity/bridge evidence PASS.
+
+Raw link semantics, entrance authority and KNSDK route-target behavior remain pending.
+
 ## D-064 local-key v0.5.13 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL STRUCTURE PROBE PENDING, 2026-09-22
 
 Local build output:
