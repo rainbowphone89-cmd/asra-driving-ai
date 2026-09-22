@@ -306,7 +306,7 @@ class MainActivity : AppCompatActivity(),
             setOnClickListener { ensureMicrophoneAndStartVoiceTest() }
         }
         g4PoiProbeButton = Button(this).apply {
-            text = "G4 · KNSDK POI 진단"
+            text = "G6 · 주유소 경유 경로 진단"
             setOnClickListener { runG4KnsdkPoiProbe() }
         }
         fuelRangeInput = EditText(this).apply {
@@ -384,13 +384,13 @@ class MainActivity : AppCompatActivity(),
 
     private fun runG4KnsdkPoiProbe() {
         if (!sdkInitialized) {
-            statusView.text = "G4 · KNSDK 초기화 필요"
-            voiceView.text = "G4_KNSDK_POI_PROBE\nstatus=BLOCKED_SDK_NOT_READY\nexecution=OFF"
+            statusView.text = "G6 · KNSDK 초기화 필요"
+            voiceView.text = "G6_FUEL_VIA_ROUTE_PROBE\nstatus=BLOCKED_SDK_NOT_READY\nexecution=OFF"
             return
         }
 
-        statusView.text = "G4 · KNSDK 주유소 입구 경로검증 중"
-        voiceView.text = "G4_KNSDK_POI_PROBE\nmode=FUEL_ENTRANCE_ROUTE_TARGET\nexecution=OFF\nsearch=PENDING"
+        statusView.text = "G6 · 주유소 입구 경유 경로 비교 중"
+        voiceView.text = "G6_FUEL_VIA_ROUTE_PROBE\nmode=BASELINE_VS_VIA\nexecution=OFF\nsearch=PENDING"
 
         val center = DoublePoint(G4_SAMPLE_KATEC_X.toDouble(), G4_SAMPLE_KATEC_Y.toDouble())
         val searchMbr = MBR(
@@ -407,10 +407,10 @@ class MainActivity : AppCompatActivity(),
             if (searchError != null || aroundResult == null) {
                 runOnUiThread {
                     val code = searchError?.code?.toString() ?: "UNKNOWN"
-                    statusView.text = "G4 · 주유소 주변검색 실패 · " + code
+                    statusView.text = "G6 · 주유소 주변검색 실패 · " + code
                     voiceView.text = buildString {
-                        append("G4_KNSDK_POI_PROBE")
-                        append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
+                        append("G6_FUEL_VIA_ROUTE_PROBE")
+                        append("\nmode=BASELINE_VS_VIA")
                         append("\nstatus=ERROR_AROUND")
                         append("\nerror_code=").append(code)
                         append("\nguidance_started=false")
@@ -421,13 +421,13 @@ class MainActivity : AppCompatActivity(),
             }
 
             val evidence = extractG4AroundTarget(aroundResult)
-            val goalPoi = evidence.goalPoi
-            if (goalPoi == null || evidence.matchCount != 1) {
+            val stationEntrance = evidence.goalPoi
+            if (stationEntrance == null || evidence.matchCount != 1) {
                 runOnUiThread {
-                    statusView.text = "G4 · 정확한 주유소 입구 후보 없음"
+                    statusView.text = "G6 · 정확한 주유소 입구 후보 없음"
                     voiceView.text = buildString {
-                        append("G4_KNSDK_POI_PROBE")
-                        append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
+                        append("G6_FUEL_VIA_ROUTE_PROBE")
+                        append("\nmode=BASELINE_VS_VIA")
                         append("\nstatus=BLOCKED_TARGET")
                         append("\n").append(evidence.summary)
                         append("\nguidance_started=false")
@@ -438,94 +438,146 @@ class MainActivity : AppCompatActivity(),
             }
 
             val syntheticStart = KNPOI(
-                "G4_SYNTHETIC_START",
+                "G6_SYNTHETIC_START",
+                G6_SYNTHETIC_START_KATEC_X,
+                G6_SYNTHETIC_START_KATEC_Y,
+                "G6 synthetic fixed start",
+            )
+            val originalFinal = KNPOI(
+                "강남역 2호선 입구",
                 TEST_GOAL_KATEC_X,
                 TEST_GOAL_KATEC_Y,
-                "G4 synthetic fixed start",
+                "강남역 2호선 입구",
             )
 
             KNSDK.makeTripWithStart(
                 syntheticStart,
-                goalPoi,
+                originalFinal,
                 null,
                 null,
-            ) { tripError, trip ->
-                if (tripError != null || trip == null) {
+            ) { baselineTripError, baselineTrip ->
+                if (baselineTripError != null || baselineTrip == null) {
                     runOnUiThread {
-                        val code = tripError?.code?.toString() ?: "UNKNOWN"
-                        statusView.text = "G4 · KNTrip 생성 실패 · " + code
-                        voiceView.text = buildString {
-                            append("G4_KNSDK_POI_PROBE")
-                            append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
-                            append("\nstatus=ERROR_TRIP")
-                            append("\n").append(evidence.summary)
-                            append("\ntrip_error_code=").append(code)
-                            append("\nguidance_started=false")
-                            append("\nexecution=OFF")
-                        }
+                        val code = baselineTripError?.code?.toString() ?: "UNKNOWN"
+                        statusView.text = "G6 · baseline KNTrip 생성 실패 · " + code
+                        voiceView.text = "G6_FUEL_VIA_ROUTE_PROBE\nstatus=ERROR_BASELINE_TRIP\nerror_code=" + code + "\nguidance_started=false\nexecution=OFF"
                     }
                     return@makeTripWithStart
                 }
 
-                val tripGoal = trip.goal
-                val targetPreserved =
-                    tripGoal.pos.x == goalPoi.pos.x &&
-                        tripGoal.pos.y == goalPoi.pos.y &&
-                        tripGoal.poiId == goalPoi.poiId
+                val baselineGoal = baselineTrip.goal
+                val baselineGoalPreserved =
+                    baselineGoal.pos.x == originalFinal.pos.x &&
+                        baselineGoal.pos.y == originalFinal.pos.y
 
-                trip.routeWithPriority(
+                baselineTrip.routeWithPriority(
                     KNRoutePriority.KNRoutePriority_Recommand,
                     TEST_AVOID_OPTIONS,
-                ) { routeError, routes ->
-                    runOnUiThread {
-                        if (routeError != null || routes.isNullOrEmpty()) {
-                            val code = routeError?.code?.toString() ?: "NO_ROUTE"
-                            statusView.text = "G4 · 입구 대상 경로계산 실패 · " + code
-                            voiceView.text = buildString {
-                                append("G4_KNSDK_POI_PROBE")
-                                append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
-                                append("\nstatus=ERROR_ROUTE")
-                                append("\n").append(evidence.summary)
-                                append("\ntrip_goal_katec=")
-                                    .append(tripGoal.pos.x).append(",").append(tripGoal.pos.y)
-                                append("\ntrip_goal_poi_id=").append(tripGoal.poiId ?: "null")
-                                append("\ntarget_preserved=").append(targetPreserved)
-                                append("\nroute_error_code=").append(code)
-                                append("\nguidance_started=false")
-                                append("\nexecution=OFF")
+                ) { baselineRouteError, baselineRoutes ->
+                    if (baselineRouteError != null || baselineRoutes.isNullOrEmpty()) {
+                        runOnUiThread {
+                            val code = baselineRouteError?.code?.toString() ?: "NO_ROUTE"
+                            statusView.text = "G6 · baseline 경로계산 실패 · " + code
+                            voiceView.text = "G6_FUEL_VIA_ROUTE_PROBE\nstatus=ERROR_BASELINE_ROUTE\nerror_code=" + code + "\nguidance_started=false\nexecution=OFF"
+                        }
+                        return@routeWithPriority
+                    }
+
+                    val baseline = baselineRoutes.first()
+                    val vias = mutableListOf(stationEntrance)
+
+                    KNSDK.makeTripWithStart(
+                        syntheticStart,
+                        originalFinal,
+                        vias,
+                        null,
+                    ) { viaTripError, viaTrip ->
+                        if (viaTripError != null || viaTrip == null) {
+                            runOnUiThread {
+                                val code = viaTripError?.code?.toString() ?: "UNKNOWN"
+                                statusView.text = "G6 · via KNTrip 생성 실패 · " + code
+                                voiceView.text = "G6_FUEL_VIA_ROUTE_PROBE\nstatus=ERROR_VIA_TRIP\nerror_code=" + code + "\nguidance_started=false\nexecution=OFF"
                             }
-                            return@runOnUiThread
+                            return@makeTripWithStart
                         }
 
-                        val primary = routes.first()
-                        statusView.text = "G4 · 입구 KNPOI 경로계산 성공 · 길안내 미시작"
-                        voiceView.text = buildString {
-                            append("G4_KNSDK_POI_PROBE")
-                            append("\nmode=FUEL_ENTRANCE_ROUTE_TARGET")
-                            append("\nstatus=SUCCESS")
-                            append("\n").append(evidence.summary)
-                            append("\nsynthetic_start_katec=")
-                                .append(TEST_GOAL_KATEC_X).append(",").append(TEST_GOAL_KATEC_Y)
-                            append("\ntrip_goal_katec=")
-                                .append(tripGoal.pos.x).append(",").append(tripGoal.pos.y)
-                            append("\ntrip_goal_poi_id=").append(tripGoal.poiId ?: "null")
-                            append("\ntrip_goal_rp_flag=").append(tripGoal.rpFlag ?: "null")
-                            append("\ntarget_preserved=").append(targetPreserved)
-                            append("\nroute_status=SUCCESS")
-                            append("\nroute_count=").append(routes.size)
-                            append("\nroute_distance_m=").append(primary.totalDist)
-                            append("\nroute_duration_s=").append(primary.totalTime)
-                            append("\ndestination_on_left=").append(primary.isDestinationOnLeftSide)
-                            append("\nhas_other_side_route=").append(primary.hasTheOtherSideRoute)
-                            append("\nguidance_started=false")
-                            append("\nexecution=OFF")
+                        val viaGoal = viaTrip.goal
+                        val viaList = viaTrip.vias.orEmpty()
+                        val via0 = viaList.firstOrNull()
+                        val finalDestinationPreserved =
+                            viaGoal.pos.x == originalFinal.pos.x &&
+                                viaGoal.pos.y == originalFinal.pos.y
+                        val viaEntrancePreserved =
+                            viaList.size == 1 &&
+                                via0 != null &&
+                                via0.pos.x == stationEntrance.pos.x &&
+                                via0.pos.y == stationEntrance.pos.y &&
+                                via0.poiId == stationEntrance.poiId
+
+                        viaTrip.routeWithPriority(
+                            KNRoutePriority.KNRoutePriority_Recommand,
+                            TEST_AVOID_OPTIONS,
+                        ) { viaRouteError, viaRoutes ->
+                            runOnUiThread {
+                                if (viaRouteError != null || viaRoutes.isNullOrEmpty()) {
+                                    val code = viaRouteError?.code?.toString() ?: "NO_ROUTE"
+                                    statusView.text = "G6 · via 경로계산 실패 · " + code
+                                    voiceView.text = buildString {
+                                        append("G6_FUEL_VIA_ROUTE_PROBE")
+                                        append("\nmode=BASELINE_VS_VIA")
+                                        append("\nstatus=ERROR_VIA_ROUTE")
+                                        append("\n").append(evidence.summary)
+                                        append("\nbaseline_goal_preserved=").append(baselineGoalPreserved)
+                                        append("\nfinal_destination_preserved=").append(finalDestinationPreserved)
+                                        append("\nvia_entrance_preserved=").append(viaEntrancePreserved)
+                                        append("\nroute_error_code=").append(code)
+                                        append("\nguidance_started=false")
+                                        append("\nexecution=OFF")
+                                    }
+                                    return@runOnUiThread
+                                }
+
+                                val viaRoute = viaRoutes.first()
+                                val deltaDistance = viaRoute.totalDist - baseline.totalDist
+                                val deltaDuration = viaRoute.totalTime - baseline.totalTime
+
+                                statusView.text = "G6 · O→S→D 경로계산 성공 · 길안내 미시작"
+                                voiceView.text = buildString {
+                                    append("G6_FUEL_VIA_ROUTE_PROBE")
+                                    append("\nmode=BASELINE_VS_VIA")
+                                    append("\nstatus=SUCCESS")
+                                    append("\n").append(evidence.summary)
+                                    append("\nsynthetic_start_katec=")
+                                        .append(G6_SYNTHETIC_START_KATEC_X).append(",").append(G6_SYNTHETIC_START_KATEC_Y)
+                                    append("\noriginal_final_katec=")
+                                        .append(TEST_GOAL_KATEC_X).append(",").append(TEST_GOAL_KATEC_Y)
+                                    append("\nbaseline_goal_preserved=").append(baselineGoalPreserved)
+                                    append("\nvia_count=").append(viaList.size)
+                                    append("\nvia0_katec=")
+                                        .append(via0?.pos?.x ?: "null").append(",").append(via0?.pos?.y ?: "null")
+                                    append("\nvia0_poi_id=").append(via0?.poiId ?: "null")
+                                    append("\nvia_entrance_preserved=").append(viaEntrancePreserved)
+                                    append("\nvia_goal_katec=")
+                                        .append(viaGoal.pos.x).append(",").append(viaGoal.pos.y)
+                                    append("\nfinal_destination_preserved=").append(finalDestinationPreserved)
+                                    append("\nbaseline_distance_m=").append(baseline.totalDist)
+                                    append("\nbaseline_duration_s=").append(baseline.totalTime)
+                                    append("\nvia_distance_m=").append(viaRoute.totalDist)
+                                    append("\nvia_duration_s=").append(viaRoute.totalTime)
+                                    append("\ndelta_distance_m=").append(deltaDistance)
+                                    append("\ndelta_duration_s=").append(deltaDuration)
+                                    append("\nvia_destination_on_left=").append(viaRoute.isDestinationOnLeftSide)
+                                    append("\nvia_has_other_side_route=").append(viaRoute.hasTheOtherSideRoute)
+                                    append("\nguidance_started=false")
+                                    append("\nexecution=OFF")
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
-
     private data class G4AroundTargetEvidence(
         val matchCount: Int,
         val goalPoi: KNPOI?,
@@ -3102,6 +3154,8 @@ class MainActivity : AppCompatActivity(),
         private const val G4_SAMPLE_LOT_ADDRESS = "서울 강남구 역삼동 834-47"
         private const val G4_SAMPLE_ROAD_ADDRESS = "서울 강남구 역삼로 142"
         private const val G4_AROUND_HALF_SPAN_M = 3000
+        private const val G6_SYNTHETIC_START_KATEC_X = 315509
+        private const val G6_SYNTHETIC_START_KATEC_Y = 543629
         private const val PHASE5_TOILET_PRIMARY_RADIUS_METERS = 5_000
         private const val PHASE5_TOILET_FALLBACK_RADIUS_METERS = 10_000
         private const val PHASE5_TOILET_MAX_CANDIDATES = 15
