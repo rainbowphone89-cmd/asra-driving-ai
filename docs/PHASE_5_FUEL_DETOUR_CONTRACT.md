@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-104 — One component owner before live integration, 2026-09-22
+
+[D-104 audit](PHASE_5_G6_POST_D103_NEXT_SLICE_AUDIT.md) preserves D-101/D-103 bounded PASS and identifies a smaller untested first-use boundary: lazy fake-coordinator lookup/construction/publication currently precedes the shared owner guard. Per-component guarded methods do not guarantee one component per parent. Select only same-owner publication hardening and offline tests (audit §9), before live integration or real SDK execution.
+
+The unique component must persist for the parent lifetime, including nonce/exhaustion across request retirement. No second lock, volatile-only check-then-create, caller authority or component reset. The audit runs no implementation/tests and grants no fixture or SDK call permission. Historical 158 PASS and CI 35754776064 SUCCESS stand; the static interleaving is not a newly executed failure.
+
+Later live integration still requires private observer-derived exact trip/unique-route lease and invalidation before reentrant forwarding. Singleton-only active-route admission is the smallest bounded rule; multiple unresolved routes reject. Official guidanceDidUpdateRoutes callback-list primary/alternative ordering is evidence for a possible separately bound callback selector, not authority for current routesOnGuide.firstOrNull. Fixture routeability/rights/cost review and exact call-scope authorization are separate later gates; current S is unnecessary for conditionally approved pure synthetic mechanics but required for current-station claims.
+
+Active KNTrip never mutates; independent B/V graphs and own-trip config/readback remain deferred SDK evidence. ANY location/progress/unchanged-route event permanently invalidates; conservative failure/starvation cannot justify retries or suppression. Fresh B != active baseline; A-remain non-arithmetic; no numeric B/V work. SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF. CURRENT_HANDOFF alone owns the active successor; earlier next-slice text is historical.
+
 ## D-103 — Offline fake async coordinator PASS bounded, 2026-09-22
 
 [D-103 provenance](PHASE_5_G6_D103_OFFLINE_FAKE_PLANNING_COORDINATOR_PROVENANCE.md) implements D-102 §§4–8/10 only. The D-101 request owner now holds a separate private fake run with an opaque callback capability, nonwrapping operation nonce, expected B/V side and create/route state. Callback authority is installed before invocation; synchronous completion is buffered provisionally and reconciled by one nonrecursive iterative drain. Callback-then-throw, duplicate/stale delivery, reentrant seams, supersession, deadline/clock failure, every frozen invalidation and nonce exhaustion fail closed against exact ownership.

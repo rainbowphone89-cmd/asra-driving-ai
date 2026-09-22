@@ -1,6 +1,24 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-103 offline fake async coordinator SOURCE / TEST / CI PASS bounded; post-D-103 audit next, 2026-09-22
+## Current authoritative handoff — D-104 audit COMPLETE; single-owner fake-component publication hardening next, 2026-09-22
+
+Reviewed remote main `2dcf1edf8ff46f74d3e6c18c6866350f2a597818` matched the SHA guard. [D-104 audit](PHASE_5_G6_POST_D103_NEXT_SLICE_AUDIT.md) is documentation only: no implementation, tests, SDK/provider execution, fixture approval, build or physical work.
+
+Single earliest blocker: `PlanningRequestCoordinator.fakePlanner()` performs lazy lookup/construction/publication outside the shared owner guard. Two first-use callers can obtain distinct components and start separate fake runs for one admitted request. D-103's other-thread callback test begins after initialization and does not cover this schedule. This is a static untested counterexample, not a newly executed failure; all 158 prior tests and CI 35754776064 SUCCESS remain bounded PASS.
+
+Select only offline single-component construction/publication hardening under the existing owner guard. No live integration, unique-route evidence, routeable-fixture approval, current S, call authorization, new provider evidence, physical evidence or real SDK execution is required for that repair. Those later gates are not waived. MainActivity remains an adapter, not a proposed request owner. Later live admission must reject unresolved route multiplicity; callback-list primary ordering documented by GuideStateDelegate does not authorize current routesOnGuide.firstOrNull.
+
+Preserve D-101/D-103 private request/run/operation/deadline rules, ANY-location and unchanged-route invalidation, active KNTrip immutability, fresh B != active baseline and non-arithmetic A-remain. SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Version 0.5.21/code50. MASTER/PHASE v1.4 and Learning/Data Flywheel unchanged; no voice/learning implementation.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**Implement only D-104 §9: offline single-owner fake-coordinator construction/publication hardening and focused regression tests. Ensure exactly one private OfflineFakePlanningCoordinator per PlanningRequestCoordinator lifetime using the existing shared reader-owner guard for lookup/construction/publication/access; no second lock or component reset. Cover deterministic concurrent first use, start/start and mixed accessors, retirement/supersession, owner-lifetime nonce/exhaustion, reentry and preserved 158 cases; report actual test/CI evidence. Preserve the existing D-101/D-103 protocol and all diagnostic-only boundaries. No live observer/MainActivity wiring, new SDK executor, fixture approval, current S/provider acquisition, KNTrip construction or factory/route call, numeric B/V work, backend/version/local APK/physical/AWS/secrets/guidance/waypoint/Fuel changes. Update only necessary provenance/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER v1.4 → PHASE MODEL PLAN v1.4 → this handoff → D-104 audit (especially §§2/9) → D-103 provenance/source/tests → current PlanningRequestBoundary source/tests → D-102 §§4–8/10 → detour/DECISIONS/TEST_STATUS. Exactly one active task; all successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-103 offline fake async coordinator SOURCE / TEST / CI PASS bounded; post-D-103 audit next, 2026-09-22
 
 Guarded remote main `a4f0ce669c07b7b13a256319baea54676f22f0b0` matched exactly before work. D-103 implementation head `1c482d47c1d40af07d2b97d369db0ac6cee2129b`; [provenance](PHASE_5_G6_D103_OFFLINE_FAKE_PLANNING_COORDINATOR_PROVENANCE.md). The D-101 owner now privately owns one fake-only async run with opaque operation capability, nonwrapping nonce, exact side/operation/state, provisional synchronous callback buffering and iterative nonrecursive drain. Sequential B-create/route then V-create/route reaches only `PAIR_MECHANICS_COMPLETE / FAKE_STATE_MACHINE_ONLY` after final D-101 preflight.
 
@@ -10,7 +28,7 @@ This closes only fake state-machine mechanics. No real KNTrip/KNRoute object, fa
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-6 Astra — Medium reasoning — perform exactly one post-D-103 G6 next-slice design/evidence audit only. Reconcile D-102's deferred real constraints with D-103 source/tests/CI and determine the single earliest justified dependency before any real `makeTripWithStart` call: trusted live observer-owner/private-lease integration with unique active-route authority, separately approved `SDK_REQUEST_MECHANICS_TEST_ONLY` routeable fixture/call evidence, current provider-native S acquisition, or a smaller prerequisite. Define only the minimum successor and tests/evidence. Preserve active KNTrip immutability, exact options, ANY-location invalidation, fresh B != active baseline, A-remain separation, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN and zero Fuel authority. No Android/backend implementation, MainActivity/live wiring, fixture approval, provider/search/route/SDK call, KNTrip construction, version/APK/physical/AWS/secrets/guidance/waypoint/Fuel work. Update only necessary audit/status/handoff docs, commit and STOP.**
 

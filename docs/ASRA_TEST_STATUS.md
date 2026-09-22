@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-104 post-D-103 next-slice audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
+
+[D-104 audit](PHASE_5_G6_POST_D103_NEXT_SLICE_AUDIT.md) reviewed guarded main `2dcf1edf8ff46f74d3e6c18c6866350f2a597818`. Static source inspection found lazy fake-component construction/publication outside the shared owner guard, permitting distinct components on concurrent first use. D-103's cross-thread callback test initializes first and does not cover that schedule. This is an unexecuted counterexample, not a new test failure or withdrawal of bounded PASS.
+
+Preserve D-103 27, D-101 29, D-093 16, D-094 15, D-095 26, D-097 24 and observer 21: historical **158 PASS / 0 FAIL**. CI [35754776064](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35754776064) rechecked completed/success at `1c482d47c1d40af07d2b97d369db0ac6cee2129b`. No tests/builds/SDK/provider/physical work ran in this audit.
+
+Only selected successor: D-104 §9 same-owner single-component publication repair. Future tests cover deterministic concurrent first use, start/start and mixed access, retirement/supersession, nonce/exhaustion lifetime, reentry and preserved regressions. No new PASS count is predicted. No physical test, live owner, unique-route evidence, current S, fixture approval or real SDK call is required for that offline slice; later real-call gates remain intact.
+
+Version 0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. MASTER/PHASE v1.4 and Learning/Data Flywheel preserved unchanged.
+
 ## D-103 offline fake async planning coordinator — SOURCE / TEST / CI PASS (bounded), 2026-09-22
 
 Implementation head `1c482d47c1d40af07d2b97d369db0ac6cee2129b`; [focused provenance](PHASE_5_G6_D103_OFFLINE_FAKE_PLANNING_COORDINATOR_PROVENANCE.md). The D-101 private owner now retains one separate fake-only run and exact operation capability across async waits. Authority installs before invocation; synchronous completions remain provisional until normal return; one iterative drain enforces B create/route then V create/route. Exact request/run/operation identity, once-only reservation, targeted exception handling, the same D-101 deadline and permanent invalidation prevent stale advancement or revival.
