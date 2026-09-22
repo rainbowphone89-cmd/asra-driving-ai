@@ -1,5 +1,21 @@
 # ASRA DECISIONS
 
+## D-079 — 2026-09-22 — Accept bounded O→S→D preservation; inspect active-trip snapshot semantics before mutation
+
+Physical v0.5.18 proves the synthetic no-guidance paired-route mechanics required by D-078:
+- the baseline preserves original D;
+- exactly one via preserves the exact Fuel entrance KATEC + poiId;
+- the via trip still preserves D;
+- both routes succeed;
+- the measured signed detour is +759 m / +198 s for this fixed test pair;
+- guidance remains unstarted and Fuel execution remains OFF.
+
+Accept this only as bounded device evidence for waypoint/final-destination preservation and paired-route arithmetic.
+
+Do not promote it to active-guidance lineage, route freshness/context, legal ingress/egress, complete ranking, or execution authority. Destination-side indicators remain descriptive provider outputs only.
+
+Before any waypoint mutation implementation, the next G6 step is a read-only G6-ACTIVE semantics/evidence audit: establish what KNSDK can authoritatively expose for active trip/session identity, original final destination + remaining stops/order, current-route/progress lineage, and atomic current origin/heading/map-match capture, including reroute/revision invalidation. Prefer a stationary physical diagnostic before mutation.
+
 ## D-078 — 2026-09-22 — Prove O→S→D preservation before touching active guidance
 
 After bounded Fuel entrance and route-target preservation passed, the next G6 evidence step is a no-guidance paired route probe.
