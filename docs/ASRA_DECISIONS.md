@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-077 — 2026-09-22 — KNSDK route calculation preserves the Fuel entrance target; move to via-preservation evidence
+
+Physical v0.5.17 proves the exact Fuel entrance KNPOI `314863,544022 / poiId 16471499` survives KNTrip creation and route calculation unchanged, with route success and no guidance start.
+
+Accept this as bounded sample route-target preservation evidence.
+
+Keep `hasTheOtherSideRoute=true` as a directional provider signal only; do not infer unrestricted or legal access from it.
+
+The next bounded physical proof is active-trip-shaped route planning: O→S→D with S as the exact Fuel entrance KNPOI and D preserved as the original final destination. Do not start guidance or mutate an active trip yet.
+
 ## D-074 — 2026-09-22 — Prefer Fuel-specific KNSDK entrance guide over generic POI centroid
 
 For the bounded sample station, KNSDK Fuel-specific `reqPoiSearchAround` returns one guide explicitly named `입구` at KATEC `314863,544022`, distinct from the facility point `314873,544012`.
