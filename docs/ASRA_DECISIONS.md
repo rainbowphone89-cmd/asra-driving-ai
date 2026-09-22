@@ -1,5 +1,15 @@
 # ASRA DECISIONS
 
+## D-098 — 2026-09-22 — Bind a private no-dispatch request before separate B/V planning
+
+Accept the [post-D-097 audit](PHASE_5_G6_POST_D097_REQUEST_BOUNDARY_AUDIT.md). D/O/config/S bounded offline admission is preserved but is not a jointly current request or planning authorization. Select exactly one next slice: guarded immutable APP_LOCAL planning-input/request-generation/preflight/permanent-invalidation coordinator and focused offline tests, no route dispatch or live wiring.
+
+The dedicated coordinator owns private issuance and irreversible request invalidation under an observer-shared serialization guard. The record retains scalars only; active trip/route reference equality is checked by a separate ephemeral lease, never durable SDK identity. Require exact complete option/policy/scope binding, defensive deep ownership and a finite monotonic engineering deadline. ANY location update invalidates, including identical stationary updates; conservative failure is valid. Do not reuse the global resettable snapshot flag as a request token.
+
+Current S, new provider evidence and physical evidence are not prerequisites to that offline slice. Complete synthetic S can test it, but cannot become current/provider truth. A future actual synthetic route call is conditionally suitable only for explicitly approved test response mechanics with its own fixture review and call authorization; none is granted now. Preserve historical missing destinationType/indoor and all prior PASS.
+
+Deferred B/V protocol is sequential async with serialized preflight/callback transitions, separate object graphs and unique exact priority/avoid result selection. No first-route fallback, generation mixing, resurrection, A-remain arithmetic, current-baseline claim or same-context inference. SDK atomicity remains UNPROVEN. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF. Documentation only; no new test/CI/physical PASS.
+
 ## D-096 — 2026-09-22 — Qualify immutable S evidence offline before planning
 
 Accept the [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md). Earliest S dependency is one immutable, scope-checked admission boundary binding intended provider-native station, same-observation entrance/product provenance and exact supported target reconstruction. Select only the offline S adapter and focused tests; no B/V integration.

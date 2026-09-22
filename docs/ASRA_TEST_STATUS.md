@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-098 post-D-097 request-boundary audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
+
+Reviewed exact main `6d3a74c20aab257a0a60e4de5825c6454278262f`. [D-098 audit](PHASE_5_G6_POST_D097_REQUEST_BOUNDARY_AUDIT.md) selects only a guarded immutable APP_LOCAL input/request-generation/preflight/permanent-invalidation coordinator with zero dispatch. Current S, new provider evidence and physical evidence are NOT required before that offline slice. Synthetic fixtures remain test-only; any later real SDK call needs separate authorization.
+
+Static findings: snapshot invalidation can reset after a newer capture; the envelope alone omits admission facts; two-read value comparison omits trip/route reference identity; config round-trip can pass with incomplete request options; public offline results and copied read-only lists are not private immutable request capabilities. These are future-consumer requirements, not newly executed failures or reopening prior PASS. Exact source/test blobs matched remote main; official routing references and pinned classes.jar hash/descriptors were inspected without SDK execution.
+
+Future tests are audit §10: guarded positive/negative admission, deep ownership and anti-forgery, exact options/policies, equal-value reference replacements, all permanent invalidations including ANY location, monotonic deadline edges, serialized/reentrant checks, sanitization/no A arithmetic and zero dispatch plus existing regressions. NOT RUN here. No Android/backend implementation, tests, CI/APK build, physical test or provider call performed by this audit.
+
+D-097 24, D-093 16, D-094 15, D-095 26 and observer 21 prior PASS (combined 102) and CI 35719850565 SUCCESS remain unchanged. Version 0.5.21/code50. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Actual observer/request integration and B/V/callback/physical planning evidence remain deferred even after next-slice offline PASS.
+
 ## D-097 offline immutable S-evidence admission — SOURCE / TEST / CI PASS (bounded), 2026-09-22
 
 Implementation head: `000e96d7d0481a806b56d1b68cc61dd61e0cfebd`. [Focused provenance](PHASE_5_G6_D097_OFFLINE_S_ADMISSION_PROVENANCE.md).

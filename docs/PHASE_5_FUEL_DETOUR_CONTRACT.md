@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-098 — Post-D-097 guarded request boundary before any B/V dispatch, 2026-09-22
+
+The [D-098 audit](PHASE_5_G6_POST_D097_REQUEST_BOUNDARY_AUDIT.md) specializes D-092 §§7–10 after bounded D/O/config/S offline PASS. The earliest remaining dependency is one privately issued, deeply immutable APP_LOCAL joint input record and dedicated permanent per-request invalidation owner, not a new S provider call. Select only its no-dispatch offline coordinator/guard/tests (§10); no MainActivity/live wiring or KNTrip/B/V creation.
+
+Bind continuous explicit-empty launch/start, all process/guidance/observation/route/location/progress/lifecycle/request generations, admitted D/O/config/options/S scope and finite monotonic deadline. Active trip/route exact references belong only in a separate private ephemeral lease. Global snapshot invalidation flags or caller-created ADMITTED results cannot authorize the request. ANY location event, equal-value route checks and every listed revision/error/expiry permanently retire the request; no resurrection or half-pair refresh.
+
+Synthetic S is usable offline and conditionally for a separately authorized future synthetic SDK response-mechanics experiment, never current-station evidence or current/production admission. Historical omissions remain NOT_RECORDED. Current S/new provider/physical evidence before the selected slice: NO. Future B then V async work uses serialized guarded transitions, independent object graphs and exact unique priority/avoid response selection, never arbitrary first route. Conservative failure under frequent stationary callbacks is accepted, not a reason to weaken invalidation.
+
+A-remain stays SDK_REPORTED_ACTIVE_REMAINING_DIAGNOSTIC_ONLY; fresh B is not active baseline; no V-A/B-A/%-vs-A. Only a future valid same-request fresh pair may expose signed V-B as FRESH_PLAN_PAIR_DIAGNOSTIC_ONLY / SAME_CONTEXT_UNPROVEN. Requested option equality, nearby calls and local serialization do not prove server context or SDK atomicity. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF. All prior bounded PASS preserved; CURRENT_HANDOFF alone owns the active successor.
+
 ## D-096 — Qualified-S admission after D-093/D-094/D-095, 2026-09-22
 
 The [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md) specializes D-092 §7 without changing its separate-object/request safeguards. D/O/config offline prerequisites passed boundedly; the next single dependency is offline immutable S admission and tests. No B/V request is selected.

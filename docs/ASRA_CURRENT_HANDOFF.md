@@ -1,6 +1,22 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-097 offline immutable S admission PASS bounded; post-D-097 next-slice audit next, 2026-09-22
+## Current authoritative handoff — D-098 post-D-097 request-boundary audit COMPLETE; no-dispatch coordinator next, 2026-09-22
+
+Reviewed exact remote main `6d3a74c20aab257a0a60e4de5825c6454278262f`. [D-098 audit](PHASE_5_G6_POST_D097_REQUEST_BOUNDARY_AUDIT.md) selects one earliest blocker: individually admitted inputs are not an observer-bound request with private issuance and permanent invalidation. No implementation/tests/SDK execution/provider call/physical work occurred in this audit. Version remains 0.5.21/code50; implementation head remains `000e96d7d0481a806b56d1b68cc61dd61e0cfebd`.
+
+Current S / new provider evidence / physical evidence required before the next slice: NO / NO / NO. Complete SYNTHETIC_TEST_ONLY S can exercise the offline boundary; the faithful archive remains incomplete and rejected. A later actual synthetic SDK mechanics call requires its own exact fixture review, guarded integration and explicit call authorization; it never becomes current-station evidence. No route call is authorized now.
+
+Preserve D-074/D-077/D-079/D-083/D-084/D-088/D-091 bounded physical PASS and D-093/D-094/D-095/D-097 bounded offline PASS, combined 102 PASS and CI 35719850565 SUCCESS. Null stops globally UNKNOWN; sticky launch/start continuity is APP_LOCAL only; heading/time/accuracy/effective context UNKNOWN; atomicity UNPROVEN. ANY location update permanently invalidates a request, even parked/unchanged. Fresh B is not active baseline, no A-remain arithmetic, SAME_CONTEXT_UNPROVEN remains.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement exactly one no-dispatch guarded APP_LOCAL planning-input/request-generation/preflight/permanent-invalidation coordinator and focused offline tests under D-098 audit §10. Privately issue a deeply immutable scalar D/O/config/S record from a guarded simulated observer lineage, with a separate ephemeral reference lease, exact option/scope/policy binding and finite monotonic deadline; reuse existing offline admission adapters, not caller-asserted ADMITTED results. Add only the minimal internal read-only observer guard seam if needed; preserve existing capture behavior and all prior PASS. Fixtures/readers/clocks stay test-only; default/current/live invocation rejects. No MainActivity/UI or live observer wiring, current-S/provider acquisition, KNTrip/B/V creation, route/config application, backend/version change, local APK/physical work, AWS/secrets, guidance/waypoint mutation or Fuel activation. Run focused offline and D/O/config/S/observer regressions, verify zero dispatch, update necessary provenance/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER → PHASE MODEL PLAN → this handoff → D-098 audit in full, especially §§4–5/10 → D-092 §§7–10 → D-096 §§8–12 → D-097/D-093/D-094/D-095 provenance → detour/identity/operating/cloud contracts → DECISIONS → TEST_STATUS → current adapters/tests/observer. Exactly one active task; all successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-097 offline immutable S admission PASS bounded; post-D-097 next-slice audit next, 2026-09-22
 
 Implementation head `000e96d7d0481a806b56d1b68cc61dd61e0cfebd`; [source/test provenance](PHASE_5_G6_D097_OFFLINE_S_ADMISSION_PROVENANCE.md). Focused S tests 24 PASS, D-093 16 PASS, D-094 15 PASS, D-095 26 PASS, observer 21 PASS, combined pinned-SDK harness 102 PASS, static forbidden-call scan 0 matches and GitHub Actions run 35719850565 SUCCESS. Version remains 0.5.21/code50.
 
@@ -12,7 +28,7 @@ Preserve all D-074/D-077/D-079/D-083/D-084/D-088/D-091 bounded physical PASS and
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-6 Astra — Medium reasoning — perform exactly one post-D-097 G6 next-slice design/evidence audit. Starting from bounded D/O/config/S offline admission, determine the single earliest remaining prerequisite before any separate B/V planning request: qualified current provider-native S acquisition versus an explicitly test-only complete planning fixture, and the minimum guarded APP_LOCAL request-generation/ownership/invalidation boundary. Reconcile D-092 §§7–10 and D-096/D-097 without reopening PASS; keep active KNTrip immutable, fresh B distinct from the active baseline, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN and all Fuel execution OFF. Decide exactly one successor implementation/evidence slice and its tests. No Android/backend implementation, provider/Opinet/Kakao REST call, KNTrip/B/V/route call, APK/physical work, AWS/secrets, guidance/waypoint mutation or Fuel activation. Update only necessary audit/status/handoff docs, commit and STOP.**
 
