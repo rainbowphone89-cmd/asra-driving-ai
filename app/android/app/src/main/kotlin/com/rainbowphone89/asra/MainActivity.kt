@@ -409,7 +409,7 @@ class MainActivity : AppCompatActivity(),
                     return@runOnUiThread
                 }
 
-                val dump = sanitizeKnsdkProbeObject(searchResult)
+                val dump = summarizeG4KnsdkTargetBridge(searchResult)
                 statusView.text = "G4 · KNSDK POI 검색 응답 확보"
                 voiceView.text = buildString {
                     append("G4_KNSDK_POI_PROBE")
@@ -426,6 +426,111 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
+    private fun summarizeG4KnsdkTargetBridge(root: Any): String {
+        fun invokePrefix(target: Any, prefix: String): Any? =
+            target.javaClass.methods
+                .firstOrNull { it.parameterCount == 0 && it.name.startsWith(prefix) }
+                ?.let { method -> runCatching { method.invoke(target) }.getOrNull() }
+
+        fun leaf(value: Any?): String = when (value) {
+            null -> "null"
+            is String, is Number, is Boolean, is Char, is Enum<*> -> value.toString()
+            else -> value.javaClass.simpleName
+        }
+
+        fun boundedObjectSummary(value: Any?): String {
+            if (value == null) return "null"
+            if (value is String || value is Number || value is Boolean || value is Enum<*>) {
+                return value.toString().take(120)
+            }
+            val parts = mutableListOf<String>()
+            value.javaClass.declaredFields
+                .asSequence()
+                .filterNot { it.isSynthetic }
+                .take(8)
+                .forEach { field ->
+                    val child = runCatching {
+                        field.isAccessible = true
+                        field.get(value)
+                    }.getOrNull()
+                    if (child is String || child is Number || child is Boolean || child is Enum<*>) {
+                        parts += field.name + "=" + child.toString().take(60)
+                    }
+                }
+            return if (parts.isEmpty()) {
+                value.javaClass.name
+            } else {
+                value.javaClass.simpleName + "{" + parts.joinToString(",") + "}"
+            }
+        }
+
+        val placeResult = invokePrefix(root, "getPlaceResult")
+            ?: return "bridge_status=NO_PLACE_RESULT"
+        val total = invokePrefix(placeResult, "getTotalCnt")
+        val isEnd = invokePrefix(placeResult, "isEnd")
+        val poiList = invokePrefix(placeResult, "getPoiList") as? Iterable<*>
+            ?: return "bridge_status=NO_POI_LIST"
+        val pageItems = poiList.take(10)
+
+        val matches = pageItems.filter { item ->
+            if (item == null) return@filter false
+            val name = invokePrefix(item, "getName")?.toString().orEmpty()
+            val lot = invokePrefix(item, "getAddress")?.toString().orEmpty()
+            val road = invokePrefix(item, "getRnAddress")?.toString().orEmpty()
+            name == G4_SAMPLE_NAME &&
+                lot == G4_SAMPLE_LOT_ADDRESS &&
+                road == G4_SAMPLE_ROAD_ADDRESS
+        }
+
+        val match = matches.singleOrNull()
+            ?: return buildString {
+                append("bridge_status=")
+                append(if (matches.isEmpty()) "NO_EXACT_MATCH" else "AMBIGUOUS_MATCH")
+                append("\nsearch_total=").append(leaf(total))
+                append("\npage_count=").append(pageItems.size)
+                append("\nis_end=").append(leaf(isEnd))
+                append("\nmatch_count=").append(matches.size)
+            }
+
+        val name = invokePrefix(match, "getName")
+        val lot = invokePrefix(match, "getAddress")
+        val road = invokePrefix(match, "getRnAddress")
+        val pos = invokePrefix(match, "getPos")
+        val searchX = pos?.let { invokePrefix(it, "getX") }
+        val searchY = pos?.let { invokePrefix(it, "getY") }
+        val guidePoints = invokePrefix(match, "getGuidePoints") as? Iterable<*>
+        val guideCount = guidePoints?.count() ?: -1
+
+        val knPoi = match.javaClass.methods
+            .firstOrNull {
+                it.parameterCount == 0 &&
+                    it.name.startsWith("toKNPoi")
+            }
+            ?.let { method -> runCatching { method.invoke(match) }.getOrNull() }
+
+        val knX = knPoi?.let { invokePrefix(it, "getX") }
+        val knY = knPoi?.let { invokePrefix(it, "getY") }
+        val destinationType = knPoi?.let { invokePrefix(it, "getDestinationType") }
+        val linkFilterType = knPoi?.let { invokePrefix(it, "getLinkFilterType") }
+        val linkId = knPoi?.let { invokePrefix(it, "getLinkId") }
+
+        return buildString {
+            append("bridge_status=EXACT_MATCH")
+            append("\nsearch_total=").append(leaf(total))
+            append("\npage_count=").append(pageItems.size)
+            append("\nis_end=").append(leaf(isEnd))
+            append("\nmatch_count=1")
+            append("\nmatch_name=").append(leaf(name))
+            append("\nmatch_lot=").append(leaf(lot))
+            append("\nmatch_road=").append(leaf(road))
+            append("\nsearch_katec=").append(leaf(searchX)).append(",").append(leaf(searchY))
+            append("\nguide_points=").append(guideCount)
+            append("\nknpoi_katec=").append(leaf(knX)).append(",").append(leaf(knY))
+            append("\ndestination_type=").append(leaf(destinationType))
+            append("\nlink_filter_type=").append(leaf(linkFilterType))
+            append("\nlink_id=").append(boundedObjectSummary(linkId))
+        }
+    }
     private fun sanitizeKnsdkProbeObject(root: Any): String {
         val seen = java.util.IdentityHashMap<Any, Boolean>()
         val lines = mutableListOf<String>()
@@ -2936,6 +3041,9 @@ class MainActivity : AppCompatActivity(),
         private const val MAX_SEARCH_RESULTS = 5
         private const val G4_SAMPLE_KATEC_X = 314872
         private const val G4_SAMPLE_KATEC_Y = 544012
+        private const val G4_SAMPLE_NAME = "서광주유소"
+        private const val G4_SAMPLE_LOT_ADDRESS = "서울 강남구 역삼동 834-47"
+        private const val G4_SAMPLE_ROAD_ADDRESS = "서울 강남구 역삼로 142"
         private const val PHASE5_TOILET_PRIMARY_RADIUS_METERS = 5_000
         private const val PHASE5_TOILET_FALLBACK_RADIUS_METERS = 10_000
         private const val PHASE5_TOILET_MAX_CANDIDATES = 15
