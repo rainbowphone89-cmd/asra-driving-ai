@@ -1,6 +1,20 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-105 single-owner fake coordinator SOURCE / TEST / CI PASS bounded; post-D-105 audit next, 2026-09-22
+## Current authoritative handoff — D-106 audit COMPLETE; trusted live input lease next, 2026-09-22
+
+Remote main `5171e57cdbefb5a1d2747bd5dec0d58764dede6f` matched the guard before edits. [D-106 audit](PHASE_5_G6_POST_D105_NEXT_SLICE_AUDIT.md) is documentation only; no implementation/tests/build/SDK/provider/physical work. D-105 source/test/CI PASS bounded remains: implementation `d772f450fcdb6ff6dae4d45be708203b162632c7`, focused 35, combined 166, CI 35760126183 SUCCESS (rechecked, not rerun).
+
+Single earliest blocker: no private trusted live observer issuer with exact trip/unique-route lease and permanent event retirement. Select A: observer-owned live input lease integration with zero planning execution. Singleton-only admission and event-before-copy/forwarding invalidation are acceptance conditions of this one task. Fixture review and call authorization follow; no current S or physical evidence is required before this no-dispatch integration. D-097 fixture remains unapproved. Do not turn an S-free input lease into a full admitted planning request or silently enable CURRENT_LIVE.
+
+Preserve version 0.5.21/code50, MASTER/PHASE v1.4 and Learning/Data Flywheel. Active KNTrip untouched; ANY location invalidates; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement only D-106 §9 trusted live observer-owner/private input-lease integration with zero planning execution. Keep the observer's existing serialization owner; derive exact continuous launch/start trip authority privately; require raw routesOnGuide cardinality exactly one with its sole non-null exact reference; bind two-read lineage/D/O/full config/options/exact no-waypoint states and finite deadline; retire leases at event entry before copy/getter/forwarding seams and reject positive admission during event processing. MainActivity remains a read/event/forward adapter. Keep existing offline full-request DEFAULT/CURRENT_LIVE rejection, S policies, D-101/D-103/D-105 protocol and nonresetting component/nonce; no full planning request without separately approved S/scope. Add the audit's live-simulated ownership, singleton/ref-replacement, A/B/input, event/reentry/failure/deadline/lifetime/zero-dispatch tests and preserve all 166 regressions; report actual test/CI evidence. No real executor, factory/config setter/route/provider call, fixture approval/current S acquisition, UI expansion, numeric B/V, backend/version/local APK/physical/AWS/secrets/guidance/waypoint/Fuel work. Update necessary provenance/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER v1.4 → PHASE MODEL PLAN v1.4 → this handoff → D-106 audit §§2–9 → D-105 provenance/source/tests → D-104 §§4–10 → D-103/D-101 provenance and current request/fake-coordinator source/tests → observer source/tests and MainActivity → detour/DECISIONS/TEST_STATUS → pinned/official evidence cited by D-106. Exactly one active task; all successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-105 single-owner fake coordinator SOURCE / TEST / CI PASS bounded; post-D-105 audit next, 2026-09-22
 
 Guarded remote main `baacf8e13660ee9c1cbe2fbb35d0d94485bdec8d` matched exactly before work. D-105 implementation head `d772f450fcdb6ff6dae4d45be708203b162632c7`; [provenance](PHASE_5_G6_D105_SINGLE_OWNER_FAKE_COORDINATOR_PROVENANCE.md). All fake-planner lookup, construction, publication and accessor use now occurs in one turn of the existing reader-owner guard. Lifecycle hooks address only the already-created unique component. No second lock or component reset exists, so run state, nonce and exhaustion remain owner-lifetime state.
 
@@ -10,7 +24,7 @@ This closes only the D-104 offline first-use publication blocker. No live observ
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-6 Astra — Medium reasoning — perform exactly one post-D-105 G6 next-slice design/evidence audit only. Reconcile D-104's deferred real-call predicates with D-105 source/tests/CI and determine the single earliest justified dependency before any real `makeTripWithStart` call: trusted live observer-owner/private-lease integration including fail-closed unique active-route admission and event-before-forwarding invalidation, separately reviewed `SDK_REQUEST_MECHANICS_TEST_ONLY` routeable fixture plus exact call authorization, or another smaller prerequisite. Define only the minimum successor and tests/evidence. Preserve one owner-lifetime fake component/nonresetting nonce, D-101/D-103 authority, active KNTrip immutability, exact options, ANY-location invalidation, fresh B != active baseline, A-remain separation, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN and zero Fuel authority. No Android/backend implementation, MainActivity/live wiring, fixture approval, provider/search/route/SDK call, KNTrip construction, version/APK/physical/AWS/secrets/guidance/waypoint/Fuel work. Update only necessary audit/status/handoff docs, commit and STOP.**
 

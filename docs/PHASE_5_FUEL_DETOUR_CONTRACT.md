@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-106 — Trusted live input authority before real factory work, 2026-09-22
+
+[D-106 audit](PHASE_5_G6_POST_D105_NEXT_SLICE_AUDIT.md) preserves D-105 single-component SOURCE / TEST / CI PASS bounded (35 focused / 166 combined; CI 35760126183 SUCCESS). Next is only observer-owned private live input-lease integration, not real planning. Same observer serialization owner must bind continuous matching launch/start trip, raw singleton routesOnGuide exact ref, D/O/full config/options/stops and deadline; event entry retires authority before copying/getters/forwarding and blocks positive reentrant admission until the event finishes. Stable brackets remain non-atomic SDK observations.
+
+This earlier input lease must not bypass the current full-request S requirement or enable DEFAULT/CURRENT_LIVE. MainActivity remains adapter. Singleton admission is part of integration; callback primary-order documentation does not license firstOrNull on the live property. No fixture approval, current S, provider evidence or physical factory test is needed to implement that no-dispatch authority. Actual submitted O/D and any submitted S require later suitability review; D-097 toy is unapproved. Exact execution permission and real adapter readiness remain separate later obligations. No first real B versus B/V call is assigned. Factory-only evidence precedes separate own-trip config/readback evidence; setters/routing are never implied by factory approval.
+
+Active trip never mutates; ANY location remains terminal invalidation; callback starvation does not relax it. Fresh B != active baseline; A-remain non-arithmetic; no numeric B/V. SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF. D-106 itself changes docs only and runs no tests/calls. CURRENT_HANDOFF alone assigns the successor.
+
 ## D-105 — One offline fake component per request owner PASS bounded, 2026-09-22
 
 [D-105 provenance](PHASE_5_G6_D105_SINGLE_OWNER_FAKE_COORDINATOR_PROVENANCE.md) closes D-104 §9 only. Existing reader-owner serialization now covers fake-component lookup, construction, publication and use. Lifecycle hooks never create or replace a component. Exactly one component, nonce sequence and exhaustion state persist for the `PlanningRequestCoordinator` lifetime.
