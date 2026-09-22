@@ -1,5 +1,86 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-065 — physical KNSearchResult structure proves an SDK-native facility→KNPOI bridge, 2026-09-22
+
+All 39 physical v0.5.13 screenshots were reviewed in sequence.
+
+### Root result structure
+
+The physical KNSDK `reqSearch("서광주유소")` response is:
+
+- class `com.kakaomobility.knsdk.api.objects.KNSearchResult`;
+- fields: `a:KNSearchResultObject, b:KNSearchResultObject`;
+- methods include `getAddressResult():KNSearchResultObject` and `getPlaceResult():KNSearchResultObject`.
+
+The place result object observed:
+- class `KNSearchResultObject`;
+- fields `a:boolean, b:int, c:ArrayList`;
+- methods `getPoiList():List, getTotalCnt():int, isEnd():boolean`;
+- observed `isEnd=false`;
+- observed total count `20`;
+- first-page collection count `10`.
+
+### KNSearchPOI structure
+
+Each place item is `com.kakaomobility.knsdk.common.objects.KNSearchPOI`.
+
+Observed fields:
+- `a:String`;
+- `b:IntPoint`;
+- `c:String`;
+- `d:String`;
+- `e:List`.
+
+Observed methods:
+- `getAddress():String`;
+- `getGuidePoints():List`;
+- `getName():String`;
+- `getPos():IntPoint`;
+- `getRnAddress():String`;
+- internal/public-release `toKNPoi...():KNPOI`.
+
+### Exact bounded sample candidate
+
+The first place candidate observed on-device is the already-bound sample facility:
+
+- name: `서광주유소`;
+- lot address: `서울 강남구 역삼동 834-47`;
+- road address: `서울 강남구 역삼로 142`.
+
+These exactly match the previously qualified Kakao Local sample and are compatible with Opinet `A0010207 / SK서광주유소` under D-055's brand-field rule.
+
+Therefore a **bounded KNSDK-native facility candidate identity PASS** is established for the sample. This removes the need to assume that Kakao Local `place.id=16471499` equals any KNSDK internal POI identifier.
+
+### SDK-native route-target object
+
+For the sample KNSearchPOI, the physical structure probe confirms `toKNPoi...()` returns:
+`com.kakaomobility.knsdk.common.objects.KNPOI`.
+
+Observed KNPOI methods include:
+- `getAddress():String`;
+- `getDestinationType():KNPOIDestinationType`;
+- `getIndoorInfo()`;
+- `getLinkFilterType():KNPOILinkFilterType`;
+- **`getLinkId...()`**;
+- `getX():int`;
+- `getY():int`;
+- zero-point and float-point helpers.
+
+This is the first direct physical evidence that an exact matched KNSDK search candidate can be converted into an SDK-native KNPOI carrying KNSDK route-link metadata.
+
+### Architectural consequence
+
+Do **not** bridge by copying Kakao Local IDs into KNSDK.
+
+For the bounded Fuel path, the safer bridge is now:
+1. Opinet candidate + product evidence;
+2. cross-provider facility identity via name/address/geometry;
+3. KNSDK-native search of that same facility;
+4. exact KNSearchPOI match on facility evidence;
+5. use that candidate's own `toKNPoi()` output so KNSDK-native destination/link metadata is preserved.
+
+The raw numeric link ID/rp semantics and actual route-target behavior are still not yet qualified. G4-ENTRY/global G4-ROUTE remain OPEN and execution remains OFF.
+
 ## D-064 — verified local-key v0.5.13 physical APK ready, 2026-09-22
 
 User pulled current main and built v0.5.13 through the credential-safe local Windows builder.
