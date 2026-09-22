@@ -1,5 +1,41 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-062 — credentialed KNSDK-native search PHYSICAL PASS; result-structure extraction incomplete, 2026-09-22
+
+The locally credentialed v0.5.12 APK was installed and KNSDK initialized successfully on the physical Android device.
+
+Observed before probe:
+- Kakao map rendered;
+- status: `KAKAO 지도 준비됨 · 길안내 미시작`.
+
+After one stationary tap of `G4 · KNSDK POI 진단`:
+- status: `G4 · KNSDK POI 검색 응답 확보`;
+- diagnostic `G4_KNSDK_POI_PROBE`;
+- `status=SUCCESS`;
+- query: `서광주유소`;
+- fixed sample KATEC point: `314872,544012`;
+- returned class: `com.kakaomobility.knsdk.api.objects.KNSearchResult`;
+- `execution=OFF`.
+
+This is the first **physical KNSDK-native reqSearch PASS** for the G4 sample evidence path.
+
+The current allow-listed getter reflection produced `public_probe_fields=NONE`. That means the search result object structure was not extracted by the v0.5.12 probe; it does **not** mean the KNSDK result itself was empty.
+
+### Next diagnostic rule
+
+Do not widen into raw object dumps.
+
+The next probe will:
+- print the KNSearchResult class structure (declared/public field names and zero-arg method names/types);
+- recursively inspect only bounded KNSDK result objects/collections;
+- emit primitive/string/enum values only from those bounded result objects;
+- cap count/string length;
+- keep `execution=OFF`.
+
+Purpose: discover the SDK's actual result container/member names so poiId/rpFlag/name/address/KATEC evidence can be extracted without guessing.
+
+G4-ENTRY and global G4-ROUTE remain OPEN. Local REST place ID↔KNSDK poiId remains UNPROVEN.
+
 ## D-061 — local-key v0.5.12 physical APK build PASS; credentialed KNSDK probe artifact ready, 2026-09-22
 
 User pulled current main and executed the repository's credential-safe local build path:
