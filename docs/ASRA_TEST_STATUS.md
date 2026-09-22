@@ -1,5 +1,29 @@
 # ASRA TEST STATUS
 
+## D-059 Android v0.5.12 KNSDK POI diagnostic — CI PASS / PHYSICAL PENDING, 2026-09-22
+
+Implemented:
+- new `G4 · KNSDK POI 진단` button;
+- KNSDK-native `reqSearch("서광주유소")` at the fixed sample KATEC point;
+- bounded allow-listed public result inspection;
+- no route/trip/navigation execution.
+
+CI:
+- first compile-discovery run `35672589889`: FAIL only on incorrect Kotlin named-argument labels; no regression failure;
+- corrected final run `35672953026`: SUCCESS;
+- backend: 479 PASS / 0 FAIL;
+- Android unit/compile: PASS;
+- debug assemble: PASS;
+- artifact upload: PASS.
+
+Final artifact:
+- `ASRA-debug-v0.5.12`
+- artifact id `10670994477`
+- archive SHA-256 `e041ecba3c8efdd4f2a4c4deacc0dff7a16924216b440d530c7f7099dcfd49f2`
+- APK SHA-256 `7499ba4f7dfc002fc567bb6ac0dbb88aef47cc0bdd45bf7470a0f105286baeb3`.
+
+Physical KNSDK search output is not yet observed. G4-ENTRY/G4-ROUTE remain OPEN; Fuel execution OFF.
+
 ## D-058 Kakao destination point-correction — NEGATIVE / SAFE, 2026-09-22
 
 For bound Kakao place `16471499`, two synthetic origins were tested.
