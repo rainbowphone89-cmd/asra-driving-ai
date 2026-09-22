@@ -1,6 +1,26 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-096 qualified-S admission audit COMPLETE; offline S adapter next, 2026-09-22
+## Current authoritative handoff — D-097 offline immutable S admission PASS bounded; post-D-097 next-slice audit next, 2026-09-22
+
+Implementation head `000e96d7d0481a806b56d1b68cc61dd61e0cfebd`; [source/test provenance](PHASE_5_G6_D097_OFFLINE_S_ADMISSION_PROVENANCE.md). Focused S tests 24 PASS, D-093 16 PASS, D-094 15 PASS, D-095 26 PASS, observer 21 PASS, combined pinned-SDK harness 102 PASS, static forbidden-call scan 0 matches and GitHub Actions run 35719850565 SUCCESS. Version remains 0.5.21/code50.
+
+The offline adapter consumes copied scalar/read-state/provenance only. Exact test scope/source pairing, one observation key, namespaced intended/result/target ID, one associated `입구` guide, guide/target coordinate+RPFlag equality, Diesel/OilSt response membership, validity and stronger S target predicates precede the unchanged D-093 exact round-trip. Result retains scalars only; no KNPOI/provider object escapes. Default/current/production contexts, caller trust claims and scope promotion reject.
+
+Faithful D-074 archive values are preserved with D-077/D-079 as separate supporting references. DestinationType and indoor/extension were not recorded, remain NOT_RECORDED, and deterministically reject as `S_TARGET_EXTENSION_UNSUPPORTED`. The complete positive fixture is explicitly synthetic and yields only `S_ADMITTED_DIAGNOSTIC_ONLY`; it cannot become current/live evidence. No provider TTL, Local/KNSDK/Opinet global ID equality, hours, price, access or FEATURE_MATCH authority is inferred.
+
+Preserve all D-074/D-077/D-079/D-083/D-084/D-088/D-091 bounded physical PASS and D-093/D-094/D-095/D-097 bounded offline PASS. Null stops globally UNKNOWN; atomicity UNPROVEN; heading/time/accuracy/effective context UNKNOWN. Active remaining values are independent diagnostics; fresh B is not active baseline.
+
+G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — perform exactly one post-D-097 G6 next-slice design/evidence audit. Starting from bounded D/O/config/S offline admission, determine the single earliest remaining prerequisite before any separate B/V planning request: qualified current provider-native S acquisition versus an explicitly test-only complete planning fixture, and the minimum guarded APP_LOCAL request-generation/ownership/invalidation boundary. Reconcile D-092 §§7–10 and D-096/D-097 without reopening PASS; keep active KNTrip immutable, fresh B distinct from the active baseline, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN and all Fuel execution OFF. Decide exactly one successor implementation/evidence slice and its tests. No Android/backend implementation, provider/Opinet/Kakao REST call, KNTrip/B/V/route call, APK/physical work, AWS/secrets, guidance/waypoint mutation or Fuel activation. Update only necessary audit/status/handoff docs, commit and STOP.**
+
+Mandatory read order: MASTER → PHASE MODEL PLAN → this handoff → D-092 audit §§7–10 → D-096 audit §§8–12 → D-097 provenance → D-093/D-094/D-095 provenance → D-074/D-077/D-079 evidence → detour/identity/operating/cloud contracts → DECISIONS → TEST_STATUS → current D/O/config/S adapters and tests.
+
+Exactly one active task. All successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-096 qualified-S admission audit COMPLETE; offline S adapter next, 2026-09-22
 
 Reviewed main `9d0011fba9be9941efcb9ed329e71e6ad7a50f6c`; [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md). Documentation-only audit, no implementation/tests/provider call. D-095 implementation head remains `437c909fc2e15b65475b1ee52fe07ac1c704bc2a`; version 0.5.21/code50.
 
@@ -10,7 +30,7 @@ Preserve D-074/D-077/D-079/D-083/D-084/D-088/D-091 bounded physical PASS and D-0
 
 G6-ACTIVE OPEN. G6-EXEC OPEN. planning_dispatch=false. Fuel waypoint mutation/execution OFF. Null stops globally UNKNOWN; atomicity UNPROVEN; heading/time/accuracy/effective context UNKNOWN. Active remaining values are independent diagnostics; fresh B is not active baseline.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-5.6 Sol — Medium reasoning — implement exactly one offline immutable S-evidence admission adapter and focused tests under D-096 audit §11. Consume copied scalar evidence; enforce test-only scope, exact intended/provider/target ID relation, same-observation single entrance-guide association, Diesel/OilSt query/product binding, explicit validity and D-093 supported-target round-trip admission; return only S_ADMITTED_DIAGNOSTIC_ONLY or typed rejection with zero planning/execution authority. Keep the faithful historical fixture incomplete and test-only, and label complete positive fixtures explicitly synthetic. No live capture, provider/Opinet/Kakao REST call, B/V/KNTrip planning, observer/UI wiring, Android/backend behavior change outside this isolated adapter, APK/physical work, AWS/secrets, guidance/waypoint mutation or Fuel activation. Run focused offline tests and relevant D/O/config/observer regressions; update necessary provenance/status/handoff docs, commit and STOP.**
 

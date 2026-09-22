@@ -1,5 +1,19 @@
 # ASRA TEST STATUS
 
+## D-097 offline immutable S-evidence admission — SOURCE / TEST / CI PASS (bounded), 2026-09-22
+
+Implementation head: `000e96d7d0481a806b56d1b68cc61dd61e0cfebd`. [Focused provenance](PHASE_5_G6_D097_OFFLINE_S_ADMISSION_PROVENANCE.md).
+
+Implemented copied scalar/provenance S evidence → exact offline scope, generation, namespaced identity, entrance, Diesel/OilSt, validity and supported-target checks → unchanged D-093 round-trip → immutable scalar-only `S_ADMITTED_DIAGNOSTIC_ONLY`, or deterministic typed rejection. No SDK/provider object is retained and no current/live path exists.
+
+Faithful D-074/D-077/D-079 archive values remain historical and incomplete: destinationType/indoor are NOT_RECORDED; result `S_TARGET_EXTENSION_UNSUPPORTED`. Separate complete synthetic fixture result: `S_ADMITTED_DIAGNOSTIC_ONLY`, with planning/execution authority false. No common provider generation was fabricated across the three historical experiments.
+
+Focused S suite: **24 PASS / 0 FAIL**. D-093: **16 PASS / 0 FAIL**. D-094: **15 PASS / 0 FAIL**. D-095: **26 PASS / 0 FAIL**. Observer: **21 PASS / 0 FAIL**. Combined pinned-SDK local harness: **102 PASS / 0 FAIL**. Static zero planning/provider/AWS/search/waypoint/Fuel-activation check over new files: **0 matches**.
+
+GitHub Actions [35719850565](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35719850565): **SUCCESS**; model contracts, Android unit contracts, automatic debug compilation and artifact upload PASS. Artifact `ASRA-debug-v0.5.21`, ID `10691335206`, 48,525,927 bytes, digest `sha256:f42c314ac1a53d7d49256d8a0e664006dd286e40cc40a8f13169861e8dad6bed`, is a CI by-product only.
+
+Version remains 0.5.21/code50. No backend change, runtime integration, local-key build, installation, physical test, provider/route call, active mutation or Fuel activation occurred. This closes offline S admission mechanics only. Current S acquisition/request binding, B/V mechanics, same-context interpretation and execution remain OPEN. G6-ACTIVE/G6-EXEC OPEN.
+
 ## D-096 post-D-095 qualified-S admission audit — COMPLETE; implementation/tests NOT RUN, 2026-09-22
 
 Reviewed exact main `9d0011fba9be9941efcb9ed329e71e6ad7a50f6c`. [D-096 qualified-S audit](PHASE_5_G6_POST_D095_QUALIFIED_S_ADMISSION_AUDIT.md) reconciles D-074/D-077/D-079 and D-091..D-095, inspects existing provider extraction/scalar models/tests and defines the minimum S record, failure classes and future test matrix.
