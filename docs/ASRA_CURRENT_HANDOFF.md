@@ -1,6 +1,39 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-086 v0.5.20 observer continuity implementation CI PASS; local-key artifact provenance next, 2026-09-22
+## Current authoritative handoff — D-087 v0.5.20 local-key artifact PASS; one stationary continuity-loss physical test next, 2026-09-22
+
+Verified local artifact built from current main `15bdf971c59d8bfdf58eb10be75694b56938d4c4`, containing runtime implementation `b1294776b113644a8f772939a1c374e89334eb48`.
+
+Artifact:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.20`, versionCode 49;
+- APK SHA-256 `804034D588E238C81B6C08328711E8069EAEE3A30873B0CC136EAD15A931ACAC`;
+- idsig SHA-256 `D6440D3CA77A496680427CB8B88D9206CE684746BF82AA5B4008830234F61E45`;
+- local apksigner v2/v3 PASS, one signer;
+- signer certificate SHA-256 `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239`, matching prior local signer lineage;
+- ZIP CRC and manifest package/version independently verified;
+- compiled markers include `BLOCKED_CONTINUITY_LOST`, continuity/binding/generation diagnostics, zero mutation and Fuel execution OFF markers.
+
+No physical v0.5.20 PASS is claimed yet. D-079/D-083/D-084 remain preserved. G6-ACTIVE OPEN; G6-EXEC OPEN; Fuel waypoint mutation/execution OFF.
+
+### NEXT EXACT TASK — one stationary lifecycle-continuity physical check, same verified APK
+
+1. Copy/install `ASRA-kakao-debug-v0.5.20.apk` through the phone Download folder; do not uninstall first and do not use USB/ADB.
+2. Safely stationary, open ASRA and start one ordinary destination guidance with **no waypoint**.
+3. After guidance has actually started, press Home once to background ASRA.
+4. Return to ASRA once without stopping guidance or changing destination/stops.
+5. Allow the resumed guidance/location observation to arrive, then tap **G6 · ACTIVE SNAPSHOT 읽기 진단** exactly once.
+6. Return overlapping screenshots of the complete result.
+
+Expected class: the old observer generation remains non-ready after the lifecycle gap, preferably `status=BLOCKED_CONTINUITY_LOST` (or stricter) with sticky continuity reason, old generation invalidated, `observer_mutation_calls=0`, `fuel_execution=OFF`. Ordinary navigation itself may continue.
+
+Do not repeat the diagnostic to force PASS. If no resumed location observation occurs, return that as incomplete evidence instead of looping.
+
+Do not drive, use the Fuel-via probe, set a waypoint, start a second destination, call providers, mutate guidance, deploy AWS or enable Fuel.
+
+Exactly one active task. STOP after screenshots are returned.
+
+## Historical authoritative handoff — D-086 v0.5.20 observer continuity implementation CI PASS; local-key artifact provenance next, 2026-09-22
 
 Started from verified main `bcb09cad3b1f4372c08489ab9ac0c68fdbf96d36`.
 
