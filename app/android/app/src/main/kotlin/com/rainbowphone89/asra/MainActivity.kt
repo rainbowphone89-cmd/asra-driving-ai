@@ -389,12 +389,12 @@ class MainActivity : AppCompatActivity(),
         voiceView.text = "G4_KNSDK_POI_PROBE\nquery=서광주유소\nexecution=OFF\nsearch=PENDING"
 
         KNSDK.reqSearch(
-            keyword = "서광주유소",
-            pageNo = 1,
-            pageSize = 10,
-            request = KNSearchReqType.KNSearchReqType_3,
-            x = G4_SAMPLE_KATEC_X,
-            y = G4_SAMPLE_KATEC_Y,
+            aKeyword = "서광주유소",
+            aPageNo = 1,
+            aPageSize = 10,
+            aRequest = KNSearchReqType.KNSearchReqType_3,
+            aX = G4_SAMPLE_KATEC_X,
+            aY = G4_SAMPLE_KATEC_Y,
         ) { error, searchResult ->
             runOnUiThread {
                 if (error != null || searchResult == null) {
