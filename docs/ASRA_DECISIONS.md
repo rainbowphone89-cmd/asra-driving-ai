@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-071 — 2026-09-22 — Stop using generic reqSearch for arrival-link evidence
+
+The exact matched generic KNSDK search result has valid KATEC position but `poiId=null`, default `rpFlag=*`, link filter None and link ID -1.
+
+Official RPFlag semantics confirm `*` means no RPFlag code is set.
+
+Therefore generic `reqSearch` is sufficient for bounded facility identity but not for arrival-link/entrance evidence, and `reqPoiDetail` cannot be called from this result because there is no POI ID.
+
+Move the bounded Fuel evidence path to KNSDK `reqPoiSearchAround` with OilSt category and Diesel fuel, which is designed for nearby fuel POIs and whose runtime result objects expose poiId, guide points and guide RPFlag fields.
+
+Do not synthesize RPFlag or fabricate a POI ID.
+
 ## D-068 — 2026-09-22 — Exact KNSDK facility match does not imply entrance metadata
 
 Physical v0.5.14 proves a unique KNSDK-native facility match for the sample, but the converted target exposed `link_id=-1`, `link_filter_type=None` and no guide-point witness.
