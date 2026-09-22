@@ -1,5 +1,20 @@
 # ASRA TEST STATUS
 
+## D-062 physical KNSDK reqSearch — PASS / FIELD EXTRACTION PENDING, 2026-09-22
+
+Physical local-key v0.5.12:
+- KNSDK/map initialization PASS;
+- `reqSearch("서광주유소")` PASS;
+- returned class `com.kakaomobility.knsdk.api.objects.KNSearchResult`;
+- navigation execution remained OFF.
+
+The diagnostic returned `public_probe_fields=NONE`; this is an instrumentation limitation, not evidence of an empty provider result.
+
+Next: bounded structural reflection in v0.5.13.
+
+Entrance verified = NO.
+Route authorized = NO.
+
 ## D-061 local-key v0.5.12 APK — BUILD/SIGNATURE PASS / PHYSICAL SEARCH PENDING, 2026-09-22
 
 Local Windows build:
