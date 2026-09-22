@@ -1,5 +1,31 @@
 # ASRA TEST STATUS
 
+## D-072 Android v0.5.16 diesel OilSt around-search probe — CI PASS / PHYSICAL PENDING, 2026-09-22
+
+Implemented KNSDK Fuel-specific `reqPoiSearchAround` diagnostic:
+- OilSt category 10;
+- Diesel fuel;
+- fixed bounded sample region;
+- exact facility match only;
+- poiId / guide points / guide RPFlag / converted KNPOI metadata;
+- execution OFF.
+
+GitHub Actions run `35679202906`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug build PASS;
+- artifact upload PASS.
+
+Artifact:
+- `ASRA-debug-v0.5.16`;
+- id `10674875253`;
+- archive SHA-256 `b3452a8619402092dcf74bc13919f34181934645fcf0b2d4d6e73695c49f318c`.
+
+Credentialed physical result pending.
+
+Entrance verified = NO.
+Route authorized = NO.
+
 ## D-071 physical v0.5.15 KNPOI properties — PASS for position / NEGATIVE for generic arrival metadata, 2026-09-22
 
 Observed:
