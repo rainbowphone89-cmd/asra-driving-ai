@@ -1,5 +1,28 @@
 # ASRA TEST STATUS
 
+## D-074 physical v0.5.16 Fuel-specific entrance guide — PASS (bounded sample), 2026-09-22
+
+Physical device result:
+- `mode=AROUND_DIESEL_OILST`
+- provider call SUCCESS
+- exact facility match count 1
+- poiId 16471499
+- facility KATEC 314873,544012
+- guide count 1
+- guide name `입구`
+- guide KATEC 314863,544022
+- converted KNPOI KATEC 314863,544022
+- converted KNPOI poiId 16471499
+- RPFlag empty
+- link filter None
+- execution OFF
+
+Bounded sample entrance-target evidence PASS.
+
+No navigation was started or mutated.
+
+Global entrance coverage and G4/G6 route execution remain OPEN.
+
 ## D-075 Android v0.5.17 KNSDK entrance route-target preservation — CI PASS / PHYSICAL PENDING, 2026-09-22
 
 Implemented route-plan-only physical probe:
