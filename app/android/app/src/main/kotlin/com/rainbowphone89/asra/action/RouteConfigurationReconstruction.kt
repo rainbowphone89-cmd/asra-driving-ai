@@ -148,7 +148,8 @@ object RouteConfigurationReconstructor {
 
     private fun admitFreight(
         source: ActiveGuidanceRouteConfigurationProjection,
-    ): NestedAdmission = when (source.freightOption.state) {
+    ): NestedAdmission {
+        return when (source.freightOption.state) {
         ActiveGuidanceReadState.SDK_NULL -> {
             if (listOf(
                     source.freightAvoidUTurn,
@@ -191,11 +192,13 @@ object RouteConfigurationReconstructor {
             NestedAdmission.Rejected("FREIGHT_PARENT_READ_ERROR")
         ActiveGuidanceReadState.UNSUPPORTED ->
             NestedAdmission.Rejected("FREIGHT_PARENT_UNSUPPORTED")
+        }
     }
 
     private fun admitAutonomous(
         source: ActiveGuidanceRouteConfigurationProjection,
-    ): NestedAdmission = when (source.autonomousDrivingOption.state) {
+    ): NestedAdmission {
+        return when (source.autonomousDrivingOption.state) {
         ActiveGuidanceReadState.VALUE -> {
             if (source.autonomousDrivingOption.value != true) {
                 return NestedAdmission.Rejected("AUTONOMOUS_PRESENCE_NOT_TRUE")
@@ -214,11 +217,13 @@ object RouteConfigurationReconstructor {
             NestedAdmission.Rejected("AUTONOMOUS_PARENT_READ_ERROR")
         ActiveGuidanceReadState.UNSUPPORTED ->
             NestedAdmission.Rejected("AUTONOMOUS_PARENT_UNSUPPORTED")
+        }
     }
 
     private fun admitPreferred(
         source: ActiveGuidanceRouteConfigurationProjection,
-    ): NestedAdmission = when (source.preferredRouteOption.state) {
+    ): NestedAdmission {
+        return when (source.preferredRouteOption.state) {
         ActiveGuidanceReadState.SDK_NULL -> {
             if (listOf(
                     source.preferredPredefinedOptionType,
@@ -253,6 +258,7 @@ object RouteConfigurationReconstructor {
             NestedAdmission.Rejected("PREFERRED_PARENT_READ_ERROR")
         ActiveGuidanceReadState.UNSUPPORTED ->
             NestedAdmission.Rejected("PREFERRED_PARENT_UNSUPPORTED")
+        }
     }
 
     private fun constructConfiguration(
