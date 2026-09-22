@@ -204,55 +204,81 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onStart() {
-        super.onStart()
-        activeGuidanceObservation.onLifecycleDiscontinuity("FOREGROUND_ENTER")
-        if (sdkInitialized) {
-            KNSDK.handleWillEnterForeground()
+        activeGuidanceCallbackBridge.beginExternalEvent("FOREGROUND_ENTER")
+        try {
+            activeGuidanceObservation.onLifecycleDiscontinuity("FOREGROUND_ENTER")
+            super.onStart()
+            if (sdkInitialized) {
+                KNSDK.handleWillEnterForeground()
+            }
+        } finally {
+            activeGuidanceCallbackBridge.endExternalEvent()
         }
         Log.i(TAG, "Application started")
     }
 
     override fun onResume() {
-        super.onResume()
-        activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_RESUME")
-        if (sdkInitialized) {
-            KNSDK.handleDidBecomeActive()
-            naviView?.let { view ->
-                runCatching { view.mapComponent.mapView.onResume() }
+        activeGuidanceCallbackBridge.beginExternalEvent("ACTIVITY_RESUME")
+        try {
+            activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_RESUME")
+            super.onResume()
+            if (sdkInitialized) {
+                KNSDK.handleDidBecomeActive()
+                naviView?.let { view ->
+                    runCatching { view.mapComponent.mapView.onResume() }
+                }
             }
+        } finally {
+            activeGuidanceCallbackBridge.endExternalEvent()
         }
     }
 
     override fun onPause() {
-        activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_PAUSE")
-        naviView?.let { view ->
-            runCatching { view.mapComponent.mapView.onPause() }
+        activeGuidanceCallbackBridge.beginExternalEvent("ACTIVITY_PAUSE")
+        try {
+            activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_PAUSE")
+            naviView?.let { view ->
+                runCatching { view.mapComponent.mapView.onPause() }
+            }
+            if (sdkInitialized) {
+                KNSDK.handleWillResignActive()
+            }
+            super.onPause()
+        } finally {
+            activeGuidanceCallbackBridge.endExternalEvent()
         }
-        if (sdkInitialized) {
-            KNSDK.handleWillResignActive()
-        }
-        super.onPause()
     }
 
     override fun onStop() {
-        activeGuidanceObservation.onLifecycleDiscontinuity("BACKGROUND_ENTER")
-        locationController.stop()
-        if (sdkInitialized) {
-            KNSDK.handleDidEnterBackground()
+        activeGuidanceCallbackBridge.beginExternalEvent("BACKGROUND_ENTER")
+        try {
+            activeGuidanceObservation.onLifecycleDiscontinuity("BACKGROUND_ENTER")
+            locationController.stop()
+            if (sdkInitialized) {
+                KNSDK.handleDidEnterBackground()
+            }
+            Log.i(TAG, "Application stopped")
+            super.onStop()
+        } finally {
+            activeGuidanceCallbackBridge.endExternalEvent()
         }
-        Log.i(TAG, "Application stopped")
-        super.onStop()
     }
 
     override fun onDestroy() {
-        speechRecognizer?.cancel()
-        speechRecognizer?.destroy()
-        speechRecognizer = null
-        textToSpeech?.stop()
-        abandonAsraTtsAudioFocus()
-        textToSpeech?.shutdown()
-        textToSpeech = null
-        super.onDestroy()
+        activeGuidanceCallbackBridge.beginExternalEvent("ACTIVITY_DESTROY")
+        try {
+            activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_DESTROY")
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+            speechRecognizer = null
+            textToSpeech?.stop()
+            abandonAsraTtsAudioFocus()
+            textToSpeech?.shutdown()
+            textToSpeech = null
+            super.onDestroy()
+        } finally {
+            activeGuidanceCallbackBridge.endExternalEvent()
+        }
     }
 
     private fun createDrivingShell(): View {
@@ -433,6 +459,7 @@ class MainActivity : AppCompatActivity(),
                 passedVias = ActiveGuidanceRead.sdkNull(),
                 routePresent = false,
                 routeLocalReference = null,
+                rawRouteReferences = ActiveGuidanceRead.sdkNull(),
                 routeKeyPresent = false,
                 configuration = emptyActiveGuidanceConfiguration(),
                 remainDist = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.SDK_NULL),
@@ -442,8 +469,16 @@ class MainActivity : AppCompatActivity(),
 
         val tripRead = readSdkNullable { guidance.trip }
         val trip = tripRead.value
-        val routeRead = readSdkNullable { guidance.routesOnGuide?.firstOrNull() }
-        val route = routeRead.value
+        val routesRead = readSdkNullable { guidance.routesOnGuide?.toList() }
+        val routes = routesRead.value
+        val route = routes?.getOrNull(0)
+        val rawRouteReferences = when (routesRead.state) {
+            ActiveGuidanceReadState.VALUE ->
+                ActiveGuidanceRead.value(routes.orEmpty().map { it as Any? })
+            ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+            ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+            ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+        }
 
         return ActiveGuidanceSdkObservation(
             guidanceStateAvailable = runCatching { guidance.guideState }.isSuccess,
@@ -455,6 +490,7 @@ class MainActivity : AppCompatActivity(),
             passedVias = readSdkNullable { trip?.passedVias()?.map(::copyPoiObservation) },
             routePresent = route != null,
             routeLocalReference = route,
+            rawRouteReferences = rawRouteReferences,
             routeKeyPresent = runCatching { !route?.drkey.isNullOrBlank() }.getOrDefault(false),
             configuration = copyActiveGuidanceConfiguration(trip, route),
             remainDist = readRemainingDiagnostic { trip?.remainDist() },
@@ -2935,10 +2971,11 @@ class MainActivity : AppCompatActivity(),
         Log.i(TAG, "Guidance cancel requested through KNNaviView.guideCancel()")
 
         runCatching {
-            view.guideCancel()
+            activeGuidanceCallbackBridge.guidanceEndedEvent("APP_GUIDANCE_CANCEL") {
+                view.guideCancel()
+            }
         }.onSuccess {
             safeDrivingAfterCancel = true
-            activeGuidanceObservation.onGuidanceEnded("APP_GUIDANCE_CANCEL")
             resetGuidanceState("PHASE2 · 길안내 종료됨 · 안전운행 모드")
         }.onFailure { error ->
             statusView.text = "PHASE2 · 길안내 종료 실패"
@@ -3252,13 +3289,9 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun guidanceGuideStarted(guidance: KNGuidance) {
-        naviView?.guidanceGuideStarted(guidance)
-        val observation = readActiveGuidanceObservation(guidance)
-        if (!activeGuidanceObservation.onGuidanceStarted(
-                observation.tripLocalReference,
-                observation.goal,
-                observation.vias,
-                observation.configuration,
+        if (!activeGuidanceCallbackBridge.guidanceStartedEvent(
+                { readActiveGuidanceObservation(guidance) },
+                { naviView?.guidanceGuideStarted(guidance) },
             )
         ) {
             Log.w(TAG, "Guidance start was not associated with the current app-local launch generation")
@@ -3324,8 +3357,9 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun guidanceGuideEnded(guidance: KNGuidance) {
-        naviView?.guidanceGuideEnded(guidance)
-        activeGuidanceObservation.onGuidanceEnded()
+        activeGuidanceCallbackBridge.guidanceEndedEvent("GUIDANCE_STOP") {
+            naviView?.guidanceGuideEnded(guidance)
+        }
         resetGuidanceState("PHASE2 · 길안내 종료")
     }
 
@@ -3343,7 +3377,7 @@ class MainActivity : AppCompatActivity(),
         guidance: KNGuidance,
         locationGuide: KNGuide_Location,
     ) {
-        activeGuidanceCallbackBridge.locationEvent(copyLocationObservation(locationGuide)) {
+        activeGuidanceCallbackBridge.locationEvent({ copyLocationObservation(locationGuide) }) {
             naviView?.guidanceDidUpdateLocation(guidance, locationGuide)
         }
     }

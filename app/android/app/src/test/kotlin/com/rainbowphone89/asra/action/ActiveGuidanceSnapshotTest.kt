@@ -472,7 +472,7 @@ class ActiveGuidanceSnapshotTest {
         val bridge = ActiveGuidanceReadOnlyCallbackBridge(state)
         var forwarded = 0
         bridge.routeEvent("ROUTE_CHANGED") { forwarded += 1 }
-        bridge.locationEvent(location) { forwarded += 1 }
+        bridge.locationEvent({ location }) { forwarded += 1 }
         bridge.progressEvent { forwarded += 1 }
         assertEquals(3, forwarded)
         assertEquals(0, state.observerMutationCalls)

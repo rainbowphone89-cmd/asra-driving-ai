@@ -157,11 +157,87 @@ data class ActiveGuidanceSdkObservation(
     val passedVias: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>,
     val routePresent: Boolean,
     val routeLocalReference: Any?,
+    val rawRouteReferences: ActiveGuidanceRead<List<Any?>> = if (routePresent) {
+        ActiveGuidanceRead.value(listOf(routeLocalReference))
+    } else {
+        ActiveGuidanceRead.sdkNull()
+    },
     val routeKeyPresent: Boolean,
     val configuration: ActiveGuidanceConfigurationObservation,
     val remainDist: ActiveGuidanceRemainingObservation,
     val remainTime: ActiveGuidanceRemainingObservation,
 )
+
+internal data class LivePlanningInputRecord(
+    val generation: Long,
+    val clockEpoch: String,
+    val createdMonotonicNanos: Long,
+    val deadlineMonotonicNanos: Long,
+    val engineeringBudgetNanos: Long,
+    val lineage: PlanningLineageRecord,
+    val noWaypoint: PlanningNoWaypointRecord,
+    val destination: PlanningDestinationRecord,
+    val origin: PlanningOriginRecord,
+    val configuration: PlanningConfigurationRecord,
+    val activeRemaining: PlanningActiveRemainingRecord,
+    val sdkVersion: String = PlanningRequestCoordinator.SDK_VERSION,
+    val boundaryPolicyVersion: String = POLICY_VERSION,
+    val sameContext: String = "SAME_CONTEXT_UNPROVEN",
+    val atomicity: String = "UNPROVEN",
+) {
+    val planningDispatch: Boolean get() = false
+    val executionAuthorized: Boolean get() = false
+    val fuelExecution: String get() = "OFF"
+
+    companion object {
+        const val POLICY_VERSION = "D107_LIVE_INPUT_LEASE_V1"
+    }
+}
+
+internal class LivePlanningInputHandle private constructor(
+    private val ownerToken: Any,
+    private val leaseToken: Any,
+    val generation: Long,
+) {
+    fun matches(owner: Any, lease: Any, expectedGeneration: Long): Boolean =
+        ownerToken === owner && leaseToken === lease && generation == expectedGeneration
+
+    companion object {
+        fun issue(owner: Any, lease: Any, generation: Long) =
+            LivePlanningInputHandle(owner, lease, generation)
+    }
+}
+
+internal data class LivePlanningInputResult(
+    val status: String,
+    val reason: String? = null,
+    val record: LivePlanningInputRecord? = null,
+    val handle: LivePlanningInputHandle? = null,
+) {
+    val planningDispatch: Boolean get() = false
+    val executionAuthorized: Boolean get() = false
+    val fuelExecution: String get() = "OFF"
+
+    fun toSanitizedDiagnostic(): String = buildString {
+        append("LIVE_INPUT_LEASE")
+        append("\nstatus=").append(status)
+        append("\nreason=").append(reason ?: "NONE")
+        append("\nlineage_bound=").append(record != null)
+        append("\ntrip_ref_bound=").append(record != null)
+        append("\nroute_singleton_bound=").append(record != null)
+        append("\nno_waypoint_admitted=").append(record?.noWaypoint?.admitted == true)
+        append("\nd_admitted=").append(record != null)
+        append("\no_admitted=").append(record != null)
+        append("\nconfig_admitted=").append(record != null)
+        append("\noptions_admitted=").append(record != null)
+        append("\ndeadline_valid=false")
+        append("\nplanning_dispatch=false")
+        append("\nexecution_authorized=false")
+        append("\nsame_context=SAME_CONTEXT_UNPROVEN")
+        append("\natomicity=UNPROVEN")
+        append("\nfuel_execution=OFF")
+    }
+}
 
 data class ActiveGuidanceLaunchManifest(
     val goal: ActiveGuidancePoiObservation,
@@ -317,14 +393,60 @@ data class ActiveGuidanceSnapshotResult(
 class ActiveGuidanceObservationState(
     val processEpoch: String = UUID.randomUUID().toString(),
     private val monotonicNanos: () -> Long = System::nanoTime,
+    private val liveClock: (() -> PlanningBoundaryClockSample)? = null,
 ) {
     private enum class Continuity { UNBOUND, PENDING, BOUND, LOST }
+
+    private enum class LiveAttemptKind { ISSUE, PREFLIGHT }
 
     private data class LaunchBinding(
         val generation: Long,
         val manifest: ActiveGuidanceLaunchManifest,
         val tripReference: Any?,
         val startConfiguration: ActiveGuidanceConfigurationObservation?,
+    )
+
+    private data class LiveAttempt(
+        val token: Any,
+        val kind: LiveAttemptKind,
+        val eventSequence: Long,
+        val lease: LiveLease? = null,
+    )
+
+    private data class LiveLease(
+        val token: Any,
+        val generation: Long,
+        val tripReference: Any,
+        val routeReference: Any,
+        val record: LivePlanningInputRecord,
+    )
+
+    private data class FrozenLiveObservation(
+        val header: ActiveGuidanceObservationHeader,
+        val continuityState: String,
+        val launchBinding: String,
+        val pendingLaunchGeneration: Long?,
+        val boundGuidanceGeneration: Long?,
+        val guidanceStartObserved: Boolean,
+        val launchTarget: ActiveGuidancePoiObservation?,
+        val launchStopsExplicitlyEmpty: Boolean?,
+        val requestedRouteOptions: ActiveGuidanceRequestedRouteOptions?,
+        val startConfiguration: ActiveGuidanceConfigurationObservation?,
+        val tripReference: Any?,
+        val routeReadState: ActiveGuidanceReadState,
+        val routeReferences: List<Any?>?,
+        val currentTarget: ActiveGuidanceRead<ActiveGuidancePoiObservation>,
+        val vias: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>,
+        val passedVias: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>,
+        val currentConfiguration: ActiveGuidanceConfigurationObservation,
+        val originX: ActiveGuidanceRead<Double>,
+        val originY: ActiveGuidanceRead<Double>,
+        val remainDist: ActiveGuidanceRemainingObservation,
+        val remainTime: ActiveGuidanceRemainingObservation,
+    )
+
+    private data class LiveAdmissions(
+        val origin: PrimaryRouteOriginAdmission,
     )
 
     private var launchGeneration = 0L
@@ -347,9 +469,202 @@ class ActiveGuidanceObservationState(
     private var lastSnapshotExists = false
     private var priorCaptureInvalidated = false
     private var lastInvalidationReason: String? = null
+    private val liveOwnerToken = Any()
+    private var liveLeaseGeneration = 0L
+    private var liveEventSequence = 0L
+    private var liveAttempt: LiveAttempt? = null
+    private var currentLiveLease: LiveLease? = null
+    private var liveEventProcessingDepth = 0
+    private var liveCounterExhausted = false
+    private var lastLiveClockNanos: Long? = null
 
     val observerMutationCalls: Int
         get() = 0
+
+    @Synchronized
+    internal fun issueLivePlanningInputLease(
+        engineeringBudgetNanos: Long,
+        readSdk: () -> ActiveGuidanceSdkObservation,
+    ): LivePlanningInputResult {
+        if (liveCounterExhausted) return liveRejected("COUNTER_EXHAUSTED")
+        if (liveEventProcessingDepth != 0) return liveRejected("EVENT_PROCESSING")
+        if (liveAttempt != null) return liveRejected("OPERATION_IN_FLIGHT")
+        val generation = allocateLiveLeaseGeneration()
+            ?: return failLiveCounters("LEASE_GENERATION_EXHAUSTED")
+        if (engineeringBudgetNanos <= 0L) return liveRejected("ENGINEERING_BUDGET_INVALID")
+
+        retireCurrentLiveLease()
+        val attempt = LiveAttempt(Any(), LiveAttemptKind.ISSUE, liveEventSequence)
+        liveAttempt = attempt
+        try {
+            val clockA = sampleLiveClock()
+            if (!ownsLiveAttempt(attempt)) return liveRejected("ADMISSION_LOST")
+            if (clockA.epoch.isEmpty()) return liveRejected("CLOCK_EPOCH_INVALID")
+            val deadline = try {
+                Math.addExact(clockA.monotonicNanos, engineeringBudgetNanos)
+            } catch (_: ArithmeticException) {
+                return liveRejected("DEADLINE_OVERFLOW")
+            }
+
+            val readA = freezeLive(readSdk())
+            if (!ownsLiveAttempt(attempt)) return liveRejected("ADMISSION_LOST")
+            val admissionA = validateLive(readA)
+                ?: return liveRejected("LIVE_INPUT_NOT_ADMITTED")
+            if (!ownsLiveAttempt(attempt)) return liveRejected("ADMISSION_LOST")
+
+            val readB = freezeLive(readSdk())
+            if (!ownsLiveAttempt(attempt)) return liveRejected("ADMISSION_LOST")
+            if (!stableLivePair(readA, readB)) return liveRejected("GUARDED_READS_NOT_STABLE")
+            val admissionB = validateLive(readB)
+                ?: return liveRejected("LIVE_INPUT_NOT_ADMITTED")
+            if (admissionA != admissionB) return liveRejected("ADMISSION_PROJECTION_CHANGED")
+
+            val clockB = sampleLiveClock()
+            if (!ownsLiveAttempt(attempt)) return liveRejected("ADMISSION_LOST")
+            if (clockB.epoch != clockA.epoch) return liveRejected("CLOCK_EPOCH_DISCONTINUITY")
+            if (clockB.monotonicNanos < clockA.monotonicNanos) {
+                return liveRejected("CLOCK_MOVED_BACKWARDS")
+            }
+            if (clockB.monotonicNanos >= deadline) return liveRejected("DEADLINE_EXPIRED")
+
+            val trip = readB.tripReference ?: return liveRejected("ACTIVE_TRIP_MISSING")
+            val route = readB.routeReferences?.singleOrNull()
+                ?: return liveRejected("ACTIVE_ROUTE_NOT_SINGLETON")
+            val record = buildLiveRecord(
+                generation,
+                engineeringBudgetNanos,
+                clockA,
+                deadline,
+                readB,
+                admissionB,
+            )
+            val lease = LiveLease(Any(), generation, trip, route, record)
+            if (!ownsLiveAttempt(attempt)) return liveRejected("ADMISSION_LOST")
+            currentLiveLease = lease
+            lastLiveClockNanos = clockB.monotonicNanos
+            return LivePlanningInputResult(
+                status = "LIVE_INPUT_LEASE_ISSUED",
+                record = record,
+                handle = LivePlanningInputHandle.issue(liveOwnerToken, lease.token, generation),
+            )
+        } catch (_: Exception) {
+            return liveRejected("OPERATION_EXCEPTION")
+        } finally {
+            if (liveAttempt === attempt) liveAttempt = null
+        }
+    }
+
+    @Synchronized
+    internal fun preflightLivePlanningInputLease(
+        handle: LivePlanningInputHandle,
+        presentedRecord: LivePlanningInputRecord,
+        readSdk: () -> ActiveGuidanceSdkObservation,
+    ): LivePlanningInputResult {
+        if (liveCounterExhausted) return liveRejected("COUNTER_EXHAUSTED")
+        if (liveEventProcessingDepth != 0) return liveRejected("EVENT_PROCESSING")
+        if (liveAttempt != null) return liveRejected("OPERATION_IN_FLIGHT")
+        val lease = currentLiveLease
+        if (lease == null || presentedRecord !== lease.record ||
+            !handle.matches(liveOwnerToken, lease.token, lease.generation)
+        ) return liveRejected("NOT_CURRENT_PRIVATE_LEASE")
+
+        val attempt = LiveAttempt(Any(), LiveAttemptKind.PREFLIGHT, liveEventSequence, lease)
+        liveAttempt = attempt
+        try {
+            val clockA = sampleLiveClock()
+            if (!ownsLiveAttempt(attempt) || currentLiveLease !== lease) {
+                return liveRejected("PREFLIGHT_LOST")
+            }
+            if (!liveClockValid(clockA, lease.record)) {
+                retireExactLiveLease(lease)
+                return liveRejected("DEADLINE_OR_CLOCK_INVALID")
+            }
+            val current = freezeLive(readSdk())
+            if (!ownsLiveAttempt(attempt) || currentLiveLease !== lease) {
+                return liveRejected("PREFLIGHT_LOST")
+            }
+            val admissions = validateLive(current)
+            if (admissions == null || !matchesLiveRecordAndLease(current, admissions, lease)) {
+                retireExactLiveLease(lease)
+                return liveRejected("LIVE_INPUT_CHANGED")
+            }
+            val clockB = sampleLiveClock()
+            if (!ownsLiveAttempt(attempt) || currentLiveLease !== lease) {
+                return liveRejected("PREFLIGHT_LOST")
+            }
+            if (clockB.monotonicNanos < clockA.monotonicNanos ||
+                !liveClockValid(clockB, lease.record)
+            ) {
+                retireExactLiveLease(lease)
+                return liveRejected("DEADLINE_OR_CLOCK_INVALID")
+            }
+            lastLiveClockNanos = clockB.monotonicNanos
+            return LivePlanningInputResult(
+                status = "LIVE_INPUT_LEASE_VALID_DIAGNOSTIC_ONLY",
+                record = lease.record,
+                handle = handle,
+            )
+        } catch (_: Exception) {
+            if (currentLiveLease === lease) retireExactLiveLease(lease)
+            return liveRejected("OPERATION_EXCEPTION")
+        } finally {
+            if (liveAttempt === attempt) liveAttempt = null
+        }
+    }
+
+    @Synchronized
+    internal fun beginLiveEvent(reason: String) {
+        if (!advanceLiveEventSequence()) return
+        retireCurrentLiveLease()
+        liveAttempt = null
+        liveEventProcessingDepth += 1
+        invalidate(reason)
+    }
+
+    @Synchronized
+    internal fun endLiveEvent() {
+        if (liveEventProcessingDepth > 0) liveEventProcessingDepth -= 1
+    }
+
+    @Synchronized
+    internal fun seedLiveCountersForTest(
+        leaseGeneration: Long = liveLeaseGeneration,
+        eventGeneration: Long = liveEventSequence,
+        launch: Long = launchGeneration,
+        guidance: Long = guidanceEpoch,
+        observation: Long = observationGeneration,
+        route: Long = routeEpoch,
+        location: Long = locationSequence,
+        progress: Long = progressSequence,
+        lifecycle: Long = lifecycleEpoch,
+    ) {
+        check(currentLiveLease == null && liveAttempt == null && liveEventProcessingDepth == 0)
+        require(
+            listOf(
+                leaseGeneration,
+                eventGeneration,
+                launch,
+                guidance,
+                observation,
+                route,
+                location,
+                progress,
+                lifecycle,
+            ).all { it >= 0L },
+        )
+        liveLeaseGeneration = leaseGeneration
+        liveEventSequence = eventGeneration
+        launchGeneration = launch
+        guidanceEpoch = guidance
+        observationGeneration = observation
+        routeEpoch = route
+        locationSequence = location
+        progressSequence = progress
+        lifecycleEpoch = lifecycle
+    }
+
+    @Synchronized
+    internal fun liveEventProcessingForTest(): Boolean = liveEventProcessingDepth > 0
 
     @Synchronized
     fun beginLaunch(
@@ -357,9 +672,10 @@ class ActiveGuidanceObservationState(
         orderedStops: List<ActiveGuidancePoiObservation>,
         requestedRouteOptions: ActiveGuidanceRequestedRouteOptions,
     ): Long {
+        invalidateLiveAuthority()
         pendingLaunch?.tripReference?.let(::retireTripReference)
         boundGuidance?.tripReference?.let(::retireTripReference)
-        launchGeneration += 1
+        launchGeneration = advanceCounter(launchGeneration) ?: return -1L
         pendingLaunch = LaunchBinding(
             launchGeneration,
             ActiveGuidanceLaunchManifest(
@@ -385,6 +701,7 @@ class ActiveGuidanceObservationState(
 
     @Synchronized
     fun bindPendingTrip(generation: Long, tripReference: Any): Boolean {
+        invalidateLiveAuthority()
         val pending = pendingLaunch
         if (continuity != Continuity.PENDING || pending?.generation != generation) return false
         pendingLaunch = pending.copy(tripReference = tripReference)
@@ -402,6 +719,7 @@ class ActiveGuidanceObservationState(
 
     @Synchronized
     fun failPendingLaunch(generation: Long, reason: String = "LAUNCH_FAILED"): Boolean {
+        invalidateLiveAuthority()
         if (continuity != Continuity.PENDING || pendingLaunch?.generation != generation) return false
         pendingLaunch = null
         continuity = Continuity.UNBOUND
@@ -418,6 +736,7 @@ class ActiveGuidanceObservationState(
         vias: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>,
         configuration: ActiveGuidanceConfigurationObservation,
     ): Boolean {
+        invalidateLiveAuthority()
         if (tripReference != null && retiredTripReferences.any { it === tripReference }) return false
         val pending = pendingLaunch
         val observedGoal = goal.value
@@ -443,7 +762,7 @@ class ActiveGuidanceObservationState(
             return false
         }
 
-        guidanceEpoch += 1
+        guidanceEpoch = advanceCounter(guidanceEpoch) ?: return false
         guidanceStartObserved = true
         continuity = Continuity.BOUND
         continuityReason = null
@@ -459,13 +778,15 @@ class ActiveGuidanceObservationState(
 
     @Synchronized
     fun onGuidanceEnded(reason: String = "GUIDANCE_STOP") {
-        guidanceEpoch += 1
+        invalidateLiveAuthority()
+        guidanceEpoch = advanceCounter(guidanceEpoch) ?: return
         loseContinuity(reason)
     }
 
     @Synchronized
     fun onRouteEvent(reason: String) {
-        routeEpoch += 1
+        invalidateLiveAuthority()
+        routeEpoch = advanceCounter(routeEpoch) ?: return
         if (continuity == Continuity.BOUND) {
             boundRouteReference = null
             routeBindingOpen = true
@@ -477,7 +798,8 @@ class ActiveGuidanceObservationState(
 
     @Synchronized
     fun onLocation(observation: ActiveGuidanceLocationObservation) {
-        locationSequence += 1
+        invalidateLiveAuthority()
+        locationSequence = advanceCounter(locationSequence) ?: return
         latestLocation = observation.copy()
         lastEnvelope = null
         invalidate("LOCATION_UPDATE")
@@ -485,7 +807,8 @@ class ActiveGuidanceObservationState(
 
     @Synchronized
     fun onProgress(reason: String = "ROUTE_PROGRESS_UPDATE") {
-        progressSequence += 1
+        invalidateLiveAuthority()
+        progressSequence = advanceCounter(progressSequence) ?: return
         latestLocation = null
         lastEnvelope = null
         invalidate(reason)
@@ -493,7 +816,8 @@ class ActiveGuidanceObservationState(
 
     @Synchronized
     fun onLifecycleDiscontinuity(reason: String) {
-        lifecycleEpoch += 1
+        invalidateLiveAuthority()
+        lifecycleEpoch = advanceCounter(lifecycleEpoch) ?: return
         if (continuity == Continuity.PENDING || continuity == Continuity.BOUND) {
             loseContinuity(reason)
         } else {
@@ -504,7 +828,8 @@ class ActiveGuidanceObservationState(
 
     @Synchronized
     fun onSdkReinitialized() {
-        lifecycleEpoch += 1
+        invalidateLiveAuthority()
+        lifecycleEpoch = advanceCounter(lifecycleEpoch) ?: return
         if (continuity == Continuity.PENDING || continuity == Continuity.BOUND) {
             loseContinuity("SDK_REINITIALIZED")
         } else {
@@ -693,6 +1018,260 @@ class ActiveGuidanceObservationState(
     @Synchronized
     fun currentInvalidationReason(): String? = lastInvalidationReason
 
+    private fun sampleLiveClock(): PlanningBoundaryClockSample =
+        liveClock?.invoke() ?: PlanningBoundaryClockSample(processEpoch, monotonicNanos())
+
+    private fun freezeLive(sdk: ActiveGuidanceSdkObservation): FrozenLiveObservation {
+        val binding = boundGuidance
+        val location = latestLocation
+        return FrozenLiveObservation(
+            header = header(),
+            continuityState = continuity.name,
+            launchBinding = if (continuity == Continuity.BOUND) "START_BOUND" else "NONE",
+            pendingLaunchGeneration = pendingLaunch?.generation,
+            boundGuidanceGeneration = binding?.generation,
+            guidanceStartObserved = guidanceStartObserved,
+            launchTarget = binding?.manifest?.goal?.copyDeepLive(),
+            launchStopsExplicitlyEmpty = binding?.manifest?.stopsExplicitlyEmpty,
+            requestedRouteOptions = binding?.manifest?.requestedRouteOptions?.copy(),
+            startConfiguration = binding?.startConfiguration?.copyDeepLive(),
+            tripReference = sdk.tripLocalReference,
+            routeReadState = sdk.rawRouteReferences.state,
+            routeReferences = sdk.rawRouteReferences.value?.toList(),
+            currentTarget = sdk.goal.copyPoiLive(),
+            vias = sdk.vias.copyPoiListLive(),
+            passedVias = sdk.passedVias.copyPoiListLive(),
+            currentConfiguration = sdk.configuration.copyDeepLive(),
+            originX = location?.primaryKatecX?.copy() ?: ActiveGuidanceRead.sdkNull(),
+            originY = location?.primaryKatecY?.copy() ?: ActiveGuidanceRead.sdkNull(),
+            remainDist = sdk.remainDist.copy(),
+            remainTime = sdk.remainTime.copy(),
+        )
+    }
+
+    private fun validateLive(o: FrozenLiveObservation): LiveAdmissions? {
+        val binding = boundGuidance ?: return null
+        if (liveCounterExhausted || liveEventProcessingDepth != 0) return null
+        if (o.continuityState != "BOUND" || o.launchBinding != "START_BOUND" ||
+            o.pendingLaunchGeneration != null || o.boundGuidanceGeneration == null ||
+            o.boundGuidanceGeneration != o.header.launchGeneration || !o.guidanceStartObserved
+        ) return null
+        if (o.tripReference == null || o.tripReference !== binding.tripReference) return null
+        if (o.routeReadState != ActiveGuidanceReadState.VALUE || o.routeReferences?.size != 1 ||
+            o.routeReferences.singleOrNull() == null
+        ) return null
+        val target = o.currentTarget.value ?: return null
+        if (o.currentTarget.state != ActiveGuidanceReadState.VALUE || o.launchTarget != target) return null
+        if (o.launchStopsExplicitlyEmpty != true || !o.vias.isNoStopsReadable() ||
+            !o.passedVias.isNoStopsReadable()
+        ) return null
+        val start = o.startConfiguration ?: return null
+        if (start != o.currentConfiguration || !o.currentConfiguration.complete) return null
+        val requested = o.requestedRouteOptions ?: return null
+        if (o.currentConfiguration.routePriority.value != requested.routePriority ||
+            o.currentConfiguration.routeAvoidOptions.value != requested.routeAvoidOptions
+        ) return null
+        if (!validateLiveOptions(o.currentConfiguration)) return null
+        if (!SupportedDestinationReconstructor.reconstruct(target).matched) return null
+        val origin = PrimaryRouteOriginConverter.convert(o.originX, o.originY).admission ?: return null
+        if (!RouteConfigurationReconstructor.reconstruct(o.currentConfiguration).matched) return null
+        return LiveAdmissions(origin)
+    }
+
+    private fun validateLiveOptions(configuration: ActiveGuidanceConfigurationObservation): Boolean {
+        val priority = configuration.routePriority.value ?: return false
+        if (com.kakaomobility.knsdk.KNRoutePriority.values().count { it.toString() == priority } != 1) {
+            return false
+        }
+        val avoid = configuration.routeAvoidOptions.value ?: return false
+        val mask = com.kakaomobility.knsdk.KNRouteAvoidOption.values()
+            .fold(0) { acc, option -> acc or option.value }
+        return avoid >= 0 && avoid and mask.inv() == 0
+    }
+
+    private fun stableLivePair(a: FrozenLiveObservation, b: FrozenLiveObservation): Boolean {
+        if (a.tripReference !== b.tripReference || a.routeReadState != b.routeReadState) return false
+        val ar = a.routeReferences
+        val br = b.routeReferences
+        if (ar == null || br == null || ar.size != br.size || ar.indices.any { ar[it] !== br[it] }) {
+            return false
+        }
+        return a.copy(tripReference = b.tripReference, routeReferences = br) == b
+    }
+
+    private fun buildLiveRecord(
+        generation: Long,
+        budget: Long,
+        created: PlanningBoundaryClockSample,
+        deadline: Long,
+        o: FrozenLiveObservation,
+        admissions: LiveAdmissions,
+    ): LivePlanningInputRecord {
+        val target = o.currentTarget.value!!
+        val projection = o.currentConfiguration.routeConfiguration.value!!
+        return LivePlanningInputRecord(
+            generation = generation,
+            clockEpoch = created.epoch,
+            createdMonotonicNanos = created.monotonicNanos,
+            deadlineMonotonicNanos = deadline,
+            engineeringBudgetNanos = budget,
+            lineage = PlanningLineageRecord(
+                o.header.processEpoch,
+                o.header.launchGeneration,
+                o.boundGuidanceGeneration!!,
+                o.header.observationGeneration,
+                o.header.guidanceEpoch,
+                o.header.routeEpoch,
+                o.header.locationSequence,
+                o.header.progressSequence,
+                o.header.lifecycleEpoch,
+            ),
+            noWaypoint = PlanningNoWaypointRecord(
+                o.continuityState,
+                o.launchBinding,
+                true,
+                o.vias.state,
+                o.vias.value?.size,
+                o.passedVias.state,
+                o.passedVias.value?.size,
+                true,
+            ),
+            destination = PlanningDestinationRecord(
+                target.copyDeepLive(),
+                SupportedDestinationReconstructor.MATCHED_STATUS,
+                PlanningRequestCoordinator.DESTINATION_POLICY_VERSION,
+            ),
+            origin = PlanningOriginRecord(
+                admissions.origin.sourceX,
+                admissions.origin.sourceY,
+                admissions.origin.convertedX,
+                admissions.origin.convertedY,
+                admissions.origin.errorX,
+                admissions.origin.errorY,
+                admissions.origin.policyVersion,
+            ),
+            configuration = PlanningConfigurationRecord(
+                projection.copyDeepLive(),
+                RouteConfigurationReconstructor.MATCHED_STATUS,
+                o.currentConfiguration.routePriority.value!!,
+                o.currentConfiguration.routeAvoidOptions.value!!,
+                o.currentConfiguration.useMultiRoute.value!!,
+                PlanningRequestCoordinator.CONFIGURATION_POLICY_VERSION,
+            ),
+            activeRemaining = PlanningActiveRemainingRecord(
+                o.remainDist.state,
+                o.remainDist.value,
+                o.remainTime.state,
+                o.remainTime.value,
+            ),
+        )
+    }
+
+    private fun matchesLiveRecordAndLease(
+        o: FrozenLiveObservation,
+        admissions: LiveAdmissions,
+        lease: LiveLease,
+    ): Boolean {
+        val r = lease.record
+        if (o.tripReference !== lease.tripReference ||
+            o.routeReferences?.singleOrNull() !== lease.routeReference
+        ) return false
+        if (o.header != ActiveGuidanceObservationHeader(
+                r.lineage.processEpoch,
+                r.lineage.launchGeneration,
+                r.lineage.observationGeneration,
+                r.lineage.guidanceEpoch,
+                r.lineage.routeEpoch,
+                r.lineage.locationSequence,
+                r.lineage.progressSequence,
+                r.lineage.lifecycleEpoch,
+            )
+        ) return false
+        if (o.boundGuidanceGeneration != r.lineage.boundGuidanceGeneration) return false
+        if (o.currentTarget.value != r.destination.projection) return false
+        if (o.vias.state != r.noWaypoint.viasState || o.vias.value?.size != r.noWaypoint.viasCount ||
+            o.passedVias.state != r.noWaypoint.passedViasState ||
+            o.passedVias.value?.size != r.noWaypoint.passedViasCount
+        ) return false
+        if (admissions.origin.sourceX != r.origin.sourceX ||
+            admissions.origin.sourceY != r.origin.sourceY ||
+            admissions.origin.convertedX != r.origin.convertedX ||
+            admissions.origin.convertedY != r.origin.convertedY
+        ) return false
+        val projection = o.currentConfiguration.routeConfiguration.value ?: return false
+        return projection == r.configuration.projection &&
+            o.currentConfiguration.routePriority.value == r.configuration.routePriority &&
+            o.currentConfiguration.routeAvoidOptions.value == r.configuration.avoidOptions &&
+            o.currentConfiguration.useMultiRoute.value == r.configuration.useMultiRoute
+    }
+
+    private fun liveClockValid(sample: PlanningBoundaryClockSample, record: LivePlanningInputRecord): Boolean {
+        val last = lastLiveClockNanos ?: record.createdMonotonicNanos
+        return sample.epoch == record.clockEpoch && sample.monotonicNanos >= last &&
+            sample.monotonicNanos < record.deadlineMonotonicNanos
+    }
+
+    private fun ownsLiveAttempt(attempt: LiveAttempt): Boolean =
+        !liveCounterExhausted && liveAttempt === attempt &&
+            liveEventProcessingDepth == 0 && liveEventSequence == attempt.eventSequence
+
+    private fun allocateLiveLeaseGeneration(): Long? {
+        val next = advanceCounter(liveLeaseGeneration) ?: return null
+        liveLeaseGeneration = next
+        return next
+    }
+
+    private fun advanceLiveEventSequence(): Boolean {
+        val next = advanceCounter(liveEventSequence) ?: return false
+        liveEventSequence = next
+        return true
+    }
+
+    private fun advanceCounter(value: Long): Long? {
+        if (value >= Long.MAX_VALUE - 1L) {
+            failLiveCounters("OBSERVER_COUNTER_EXHAUSTED")
+            return null
+        }
+        return value + 1L
+    }
+
+    private fun failLiveCounters(reason: String): LivePlanningInputResult {
+        liveCounterExhausted = true
+        currentLiveLease = null
+        liveAttempt = null
+        lastLiveClockNanos = null
+        continuity = Continuity.LOST
+        continuityReason = reason
+        guidanceStartObserved = false
+        pendingLaunch = null
+        boundGuidance = null
+        latestLocation = null
+        boundRouteReference = null
+        routeBindingOpen = false
+        lastEnvelope = null
+        return liveRejected(reason)
+    }
+
+    private fun invalidateLiveAuthority() {
+        if (!advanceLiveEventSequence()) return
+        retireCurrentLiveLease()
+        liveAttempt = null
+    }
+
+    private fun retireCurrentLiveLease() {
+        currentLiveLease = null
+        lastLiveClockNanos = null
+    }
+
+    private fun retireExactLiveLease(lease: LiveLease) {
+        if (currentLiveLease === lease) retireCurrentLiveLease()
+    }
+
+    private fun liveRejected(reason: String) = LivePlanningInputResult(
+        status = "LIVE_INPUT_LEASE_REJECTED",
+        reason = reason,
+    )
+
     private fun header() = ActiveGuidanceObservationHeader(
         processEpoch,
         launchGeneration,
@@ -705,12 +1284,13 @@ class ActiveGuidanceObservationState(
     )
 
     private fun invalidate(reason: String) {
-        observationGeneration += 1
+        observationGeneration = advanceCounter(observationGeneration) ?: return
         if (lastSnapshotExists) priorCaptureInvalidated = true
         lastInvalidationReason = reason
     }
 
     private fun loseContinuity(reason: String) {
+        invalidateLiveAuthority()
         if (continuity != Continuity.LOST) continuityReason = reason
         continuity = Continuity.LOST
         guidanceStartObserved = false
@@ -744,6 +1324,67 @@ private fun ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>.copyList() =
         ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
     }
 
+private fun ActiveGuidancePoiObservation.copyDeepLive() = copy(
+    katecX = katecX.copy(),
+    katecY = katecY.copy(),
+    poiId = poiId.copy(),
+    rpFlag = rpFlag.copy(),
+    linkFilterType = linkFilterType.copy(),
+    destinationType = destinationType.copy(),
+)
+
+private fun ActiveGuidanceRead<ActiveGuidancePoiObservation>.copyPoiLive() =
+    when (state) {
+        ActiveGuidanceReadState.VALUE -> ActiveGuidanceRead.value(value!!.copyDeepLive())
+        ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+        ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+        ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+    }
+
+private fun ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>.copyPoiListLive() =
+    when (state) {
+        ActiveGuidanceReadState.VALUE -> ActiveGuidanceRead.value(value!!.map { it.copyDeepLive() })
+        ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+        ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+        ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+    }
+
+private fun ActiveGuidanceConfigurationObservation.copyDeepLive() = copy(
+    routeConfiguration = when (routeConfiguration.state) {
+        ActiveGuidanceReadState.VALUE -> ActiveGuidanceRead.value(
+            routeConfiguration.value!!.copyDeepLive(),
+        )
+        ActiveGuidanceReadState.SDK_NULL -> ActiveGuidanceRead.sdkNull()
+        ActiveGuidanceReadState.READ_ERROR -> ActiveGuidanceRead.readError()
+        ActiveGuidanceReadState.UNSUPPORTED -> ActiveGuidanceRead.unsupported()
+    },
+    useMultiRoute = useMultiRoute.copy(),
+    routePriority = routePriority.copy(),
+    routeAvoidOptions = routeAvoidOptions.copy(),
+)
+
+private fun ActiveGuidanceRouteConfigurationProjection.copyDeepLive() = copy(
+    carType = carType.copy(),
+    fuel = fuel.copy(),
+    useHipass = useHipass.copy(),
+    usage = usage.copy(),
+    carWidth = carWidth.copy(),
+    carHeight = carHeight.copy(),
+    carLength = carLength.copy(),
+    carWeight = carWeight.copy(),
+    freightOption = freightOption.copy(),
+    freightAvoidUTurn = freightAvoidUTurn.copy(),
+    freightAvoidLaneCnt = freightAvoidLaneCnt.copy(),
+    freightAvoidWaterProtection = freightAvoidWaterProtection.copy(),
+    freightAvoidCityRestriction = freightAvoidCityRestriction.copy(),
+    autonomousDrivingOption = autonomousDrivingOption.copy(),
+    autonomousUseAutonomousDrivingLink = autonomousUseAutonomousDrivingLink.copy(),
+    autonomousOddId = autonomousOddId.copy(),
+    preferredRouteOption = preferredRouteOption.copy(),
+    preferredPredefinedOptionType = preferredPredefinedOptionType.copy(),
+    preferredPredefinedOptionExtra = preferredPredefinedOptionExtra.copy(),
+)
+
 private data class ActiveGuidanceValueProjection(
     val goal: ActiveGuidanceRead<ActiveGuidancePoiObservation>,
     val vias: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>>,
@@ -763,17 +1404,70 @@ class ActiveGuidanceReadOnlyCallbackBridge(
     private val state: ActiveGuidanceObservationState,
 ) {
     fun routeEvent(reason: String, forward: () -> Unit) {
-        forward()
-        state.onRouteEvent(reason)
+        event(reason, { state.onRouteEvent(reason) }, forward)
     }
 
-    fun locationEvent(observation: ActiveGuidanceLocationObservation, forward: () -> Unit) {
-        forward()
-        state.onLocation(observation)
+    fun locationEvent(
+        copyObservation: () -> ActiveGuidanceLocationObservation,
+        forward: () -> Unit,
+    ) {
+        state.beginLiveEvent("LOCATION_UPDATE")
+        try {
+            try {
+                state.onLocation(copyObservation())
+            } catch (_: Exception) {
+                // Authority was retired at entry; ordinary forwarding still runs.
+            }
+            forward()
+        } finally {
+            state.endLiveEvent()
+        }
     }
 
     fun progressEvent(forward: () -> Unit) {
-        forward()
-        state.onProgress()
+        event("ROUTE_PROGRESS_UPDATE", { state.onProgress() }, forward)
+    }
+
+    fun guidanceStartedEvent(
+        readObservation: () -> ActiveGuidanceSdkObservation,
+        forward: () -> Unit,
+    ): Boolean {
+        var bound = false
+        state.beginLiveEvent("GUIDANCE_START_ENTRY")
+        try {
+            try {
+                val observation = readObservation()
+                bound = state.onGuidanceStarted(
+                    observation.tripLocalReference,
+                    observation.goal,
+                    observation.vias,
+                    observation.configuration,
+                )
+            } catch (_: Exception) {
+                bound = false
+            }
+            forward()
+            return bound
+        } finally {
+            state.endLiveEvent()
+        }
+    }
+
+    fun guidanceEndedEvent(reason: String, forward: () -> Unit) {
+        event(reason, { state.onGuidanceEnded(reason) }, forward)
+    }
+
+    fun beginExternalEvent(reason: String) = state.beginLiveEvent(reason)
+
+    fun endExternalEvent() = state.endLiveEvent()
+
+    private fun event(reason: String, update: () -> Unit, forward: () -> Unit) {
+        state.beginLiveEvent(reason)
+        try {
+            update()
+            forward()
+        } finally {
+            state.endLiveEvent()
+        }
     }
 }
