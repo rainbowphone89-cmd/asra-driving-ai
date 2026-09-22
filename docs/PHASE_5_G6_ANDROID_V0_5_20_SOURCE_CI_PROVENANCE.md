@@ -1,7 +1,7 @@
 # Phase 5 G6 — Android v0.5.20 source and CI provenance
 
 Date: 2026-09-22
-Status: SOURCE / CI PASS; LOCAL-KEY BUILD, SIGNATURE PROVENANCE AND PHYSICAL TEST PENDING
+Status: SOURCE / CI / LOCAL-KEY ARTIFACT PROVENANCE PASS; PHYSICAL TEST PENDING
 Runtime implementation head: `b1294776b113644a8f772939a1c374e89334eb48`
 Decision basis: D-085 / D-086
 Version: `0.5.20`, versionCode 49
@@ -53,3 +53,59 @@ The review must independently verify byte/hash agreement, ZIP CRC, package/versi
 After local-key provenance passes, perform only the D-085 §8 stationary background/return scenario. A lost observer session must remain blocked after a new location callback and capture. Ordinary guidance may continue; the observer must not stop, restart or edit it.
 
 This future bounded test cannot close G6-ACTIVE or G6-EXEC and does not authorize planning, provider calls, Fuel waypoint mutation or execution.
+
+
+## Local-key artifact provenance — PASS, 2026-09-22
+
+The user's existing Windows workspace was `C:\ASRA` for this build evidence; no new repository copy was created. The transcript verified current main `15bdf971c59d8bfdf58eb10be75694b56938d4c4` and runtime implementation ancestor `b1294776b113644a8f772939a1c374e89334eb48` before building.
+
+Local builder evidence:
+- versionName `0.5.20`, versionCode 49;
+- output `ASRA-kakao-debug-v0.5.20.apk`;
+- BUILD SUCCESSFUL / BUILD PASS / SIGNATURE PASS;
+- APK Signature Scheme v2=true, v3=true, one signer;
+- model interpreter configured; key values were not printed.
+
+Uploaded artifacts were independently inspected without executing them:
+
+| Check | Result |
+|---|---|
+| APK bytes | 71,278,854 |
+| APK SHA-256 | `804034D588E238C81B6C08328711E8069EAEE3A30873B0CC136EAD15A931ACAC` |
+| idsig bytes | 570,755 |
+| idsig SHA-256 | `D6440D3CA77A496680427CB8B88D9206CE684746BF82AA5B4008830234F61E45` |
+| transcript byte/hash agreement | exact |
+| ZIP CRC | PASS |
+| package | `com.rainbowphone89.asra` |
+| manifest versionName | `0.5.20` |
+| manifest versionCode | `49` |
+| signer certificate SHA-256 | `F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239` |
+| signer lineage | matches previously verified local v0.5.19 signer |
+
+Compiled D-085 markers found in the APK include:
+- `G6_ACTIVE_SNAPSHOT_PROBE`;
+- `BLOCKED_CONTINUITY_LOST`;
+- `continuity_state`;
+- `launch_binding`;
+- `pending_launch_generation`;
+- `bound_guidance_generation`;
+- `observation_generation`;
+- `old_generation_invalidated`;
+- `observer_mutation_calls`;
+- `fuel_execution=OFF`;
+- `atomicity=UNPROVEN`.
+
+This verifies build/artifact provenance only. It is not a reproducible-build proof, credential-entitlement audit or physical continuity PASS.
+
+## Authorized next physical evidence
+
+Use only the verified v0.5.20 local-key APK. Safely stationary:
+1. install/update through the phone Download folder; no USB/ADB installation;
+2. start one ordinary destination guidance with no waypoint;
+3. background the app once using Home, then return once without stopping/editing guidance;
+4. after a new guidance location observation is available, invoke **G6 · ACTIVE SNAPSHOT 읽기 진단** once;
+5. return overlapping screenshots of the complete diagnostic output.
+
+The expected class is fail-closed after continuity loss, preferably `BLOCKED_CONTINUITY_LOST` or a stricter non-ready result, with sticky continuity reason, old generation invalid, `observer_mutation_calls=0` and `fuel_execution=OFF`. Ordinary navigation may continue. Do not repeat to force a favorable result.
+
+No driving, Fuel probe, waypoint insertion, route comparison/provider call, AWS change or Fuel activation is authorized.
