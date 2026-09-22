@@ -1,5 +1,9 @@
 package com.rainbowphone89.asra.action
 
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
@@ -93,6 +97,202 @@ class OfflineFakePlanningCoordinatorTest {
         start(admitted, executor)
         assertEquals(targetIndex + 1, executor.calls.size)
         return executor
+    }
+
+    private fun runConcurrently(vararg actions: () -> Unit) {
+        val ready = CountDownLatch(actions.size)
+        val release = CountDownLatch(1)
+        val failures = Collections.synchronizedList(mutableListOf<Throwable>())
+        val threads = actions.map { action ->
+            Thread {
+                ready.countDown()
+                try {
+                    check(release.await(5, TimeUnit.SECONDS))
+                    action()
+                } catch (failure: Throwable) {
+                    failures += failure
+                }
+            }
+        }
+        threads.forEach(Thread::start)
+        assertTrue("workers did not become ready", ready.await(5, TimeUnit.SECONDS))
+        release.countDown()
+        threads.forEach { it.join(5_000L) }
+        assertTrue("worker did not terminate", threads.none(Thread::isAlive))
+        if (failures.isNotEmpty()) throw AssertionError("concurrent worker failed", failures.first())
+    }
+
+    private fun assertSingleStableFakeOwner(coordinator: PlanningRequestCoordinator) {
+        val probe = coordinator.fakePlannerOwnershipProbeForTest()
+        assertEquals(1, probe.constructionCount)
+        assertTrue(probe.identityStable)
+    }
+
+    @Test fun concurrentStatusFirstAccessConstructsAndPublishesExactlyOneCoordinator() {
+        val rig = fixture.rig()
+        val results = Collections.synchronizedList(mutableListOf<FakePlanningResult>())
+        runConcurrently(
+            { results += rig.coordinator.offlineFakePlanningStatus() },
+            { results += rig.coordinator.offlineFakePlanningStatus() },
+        )
+        assertEquals(listOf("IDLE", "IDLE"), results.map { it.status }.sorted())
+        assertSingleStableFakeOwner(rig.coordinator)
+    }
+
+    @Test fun concurrentStartFirstAccessAdmitsExactlyOneRunOnOneCoordinator() {
+        val admitted = admitted()
+        val invocationCount = AtomicInteger()
+        val executor = OfflineFakePlanningExecutor { _, _ -> invocationCount.incrementAndGet() }
+        val results = Collections.synchronizedList(mutableListOf<FakePlanningResult>())
+        runConcurrently(
+            { results += start(admitted, executor) },
+            { results += start(admitted, executor) },
+        )
+        assertEquals(1, results.count { it.status == "B_TRIP_CREATING" })
+        assertEquals(1, results.count {
+            it.status == "FAKE_START_REJECTED" && it.reason == "RUN_ALREADY_EXISTS"
+        })
+        assertEquals(1, invocationCount.get())
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+    }
+
+    @Test fun mixedStartStatusFirstAccessCannotSplitRunState() {
+        val admitted = admitted()
+        val executor = ScriptedExecutor()
+        val starts = Collections.synchronizedList(mutableListOf<FakePlanningResult>())
+        val statuses = Collections.synchronizedList(mutableListOf<FakePlanningResult>())
+        runConcurrently(
+            { starts += start(admitted, executor) },
+            { statuses += admitted.rig.coordinator.offlineFakePlanningStatus() },
+        )
+        assertEquals("B_TRIP_CREATING", starts.single().status)
+        assertTrue(statuses.single().status in setOf("IDLE", "B_TRIP_CREATING"))
+        assertEquals("B_TRIP_CREATING", admitted.rig.coordinator.offlineFakePlanningStatus().status)
+        assertEquals(1, executor.calls.size)
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+    }
+
+    @Test fun mixedStartTimeoutFirstAccessPreservesOneRunAndOneCoordinator() {
+        val admitted = admitted()
+        val executor = ScriptedExecutor()
+        val starts = Collections.synchronizedList(mutableListOf<FakePlanningResult>())
+        val timeouts = Collections.synchronizedList(mutableListOf<FakePlanningResult>())
+        runConcurrently(
+            { starts += start(admitted, executor) },
+            {
+                timeouts += admitted.rig.coordinator.timeoutOfflineFakePlanning(
+                    admitted.admission.handle!!,
+                    admitted.admission.record!!,
+                )
+            },
+        )
+        assertEquals("B_TRIP_CREATING", starts.single().status)
+        assertTrue(timeouts.single().status in setOf("TIMEOUT_DROPPED_STALE", "B_TRIP_CREATING"))
+        assertEquals("B_TRIP_CREATING", admitted.rig.coordinator.offlineFakePlanningStatus().status)
+        assertEquals(1, executor.calls.size)
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+    }
+
+    @Test fun invalidationRacingFirstUseCannotPublishOrReviveASecondCoordinator() {
+        val admitted = admitted()
+        val executor = ScriptedExecutor()
+        val starts = Collections.synchronizedList(mutableListOf<FakePlanningResult>())
+        runConcurrently(
+            { starts += start(admitted, executor) },
+            { admitted.rig.coordinator.invalidate(PlanningRequestInvalidationEvent.ANY_LOCATION_UPDATE) },
+        )
+        assertTrue(starts.single().status in setOf("B_TRIP_CREATING", "FAKE_START_REJECTED"))
+        assertEquals("INVALIDATED_ANY_LOCATION_UPDATE", admitted.rig.coordinator.status())
+        assertEquals(
+            "PREFLIGHT_REJECTED",
+            admitted.rig.coordinator.preflight(
+                admitted.admission.handle!!,
+                admitted.admission.record!!,
+            ).status,
+        )
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+    }
+
+    @Test fun supersessionRetainsCoordinatorIdentityAndDropsOldCallback() {
+        val admitted = admitted()
+        val executor = ScriptedExecutor()
+        start(admitted, executor)
+        val old = executor.calls.single()
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+        val replacement = admitted.rig.coordinator.admit(fixture.input())
+        assertEquals("INPUT_ADMITTED", replacement.status)
+        assertEquals(FakeCallbackDisposition.DROPPED_DUPLICATE, old.completion(goodResponse(old.invocation)))
+        val nextExecutor = ScriptedExecutor()
+        assertEquals(
+            "B_TRIP_CREATING",
+            admitted.rig.coordinator.startOfflineFakePlanning(
+                replacement.handle!!,
+                replacement.record!!,
+                nextExecutor,
+            ).status,
+        )
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+    }
+
+    @Test fun nonceSequenceContinuesAcrossRetirementWithoutCoordinatorReset() {
+        val admitted = admitted()
+        admitted.rig.coordinator.seedFakeOperationNonceForTest(Long.MAX_VALUE - 3L)
+        val firstExecutor = ScriptedExecutor()
+        assertEquals("B_TRIP_CREATING", start(admitted, firstExecutor).status)
+        val replacement = admitted.rig.coordinator.admit(fixture.input())
+        assertEquals("INPUT_ADMITTED", replacement.status)
+        val secondExecutor = ScriptedExecutor { call, _ ->
+            call.completion(goodResponse(call.invocation))
+        }
+        val result = admitted.rig.coordinator.startOfflineFakePlanning(
+            replacement.handle!!,
+            replacement.record!!,
+            secondExecutor,
+        )
+        assertEquals("FAILED_OPERATION_NONCE_EXHAUSTED", result.status)
+        assertEquals(1, secondExecutor.calls.size)
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+    }
+
+    @Test fun invalidationFailureTimeoutAndRetirementNeverReplaceTheCoordinator() {
+        val admitted = admitted()
+        start(admitted, ScriptedExecutor())
+        admitted.rig.coordinator.invalidate(PlanningRequestInvalidationEvent.ROUTE_CHECK)
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+
+        val failed = admitted.rig.coordinator.admit(fixture.input())
+        val throwing = OfflineFakePlanningExecutor { _, _ -> error("expected") }
+        assertEquals(
+            "FAILED_INVOCATION_EXCEPTION",
+            admitted.rig.coordinator.startOfflineFakePlanning(
+                failed.handle!!,
+                failed.record!!,
+                throwing,
+            ).status,
+        )
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+
+        val timed = admitted.rig.coordinator.admit(fixture.input())
+        admitted.rig.coordinator.startOfflineFakePlanning(
+            timed.handle!!,
+            timed.record!!,
+            ScriptedExecutor(),
+        )
+        admitted.rig.clock.now = timed.record!!.deadlineMonotonicNanos
+        assertEquals(
+            "INVALIDATED_DEADLINE_EXPIRED",
+            admitted.rig.coordinator.timeoutOfflineFakePlanning(timed.handle!!, timed.record!!).status,
+        )
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
+
+        val pending = admitted.rig.coordinator.admit(fixture.input())
+        admitted.rig.coordinator.startOfflineFakePlanning(
+            pending.handle!!,
+            pending.record!!,
+            ScriptedExecutor(),
+        )
+        assertEquals("INPUT_ADMITTED", admitted.rig.coordinator.admit(fixture.input()).status)
+        assertSingleStableFakeOwner(admitted.rig.coordinator)
     }
 
     @Test fun synchronousCallbacksAreBufferedAfterAuthorityAndDrivenWithoutRecursion() {
