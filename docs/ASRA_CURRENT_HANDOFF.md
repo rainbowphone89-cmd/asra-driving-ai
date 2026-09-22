@@ -1,44 +1,51 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-055 sample facility identity PASS → G4 terminal-approach probe, 2026-09-22
+## Current authoritative handoff — D-057 terminal convergence PASS → Kakao explicit entrance-correction probe, 2026-09-22
 
 - Bounded G2 Opinet live source/wire prerequisite remains PASS.
-- G2-R production/commercial/cross-provider rights remain OPEN.
-- KTM empirical transform-candidate discrimination remains PASS only; G4-CRS/G4-CONTROL remain globally OPEN.
-- Live sample station identity probe for Opinet `A0010207`:
-  - Opinet name `SK서광주유소`;
-  - road address `서울 강남구 역삼로 142`;
-  - lot address `서울 강남구 역삼동 834-47`;
-  - Kakao address lookup count = 1;
-  - Kakao fuel candidate count = 1;
-  - Kakao place id `16471499`;
-  - Kakao place name `서광주유소`;
-  - road address exact = true;
-  - lot address exact = true;
-  - Kakao category independently carries SK brand;
-  - KTM point residual = 0.2 m.
-- Literal name equality is false only because the provider places the SK brand in different fields. Under the frozen compatible name/branch/brand rule, the sample relation `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499` is accepted as a **bounded facility-identity PASS**.
-- This does not establish a universal crosswalk, ID lifetime, production tolerance or global G4-ID/ADDR/CRS/CONTROL closure.
+- Sample facility identity remains bounded PASS: `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`.
+- KTM empirical transform candidate remains PASS only; G4-CRS/G4-CONTROL globally OPEN.
+- D-056 sample Kakao directions from four synthetic origins:
+  - 4/4 route success;
+  - one terminal road variant: `역삼로14길`;
+  - final guide type 101 / `목적지` for all four;
+  - final guide and last road-end residual = 14.6 m from POI for all four;
+  - max terminal-point spread = 0 m.
+- This closes only bounded sample terminal-approach convergence evidence.
 - **G4-ENTRY = OPEN.**
-- **G4-ROUTE = OPEN.**
+- **G4-ROUTE global = OPEN.**
 - `ENTRANCE_VERIFIED=NO`, `ROUTE_AUTHORIZED=NO`.
-- Fuel execution remains OFF.
 
-### NEXT EXACT TASK — sample station terminal-approach evidence only
+### New official capability
 
-Use the same sample station and existing Kakao REST key to:
-1. fetch current Opinet detail and derive the KTM-candidate WGS84 point;
-2. create several non-user test origins around the sample facility;
-3. call Kakao automobile directions with `summary=false` to the sample destination;
-4. inspect only bounded terminal evidence: final road name, final road vertices, final guide name/type/guidance/coordinates, distance from returned terminal point to the Kakao POI point, and whether different origins converge to the same terminal road/point;
-5. do not call a successful route an entrance proof.
+Current Kakao Mobility automobile-directions documentation explicitly supports destination/waypoint `point_correction`:
+- `none`;
+- `building_entrance`;
+- `parking`.
 
-Purpose:
-- qualify a **terminal-approach candidate** and route-snap behavior;
-- determine whether Kakao routing consistently terminates on the same adjacent road geometry;
-- keep G4-ENTRY OPEN unless independent entrance authority is later obtained.
+The route response exposes `correction_result` for corrected guide points.
 
-No user/current location, no KNSDK mutation, no recommendation/navigation activation, no persistent raw route geometry.
+### NEXT EXACT TASK
+
+Using only the existing locally stored Kakao REST key and the already-bound Kakao place `16471499`:
+1. resolve the same Kakao place and obtain its current WGS84 POI coordinates;
+2. from two synthetic non-user origins, request the same destination under:
+   - no correction,
+   - `point_correction=building_entrance`,
+   - `point_correction=parking`;
+3. print only sanitized:
+   - route result,
+   - summary.destination coordinates,
+   - destination `correction_result`,
+   - final road/guide,
+   - corrected-target displacement from POI,
+   - final-guide residual to corrected target,
+   - cross-origin corrected-target stability;
+4. do not infer entrance authority if the correction is absent/none/unstable.
+
+No Opinet key is required for this task. No user/current location. No KNSDK mutation, recommendation or Fuel activation.
+
+After results, decide whether Kakao provides a stable provider-declared entrance/parking guide point for this sample facility and what bounded G4-ENTRY evidence that can support.
 
 Exactly one active task.
 
