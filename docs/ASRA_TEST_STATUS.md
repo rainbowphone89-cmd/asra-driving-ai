@@ -1,5 +1,31 @@
 # ASRA TEST STATUS
 
+## D-064 local-key v0.5.13 APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL STRUCTURE PROBE PENDING, 2026-09-22
+
+Local build output:
+- BUILD PASS;
+- SIGNATURE PASS;
+- v2/v3 true;
+- output size 71,246,086 bytes;
+- Model Interpreter configured;
+- keys not printed.
+
+Independent uploaded-APK verification:
+- package `com.rainbowphone89.asra`;
+- versionName `0.5.13`;
+- versionCode `42`;
+- APK SHA-256 `4b664b4ac3c46e365f2ead581b7856ef796c80678923105f3ecf3f5fbb73442f`;
+- signer certificate SHA-256 `f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239`;
+- signer matches credentialed v0.5.12 local-key APK;
+- structural-probe code marker present.
+
+idsig SHA-256:
+`d82d871b016a0ce2bb5cd9822cc1d02e3ab847f8235bc6749ca3317413e04e54`.
+
+This is the authoritative v0.5.13 physical probe artifact.
+
+Physical KNSearchResult structure output remains pending. Entrance verified = NO; route authorized = NO.
+
 ## D-063 Android v0.5.13 KNSDK result-structure probe — CI PASS / PHYSICAL PENDING, 2026-09-22
 
 v0.5.13 / versionCode 42 compiles the bounded structural-reflection diagnostic.
