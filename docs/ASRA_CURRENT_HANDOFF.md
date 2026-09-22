@@ -1,69 +1,56 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-059 v0.5.12 KNSDK-native POI diagnostic CI PASS, physical probe next, 2026-09-22
+## Current authoritative handoff — D-060 v0.5.12 CI artifact blocked KNSDK init; local-key rebuild required, 2026-09-22
 
-### Preserved state
+### What the physical screenshots proved
 
-- Bounded G2 Opinet live source/wire prerequisite = PASS for private DEV evidence.
-- G2-R production/commercial/cross-provider rights = OPEN.
-- KTM empirical KATEC transform candidate = PASS for bounded evidence only; G4-CRS/G4-CONTROL globally OPEN.
-- Sample facility identity = bounded PASS:
-  `OPINET:A0010207 ↔ KAKAO_LOCAL:16471499`.
-- Sample generic terminal approach convergence = bounded PASS:
-  four synthetic origins converge to `역삼로14길`, type-101 destination guide, max spread 0 m.
-- Kakao REST point-correction negative:
-  `building_entrance` and `parking` both returned `correction_result=none` for the sample.
-- Therefore G4-ENTRY = OPEN and global G4-ROUTE = OPEN.
-- Kakao Local REST `place.id` must NOT be assumed to equal KNSDK `poiId`.
-- Current pre-v0.5.12 navigation path constructs `KNPOI` from name/KATEC/address only and does not pass poiId/rpFlag.
-- Fuel recommendation/navigation execution remains OFF.
+Installed v0.5.12 CI artifact showed:
+- device-local WGS84 location available;
+- `G4 · KNSDK POI 진단` button present;
+- status `G4 · KNSDK 초기화 필요`;
+- diagnostic `G4_KNSDK_POI_PROBE`;
+- `status=BLOCKED_SDK_NOT_READY`;
+- `execution=OFF`.
 
-### v0.5.12 implementation
+This is **not a KNSDK search failure**. The search never ran because KNSDK was not initialized.
 
-Android v0.5.12 / versionCode 41 adds one evidence-only control:
+### Root cause
 
-**`G4 · KNSDK POI 진단`**
+`app/android/app/build.gradle.kts` reads `ASRA_KAKAO_NATIVE_APP_KEY` with an empty fallback.
 
-It calls KNSDK-native `reqSearch("서광주유소")` at fixed sample KATEC coordinates and displays only bounded allow-listed public result fields related to ID/POI/name/address/x/y/position/rp/flag/items/results.
+GitHub Actions validates compile/tests/build but does **not** inject the user's local Kakao Native/REST credentials. Therefore CI artifact `ASRA-debug-v0.5.12` is valid compile/regression evidence but cannot initialize the credentialed KNSDK runtime on the physical device.
 
-It never starts or changes navigation and reports `execution=OFF`.
+The project already has a local credential-safe build path:
+`scripts/build-android-kakao-debug.ps1`
 
-### Verification
+It reads existing local values from:
+`%USERPROFILE%\.gradle\gradle.properties`
 
-Final executable head: `816ea0b94764dc42dc4df99611aeb8f4202c6982`.
+and does not print the keys.
 
-GitHub Actions run `35672953026`: **SUCCESS**
-- backend: **479 PASS / 0 FAIL**
-- Android unit/compile: PASS
-- debug APK: PASS
-- artifact upload: PASS
+The script was updated to output:
+`%USERPROFILE%\Downloads\ASRA-kakao-debug-v0.5.12.apk`
 
-Artifact:
-- name: `ASRA-debug-v0.5.12`
-- id: `10670994477`
-- archive SHA-256: `e041ecba3c8efdd4f2a4c4deacc0dff7a16924216b440d530c7f7099dcfd49f2`
-- inner APK size: `70,857,007` bytes
-- inner APK SHA-256: `7499ba4f7dfc002fc567bb6ac0dbb88aef47cc0bdd45bf7470a0f105286baeb3`
+### Preserved engineering state
 
-The artifact APK is from executable head `816ea0b9...`; later commits are documentation-only.
+- v0.5.12 source / KNSDK `reqSearch` diagnostic compile PASS.
+- GitHub Actions run `35672953026`: SUCCESS, backend 479 PASS/0 FAIL, Android compile/unit/build PASS.
+- G4-ENTRY = OPEN.
+- G4-ROUTE global = OPEN.
+- Local REST place ID ↔ KNSDK poiId remains UNPROVEN.
+- Fuel execution remains OFF.
 
-### NEXT EXACT TASK — physical device, no driving required
+### NEXT EXACT TASK — local-key physical APK rebuild
 
-1. Install **ASRA-kakao-debug-v0.5.12.apk** directly on the Android test phone.
-2. Open ASRA and wait until Kakao SDK/map initialization succeeds.
-3. While safely stationary, tap **`G4 · KNSDK POI 진단`** exactly once.
-4. Do **not** start navigation.
-5. Capture/paste the diagnostic text beginning with:
-   `G4_KNSDK_POI_PROBE`
-6. The key evidence is whether KNSDK itself returns:
-   - SDK-native POI/result IDs,
-   - place name/address,
-   - KATEC position,
-   - any rp/rpFlag/arrival-link fields.
+On the user's Windows ASRA repo:
+1. update local repo to current main;
+2. run `scripts/build-android-kakao-debug.ps1`;
+3. confirm BUILD PASS / SIGNATURE PASS and the output path `Downloads\ASRA-kakao-debug-v0.5.12.apk`;
+4. install that locally signed APK on the test phone;
+5. open ASRA and verify Kakao SDK/map initializes;
+6. while stationary, tap `G4 · KNSDK POI 진단` once and return the `G4_KNSDK_POI_PROBE` output.
 
-Do not manually compare/copy a Kakao Local ID into the SDK. Do not enter Opinet key for this physical test.
-
-After the output is returned, decide whether KNSDK-native identity/rpFlag evidence can support the sample entrance/arrival binding or whether a different official entrance source is required.
+If Android reports a signature conflict while installing over the CI artifact, uninstall the CI artifact first and then install the locally signed build.
 
 Exactly one active task.
 
