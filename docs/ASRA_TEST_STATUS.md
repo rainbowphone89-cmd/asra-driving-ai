@@ -1,5 +1,53 @@
 # ASRA TEST STATUS
 
+## D-091 physical v0.5.21 immutable observation envelope — PASS (bounded), 2026-09-22
+
+Stationary foreground physical sample on the verified v0.5.21 local-key APK:
+- ordinary destination guidance started with explicitly no waypoint;
+- ASRA remained foregrounded;
+- one read-only G6 envelope capture was taken after active guidance and primary-route observation were available.
+
+Observed:
+- `G6_ACTIVE_OBSERVATION_ENVELOPE`;
+- `mode=OBSERVATION_ONLY`;
+- `status=OBSERVATION_CAPTURED`;
+- sdk `1.12.8-hotfix02`;
+- continuity BOUND, launch binding START_BOUND;
+- pending launch generation NONE; bound guidance generation 1 APP_LOCAL;
+- `guidance_start_observed=true`;
+- trip and goal read states VALUE;
+- `goal_matches_launch=true`;
+- `target_projection_complete=true`;
+- `target_extension_state=SDK_NULL`;
+- explicit-empty launch stops true;
+- vias state SDK_NULL and passedVias state SDK_NULL, both counts UNKNOWN;
+- `no_waypoint_basis_admitted=true`;
+- route/key present;
+- route configuration state VALUE;
+- launch route-configuration argument state SDK_NULL;
+- `configuration_complete=true`;
+- `configuration_matches_start=true`;
+- route priority / avoid options / useMultiRoute read states VALUE;
+- primary-route origin read state VALUE and `origin_finite=true`;
+- remain distance state VALUE, `remain_dist_m=43100`;
+- remain time state VALUE, `remain_time_s=2618`;
+- heading / measurement-time / accuracy semantics UNKNOWN;
+- `effective_context=UNKNOWN`;
+- `capture_projection_stable=true`;
+- `capture_bracket_stable=true`;
+- `envelope_complete=true`;
+- snapshot not invalidated, reason NONE;
+- `atomicity=UNPROVEN`;
+- `planning_dispatch=false`;
+- `observer_mutation_calls=0`;
+- `fuel_execution=OFF`.
+
+Verdict: bounded physical PASS for the D-089 observation envelope. The device demonstrated complete supported target/config/origin copying and the strict no-waypoint admission for this one explicitly no-waypoint session.
+
+This does **not** qualify server-effective route context, hidden arrival/link equivalence, SDK atomicity, heading/time/accuracy, current-active-baseline equivalence, shared traffic/map/engine/departure context, planning correctness, or execution authority.
+
+G6-ACTIVE/G6-EXEC remain OPEN. No planning/provider call, guidance mutation, waypoint insertion or Fuel execution occurred.
+
 ## D-090 Android v0.5.21 local-key APK — BUILD/SIGNATURE/ARTIFACT PASS / PHYSICAL ENVELOPE PENDING, 2026-09-22
 
 Build source: `4416cf87f600f16ba9ca2f5d12915985b6ba6f8f`.
