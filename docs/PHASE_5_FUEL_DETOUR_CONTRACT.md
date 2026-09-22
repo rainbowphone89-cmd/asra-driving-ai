@@ -1,5 +1,27 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-084 — v0.5.19 post-stop fail-closed physical PASS (bounded), 2026-09-22
+
+The user ended the same ordinary guidance session through the existing UI and then invoked the read-only observer once.
+
+Observed:
+- `BLOCKED_NO_ACTIVE_GUIDANCE`;
+- guidance-start observation false;
+- trip/goal absent;
+- route/key/context absent;
+- launch manifest is not reused as current SDK authority;
+- raw/matched location observations may continue or remain observable after stop;
+- primary-route location and road-context evidence absent;
+- stable capture bracket;
+- observer mutation calls 0;
+- Fuel execution OFF.
+
+This proves the observer does not treat residual location activity as sufficient to resurrect a stopped active trip in this bounded stationary sample.
+
+The result also provides an important negative authority rule: raw GPS/matched presence without an observed active guidance lineage + current trip/route cannot satisfy G6-ACTIVE.
+
+G6-ACTIVE, G6-CONTEXT, G6-TIME and G6-EXEC remain OPEN. No route comparison, Fuel waypoint insertion or execution occurred.
+
 ## D-083 — v0.5.19 stationary read-only active snapshot physical PASS (bounded), 2026-09-22
 
 The D-081 diagnostic was exercised on a safely stationary Android device during an already-running ordinary guidance session with no intermediate waypoint.
