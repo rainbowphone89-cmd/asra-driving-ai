@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## D-058 Kakao destination point-correction — NEGATIVE / SAFE, 2026-09-22
+
+For bound Kakao place `16471499`, two synthetic origins were tested.
+
+Results:
+- NONE: correction_result absent, target shift ~0.8 m;
+- BUILDING_ENTRANCE: correction_result=none, target shift ~0.8 m;
+- PARKING: correction_result=none, target shift ~0.8 m;
+- all modes/origins ended on `역삼로14길`;
+- per-mode corrected-target spread = 0 m.
+
+No building-entrance/parking correction was supplied by the provider for this facility.
+
+Entrance verified = NO.
+Route authorized = NO.
+
+Repository review additionally confirms current Android `KNPOI` construction omits both poiId and rpFlag. No code change is made in this evidence step.
+
 ## D-056 sample terminal-approach convergence — PASS (bounded), 2026-09-22
 
 Four synthetic-origin Kakao directions to the bounded sample facility all succeeded.
