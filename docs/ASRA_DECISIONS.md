@@ -1,5 +1,19 @@
 # ASRA DECISIONS
 
+## D-088 — 2026-09-22 — Lifecycle loss remains sticky despite resumed trip/route/location visibility
+
+Accept the verified v0.5.20 stationary background/return physical result as bounded PASS for D-085 continuity hardening.
+
+After one Home/background and return, the SDK still exposed current trip/goal, route/key/context and raw/matched/primary-route location observations. The observer nevertheless reported `continuity_state=LOST`, sticky reason `ACTIVITY_PAUSE`, no launch/bound-guidance binding and `guidance_start_observed=false`, producing fail-closed `BLOCKED_NO_ACTIVE_GUIDANCE`.
+
+Therefore resumed SDK object/location visibility cannot by itself re-establish the app-local launch → matching start authority. Only a new legitimate ordinary launch plus matching start may do so.
+
+Do not over-interpret `old_generation_invalidated=false`: this physical protocol did not capture a pre-gap diagnostic snapshot. The flag is not used as the authority for continuity loss.
+
+This closes only the bounded D-085 physical continuity scenario. It does not close G6-ACTIVE or G6-EXEC, does not qualify SDK atomicity, stop semantics, heading/time/accuracy or same-context active-route planning.
+
+Before implementing active-derived planning, perform one Astra Medium post-D-088 design/evidence audit to select the next smallest justified G6 slice.
+
 ## D-086 — 2026-09-22 — Enforce app-local launch/start continuity before any planning probe
 
 Implement the D-085 minimum slice in Android v0.5.20 / versionCode 49.
