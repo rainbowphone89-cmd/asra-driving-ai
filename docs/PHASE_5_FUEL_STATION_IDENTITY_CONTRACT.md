@@ -1,5 +1,65 @@
 # PHASE 5 — FUEL-G4 Station Identity / Coordinate / Entrance Binding Contract v1
 
+## D-072 — v0.5.16 KNSDK diesel OilSt around-search probe CI PASS, 2026-09-22
+
+D-071 established that generic KNSDK keyword search provides exact facility identity but no usable arrival metadata for the bounded sample:
+- `poiId=null`;
+- `rpFlag=*` (official default / no RPFlag code set);
+- linkFilter=None;
+- linkId=-1.
+
+The bounded evidence path therefore moved to KNSDK's Fuel-specific nearby POI API.
+
+### v0.5.16 implementation
+
+Android v0.5.16 / versionCode 45 uses:
+- KNSDK `reqPoiSearchAround`;
+- category code `10` (OilSt);
+- fuel `KNCarFuel_Diesel`;
+- fixed non-user sample KATEC center around the already qualified sample facility;
+- bounded 3 km half-span MBR.
+
+The probe reports only the exact matched bounded facility and:
+- around total/count/end/extends index;
+- exact facility name/lot/road;
+- around POI ID;
+- around KATEC;
+- guide count;
+- each bounded guide's name/KATEC/RPFlag;
+- converted KNPOI KATEC/poiId/rpFlag/linkFilterType;
+- execution OFF.
+
+No route/trip is created and no guidance mutation occurs.
+
+### SDK documentation/runtime note
+
+Public KNSDK documentation currently describes the `reqPoiSearchAround` search point as `FloatPoint`.
+
+Inspection of the bundled KNSDK 1.12.8-hotfix02 binary in the verified local APK shows the actual compiled runtime signature uses:
+`DoublePoint` for the search point and `MBR` for bounds.
+
+v0.5.16 is implemented against the compiled SDK signature that CI successfully validated.
+
+The bundled SDK result model also exposes:
+- `KNPoiSearchAroundResult.getPoiList/getTotalCnt/getEnd/getExtendsIdx`;
+- `KNPoiAroundData.getName/getAddr/getRnaddr/getPoiId/getX/getY/getGuideList/toKNPOI`;
+- guide `getName/getX/getY/getRpFlag`.
+
+GitHub Actions run `35679202906`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug APK build PASS;
+- artifact upload PASS.
+
+CI artifact:
+- `ASRA-debug-v0.5.16`;
+- artifact id `10674875253`;
+- archive SHA-256 `b3452a8619402092dcf74bc13919f34181934645fcf0b2d4d6e73695c49f318c`.
+
+Credentialed physical output remains pending.
+
+G4-ENTRY/global G4-ROUTE remain OPEN and Fuel execution remains OFF.
+
 ## D-071 — physical v0.5.15 confirms generic reqSearch has no POI ID or explicit RPFlag, 2026-09-22
 
 Physical v0.5.15 result for the exact bounded sample:
