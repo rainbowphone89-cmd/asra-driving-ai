@@ -1,5 +1,73 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-078 — v0.5.18 bounded baseline-vs-via preservation probe CI PASS, 2026-09-22
+
+D-077 physically established that the provider-native Fuel entrance KNPOI survives KNTrip route calculation unchanged.
+
+Android v0.5.18 / versionCode 47 now exercises the next active-trip-shaped route-plan mechanics without starting guidance.
+
+### Probe topology
+
+Fixed synthetic/non-user test topology:
+
+`O → D` baseline
+
+versus
+
+`O → S → D` via route
+
+where:
+- `S` is the exact KNSDK Fuel-around entrance KNPOI already qualified for the bounded sample;
+- `D` is the existing deterministic regression destination `강남역 2호선 입구`;
+- both route requests use `KNRoutePriority_Recommand` and avoid=0;
+- no current/user location is used in the route pair;
+- no guidance or active-trip mutation occurs.
+
+The probe verifies before publishing route deltas:
+- baseline goal remains D;
+- via trip contains exactly one via;
+- via[0] preserves S entrance KATEC + poiId;
+- via trip goal remains D;
+- both baseline and via routes succeed.
+
+It then reports:
+- baseline distance/time;
+- via distance/time;
+- signed delta distance/time;
+- via destination-side indicators;
+- `guidance_started=false`;
+- `execution=OFF`.
+
+### Scope
+
+This is a bounded mechanics probe for G6 destination/via preservation and paired route arithmetic.
+
+It does **not** establish:
+- a real active-guidance snapshot;
+- SDK current-route lineage;
+- traffic/freshness equivalence beyond the immediately paired test calls;
+- a complete candidate ranking domain;
+- production uncertainty policy;
+- legal access/egress;
+- atomic mutation of current guidance.
+
+Therefore all global G6 live gates remain OPEN.
+
+### CI
+
+GitHub Actions run `35683860137`: SUCCESS.
+- backend 479 PASS / 0 FAIL;
+- Android unit/compile PASS;
+- debug APK build PASS;
+- artifact upload PASS.
+
+CI artifact:
+- `ASRA-debug-v0.5.18`;
+- artifact id `10675917829`;
+- archive SHA-256 `6aed7fe839353a55597f0ef0b95fd9781bb10b41f5f116768be0657adcead3fd`.
+
+Credentialed physical O→S→D result is pending.
+
 
 ## D-045 — active-trip fuel stop is the primary Phase 5 fuel UX
 
