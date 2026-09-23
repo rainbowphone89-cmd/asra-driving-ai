@@ -297,7 +297,7 @@ class BOnlyDisabledAdapterTest {
             readSdk = {
                 reads += 1
                 if (reads == 1) a.fixture.read()
-                else a.fixture.read().copy(routeLocalReference = Any())
+                else a.fixture.read().copy(rawRouteReferences = value(listOf(Any())))
             })
         assertEquals("B_DISABLED_ADAPTER_REJECTED", r.status)
         assertEquals(0, calls.get())
