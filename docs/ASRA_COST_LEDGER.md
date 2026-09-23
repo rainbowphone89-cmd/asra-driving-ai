@@ -1,5 +1,24 @@
 # ASRA COST LEDGER
 
+## GPT-6 model-policy / pricing delta — 2026-09-23
+
+Documentation-only baseline update; no production OpenAI request, API-key/config change, deployment or billing action was performed.
+
+Current official short-context Standard text prices observed 2026-09-23, USD per 1M tokens:
+
+| model | input | cached input | output |
+|---|---:|---:|---:|
+| gpt-6-luna | 0.10 | 0.01 | 0.50 |
+| gpt-6-sol | 2.00 | 0.20 | 10.00 |
+| gpt-6-astra | 10.00 | 1.00 | 50.00 |
+
+Sources: [OpenAI model catalog](https://developers.openai.com/api/docs/models), [model guidance](https://developers.openai.com/api/docs/guides/latest-model), [pricing](https://developers.openai.com/api/docs/pricing), [changelog](https://developers.openai.com/api/docs/changelog).
+
+Current ASRA text/reasoning policy baseline is **LOCAL/CODE → GPT-6 Luna → GPT-6 Sol → GPT-6 Astra**. GPT-5.6 Luna/Terra/Sol remain legacy migration/fallback evaluation candidates only; Phase 7 must benchmark any fallback before activation. There is no default GPT-6 Terra tier in the current official GPT-6 family.
+
+The older GPT-5.6-era observations and arithmetic retained later in this ledger remain historical audit evidence and must not be reused as the current routing-cost baseline without re-pricing. Long-context, cache-write, Fast/Flex/Batch/service-tier, regional-processing, tool and voice charges remain separate dimensions.
+
+
 ## Opinet DEV secret shell cost delta — 2026-09-22
 
 One additional AWS Secrets Manager secret resource was created for `asra/fuel/opinet/dev`. This can incur normal Secrets Manager storage/API charges even while Fuel execution remains disabled.
@@ -188,7 +207,7 @@ Maps mobile SDK는 기본 dependency가 아니며 앱투앱도 V1 engine이 아�
 
 [Voice/tool pricing](https://developers.openai.com/api/docs/pricing), [TTS](https://developers.openai.com/api/docs/models/gpt-4o-mini-tts). Realtime token을 고정분당 요금으로 환산하지 않는다. 취소가 이미 생성된 비용을 환불한다는 가정 금지.
 
-LOCAL/CODE는 deterministic 경로다. Luna/Terra/Sol/Astra 역할은 정책이며 model capability 독점 구분이 아니다. 동일 과제의 성공률·p95·retry/승격·검색 fan-out 포함 원가로 검증한다(F19). 모델 권한·rate limit과 실제 routing 성능은 미측정이다.
+LOCAL/CODE는 deterministic 경로다. 현재 기본 text/reasoning 정책은 GPT-6 Luna/Sol/Astra이며 GPT-5.6 Luna/Terra/Sol은 legacy migration/fallback 평가 후보다. 모델 역할은 capability의 독점 구분이 아니므로 동일 과제의 성공률·p95·retry/승격·검색 fan-out 포함 원가로 검증한다(F19). 모델 권한·rate limit과 실제 routing 성능은 미측정이다.
 
 Apple membership·Codemagic·AWS는 API variable cost와 별도 비용군으로 유지한다. 기존 관측의 Apple 연$99(지역별 상이), Codemagic M2 $.095/min/M4 $.114/min 및 eligible free500분은 계정 자격·실제 청구 확인 전 예산 확정값이 아니다. [Apple](https://developer.apple.com/programs/enroll/), [Codemagic](https://codemagic.io/pricing/). AWS는 region/request/duration/memory/DB/log/egress/secret별 산정이며 resource 생성 없음.
 
@@ -238,7 +257,9 @@ request→session→driver/day→driver/month 합계를 제공하되 reported ba
 
 F18은 **OPEN — BILLING EVIDENCE REQUIRED**다. 필드 보완은 문서 교정 완료지만 실제 sample usage→invoice 대사와 SDK meter 가용성은 미검증이다.
 
-## 7. Arithmetic check — NOT a forecast
+## 7. Historical arithmetic check — NOT a forecast
+
+아래 산술은 2026-09-20 GPT-5.6-era 관측 단가를 사용한 역사적 계산이며, 현재 GPT-6 model-policy 비용 기준으로는 위의 2026-09-23 delta를 사용해야 한다. 감사 흔적 보존을 위해 수치 자체는 유지한다.
 
 1000 uncached input +100 output text:
 Luna $.00032, Terra $.0032, Sol $.006, Astra $.015.

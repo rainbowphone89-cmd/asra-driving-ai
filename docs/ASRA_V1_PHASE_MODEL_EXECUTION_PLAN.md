@@ -1,14 +1,17 @@
 # ASRA V1 — PHASE & MODEL EXECUTION PLAN
 
-Version: 1.4
+Version: 1.5
 Platforms: Android + iOS (Android-first implementation sequence)
 
 ## MODEL POLICY
-GPT-6 Astra Medium: architecture, official-document synthesis, cross-platform design, critical blockers.
-GPT-6 Astra High: sparingly for Phase 0 audit, Phase 7 cost/router audit, critical blocker, V1 final audit.
-GPT-5.6 Sol Medium: primary implementation, tests, debugging, native bridges, CI/CD, refactoring, repository work.
+GPT-6 Astra Medium: architecture, official-document synthesis, cross-platform design, critical blockers and next-slice audits.
+GPT-6 Astra High: sparingly for Phase 0 audit, Phase 7 cost/router audit, critical blocker and V1 final audit.
+GPT-6 Sol Medium: primary implementation, tests, debugging, native bridges, CI/CD, refactoring and repository work.
+GPT-6 Luna: low-risk, focused, repeatable/high-volume assistance such as mechanical log triage, bulk formatting or routine classification; do not use it as the unreviewed authority for safety-critical architecture or execution policy.
 
-Principle: Astra designs. Sol implements.
+Principle: **Astra designs. Sol implements. Luna assists low-risk repetitive work.**
+
+Phase shorthand below means GPT-6 Astra / GPT-6 Sol / GPT-6 Luna unless an older model is explicitly named. GPT-5.6 Luna/Terra/Sol are legacy migration/fallback evaluation candidates only, not the default implementation or runtime baseline.
 
 ## PHASE 0
 Astra Medium → Astra High independent audit once.
@@ -73,7 +76,7 @@ Phase 6 does not directly retrain foundation-model weights online.
 
 ## PHASE 7
 Astra Medium + Astra High audit once + Sol Medium implementation.
-LOCAL/Luna/Terra/Sol/Astra router; accuracy/latency/cost fallback; cost ledger; budget guardrails; driver/day/month cost.
+Default runtime router baseline: **LOCAL/CODE → GPT-6 Luna → GPT-6 Sol → GPT-6 Astra**. GPT-5.6 Luna/Terra/Sol may remain only as explicitly evaluated migration/fallback candidates; there is no default GPT-6 Terra tier. Validate accuracy, Action Schema/tool correctness, latency, total cost, retry/escalation behavior and safety regressions on representative ASRA workloads before production routing/fallback activation. Maintain cost ledger, budget guardrails and driver/day/month cost.
 
 Build the ASRA Learning/Data Flywheel:
 - correction-event schema and provenance;

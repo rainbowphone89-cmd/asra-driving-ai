@@ -1,6 +1,6 @@
 # ASRA V1 — MASTER DEVELOPMENT PLAN
 
-Version: 1.4
+Version: 1.5
 Status: OFFICIAL DEVELOPMENT BASELINE
 Local Source of Truth: D:\ASRA
 Platforms: Android + iOS
@@ -87,13 +87,20 @@ ASRA has two cooperating behavior layers:
 A conversational correction must never directly rewrite or bypass the Action Schema safety boundary.
 
 ## RUNTIME MODELS
-LOCAL/CODE: deterministic operations
-Luna: simple intent/parameters
-Terra: multi-condition place/navigation reasoning
-Sol: current information/news/web research/difficult explanations
-Astra: complex planning/reasoning only when justified
+Default V1 text/reasoning runtime baseline:
 
-Verify current API capabilities/pricing before implementation.
+1. **LOCAL/CODE** — deterministic validation, arithmetic, schemas, safety gates, transformations, state machines and other operations that do not require foundation-model judgment.
+2. **GPT-6 Luna** (`gpt-6-luna`) — default low-cost/high-volume cloud model for simple intent/parameter extraction, short classification, routine conversational routing and other focused repeatable tasks.
+3. **GPT-6 Sol** (`gpt-6-sol`) — primary cloud reasoning model for multi-condition place/navigation reasoning, difficult tool selection, current-information/news/web-backed answers and complex explanations.
+4. **GPT-6 Astra** (`gpt-6-astra`) — escalation for the hardest reasoning/planning/research cases when Sol is insufficient or policy explicitly requires Astra.
+
+Default router direction: **LOCAL/CODE → GPT-6 Luna → GPT-6 Sol → GPT-6 Astra**.
+
+GPT-5.6 Luna/Terra/Sol are **legacy migration/fallback evaluation candidates only** after this policy revision; they are not default new-runtime routes. Any fallback or rollback must be justified by representative ASRA evaluation evidence for accuracy, latency, total cost, retry/escalation behavior, tool correctness and safety regressions. Do not invent a GPT-6 Terra tier: the current official GPT-6 family is Astra / Sol / Luna.
+
+Voice/realtime model selection is a separate Phase 3/6 concern. Choosing Luna/Sol/Astra for text/reasoning does not by itself select ASRA's realtime/TTS voice model.
+
+Verify current API availability, pricing, rate limits and model behavior again before production enablement.
 
 
 ## LEARNING & DATA FLYWHEEL — PRODUCT ASSET
