@@ -987,8 +987,8 @@ class LivePlanningInputLeaseTest {
             ).status)
         }
         val f = activeState()
-        val (p, b) = issueB(f)
         f.state.seedLiveCountersForTest(eventGeneration = Long.MAX_VALUE - 1L)
+        val (p, b) = issueB(f)
         f.state.onProgress()
         assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
     }
