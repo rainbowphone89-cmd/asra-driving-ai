@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-118 post-D-117 mailbox audit — COMPLETE; public hook exposure found; tests NOT RUN, 2026-09-23
+
+[D-118 audit](PHASE_5_G6_POST_D117_MAILBOX_REPAIR_AUDIT.md), guarded main `3bf5ba9cd352c7d6dd7a92d646625bbed72e1b83`, confirms D-117's actual atomic closure and deterministic pre-CAS evidence. No CLOSED reopen, mailbox reuse, retained lifecycle payload or stale owner publication defect found.
+
+The smaller next defect is public construction of an arbitrary beforeBOnlyReservationCasForTest callback. Private backing-field visibility does not make the public constructor test-only. The callback can indirectly acquire/wait for the observer monitor; current MainActivity's default no-op is nonblocking and is not reported broken. The existing owner-held test proves the default case. Select only §8's fake-only hook isolation repair plus public-path isolation/ordinary-path nonblocking evidence and preserved deterministic closure tests/all 248 regressions.
+
+D-117 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**. Run 35889448077 at implementation `6451c6d7d3d951c7c8173e5ae0d48523557502cb`: model PASS, Android unit PASS, debug compile PASS, upload FAIL due storage quota, overall FAILURE. 8 new + 22 preserved = 30 focused; plus 218 other relevant = 248 / 0 FAIL, by compiled @Test inventory and successful unit step, not per-case transcript. D-115's historical 240 did NOT cover the D-116 race.
+
+Existing CI steps and logs read only; no rerun, test, build, APK/install, physical work, SDK/provider call or quota action. D-118 adds no executed count. The eight D-117 tests remain useful bounded evidence; they do not restrict public constructor visibility. G6-ACTIVE/G6-EXEC OPEN; planning/Fuel OFF; full S requirement preserved; current/synthetic S unnecessary. One post-repair audit follows the selected implementation; no adapter automatically approved.
+
 ## D-117 B-only fake mailbox permanent closure repair — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota, 2026-09-23
 
 Guarded main `b8393d5461d5e2f60a6b92ab00614b79569182d3`; implementation `6451c6d7d3d951c7c8173e5ae0d48523557502cb`. [Focused provenance](PHASE_5_G6_D117_B_ONLY_MAILBOX_CLOSURE_REPAIR_PROVENANCE.md) closes the D-116 source counterexample. One atomic EMPTY → RESERVED(copied facts) → CLOSED state means retirement getAndSet(CLOSED) discards payload permanently. A paused open-read/CAS callback sees CLOSED after retirement; duplicate/late callbacks cannot restore payload. Internal state-only probe checks CLOSED and payloadRetained=false, including owner event/profile/parent/timeout/throw retirement. Owner-held foreign callback returns independently. No real SDK adapter/executor or profile policy changed.

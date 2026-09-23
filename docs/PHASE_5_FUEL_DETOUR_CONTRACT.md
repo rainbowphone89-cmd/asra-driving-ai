@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-118 — Public callback test-hook isolation before adapter, 2026-09-23
+
+[Post-D-117 audit](PHASE_5_G6_POST_D117_MAILBOX_REPAIR_AUDIT.md) confirms the repaired atomic CLOSED state is permanent and fact-free. D-116's exact race is closed, including inverse/two-callback retirement orders. Owner publication, once-only profile, inherited deadline, response precedence and all retirement hooks remain sound.
+
+A separate new seam is exposed by the public ActiveGuidanceObservationState constructor: arbitrary beforeBOnlyReservationCasForTest code reaches callback reserve before CAS. A hook that enters a synchronized owner method can block foreign ingress. The currently used default no-op does not block; no runtime factory wiring or deployed deadlock is claimed. Select one narrower fake-only construction/test-hook isolation repair (§8), preserve the atomic fix and deterministic tests, and defer the adapter.
+
+D-117 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**. Run 35889448077 at implementation `6451c6d7d3d951c7c8173e5ae0d48523557502cb`: model PASS, Android unit PASS, debug compile PASS, upload FAIL due storage quota, overall FAILURE. 8 new + 22 preserved = 30 focused; plus 218 other relevant = 248 / 0 FAIL, by compiled @Test inventory and successful unit step, not per-case transcript. D-115's historical 240 did NOT cover the D-116 race.
+
+No implementation/tests/build/calls in D-118. State probe remains harmless; no schema, recipe, full Fuel S/DEFAULT/CURRENT_LIVE policy or execution change. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; active KNTrip untouched; fresh B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Current/synthetic S and artifact remediation not needed. CURRENT_HANDOFF owns the sole active task. Historical D-117 seam wording is qualified by the public-constructor finding above.
+
 ## D-117 — Irreversible fake B-only callback mailbox closure, 2026-09-23
 
 [Provenance](PHASE_5_G6_D117_B_ONLY_MAILBOX_CLOSURE_REPAIR_PROVENANCE.md) records only D-116 §9's fake mailbox repair: atomic EMPTY/RESERVED(immutable neutral facts)/fact-free CLOSED. Reservation CAS and retirement exchange are linearization points. The deterministic pre-CAS pause → full retirement → callback resume returns stale with CLOSED and no retained payload; inverse reservation-first ordering, repeated retirement, duplicates, first error/malformed/alias/context failure, event/profile/parent/timeout/throw closure, owner-held foreign callback and no retry/route/V are covered. Exact owner/profile/deadline and normal-return gates remain.
