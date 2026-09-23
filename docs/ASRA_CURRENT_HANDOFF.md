@@ -1,6 +1,20 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-108 audit COMPLETE; location-event O retirement/repopulation next, 2026-09-23
+## Current authoritative handoff — D-109 location-origin repair SOURCE / CI UNIT+COMPILE PASS bounded; post-D-109 audit next, 2026-09-23
+
+Guarded main `842a054123976177f182557b0532d1dca586c048` matched before edits. D-109 implementation head `2ef97def01222adc8df85bf55aaf5645b84f6e0f`; [provenance](PHASE_5_G6_D109_LOCATION_ORIGIN_REPOPULATION_PROVENANCE.md). D-108 §10 location event now clears old cached O/envelope before copy/getter/forwarding, and only exact current owner-issued event/lineage ticket with valid primary-route origin can repopulate O. A failed copy cannot make a NEW lease from O_old. Nested/delayed stale copies or failures cannot restore/overwrite newer O; forwarding once and gate finally remain. Direct completed-observation test seam preserved.
+
+Focused D-107/D-109 suite **27 PASS / 0 FAIL** (16 historical + 11 new). Preserved D-105/D-103 35, D-101 29, D-093 16, D-094 15, D-095 26, D-097 24, observer 21; combined relevant compiled Android unit cases **193 PASS / 0 FAIL**. CI [35855370536](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35855370536), exact implementation head: model contracts PASS, Android unit contracts PASS, debug compile PASS, artifact upload FAIL due repository storage quota; **workflow overall FAILURE**. No local APK, installation, physical test or quota remediation. Static D-109 changed-line scan: zero new planning/provider/guidance/Fuel dispatch.
+
+Version 0.5.21/code50. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF. Active KNTrip untouched; ANY location invalidates old authority; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. MASTER/PHASE v1.4 and Learning/Data Flywheel unchanged; Drive Awareness remains PLANNED / INACTIVE. B profile, O/D suitability, real adapter/thread/lifetime and exact call authorization remain OPEN.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — perform exactly one post-D-109 G6 next-slice design/evidence audit only. Reconcile D-109 source, focused 27 / relevant 193 unit cases and CI run 35855370536 (model/unit/compile PASS; artifact upload quota FAIL; overall FAILURE) without converting source tests to physical or SDK planning evidence. Decide the single earliest dependency before real B-only `makeTripWithStart`, beginning with the private S-free B-only input/profile versus concrete active O/D constructor/readback suitability, real adapter/callback thread/object-lifetime and exact call authorization. Account for D-109 fresh-O ticket and ANY-location invalidation; assess whether any smaller prerequisite remains. Preserve D-107/D-109 bounded results, full DEFAULT/CURRENT_LIVE S-required rejection, one owner, active KNTrip immutability, no fake/live auto-connection, no route/setter/provider dispatch, no current S, fresh B != active baseline, non-arithmetic A-remain, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN and Fuel OFF. Audit/docs ONLY; no runtime/backend changes, SDK/provider execution, fixture approval, CI quota remediation, version/local APK/physical/AWS/secrets/Drive Awareness/voice/learning work. Update only necessary audit/status/contract/handoff docs, commit, verify remote main and STOP.**
+
+Mandatory read order: MASTER v1.4 → PHASE MODEL PLAN v1.4 → this handoff → D-109 provenance/source/tests/CI → D-108 audit → D-107 provenance → D-106 audit → D-105/D-103/D-101 provenance/current boundary and fake coordinator → detour/DECISIONS/TEST_STATUS → pinned official evidence. Exactly one active task; all instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-108 audit COMPLETE; location-event O retirement/repopulation next, 2026-09-23
 
 Remote main `72dbc132eb97e92f1c156e05e05015af8fda4dce` matched the guard before edits. [D-108 audit](PHASE_5_G6_POST_D107_NEXT_SLICE_AUDIT.md) is documentation only; no runtime implementation, test execution, SDK/provider call, local APK or physical work.
 
@@ -12,7 +26,7 @@ An S-free private B-only profile, actual O/D input review, real adapter/callback
 
 Version 0.5.21/code50; MASTER/PHASE v1.4 and Learning/Data Flywheel unchanged. Active KNTrip untouched; ANY location invalidates; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-5.6 Sol — Medium reasoning — implement only D-108 §10 location-event origin retirement and guarded repopulation with zero planning dispatch. Under the existing observer monitor, retire lease/attempt and clear cached O/envelope before location copying; keep the event-processing gate through forwarding/finally; accept copied O only for its exact still-current owner-issued event/lineage ticket so failed, nested or delayed stale copies cannot restore pre-event O or overwrite newer facts. Preserve forwarding once, old-lease permanent invalidation, valid later explicit new admission, counters/deadlines, singleton refs and all existing D/O/config/no-waypoint policies. Add focused failed-copy NEW-issuance, no-old-lease, recovery, reentry, nested/delayed-copy and stale-cleanup tests; preserve all 182 regressions and report actual totals plus unit/compile versus upload CI outcomes separately. No B profile, full-request promotion, real adapter, fake/live linkage, new UI/automatic issuance, SDK factory/setter/route/provider call, S/fixture approval, numeric work, backend/version/local APK/install/physical/AWS/secrets/artifact-quota/guidance/waypoint/Fuel work. Update necessary provenance/status/handoff docs, commit, verify remote main and STOP.**
 

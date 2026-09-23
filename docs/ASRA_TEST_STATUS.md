@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-109 location origin retirement / guarded repopulation — SOURCE / CI UNIT+COMPILE PASS bounded; upload quota failure, 2026-09-23
+
+Implementation head `2ef97def01222adc8df85bf55aaf5645b84f6e0f`; [provenance](PHASE_5_G6_D109_LOCATION_ORIGIN_REPOPULATION_PROVENANCE.md). D-108 §10 only: location event entry clears cached O and envelope before copying/forwarding; private owner/event/header ticket permits only a current valid copied primary-route O to repopulate. Copy failure, invalid read state and nested/stale completion cannot produce a fresh lease from pre-event O. Direct completed-observation seam and all full-request restrictions remain unchanged.
+
+Focused D-107/D-109 suite **27 PASS / 0 FAIL** (historical 16 + 11 new); D-105/D-103 **35**, D-101 **29**, D-093 **16**, D-094 **15**, D-095 **26**, D-097 **24**, observer **21**; relevant compiled Android unit suites **193 PASS / 0 FAIL**. New cases include failure with/without old lease, copy/forward reentry, equal-coordinate recovery, nested/delayed copy supersession, invalid O, stale cleanup, forwarding failure and counter exhaustion. CI [35855370536](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35855370536) at exact head: model contracts PASS; Android unit step PASS (`BUILD SUCCESSFUL in 1m 21s`); debug compile PASS (`BUILD SUCCESSFUL in 28s`); artifact upload FAIL due quota; **workflow overall FAILURE**. CI logs do not enumerate JUnit cases individually; the counts are the compiled `@Test` cases in these suites with the successful unit step. No local Kotlin toolchain, APK, install or physical test.
+
+Static changed-line inspection: **zero new** real factory/setter/route/provider/search/guidance/waypoint/Fuel dispatch calls. Version 0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Drive Awareness remains PLANNED / INACTIVE. One post-D-109 design/evidence audit is next.
+
 ## D-108 post-D-107 next-slice audit — COMPLETE; implementation/tests NOT RUN, 2026-09-23
 
 Guarded remote main `72dbc132eb97e92f1c156e05e05015af8fda4dce`. [D-108 audit](PHASE_5_G6_POST_D107_NEXT_SLICE_AUDIT.md) identifies one smaller prerequisite before B-only profile work: location-event cached O retirement and guarded repopulation. On the throwing-copy path, old lease retirement is preserved but pre-event latestLocation survives and can feed a NEW issuance. The focused D-107 failure test asserts only old-handle rejection. This is a static unexecuted counterexample, not a new test failure or physical observation.

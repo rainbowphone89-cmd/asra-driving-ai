@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-109 — Location event O recovery PASS bounded, 2026-09-23
+
+[D-109 provenance](PHASE_5_G6_D109_LOCATION_ORIGIN_REPOPULATION_PROVENANCE.md) implements only D-108 §10. Observer event entry now retires cached pre-event O/envelope before location copying, and an owner-issued exact event/lineage ticket guards the only permitted repopulation. Failed copy or later nested invalidation cannot supply O to a NEW lease; valid equal coordinates require a new event and explicit fresh issuance. Forwarding once, old-lease permanent retirement, direct completed-observation tests and all non-O launch/D/config/option authority remain preserved.
+
+Focused 27 PASS (16 D-107 + 11 D-109); preserved suites combined 193 PASS / 0 FAIL in the Android unit step of CI 35855370536 at exact implementation head `2ef97def01222adc8df85bf55aaf5645b84f6e0f`. Model contracts, Android unit and debug compilation PASS; artifact upload FAIL from quota; **workflow overall FAILURE**. No local APK/physical work or quota remediation. No real SDK planning/provider call, B-only input profile, current S, guidance mutation or Fuel activation.
+
+S-free private B-only profile, concrete O/D suitability, real adapter/callback boundary, explicit SDK call authorization and executable provenance remain OPEN. Fresh B != active baseline; A-remain remains diagnostic/non-arithmetic; SAME_CONTEXT_UNPROVEN and atomicity UNPROVEN. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Drive Awareness remains PLANNED / INACTIVE. CURRENT_HANDOFF alone assigns the next exact task.
+
 ## D-108 — Retire cached O before fresh admission after a location event, 2026-09-23
 
 [D-108 audit](PHASE_5_G6_POST_D107_NEXT_SLICE_AUDIT.md) preserves D-107 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded**, focused 16 / combined 182. CI 35796814681 unit/build PASS remains distinct from **workflow overall FAILURE due artifact upload quota**. Audit only: no implementation/test/SDK/provider/physical work or quota remediation.
@@ -807,20 +815,3 @@ Final CI run `35589672581` passed:
 - Android debug build/upload.
 
 This closes **FUEL-G6-A offline engineering only**. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live detour, active-SDK baseline equivalence, destination mutation or execution capability is claimed.
-
-## FUTURE EXTENSION BOUNDARY — DRIVE AWARENESS / ASRA ENERGY (PLANNED ONLY)
-
-This section is non-operative and does not change any current Phase 5 FUEL provider, eligibility, evidence, routing or execution gate.
-
-- Kakao Map/Kakao Navi remain the route/navigation foundation.
-- Opinet and the currently approved Fuel evidence contracts remain unchanged.
-- Possible Korea Expressway Corporation or other public fuel/price datasets are **future multi-source evidence research only** until authority, overlap, freshness, coverage, update cadence and rights are separately validated.
-- No new source is an authoritative source, fallback or live provider merely because it is public data.
-- No future supplementary source may bypass G3-S, G6, operating-availability, identity, route-target or execution gates.
-- A long-term **ASRA ENERGY** abstraction may later generalize FUEL (ICE) and CHARGE (EV), but EV charging is not activated by this note.
-- Candidate EV fields such as charger type/capacity/operator/hours/restrictions/status/status timestamp remain **VALIDATION REQUIRED**. A last reported charger state never guarantees availability at arrival.
-- Drive Awareness may later consume road/event/risk/rest evidence, but observation must still pass evidence → relevance/eligibility → decision gates before any user speech or action.
-- KNOWN RISK, LIVE CONDITION and PREDICTED RISK remain distinct claims. Unknown stays unknown.
-
-Detailed planned research: [ASRA Drive Awareness / Road Intelligence](ASRA_DRIVE_AWARENESS_ROAD_INTELLIGENCE.md).
-

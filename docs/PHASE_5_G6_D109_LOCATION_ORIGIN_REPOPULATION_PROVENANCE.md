@@ -1,0 +1,33 @@
+# Phase 5 G6 — D-109 location-origin retirement and guarded repopulation provenance
+
+Date: 2026-09-23. SHA guard matched `842a054123976177f182557b0532d1dca586c048` before any file edit. Implementation: `2ef97def01222adc8df85bf55aaf5645b84f6e0f`. Version remains 0.5.21/code50.
+
+**Verdict: SOURCE / CI UNIT+COMPILE PASS bounded.** GitHub Actions run [35855370536](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35855370536) at the exact implementation head: model interpreter contracts PASS; Android `:app:testDebugUnitTest` PASS; `:app:assembleDebug` PASS; artifact upload FAIL because repository artifact storage quota was hit. **Workflow overall FAILURE due upload step.** No artifact quota/settings change, artifact deletion or rerun. No local APK/physical test.
+
+## Scope and root cause
+
+Implemented only D-108 §10 within `ActiveGuidanceObservationState` and its existing read-only callback bridge. Previously a throwing `copyObservation` prevented `onLocation` from running: the old lease died at event entry, but `latestLocation` retained pre-event O. A later explicit new issuance could bind that stale O to the newer observation generation. D-107's positive old-handle rejection remains valid and is preserved as bounded evidence.
+
+Now `beginLocationCopyEvent` enters the same observer monitor/event-processing gate, retires the existing lease/attempt and clears `latestLocation` and `lastEnvelope` before the bridge invokes any location copy or forwards the callback. D, launch/start trip, options and configuration are unaffected by this location-origin retirement. A failed copy leaves O absent; a later explicit issuance rejects until a later valid current location observation arrives. No auto-issuance or fallback position exists.
+
+## Private ticket, nested events and failure behavior
+
+The observer privately issues an opaque, owner-created location-copy ticket holding owner reference identity, nonwrapping live event sequence and the exact process/launch/observation/guidance/route/location/progress/lifecycle header. The bridge holds it only until forwarding finishes and does not expose it in diagnostics. Completion requires the exact currently owned ticket, unchanged header/event sequence, an active processing turn, BOUND guidance, no exhausted counter and a copied primary-route position accepted by D-094. An internal `Any?` bridge seam cannot construct the private ticket type or substitute caller values for owner identity.
+
+Any nested location or nonlocation event clears the old ticket at entry. Direct observer mutations also retire it under the same monitor. A stale outer success or failure cannot overwrite a newer accepted O, repopulate after a failed newer event, or clear a later accepted location. The outer event's finally closes only its event turn and conditionally clears only its own still-current ticket. Forwarding occurs exactly once on success and on operational copy failure; a forwarding exception propagates while finally closes processing. Fatal VM errors are not broadly caught.
+
+An invalid copied location (missing primary route, unreadable/missing/nonfinite/out-of-range coordinate or D-094 rejection) never becomes O; the callback still advances the observer's location/observation lineage. The direct `onLocation` seam remains the existing completed-observation test path. A valid bridge copy calls it only after ticket verification, preserving existing counter/deadline and read-state policies. Equal coordinates are a new event and require a fresh lease; old handles stay invalid. Event processing remains active across nested callback/forwarding turns and rejects halfway issuance/preflight. On event-sequence exhaustion entry/finally remain balanced and no ticket or origin is published.
+
+The D-108 request to test “B lease issued while older A copy is still pending” is deliberately interpreted under the preserved gate: such issuance must reject while A is processing. Tests issue B only after A finally closes, then check the new O and preflight. No gate suppression was introduced to make the impossible interleaving pass.
+
+## Verification and unchanged boundaries
+
+Focused test cases cover: failed copy with/without old lease and normal/throwing forwarding; new issuance rejection; reentrant copy/forward; equal-coordinate recovery; nested newer successful/failed location; latch-controlled delayed outer copy against route, unchanged route check, progress, lifecycle, guidance end, SDK reset and new launch; stale outer throw; unreadable/partial/nonfinite/range-rejected coordinates; forwarding failure; and event counter exhaustion. Existing deadline, singleton route, D/O/config/stop, full DEFAULT/CURRENT_LIVE rejection and fake-only contract tests remain unchanged.
+
+The changed source/test diff contains **zero newly added** `makeTripWithStart`, routeWithPriority, planning KNTrip construction, configuration setter, provider/search, guidance/waypoint or Fuel dispatch calls. Existing Phase2 navigation calls are outside this change. `planning_dispatch=false`; Fuel waypoint mutation and execution OFF. No live B-only profile, real adapter, S, route or SDK planning has been added.
+
+The focused `LivePlanningInputLeaseTest` now has **27 executed PASS / 0 FAIL** (16 retained D-107 + 11 D-109). The repository Android unit step ran the updated suite and the preserved D-105/D-103 35, D-101 29, D-093 16, D-094 15, D-095 26, D-097 24 and observer 21 tests. Combined relevant suites: **193 PASS / 0 FAIL**. These per-suite counts correspond to the exact compiled `@Test` cases at the implementation head and the successful Android unit step; the CI log does not emit an individual JUnit case transcript or suite-by-suite counters. The actual workflow result is therefore stated separately from the test-step result.
+
+No local Kotlin/Gradle toolchain was available in this execution environment. Verification uses the repository's Android unit/build workflow and a static changed-line dispatch check; no local APK, install or physical test. Preserve model/unit/compile/upload/overall workflow conclusions separately; automatic CI APK generation does not constitute a physical test.
+
+After this bounded repair, current live physical behavior, explicit private S-free B-only input, actual O/D factory suitability, real adapter/thread/callback-object lifetime, exact call authorization and real B factory evidence remain OPEN. Fresh B is not active baseline A; A-remain is non-arithmetic diagnostic only. SAME_CONTEXT_UNPROVEN; atomicity=UNPROVEN. Null stops globally UNKNOWN outside the narrow explicit-empty binding. G6-ACTIVE OPEN; G6-EXEC OPEN. Drive Awareness stays PLANNED / INACTIVE, with no priority change.
