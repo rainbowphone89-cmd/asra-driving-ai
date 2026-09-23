@@ -886,6 +886,113 @@ class LivePlanningInputLeaseTest {
         assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
     }
 
+    @Test fun bProfileCopiedScalarAndAllRecipeTamperingCannotPreflight() {
+        val f = activeState()
+        val (p, b) = issueB(f)
+        val base = b.record!!
+        val changed = listOf(
+            base.copy(origin = base.origin.copy(sourceX = 55.0)),
+            base.copy(origin = base.origin.copy(convertedX = 55)),
+            base.copy(origin = base.origin.copy(policyVersion = "wrong")),
+            base.copy(destination = base.destination.copy(projection = poi(55, 200))),
+            base.copy(destination = base.destination.copy(policyVersion = "wrong")),
+            base.copy(originConstructorRecipeVersion = "wrong"),
+            base.copy(submittedViasCount = 1),
+            base.copy(submittedViasPolicy = "wrong"),
+            base.copy(csIdPolicy = "non-null"),
+            base.copy(sdkVersion = "wrong"),
+            base.copy(configuration = base.configuration.copy(routePriority = "wrong")),
+            base.copy(configuration = base.configuration.copy(avoidOptions = 55)),
+            base.copy(configuration = base.configuration.copy(useMultiRoute = true)),
+            base.copy(configuration = base.configuration.copy(policyVersion = "wrong")),
+            base.copy(configurationApplication = "APPLIED"),
+            base.copy(noWaypoint = base.noWaypoint.copy(viasCount = 1)),
+            base.copy(lineage = base.lineage.copy(locationSequence = -1)),
+            base.copy(deadlineMonotonicNanos = Long.MAX_VALUE),
+        )
+        changed.forEach { forged ->
+            assertEquals("B_FACTORY_INPUT_REJECTED", f.state.preflightBFactoryMechanicsInput(
+                b.handle!!, forged, p.handle!!, p.record!!, f::read,
+            ).status)
+        }
+        assertEquals("B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY", checkB(f, p, b).status)
+    }
+
+    @Test fun bProfileStopStateAndConfigChangesFailParentReadback() {
+        val reads = listOf<Fixture.() -> ActiveGuidanceSdkObservation>(
+            { sdk(trip, route, vias = sdkNull()) },
+            { sdk(trip, route, passed = value(listOf(goal))) },
+            { sdk(trip, route, vias = readError()) },
+            { sdk(trip, route, config = configuration(priority = value("wrong"))) },
+            { sdk(trip, route, config = configuration(avoid = value(55))) },
+            { sdk(trip, route, config = configuration(useMultiRoute = value(true))) },
+            { sdk(trip, route, target = value(poi(55, 200))) },
+        )
+        reads.forEach { changed ->
+            val f = activeState()
+            val (p, b) = issueB(f)
+            assertEquals("B_FACTORY_INPUT_REJECTED", f.state.preflightBFactoryMechanicsInput(
+                b.handle!!, b.record!!, p.handle!!, p.record!!, { f.changed() },
+            ).status)
+            assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
+        }
+    }
+
+    @Test fun bProfileNestedPreflightRejectedWhileOuterKeepsExclusiveAttempt() {
+        val f = activeState()
+        val (p, b) = issueB(f)
+        val result = f.state.preflightBFactoryMechanicsInput(
+            b.handle!!, b.record!!, p.handle!!, p.record!!, f::read,
+        ) { stage ->
+            if (stage == "INPUT_VALIDATION") {
+                assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
+                assertEquals("B_FACTORY_INPUT_REJECTED", f.state.issueBFactoryMechanicsInput(
+                    p.handle!!, p.record!!, f::read,
+                ).status)
+            }
+        }
+        assertEquals("B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY", result.status)
+    }
+
+    @Test fun bProfileStaleCatchCannotEraseReplacementParentOrProfile() {
+        val f = activeState()
+        val p = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        var replacement: LivePlanningInputResult? = null
+        val old = f.state.issueBFactoryMechanicsInput(p.handle!!, p.record!!, f::read) { stage ->
+            if (stage == "BEFORE_PUBLICATION") {
+                replacement = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+                throw IllegalStateException("private old attempt failure")
+            }
+        }
+        assertEquals("B_FACTORY_INPUT_REJECTED", old.status)
+        val fresh = replacement!!
+        assertEquals("LIVE_INPUT_LEASE_VALID_DIAGNOSTIC_ONLY", f.state.preflightLivePlanningInputLease(
+            fresh.handle!!, fresh.record!!, f::read,
+        ).status)
+        val current = f.state.issueBFactoryMechanicsInput(fresh.handle!!, fresh.record!!, f::read)
+        assertEquals("B_FACTORY_INPUT_ISSUED", current.status)
+        assertEquals("B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY", checkB(f, fresh, current).status)
+    }
+
+    @Test fun bProfileRollbackEpochAndExistingCounterExhaustionFailClosed() {
+        for (samples in listOf(
+            listOf(PlanningBoundaryClockSample("clock", 10), PlanningBoundaryClockSample("clock", 11), PlanningBoundaryClockSample("clock", 9)),
+            listOf(PlanningBoundaryClockSample("clock", 10), PlanningBoundaryClockSample("clock", 11), PlanningBoundaryClockSample("other", 12)),
+        )) {
+            val queue = ArrayDeque(samples)
+            val f = activeState { queue.removeFirst() }
+            val p = f.state.issueLivePlanningInputLease(100, f::read)
+            assertEquals("B_FACTORY_INPUT_REJECTED", f.state.issueBFactoryMechanicsInput(
+                p.handle!!, p.record!!, f::read,
+            ).status)
+        }
+        val f = activeState()
+        val (p, b) = issueB(f)
+        f.state.seedLiveCountersForTest(eventGeneration = Long.MAX_VALUE - 1L)
+        f.state.onProgress()
+        assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
+    }
+
     companion object {
         private fun testConfiguration(): ActiveGuidanceConfigurationObservation {
             fun <T> value(value: T) = ActiveGuidanceRead.value(value)

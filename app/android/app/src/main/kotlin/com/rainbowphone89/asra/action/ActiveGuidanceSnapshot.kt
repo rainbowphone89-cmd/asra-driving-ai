@@ -859,6 +859,7 @@ class ActiveGuidanceObservationState(
         !liveCounterExhausted && bProfileAttempt === attempt &&
             currentLiveLease === attempt.parent && liveEventProcessingDepth == 0 &&
             liveEventSequence == attempt.eventSequence &&
+            liveAttempt == null &&
             (profile == null || currentBProfile === profile)
 
     private fun bRecord(parent: LivePlanningInputRecord) = BFactoryMechanicsInput(
