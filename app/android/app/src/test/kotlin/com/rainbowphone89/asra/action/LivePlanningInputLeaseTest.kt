@@ -335,7 +335,7 @@ class LivePlanningInputLeaseTest {
             invalid.state.issueLivePlanningInputLease(1_000_000L, invalid::read).status,
         )
         val optional = activeState()
-        val issued = optional.state.issueLivePlanningInputLease(1_000_000L) {
+        val issued = optional.state.issueLivePlanningInputLease(1_000_000_000L) {
             sdk(optional.trip, optional.route, remainingState = ActiveGuidanceReadState.READ_ERROR)
         }
         assertEquals("LIVE_INPUT_LEASE_ISSUED", issued.status)
