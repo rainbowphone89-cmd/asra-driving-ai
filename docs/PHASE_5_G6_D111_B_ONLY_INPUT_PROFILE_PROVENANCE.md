@@ -1,0 +1,27 @@
+# Phase 5 G6 — D-111 private B-only mechanics input profile provenance
+
+Date: 2026-09-23. Guarded main: `290694901a234e76c91455d6c5a5c9b945f6a81d`. D-110 contract: [post-D-109 audit](PHASE_5_G6_POST_D109_NEXT_SLICE_AUDIT.md). Version 0.5.21/code50.
+
+## Result and scope
+
+An internal, S-free `BFactoryMechanicsInput` is issued and preflighted by the existing `ActiveGuidanceObservationState` monitor. This is an immutable input-preparation record plus an opaque owner-issued handle, **not** a factory call, dispatch authorization, route result, full Fuel request or current active baseline. The active KNTrip is neither copied into the profile nor mutated. No automatic issuance, fake coordinator connection, SDK object construction, route/provider call or physical test was added.
+
+Policy `B_FACTORY_MECHANICS_INPUT_V1`; scope `SDK_REQUEST_MECHANICS_B_FACTORY_ONLY`; O recipe `B_ORIGIN_CONSTRUCTOR_RECIPE_V1`. The record copies source and converted O/error/policy, supported D projection/policy, exact no-waypoint evidence, complete config/priority/avoid/useMultiRoute/policy, SDK/live policy, full lineage, and original clock epoch/creation/budget/**unchanged** deadline. Submitted vias policy fixes zero future submitted vias; csId policy is null. Captured options remain `UNAPPLIED_PROVENANCE_ONLY`. The future recipe is scalar metadata; no KNPOI is constructed here. S and A-remain are absent.
+
+The private chain is same observer owner → exact current live lease token and retained record → exact profile token and retained record. An exact handle and retained-record identity are checked at entry; value-equal copies and foreign/stale handles are rejected. Issuance executes current live preflight (exact trip/raw singleton route, supported O/D/config/options/no-waypoint/lineage and time) and publishes under the same monitor. Profile preflight repeats live preflight and compares the frozen policy projection, original deadline and exact owner relations. Exclusive profile attempts precede all external clock/read/test seams. Reentry rejects, an event or new parent lease invalidates, and catch/finally target only the captured attempt/parent. Supersession replaces only the current profile. Existing live event and retirement paths clear profile authority; consumed D-109 O copy tickets are not retained.
+
+Detached diagnostics state `currently_owned=false`, `parent_live_lease_valid=false`, `planning_dispatch=false`, `execution_authorized=false`, `fuel_execution=OFF`, `SAME_CONTEXT_UNPROVEN` and `atomicity=UNPROVEN`. A positive `B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY` is only a bounded preflight observation within the owner, not a durable SDK session or invocation permission.
+
+## Source, tests and CI
+
+Implementation and focused tests change only `ActiveGuidanceSnapshot.kt` and `LivePlanningInputLeaseTest.kt`. Focused tests cover exact issue/preflight, scalar/policy binding, copied/foreign/tampered records, stop and config readback, event retirement, nested issue/preflight, supersession, targeted stale exception cleanup, unchanged deadline, rollback/epoch and counter exhaustion. Existing full Fuel station-required DEFAULT/CURRENT_LIVE rejection and historical suites remain required regressions. Test counts and exact CI outcomes are recorded in [ASRA_TEST_STATUS](ASRA_TEST_STATUS.md).
+
+Final implementation head `f4fc1ff31c1f393c3de4e67d8a5f6f3d29f8664b`. CI [35865362861](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35865362861) at that exact head: model contracts PASS, Android unit PASS (`BUILD SUCCESSFUL in 1m 24s`), debug compile PASS (`BUILD SUCCESSFUL in 26s`), artifact upload FAIL due storage quota, **overall workflow FAILURE**. No artifact quota work. Focused compiled inventory **39 PASS / 0 FAIL** (27 preserved + 12 D-111); D-105/D-103 35, D-101 29, D-093 16, D-094 15, D-095 26, D-097 24, observer 21; relevant total **205 PASS / 0 FAIL**. Counts are exact source `@Test` inventory plus successful Android unit step, not a per-case CI transcript. The intermediate runs 35864553896 and 35864904207 each had 250 tests with one failure: first new exhaustion test seeded an active lease, then an existing remaining-value test intermittently expired its unrelated 1ms positive lease; both tests were corrected before this final run without changing production admissions.
+
+Static compare of guarded main to final implementation head: only the owner source and its focused test changed; **zero added** real `makeTripWithStart`, KNPOI/KNTrip construction, route/setter/provider, waypoint/guidance or Fuel dispatch calls, and no `planning_dispatch=true`. The full Fuel request schema and DEFAULT/CURRENT_LIVE station rejection are unchanged.
+
+No local APK or device evidence. D-109 remains **SOURCE / CI UNIT+COMPILE PASS bounded**, with artifact upload FAIL and overall workflow FAILURE due quota on its own run; no D-109 gate was reopened.
+
+## Remaining dependency
+
+The next single slice is **profile-bound O/D suitability design/evidence audit only**: examine the exact frozen O recipe and supported D projection against pinned typed constructor/readback surfaces and define factory input suitability/rejection evidence without constructing objects or invoking SDK. Later real adapter/callback context/lifetime, exact executable/call authorization and bounded factory characterization remain separate. G6-ACTIVE OPEN, G6-EXEC OPEN, Fuel mutation/execution OFF, same context and atomicity unproved.

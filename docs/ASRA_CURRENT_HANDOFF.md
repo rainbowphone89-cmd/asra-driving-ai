@@ -1,6 +1,20 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-110 audit COMPLETE; private B-only input profile next, 2026-09-23
+## Current authoritative handoff — D-111 private S-free B-only profile SOURCE / CI UNIT+COMPILE PASS bounded, 2026-09-23
+
+Guarded remote main `290694901a234e76c91455d6c5a5c9b945f6a81d` matched before changes. Implementation exact head `f4fc1ff31c1f393c3de4e67d8a5f6f3d29f8664b`. [D-111 provenance](PHASE_5_G6_D111_B_ONLY_INPUT_PROFILE_PROVENANCE.md) and [D-110 audit](PHASE_5_G6_POST_D109_NEXT_SLICE_AUDIT.md). Exact-head CI [35865362861](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35865362861): model/unit/compile PASS; artifact upload FAIL due quota; **workflow overall FAILURE**. Focused 39 and related total 205 PASS / 0 FAIL derive from compiled `@Test` inventory plus successful unit step, not per-case transcript. No local APK/device test.
+
+The existing observer monitor now issues/preflights one private S-free scalar B-only profile from an exact current D-107/D-109 lease and retained record. `B_FACTORY_MECHANICS_INPUT_V1` / `SDK_REQUEST_MECHANICS_B_FACTORY_ONLY` freezes O/D, `B_ORIGIN_CONSTRUCTOR_RECIPE_V1`, explicit submitted zero vias, null csId, full options/config as unapplied provenance, no-waypoint/lineage and inherited deadline. Exclusive attempt and identity checks prevent copied/foreign/reentrant authority; ANY event, parent retirement or clock failure invalidates. Profile is not SDK call authorization. No active KNTrip mutation, SDK construction, fake flow, provider call or physical test. Version 0.5.21/code50; MASTER/PHASE v1.4 and Learning/Data Flywheel unchanged; Drive Awareness PLANNED / INACTIVE.
+
+Preserve D-109 **SOURCE / CI UNIT+COMPILE PASS bounded** with upload quota FAIL and overall workflow FAILURE. D-111 final CI outcomes in TEST_STATUS and provenance. G6-ACTIVE OPEN; G6-EXEC OPEN; planning dispatch false; Fuel mutation/execution OFF; fresh B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Full Fuel request still requires S; DEFAULT/CURRENT_LIVE reject. O/D factory suitability, adapter/callback context/lifetime, explicit executable/call authorization and factory evidence remain OPEN.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — perform exactly one post-D-111 profile-bound O/D factory-input suitability design/evidence audit ONLY. First verify authoritative remote main against the final D-111 docs commit and STOP if mismatched. Read MASTER v1.4 → PHASE PLAN v1.4 → this handoff → D-110 audit §§4–7/9 → D-111 provenance/source/tests/CI → D-109/D-107 evidence → D-093/D-094/D-095 pinned constructor/conversion/config evidence → detour/DECISIONS/TEST_STATUS → official/versioned pinned SDK surfaces. Determine the single smallest concrete O/D constructor/readback suitability blocker for exact frozen `B_FACTORY_MECHANICS_INPUT_V1`, including O default indoor/linkFilter/destinationType projection and supported D typed fields/unknown arrival/link constraints. Distinguish offline readback eligibility from unproven factory acceptance; do not turn scalar profile validity into call authority. Reconcile callback thread and object lifetime UNKNOWN only as later adapter boundary; preserve S-free zero-vias/null-csId and config options unapplied provenance, no-waypoint scope, parent invalidation, zero dispatch, same-context/atomicity UNKNOWN, G6 gates OPEN and Fuel OFF. Audit/documentation ONLY: no Android/backend implementation, KNPOI construction, SDK/provider calls, route/waypoint/guidance/Fuel, build/APK/physical test, artifact quota remediation, AWS/secrets or product detours. Update only necessary audit/status/contract/handoff docs, commit, verify remote main, leave exactly one NEXT EXACT TASK and STOP.**
+
+Exactly this one successor is active; all headings below are historical.
+
+## Historical authoritative handoff — D-110 audit COMPLETE; private B-only input profile next, 2026-09-23
 
 Remote main `68f13f2cad00ed9e7241e70146cd11db9e8c88ef` matched before edits. [D-110 audit](PHASE_5_G6_POST_D109_NEXT_SLICE_AUDIT.md) is docs/evidence only; no implementation, test run, build, SDK/provider or physical execution.
 
@@ -12,7 +26,7 @@ Preserve D-109 **SOURCE / CI UNIT+COMPILE PASS bounded**. Run 35855370536 at `2e
 
 Version 0.5.21/code50; MASTER/PHASE v1.4, Learning/Data Flywheel and Drive Awareness unchanged (PLANNED / INACTIVE). G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; active KNTrip untouched; fresh B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-5.6 Sol — Medium reasoning — implement only D-110 §9 offline private S-free B-only mechanics input/profile and focused tests, with zero planning dispatch. Follow §5 same-observer-owner exact live-lease/retained-record/profile capability issuance, exclusive attempt and private preflight; immutable O/D and §4 scalar construction recipe, zero vias, csId=null, full config/options as unapplied provenance, unchanged inherited deadline, permanent ANY-event/parent retirement, supersession and targeted stale cleanup. Preserve consumed D-109 ticket semantics, all 193 regressions, required station in full PlanningRequestRecord, DEFAULT/CURRENT_LIVE rejection, one owner, no fake/live auto-connection and sanitized detached diagnostics. No MainActivity/UI/automatic issuance, new SDK object adapter, real factory/setter/route/provider call, S/fixture work, numeric B/V, backend/version/local APK/install/physical/AWS/secrets/quota/Drive Awareness/voice/learning/guidance/waypoint/Fuel work. Report actual focused/regression evidence and CI model/unit/compile/upload/overall outcomes separately. Update necessary provenance/status/contract/handoff docs, commit, verify remote main and STOP.**
 

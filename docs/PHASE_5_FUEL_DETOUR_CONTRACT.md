@@ -1,5 +1,11 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-111 — Private S-free B-only input profile implemented offline, 2026-09-23
+
+[D-111 provenance](PHASE_5_G6_D111_B_ONLY_INPUT_PROFILE_PROVENANCE.md) implements only the D-110 frozen scalar input capability. Same observer owner issues an opaque profile from exact current live lease/token and retained record after current live preflight. Profile preflight again requires exact identity and unchanged parent/inputs/deadline. Copied O/D with policy and lineage, `B_ORIGIN_CONSTRUCTOR_RECIPE_V1`, submitted zero-vias/null-csId policy and config/options as **unapplied provenance** remain non-dispatch input facts. No S field or full Fuel request waiver. Parent/event/clock invalidation retires profile; supersession is targeted. Detached diagnostics never establish current authority.
+
+No SDK object construction, `makeTripWithStart`, route/setter/provider call, guidance mutation or Fuel activation is authorized. No profile status upgrades a freshly computed B to the current active A baseline. A-remain is non-arithmetic. Real O/D suitability, callback context/lifetime, adapter, source/executable call authorization, same context and atomicity remain OPEN. G6-ACTIVE/G6-EXEC OPEN; planning dispatch false; Fuel waypoint mutation/execution OFF. Final CI and scoped tests are recorded in [TEST_STATUS](ASRA_TEST_STATUS.md). CURRENT_HANDOFF contains the single active successor.
+
 ## D-110 — Private B-only input profile before real adapter/call, 2026-09-23
 
 [D-110 audit](PHASE_5_G6_POST_D109_NEXT_SLICE_AUDIT.md) selects only offline private S-free B-only profile implementation/tests next. A valid D-107/D-109 live lease is input provenance, not a factory profile or call authority. The new separate capability must bind exact owner/lease/retained record, immutable O/D and constructor recipe, explicit zero vias, csId=null, config/options as unapplied provenance, exact no-waypoint/lineage and inherited deadline. Private preflight and permanent ANY-event invalidation are mandatory; no refresh-in-place or O swap.
