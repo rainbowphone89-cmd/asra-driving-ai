@@ -943,7 +943,7 @@ class ActiveGuidanceObservationState(
             // status/log or scheduler seam occurs between the following check and invoke.
             val now = sampleLiveClock()
             if (!ownsBOperation(operation)) return bOperationResult(operation)
-            if (!liveClockValid(now, profile.record) ||
+            if (!liveClockValid(now, parent.record) ||
                 now.monotonicNanos < (lastLiveClockNanos ?: profile.record.createdMonotonicNanos)
             ) {
                 failBOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
@@ -1013,7 +1013,7 @@ class ActiveGuidanceObservationState(
         try {
             val now = sampleLiveClock()
             if (!ownsBOperation(operation)) return
-            if (!liveClockValid(now, operation.profile.record)) {
+            if (!liveClockValid(now, operation.parent.record)) {
                 failBOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
                 return
             }
@@ -1024,7 +1024,7 @@ class ActiveGuidanceObservationState(
             val finalClock = sampleLiveClock()
             if (!ownsBOperation(operation)) return
             if (finalClock.monotonicNanos < now.monotonicNanos ||
-                !liveClockValid(finalClock, operation.profile.record)
+                !liveClockValid(finalClock, operation.parent.record)
             ) {
                 failBOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
                 return

@@ -51,6 +51,7 @@ internal class BOnlyFakeMailbox {
 /** Identity is checked against the owner's retained exact handle, never by a copied value. */
 internal class BOnlyFakeOperationHandle private constructor(private val token: Any) {
     internal fun matches(exact: Any): Boolean = token === exact
+    override fun toString(): String = "BOnlyFakeOperationHandle(REDACTED)"
 
     companion object {
         internal fun issue(token: Any): BOnlyFakeOperationHandle = BOnlyFakeOperationHandle(token)
@@ -71,6 +72,8 @@ internal data class BOnlyFakeOperationResult(
     val fuelExecution: String get() = "OFF"
     val sameContext: String get() = "SAME_CONTEXT_UNPROVEN"
     val atomicity: String get() = "UNPROVEN"
+
+    override fun toString(): String = toSanitizedDiagnostic()
 
     fun toSanitizedDiagnostic(): String = buildString {
         append("B_ONLY_FAKE_OPERATION")
