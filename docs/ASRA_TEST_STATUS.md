@@ -1,5 +1,11 @@
 # ASRA TEST STATUS
 
+## D-112 post-D-111 O/D suitability audit — COMPLETE; implementation/tests NOT RUN, 2026-09-23
+
+Guarded main `c345dbb75f218da431787a4a60ac0a83fa365f1e`. [D-112 audit](PHASE_5_G6_POST_D111_OD_FACTORY_INPUT_SUITABILITY_AUDIT.md) selects only offline pinned-SDK O constructor projection next. Static hotfix descriptor/default evidence predicts exact x/y, null address/poiId/indoor, RPFlag `"*"`, linkFilter `None`, destination `Destination`; exact runtime O recipe is unexecuted. D-093 suffices for D. No test/build/SDK construction/factory/provider/physical work ran.
+
+Preserve D-111 wording: **SOURCE / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**; exact head `f4fc1ff31c1f393c3de4e67d8a5f6f3d29f8664b`, run 35865362861, model/unit/compile PASS, upload FAIL. 39/205 remain compiled `@Test` inventory plus successful unit step, not per-case transcript. No S, adapter, callback, call authorization, quota remediation or physical evidence needed next. G6-ACTIVE/G6-EXEC OPEN; planning/Fuel OFF.
+
 ## D-111 private S-free B-only mechanics input profile — SOURCE / CI UNIT+COMPILE PASS bounded; upload quota failure, 2026-09-23
 
 Guarded main `290694901a234e76c91455d6c5a5c9b945f6a81d`; implementation [provenance](PHASE_5_G6_D111_B_ONLY_INPUT_PROFILE_PROVENANCE.md). Same-observer private parent live lease and retained record issue the S-free scalar profile with exact O/D/no-waypoint/config/options/lineage, zero submitted vias, null csId and unchanged deadline. Own exclusive attempts, identity preflight, ANY-event retirement, supersession and sanitized detached diagnostics; zero SDK planning/provider/guidance/Fuel dispatch. No SDK object constructed or device test.

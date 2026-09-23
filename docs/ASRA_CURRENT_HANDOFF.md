@@ -1,6 +1,20 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-111 private S-free B-only profile SOURCE / CI UNIT+COMPILE PASS bounded, 2026-09-23
+## Current authoritative handoff — D-112 profile-bound O/D suitability audit COMPLETE, 2026-09-23
+
+Guarded main `c345dbb75f218da431787a4a60ac0a83fa365f1e`. [D-112 audit](PHASE_5_G6_POST_D111_OD_FACTORY_INPUT_SUITABILITY_AUDIT.md) is docs/evidence only. Earliest dependency: exact offline pinned-SDK O constructor projection characterization. Static hotfix evidence predicts new IntPoint(x,y), null address/poiId/indoor, RPFlag `"*"`, linkFilter `None`, destination type `Destination`; exact recipe runtime readback is unexecuted. D-093 is sufficient for D. Zero-vias and csId-null need no separate prerequisite.
+
+Hidden link/heading/lane/carriageway/arrival semantics do not block this bounded test or a later claim-limited mechanics call; factory acceptance, adapter/callback lifetime, executable authorization and planning remain OPEN. Current/synthetic S, callback resolution, quota remediation and physical evidence are not required next.
+
+Preserve D-111 **SOURCE / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**. Run 35865362861 at `f4fc1ff31c1f393c3de4e67d8a5f6f3d29f8664b`: model/unit/compile PASS; upload FAIL; overall FAILURE. 39/205 counts remain compiled `@Test` inventory plus successful unit step, not per-case transcript. Version 0.5.21/code50; MASTER/PHASE v1.4 and product plans unchanged. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement exactly one offline pinned-SDK O-constructor projection characterization and focused tests for `B_ORIGIN_CONSTRUCTOR_RECIPE_V1`, with ZERO factory call. First verify remote main equals the D-112 documentation commit. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-112 → D-111/D-110/D-093/D-094 → current profile source/tests. Construct only fresh KNPOI O from fixed diagnostic name, exact D-094 Int x/y, null address/poiId/RPFlag and pinned default indoor/link-filter; read exact public projection and prove independent object/position plus source immutability. Expected: null/null/`"*"`/null/`KNPOILinkFilterType_None`/`KNPOIDestinationType_Destination`. Fail closed on exception/mismatch; no setters. Cover representative/Int boundaries, failure seams, static zero-dispatch and all D-111 regressions. Do not duplicate D-093, call factory, construct KNTrip, separately list-test vias, route, set config/options, call providers, mutate guidance/waypoints, activate Fuel, build/install APK, do physical/AWS/secret/quota/product-plan work. Update necessary provenance/status/contract/handoff docs, preserve D-111 CI wording, commit, verify main, leave exactly one NEXT EXACT TASK and STOP.**
+
+Exactly this one successor is active; all headings below are historical.
+
+## Historical authoritative handoff — D-111 private S-free B-only profile SOURCE / CI UNIT+COMPILE PASS bounded, 2026-09-23
 
 Guarded remote main `290694901a234e76c91455d6c5a5c9b945f6a81d` matched before changes. Implementation exact head `f4fc1ff31c1f393c3de4e67d8a5f6f3d29f8664b`. [D-111 provenance](PHASE_5_G6_D111_B_ONLY_INPUT_PROFILE_PROVENANCE.md) and [D-110 audit](PHASE_5_G6_POST_D109_NEXT_SLICE_AUDIT.md). Exact-head CI [35865362861](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35865362861): model/unit/compile PASS; artifact upload FAIL due quota; **workflow overall FAILURE**. Focused 39 and related total 205 PASS / 0 FAIL derive from compiled `@Test` inventory plus successful unit step, not per-case transcript. No local APK/device test.
 
@@ -8,7 +22,7 @@ The existing observer monitor now issues/preflights one private S-free scalar B-
 
 Preserve D-109 **SOURCE / CI UNIT+COMPILE PASS bounded** with upload quota FAIL and overall workflow FAILURE. D-111 final CI outcomes in TEST_STATUS and provenance. G6-ACTIVE OPEN; G6-EXEC OPEN; planning dispatch false; Fuel mutation/execution OFF; fresh B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Full Fuel request still requires S; DEFAULT/CURRENT_LIVE reject. O/D factory suitability, adapter/callback context/lifetime, explicit executable/call authorization and factory evidence remain OPEN.
 
-### NEXT EXACT TASK — Work only
+### Historical successor — completed by D-112 audit
 
 **GPT-5.6 Sol — Medium reasoning — perform exactly one post-D-111 profile-bound O/D factory-input suitability design/evidence audit ONLY. First verify authoritative remote main against the final D-111 docs commit and STOP if mismatched. Read MASTER v1.4 → PHASE PLAN v1.4 → this handoff → D-110 audit §§4–7/9 → D-111 provenance/source/tests/CI → D-109/D-107 evidence → D-093/D-094/D-095 pinned constructor/conversion/config evidence → detour/DECISIONS/TEST_STATUS → official/versioned pinned SDK surfaces. Determine the single smallest concrete O/D constructor/readback suitability blocker for exact frozen `B_FACTORY_MECHANICS_INPUT_V1`, including O default indoor/linkFilter/destinationType projection and supported D typed fields/unknown arrival/link constraints. Distinguish offline readback eligibility from unproven factory acceptance; do not turn scalar profile validity into call authority. Reconcile callback thread and object lifetime UNKNOWN only as later adapter boundary; preserve S-free zero-vias/null-csId and config options unapplied provenance, no-waypoint scope, parent invalidation, zero dispatch, same-context/atomicity UNKNOWN, G6 gates OPEN and Fuel OFF. Audit/documentation ONLY: no Android/backend implementation, KNPOI construction, SDK/provider calls, route/waypoint/guidance/Fuel, build/APK/physical test, artifact quota remediation, AWS/secrets or product detours. Update only necessary audit/status/contract/handoff docs, commit, verify remote main, leave exactly one NEXT EXACT TASK and STOP.**
 

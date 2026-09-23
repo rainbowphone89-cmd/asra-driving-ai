@@ -1,5 +1,11 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-112 — Profile-bound O/D input suitability audit, 2026-09-23
+
+[D-112 audit](PHASE_5_G6_POST_D111_OD_FACTORY_INPUT_SUITABILITY_AUDIT.md) selects only offline pinned-SDK O constructor projection next. D-111 profile/recipe need no policy repair. Static hotfix evidence predicts fresh O position, exact converted Int x/y, null address/poiId/indoor, RPFlag `"*"`, linkFilter `None`, destination `Destination`; exact runtime readback remains missing. D-093 already covers D; no duplicate D, separate list prerequisite or S is needed.
+
+A future positive O result is offline input eligibility only, not factory acceptance, hidden link/heading/arrival semantics, routeability, config application, same context or detour. Adapter/callback lifetime, executable authorization and factory call remain later. D-112 ran no tests, construction, calls, build or physical work. D-111 CI wording/counts unchanged; quota remediation not required next. G6-ACTIVE/G6-EXEC OPEN; planning/Fuel OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. CURRENT_HANDOFF owns the successor.
+
 ## D-111 — Private S-free B-only input profile implemented offline, 2026-09-23
 
 [D-111 provenance](PHASE_5_G6_D111_B_ONLY_INPUT_PROFILE_PROVENANCE.md) implements only the D-110 frozen scalar input capability. Same observer owner issues an opaque profile from exact current live lease/token and retained record after current live preflight. Profile preflight again requires exact identity and unchanged parent/inputs/deadline. Copied O/D with policy and lineage, `B_ORIGIN_CONSTRUCTOR_RECIPE_V1`, submitted zero-vias/null-csId policy and config/options as **unapplied provenance** remain non-dispatch input facts. No S field or full Fuel request waiver. Parent/event/clock invalidation retires profile; supersession is targeted. Detached diagnostics never establish current authority.
