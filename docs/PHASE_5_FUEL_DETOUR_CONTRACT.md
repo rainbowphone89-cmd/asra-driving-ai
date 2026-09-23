@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-114 — B-only operation authority before disabled real adapter, 2026-09-23
+
+[Post-D-113 adapter/context/lifetime audit](PHASE_5_G6_POST_D113_B_ONLY_ADAPTER_CONTEXT_LIFETIME_AUDIT.md) selects exactly one smaller prerequisite: private observer-owned B/TRIP_CREATE operation primitive with fake-only tests, no SDK graph construction or real executor. D-111 input validity is not dispatch permission; D-103's full S-bearing automatic B→route→V coordinator cannot be reused unchanged.
+
+Later adapter graph construction/readback must finish before final same-owner profile/parent/deadline preflight, installed once-only operation and immediate synchronous invocation. No queue/suspend/constructor/UI/log seam afterward. Never await callback under the owner monitor. Callback ingress reserves only neutral facts without blocking that owner; synchronous success is provisional until normal invocation return. Callback-then-throw discards it; errors, malformed matrix, alias, stale/duplicate/event/deadline results fail/drop targeted, never retry or affect a newer profile.
+
+Pinned factory wrapper main-looper posting is static evidence, not an official getter-affinity or post-callback-lifetime contract. Returned KNTrip getters, raw app queue hops and private post-callback retention remain unapproved. First eventual authorized claim may be only B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY (normal return, error absent, trip present, exact current operation and top-level B !== activeTrip); no O/D/vias shape, deep independence, retained usable B, factory routeability or same-context claim. Full shape requires separately approved getter context and exact start/goal/readable non-null empty vias; null is not empty.
+
+Offline O/D/list/csId eligibility remains closed bounded; configuration/priority/avoid/useMultiRoute stay UNAPPLIED_PROVENANCE_ONLY. Current/synthetic S unnecessary; full Fuel request still requires S and rejects DEFAULT/CURRENT_LIVE. Actual disabled adapter and post-implementation review precede exact source/executable/environment-bound one-call authorization; no nonexistent future code is preapproved. One app invocation is not a guarantee of one HTTP/free/offline/zero cost.
+
+Docs-only audit, no implementation/tests/calls/build/physical work. D-113 13/218 inventory+unit evidence and CI model/unit/compile PASS, upload quota FAIL, overall FAILURE unchanged. Active trip untouched; fresh B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF. CURRENT_HANDOFF owns the sole successor.
+
 ## D-113 — B-origin pinned constructor projection PASS bounded, 2026-09-23
 
 [D-113 provenance](PHASE_5_G6_D113_B_ORIGIN_CONSTRUCTOR_PROJECTION_PROVENANCE.md) executes only `B_ORIGIN_CONSTRUCTOR_RECIPE_V1` in the offline pinned-SDK harness. Exact Int x/y, null address/poiId/indoor, RPFlag `"*"`, linkFilter `None` and destination `Destination` matched. Int boundaries transported exactly; O/position independence, source immutability, exception/mismatch fail-closed behavior and sanitized non-authority output passed.

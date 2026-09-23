@@ -1,6 +1,24 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-113 B-origin constructor projection SOURCE / TEST / CI UNIT+COMPILE PASS bounded, 2026-09-23
+## Current authoritative handoff — D-114 adapter/context/lifetime audit COMPLETE, 2026-09-23
+
+Guarded remote main `971de1cc9df4da8a0f7dea773891d11b6457af1c` matched. [D-114 audit](PHASE_5_G6_POST_D113_B_ONLY_ADAPTER_CONTEXT_LIFETIME_AUDIT.md) is docs/static evidence only: no implementation, tests, SDK construction/call, build or physical work.
+
+Select **B: separate private B-only operation primitive with fake-only tests**. This is smaller than the whole disabled adapter: D-111 returns a diagnostic preflight but has no exact-profile once-only B/TRIP_CREATE operation, while D-103 requires an S-bearing full request and auto-advances B→route→V. Implement the operation within the existing observer owner, not MainActivity or a generic/full planner. D-111 schema/policies and D-113 O recipe need no change; offline object-graph eligibility remains closed bounded.
+
+Pinned KNBaseSDK factory wrapper statically posts completion to main; no official universal callback-thread contract or KNTrip getter-affinity/post-callback-lifetime guarantee was established. Keep that positive static evidence distinct from UNKNOWN semantics. Future real adapter uses neutral presence/error/top-level-reference facts only, no KNTrip getter, raw-object queue hop or retained B. Maximum later, separately authorized first diagnostic: B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY, not O/D/vias readback or usable-B acceptance. No call authorized now.
+
+Preserve D-113 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**. Implementation `5e6ef42efc3def8584a651cb6e9ffd0715a91f5c`; CI 35873838009 rechecked: model/unit/debug compile PASS, upload FAIL, overall FAILURE. 13 focused / 218 relevant remain compiled @Test inventory plus successful unit step, not per-case transcript. No rerun/quota work.
+
+Version 0.5.21/code50; MASTER/PHASE v1.4 and both product-direction docs unchanged; Drive Awareness PLANNED / INACTIVE. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; active KNTrip untouched; fresh B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN; full Fuel station requirement and DEFAULT/CURRENT_LIVE rejection unchanged.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement exactly D-114 §8: one separate private observer-owned B-only operation primitive with fake-only tests and ZERO real SDK factory call. First verify remote main against this final D-114 docs commit; STOP on mismatch. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-114 audit in full → D-111 owner/source/tests → D-109/D-107 retirement → D-103/D-105 coordinator evidence → D-113/D-093/D-094 → detour/DECISIONS/TEST_STATUS. Bind exact owner/parent lease/retained records/profile to a private opaque once-only B/TRIP_CREATE operation, no new numeric nonce. Keep final exact preflight/install/ownership check/fake invocation in one same-owner turn; no seam after final validation. Use nonblocking neutral-fact callback reservation, no raw SDK object transport; synchronous response stays provisional until normal invocation return. Cover delayed/other-thread/duplicate/stale callbacks, callback-then-throw, throw-before-callback, nullable matrix, alias/context refusal, ANY-event invalidation, supersession, targeted cleanup, unchanged deadline/clock/exhaustion and concurrent/reentrant entry. No route/V successor or second invocation for the same profile. Concrete fake executor only in tests; no real KNSDK implementation, SDK graph construction, MainActivity entry or automatic start. Preserve all 218 relevant regressions and full S-required DEFAULT/CURRENT_LIVE rejection; report actual tests and separate CI unit/compile/upload/overall outcomes. Do not implement the real adapter or combine authorization/executable/physical work. No profile/recipe policy change, S/fixture approval, config/routing/provider/guidance/waypoint/Fuel/numeric work, local APK/install, version/AWS/secrets/quota/product-plan/voice/learning changes. Update necessary provenance/status/contract/handoff docs, commit, verify remote main, leave exactly one successor and STOP.**
+
+Exactly one active task is defined above. All successor instructions below are historical.
+
+## Historical authoritative handoff — D-113 B-origin constructor projection SOURCE / TEST / CI UNIT+COMPILE PASS bounded, 2026-09-23
 
 Guarded main `041053fbbb685e2dd0c3e2859ca2d5e762ff14e0`; implementation `5e6ef42efc3def8584a651cb6e9ffd0715a91f5c`; [D-113 provenance](PHASE_5_G6_D113_B_ORIGIN_CONSTRUCTOR_PROJECTION_PROVENANCE.md). Exact `B_ORIGIN_CONSTRUCTOR_RECIPE_V1` executed against pinned 1.12.8-hotfix02 and matched: exact Int x/y, null address/poiId/indoor, RPFlag `"*"`, linkFilter `None`, destination `Destination`. Ordinary/zero/negative and Int boundaries round-tripped; equal inputs produced independent O and position objects; input stayed immutable; constructor/getter/mismatch paths rejected sanitized and fail-closed. Result retains no KNPOI and grants no authority.
 
@@ -8,11 +26,11 @@ Focused D-113 **13 PASS / 0 FAIL**; preserved relevant suites and D-113 total **
 
 D-113 O + D-093 D + D-111 zero/fresh-list and null-csId policies close `B_FACTORY_INPUT_OBJECT_GRAPH_OFFLINE_ELIGIBLE` as offline evidence composition only. Profile remains scalar; no automatic construction or call. Factory acceptance, adapter/callback context/lifetime, exact executable/call authorization and planning remain OPEN. Current/synthetic S not required. Version 0.5.21/code50; MASTER/PHASE and product plans unchanged. G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
 
-### NEXT EXACT TASK — Work only
+### Historical successor — completed by D-114 audit
 
 **GPT-6 Astra — Medium reasoning — perform exactly one post-D-113 real B-only adapter/context/lifetime design/evidence audit ONLY, with ZERO implementation and ZERO `makeTripWithStart`. First verify remote main equals the final D-113 documentation commit. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-113 provenance/source/tests/CI → D-112 → D-111/D-110 → D-107/D-109 ownership/invalidation → D-093/D-094 and D-103/D-105 async ownership evidence → pinned factory/callback/trip surfaces. Consume `B_FACTORY_INPUT_OBJECT_GRAPH_OFFLINE_ELIGIBLE` without reopening the O recipe. Decide the single smallest adapter prerequisite and exact future boundary: construct fresh private O/D/empty list from immutable profile scalars before final owner preflight; no active-object reuse/retention; final exact profile/deadline/event check immediately before a synchronous once-only submission turn; callback thread/timing and KNTrip lifetime remain UNKNOWN unless evidence proves otherwise; no raw KNTrip queue hop or positive getters on unapproved context; typed malformed/error/stale/duplicate/callback-then-throw behavior; exact relation to later executable/call authorization. Preserve scalar profile, S-free B-only scope, config/options unapplied, active trip untouched, fresh B != A, A-remain non-arithmetic, no routing/setters/provider/guidance/Fuel, same-context/atomicity unproved and G6 gates OPEN. Audit/docs only; no Android/backend/test/build/APK/physical/AWS/secrets/quota/product-plan changes. Update necessary audit/status/contract/handoff docs, commit, verify main, leave exactly one NEXT EXACT TASK and STOP.**
 
-Exactly this one successor is active; all headings below are historical.
+The successor in this historical section is superseded; use only the current task at the top.
 
 ## Historical authoritative handoff — D-112 profile-bound O/D suitability audit COMPLETE, 2026-09-23
 
@@ -26,7 +44,7 @@ Preserve D-111 **SOURCE / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE
 
 **GPT-5.6 Sol — Medium reasoning — implement exactly one offline pinned-SDK O-constructor projection characterization and focused tests for `B_ORIGIN_CONSTRUCTOR_RECIPE_V1`, with ZERO factory call. First verify remote main equals the D-112 documentation commit. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-112 → D-111/D-110/D-093/D-094 → current profile source/tests. Construct only fresh KNPOI O from fixed diagnostic name, exact D-094 Int x/y, null address/poiId/RPFlag and pinned default indoor/link-filter; read exact public projection and prove independent object/position plus source immutability. Expected: null/null/`"*"`/null/`KNPOILinkFilterType_None`/`KNPOIDestinationType_Destination`. Fail closed on exception/mismatch; no setters. Cover representative/Int boundaries, failure seams, static zero-dispatch and all D-111 regressions. Do not duplicate D-093, call factory, construct KNTrip, separately list-test vias, route, set config/options, call providers, mutate guidance/waypoints, activate Fuel, build/install APK, do physical/AWS/secret/quota/product-plan work. Update necessary provenance/status/contract/handoff docs, preserve D-111 CI wording, commit, verify main, leave exactly one NEXT EXACT TASK and STOP.**
 
-Exactly this one successor is active; all headings below are historical.
+The successor in this historical section is superseded; use only the current task at the top.
 
 ## Historical authoritative handoff — D-111 private S-free B-only profile SOURCE / CI UNIT+COMPILE PASS bounded, 2026-09-23
 
@@ -40,7 +58,7 @@ Preserve D-109 **SOURCE / CI UNIT+COMPILE PASS bounded** with upload quota FAIL 
 
 **GPT-5.6 Sol — Medium reasoning — perform exactly one post-D-111 profile-bound O/D factory-input suitability design/evidence audit ONLY. First verify authoritative remote main against the final D-111 docs commit and STOP if mismatched. Read MASTER v1.4 → PHASE PLAN v1.4 → this handoff → D-110 audit §§4–7/9 → D-111 provenance/source/tests/CI → D-109/D-107 evidence → D-093/D-094/D-095 pinned constructor/conversion/config evidence → detour/DECISIONS/TEST_STATUS → official/versioned pinned SDK surfaces. Determine the single smallest concrete O/D constructor/readback suitability blocker for exact frozen `B_FACTORY_MECHANICS_INPUT_V1`, including O default indoor/linkFilter/destinationType projection and supported D typed fields/unknown arrival/link constraints. Distinguish offline readback eligibility from unproven factory acceptance; do not turn scalar profile validity into call authority. Reconcile callback thread and object lifetime UNKNOWN only as later adapter boundary; preserve S-free zero-vias/null-csId and config options unapplied provenance, no-waypoint scope, parent invalidation, zero dispatch, same-context/atomicity UNKNOWN, G6 gates OPEN and Fuel OFF. Audit/documentation ONLY: no Android/backend implementation, KNPOI construction, SDK/provider calls, route/waypoint/guidance/Fuel, build/APK/physical test, artifact quota remediation, AWS/secrets or product detours. Update only necessary audit/status/contract/handoff docs, commit, verify remote main, leave exactly one NEXT EXACT TASK and STOP.**
 
-Exactly this one successor is active; all headings below are historical.
+The successor in this historical section is superseded; use only the current task at the top.
 
 ## Historical authoritative handoff — D-110 audit COMPLETE; private B-only input profile next, 2026-09-23
 

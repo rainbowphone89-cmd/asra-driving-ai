@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-114 adapter/context/lifetime audit — COMPLETE; implementation/tests NOT RUN, 2026-09-23
+
+Guarded main `971de1cc9df4da8a0f7dea773891d11b6457af1c`. [Audit](PHASE_5_G6_POST_D113_B_ONLY_ADAPTER_CONTEXT_LIFETIME_AUDIT.md) selects only a private observer-owned B/TRIP_CREATE operation primitive and fake-only tests next. D-103's S-bearing B→route→V flow is not reusable unchanged. D-114 §8 lists required identity, same-turn preflight/invoke, once-only, nonblocking provisional callback, nullable/alias/context, throw/race, invalidation, supersession, deadline and zero-dispatch tests; these have NOT been run in this audit.
+
+Pinned AAR/classes.jar hashes rechecked; static KNBaseSDK completion wrapper posts to main. Official factory thread contract and KNTrip getter/lifetime safety remain unestablished; no raw returned trip hop/retention or start/goal/vias readback approved. Future narrower presence/identity diagnostic is not a full factory PASS. No implementation, SDK object construction/call, test run, build, install, physical work or quota change.
+
+D-113 remains **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**. Run 35873838009 exact implementation `5e6ef42efc3def8584a651cb6e9ffd0715a91f5c` job steps rechecked: model PASS, Android unit PASS, debug compile PASS, upload FAIL, overall FAILURE. 13 focused / 218 relevant counts remain compiled @Test inventories plus successful unit step, not per-case transcript. No new test count or rerun.
+
+B_FACTORY_INPUT_OBJECT_GRAPH_OFFLINE_ELIGIBLE remains closed bounded. No S/profile-policy/O-recipe change, call authorization, executable remediation or physical evidence required next. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
+
 ## D-113 B-origin constructor projection — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; upload quota failure, 2026-09-23
 
 Implementation `5e6ef42efc3def8584a651cb6e9ffd0715a91f5c`; [provenance](PHASE_5_G6_D113_B_ORIGIN_CONSTRUCTOR_PROJECTION_PROVENANCE.md). Real pinned KNPOI constructor/public getters matched exact frozen O projection for ordinary/zero/negative and Int-boundary values. Independent O/position, source immutability, constructor/getter exception rejection, all required-field mismatch rejection and sanitized non-authority diagnostics passed. No SDK object is retained.
