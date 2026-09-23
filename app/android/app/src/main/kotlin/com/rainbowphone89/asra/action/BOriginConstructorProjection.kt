@@ -60,6 +60,18 @@ object BOriginConstructorProjectionCharacterizer {
         return BOriginConstructorProjectionResult(status = MATCHED_STATUS)
     }
 
+    /** One-attempt adapter preparation; stage callbacks exist only in the internal test arrangement. */
+    internal fun constructCheckedForAdapter(
+        input: BOriginConstructorInput,
+        stage: (String, KNPOI?) -> Unit,
+    ): KNPOI? {
+        if (input.recipeVersion != RECIPE_VERSION) return null
+        stage("O_CONSTRUCTION", null)
+        val candidate = constructCandidate(input)
+        stage("O_READBACK", candidate)
+        return if (projectPublicFields(candidate) == expectedProjection(input)) candidate else null
+    }
+
     /**
      * Internal deterministic evidence seam. Returned objects are not retained
      * by this component and cannot become live/profile/call authority.

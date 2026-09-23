@@ -1,0 +1,141 @@
+package com.rainbowphone89.asra.action
+
+import com.kakaomobility.knsdk.common.objects.KNPOI
+
+/** Ephemeral per-attempt inputs. Never published in a result or retained by the adapter. */
+internal class BOnlyPreparedGraph(
+    val origin: KNPOI,
+    val destination: KNPOI,
+    val vias: MutableList<KNPOI>,
+    val csId: String?,
+) {
+    override fun toString(): String = "BOnlyPreparedGraph(REDACTED)"
+}
+
+/** Explicit fake injection only. There is no production implementation or SDK bridge. */
+internal fun interface BOnlyFakeFactoryPort {
+    fun invoke(
+        graph: BOnlyPreparedGraph,
+        completion: (BOnlyFakeFacts) -> BOnlyFakeCallbackDisposition,
+    )
+}
+
+internal class BOnlyDisabledAdapter private constructor(
+    private val owner: ActiveGuidanceObservationState,
+    private val fakePort: BOnlyFakeFactoryPort,
+    private val graphStageForTest: (String, KNPOI?) -> Unit,
+) {
+    companion object {
+        /** Internal only; ordinary construction cannot supply scheduling code. */
+        internal fun create(
+            owner: ActiveGuidanceObservationState,
+            fakePort: BOnlyFakeFactoryPort,
+        ) = BOnlyDisabledAdapter(owner, fakePort, { _, _ -> })
+
+        /** Deterministic graph-stage tests; never called by product source. */
+        internal fun withGraphStageForTest(
+            owner: ActiveGuidanceObservationState,
+            fakePort: BOnlyFakeFactoryPort,
+            stage: (String, KNPOI?) -> Unit,
+        ) = BOnlyDisabledAdapter(owner, fakePort, stage)
+    }
+
+    fun attempt(
+        profileHandle: BFactoryMechanicsInputHandle,
+        presentedProfile: BFactoryMechanicsInput,
+        parentHandle: LivePlanningInputHandle,
+        presentedParent: LivePlanningInputRecord,
+        readSdk: () -> ActiveGuidanceSdkObservation,
+    ): BOnlyDisabledAdapterResult {
+        // This first check selects exact frozen scalars, but never authorizes a later call.
+        val captured = owner.preflightBFactoryMechanicsInput(
+            profileHandle, presentedProfile, parentHandle, presentedParent, readSdk,
+        )
+        if (captured.status != "B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY" ||
+            captured.record !== presentedProfile || captured.handle !== profileHandle
+        ) return rejected("AUTHORITY_NOT_CURRENT")
+
+        val graph = try {
+            val record = presentedProfile
+            if (record.profilePolicyVersion != BFactoryMechanicsInput.POLICY_VERSION ||
+                record.originConstructorRecipeVersion !=
+                    BOriginConstructorProjectionCharacterizer.RECIPE_VERSION ||
+                record.submittedViasCount != 0 ||
+                record.submittedViasPolicy != BFactoryMechanicsInput.ZERO_VIAS ||
+                record.csIdPolicy != BFactoryMechanicsInput.NULL_CSID ||
+                record.configurationApplication != BFactoryMechanicsInput.UNAPPLIED_CONFIG
+            ) return rejected("GRAPH_POLICY_INVALID")
+
+            val origin = BOriginConstructorProjectionCharacterizer.constructCheckedForAdapter(
+                BOriginConstructorInput(
+                    record.origin.convertedX, record.origin.convertedY,
+                    record.originConstructorRecipeVersion,
+                ),
+                graphStageForTest,
+            ) ?: return rejected("ORIGIN_PROJECTION_INVALID")
+            val destinationResult = SupportedDestinationReconstructor.reconstructForAdapter(
+                record.destination.projection,
+                graphStageForTest,
+            )
+            if (!destinationResult.matched) return rejected("DESTINATION_PROJECTION_INVALID")
+            val destination = destinationResult.poi ?: return rejected("DESTINATION_PROJECTION_INVALID")
+            graphStageForTest("VIAS_CREATION", null)
+            val vias = mutableListOf<KNPOI>()
+            val csId: String? = null
+            if (vias.isNotEmpty() || csId != null) return rejected("GRAPH_POLICY_INVALID")
+            BOnlyPreparedGraph(origin, destination, vias, csId)
+        } catch (_: Exception) {
+            return rejected("GRAPH_PREPARATION_EXCEPTION")
+        }
+
+        // All graph work, including the only test stage before final entry, precedes
+        // the existing synchronized owner operation. No stage seam is passed to it.
+        try {
+            graphStageForTest("BEFORE_FINAL_PREFLIGHT", null)
+        } catch (_: Exception) {
+            return rejected("GRAPH_PREPARATION_EXCEPTION")
+        }
+        val operation = owner.startBOnlyFakeOperation(
+            profileHandle, presentedProfile, parentHandle, presentedParent, readSdk,
+            BOnlyFakeExecutor { completion -> fakePort.invoke(graph, completion) },
+        )
+        return when (operation.status) {
+            "B_FACTORY_OPERATION_FAKE_COMPLETE_DIAGNOSTIC_ONLY" ->
+                BOnlyDisabledAdapterResult(
+                    "B_DISABLED_ADAPTER_FAKE_COMPLETE_DIAGNOSTIC_ONLY",
+                    operationHandle = operation.handle,
+                )
+            "B_FACTORY_OPERATION_PENDING" ->
+                BOnlyDisabledAdapterResult(
+                    "B_DISABLED_ADAPTER_FAKE_PENDING_DIAGNOSTIC_ONLY",
+                    operationHandle = operation.handle,
+                )
+            else -> rejected(operation.reason ?: "OWNER_OPERATION_FAILED")
+        }
+    }
+
+    private fun rejected(reason: String) =
+        BOnlyDisabledAdapterResult("B_DISABLED_ADAPTER_REJECTED", reason)
+}
+
+/** Opaque owner-drain handle stays internal; textual diagnostics never render it. */
+internal class BOnlyDisabledAdapterResult(
+    val status: String,
+    val reason: String? = null,
+    val operationHandle: BOnlyFakeOperationHandle? = null,
+) {
+    val evidence: String? get() =
+        if (status == "B_DISABLED_ADAPTER_FAKE_COMPLETE_DIAGNOSTIC_ONLY")
+            "FAKE_STATE_MACHINE_ONLY" else null
+    val planningDispatch: Boolean get() = false
+    val executionAuthorized: Boolean get() = false
+    val factoryAcceptanceProven: Boolean get() = false
+    val fuelExecution: String get() = "OFF"
+    override fun toString(): String = toSanitizedDiagnostic()
+    fun toSanitizedDiagnostic(): String =
+        "B_ONLY_DISABLED_ADAPTER\nstatus=$status\nreason=${reason ?: "NONE"}" +
+            "\nevidence=${evidence ?: "NONE"}\nplanning_dispatch=false" +
+            "\nexecution_authorized=false\nfactory_acceptance_proven=false" +
+            "\nfuel_execution=OFF\nsame_context=SAME_CONTEXT_UNPROVEN" +
+            "\natomicity=UNPROVEN"
+}

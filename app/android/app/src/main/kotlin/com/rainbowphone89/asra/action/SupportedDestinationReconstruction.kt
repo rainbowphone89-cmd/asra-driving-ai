@@ -24,6 +24,7 @@ object SupportedDestinationReconstructor {
     internal fun reconstructWithProjector(
         source: ActiveGuidancePoiObservation,
         projector: (KNPOI) -> ActiveGuidancePoiObservation,
+        stage: (String, KNPOI?) -> Unit = { _, _ -> },
     ): SupportedDestinationReconstructionResult {
         val x = source.katecX.requiredValue()
             ?: return rejected("KATEC_X_NOT_VALUE")
@@ -55,6 +56,7 @@ object SupportedDestinationReconstructor {
         ) ?: return rejected("DESTINATION_TYPE_UNMAPPED_OR_AMBIGUOUS")
 
         val reconstructed = try {
+            stage("D_CONSTRUCTION", null)
             KNPOI(
                 DIAGNOSTIC_NAME,
                 x,
@@ -74,6 +76,7 @@ object SupportedDestinationReconstructor {
         }
 
         val roundTrip = try {
+            stage("D_READBACK", reconstructed)
             projector(reconstructed)
         } catch (_: Throwable) {
             return SupportedDestinationReconstructionResult(
@@ -93,6 +96,13 @@ object SupportedDestinationReconstructor {
             poi = reconstructed,
         )
     }
+
+    /** Shares the exact supported constructor and projector with the ordinary reconstruction. */
+    internal fun reconstructForAdapter(
+        source: ActiveGuidancePoiObservation,
+        stage: (String, KNPOI?) -> Unit,
+    ): SupportedDestinationReconstructionResult =
+        reconstructWithProjector(source, ::projectSupportedFields, stage)
 
     private fun rejected(reason: String) = SupportedDestinationReconstructionResult(
         status = "REJECTED",
