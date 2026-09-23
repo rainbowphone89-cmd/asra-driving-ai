@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-115 — Private observer-owned B-only operation fake mechanics, 2026-09-23
+
+[D-115 provenance](PHASE_5_G6_D115_B_ONLY_OPERATION_PRIMITIVE_PROVENANCE.md) closes only one fake B/TRIP_CREATE control-flow slice after the exact D-111 profile. The observer monitor owns final parent/profile preflight, opaque once-only operation installation and immediate injected fake invocation. The first neutral callback reservation is atomic and does not wait for the owner; synchronous candidate publication waits until normal invocation return. An invocation throw discards the candidate. Nullable error/trip facts, alias/context refusal, duplicate/stale, ANY event, profile/parent supersession, inherited exact deadline and clock failure reject or drop fail-closed. No route/V successor or second invocation per consumed profile.
+
+Focused 22 + preserved 218 = 240 relevant compiled `@Test` inventories with successful Android unit step, not individually enumerated CI cases. Exact implementation `4a9f56067491aba90005c1dc1f98b8f2d8e7288c`, CI 35881465689: model/unit/compile PASS; artifact upload FAIL due quota; overall workflow FAILURE. Source change adds no real SDK factory, POI/trip construction, route/config/provider/guidance/waypoint/Fuel dispatch. No APK install, physical behavior, quota remediation or actual factory acceptance is established.
+
+Offline B input graph eligibility remains closed bounded. Current/synthetic S unnecessary for this fake primitive, while full Fuel request still requires S and rejects DEFAULT/CURRENT_LIVE. Active trip untouched; fresh B != active A; A-remain non-arithmetic; options/config UNAPPLIED_PROVENANCE_ONLY; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Post-D-115 audit is the sole next task in CURRENT_HANDOFF.
+
 ## D-114 — B-only operation authority before disabled real adapter, 2026-09-23
 
 [Post-D-113 adapter/context/lifetime audit](PHASE_5_G6_POST_D113_B_ONLY_ADAPTER_CONTEXT_LIFETIME_AUDIT.md) selects exactly one smaller prerequisite: private observer-owned B/TRIP_CREATE operation primitive with fake-only tests, no SDK graph construction or real executor. D-111 input validity is not dispatch permission; D-103's full S-bearing automatic B→route→V coordinator cannot be reused unchanged.

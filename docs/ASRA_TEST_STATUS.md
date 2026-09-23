@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-115 fake B-only operation primitive — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; upload quota failure, 2026-09-23
+
+[Provenance](PHASE_5_G6_D115_B_ONLY_OPERATION_PRIMITIVE_PROVENANCE.md). Guarded main `891e0e06fef6e2af1cf9b4511f486658661c6bf2`; final implementation `4a9f56067491aba90005c1dc1f98b8f2d8e7288c`. Observer-owned private B/TRIP_CREATE exact-profile once-only operation with same monitor final preflight/check/fake invoke. Nonblocking neutral-fact atomic callback mailbox; normal-return gating and typed callback/throw/error/alias/context/event/deadline handling. No real SDK executor, SDK graph, route/V, MainActivity or automatic start.
+
+New focused source inventory **22 PASS / 0 FAIL**; D-113 and preserved relevant **218 PASS / 0 FAIL**; combined **240 relevant / 0 FAIL** by compiled `@Test` inventories plus successful Android unit execution, not per-testcase CI transcript. Final exact-head run [35881465689](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35881465689): model PASS; Android unit PASS (`BUILD SUCCESSFUL in 1m 20s`); debug compile PASS (`BUILD SUCCESSFUL in 26s`); upload FAIL, logged artifact storage quota; **overall workflow FAILURE**. Initial run 35881158269 failed unit compilation for three new wrong argument types; corrected before the final run. No local APK/device test, rerun of failed upload or quota work.
+
+Changed-file static scan: zero new real factory, SDK POI/trip constructor, route/config setter, provider/search, guidance/waypoint/Fuel dispatch or planning_dispatch=true. D-113 13/218 bounded evidence and its own upload failure preserved. Factory acceptance, usable B, callback getter/lifetime, executable/call authorization remain unproven; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF.
+
 ## D-114 adapter/context/lifetime audit — COMPLETE; implementation/tests NOT RUN, 2026-09-23
 
 Guarded main `971de1cc9df4da8a0f7dea773891d11b6457af1c`. [Audit](PHASE_5_G6_POST_D113_B_ONLY_ADAPTER_CONTEXT_LIFETIME_AUDIT.md) selects only a private observer-owned B/TRIP_CREATE operation primitive and fake-only tests next. D-103's S-bearing B→route→V flow is not reusable unchanged. D-114 §8 lists required identity, same-turn preflight/invoke, once-only, nonblocking provisional callback, nullable/alias/context, throw/race, invalidation, supersession, deadline and zero-dispatch tests; these have NOT been run in this audit.
