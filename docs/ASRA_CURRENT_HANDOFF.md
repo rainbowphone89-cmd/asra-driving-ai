@@ -1,6 +1,24 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-109 location-origin repair SOURCE / CI UNIT+COMPILE PASS bounded; post-D-109 audit next, 2026-09-23
+## Current authoritative handoff — D-110 audit COMPLETE; private B-only input profile next, 2026-09-23
+
+Remote main `68f13f2cad00ed9e7241e70146cd11db9e8c88ef` matched before edits. [D-110 audit](PHASE_5_G6_POST_D109_NEXT_SLICE_AUDIT.md) is docs/evidence only; no implementation, test run, build, SDK/provider or physical execution.
+
+Single earliest dependency: a private S-free B-only mechanics input/profile, issued and preflighted by the existing observer owner from the exact current D-107/D-109 lease and retained record. D-109 consumes its O-copy ticket; accepted O's lineage/private lease and ANY-event retirement carry authority afterward. No additional earlier concrete stale-O blocker was established. The profile must bind exact O/D, constructor recipe, explicit zero vias, null csId, config/options as unapplied provenance and the unchanged inherited deadline. A profile is not call authority or a full Fuel request.
+
+Order after this selected no-dispatch slice: concrete profile-bound O/D suitability review → real B-only adapter/context/lifetime design and disabled implementation review → exact source/executable/environment-bound call authorization → separately authorized factory characterization. Callback thread/object lifetime remain UNKNOWN but do not block scalar profile work. Current/synthetic S, artifact quota remediation and physical work are not prerequisites to the profile.
+
+Preserve D-109 **SOURCE / CI UNIT+COMPILE PASS bounded**. Run 35855370536 at `2ef97def01222adc8df85bf55aaf5645b84f6e0f`: model contracts PASS, Android unit PASS, debug compile PASS, artifact upload FAIL, **overall workflow FAILURE due artifact upload quota**. Focused 27 / relevant 193 PASS counts derive from the exact compiled @Test inventory plus successful unit step, not a per-testcase CI transcript. Rechecked, not rerun.
+
+Version 0.5.21/code50; MASTER/PHASE v1.4, Learning/Data Flywheel and Drive Awareness unchanged (PLANNED / INACTIVE). G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; active KNTrip untouched; fresh B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement only D-110 §9 offline private S-free B-only mechanics input/profile and focused tests, with zero planning dispatch. Follow §5 same-observer-owner exact live-lease/retained-record/profile capability issuance, exclusive attempt and private preflight; immutable O/D and §4 scalar construction recipe, zero vias, csId=null, full config/options as unapplied provenance, unchanged inherited deadline, permanent ANY-event/parent retirement, supersession and targeted stale cleanup. Preserve consumed D-109 ticket semantics, all 193 regressions, required station in full PlanningRequestRecord, DEFAULT/CURRENT_LIVE rejection, one owner, no fake/live auto-connection and sanitized detached diagnostics. No MainActivity/UI/automatic issuance, new SDK object adapter, real factory/setter/route/provider call, S/fixture work, numeric B/V, backend/version/local APK/install/physical/AWS/secrets/quota/Drive Awareness/voice/learning/guidance/waypoint/Fuel work. Report actual focused/regression evidence and CI model/unit/compile/upload/overall outcomes separately. Update necessary provenance/status/contract/handoff docs, commit, verify remote main and STOP.**
+
+Mandatory read order: MASTER v1.4 → PHASE MODEL PLAN v1.4 → this handoff → D-110 audit (especially §§4–5/9) → D-109 provenance/source/tests → D-108/D-107/D-106 evidence → D-105/D-103/D-101 boundary/fake coordinator → detour/DECISIONS/TEST_STATUS → pinned evidence as needed. Exactly one active task; successor instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-109 location-origin repair SOURCE / CI UNIT+COMPILE PASS bounded; post-D-109 audit next, 2026-09-23
 
 Guarded main `842a054123976177f182557b0532d1dca586c048` matched before edits. D-109 implementation head `2ef97def01222adc8df85bf55aaf5645b84f6e0f`; [provenance](PHASE_5_G6_D109_LOCATION_ORIGIN_REPOPULATION_PROVENANCE.md). D-108 §10 location event now clears old cached O/envelope before copy/getter/forwarding, and only exact current owner-issued event/lineage ticket with valid primary-route origin can repopulate O. A failed copy cannot make a NEW lease from O_old. Nested/delayed stale copies or failures cannot restore/overwrite newer O; forwarding once and gate finally remain. Direct completed-observation test seam preserved.
 
@@ -8,7 +26,7 @@ Focused D-107/D-109 suite **27 PASS / 0 FAIL** (16 historical + 11 new). Preserv
 
 Version 0.5.21/code50. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF. Active KNTrip untouched; ANY location invalidates old authority; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. MASTER/PHASE v1.4 and Learning/Data Flywheel unchanged; Drive Awareness remains PLANNED / INACTIVE. B profile, O/D suitability, real adapter/thread/lifetime and exact call authorization remain OPEN.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-6 Astra — Medium reasoning — perform exactly one post-D-109 G6 next-slice design/evidence audit only. Reconcile D-109 source, focused 27 / relevant 193 unit cases and CI run 35855370536 (model/unit/compile PASS; artifact upload quota FAIL; overall FAILURE) without converting source tests to physical or SDK planning evidence. Decide the single earliest dependency before real B-only `makeTripWithStart`, beginning with the private S-free B-only input/profile versus concrete active O/D constructor/readback suitability, real adapter/callback thread/object-lifetime and exact call authorization. Account for D-109 fresh-O ticket and ANY-location invalidation; assess whether any smaller prerequisite remains. Preserve D-107/D-109 bounded results, full DEFAULT/CURRENT_LIVE S-required rejection, one owner, active KNTrip immutability, no fake/live auto-connection, no route/setter/provider dispatch, no current S, fresh B != active baseline, non-arithmetic A-remain, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN and Fuel OFF. Audit/docs ONLY; no runtime/backend changes, SDK/provider execution, fixture approval, CI quota remediation, version/local APK/physical/AWS/secrets/Drive Awareness/voice/learning work. Update only necessary audit/status/contract/handoff docs, commit, verify remote main and STOP.**
 

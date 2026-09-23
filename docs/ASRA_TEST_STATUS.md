@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-110 post-D-109 next-slice audit — COMPLETE; implementation/tests NOT RUN, 2026-09-23
+
+Guarded main `68f13f2cad00ed9e7241e70146cd11db9e8c88ef`. [D-110 audit](PHASE_5_G6_POST_D109_NEXT_SLICE_AUDIT.md) selects only a private S-free B-only input/profile and focused offline tests as the next slice. Current lease carries accepted O's lineage after the D-109 copy ticket is consumed; no additional earlier concrete stale-input blocker was established. Profile authority must come from the exact same-owner private lease/record, with zero vias/null csId, exact O/D/config/options provenance and unchanged inherited deadline. ANY event permanently invalidates; no full-request S weakening or fake/live connection.
+
+D-109 preserved: **SOURCE / CI UNIT+COMPILE PASS bounded**. Run 35855370536, exact head `2ef97def01222adc8df85bf55aaf5645b84f6e0f`, rechecked: model contracts PASS, Android unit PASS, debug compile PASS, artifact upload FAIL, **overall workflow FAILURE due artifact upload quota**. Focused 27 / relevant 193 PASS counts derive from exact compiled @Test inventory plus successful unit step, not individual testcase CI transcript. No tests/builds/reruns/SDK/provider/physical execution or quota remediation in D-110.
+
+Future §9 tests: exact/foreign/copied/stale capability; input/policy mismatch; zero vias/null csId; reentry and event races; ANY-location/route/progress/lifecycle retirement; unchanged deadline/clock/exhaustion; supersession/stale cleanup; sanitization; required full-request S; zero dispatch and all 193 regressions. No physical evidence needed for this slice. Actual O/D suitability, real adapter/callback context/lifetime, exact call authorization/executable and factory evidence follow. Version 0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN; product plans unchanged.
+
 ## D-109 location origin retirement / guarded repopulation — SOURCE / CI UNIT+COMPILE PASS bounded; upload quota failure, 2026-09-23
 
 Implementation head `2ef97def01222adc8df85bf55aaf5645b84f6e0f`; [provenance](PHASE_5_G6_D109_LOCATION_ORIGIN_REPOPULATION_PROVENANCE.md). D-108 §10 only: location event entry clears cached O and envelope before copying/forwarding; private owner/event/header ticket permits only a current valid copied primary-route O to repopulate. Copy failure, invalid read state and nested/stale completion cannot produce a fresh lease from pre-event O. Direct completed-observation seam and all full-request restrictions remain unchanged.

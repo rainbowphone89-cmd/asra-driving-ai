@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-110 — Private B-only input profile before real adapter/call, 2026-09-23
+
+[D-110 audit](PHASE_5_G6_POST_D109_NEXT_SLICE_AUDIT.md) selects only offline private S-free B-only profile implementation/tests next. A valid D-107/D-109 live lease is input provenance, not a factory profile or call authority. The new separate capability must bind exact owner/lease/retained record, immutable O/D and constructor recipe, explicit zero vias, csId=null, config/options as unapplied provenance, exact no-waypoint/lineage and inherited deadline. Private preflight and permanent ANY-event invalidation are mandatory; no refresh-in-place or O swap.
+
+Full PlanningRequestRecord.station stays required; DEFAULT/CURRENT_LIVE rejection stays; no D-097 S satisfaction, V or fake coordinator auto-flow. Concrete O/D suitability review follows profile freeze, then real B-only adapter/context/lifetime review and exact executable/source-bound call authorization. Callback/thread/object-lifetime UNKNOWN blocks unreviewed real execution, not scalar profile work. No current/synthetic S, quota remediation or physical test is required next. No call is authorized here.
+
+D-109 remains **SOURCE / CI UNIT+COMPILE PASS bounded**; run 35855370536 model/unit/compile PASS, upload FAIL, **overall workflow FAILURE due artifact upload quota**. 27/193 counts are compiled @Test inventory plus successful unit step, not per-case transcript. D-110 is docs only, with no tests or SDK execution. Active KNTrip untouched; B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN; G6-ACTIVE/G6-EXEC OPEN; planning false; Fuel mutation/execution OFF. Product plans/Flywheel/Drive Awareness unchanged. CURRENT_HANDOFF owns the sole active successor.
+
 ## D-109 — Location event O recovery PASS bounded, 2026-09-23
 
 [D-109 provenance](PHASE_5_G6_D109_LOCATION_ORIGIN_REPOPULATION_PROVENANCE.md) implements only D-108 §10. Observer event entry now retires cached pre-event O/envelope before location copying, and an owner-issued exact event/lineage ticket guards the only permitted repopulation. Failed copy or later nested invalidation cannot supply O to a NEW lease; valid equal coordinates require a new event and explicit fresh issuance. Forwarding once, old-lease permanent retirement, direct completed-observation tests and all non-O launch/D/config/option authority remain preserved.
