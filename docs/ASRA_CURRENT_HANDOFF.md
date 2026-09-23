@@ -14,7 +14,7 @@ Only observer constructor boundary and focused tests changed in implementation. 
 
 Exactly one active task is defined above. All successor instructions below are historical.
 
-## Current authoritative handoff — D-118 post-D-117 audit COMPLETE; public test-hook isolation repair selected, 2026-09-23
+## Historical authoritative handoff — D-118 post-D-117 audit COMPLETE; public test-hook isolation repair selected, 2026-09-23
 
 Guarded remote main `3bf5ba9cd352c7d6dd7a92d646625bbed72e1b83` matched. [D-118 audit](PHASE_5_G6_POST_D117_MAILBOX_REPAIR_AUDIT.md) confirms the single atomic lifecycle closes D-116's pre-CAS retirement race: Closed is absorbing and fact-free, no reopen/reuse or post-close payload retention. Preserve that bounded PASS.
 
