@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-117 — Irreversible fake B-only callback mailbox closure, 2026-09-23
+
+[Provenance](PHASE_5_G6_D117_B_ONLY_MAILBOX_CLOSURE_REPAIR_PROVENANCE.md) records only D-116 §9's fake mailbox repair: atomic EMPTY/RESERVED(immutable neutral facts)/fact-free CLOSED. Reservation CAS and retirement exchange are linearization points. The deterministic pre-CAS pause → full retirement → callback resume returns stale with CLOSED and no retained payload; inverse reservation-first ordering, repeated retirement, duplicates, first error/malformed/alias/context failure, event/profile/parent/timeout/throw closure, owner-held foreign callback and no retry/route/V are covered. Exact owner/profile/deadline and normal-return gates remain.
+
+D-117 exact implementation [run 35889448077](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35889448077), job 107277902499 at `6451c6d7d3d951c7c8173e5ae0d48523557502cb`: model interpreter contracts **PASS**; Android `:app:testDebugUnitTest` **PASS** (`BUILD SUCCESSFUL in 1m 19s`); debug APK compile **PASS** (`BUILD SUCCESSFUL in 24s`); artifact upload **FAIL** (`Artifact storage quota has been hit`); overall workflow **FAILURE**. No quota remediation, local APK/install or physical test.
+
+The focused BOnlyFakeOperationTest inventory is **30 PASS / 0 FAIL** (22 preserved D-115 + **8 new**). Other preserved relevant inventories are **218 PASS / 0 FAIL**: D-113 13, D-111/D-109/D-107 39, D-105/D-103 35, D-101 29, D-093 16, D-094 15, D-095 26, D-097 24 and observer 21. Combined **248 relevant / 0 FAIL** derives from exact compiled `@Test` inventory plus successful Android unit execution; the CI log does not print a testcase-by-testcase transcript. This D-117 exact-head unit/compile evidence covers the new schedule; D-115 historical unit evidence does not.
+
+D-115 historical 240 inventory/unit PASS remains bounded to old cases and does not claim the race was covered then. This repair adds no real SDK factory path, O/D graph, adapter, route/config/provider/guidance/waypoint/Fuel action, S, MainActivity wiring or planning_dispatch=true. Offline graph eligibility remains bounded; full Fuel station requirement and DEFAULT/CURRENT_LIVE rejection remain. Active KNTrip untouched; fresh B != active A; A-remain non-arithmetic. G6-ACTIVE/G6-EXEC OPEN; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. Next task is only the post-repair audit in CURRENT_HANDOFF.
+
 ## D-116 — Mailbox permanent closure prerequisite before adapter, 2026-09-23
 
 [D-116 audit](PHASE_5_G6_POST_D115_B_ONLY_OPERATION_PRIMITIVE_AUDIT.md) finds one concrete D-115 race: reserve reads open → retirement sets closed Boolean and nulls facts → stale reservation CAS stores facts again. Owner identity/state checks prevent stale success or replacement mutation, but retired mailbox storage can refill. Historical first-response/test PASS is bounded; it does not establish atomic closure against this schedule.
