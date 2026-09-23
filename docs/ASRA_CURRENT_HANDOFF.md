@@ -1,5 +1,20 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-121 disabled B-only adapter COMPLETE; post-adapter audit next, 2026-09-23
+
+Guarded remote main `3a54fd3a061a95ec1d5b6f965f0c85871c1442eb` matched before any edits. [D-121 provenance](PHASE_5_G6_D121_DISABLED_B_ONLY_ADAPTER_PROVENANCE.md) records implementation `703b26a14fd818099ab612c1fe524d0b67a9abd7` and exact-head CI run 35897728395. New internal adapter takes the exact owner/parent/profile handles and record identity, prepares fresh D-113 O and D-093 D with exact readbacks, private mutable empty vias and null csId, then delegates final synchronized preflight/one-shot consumption/fake-port invoke to D-115. The graph is per attempt and discarded on stale authority, event, supersession, expiry or failure. Port has concrete implementations only in tests; no real factory path or MainActivity caller.
+
+Fourteen new adapter-focused tests cover construction, independence, six staged invalidations, parent/profile replacement, projection/exception failures, final preflight, callbacks, timeout and concurrency. Existing D-119 ordinary constructor isolation and D-117 atomic CLOSED remain intact. Exact-head run 35897728395/job 107305736011: model PASS, Android unit PASS (1m 27s), debug compile PASS (26s), artifact upload storage-quota FAIL, overall workflow FAILURE. New 14 focused + 249 inherited relevant = 263 / 0 FAIL by compiled `@Test` inventory plus successful Android unit step, not individual-case CI transcript. The scoped positive result is `B_DISABLED_ADAPTER_FAKE_COMPLETE_DIAGNOSTIC_ONLY` / `FAKE_STATE_MACHINE_ONLY`; it never proves factory acceptance.
+
+Version 0.5.21/code50, MASTER/PHASE v1.5, model policy unchanged. G6-ACTIVE=OPEN and G6-EXEC=OPEN, planning_dispatch=false, Fuel waypoint mutation/execution OFF. Current/synthetic S NO; DEFAULT/CURRENT_LIVE rejection and station-required policy remain. Active KNTrip untouched, fresh B != active A, A-remain non-arithmetic, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN. Factory acceptance UNPROVEN.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-6 Astra — Medium reasoning — post-D-121 disabled-adapter design/evidence audit. First verify remote main against this handoff's final documentation commit; STOP on mismatch. Review D-121 provenance, exact-head CI and source/tests against D-120 §§8–10 and D-111/D-113/D-093/D-115/D-117/D-119. Determine whether the adapter leaves a concrete smaller authority, graph, test-seam, callback, lifetime or sanitizer defect; if so select one bounded repair, otherwise decide whether the later one-call authorization plus executable/environment provenance can be considered as a distinct next slice. No real SDK factory invocation, no route/V, no MainActivity wiring, no physical experiment, no current/synthetic S, no Fuel execution, no quota remediation in this audit. Preserve baseline and leave exactly one next task. STOP after audit docs/commit/remote verification.**
+
+Exactly one active task is defined above. All instructions below are historical.
+
+
 ## Current authoritative handoff — D-120 post-D-119 audit COMPLETE; disabled B-only adapter selected, 2026-09-23
 
 Guarded main `9d535851ac86fe59591b102b156152025a9e4b91` matched. [D-120 audit](PHASE_5_G6_POST_D119_TEST_HOOK_ISOLATION_AUDIT.md) finds **no concrete D-119 defect** in ordinary ASRA construction/call paths. Public Kotlin/Java source construction fixes the hook to no-op; main custom-hook/factory callers = 0. MainActivity remains ordinary. D-119's owner-held callback uses that path; all pre-CAS schedules still exercise the unchanged D-117 mailbox.

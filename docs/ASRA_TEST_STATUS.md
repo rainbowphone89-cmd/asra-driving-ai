@@ -1,5 +1,12 @@
 # ASRA TEST STATUS
 
+## D-121 disabled B-only adapter — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota, 2026-09-23
+
+[D-121 provenance](PHASE_5_G6_D121_DISABLED_B_ONLY_ADAPTER_PROVENANCE.md). Guarded main `3a54fd3a061a95ec1d5b6f965f0c85871c1442eb`; implementation `703b26a14fd818099ab612c1fe524d0b67a9abd7`, exact-head run 35897728395. Internal, uncalled-by-product adapter composes the exact profile/parent, fresh D-113 O, supported D-093 D, new private mutable empty vias and null csId, then final D-115 owner operation with one test-injected fake port call. Six deterministic stage events and supersession force final rejection; callback and once-only semantics reuse the unchanged D-117/D-119 primitive. No compiled real factory invocation in the adapter, no MainActivity wiring or route/V/Fuel dispatch. Factory acceptance and SAME_CONTEXT/atomicity remain unproven.
+
+14 new focused `@Test` cases plus 249 inherited relevant = **263 / 0 FAIL**, compiled inventory plus successful Android unit step, not per-case transcript. Exact-head run 35897728395/job 107305736011: model PASS, Android unit PASS (1m 27s), debug compile PASS (26s), artifact upload FAIL (storage quota), overall FAILURE. No quota remediation. Initial compilation and one test-stimulus failure were repaired in follow-up source commits; the final implementation SHA is authoritative. Version 0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel execution/mutation OFF. Exactly one next task: GPT-6 Astra Medium post-D-121 adapter design/evidence audit.
+
+
 ## D-120 post-D-119 construction/JVM audit — COMPLETE; tests NOT RUN, 2026-09-23
 
 [D-120 audit](PHASE_5_G6_POST_D119_TEST_HOOK_ISOLATION_AUDIT.md), guarded main `9d535851ac86fe59591b102b156152025a9e4b91`, confirms the ordinary public source construction path binds fixed no-op and production custom-hook/factory callers remain zero. Signature-test limits were explicitly reviewed: synthetic JVM access constructors can carry a hook but are excluded from ordinary source resolution; internal companion mangled method remains deliberately Java-callable, not a security boundary. Source/compiler metadata and the existing compiled test support this conclusion; no exact classfile dump or new execution is claimed. No concrete D-119 defect found; select only disabled B-only adapter with test-injected factory port and zero compiled real factory path.

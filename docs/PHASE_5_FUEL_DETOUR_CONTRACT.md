@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-121 — Disabled B-only fake-port adapter implemented; post-adapter audit next, 2026-09-23
+
+[D-121 provenance](PHASE_5_G6_D121_DISABLED_B_ONLY_ADAPTER_PROVENANCE.md), guarded main `3a54fd3a061a95ec1d5b6f965f0c85871c1442eb`, implementation `703b26a14fd818099ab612c1fe524d0b67a9abd7`. The internal adapter checks exact observer/parent/profile authority before selecting frozen scalars, constructs fresh D-113 O and supported D-093 D and checks their public projections, creates a private new mutable empty vias list and null csId, then reenters the existing synchronized D-115 final preflight/one-shot fake operation. Stage events, supersession, input changes and deadline failure discard the graph; the factory port has test-only concrete implementations. No real SDK factory call, MainActivity wiring, route/V/provider/Fuel dispatch or current/synthetic S. This is a fake state-machine diagnostic, never factory acceptance, detour or execution readiness.
+
+Exact-head run 35897728395: model PASS, Android unit PASS, debug compile PASS, artifact upload FAIL due storage quota, overall workflow FAILURE. 14 new + 249 inherited = 263 relevant / 0 FAIL by compiled test inventory and successful Android unit step; no per-test CI transcript claim. D-119 ordinary constructor isolation and D-117 atomic CLOSED remain preserved. No quota remediation.
+
+G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; waypoint mutation/Fuel execution OFF. Station-required and DEFAULT/CURRENT_LIVE refusal unchanged. Factory acceptance UNPROVEN, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN, fresh B != active A; active KNTrip untouched. Callback thread, KNTrip getter affinity and post-callback lifetime UNKNOWN. Exactly one next task: GPT-6 Astra Medium post-D-121 adapter design/evidence audit before any separate real-call authorization or executable/environment provenance.
+
+
 ## D-120 — Post-hook audit complete; disabled B-only adapter is next, 2026-09-23
 
 [D-120 audit](PHASE_5_G6_POST_D119_TEST_HOOK_ISOLATION_AUDIT.md) finds no concrete D-119 defect under the ordinary construction and actual production-call scope. Public ordinary constructor fixes no-op; no main custom-hook caller. JVM synthetic helper and internal mangled Java visibility are explicitly qualified, not a security claim. Owner-held default-path callback and unchanged D-117 pre-CAS closure evidence remain valid.
