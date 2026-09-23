@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-113 — B-origin pinned constructor projection PASS bounded, 2026-09-23
+
+[D-113 provenance](PHASE_5_G6_D113_B_ORIGIN_CONSTRUCTOR_PROJECTION_PROVENANCE.md) executes only `B_ORIGIN_CONSTRUCTOR_RECIPE_V1` in the offline pinned-SDK harness. Exact Int x/y, null address/poiId/indoor, RPFlag `"*"`, linkFilter `None` and destination `Destination` matched. Int boundaries transported exactly; O/position independence, source immutability, exception/mismatch fail-closed behavior and sanitized non-authority output passed.
+
+Focused 13; relevant total 218 PASS / 0 FAIL by compiled inventory plus successful Android unit step. CI 35873838009 model/unit/compile PASS, upload quota FAIL, overall FAILURE. Zero factory/KNTrip/route/setter/provider/guidance/waypoint/Fuel dispatch; version unchanged; no APK/physical work.
+
+Together with D-093 and D-111 policies this closes offline object-graph eligibility only. Factory acceptance, adapter/callback lifetime, executable/call authorization, same context and detour remain OPEN. Current/synthetic S not required for B-only mechanics. Active trip untouched; G6-ACTIVE/G6-EXEC OPEN; planning/Fuel OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. CURRENT_HANDOFF owns the successor.
+
 ## D-112 — Profile-bound O/D input suitability audit, 2026-09-23
 
 [D-112 audit](PHASE_5_G6_POST_D111_OD_FACTORY_INPUT_SUITABILITY_AUDIT.md) selects only offline pinned-SDK O constructor projection next. D-111 profile/recipe need no policy repair. Static hotfix evidence predicts fresh O position, exact converted Int x/y, null address/poiId/indoor, RPFlag `"*"`, linkFilter `None`, destination `Destination`; exact runtime readback remains missing. D-093 already covers D; no duplicate D, separate list prerequisite or S is needed.

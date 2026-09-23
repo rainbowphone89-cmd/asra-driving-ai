@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-113 B-origin constructor projection — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; upload quota failure, 2026-09-23
+
+Implementation `5e6ef42efc3def8584a651cb6e9ffd0715a91f5c`; [provenance](PHASE_5_G6_D113_B_ORIGIN_CONSTRUCTOR_PROJECTION_PROVENANCE.md). Real pinned KNPOI constructor/public getters matched exact frozen O projection for ordinary/zero/negative and Int-boundary values. Independent O/position, source immutability, constructor/getter exception rejection, all required-field mismatch rejection and sanitized non-authority diagnostics passed. No SDK object is retained.
+
+Focused D-113 **13 PASS / 0 FAIL**; D-111/D-109/D-107 39, D-105/D-103 35, D-101 29, D-093 16, D-094 15, D-095 26, D-097 24, observer 21; relevant total **218 PASS / 0 FAIL**. Counts are compiled `@Test` inventory plus successful Android unit step, not per-testcase CI transcript. Static D-113 scan: one allowed KNPOI construction and zero factory/KNTrip/route/setter/provider/guidance/waypoint/Fuel dispatch.
+
+CI [35873838009](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35873838009): model PASS, Android unit PASS, debug compile PASS, artifact upload FAIL due quota, **overall FAILURE**. No local APK/physical work. Offline object-graph eligibility is composed with D-093/D-111; factory acceptance and adapter/callback/call authorization remain OPEN. G6-ACTIVE/G6-EXEC OPEN; planning/Fuel OFF.
+
 ## D-112 post-D-111 O/D suitability audit — COMPLETE; implementation/tests NOT RUN, 2026-09-23
 
 Guarded main `c345dbb75f218da431787a4a60ac0a83fa365f1e`. [D-112 audit](PHASE_5_G6_POST_D111_OD_FACTORY_INPUT_SUITABILITY_AUDIT.md) selects only offline pinned-SDK O constructor projection next. Static hotfix descriptor/default evidence predicts exact x/y, null address/poiId/indoor, RPFlag `"*"`, linkFilter `None`, destination `Destination`; exact runtime O recipe is unexecuted. D-093 suffices for D. No test/build/SDK construction/factory/provider/physical work ran.
