@@ -1,5 +1,11 @@
 # ASRA TEST STATUS
 
+## D-119 test-hook isolation repair — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota, 2026-09-23
+
+[Provenance](PHASE_5_G6_D119_TEST_HOOK_ISOLATION_REPAIR_PROVENANCE.md). Implementation `f94b1bd1afc91aa74d3c933b044f96a4900685da`; exact-head [run 35893131008](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35893131008): model interpreter contracts PASS, Android `:app:testDebugUnitTest` PASS (`BUILD SUCCESSFUL in 55s`), debug `:app:assembleDebug` PASS (`BUILD SUCCESSFUL in 18s`), upload FAIL (`Artifact storage quota has been hit`), overall workflow FAILURE. No quota remediation.
+
+One new public constructor signature test PASS + preserved 30 focused PASS = **31 / 0 FAIL**. Other preserved relevant **218 / 0 FAIL**; combined **249 / 0 FAIL**. These counts are from compiled `@Test` inventory and successful unit execution, not individual testcase CI transcript. D-117's eight new closure cases and 22 older focused cases remain; existing owner-held foreign callback uses ordinary public construction. Pre-CAS, inverse, duplicate, event/profile/parent/timeout and throw schedules retain payload checks. The unchanged atomic mailbox closes D-116's race. Source/API call-site review: zero main custom-hook callers, MainActivity default ordinary constructor, test-only internal factory. No SDK/physical test, adapter or S. Version 0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning/Fuel OFF.
+
 ## D-118 post-D-117 mailbox audit — COMPLETE; public hook exposure found; tests NOT RUN, 2026-09-23
 
 [D-118 audit](PHASE_5_G6_POST_D117_MAILBOX_REPAIR_AUDIT.md), guarded main `3bf5ba9cd352c7d6dd7a92d646625bbed72e1b83`, confirms D-117's actual atomic closure and deterministic pre-CAS evidence. No CLOSED reopen, mailbox reuse, retained lifecycle payload or stale owner publication defect found.

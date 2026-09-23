@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-119 — Public construction hook isolated; post-repair audit next, 2026-09-23
+
+[D-119 provenance](PHASE_5_G6_D119_TEST_HOOK_ISOLATION_REPAIR_PROVENANCE.md) closes D-118's ordinary public pre-CAS scheduling injection: public observer construction fixes a no-op; only an internal test factory can supply a timing hook to a test observer. No production custom-hook caller exists; MainActivity uses its ordinary no-arg construction. This is a module/source visibility boundary, not a claim of malicious reflection protection. D-117's single absorbing fact-free atomic CLOSED state and deterministic retirement schedules are unchanged.
+
+D-119 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota** at run 35893131008: model PASS, Android unit PASS, debug compile PASS, artifact upload quota FAIL, overall FAILURE. 1 new + 30 preserved focused + 218 other relevant = 249 / 0 FAIL by compiled `@Test` inventory and successful unit step. No factory/SDK runtime acceptance follows.
+
+G6-ACTIVE OPEN and G6-EXEC OPEN. planning_dispatch=false and Fuel execution/waypoint mutation OFF; PlanningRequestRecord.station remains required, DEFAULT/CURRENT_LIVE reject. Current S and synthetic S are not required for the one post-D-119 design/evidence audit. No disabled adapter is yet approved by that audit, no real makeTripWithStart call, route/V/provider/S mutation or live execution. Active KNTrip untouched; fresh B != active A; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN and atomicity UNPROVEN.
+
 ## D-118 — Public callback test-hook isolation before adapter, 2026-09-23
 
 [Post-D-117 audit](PHASE_5_G6_POST_D117_MAILBOX_REPAIR_AUDIT.md) confirms the repaired atomic CLOSED state is permanent and fact-free. D-116's exact race is closed, including inverse/two-callback retirement orders. Owner publication, once-only profile, inherited deadline, response precedence and all retirement hooks remain sound.
