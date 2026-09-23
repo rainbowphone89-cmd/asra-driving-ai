@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-116 post-D-115 audit — COMPLETE; concrete mailbox race; implementation/tests NOT RUN, 2026-09-23
+
+[D-116 audit](PHASE_5_G6_POST_D115_B_ONLY_OPERATION_PRIMITIVE_AUDIT.md), guarded main `581c5c2a21fb5762f7467ae597de62c73a7bb265`, records a source-level counterexample: in-flight callback observes open, retirement sets retired and clears first, then stale CAS restores facts. Late callback returns DROPPED_STALE and owner publication remains blocked, but permanent retirement does not guarantee payload clearing. No unbounded owner history leak is claimed. Existing focused tests omit this controlled interleaving; §7 maps all 22 tests and limits their claims.
+
+Selected successor is only §9's fake mailbox closure repair with an absorbing atomic fact-free CLOSED state (or equivalent), deterministic pre-CAS/retirement evidence, internal payload-clearing assertion, inverse/duplicate/event/supersession/timeout/throw schedules, foreign ingress while owner held and all 240 preserved regressions. These new tests have NOT been written or run in D-116. No adapter or real execution is included.
+
+D-115 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**. Exact-head run 35881465689: model PASS, Android unit PASS, debug compile PASS, artifact upload FAIL due storage quota, overall FAILURE. 22 + 218 = 240 relevant / 0 FAIL remains compiled @Test inventory plus successful unit step, not per-case CI transcript. Intermediate 35881158269 unit compile failure is not PASS evidence.
+
+CI jobs and existing logs re-read only. No new test count, source change, build, rerun, APK/install, physical/SDK/provider call or quota remediation. All prior bounded evidence preserved, with the newly found race explicitly OPEN. G6-ACTIVE/G6-EXEC OPEN; planning/Fuel OFF; current/synthetic S unnecessary; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
+
 ## D-115 fake B-only operation primitive — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; upload quota failure, 2026-09-23
 
 [Provenance](PHASE_5_G6_D115_B_ONLY_OPERATION_PRIMITIVE_PROVENANCE.md). Guarded main `891e0e06fef6e2af1cf9b4511f486658661c6bf2`; final implementation `4a9f56067491aba90005c1dc1f98b8f2d8e7288c`. Observer-owned private B/TRIP_CREATE exact-profile once-only operation with same monitor final preflight/check/fake invoke. Nonblocking neutral-fact atomic callback mailbox; normal-return gating and typed callback/throw/error/alias/context/event/deadline handling. No real SDK executor, SDK graph, route/V, MainActivity or automatic start.

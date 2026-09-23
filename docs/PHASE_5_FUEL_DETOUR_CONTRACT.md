@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-116 — Mailbox permanent closure prerequisite before adapter, 2026-09-23
+
+[D-116 audit](PHASE_5_G6_POST_D115_B_ONLY_OPERATION_PRIMITIVE_AUDIT.md) finds one concrete D-115 race: reserve reads open → retirement sets closed Boolean and nulls facts → stale reservation CAS stores facts again. Owner identity/state checks prevent stale success or replacement mutation, but retired mailbox storage can refill. Historical first-response/test PASS is bounded; it does not establish atomic closure against this schedule.
+
+The sole selected repair is fake-only, §9: one atomic lifecycle with absorbing fact-free CLOSED, immutable first-response reservation and no callback owner lock/wait; deterministic retention-sensitive tests plus all 240 regressions. Existing final same-owner invoke turn, exact profile single-consumption, normal-return gating, matrix precedence, event hooks, unchanged deadline and targeted cleanup stay. No adapter bundled, real factory path, graph construction, route/V, MainActivity flag or Fuel authority.
+
+D-115 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**. Exact-head run 35881465689: model PASS, Android unit PASS, debug compile PASS, artifact upload FAIL due storage quota, overall FAILURE. 22 + 218 = 240 relevant / 0 FAIL remains compiled @Test inventory plus successful unit step, not per-case CI transcript. Intermediate 35881158269 unit compile failure is not PASS evidence.
+
+D-116 is docs/source-reasoning only; no tests/build/calls or quota work. Offline graph eligibility stays bounded closed; full Fuel station requirement and DEFAULT/CURRENT_LIVE refusal unchanged. Current/synthetic S not needed. SDK callback/getter/lifetime unknowns and later exact call/executable authorization remain deferred. Active KNTrip untouched; fresh B != active A; A-remain non-arithmetic; G6 gates OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. CURRENT_HANDOFF owns the only active task. Historical D-115 prose below is qualified by this finding.
+
 ## D-115 — Private observer-owned B-only operation fake mechanics, 2026-09-23
 
 [D-115 provenance](PHASE_5_G6_D115_B_ONLY_OPERATION_PRIMITIVE_PROVENANCE.md) closes only one fake B/TRIP_CREATE control-flow slice after the exact D-111 profile. The observer monitor owns final parent/profile preflight, opaque once-only operation installation and immediate injected fake invocation. The first neutral callback reservation is atomic and does not wait for the owner; synchronous candidate publication waits until normal invocation return. An invocation throw discards the candidate. Nullable error/trip facts, alias/context refusal, duplicate/stale, ANY event, profile/parent supersession, inherited exact deadline and clock failure reject or drop fail-closed. No route/V successor or second invocation per consumed profile.
