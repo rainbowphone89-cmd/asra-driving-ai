@@ -1,6 +1,5 @@
 package com.rainbowphone89.asra.action
 
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /** Neutral fake-only facts. No SDK object, mutable response or caller authority is stored. */
@@ -26,27 +25,57 @@ internal fun interface BOnlyFakeExecutor {
  * Ingress never acquires the observer monitor or waits for an owner drain.
  * Retirement wins over all later owner-side publication.
  */
-internal class BOnlyFakeMailbox {
-    private val retired = AtomicBoolean(false)
-    private val first = AtomicReference<BOnlyFakeFacts?>(null)
+internal class BOnlyFakeMailbox(
+    private val beforeReservationCasForTest: () -> Unit = {},
+) {
+    private sealed interface Lifecycle {
+        data object Empty : Lifecycle
+        data class Reserved(val facts: BOnlyFakeFacts) : Lifecycle
+        data object Closed : Lifecycle
+    }
+
+    private val lifecycle = AtomicReference<Lifecycle>(Lifecycle.Empty)
 
     fun reserve(facts: BOnlyFakeFacts): BOnlyFakeCallbackDisposition {
-        if (retired.get()) return BOnlyFakeCallbackDisposition.DROPPED_STALE
-        if (!first.compareAndSet(null, facts.copy())) {
-            return BOnlyFakeCallbackDisposition.DROPPED_DUPLICATE
+        // One atomic cell is both the first-response reservation and permanent closure.
+        if (lifecycle.get() !== Lifecycle.Empty) {
+            return if (lifecycle.get() === Lifecycle.Closed)
+                BOnlyFakeCallbackDisposition.DROPPED_STALE
+            else BOnlyFakeCallbackDisposition.DROPPED_DUPLICATE
         }
-        return if (retired.get()) BOnlyFakeCallbackDisposition.DROPPED_STALE
+        // Default no-op; deterministic tests pause after the open read, before CAS.
+        beforeReservationCasForTest()
+        if (!lifecycle.compareAndSet(Lifecycle.Empty, Lifecycle.Reserved(facts.copy()))) {
+            return if (lifecycle.get() === Lifecycle.Closed)
+                BOnlyFakeCallbackDisposition.DROPPED_STALE
+            else BOnlyFakeCallbackDisposition.DROPPED_DUPLICATE
+        }
+        return if (lifecycle.get() === Lifecycle.Closed)
+            BOnlyFakeCallbackDisposition.DROPPED_STALE
         else BOnlyFakeCallbackDisposition.RESERVED
     }
 
     /** Read only inside the observer owner turn. */
-    fun reserved(): BOnlyFakeFacts? = if (retired.get()) null else first.get()
+    fun reserved(): BOnlyFakeFacts? =
+        (lifecycle.get() as? Lifecycle.Reserved)?.facts
 
+    /** getAndSet is the closure linearization point; CLOSED contains no payload. */
     fun retire() {
-        retired.set(true)
-        first.set(null)
+        lifecycle.getAndSet(Lifecycle.Closed)
+    }
+
+    /** State-only test probe: never returns the captured facts. */
+    internal fun stateForTest(): BOnlyFakeMailboxStateForTest = when (lifecycle.get()) {
+        Lifecycle.Empty -> BOnlyFakeMailboxStateForTest("EMPTY", false)
+        is Lifecycle.Reserved -> BOnlyFakeMailboxStateForTest("RESERVED", true)
+        Lifecycle.Closed -> BOnlyFakeMailboxStateForTest("CLOSED", false)
     }
 }
+
+internal data class BOnlyFakeMailboxStateForTest(
+    val lifecycle: String,
+    val payloadRetained: Boolean,
+)
 
 /** Identity is checked against the owner's retained exact handle, never by a copied value. */
 internal class BOnlyFakeOperationHandle private constructor(private val token: Any) {

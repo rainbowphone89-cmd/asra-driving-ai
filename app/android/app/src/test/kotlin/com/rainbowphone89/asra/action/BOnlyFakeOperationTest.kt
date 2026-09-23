@@ -47,8 +47,14 @@ class BOnlyFakeOperationTest {
             return PlanningBoundaryClockSample(epoch, now)
         }
     }
-    private inner class Fixture(val clock: Clock = Clock()) {
-        val state = ActiveGuidanceObservationState("d115", liveClock = clock::sample)
+    private inner class Fixture(
+        val clock: Clock = Clock(),
+        beforeReservationCasForTest: () -> Unit = {},
+    ) {
+        val state = ActiveGuidanceObservationState(
+            "d115", liveClock = clock::sample,
+            beforeBOnlyReservationCasForTest = beforeReservationCasForTest,
+        )
         val trip = Any()
         val route = Any()
         val destination = goal()
@@ -496,4 +502,270 @@ class BOnlyFakeOperationTest {
         assertFalse(result.executionAuthorized)
         assertFalse(result.factoryAcceptanceProven)
     }
+    /** Test-only reflection observes the private owner's mailbox without adding an owner API. */
+    private fun ownedMailbox(a: Authority): BOnlyFakeMailbox {
+        val field = a.fixture.state.javaClass.getDeclaredField("currentBOperation")
+        field.isAccessible = true
+        val operation = field.get(a.fixture.state)!!
+        val mailboxField = operation.javaClass.getDeclaredField("mailbox")
+        mailboxField.isAccessible = true
+        return mailboxField.get(operation) as BOnlyFakeMailbox
+    }
+
+    private fun assertClosedWithoutFacts(mailbox: BOnlyFakeMailbox) {
+        val state = mailbox.stateForTest()
+        assertEquals("CLOSED", state.lifecycle)
+        assertFalse(state.payloadRetained)
+        assertNull(mailbox.reserved())
+    }
+
+    @Test fun pausedOpenReservationCannotRepopulateClosedMailbox() {
+        val entered = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        val mailbox = BOnlyFakeMailbox {
+            entered.countDown()
+            assertTrue(resume.await(5, TimeUnit.SECONDS))
+        }
+        val outcome = AtomicReference<BOnlyFakeCallbackDisposition>()
+        val error = AtomicReference<Throwable?>()
+        val worker = Thread {
+            try { outcome.set(mailbox.reserve(good)) }
+            catch (failure: Throwable) { error.set(failure) }
+        }
+        worker.start()
+        try {
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            assertEquals("EMPTY", mailbox.stateForTest().lifecycle)
+            mailbox.retire()
+            assertClosedWithoutFacts(mailbox)
+        } finally {
+            resume.countDown()
+            worker.join(5_000)
+        }
+        assertFalse(worker.isAlive)
+        assertNull(error.get())
+        assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, outcome.get())
+        assertClosedWithoutFacts(mailbox)
+        mailbox.retire()
+        assertClosedWithoutFacts(mailbox)
+        assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, mailbox.reserve(good))
+        assertClosedWithoutFacts(mailbox)
+    }
+
+    @Test fun firstReservationThenRetireIsAbsorbingAndDuplicatesNeverReplaceIt() {
+        val mailbox = BOnlyFakeMailbox()
+        val first = BOnlyFakeFacts(errorPresent = true, tripPresent = false)
+        assertEquals(BOnlyFakeCallbackDisposition.RESERVED, mailbox.reserve(first))
+        assertEquals(first, mailbox.reserved())
+        assertEquals(BOnlyFakeCallbackDisposition.DROPPED_DUPLICATE, mailbox.reserve(good))
+        assertEquals(first, mailbox.reserved())
+        mailbox.retire()
+        assertClosedWithoutFacts(mailbox)
+        mailbox.retire()
+        assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, mailbox.reserve(good))
+        assertClosedWithoutFacts(mailbox)
+    }
+
+    @Test fun secondCallbackAfterRetireCannotWinWhileFirstIsPaused() {
+        val entered = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        val mailbox = BOnlyFakeMailbox {
+            entered.countDown()
+            assertTrue(resume.await(5, TimeUnit.SECONDS))
+        }
+        val outcome = AtomicReference<BOnlyFakeCallbackDisposition>()
+        val error = AtomicReference<Throwable?>()
+        val worker = Thread {
+            try { outcome.set(mailbox.reserve(BOnlyFakeFacts(true, false))) }
+            catch (failure: Throwable) { error.set(failure) }
+        }
+        worker.start()
+        try {
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            mailbox.retire()
+            assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, mailbox.reserve(good))
+        } finally {
+            resume.countDown()
+            worker.join(5_000)
+        }
+        assertFalse(worker.isAlive)
+        assertNull(error.get())
+        assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, outcome.get())
+        assertClosedWithoutFacts(mailbox)
+    }
+
+    @Test fun eachFirstFailureKindIsTerminalFactFreeAndGoodDuplicateCannotRescue() {
+        val cases = listOf(
+            BOnlyFakeFacts(true, false) to "FACTORY_ERROR",
+            BOnlyFakeFacts(false, false) to "MALFORMED_NULL_RESPONSE",
+            good.copy(activeTripAlias = true) to "ACTIVE_TRIP_ALIAS",
+            good.copy(contextApproved = false) to "CONTEXT_NOT_APPROVED",
+        )
+        cases.forEach { (first, reason) ->
+            val a = Fixture().profile()
+            lateinit var mailbox: BOnlyFakeMailbox
+            lateinit var callback: (BOnlyFakeFacts) -> BOnlyFakeCallbackDisposition
+            val result = a.start(BOnlyFakeExecutor { completion ->
+                mailbox = ownedMailbox(a)
+                callback = completion
+                assertEquals(BOnlyFakeCallbackDisposition.RESERVED, completion(first))
+                assertEquals(BOnlyFakeCallbackDisposition.DROPPED_DUPLICATE, completion(good))
+            })
+            assertEquals(reason, result.reason)
+            assertClosedWithoutFacts(mailbox)
+            assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, callback(good))
+            assertClosedWithoutFacts(mailbox)
+            assertEquals("PROFILE_ALREADY_CONSUMED",
+                a.start(BOnlyFakeExecutor { throw AssertionError("second invocation") }).reason)
+            assertFalse(result.planningDispatch)
+            assertFalse(result.executionAuthorized)
+            assertFalse(result.toString().contains("@"))
+        }
+    }
+
+    @Test fun ownerRetirementPathsWinAgainstPausedCallbackCas() {
+        for (path in listOf("EVENT", "PROFILE", "PARENT", "TIMEOUT")) {
+            val entered = CountDownLatch(1)
+            val resume = CountDownLatch(1)
+            val a = Fixture(beforeReservationCasForTest = {
+                entered.countDown()
+                assertTrue(resume.await(5, TimeUnit.SECONDS))
+            }).profile()
+            var callback: ((BOnlyFakeFacts) -> BOnlyFakeCallbackDisposition)? = null
+            val invocations = AtomicInteger()
+            val pending = a.start(BOnlyFakeExecutor {
+                callback = it
+                invocations.incrementAndGet()
+            })
+            val mailbox = ownedMailbox(a)
+            val outcome = AtomicReference<BOnlyFakeCallbackDisposition>()
+            val error = AtomicReference<Throwable?>()
+            val worker = Thread {
+                try { outcome.set(callback!!(good)) }
+                catch (failure: Throwable) { error.set(failure) }
+            }
+            worker.start()
+            try {
+                assertTrue(entered.await(5, TimeUnit.SECONDS))
+                when (path) {
+                    "EVENT" -> a.fixture.state.onProgress()
+                    "PROFILE" -> {
+                        val replacement = a.fixture.state.issueBFactoryMechanicsInput(
+                            a.parent.handle!!, a.parent.record!!, a.fixture::read,
+                        )
+                        assertEquals("B_FACTORY_INPUT_ISSUED", replacement.status)
+                    }
+                    "PARENT" -> a.fixture.profile()
+                    "TIMEOUT" -> {
+                        a.fixture.clock.now = 110
+                        assertEquals("DEADLINE_OR_CLOCK_INVALID",
+                            a.drain(pending.handle!!).reason)
+                    }
+                }
+                assertClosedWithoutFacts(mailbox)
+            } finally {
+                resume.countDown()
+                worker.join(5_000)
+            }
+            assertFalse(worker.isAlive)
+            assertNull(error.get())
+            assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, outcome.get())
+            assertClosedWithoutFacts(mailbox)
+            assertEquals("B_FACTORY_OPERATION_REJECTED", a.drain(pending.handle!!).status)
+            assertEquals("B_FACTORY_OPERATION_REJECTED",
+                a.start(BOnlyFakeExecutor { invocations.incrementAndGet() }).status)
+            assertEquals(1, invocations.get())
+        }
+    }
+
+    @Test fun invocationThrowRetiresBeforePausedCallbackCanStoreFacts() {
+        val entered = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        val a = Fixture(beforeReservationCasForTest = {
+            entered.countDown()
+            assertTrue(resume.await(5, TimeUnit.SECONDS))
+        }).profile()
+        val outcome = AtomicReference<BOnlyFakeCallbackDisposition>()
+        val error = AtomicReference<Throwable?>()
+        var worker: Thread? = null
+        lateinit var mailbox: BOnlyFakeMailbox
+        val result = try {
+            a.start(BOnlyFakeExecutor { callback ->
+                mailbox = ownedMailbox(a)
+                worker = Thread {
+                    try { outcome.set(callback(good)) }
+                    catch (failure: Throwable) { error.set(failure) }
+                }.also { it.start() }
+                assertTrue(entered.await(5, TimeUnit.SECONDS))
+                throw IllegalStateException("private detail")
+            })
+        } finally {
+            resume.countDown()
+            worker?.join(5_000)
+        }
+        assertFalse(worker!!.isAlive)
+        assertNull(error.get())
+        assertEquals("INVOCATION_EXCEPTION", result.reason)
+        assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, outcome.get())
+        assertClosedWithoutFacts(mailbox)
+        assertEquals("PROFILE_ALREADY_CONSUMED",
+            a.start(BOnlyFakeExecutor { throw AssertionError("retry") }).reason)
+    }
+
+    @Test fun callbackThenThrowAndThrowBeforeCallbackClearTerminalStorage() {
+        val a = Fixture().profile()
+        lateinit var mailbox: BOnlyFakeMailbox
+        var callback: ((BOnlyFakeFacts) -> BOnlyFakeCallbackDisposition)? = null
+        val result = a.start(BOnlyFakeExecutor {
+            mailbox = ownedMailbox(a)
+            callback = it
+            assertEquals(BOnlyFakeCallbackDisposition.RESERVED, it(good))
+            throw IllegalStateException("private detail")
+        })
+        assertEquals("INVOCATION_EXCEPTION", result.reason)
+        assertClosedWithoutFacts(mailbox)
+        assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, callback!!(good))
+        assertClosedWithoutFacts(mailbox)
+
+        val b = Fixture().profile()
+        lateinit var beforeMailbox: BOnlyFakeMailbox
+        var late: ((BOnlyFakeFacts) -> BOnlyFakeCallbackDisposition)? = null
+        val thrown = b.start(BOnlyFakeExecutor {
+            beforeMailbox = ownedMailbox(b)
+            late = it
+            throw IllegalStateException("secret")
+        })
+        assertEquals("INVOCATION_EXCEPTION", thrown.reason)
+        assertClosedWithoutFacts(beforeMailbox)
+        assertEquals(BOnlyFakeCallbackDisposition.DROPPED_STALE, late!!(good))
+        assertClosedWithoutFacts(beforeMailbox)
+    }
+
+    @Test fun foreignCallbackReturnsWhileObserverOwnerStillInsideInvoke() {
+        val a = Fixture().profile()
+        val calls = AtomicInteger()
+        val outcome = AtomicReference<BOnlyFakeCallbackDisposition>()
+        val error = AtomicReference<Throwable?>()
+        val result = a.start(BOnlyFakeExecutor { callback ->
+            calls.incrementAndGet()
+            val done = CountDownLatch(1)
+            val worker = Thread {
+                try { outcome.set(callback(good)) }
+                catch (failure: Throwable) { error.set(failure) }
+                finally { done.countDown() }
+            }
+            worker.start()
+            assertTrue("Callback waited for observer owner", done.await(5, TimeUnit.SECONDS))
+            worker.join(5_000)
+            assertFalse(worker.isAlive)
+            assertNull(error.get())
+            assertEquals(BOnlyFakeCallbackDisposition.RESERVED, outcome.get())
+            assertEquals("B_FACTORY_OPERATION_REJECTED",
+                a.start(BOnlyFakeExecutor { throw AssertionError("nested invoke") }).status)
+        })
+        assertEquals(1, calls.get())
+        assertEquals("B_FACTORY_OPERATION_FAKE_COMPLETE_DIAGNOSTIC_ONLY", result.status)
+        assertFalse(result.toSanitizedDiagnostic().contains("@"))
+    }
+
 }

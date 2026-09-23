@@ -472,6 +472,7 @@ class ActiveGuidanceObservationState(
     val processEpoch: String = UUID.randomUUID().toString(),
     private val monotonicNanos: () -> Long = System::nanoTime,
     private val liveClock: (() -> PlanningBoundaryClockSample)? = null,
+    private val beforeBOnlyReservationCasForTest: () -> Unit = {},
 ) {
     private enum class Continuity { UNBOUND, PENDING, BOUND, LOST }
 
@@ -934,7 +935,10 @@ class ActiveGuidanceObservationState(
             liveEventProcessingDepth != 0 || liveAttempt != null || bProfileAttempt != null
         ) return bOperationRejected("FINAL_PREFLIGHT_REJECTED")
 
-        val operation = BOperation(Any(), profile, parent, liveEventSequence)
+        val operation = BOperation(
+            Any(), profile, parent, liveEventSequence,
+            mailbox = BOnlyFakeMailbox(beforeBOnlyReservationCasForTest),
+        )
         currentBOperation = operation
         consumedBProfile = profile
         bOperationTurn = operation
