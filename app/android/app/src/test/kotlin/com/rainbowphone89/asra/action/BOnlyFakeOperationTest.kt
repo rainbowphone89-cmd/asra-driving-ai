@@ -13,6 +13,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.lang.reflect.Modifier
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -49,12 +50,15 @@ class BOnlyFakeOperationTest {
     }
     private inner class Fixture(
         val clock: Clock = Clock(),
-        beforeReservationCasForTest: () -> Unit = {},
+        beforeReservationCasForTest: (() -> Unit)? = null,
     ) {
-        val state = ActiveGuidanceObservationState(
-            "d115", liveClock = clock::sample,
-            beforeBOnlyReservationCasForTest = beforeReservationCasForTest,
-        )
+        val state = if (beforeReservationCasForTest == null) {
+            ActiveGuidanceObservationState("d115", liveClock = clock::sample)
+        } else {
+            ActiveGuidanceObservationState.withPreReservationCasHookForTest(
+                "d115", clock::sample, beforeReservationCasForTest,
+            )
+        }
         val trip = Any()
         val route = Any()
         val destination = goal()
@@ -125,6 +129,18 @@ class BOnlyFakeOperationTest {
         a.start(BOnlyFakeExecutor { callback ->
             assertEquals(BOnlyFakeCallbackDisposition.RESERVED, callback(good))
         })
+
+    @Test fun ordinaryPublicConstructionCannotAcceptPreCasSchedulingCode() {
+        val publicConstructors = ActiveGuidanceObservationState::class.java.constructors
+            .filterNot { it.isSynthetic }
+        assertTrue(publicConstructors.isNotEmpty())
+        assertTrue(publicConstructors.all { it.parameterCount <= 3 })
+        val hookConstructor = ActiveGuidanceObservationState::class.java.declaredConstructors
+            .single { it.parameterCount == 4 && !it.isSynthetic }
+        assertTrue(Modifier.isPrivate(hookConstructor.modifiers))
+        // The ordinary path also runs the owner-held foreign callback test below.
+        assertNotNull(ActiveGuidanceObservationState())
+    }
 
     @Test fun exactOwnerParentProfileAndRecordIssueOnlyOneOperation() {
         val f = Fixture()

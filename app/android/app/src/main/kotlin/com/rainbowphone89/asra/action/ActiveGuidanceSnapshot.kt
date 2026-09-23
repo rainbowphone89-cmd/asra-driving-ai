@@ -468,12 +468,30 @@ data class ActiveGuidanceSnapshotResult(
     }
 }
 
-class ActiveGuidanceObservationState(
-    val processEpoch: String = UUID.randomUUID().toString(),
-    private val monotonicNanos: () -> Long = System::nanoTime,
-    private val liveClock: (() -> PlanningBoundaryClockSample)? = null,
-    private val beforeBOnlyReservationCasForTest: () -> Unit = {},
+class ActiveGuidanceObservationState private constructor(
+    val processEpoch: String,
+    private val monotonicNanos: () -> Long,
+    private val liveClock: (() -> PlanningBoundaryClockSample)?,
+    private val beforeBOnlyReservationCasForTest: () -> Unit,
 ) {
+    /** Ordinary construction fixes callback ingress to the no-op scheduling path. */
+    constructor(
+        processEpoch: String = UUID.randomUUID().toString(),
+        monotonicNanos: () -> Long = System::nanoTime,
+        liveClock: (() -> PlanningBoundaryClockSample)? = null,
+    ) : this(processEpoch, monotonicNanos, liveClock, {})
+
+    companion object {
+        /** Internal source-level test seam; never forwarded by a production caller. */
+        internal fun withPreReservationCasHookForTest(
+            processEpoch: String,
+            liveClock: (() -> PlanningBoundaryClockSample)?,
+            beforeReservationCas: () -> Unit,
+        ): ActiveGuidanceObservationState =
+            ActiveGuidanceObservationState(
+                processEpoch, System::nanoTime, liveClock, beforeReservationCas,
+            )
+    }
     private enum class Continuity { UNBOUND, PENDING, BOUND, LOST }
 
     private enum class LiveAttemptKind { ISSUE, PREFLIGHT }
