@@ -489,6 +489,19 @@ class ActiveGuidanceObservationState(
         val eventSequence: Long,
     )
 
+    /** Only the observer monitor changes operation state; mailbox ingress is lock-free. */
+    private class BOperation(
+        val token: Any,
+        val profile: BProfile,
+        val parent: LiveLease,
+        val eventSequence: Long,
+        val handle: BOnlyFakeOperationHandle = BOnlyFakeOperationHandle.issue(token),
+        val mailbox: BOnlyFakeMailbox = BOnlyFakeMailbox(),
+        var state: String = "INSTALLED",
+        var reason: String? = null,
+        var invocationConsumed: Boolean = false,
+    )
+
     private data class LaunchBinding(
         val generation: Long,
         val manifest: ActiveGuidanceLaunchManifest,
@@ -576,6 +589,9 @@ class ActiveGuidanceObservationState(
     private var currentLiveLease: LiveLease? = null
     private var currentBProfile: BProfile? = null
     private var bProfileAttempt: BProfileAttempt? = null
+    private var currentBOperation: BOperation? = null
+    private var consumedBProfile: BProfile? = null
+    private var bOperationTurn: BOperation? = null
     private var liveEventProcessingDepth = 0
     private var liveCounterExhausted = false
     private var lastLiveClockNanos: Long? = null
@@ -591,7 +607,7 @@ class ActiveGuidanceObservationState(
     ): LivePlanningInputResult {
         if (liveCounterExhausted) return liveRejected("COUNTER_EXHAUSTED")
         if (liveEventProcessingDepth != 0) return liveRejected("EVENT_PROCESSING")
-        if (liveAttempt != null) return liveRejected("OPERATION_IN_FLIGHT")
+        if (liveAttempt != null || bOperationTurn != null) return liveRejected("OPERATION_IN_FLIGHT")
         val generation = allocateLiveLeaseGeneration()
             ?: return failLiveCounters("LEASE_GENERATION_EXHAUSTED")
         if (engineeringBudgetNanos <= 0L) return liveRejected("ENGINEERING_BUDGET_INVALID")
@@ -665,7 +681,7 @@ class ActiveGuidanceObservationState(
     ): LivePlanningInputResult {
         if (liveCounterExhausted) return liveRejected("COUNTER_EXHAUSTED")
         if (liveEventProcessingDepth != 0) return liveRejected("EVENT_PROCESSING")
-        if (liveAttempt != null) return liveRejected("OPERATION_IN_FLIGHT")
+        if (liveAttempt != null || bOperationTurn != null) return liveRejected("OPERATION_IN_FLIGHT")
         val lease = currentLiveLease
         if (lease == null || presentedRecord !== lease.record ||
             !handle.matches(liveOwnerToken, lease.token, lease.generation)
@@ -724,7 +740,7 @@ class ActiveGuidanceObservationState(
         profileSeam: (String) -> Unit = {},
     ): BFactoryMechanicsInputResult {
         if (liveCounterExhausted || liveEventProcessingDepth != 0 ||
-            liveAttempt != null || bProfileAttempt != null
+            liveAttempt != null || bProfileAttempt != null || bOperationTurn != null
         ) return bRejected("OWNER_BUSY_OR_INVALID")
         val parent = currentLiveLease ?: return bRejected("PARENT_NOT_CURRENT")
         if (presentedParent !== parent.record ||
@@ -769,7 +785,9 @@ class ActiveGuidanceObservationState(
             profileSeam("BEFORE_PUBLICATION")
             if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
             val profile = BProfile(Any(), parent, record)
+            retireBOperation()
             currentBProfile = profile
+            consumedBProfile = null
             lastLiveClockNanos = clockB.monotonicNanos
             return BFactoryMechanicsInputResult(
                 "B_FACTORY_INPUT_ISSUED", record = record,
@@ -793,7 +811,7 @@ class ActiveGuidanceObservationState(
         profileSeam: (String) -> Unit = {},
     ): BFactoryMechanicsInputResult {
         if (liveCounterExhausted || liveEventProcessingDepth != 0 ||
-            liveAttempt != null || bProfileAttempt != null
+            liveAttempt != null || bProfileAttempt != null || bOperationTurn != null
         ) return bRejected("OWNER_BUSY_OR_INVALID")
         val profile = currentBProfile ?: return bRejected("PROFILE_NOT_CURRENT")
         val parent = profile.parent
@@ -878,6 +896,191 @@ class ActiveGuidanceObservationState(
     private fun bRejected(reason: String) = BFactoryMechanicsInputResult(
         "B_FACTORY_INPUT_REJECTED", reason = reason,
     )
+
+    /**
+     * D-115 fake-only one-operation turn. No production caller or SDK executor exists.
+     * All external preparation belongs before this final owner turn.
+     */
+    @Synchronized
+    internal fun startBOnlyFakeOperation(
+        profileHandle: BFactoryMechanicsInputHandle,
+        presentedProfile: BFactoryMechanicsInput,
+        parentHandle: LivePlanningInputHandle,
+        presentedParent: LivePlanningInputRecord,
+        readSdk: () -> ActiveGuidanceSdkObservation,
+        executor: BOnlyFakeExecutor,
+        profileSeam: (String) -> Unit = {},
+        callbackSeam: (String) -> Unit = {},
+    ): BOnlyFakeOperationResult {
+        if (bOperationTurn != null || liveAttempt != null || bProfileAttempt != null ||
+            liveEventProcessingDepth != 0 || liveCounterExhausted
+        ) return bOperationRejected("OWNER_BUSY_OR_INVALID")
+        val profile = currentBProfile ?: return bOperationRejected("PROFILE_NOT_CURRENT")
+        val parent = profile.parent
+        if (currentLiveLease !== parent || presentedProfile !== profile.record ||
+            presentedParent !== parent.record ||
+            !profileHandle.matches(liveOwnerToken, parent.token, profile.token) ||
+            !parentHandle.matches(liveOwnerToken, parent.token, parent.generation)
+        ) return bOperationRejected("PROFILE_NOT_CURRENT")
+        if (consumedBProfile === profile) return bOperationRejected("PROFILE_ALREADY_CONSUMED")
+        if (currentBOperation != null) return bOperationRejected("OWNER_BUSY_OR_INVALID")
+
+        val checked = preflightBFactoryMechanicsInput(
+            profileHandle, presentedProfile, parentHandle, presentedParent, readSdk, profileSeam,
+        )
+        if (checked.status != "B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY" ||
+            checked.record !== profile.record || currentBProfile !== profile ||
+            currentLiveLease !== parent || consumedBProfile === profile ||
+            liveEventProcessingDepth != 0 || liveAttempt != null || bProfileAttempt != null
+        ) return bOperationRejected("FINAL_PREFLIGHT_REJECTED")
+
+        val operation = BOperation(Any(), profile, parent, liveEventSequence)
+        currentBOperation = operation
+        consumedBProfile = profile
+        bOperationTurn = operation
+        try {
+            // The final clock is the last external seam. No callback, UI, constructor,
+            // status/log or scheduler seam occurs between the following check and invoke.
+            val now = sampleLiveClock()
+            if (!ownsBOperation(operation)) return bOperationResult(operation)
+            if (!liveClockValid(now, profile.record) ||
+                now.monotonicNanos < (lastLiveClockNanos ?: profile.record.createdMonotonicNanos)
+            ) {
+                failBOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
+                return bOperationResult(operation)
+            }
+            lastLiveClockNanos = now.monotonicNanos
+            if (!ownsBOperation(operation)) return bOperationResult(operation)
+            operation.state = "ISSUING"
+            operation.invocationConsumed = true
+            try {
+                executor.invoke(operation.mailbox::reserve)
+                if (ownsBOperation(operation)) {
+                    operation.state = "AWAITING_CALLBACK"
+                    reconcileBOperation(operation, callbackSeam)
+                }
+            } catch (_: Exception) {
+                // A synchronous callback is provisional until normal invoke return.
+                if (ownsBOperation(operation)) failBOperation(operation, "INVOCATION_EXCEPTION")
+            }
+            return bOperationResult(operation)
+        } catch (_: Exception) {
+            if (ownsBOperation(operation)) {
+                failBOperation(operation, "CLOCK_OR_OPERATION_EXCEPTION", retireParent = true)
+            }
+            return bOperationResult(operation)
+        } finally {
+            if (bOperationTurn === operation) bOperationTurn = null
+        }
+    }
+
+    /** Explicit fake owner drain/timeout; callback ingress itself never takes this monitor. */
+    @Synchronized
+    internal fun drainBOnlyFakeOperation(
+        handle: BOnlyFakeOperationHandle,
+        profileHandle: BFactoryMechanicsInputHandle,
+        presentedProfile: BFactoryMechanicsInput,
+        parentHandle: LivePlanningInputHandle,
+        presentedParent: LivePlanningInputRecord,
+        callbackSeam: (String) -> Unit = {},
+    ): BOnlyFakeOperationResult {
+        val operation = currentBOperation ?: return bOperationRejected("STALE_OPERATION")
+        val profile = operation.profile
+        val parent = operation.parent
+        if (!handle.matches(operation.token) || handle !== operation.handle ||
+            presentedProfile !== profile.record || presentedParent !== parent.record ||
+            !profileHandle.matches(liveOwnerToken, parent.token, profile.token) ||
+            !parentHandle.matches(liveOwnerToken, parent.token, parent.generation)
+        ) return bOperationRejected("STALE_OPERATION")
+        if (!ownsBOperation(operation)) return bOperationRejected("STALE_OPERATION")
+        if (operation.state == "COMPLETE" || operation.state == "FAILED") {
+            return bOperationResult(operation)
+        }
+        if (bOperationTurn != null || operation.state == "ISSUING") {
+            return bOperationRejected("OPERATION_IN_FLIGHT")
+        }
+        bOperationTurn = operation
+        try {
+            reconcileBOperation(operation, callbackSeam)
+            return bOperationResult(operation)
+        } finally {
+            if (bOperationTurn === operation) bOperationTurn = null
+        }
+    }
+
+    private fun reconcileBOperation(operation: BOperation, seam: (String) -> Unit) {
+        if (!ownsBOperation(operation) || operation.state != "AWAITING_CALLBACK") return
+        try {
+            val now = sampleLiveClock()
+            if (!ownsBOperation(operation)) return
+            if (!liveClockValid(now, operation.profile.record)) {
+                failBOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
+                return
+            }
+            lastLiveClockNanos = now.monotonicNanos
+            val facts = operation.mailbox.reserved() ?: return // no callback yet
+            seam("CALLBACK_VALIDATE")
+            if (!ownsBOperation(operation)) return
+            val finalClock = sampleLiveClock()
+            if (!ownsBOperation(operation)) return
+            if (finalClock.monotonicNanos < now.monotonicNanos ||
+                !liveClockValid(finalClock, operation.profile.record)
+            ) {
+                failBOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
+                return
+            }
+            lastLiveClockNanos = finalClock.monotonicNanos
+            when {
+                facts.errorPresent && facts.tripPresent -> failBOperation(operation, "ERROR_WITH_TRIP")
+                facts.errorPresent -> failBOperation(operation, "FACTORY_ERROR")
+                !facts.tripPresent -> failBOperation(operation, "MALFORMED_NULL_RESPONSE")
+                facts.activeTripAlias -> failBOperation(operation, "ACTIVE_TRIP_ALIAS")
+                !facts.contextApproved -> failBOperation(operation, "CONTEXT_NOT_APPROVED")
+                else -> {
+                    operation.state = "COMPLETE"
+                    operation.mailbox.retire()
+                }
+            }
+        } catch (_: Exception) {
+            if (ownsBOperation(operation)) {
+                failBOperation(operation, "CALLBACK_OR_CLOCK_EXCEPTION", retireParent = true)
+            }
+        }
+    }
+
+    private fun ownsBOperation(operation: BOperation): Boolean =
+        currentBOperation === operation && consumedBProfile === operation.profile &&
+            currentBProfile === operation.profile && currentLiveLease === operation.parent &&
+            operation.profile.parent === operation.parent &&
+            operation.profile.record.deadlineMonotonicNanos ==
+                operation.parent.record.deadlineMonotonicNanos &&
+            liveEventSequence == operation.eventSequence && liveEventProcessingDepth == 0 &&
+            !liveCounterExhausted
+
+    private fun failBOperation(operation: BOperation, reason: String, retireParent: Boolean = false) {
+        if (!ownsBOperation(operation) ||
+            operation.state == "COMPLETE" || operation.state == "FAILED"
+        ) return
+        operation.state = "FAILED"
+        operation.reason = reason
+        operation.mailbox.retire()
+        if (retireParent) retireExactLiveLease(operation.parent)
+    }
+
+    private fun bOperationResult(operation: BOperation) = when (operation.state) {
+        "COMPLETE" -> BOnlyFakeOperationResult(
+            "B_FACTORY_OPERATION_FAKE_COMPLETE_DIAGNOSTIC_ONLY", handle = operation.handle,
+        )
+        "FAILED" -> BOnlyFakeOperationResult(
+            "B_FACTORY_OPERATION_FAILED", reason = operation.reason, handle = operation.handle,
+        )
+        "INVALIDATED" -> bOperationRejected("OPERATION_INVALIDATED")
+        else -> BOnlyFakeOperationResult("B_FACTORY_OPERATION_PENDING", handle = operation.handle)
+    }
+
+    private fun bOperationRejected(reason: String) =
+        BOnlyFakeOperationResult("B_FACTORY_OPERATION_REJECTED", reason = reason)
+
 
     @Synchronized
     internal fun beginLiveEvent(reason: String) {
@@ -1554,7 +1757,9 @@ class ActiveGuidanceObservationState(
         liveCounterExhausted = true
         currentLocationCopyTicket = null
         currentLiveLease = null
+        retireBOperation()
         currentBProfile = null
+        consumedBProfile = null
         bProfileAttempt = null
         liveAttempt = null
         lastLiveClockNanos = null
@@ -1578,10 +1783,21 @@ class ActiveGuidanceObservationState(
     }
 
     private fun retireCurrentLiveLease() {
+        retireBOperation()
         currentLiveLease = null
         currentBProfile = null
+        consumedBProfile = null
         bProfileAttempt = null
         lastLiveClockNanos = null
+    }
+
+    private fun retireBOperation() {
+        val operation = currentBOperation ?: return
+        if (operation.state != "COMPLETE" && operation.state != "FAILED") {
+            operation.state = "INVALIDATED"
+        }
+        operation.mailbox.retire()
+        currentBOperation = null
     }
 
     private fun retireExactLiveLease(lease: LiveLease) {
