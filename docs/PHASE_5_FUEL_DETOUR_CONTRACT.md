@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-120 — Post-hook audit complete; disabled B-only adapter is next, 2026-09-23
+
+[D-120 audit](PHASE_5_G6_POST_D119_TEST_HOOK_ISOLATION_AUDIT.md) finds no concrete D-119 defect under the ordinary construction and actual production-call scope. Public ordinary constructor fixes no-op; no main custom-hook caller. JVM synthetic helper and internal mangled Java visibility are explicitly qualified, not a security claim. Owner-held default-path callback and unchanged D-117 pre-CAS closure evidence remain valid.
+
+The sole next slice is D-120 §§8–9: disabled B-only adapter, exact D-111 profile → fresh D-113 O + D-093 D + new empty mutable vias/null csId → final same-owner operation preflight → one injected fake factory port invocation. Whole-graph discard on event/supersession; no raw callback trip/getter, MainActivity entry, runtime flag, concrete main factory port, disabled real lambda or compiled real makeTripWithStart path in the new adapter. Existing ordinary navigation remains untouched.
+
+D-119 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**: run 35893131008, model/unit/compile PASS, upload quota FAIL, overall FAILURE; 249 relevant/0 FAIL remains source inventory + successful unit step. D-120 executes no tests/build/SDK/provider action.
+
+Current/synthetic S, call authorization, executable provenance and physical/real SDK evidence are not next-step prerequisites. Callback thread/getter/lifetime unknowns remain and constrain later real characterization. Post-adapter audit precedes exact one-call authorization + executable/environment provenance and a separately authorized presence-only experiment. No real call now. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; full Fuel station/DEFAULT/CURRENT_LIVE boundary unchanged. Factory acceptance, SAME_CONTEXT and atomicity remain unproven; active KNTrip untouched, fresh B != active A, A-remain non-arithmetic.
+
 ## D-119 — Public construction hook isolated; post-repair audit next, 2026-09-23
 
 [D-119 provenance](PHASE_5_G6_D119_TEST_HOOK_ISOLATION_REPAIR_PROVENANCE.md) closes D-118's ordinary public pre-CAS scheduling injection: public observer construction fixes a no-op; only an internal test factory can supply a timing hook to a test observer. No production custom-hook caller exists; MainActivity uses its ordinary no-arg construction. This is a module/source visibility boundary, not a claim of malicious reflection protection. D-117's single absorbing fact-free atomic CLOSED state and deterministic retirement schedules are unchanged.

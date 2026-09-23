@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-120 post-D-119 construction/JVM audit — COMPLETE; tests NOT RUN, 2026-09-23
+
+[D-120 audit](PHASE_5_G6_POST_D119_TEST_HOOK_ISOLATION_AUDIT.md), guarded main `9d535851ac86fe59591b102b156152025a9e4b91`, confirms the ordinary public source construction path binds fixed no-op and production custom-hook/factory callers remain zero. Signature-test limits were explicitly reviewed: synthetic JVM access constructors can carry a hook but are excluded from ordinary source resolution; internal companion mangled method remains deliberately Java-callable, not a security boundary. Source/compiler metadata and the existing compiled test support this conclusion; no exact classfile dump or new execution is claimed. No concrete D-119 defect found; select only disabled B-only adapter with test-injected factory port and zero compiled real factory path.
+
+D-119 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota** remains attached to implementation `f94b1bd1afc91aa74d3c933b044f96a4900685da`, run 35893131008/job 107290276481. Fresh run/steps/log reads: model PASS; Android unit PASS (55s); debug compile PASS (18s); upload FAIL due storage quota; overall FAILURE. 1 new + 30 focused preserved + 218 other relevant = **249 / 0 FAIL** by compiled @Test inventory plus successful unit step, not testcase transcript. No rerun/build/test/quota work in D-120.
+
+Owner-held foreign callback ordering is valid through ordinary construction; timeout fails the test. Hook-enabled tests still pause after EMPTY read before CAS and use the identical production mailbox. D-117 lifecycle/D-116 closure, authority/one-shot/precedence/clock semantics and sanitization preserved. No new real dispatch. G6-ACTIVE/G6-EXEC OPEN; planning/Fuel OFF; version 0.5.21/code50.
+
 ## D-119 test-hook isolation repair — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota, 2026-09-23
 
 [Provenance](PHASE_5_G6_D119_TEST_HOOK_ISOLATION_REPAIR_PROVENANCE.md). Implementation `f94b1bd1afc91aa74d3c933b044f96a4900685da`; exact-head [run 35893131008](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35893131008): model interpreter contracts PASS, Android `:app:testDebugUnitTest` PASS (`BUILD SUCCESSFUL in 55s`), debug `:app:assembleDebug` PASS (`BUILD SUCCESSFUL in 18s`), upload FAIL (`Artifact storage quota has been hit`), overall workflow FAILURE. No quota remediation.
