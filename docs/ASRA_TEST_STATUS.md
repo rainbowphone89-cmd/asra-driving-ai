@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-108 post-D-107 next-slice audit — COMPLETE; implementation/tests NOT RUN, 2026-09-23
+
+Guarded remote main `72dbc132eb97e92f1c156e05e05015af8fda4dce`. [D-108 audit](PHASE_5_G6_POST_D107_NEXT_SLICE_AUDIT.md) identifies one smaller prerequisite before B-only profile work: location-event cached O retirement and guarded repopulation. On the throwing-copy path, old lease retirement is preserved but pre-event latestLocation survives and can feed a NEW issuance. The focused D-107 failure test asserts only old-handle rejection. This is a static unexecuted counterexample, not a new test failure or physical observation.
+
+Preserve **D-107 SOURCE / TEST / CI UNIT+COMPILE PASS bounded**: focused 16, combined 182 PASS / 0 FAIL. CI [35796814681](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35796814681), exact implementation `3a4f547ca472e91e5bd8cd582f04ace2ca1041fe`, was directly rechecked: model/Android unit/debug compile steps PASS; **workflow overall FAILURE due artifact upload quota**. No rerun, artifact deletion or settings change. No tests, SDK execution, local build or physical work in this audit.
+
+Selected future tests only: failed-copy NEW admission rejection with/without old lease; recovery from a later valid copy; reentry/forward-once/finally; nested and deterministic delayed copy ownership; stale cleanup; existing 182 regressions and zero added dispatch. No physical evidence or SDK call is needed for that repair. Later B profile/input/adapter/thread/lifetime/authorization/artifact gates remain OPEN; S remains later for V/current-station scope. See audit §10 for exact minimum.
+
+Version 0.5.21/code50; plans/Flywheel unchanged. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN.
+
 ## D-107 trusted live input lease — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; artifact upload quota failure, 2026-09-22
 
 Implementation head `3a4f547ca472e91e5bd8cd582f04ace2ca1041fe`; [focused provenance](PHASE_5_G6_D107_LIVE_INPUT_LEASE_PROVENANCE.md). The existing observer owner privately issues scalar-only live input authority bound to exact launch/start trip, raw singleton route, two stable reads, current D/O/full config/options/exact no-waypoint states and a finite deadline. Event entry retires authority before copy/getter/forwarding; event processing rejects halfway reentry. No full request, S, fake/live planner connection or SDK planning call.

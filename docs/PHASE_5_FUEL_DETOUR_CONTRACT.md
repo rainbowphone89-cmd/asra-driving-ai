@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-108 — Retire cached O before fresh admission after a location event, 2026-09-23
+
+[D-108 audit](PHASE_5_G6_POST_D107_NEXT_SLICE_AUDIT.md) preserves D-107 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded**, focused 16 / combined 182. CI 35796814681 unit/build PASS remains distinct from **workflow overall FAILURE due artifact upload quota**. Audit only: no implementation/test/SDK/provider/physical work or quota remediation.
+
+The single earliest blocker is a NEW-admission recovery gap: the location-copy Exception path retires the old lease but leaves cached pre-event O. A later new lease can consume it. Old-handle rejection is tested; new issuance after that failure is not. Next is only §10 location-event O retirement plus exact event/lineage guarded repopulation/tests, before B-profile work. Any location entry must make pre-event O unavailable; failed/stale copying cannot restore it, nested/later invalidation must win, and later valid copying permits only a new explicit lease.
+
+An eventual private S-free BFactoryMechanicsInput must remain separate from full Fuel PlanningRequestRecord and authorize input preparation only. Actual live O/D are grounded candidates, not proven factory-suitable/routable inputs; review concrete constructor/readback policy before execution. B uses independently constructed O/D and fresh explicit empty vias, csId null. Current S/synthetic S fixture review is not a B-only prerequisite. Real adapter/context/lifetime and exact one-call authorization remain OPEN; no raw callback KNTrip queue-hop safety is inferred. Factory-only evidence must stop before config/useMultiRoute setters/routing and claim at most distinct trip reference plus supported input readback, not deep graph independence or route correctness.
+
+No physical or artifact-quota repair is required before the selected no-dispatch slice. Executable provenance remains mandatory for later device work. Existing full DEFAULT/CURRENT_LIVE rejection, ANY-location invalidation, active-trip nonmutation, fresh B != active baseline, non-arithmetic A-remain, SAME_CONTEXT_UNPROVEN and atomicity UNPROVEN remain. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF. CURRENT_HANDOFF alone assigns one active successor.
+
 ## D-107 — Observer-owned live input lease PASS bounded, 2026-09-22
 
 [D-107 provenance](PHASE_5_G6_D107_LIVE_INPUT_LEASE_PROVENANCE.md) implements D-106 §9 only. The existing observer monitor owns a private scalar record and ephemeral exact owner/trip/singleton-route lease. Raw routesOnGuide cardinality is exactly one or admission rejects; two reads bind exact references and D/O/full config/options/stop states. Finite deadlines, fail-closed counters, supersession and private preflight prevent reuse or revival.

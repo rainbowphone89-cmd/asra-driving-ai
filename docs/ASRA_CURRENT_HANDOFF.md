@@ -1,6 +1,24 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-107 live input lease SOURCE / TEST / CI UNIT+COMPILE PASS bounded; post-D-107 audit next, 2026-09-22
+## Current authoritative handoff — D-108 audit COMPLETE; location-event O retirement/repopulation next, 2026-09-23
+
+Remote main `72dbc132eb97e92f1c156e05e05015af8fda4dce` matched the guard before edits. [D-108 audit](PHASE_5_G6_POST_D107_NEXT_SLICE_AUDIT.md) is documentation only; no runtime implementation, test execution, SDK/provider call, local APK or physical work.
+
+Single earliest blocker: after a location-copy Exception, D-107 correctly retires the OLD lease but retains cached pre-event O; a later NEW issuance can bind that stale O to a new observation generation. The existing failure test checks only the old handle. This static, unexecuted fresh-admission counterexample does not withdraw D-107 bounded PASS. Select only audit §10: clear O at location-event entry and guard successful repopulation by exact event/lineage ownership, including nested/delayed copy completion.
+
+Preserve D-107 **SOURCE / TEST / CI UNIT+COMPILE PASS bounded**, focused 16 / combined 182 PASS. CI 35796814681 at `3a4f547ca472e91e5bd8cd582f04ace2ca1041fe` was rechecked: model contracts, Android unit contracts and debug compilation PASS; **workflow overall FAILURE due artifact upload quota**. No rerun or storage changes. Do not write CI SUCCESS or reinterpret this as unit/build failure.
+
+An S-free private B-only profile, actual O/D input review, real adapter/callback-context/lifetime boundary, exact call authorization and executable provenance remain later prerequisites. S is not needed for B-only factory input; current S and synthetic S review are later V/current-station work. No full Fuel PlanningRequestRecord becomes S-optional. Callback threading/lifetime remain UNKNOWN.
+
+Version 0.5.21/code50; MASTER/PHASE v1.4 and Learning/Data Flywheel unchanged. Active KNTrip untouched; ANY location invalidates; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF.
+
+### NEXT EXACT TASK — Work only
+
+**GPT-5.6 Sol — Medium reasoning — implement only D-108 §10 location-event origin retirement and guarded repopulation with zero planning dispatch. Under the existing observer monitor, retire lease/attempt and clear cached O/envelope before location copying; keep the event-processing gate through forwarding/finally; accept copied O only for its exact still-current owner-issued event/lineage ticket so failed, nested or delayed stale copies cannot restore pre-event O or overwrite newer facts. Preserve forwarding once, old-lease permanent invalidation, valid later explicit new admission, counters/deadlines, singleton refs and all existing D/O/config/no-waypoint policies. Add focused failed-copy NEW-issuance, no-old-lease, recovery, reentry, nested/delayed-copy and stale-cleanup tests; preserve all 182 regressions and report actual totals plus unit/compile versus upload CI outcomes separately. No B profile, full-request promotion, real adapter, fake/live linkage, new UI/automatic issuance, SDK factory/setter/route/provider call, S/fixture approval, numeric work, backend/version/local APK/install/physical/AWS/secrets/artifact-quota/guidance/waypoint/Fuel work. Update necessary provenance/status/handoff docs, commit, verify remote main and STOP.**
+
+Mandatory read order: MASTER v1.4 → PHASE MODEL PLAN v1.4 → this handoff → D-108 audit (especially §§3/10) → D-107 provenance/source/tests/MainActivity/observer → D-106 §§3–5/9 → current request/fake coordinator and D-101/D-103/D-105 provenance → detour/DECISIONS/TEST_STATUS. Exactly one active task; all instructions below are historical and superseded.
+
+## Historical authoritative handoff — D-107 live input lease SOURCE / TEST / CI UNIT+COMPILE PASS bounded; post-D-107 audit next, 2026-09-22
 
 Guarded main `f9dca24dc81cebdf9e012d5583c1163ad1629450` matched before work. D-107 implementation head `3a4f547ca472e91e5bd8cd582f04ace2ca1041fe`; [provenance](PHASE_5_G6_D107_LIVE_INPUT_LEASE_PROVENANCE.md). The existing observer monitor now privately issues a scalar-only live input record plus ephemeral exact owner/trip/singleton-route capability. Raw route cardinality must be exactly one; two reads bind exact refs, D/O/full config/options and exact no-waypoint states. Finite deadline, nonwrapping counters, supersession and private preflight fail closed.
 
@@ -10,7 +28,7 @@ D-107 focused **16 PASS / 0 FAIL**. Preserved D-105/D-103 35, D-101 29, D-093 16
 
 Version 0.5.21/code50. Active KNTrip untouched; ANY location invalidates; fresh B != active baseline; A-remain non-arithmetic; SAME_CONTEXT_UNPROVEN; atomicity UNPROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF. MASTER/PHASE v1.4 and Learning/Data Flywheel unchanged.
 
-### NEXT EXACT TASK — Work only
+### Historical task (superseded)
 
 **GPT-6 Astra — Medium reasoning — perform exactly one post-D-107 G6 next-slice design/evidence audit only. Reconcile D-107 source, 182 local tests and CI run 35796814681 (unit/build PASS; artifact-upload quota failure) without promoting live lease mechanics to physical or SDK execution evidence. Determine the single earliest justified dependency before any real `makeTripWithStart`: an explicit S-free B-only live request/input profile, review of the actual routeable O/D graph and any later V-only S fixture, exact SDK call-authorization contract, real adapter/main-thread/callback-object-lifetime boundary, or a smaller prerequisite. Preserve the observer-owned private lease, singleton route, event-before-forwarding, exact deadline/counters, active-trip immutability, full DEFAULT/CURRENT_LIVE rejection, no S-less full request, fresh B != active baseline, non-arithmetic A-remain, SAME_CONTEXT_UNPROVEN and atomicity UNPROVEN. No runtime implementation, SDK/provider/factory/setter/route call, fixture approval, current S, numeric B/V, version/APK/physical/AWS/secrets/guidance/waypoint/Fuel work. Update only necessary audit/status/contract/handoff docs, commit, verify remote main and STOP.**
 
