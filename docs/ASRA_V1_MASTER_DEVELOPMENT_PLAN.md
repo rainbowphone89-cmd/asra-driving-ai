@@ -22,6 +22,30 @@ Android, iOS, GPS, map, place/address search, car routing, turn-by-turn navigati
 ## V1 EXCLUDED
 Phone, SMS, Melon, YouTube Music, Calendar, OBD, vehicle control, terminated-app custom wake word, advanced CarPlay/Android Auto, deep long-term family memory, reservations, payments, advertising, affiliate monetization, Wadiz/crowdfunding.
 
+## FUTURE PLANNED CAPABILITY — DRIVE AWARENESS / ROAD INTELLIGENCE
+
+Status: **PLANNED / INACTIVE**. This does not add a new active Phase, change the current Phase 5 FUEL sequence, or alter CURRENT_HANDOFF's NEXT EXACT TASK.
+
+Kakao Map / Kakao Navi remain ASRA's map, route and navigation foundation. Future public-road data may be evaluated only as an additional evidence layer over the currently observed active route, not as a replacement navigation engine.
+
+Long-term product direction:
+- **COMMAND AI**: the driver explicitly asks ASRA to navigate, search or modify a trip.
+- **DRIVE AWARENESS**: during an active trip, ASRA may observe approved route-ahead evidence and decide whether a proactive spoken intervention is relevant.
+
+Future evidence flow:
+Kakao route → ASRA active-guidance/route observation → approved public-road evidence → evidence validation → eligibility/relevance → decision → optional voice intervention → only then any separately authorized navigation action.
+
+Candidate research domains include live traffic/road events, VMS, known road-risk segments, roadside/rest facilities, future EV charging under an **ASRA ENERGY** umbrella, supplementary Fuel evidence, and long-term CCTV/vision research. Source availability, rights, coverage, freshness, identifiers, directionality, route projection and real-time semantics are **RESEARCH REQUIRED / VALIDATION REQUIRED** before activation.
+
+Claim classes must remain distinct:
+- **KNOWN RISK / REGISTERED FACT**: a segment is registered as a known risk/managed segment.
+- **LIVE CONDITION**: a condition is observed now by sufficiently qualified live evidence.
+- **PREDICTED RISK**: current evidence supports only a possibility/prediction.
+
+Do not promote one class into another. Observation alone also does not require speech: relevance/eligibility/decision gates must minimize alert fatigue.
+
+Detailed planned research: [ASRA Drive Awareness / Road Intelligence](ASRA_DRIVE_AWARENESS_ROAD_INTELLIGENCE.md).
+
 ## PLATFORM
 V1 still requires Android + iOS. Implementation sequencing is now **Android-first**: complete and harden the Android V1 track first, then port the proven contracts/behaviors to iOS and close parity before V1 freeze. This changes sequencing, not V1 platform scope.
 Phase 0 compared Flutter + native bridge, React Native + native bridge, and native Android/iOS + shared backend/core.

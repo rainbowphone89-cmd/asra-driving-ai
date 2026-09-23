@@ -807,3 +807,20 @@ Final CI run `35589672581` passed:
 - Android debug build/upload.
 
 This closes **FUEL-G6-A offline engineering only**. G6-ACTIVE/DEST/CONTEXT/TIME/ACCESS/NUMERIC/RANK/EXEC/RIGHTS remain OPEN. No live detour, active-SDK baseline equivalence, destination mutation or execution capability is claimed.
+
+## FUTURE EXTENSION BOUNDARY — DRIVE AWARENESS / ASRA ENERGY (PLANNED ONLY)
+
+This section is non-operative and does not change any current Phase 5 FUEL provider, eligibility, evidence, routing or execution gate.
+
+- Kakao Map/Kakao Navi remain the route/navigation foundation.
+- Opinet and the currently approved Fuel evidence contracts remain unchanged.
+- Possible Korea Expressway Corporation or other public fuel/price datasets are **future multi-source evidence research only** until authority, overlap, freshness, coverage, update cadence and rights are separately validated.
+- No new source is an authoritative source, fallback or live provider merely because it is public data.
+- No future supplementary source may bypass G3-S, G6, operating-availability, identity, route-target or execution gates.
+- A long-term **ASRA ENERGY** abstraction may later generalize FUEL (ICE) and CHARGE (EV), but EV charging is not activated by this note.
+- Candidate EV fields such as charger type/capacity/operator/hours/restrictions/status/status timestamp remain **VALIDATION REQUIRED**. A last reported charger state never guarantees availability at arrival.
+- Drive Awareness may later consume road/event/risk/rest evidence, but observation must still pass evidence → relevance/eligibility → decision gates before any user speech or action.
+- KNOWN RISK, LIVE CONDITION and PREDICTED RISK remain distinct claims. Unknown stays unknown.
+
+Detailed planned research: [ASRA Drive Awareness / Road Intelligence](ASRA_DRIVE_AWARENESS_ROAD_INTELLIGENCE.md).
+

@@ -116,5 +116,18 @@ V1 freeze also audits:
 
 Output: ASRA_V1_RELEASE_CANDIDATE_REPORT.md.
 
+## FUTURE CAPABILITY RESEARCH — NOT AN ACTIVE PHASE
+
+[ASRA Drive Awareness / Road Intelligence](ASRA_DRIVE_AWARENESS_ROAD_INTELLIGENCE.md) is a **PLANNED, INACTIVE** capability direction. It does not add or renumber a Phase and does not change the active Phase 5 FUEL sequence.
+
+When future validation is explicitly scheduled, the preferred first research slice is limited to:
+1. route-ahead traffic-flow / road-event evidence;
+2. VMS evidence;
+3. known icing-risk segments.
+
+Before implementation, validate source/API availability, terms, quotas/cost, nationwide coverage, update cadence, coordinates/reference system, road/link identifiers, directionality, route-polyline projection, timestamps/staleness, duplicate/conflicting evidence, source authority, unavailable/offline behavior and user-speech thresholds. A canonical mapping layer based on a suitable national road-link system is a research question, not an approved design.
+
+Kakao remains the navigation foundation. Public-road data, if validated later, is an evidence layer only. No current provider contract, FUEL gate or NEXT EXACT TASK changes because of this planned capability.
+
 ## CONTINUITY
 Before every session read MASTER → PHASE PLAN → CURRENT HANDOFF, inspect Git state, and continue only the exact next task. Do not re-plan completed phases.
