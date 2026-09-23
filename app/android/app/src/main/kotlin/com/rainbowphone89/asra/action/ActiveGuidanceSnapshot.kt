@@ -239,6 +239,84 @@ internal data class LivePlanningInputResult(
     }
 }
 
+/** Input-preparation facts only. This record is never a dispatch capability. */
+internal data class BFactoryMechanicsInput(
+    val profilePolicyVersion: String,
+    val scope: String,
+    val liveLeasePolicyVersion: String,
+    val liveLeaseGeneration: Long,
+    val sdkVersion: String,
+    val origin: PlanningOriginRecord,
+    val originConstructorRecipeVersion: String,
+    val destination: PlanningDestinationRecord,
+    val submittedViasCount: Int,
+    val submittedViasPolicy: String,
+    val csIdPolicy: String,
+    val noWaypoint: PlanningNoWaypointRecord,
+    val configuration: PlanningConfigurationRecord,
+    val configurationApplication: String,
+    val lineage: PlanningLineageRecord,
+    val clockEpoch: String,
+    val createdMonotonicNanos: Long,
+    val engineeringBudgetNanos: Long,
+    val deadlineMonotonicNanos: Long,
+) {
+    val planningDispatch: Boolean get() = false
+    val executionAuthorized: Boolean get() = false
+    val fuelExecution: String get() = "OFF"
+
+    companion object {
+        const val POLICY_VERSION = "B_FACTORY_MECHANICS_INPUT_V1"
+        const val SCOPE = "SDK_REQUEST_MECHANICS_B_FACTORY_ONLY"
+        const val ORIGIN_RECIPE = "B_ORIGIN_CONSTRUCTOR_RECIPE_V1"
+        const val ZERO_VIAS = "EXPLICIT_EMPTY_MUTABLE_LIST_AT_FUTURE_CALL_ONLY"
+        const val NULL_CSID = "NULL"
+        const val UNAPPLIED_CONFIG = "UNAPPLIED_PROVENANCE_ONLY"
+    }
+}
+
+internal class BFactoryMechanicsInputHandle private constructor(
+    private val ownerToken: Any,
+    private val parentToken: Any,
+    private val profileToken: Any,
+) {
+    fun matches(owner: Any, parent: Any, profile: Any): Boolean =
+        ownerToken === owner && parentToken === parent && profileToken === profile
+
+    companion object {
+        fun issue(owner: Any, parent: Any, profile: Any) =
+            BFactoryMechanicsInputHandle(owner, parent, profile)
+    }
+}
+
+internal data class BFactoryMechanicsInputResult(
+    val status: String,
+    val reason: String? = null,
+    val record: BFactoryMechanicsInput? = null,
+    val handle: BFactoryMechanicsInputHandle? = null,
+) {
+    val planningDispatch: Boolean get() = false
+    val executionAuthorized: Boolean get() = false
+    val fuelExecution: String get() = "OFF"
+
+    fun toSanitizedDiagnostic(): String = buildString {
+        append("B_FACTORY_INPUT_PROFILE")
+        append("\nstatus=").append(status)
+        append("\nreason=").append(reason ?: "NONE")
+        append("\ninput_bound=").append(record != null)
+        append("\nparent_live_lease_valid=false")
+        append("\ncurrently_owned=false")
+        append("\nzero_vias=").append(record?.submittedViasCount == 0)
+        append("\ncsid_policy=").append(record?.csIdPolicy ?: "NONE")
+        append("\nconfig_provenance=").append(record?.configurationApplication ?: "NONE")
+        append("\nsame_context=SAME_CONTEXT_UNPROVEN")
+        append("\natomicity=UNPROVEN")
+        append("\nplanning_dispatch=false")
+        append("\nexecution_authorized=false")
+        append("\nfuel_execution=OFF")
+    }
+}
+
 data class ActiveGuidanceLaunchManifest(
     val goal: ActiveGuidancePoiObservation,
     val orderedStops: List<ActiveGuidancePoiObservation>,
@@ -399,6 +477,18 @@ class ActiveGuidanceObservationState(
 
     private enum class LiveAttemptKind { ISSUE, PREFLIGHT }
 
+    private data class BProfile(
+        val token: Any,
+        val parent: LiveLease,
+        val record: BFactoryMechanicsInput,
+    )
+
+    private data class BProfileAttempt(
+        val token: Any,
+        val parent: LiveLease,
+        val eventSequence: Long,
+    )
+
     private data class LaunchBinding(
         val generation: Long,
         val manifest: ActiveGuidanceLaunchManifest,
@@ -484,6 +574,8 @@ class ActiveGuidanceObservationState(
     private var liveEventSequence = 0L
     private var liveAttempt: LiveAttempt? = null
     private var currentLiveLease: LiveLease? = null
+    private var currentBProfile: BProfile? = null
+    private var bProfileAttempt: BProfileAttempt? = null
     private var liveEventProcessingDepth = 0
     private var liveCounterExhausted = false
     private var lastLiveClockNanos: Long? = null
@@ -622,6 +714,169 @@ class ActiveGuidanceObservationState(
             if (liveAttempt === attempt) liveAttempt = null
         }
     }
+
+    /** Freezes B factory inputs only; never constructs or dispatches an SDK trip. */
+    @Synchronized
+    internal fun issueBFactoryMechanicsInput(
+        parentHandle: LivePlanningInputHandle,
+        presentedParent: LivePlanningInputRecord,
+        readSdk: () -> ActiveGuidanceSdkObservation,
+        profileSeam: (String) -> Unit = {},
+    ): BFactoryMechanicsInputResult {
+        if (liveCounterExhausted || liveEventProcessingDepth != 0 ||
+            liveAttempt != null || bProfileAttempt != null
+        ) return bRejected("OWNER_BUSY_OR_INVALID")
+        val parent = currentLiveLease ?: return bRejected("PARENT_NOT_CURRENT")
+        if (presentedParent !== parent.record ||
+            !parentHandle.matches(liveOwnerToken, parent.token, parent.generation)
+        ) return bRejected("PARENT_NOT_CURRENT")
+        val attempt = BProfileAttempt(Any(), parent, liveEventSequence)
+        bProfileAttempt = attempt
+        try {
+            profileSeam("FIRST_CLOCK")
+            if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
+            val clockA = sampleLiveClock()
+            if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
+            if (!liveClockValid(clockA, parent.record)) {
+                retireExactLiveLease(parent)
+                return bRejected("DEADLINE_OR_CLOCK_INVALID")
+            }
+            profileSeam("PARENT_PREFLIGHT")
+            if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
+            val checked = preflightLivePlanningInputLease(parentHandle, presentedParent, readSdk)
+            if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
+            if (checked.status != "LIVE_INPUT_LEASE_VALID_DIAGNOSTIC_ONLY" ||
+                checked.record !== parent.record
+            ) return bRejected("PARENT_PREFLIGHT_FAILED")
+            profileSeam("INPUT_VALIDATION")
+            if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
+            if (!parent.record.noWaypoint.admitted ||
+                !parent.record.noWaypoint.launchStopsExplicitlyEmpty ||
+                parent.record.noWaypoint.viasCount != 0 ||
+                parent.record.noWaypoint.passedViasCount != 0
+            ) return bRejected("NO_WAYPOINT_REQUIRED")
+            val record = bRecord(parent.record)
+            profileSeam("FINAL_CLOCK")
+            if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
+            val clockB = sampleLiveClock()
+            if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
+            if (clockB.monotonicNanos < clockA.monotonicNanos ||
+                !liveClockValid(clockB, parent.record)
+            ) {
+                retireExactLiveLease(parent)
+                return bRejected("DEADLINE_OR_CLOCK_INVALID")
+            }
+            profileSeam("BEFORE_PUBLICATION")
+            if (!ownsBProfileAttempt(attempt)) return bRejected("ADMISSION_LOST")
+            val profile = BProfile(Any(), parent, record)
+            currentBProfile = profile
+            lastLiveClockNanos = clockB.monotonicNanos
+            return BFactoryMechanicsInputResult(
+                "B_FACTORY_INPUT_ISSUED", record = record,
+                handle = BFactoryMechanicsInputHandle.issue(liveOwnerToken, parent.token, profile.token),
+            )
+        } catch (_: Exception) {
+            if (ownsBProfileAttempt(attempt)) retireExactLiveLease(parent)
+            return bRejected("OPERATION_EXCEPTION")
+        } finally {
+            if (bProfileAttempt === attempt) bProfileAttempt = null
+        }
+    }
+
+    @Synchronized
+    internal fun preflightBFactoryMechanicsInput(
+        handle: BFactoryMechanicsInputHandle,
+        presentedRecord: BFactoryMechanicsInput,
+        parentHandle: LivePlanningInputHandle,
+        presentedParent: LivePlanningInputRecord,
+        readSdk: () -> ActiveGuidanceSdkObservation,
+        profileSeam: (String) -> Unit = {},
+    ): BFactoryMechanicsInputResult {
+        if (liveCounterExhausted || liveEventProcessingDepth != 0 ||
+            liveAttempt != null || bProfileAttempt != null
+        ) return bRejected("OWNER_BUSY_OR_INVALID")
+        val profile = currentBProfile ?: return bRejected("PROFILE_NOT_CURRENT")
+        val parent = profile.parent
+        if (currentLiveLease !== parent || presentedParent !== parent.record ||
+            presentedRecord !== profile.record ||
+            !parentHandle.matches(liveOwnerToken, parent.token, parent.generation) ||
+            !handle.matches(liveOwnerToken, parent.token, profile.token)
+        ) return bRejected("PROFILE_NOT_CURRENT")
+        val attempt = BProfileAttempt(Any(), parent, liveEventSequence)
+        bProfileAttempt = attempt
+        try {
+            profileSeam("FIRST_CLOCK")
+            if (!ownsBProfileAttempt(attempt, profile)) return bRejected("PREFLIGHT_LOST")
+            val clockA = sampleLiveClock()
+            if (!ownsBProfileAttempt(attempt, profile)) return bRejected("PREFLIGHT_LOST")
+            if (!liveClockValid(clockA, parent.record)) {
+                retireExactLiveLease(parent)
+                return bRejected("DEADLINE_OR_CLOCK_INVALID")
+            }
+            profileSeam("PARENT_PREFLIGHT")
+            if (!ownsBProfileAttempt(attempt, profile)) return bRejected("PREFLIGHT_LOST")
+            val checked = preflightLivePlanningInputLease(parentHandle, presentedParent, readSdk)
+            if (!ownsBProfileAttempt(attempt, profile)) return bRejected("PREFLIGHT_LOST")
+            if (checked.status != "LIVE_INPUT_LEASE_VALID_DIAGNOSTIC_ONLY" ||
+                checked.record !== parent.record
+            ) return bRejected("PARENT_PREFLIGHT_FAILED")
+            profileSeam("INPUT_VALIDATION")
+            if (!ownsBProfileAttempt(attempt, profile)) return bRejected("PREFLIGHT_LOST")
+            if (presentedRecord != bRecord(parent.record) ||
+                !parent.record.noWaypoint.admitted ||
+                !parent.record.noWaypoint.launchStopsExplicitlyEmpty ||
+                parent.record.noWaypoint.viasCount != 0 ||
+                parent.record.noWaypoint.passedViasCount != 0
+            ) {
+                retireExactLiveLease(parent)
+                return bRejected("PROFILE_POLICY_INVALID")
+            }
+            profileSeam("FINAL_CLOCK")
+            if (!ownsBProfileAttempt(attempt, profile)) return bRejected("PREFLIGHT_LOST")
+            val clockB = sampleLiveClock()
+            if (!ownsBProfileAttempt(attempt, profile)) return bRejected("PREFLIGHT_LOST")
+            if (clockB.monotonicNanos < clockA.monotonicNanos ||
+                !liveClockValid(clockB, parent.record)
+            ) {
+                retireExactLiveLease(parent)
+                return bRejected("DEADLINE_OR_CLOCK_INVALID")
+            }
+            profileSeam("BEFORE_PUBLICATION")
+            if (!ownsBProfileAttempt(attempt, profile)) return bRejected("PREFLIGHT_LOST")
+            lastLiveClockNanos = clockB.monotonicNanos
+            return BFactoryMechanicsInputResult(
+                "B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY", record = profile.record, handle = handle,
+            )
+        } catch (_: Exception) {
+            if (ownsBProfileAttempt(attempt, profile)) retireExactLiveLease(parent)
+            return bRejected("OPERATION_EXCEPTION")
+        } finally {
+            if (bProfileAttempt === attempt) bProfileAttempt = null
+        }
+    }
+
+    private fun ownsBProfileAttempt(attempt: BProfileAttempt, profile: BProfile? = null): Boolean =
+        !liveCounterExhausted && bProfileAttempt === attempt &&
+            currentLiveLease === attempt.parent && liveEventProcessingDepth == 0 &&
+            liveEventSequence == attempt.eventSequence &&
+            (profile == null || currentBProfile === profile)
+
+    private fun bRecord(parent: LivePlanningInputRecord) = BFactoryMechanicsInput(
+        BFactoryMechanicsInput.POLICY_VERSION, BFactoryMechanicsInput.SCOPE,
+        parent.boundaryPolicyVersion, parent.generation, parent.sdkVersion,
+        parent.origin.copy(), BFactoryMechanicsInput.ORIGIN_RECIPE,
+        parent.destination.copy(projection = parent.destination.projection.copyDeepLive()),
+        0, BFactoryMechanicsInput.ZERO_VIAS, BFactoryMechanicsInput.NULL_CSID,
+        parent.noWaypoint.copy(),
+        parent.configuration.copy(projection = parent.configuration.projection.copyDeepLive()),
+        BFactoryMechanicsInput.UNAPPLIED_CONFIG, parent.lineage.copy(),
+        parent.clockEpoch, parent.createdMonotonicNanos, parent.engineeringBudgetNanos,
+        parent.deadlineMonotonicNanos,
+    )
+
+    private fun bRejected(reason: String) = BFactoryMechanicsInputResult(
+        "B_FACTORY_INPUT_REJECTED", reason = reason,
+    )
 
     @Synchronized
     internal fun beginLiveEvent(reason: String) {
@@ -1298,6 +1553,8 @@ class ActiveGuidanceObservationState(
         liveCounterExhausted = true
         currentLocationCopyTicket = null
         currentLiveLease = null
+        currentBProfile = null
+        bProfileAttempt = null
         liveAttempt = null
         lastLiveClockNanos = null
         continuity = Continuity.LOST
@@ -1321,6 +1578,8 @@ class ActiveGuidanceObservationState(
 
     private fun retireCurrentLiveLease() {
         currentLiveLease = null
+        currentBProfile = null
+        bProfileAttempt = null
         lastLiveClockNanos = null
     }
 

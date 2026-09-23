@@ -752,6 +752,140 @@ class LivePlanningInputLeaseTest {
         assertFalse(text.contains(f.route.toString()))
     }
 
+    private fun issueB(f: Fixture): Pair<LivePlanningInputResult, BFactoryMechanicsInputResult> {
+        val parent = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        assertEquals("LIVE_INPUT_LEASE_ISSUED", parent.status)
+        val b = f.state.issueBFactoryMechanicsInput(parent.handle!!, parent.record!!, f::read)
+        assertEquals("B_FACTORY_INPUT_ISSUED", b.status)
+        return parent to b
+    }
+
+    private fun checkB(f: Fixture, p: LivePlanningInputResult, b: BFactoryMechanicsInputResult) =
+        f.state.preflightBFactoryMechanicsInput(
+            b.handle!!, b.record!!, p.handle!!, p.record!!, f::read,
+        )
+
+    @Test fun bProfileFreezesExactSFreeInputsWithoutDispatch() {
+        val f = activeState()
+        val (p, b) = issueB(f)
+        val record = b.record!!
+        assertEquals("B_FACTORY_MECHANICS_INPUT_V1", record.profilePolicyVersion)
+        assertEquals("SDK_REQUEST_MECHANICS_B_FACTORY_ONLY", record.scope)
+        assertEquals(p.record!!.origin, record.origin)
+        assertEquals(p.record!!.destination, record.destination)
+        assertEquals(p.record!!.configuration, record.configuration)
+        assertEquals(p.record!!.lineage, record.lineage)
+        assertEquals(p.record!!.deadlineMonotonicNanos, record.deadlineMonotonicNanos)
+        assertEquals(p.record!!.clockEpoch, record.clockEpoch)
+        assertEquals(0, record.submittedViasCount)
+        assertEquals("NULL", record.csIdPolicy)
+        assertEquals("UNAPPLIED_PROVENANCE_ONLY", record.configurationApplication)
+        assertEquals("B_ORIGIN_CONSTRUCTOR_RECIPE_V1", record.originConstructorRecipeVersion)
+        assertFalse(b.planningDispatch)
+        assertFalse(b.executionAuthorized)
+        assertEquals("OFF", b.fuelExecution)
+        assertEquals("B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY", checkB(f, p, b).status)
+        val text = b.toSanitizedDiagnostic()
+        assertFalse(text.contains("10.25"))
+        assertFalse(text.contains("goal"))
+        assertTrue(text.contains("currently_owned=false"))
+    }
+
+    @Test fun bProfileRequiresExactParentAndRetainedProfileIdentity() {
+        val a = activeState()
+        val (p, b) = issueB(a)
+        val foreign = activeState()
+        val (other, otherB) = issueB(foreign)
+        assertEquals("B_FACTORY_INPUT_REJECTED", a.state.issueBFactoryMechanicsInput(other.handle!!, other.record!!, a::read).status)
+        assertEquals("B_FACTORY_INPUT_REJECTED", a.state.issueBFactoryMechanicsInput(p.handle!!, p.record!!.copy(), a::read).status)
+        assertEquals("B_FACTORY_INPUT_REJECTED", a.state.preflightBFactoryMechanicsInput(otherB.handle!!, b.record!!, p.handle!!, p.record!!, a::read).status)
+        assertEquals("B_FACTORY_INPUT_REJECTED", a.state.preflightBFactoryMechanicsInput(b.handle!!, b.record!!.copy(), p.handle!!, p.record!!, a::read).status)
+        assertEquals("B_FACTORY_INPUT_REJECTED", a.state.preflightBFactoryMechanicsInput(b.handle!!, b.record!!.copy(scope = "OTHER"), p.handle!!, p.record!!, a::read).status)
+        assertEquals("B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY", checkB(a, p, b).status)
+    }
+
+    @Test fun bProfileEveryObserverEventRetiresEvenIfLocationOrRouteUnchanged() {
+        val events: List<(ActiveGuidanceObservationState) -> Unit> = listOf(
+            { it.onLocation(location) }, { it.onProgress() },
+            { it.onRouteEvent("ROUTE_CHECK_UNCHANGED") },
+            { it.onRouteEvent("ROUTE_CHANGED") },
+            { it.onLifecycleDiscontinuity("ACTIVITY_PAUSE") },
+            { it.onGuidanceEnded() }, { it.onSdkReinitialized() },
+            { it.beginLaunch(goal, emptyList(), ActiveGuidanceRequestedRouteOptions(
+                KNRoutePriority.values().first().toString(), KNRouteAvoidOption.KNRouteAvoidOption_None.value,
+            )) },
+        )
+        events.forEach { event ->
+            val f = activeState()
+            val (p, b) = issueB(f)
+            event(f.state)
+            assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
+        }
+    }
+
+    @Test fun bProfileSupersessionAndNewParentNeverReviveOldHandles() {
+        val f = activeState()
+        val (p, old) = issueB(f)
+        val newer = f.state.issueBFactoryMechanicsInput(p.handle!!, p.record!!, f::read)
+        assertEquals("B_FACTORY_INPUT_ISSUED", newer.status)
+        assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, old).status)
+        assertEquals("B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY", checkB(f, p, newer).status)
+        val renewed = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, newer).status)
+        assertEquals("B_FACTORY_INPUT_ISSUED", f.state.issueBFactoryMechanicsInput(renewed.handle!!, renewed.record!!, f::read).status)
+    }
+
+    @Test fun bProfileReentryAndEventSeamsNeverPublishStaleCandidate() {
+        listOf("FIRST_CLOCK", "PARENT_PREFLIGHT", "INPUT_VALIDATION", "FINAL_CLOCK", "BEFORE_PUBLICATION").forEach { stage ->
+            val f = activeState()
+            val p = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+            val result = f.state.issueBFactoryMechanicsInput(p.handle!!, p.record!!, f::read) { seam ->
+                if (seam == stage) {
+                    assertEquals("B_FACTORY_INPUT_REJECTED", f.state.issueBFactoryMechanicsInput(p.handle!!, p.record!!, f::read).status)
+                    f.state.onRouteEvent("ROUTE_CHECK_UNCHANGED")
+                }
+            }
+            assertEquals("B_FACTORY_INPUT_REJECTED", result.status)
+        }
+    }
+
+    @Test fun bProfilePreflightEventAndReadMismatchRetireOnlyCurrentAuthority() {
+        val f = activeState()
+        val (p, b) = issueB(f)
+        val event = f.state.preflightBFactoryMechanicsInput(
+            b.handle!!, b.record!!, p.handle!!, p.record!!, f::read,
+        ) { if (it == "PARENT_PREFLIGHT") f.state.onProgress() }
+        assertEquals("B_FACTORY_INPUT_REJECTED", event.status)
+        assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
+
+        val changed = activeState()
+        val (parent, profile) = issueB(changed)
+        assertEquals("B_FACTORY_INPUT_REJECTED", changed.state.preflightBFactoryMechanicsInput(
+            profile.handle!!, profile.record!!, parent.handle!!, parent.record!!,
+            { sdk(changed.trip, changed.route, target = value(poi(999, 200))) },
+        ).status)
+        assertEquals("B_FACTORY_INPUT_REJECTED", checkB(changed, parent, profile).status)
+    }
+
+    @Test fun bProfileDeadlineIsInheritedWithoutGraceOrEpochSwap() {
+        listOf(19L, 20L, 21L).forEach { last ->
+            val now = longArrayOf(10L)
+            val f = activeState { PlanningBoundaryClockSample("clock", now[0]++) }
+            val p = f.state.issueLivePlanningInputLease(10, f::read)
+            now[0] = last
+            val result = f.state.issueBFactoryMechanicsInput(p.handle!!, p.record!!, f::read)
+            assertEquals("B_FACTORY_INPUT_REJECTED", result.status)
+        }
+        val now = longArrayOf(10L)
+        val f = activeState { PlanningBoundaryClockSample("clock", now[0]++) }
+        val p = f.state.issueLivePlanningInputLease(10, f::read)
+        val b = f.state.issueBFactoryMechanicsInput(p.handle!!, p.record!!, f::read)
+        assertEquals("B_FACTORY_INPUT_ISSUED", b.status)
+        now[0] = 20L
+        assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
+        assertEquals("B_FACTORY_INPUT_REJECTED", checkB(f, p, b).status)
+    }
+
     companion object {
         private fun testConfiguration(): ActiveGuidanceConfigurationObservation {
             fun <T> value(value: T) = ActiveGuidanceRead.value(value)
