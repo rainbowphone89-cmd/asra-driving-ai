@@ -24,7 +24,13 @@ object SupportedDestinationReconstructor {
     internal fun reconstructWithProjector(
         source: ActiveGuidancePoiObservation,
         projector: (KNPOI) -> ActiveGuidancePoiObservation,
-        stage: (String, KNPOI?) -> Unit = { _, _ -> },
+    ): SupportedDestinationReconstructionResult =
+        reconstructWithStages(source, projector, { _, _ -> })
+
+    private fun reconstructWithStages(
+        source: ActiveGuidancePoiObservation,
+        projector: (KNPOI) -> ActiveGuidancePoiObservation,
+        stage: (String, KNPOI?) -> Unit,
     ): SupportedDestinationReconstructionResult {
         val x = source.katecX.requiredValue()
             ?: return rejected("KATEC_X_NOT_VALUE")
@@ -102,7 +108,7 @@ object SupportedDestinationReconstructor {
         source: ActiveGuidancePoiObservation,
         stage: (String, KNPOI?) -> Unit,
     ): SupportedDestinationReconstructionResult =
-        reconstructWithProjector(source, ::projectSupportedFields, stage)
+        reconstructWithStages(source, ::projectSupportedFields, stage)
 
     private fun rejected(reason: String) = SupportedDestinationReconstructionResult(
         status = "REJECTED",
