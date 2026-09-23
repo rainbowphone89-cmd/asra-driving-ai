@@ -13,6 +13,9 @@ import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class LivePlanningInputLeaseTest {
     private fun <T> value(value: T) = ActiveGuidanceRead.value(value)
@@ -146,6 +149,47 @@ class LivePlanningInputLeaseTest {
         assertTrue(state.onGuidanceStarted(trip, value(goal), value(emptyList()), configuration()))
         state.onLocation(location)
         return Fixture(state, trip, route)
+    }
+
+    private fun assertNoFreshOrigin(f: Fixture) {
+        assertEquals(
+            "LIVE_INPUT_LEASE_REJECTED",
+            f.state.issueLivePlanningInputLease(1_000_000_000L, f::read).status,
+        )
+    }
+
+    private fun delayedCopy(
+        f: Fixture,
+        bridge: ActiveGuidanceReadOnlyCallbackBridge,
+        afterEntry: () -> Unit,
+        throws: Boolean = false,
+    ) {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val failure = AtomicReference<Throwable?>()
+        val outer = Thread {
+            try {
+                bridge.locationEvent({
+                    entered.countDown()
+                    check(release.await(5, TimeUnit.SECONDS))
+                    if (throws) throw IllegalStateException("stale copy failure")
+                    location.copy(primaryKatecX = value(99.0))
+                }) { }
+            } catch (error: Throwable) {
+                failure.set(error)
+            }
+        }
+        outer.start()
+        try {
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            afterEntry()
+        } finally {
+            release.countDown()
+            outer.join(5_000)
+        }
+        assertFalse("copy thread did not finish", outer.isAlive)
+        assertNull(failure.get())
+        assertFalse(f.state.liveEventProcessingForTest())
     }
 
     @Test fun validLiveLineageIssuesAndPreflightsOnlyPrivateInputLease() {
@@ -372,6 +416,182 @@ class LivePlanningInputLeaseTest {
             "LIVE_INPUT_LEASE_REJECTED",
             f.state.preflightLivePlanningInputLease(issued.handle!!, issued.record!!, f::read).status,
         )
+        assertNoFreshOrigin(f)
+    }
+
+    @Test fun failedCopyWithoutOldLeaseCannotReusePerfectCachedOrigin() {
+        for (forwardThrows in listOf(false, true)) {
+            val f = activeState()
+            var forwards = 0
+            try {
+                ActiveGuidanceReadOnlyCallbackBridge(f.state).locationEvent(
+                    { throw IllegalStateException("copy failed") },
+                    {
+                        forwards++
+                        if (forwardThrows) throw IllegalStateException("forward failed")
+                    },
+                )
+            } catch (_: IllegalStateException) {
+                assertTrue(forwardThrows)
+            }
+            assertEquals(1, forwards)
+            assertFalse(f.state.liveEventProcessingForTest())
+            assertNoFreshOrigin(f)
+        }
+    }
+
+    @Test fun locationCopyAndForwardReentryCannotIssueOrPreflight() {
+        val f = activeState()
+        val old = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        var forwards = 0
+        val assertBlocked = {
+            assertEquals(
+                "EVENT_PROCESSING",
+                f.state.issueLivePlanningInputLease(1_000_000_000L, f::read).reason,
+            )
+            assertEquals(
+                "LIVE_INPUT_LEASE_REJECTED",
+                f.state.preflightLivePlanningInputLease(old.handle!!, old.record!!, f::read).status,
+            )
+        }
+        ActiveGuidanceReadOnlyCallbackBridge(f.state).locationEvent(
+            { assertBlocked(); location },
+            { forwards++; assertBlocked() },
+        )
+        assertEquals(1, forwards)
+        assertFalse(f.state.liveEventProcessingForTest())
+        assertEquals("LIVE_INPUT_LEASE_ISSUED", f.state.issueLivePlanningInputLease(1_000_000_000L, f::read).status)
+    }
+
+    @Test fun validEqualCoordinateRecoveryIssuesOnlyNewLease() {
+        val f = activeState()
+        val old = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        val bridge = ActiveGuidanceReadOnlyCallbackBridge(f.state)
+        bridge.locationEvent({ throw IllegalStateException("copy") }) { }
+        assertNoFreshOrigin(f)
+        var forwards = 0
+        bridge.locationEvent({ location }) { forwards++ }
+        assertEquals(1, forwards)
+        val renewed = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        assertEquals("LIVE_INPUT_LEASE_ISSUED", renewed.status)
+        assertEquals(10.25, renewed.record!!.origin.sourceX, 0.0)
+        assertEquals("LIVE_INPUT_LEASE_REJECTED", f.state.preflightLivePlanningInputLease(old.handle!!, old.record!!, f::read).status)
+    }
+
+    @Test fun nestedNewerLocationWinsOverDelayedOuterCopy() {
+        val f = activeState()
+        val bridge = ActiveGuidanceReadOnlyCallbackBridge(f.state)
+        delayedCopy(f, bridge, {
+            bridge.locationEvent({ location.copy(primaryKatecX = value(42.0)) }) { }
+            assertEquals("EVENT_PROCESSING", f.state.issueLivePlanningInputLease(1_000_000_000L, f::read).reason)
+        })
+        val renewed = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        assertEquals("LIVE_INPUT_LEASE_ISSUED", renewed.status)
+        assertEquals(42.0, renewed.record!!.origin.sourceX, 0.0)
+    }
+
+    @Test fun nestedFailedLocationLeavesOriginAbsentDespiteOuterSuccess() {
+        val f = activeState()
+        val bridge = ActiveGuidanceReadOnlyCallbackBridge(f.state)
+        delayedCopy(f, bridge, {
+            bridge.locationEvent({ throw IllegalStateException("inner failure") }) { }
+        })
+        assertNoFreshOrigin(f)
+    }
+
+    @Test fun delayedCopyCannotUndoRouteChecksOrProgress() {
+        val events: List<(ActiveGuidanceReadOnlyCallbackBridge) -> Unit> = listOf(
+            { it.routeEvent("ROUTE_CHANGED") { } },
+            { it.routeEvent("ROUTE_CHECK_UNCHANGED") { } },
+            { it.progressEvent { } },
+        )
+        for (event in events) {
+            val f = activeState()
+            val bridge = ActiveGuidanceReadOnlyCallbackBridge(f.state)
+            delayedCopy(f, bridge, { event(bridge) })
+            assertNoFreshOrigin(f)
+        }
+    }
+
+    @Test fun delayedCopyCannotCrossLifecycleStopResetOrLaunch() {
+        val events: List<(ActiveGuidanceObservationState) -> Unit> = listOf(
+            { it.onLifecycleDiscontinuity("ACTIVITY_PAUSE") },
+            { it.onGuidanceEnded() },
+            { it.onSdkReinitialized() },
+            {
+                it.beginLaunch(
+                    goal, emptyList(),
+                    ActiveGuidanceRequestedRouteOptions(
+                        KNRoutePriority.values().first().toString(),
+                        KNRouteAvoidOption.KNRouteAvoidOption_None.value,
+                    ),
+                )
+            },
+        )
+        for (event in events) {
+            val f = activeState()
+            delayedCopy(f, ActiveGuidanceReadOnlyCallbackBridge(f.state), { event(f.state) })
+            assertNoFreshOrigin(f)
+        }
+    }
+
+    @Test fun staleOuterFailureCannotClearNewerAcceptedLocation() {
+        val f = activeState()
+        val bridge = ActiveGuidanceReadOnlyCallbackBridge(f.state)
+        delayedCopy(f, bridge, {
+            bridge.locationEvent({ location.copy(primaryKatecX = value(43.0)) }) { }
+            // Outer is still processing, so no new lease is eligible yet.
+            assertEquals("EVENT_PROCESSING", f.state.issueLivePlanningInputLease(1_000_000_000L, f::read).reason)
+        }, throws = true)
+        val issued = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        assertEquals("LIVE_INPUT_LEASE_ISSUED", issued.status)
+        assertEquals(43.0, issued.record!!.origin.sourceX, 0.0)
+        assertEquals("LIVE_INPUT_LEASE_VALID_DIAGNOSTIC_ONLY", f.state.preflightLivePlanningInputLease(issued.handle!!, issued.record!!, f::read).status)
+    }
+
+    @Test fun invalidCopiedOriginNeverRepublishesOldOrPartialCoordinates() {
+        val variants = listOf(
+            location.copy(primaryRoutePresent = false),
+            location.copy(primaryKatecX = sdkNull()),
+            location.copy(primaryKatecY = readError()),
+            location.copy(primaryKatecX = value(Double.NaN)),
+            location.copy(primaryKatecY = value(Double.POSITIVE_INFINITY)),
+            location.copy(primaryKatecX = value(Int.MAX_VALUE.toDouble() + 1.0)),
+        )
+        for (bad in variants) {
+            val f = activeState()
+            ActiveGuidanceReadOnlyCallbackBridge(f.state).locationEvent({ bad }) { }
+            assertNoFreshOrigin(f)
+        }
+    }
+
+    @Test fun forwardingFailureAfterValidCopyDoesNotReviveOldLease() {
+        val f = activeState()
+        val old = f.state.issueLivePlanningInputLease(1_000_000_000L, f::read)
+        var forwards = 0
+        try {
+            ActiveGuidanceReadOnlyCallbackBridge(f.state).locationEvent({ location }) {
+                forwards++
+                throw IllegalStateException("forward failed")
+            }
+        } catch (_: IllegalStateException) { }
+        assertEquals(1, forwards)
+        assertFalse(f.state.liveEventProcessingForTest())
+        assertEquals("LIVE_INPUT_LEASE_REJECTED", f.state.preflightLivePlanningInputLease(old.handle!!, old.record!!, f::read).status)
+        assertEquals("LIVE_INPUT_LEASE_ISSUED", f.state.issueLivePlanningInputLease(1_000_000_000L, f::read).status)
+    }
+
+    @Test fun locationEventTicketExhaustionCannotRepublishOriginOrLeaveGateOpen() {
+        val f = activeState()
+        f.state.seedLiveCountersForTest(eventGeneration = Long.MAX_VALUE - 1L)
+        var forwards = 0
+        ActiveGuidanceReadOnlyCallbackBridge(f.state).locationEvent({ location }) {
+            forwards++
+            assertTrue(f.state.liveEventProcessingForTest())
+        }
+        assertEquals(1, forwards)
+        assertFalse(f.state.liveEventProcessingForTest())
+        assertEquals("COUNTER_EXHAUSTED", f.state.issueLivePlanningInputLease(1_000_000_000L, f::read).reason)
     }
 
     @Test fun forwardFailureLeavesLeaseDeadAndClosesEventProcessing() {

@@ -421,6 +421,16 @@ class ActiveGuidanceObservationState(
         val record: LivePlanningInputRecord,
     )
 
+    /** Private ownership of one in-progress location callback's copied origin. */
+    private class LocationCopyTicket(
+        val owner: Any,
+        val event: Long,
+        val lineage: ActiveGuidanceObservationHeader,
+    ) {
+        fun matches(owner: Any, event: Long, lineage: ActiveGuidanceObservationHeader): Boolean =
+            this.owner === owner && this.event == event && this.lineage == lineage
+    }
+
     private data class FrozenLiveObservation(
         val header: ActiveGuidanceObservationHeader,
         val continuityState: String,
@@ -477,6 +487,7 @@ class ActiveGuidanceObservationState(
     private var liveEventProcessingDepth = 0
     private var liveCounterExhausted = false
     private var lastLiveClockNanos: Long? = null
+    private var currentLocationCopyTicket: LocationCopyTicket? = null
 
     val observerMutationCalls: Int
         get() = 0
@@ -614,11 +625,59 @@ class ActiveGuidanceObservationState(
 
     @Synchronized
     internal fun beginLiveEvent(reason: String) {
+        // Balance every entry in finally, including terminal counter exhaustion.
+        liveEventProcessingDepth += 1
+        currentLocationCopyTicket = null
+        if (liveCounterExhausted) return
         if (!advanceLiveEventSequence()) return
         retireCurrentLiveLease()
         liveAttempt = null
-        liveEventProcessingDepth += 1
         invalidate(reason)
+    }
+
+    @Synchronized
+    internal fun beginLocationCopyEvent(): Any? {
+        beginLiveEvent("LOCATION_UPDATE")
+        // A failed or interrupted copy must not leave pre-event O eligible for a NEW lease.
+        latestLocation = null
+        lastEnvelope = null
+        if (liveCounterExhausted) return null
+        return LocationCopyTicket(liveOwnerToken, liveEventSequence, header()).also {
+            currentLocationCopyTicket = it
+        }
+    }
+
+    @Synchronized
+    internal fun completeLocationCopyEvent(
+        ticket: Any?,
+        observation: ActiveGuidanceLocationObservation,
+    ): Boolean {
+        val owned = ticket as? LocationCopyTicket ?: return false
+        if (currentLocationCopyTicket !== owned || liveCounterExhausted ||
+            liveEventProcessingDepth == 0 ||
+            !owned.matches(liveOwnerToken, liveEventSequence, header()) ||
+            continuity != Continuity.BOUND || boundGuidance == null
+        ) return false
+        // Consume the exact ticket before updating the observer. Direct onLocation remains
+        // a completed-observation seam; it cannot be called with a stale bridge ticket.
+        currentLocationCopyTicket = null
+        if (!observation.primaryRoutePresent ||
+            PrimaryRouteOriginConverter.convert(
+                observation.primaryKatecX, observation.primaryKatecY,
+            ).admission == null
+        ) {
+            locationSequence = advanceCounter(locationSequence) ?: return false
+            invalidate("LOCATION_ORIGIN_UNAVAILABLE")
+            return false
+        }
+        onLocation(observation)
+        return !liveCounterExhausted
+    }
+
+    @Synchronized
+    internal fun endLocationCopyEvent(ticket: Any?) {
+        if (currentLocationCopyTicket === ticket) currentLocationCopyTicket = null
+        endLiveEvent()
     }
 
     @Synchronized
@@ -1237,6 +1296,7 @@ class ActiveGuidanceObservationState(
 
     private fun failLiveCounters(reason: String): LivePlanningInputResult {
         liveCounterExhausted = true
+        currentLocationCopyTicket = null
         currentLiveLease = null
         liveAttempt = null
         lastLiveClockNanos = null
@@ -1253,6 +1313,7 @@ class ActiveGuidanceObservationState(
     }
 
     private fun invalidateLiveAuthority() {
+        currentLocationCopyTicket = null
         if (!advanceLiveEventSequence()) return
         retireCurrentLiveLease()
         liveAttempt = null
@@ -1411,16 +1472,17 @@ class ActiveGuidanceReadOnlyCallbackBridge(
         copyObservation: () -> ActiveGuidanceLocationObservation,
         forward: () -> Unit,
     ) {
-        state.beginLiveEvent("LOCATION_UPDATE")
+        val ticket = state.beginLocationCopyEvent()
         try {
             try {
-                state.onLocation(copyObservation())
+                val observation = copyObservation()
+                state.completeLocationCopyEvent(ticket, observation)
             } catch (_: Exception) {
-                // Authority was retired at entry; ordinary forwarding still runs.
+                // Entry already retired O and the old lease; forwarding still runs.
             }
             forward()
         } finally {
-            state.endLiveEvent()
+            state.endLocationCopyEvent(ticket)
         }
     }
 
