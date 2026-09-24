@@ -61,7 +61,7 @@ internal class BOnlyRealFactoryBridge private constructor(
                 override fun scheduleDrain(handle: BOnlyRealOperationHandle) =
                     handler.post { owner.drainBOnlyRealOperation(handle) }
                 override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long) =
-                    handler.postDelayed({ owner.drainBOnlyRealOperation(handle) }, delayMillis)
+                    handler.postDelayed({ owner.drainBOnlyRealTimeout(handle) }, delayMillis)
             }
             return BOnlyRealFactoryBridge(
                 owner, BOnlyExperimentGate.dormantProduction(),

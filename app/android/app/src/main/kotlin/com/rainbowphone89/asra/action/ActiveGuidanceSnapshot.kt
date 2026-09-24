@@ -483,6 +483,8 @@ class ActiveGuidanceObservationState private constructor(
     ) : this(processEpoch, monotonicNanos, liveClock, {})
 
     companion object {
+        private const val MAX_REAL_TIMEOUT_REARMS = 8
+
         /** Internal source-level test seam; never forwarded by a production caller. */
         internal fun withPreReservationCasHookForTest(
             processEpoch: String,
@@ -531,11 +533,16 @@ class ActiveGuidanceObservationState private constructor(
         val readiness: BOnlySdkReadiness,
         val binding: BOnlyExperimentBinding,
         val gate: BOnlyExperimentGate,
+        val timing: BOnlyRealTiming,
         val handle: BOnlyRealOperationHandle = BOnlyRealOperationHandle.issue(token),
         val handoff: BOnlyScheduledCallbackHandoff = BOnlyScheduledCallbackHandoff(),
         val phase: BOnlyOperationPhase = BOnlyOperationPhase(),
         val comparator: AtomicReference<Any?> = AtomicReference(parent.tripReference),
         var reason: String? = null,
+        var timeoutTicket: BOnlyRealOperationHandle? = handle,
+        var timeoutScheduling: Boolean = false,
+        var timeoutDeferred: Boolean = false,
+        var timeoutRearms: Int = 0,
     ) {
         fun retire() {
             phase.invalidate()
@@ -1184,16 +1191,24 @@ class ActiveGuidanceObservationState private constructor(
         )) return realRejected("FINAL_PREFLIGHT_REJECTED")
 
         val operation = BRealOperation(Any(), profile, parent, capturedEventSequence,
-            readiness, binding, gate)
+            readiness, binding, gate, timing)
         currentBRealOperation = operation
         consumedBProfile = profile
         realOperationTurn = operation
         try {
             val delayNanos = profile.record.deadlineMonotonicNanos -
                 (lastLiveClockNanos ?: profile.record.createdMonotonicNanos)
-            if (delayNanos <= 0 || !timing.scheduleTimeout(
-                operation.handle, (delayNanos / 1_000_000L).coerceAtLeast(1L),
-            )) {
+            if (delayNanos <= 0) {
+                failRealOperation(operation, "TIMEOUT_SCHEDULING_FAILED")
+                return realResult(operation)
+            }
+            operation.timeoutScheduling = true
+            val timeoutPosted = try {
+                timing.scheduleTimeout(operation.handle, ceilTimeoutMillis(delayNanos))
+            } finally {
+                operation.timeoutScheduling = false
+            }
+            if (!timeoutPosted) {
                 failRealOperation(operation, "TIMEOUT_SCHEDULING_FAILED")
                 return realResult(operation)
             }
@@ -1249,6 +1264,8 @@ class ActiveGuidanceObservationState private constructor(
                 if (ownsRealOperation(operation)) {
                     operation.phase.returned()
                     reconcileRealOperation(operation)
+                    if (ownsRealOperation(operation) && operation.timeoutDeferred)
+                        finishDeferredRealTimeout(operation)
                 }
             } catch (_: Exception) {
                 if (ownsRealOperation(operation))
@@ -1263,6 +1280,96 @@ class ActiveGuidanceObservationState private constructor(
             if (realOperationTurn === operation) realOperationTurn = null
         }
     }
+
+    /** Timeout tickets are one-use, separate from ordinary callback drains. */
+    @Synchronized
+    internal fun drainBOnlyRealTimeout(ticket: BOnlyRealOperationHandle): BOnlyRealOperationResult {
+        val operation = currentBRealOperation ?: return realRejected("STALE_OPERATION")
+        if (operation.timeoutTicket !== ticket || !ownsRealOperation(operation))
+            return realRejected("STALE_OPERATION")
+        if (operation.phase.state == "COMPLETE" || operation.phase.state == "FAILED" ||
+            operation.phase.state == "INVALIDATED"
+        ) return realResult(operation)
+        // Claim this generation before any reentrant clock or scheduler can deliver it again.
+        operation.timeoutTicket = null
+        if (operation.timeoutScheduling || realOperationTurn != null ||
+            operation.phase.state == "ISSUING"
+        ) {
+            operation.timeoutDeferred = true
+            return realRejected("OPERATION_IN_FLIGHT")
+        }
+        realOperationTurn = operation
+        try {
+            finishDeferredRealTimeout(operation)
+        } finally {
+            if (realOperationTurn === operation) realOperationTurn = null
+        }
+        return realResult(operation)
+    }
+
+    private fun finishDeferredRealTimeout(operation: BRealOperation) {
+        if (!ownsRealOperation(operation) ||
+            (operation.phase.state != "AWAITING_CALLBACK" &&
+                operation.phase.state != "INSTALLED")
+        ) return
+        operation.timeoutDeferred = false
+        // The ordinary reconciliation can complete a valid SCHEDULED callback first.
+        // An exact deadline/invalid clock fails before any rearm.
+        if (operation.phase.state == "INSTALLED") terminalizeAbandonedRealOperation(operation)
+        else reconcileRealOperation(operation)
+        if (!ownsRealOperation(operation) ||
+            operation.phase.state != "AWAITING_CALLBACK" ||
+            operation.timeoutTicket != null
+        ) return
+        try {
+            val now = sampleLiveClock()
+            if (!ownsRealOperation(operation)) return
+            if (!liveClockValid(now, operation.parent.record) ||
+                now.monotonicNanos < (lastLiveClockNanos ?:
+                    operation.profile.record.createdMonotonicNanos)
+            ) {
+                failRealOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
+                return
+            }
+            lastLiveClockNanos = now.monotonicNanos
+            val remaining = operation.parent.record.deadlineMonotonicNanos - now.monotonicNanos
+            if (remaining <= 0L) {
+                failRealOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
+                return
+            }
+            if (operation.timeoutRearms >= MAX_REAL_TIMEOUT_REARMS) {
+                failRealOperation(operation, "TIMEOUT_REARM_FAILED")
+                return
+            }
+            operation.timeoutRearms++
+            val nextTicket = BOnlyRealOperationHandle.issue(Any())
+            operation.timeoutTicket = nextTicket
+            operation.timeoutScheduling = true
+            val posted = try {
+                operation.timing.scheduleTimeout(nextTicket, ceilTimeoutMillis(remaining))
+            } catch (_: Exception) {
+                false
+            } finally {
+                operation.timeoutScheduling = false
+            }
+            // The scheduler may reenter and consume this ticket before returning.
+            if (!ownsRealOperation(operation)) return
+            if (!posted || operation.timeoutTicket !== nextTicket ||
+                operation.timeoutDeferred
+            ) {
+                operation.timeoutTicket = null
+                operation.timeoutDeferred = false
+                failRealOperation(operation, "TIMEOUT_REARM_FAILED")
+            }
+        } catch (_: Exception) {
+            if (ownsRealOperation(operation))
+                failRealOperation(operation, "CLOCK_OR_OPERATION_EXCEPTION", retireParent = true)
+        }
+    }
+
+    private fun ceilTimeoutMillis(positiveNanos: Long): Long =
+        positiveNanos / 1_000_000L +
+            if (positiveNanos % 1_000_000L == 0L) 0L else 1L
 
     /** Only an opaque token is ever posted; callback ingress never waits for this monitor. */
     @Synchronized
@@ -1280,10 +1387,19 @@ class ActiveGuidanceObservationState private constructor(
             if (operation.phase.state == "INSTALLED")
                 terminalizeAbandonedRealOperation(operation)
             else reconcileRealOperation(operation)
-            return realResult(operation)
         } finally {
             if (realOperationTurn === operation) realOperationTurn = null
         }
+        // A timeout serviced inside this callback owner turn consumed its ticket.
+        if (ownsRealOperation(operation) && operation.timeoutDeferred) {
+            realOperationTurn = operation
+            try {
+                finishDeferredRealTimeout(operation)
+            } finally {
+                if (realOperationTurn === operation) realOperationTurn = null
+            }
+        }
+        return realResult(operation)
     }
 
     /** An INSTALLED turn with no active start owner turn cannot resume invocation. */
