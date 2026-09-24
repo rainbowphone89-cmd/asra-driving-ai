@@ -1162,25 +1162,28 @@ class ActiveGuidanceObservationState private constructor(
         ) return realRejected("OWNER_OR_READINESS_INVALID")
         val profile = currentBProfile ?: return realRejected("PROFILE_NOT_CURRENT")
         val parent = profile.parent
-        if (currentLiveLease !== parent || presentedProfile !== profile.record ||
-            presentedParent !== parent.record ||
-            !profileHandle.matches(liveOwnerToken, parent.token, profile.token) ||
-            !parentHandle.matches(liveOwnerToken, parent.token, parent.generation) ||
-            binding.owner !== this || binding.profile !== profile.record ||
-            binding.readiness !== readiness ||
-            consumedBProfile === profile || currentBOperation != null ||
-            currentBRealOperation != null
-        ) return realRejected("PROFILE_NOT_CURRENT")
+        val capturedEventSequence = liveEventSequence
+        if (!ownsUnconsumedRealProfile(
+            profile, parent, capturedEventSequence, profileHandle, presentedProfile,
+            parentHandle, presentedParent, readiness, binding,
+        )) return realRejected("PROFILE_NOT_CURRENT")
         val checked = preflightBFactoryMechanicsInput(
             profileHandle, presentedProfile, parentHandle, presentedParent, readSdk,
         )
         if (checked.status != "B_FACTORY_INPUT_VALID_DIAGNOSTIC_ONLY" ||
-            checked.record !== profile.record || currentBProfile !== profile ||
-            currentLiveLease !== parent || consumedBProfile === profile ||
-            !readiness.isCurrent(this) || !timing.onMain()
+            checked.record !== profile.record || !readiness.isCurrent(this)
         ) return realRejected("FINAL_PREFLIGHT_REJECTED")
+        val finalContext = try { timing.onMain() } catch (_: Exception) {
+            return realRejected("FINAL_PREFLIGHT_REJECTED")
+        }
+        // The context predicate can reenter this owner and retire or replace the profile.
+        // No external seam may run between this exact check and installation.
+        if (!finalContext || !ownsUnconsumedRealProfile(
+            profile, parent, capturedEventSequence, profileHandle, presentedProfile,
+            parentHandle, presentedParent, readiness, binding,
+        )) return realRejected("FINAL_PREFLIGHT_REJECTED")
 
-        val operation = BRealOperation(Any(), profile, parent, liveEventSequence,
+        val operation = BRealOperation(Any(), profile, parent, capturedEventSequence,
             readiness, binding, gate)
         currentBRealOperation = operation
         consumedBProfile = profile
@@ -1205,7 +1208,11 @@ class ActiveGuidanceObservationState private constructor(
             }
             lastLiveClockNanos = now.monotonicNanos
             if (!ownsRealOperation(operation)) return realResult(operation)
-            if (!timing.onMain() || !readiness.isCurrent(this)) {
+            val contextApproved = timing.onMain()
+            val readinessCurrent = contextApproved && readiness.isCurrent(this)
+            // A context predicate may retire this operation and issue a new profile.
+            if (!ownsRealOperation(operation)) return realResult(operation)
+            if (!readinessCurrent) {
                 failRealOperation(operation, "PRE_CONSUME_READINESS_OR_CONTEXT_INVALID")
                 return realResult(operation)
             }
@@ -1357,6 +1364,31 @@ class ActiveGuidanceObservationState private constructor(
                 failRealOperation(operation, "CALLBACK_OR_CLOCK_EXCEPTION", retireParent = true)
         }
     }
+
+    private fun ownsUnconsumedRealProfile(
+        profile: BProfile,
+        parent: LiveLease,
+        eventSequence: Long,
+        profileHandle: BFactoryMechanicsInputHandle,
+        presentedProfile: BFactoryMechanicsInput,
+        parentHandle: LivePlanningInputHandle,
+        presentedParent: LivePlanningInputRecord,
+        readiness: BOnlySdkReadiness,
+        binding: BOnlyExperimentBinding,
+    ): Boolean =
+        currentBProfile === profile && profile.parent === parent &&
+            currentLiveLease === parent &&
+            profile.record.deadlineMonotonicNanos == parent.record.deadlineMonotonicNanos &&
+            presentedProfile === profile.record && presentedParent === parent.record &&
+            profileHandle.matches(liveOwnerToken, parent.token, profile.token) &&
+            parentHandle.matches(liveOwnerToken, parent.token, parent.generation) &&
+            binding.owner === this && binding.profile === profile.record &&
+            binding.readiness === readiness && consumedBProfile !== profile &&
+            currentBOperation == null && currentBRealOperation == null &&
+            realOperationTurn == null && bOperationTurn == null &&
+            liveAttempt == null && bProfileAttempt == null &&
+            liveEventSequence == eventSequence && liveEventProcessingDepth == 0 &&
+            !liveCounterExhausted
 
     private fun ownsRealOperation(operation: BRealOperation): Boolean =
         currentBRealOperation === operation && consumedBProfile === operation.profile &&
