@@ -25,12 +25,12 @@ object SupportedDestinationReconstructor {
         source: ActiveGuidancePoiObservation,
         projector: (KNPOI) -> ActiveGuidancePoiObservation,
     ): SupportedDestinationReconstructionResult =
-        reconstructWithStages(source, projector, { _, _ -> })
+        reconstructWithStages(source, projector, {})
 
     private fun reconstructWithStages(
         source: ActiveGuidancePoiObservation,
         projector: (KNPOI) -> ActiveGuidancePoiObservation,
-        stage: (String, KNPOI?) -> Unit,
+        stage: (String) -> Unit,
     ): SupportedDestinationReconstructionResult {
         val x = source.katecX.requiredValue()
             ?: return rejected("KATEC_X_NOT_VALUE")
@@ -62,7 +62,7 @@ object SupportedDestinationReconstructor {
         ) ?: return rejected("DESTINATION_TYPE_UNMAPPED_OR_AMBIGUOUS")
 
         val reconstructed = try {
-            stage("D_CONSTRUCTION", null)
+            stage("D_CONSTRUCTION")
             KNPOI(
                 DIAGNOSTIC_NAME,
                 x,
@@ -82,7 +82,7 @@ object SupportedDestinationReconstructor {
         }
 
         val roundTrip = try {
-            stage("D_READBACK", reconstructed)
+            stage("D_READBACK")
             projector(reconstructed)
         } catch (_: Throwable) {
             return SupportedDestinationReconstructionResult(
@@ -106,9 +106,15 @@ object SupportedDestinationReconstructor {
     /** Shares the exact supported constructor and projector with the ordinary reconstruction. */
     internal fun reconstructForAdapter(
         source: ActiveGuidancePoiObservation,
-        stage: (String, KNPOI?) -> Unit,
+        stage: (String) -> Unit,
+        fault: BOnlyGraphProjectionFaultForTest,
     ): SupportedDestinationReconstructionResult =
-        reconstructWithStages(source, ::projectSupportedFields, stage)
+        reconstructWithStages(source, { poi ->
+            val observed = projectSupportedFields(poi)
+            if (fault == BOnlyGraphProjectionFaultForTest.DESTINATION_LINK_FILTER_MISMATCH) {
+                observed.copy(linkFilterType = ActiveGuidanceRead.readError<String>())
+            } else observed
+        }, stage)
 
     private fun rejected(reason: String) = SupportedDestinationReconstructionResult(
         status = "REJECTED",

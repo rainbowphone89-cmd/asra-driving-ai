@@ -103,14 +103,15 @@ class BOnlyDisabledAdapterTest {
     private fun run(
         a: Authority,
         port: BOnlyFakeFactoryPort,
-        stage: (String, KNPOI?) -> Unit = { _, _ -> },
+        stage: (String) -> Unit = {},
+        fault: BOnlyGraphProjectionFaultForTest = BOnlyGraphProjectionFaultForTest.NONE,
         profile: BFactoryMechanicsInput = a.profile.record!!,
         parent: LivePlanningInputRecord = a.parent.record!!,
         profileHandle: BFactoryMechanicsInputHandle = a.profile.handle!!,
         parentHandle: LivePlanningInputHandle = a.parent.handle!!,
         readSdk: () -> ActiveGuidanceSdkObservation = a.fixture::read,
     ): BOnlyDisabledAdapterResult =
-        BOnlyDisabledAdapter.withGraphStageForTest(a.fixture.state, port, stage)
+        BOnlyDisabledAdapter.withGraphStageForTest(a.fixture.state, port, stage, fault)
             .attempt(profileHandle, profile, parentHandle, parent, readSdk)
 
     private inner class Authority(
@@ -154,7 +155,7 @@ class BOnlyDisabledAdapterTest {
             graph.vias.clear() // mutable, exclusively owned list
             assertNull(graph.csId)
             assertEquals(BOnlyFakeCallbackDisposition.RESERVED, completion(good))
-        }, { stage, _ -> seen.add(stage) })
+        }, { stage -> seen.add(stage) })
         assertEquals(listOf("O_CONSTRUCTION", "O_READBACK", "D_CONSTRUCTION",
             "D_READBACK", "VIAS_CREATION", "BEFORE_FINAL_PREFLIGHT"), seen)
         assertEquals("B_DISABLED_ADAPTER_FAKE_COMPLETE_DIAGNOSTIC_ONLY", result.status)
@@ -213,7 +214,7 @@ class BOnlyDisabledAdapterTest {
             val seen = arrayListOf<BOnlyPreparedGraph>()
             val result = run(a, BOnlyFakeFactoryPort { graph, _ ->
                 seen.add(graph); calls.incrementAndGet()
-            }, { stage, _ -> if (stage == target) a.fixture.state.onProgress() })
+            }, { stage -> if (stage == target) a.fixture.state.onProgress() })
             assertEquals(target, "B_DISABLED_ADAPTER_REJECTED", result.status)
             assertEquals(0, calls.get())
             assertTrue(seen.isEmpty())
@@ -226,7 +227,7 @@ class BOnlyDisabledAdapterTest {
             val calls = AtomicInteger()
             var replacement: Authority? = null
             val old = run(a, BOnlyFakeFactoryPort { _, _ -> calls.incrementAndGet() },
-                { stage, _ -> if (stage == "D_READBACK") {
+                { stage -> if (stage == "D_READBACK") {
                     replacement = if (replaceParent) a.fixture.authority() else {
                         val p = a.fixture.state.issueBFactoryMechanicsInput(
                             a.parent.handle!!, a.parent.record!!, a.fixture::read)
@@ -250,7 +251,7 @@ class BOnlyDisabledAdapterTest {
             val a = Fixture().authority()
             val calls = AtomicInteger()
             val failed = run(a, BOnlyFakeFactoryPort { _, _ -> calls.incrementAndGet() },
-                { stage, _ -> if (stage == stageName) throw IllegalStateException("secret") })
+                { stage -> if (stage == stageName) throw IllegalStateException("secret") })
             assertEquals("B_DISABLED_ADAPTER_REJECTED", failed.status)
             assertEquals(0, calls.get())
             assertFalse(failed.toString().contains("secret"))
@@ -262,17 +263,70 @@ class BOnlyDisabledAdapterTest {
     }
 
     @Test fun originAndDestinationProjectionMismatchRejectBeforePort() {
-        for (target in listOf("O_READBACK", "D_READBACK")) {
+        for (fault in listOf(
+            BOnlyGraphProjectionFaultForTest.ORIGIN_LINK_FILTER_MISMATCH,
+            BOnlyGraphProjectionFaultForTest.DESTINATION_LINK_FILTER_MISMATCH,
+        )) {
             val a = Fixture().authority()
             val calls = AtomicInteger()
             val r = run(a, BOnlyFakeFactoryPort { _, _ -> calls.incrementAndGet() },
-                { stage, poi ->
-                    if (stage == target) poi!!.linkFilterType =
-                        KNPOILinkFilterType.values().first { it != poi.linkFilterType }
-                })
+                fault = fault)
             assertEquals("B_DISABLED_ADAPTER_REJECTED", r.status)
             assertEquals(0, calls.get())
         }
+    }
+
+    @Test fun stageCallbackSignatureCannotExposeMutableGraphInputs() {
+        val field = BOnlyDisabledAdapter::class.java.getDeclaredField("graphStageForTest")
+        assertEquals(Function1::class.java, field.type)
+        val owners = listOf(
+            BOnlyDisabledAdapter.Companion::class.java to "withGraphStageForTest",
+            BOriginConstructorProjectionCharacterizer::class.java to "constructCheckedForAdapter",
+            SupportedDestinationReconstructor::class.java to "reconstructForAdapter",
+        )
+        owners.forEach { (type, name) ->
+            val methods = type.declaredMethods.filter { it.name.startsWith(name) }
+            assertTrue(name, methods.isNotEmpty())
+            methods.forEach { method ->
+                val stageParameters = method.genericParameterTypes.filter {
+                    it.typeName.contains("Function1")
+                }
+                assertEquals(name, 1, stageParameters.size)
+                val signature = stageParameters.single().typeName
+                assertTrue(signature.contains("String"))
+                listOf("KNPOI", "MutableList", "BOnlyPreparedGraph", "IntPoint").forEach {
+                    assertFalse(signature, signature.contains(it))
+                }
+                assertFalse(method.parameterTypes.any { it == Function2::class.java })
+            }
+        }
+        assertFalse(field.genericType.typeName.contains("KNPOI"))
+        assertFalse(field.genericType.typeName.contains("BOnlyPreparedGraph"))
+    }
+
+    @Test fun originReadbackStageCannotRetainOriginForLaterMutation() {
+        val a = Fixture().authority()
+        val seen = arrayListOf<String>()
+        val r = run(a, BOnlyFakeFactoryPort { graph, done ->
+            assertEquals(KNPOILinkFilterType.KNPOILinkFilterType_None, graph.origin.linkFilterType)
+            assertEquals(BOnlyFakeCallbackDisposition.RESERVED, done(good))
+        }, { stage ->
+            seen.add(stage) // O_READBACK and later stages expose only String.
+        })
+        assertTrue(seen.indexOf("O_READBACK") < seen.indexOf("D_READBACK"))
+        assertEquals("B_DISABLED_ADAPTER_FAKE_COMPLETE_DIAGNOSTIC_ONLY", r.status)
+    }
+
+    @Test fun destinationReadbackStageCannotRetainDestinationForLaterMutation() {
+        val a = Fixture().authority()
+        val seen = arrayListOf<String>()
+        val r = run(a, BOnlyFakeFactoryPort { graph, done ->
+            assertEquals(a.profile.record!!.destination.projection.linkFilterType.value,
+                graph.destination.linkFilterType.toString())
+            assertEquals(BOnlyFakeCallbackDisposition.RESERVED, done(good))
+        }, { stage -> seen.add(stage) })
+        assertTrue(seen.indexOf("D_READBACK") < seen.indexOf("BEFORE_FINAL_PREFLIGHT"))
+        assertEquals("B_DISABLED_ADAPTER_FAKE_COMPLETE_DIAGNOSTIC_ONLY", r.status)
     }
 
     @Test fun expiredRollbackEpochAndClockExceptionAtFinalPreflightNeverInvoke() {
@@ -283,7 +337,7 @@ class BOnlyDisabledAdapterTest {
             val a = Fixture().authority()
             val calls = AtomicInteger()
             val r = run(a, BOnlyFakeFactoryPort { _, _ -> calls.incrementAndGet() },
-                { stage, _ -> if (stage == "BEFORE_FINAL_PREFLIGHT") change(a.fixture.clock) })
+                { stage -> if (stage == "BEFORE_FINAL_PREFLIGHT") change(a.fixture.clock) })
             assertEquals("B_DISABLED_ADAPTER_REJECTED", r.status)
             assertEquals(0, calls.get())
         }
@@ -366,7 +420,7 @@ class BOnlyDisabledAdapterTest {
         val port = BOnlyFakeFactoryPort { _, done -> calls.incrementAndGet(); done(good) }
         val results = Array(2) { AtomicReference<BOnlyDisabledAdapterResult>() }
         val threads = (0..1).map { index -> Thread {
-            results[index].set(run(a, port, { stage, _ ->
+            results[index].set(run(a, port, { stage ->
                 if (stage == "BEFORE_FINAL_PREFLIGHT") {
                     entered.countDown()
                     release.await(3, TimeUnit.SECONDS)

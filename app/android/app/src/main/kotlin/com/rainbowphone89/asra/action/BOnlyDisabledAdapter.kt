@@ -20,24 +20,34 @@ internal fun interface BOnlyFakeFactoryPort {
     )
 }
 
+/** Fixed immutable fault choices; no mutable graph input is supplied to test scheduling code. */
+internal enum class BOnlyGraphProjectionFaultForTest {
+    NONE,
+    ORIGIN_LINK_FILTER_MISMATCH,
+    DESTINATION_LINK_FILTER_MISMATCH,
+}
+
 internal class BOnlyDisabledAdapter private constructor(
     private val owner: ActiveGuidanceObservationState,
     private val fakePort: BOnlyFakeFactoryPort,
-    private val graphStageForTest: (String, KNPOI?) -> Unit,
+    private val graphStageForTest: (String) -> Unit,
+    private val projectionFaultForTest: BOnlyGraphProjectionFaultForTest,
 ) {
     companion object {
         /** Internal only; ordinary construction cannot supply scheduling code. */
         internal fun create(
             owner: ActiveGuidanceObservationState,
             fakePort: BOnlyFakeFactoryPort,
-        ) = BOnlyDisabledAdapter(owner, fakePort, { _, _ -> })
+        ) = BOnlyDisabledAdapter(owner, fakePort, {}, BOnlyGraphProjectionFaultForTest.NONE)
 
         /** Deterministic graph-stage tests; never called by product source. */
         internal fun withGraphStageForTest(
             owner: ActiveGuidanceObservationState,
             fakePort: BOnlyFakeFactoryPort,
-            stage: (String, KNPOI?) -> Unit,
-        ) = BOnlyDisabledAdapter(owner, fakePort, stage)
+            stage: (String) -> Unit,
+            projectionFault: BOnlyGraphProjectionFaultForTest =
+                BOnlyGraphProjectionFaultForTest.NONE,
+        ) = BOnlyDisabledAdapter(owner, fakePort, stage, projectionFault)
     }
 
     fun attempt(
@@ -72,14 +82,16 @@ internal class BOnlyDisabledAdapter private constructor(
                     record.originConstructorRecipeVersion,
                 ),
                 graphStageForTest,
+                projectionFaultForTest,
             ) ?: return rejected("ORIGIN_PROJECTION_INVALID")
             val destinationResult = SupportedDestinationReconstructor.reconstructForAdapter(
                 record.destination.projection,
                 graphStageForTest,
+                projectionFaultForTest,
             )
             if (!destinationResult.matched) return rejected("DESTINATION_PROJECTION_INVALID")
             val destination = destinationResult.poi ?: return rejected("DESTINATION_PROJECTION_INVALID")
-            graphStageForTest("VIAS_CREATION", null)
+            graphStageForTest("VIAS_CREATION")
             val vias = mutableListOf<KNPOI>()
             val csId: String? = null
             if (vias.isNotEmpty() || csId != null) return rejected("GRAPH_POLICY_INVALID")
@@ -91,7 +103,7 @@ internal class BOnlyDisabledAdapter private constructor(
         // All graph work, including the only test stage before final entry, precedes
         // the existing synchronized owner operation. No stage seam is passed to it.
         try {
-            graphStageForTest("BEFORE_FINAL_PREFLIGHT", null)
+            graphStageForTest("BEFORE_FINAL_PREFLIGHT")
         } catch (_: Exception) {
             return rejected("GRAPH_PREPARATION_EXCEPTION")
         }

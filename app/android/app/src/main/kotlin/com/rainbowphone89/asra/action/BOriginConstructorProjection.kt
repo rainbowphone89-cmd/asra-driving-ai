@@ -63,13 +63,22 @@ object BOriginConstructorProjectionCharacterizer {
     /** One-attempt adapter preparation; stage callbacks exist only in the internal test arrangement. */
     internal fun constructCheckedForAdapter(
         input: BOriginConstructorInput,
-        stage: (String, KNPOI?) -> Unit,
+        stage: (String) -> Unit,
+        fault: BOnlyGraphProjectionFaultForTest,
     ): KNPOI? {
         if (input.recipeVersion != RECIPE_VERSION) return null
-        stage("O_CONSTRUCTION", null)
+        stage("O_CONSTRUCTION")
         val candidate = constructCandidate(input)
-        stage("O_READBACK", candidate)
-        return if (projectPublicFields(candidate) == expectedProjection(input)) candidate else null
+        stage("O_READBACK")
+        val actual = projectPublicFields(candidate)
+        val observed = if (fault == BOnlyGraphProjectionFaultForTest.ORIGIN_LINK_FILTER_MISMATCH) {
+            actual.copy(
+                linkFilterType = KNPOILinkFilterType.values().first {
+                    it != actual.linkFilterType
+                },
+            )
+        } else actual
+        return if (observed == expectedProjection(input)) candidate else null
     }
 
     /**
