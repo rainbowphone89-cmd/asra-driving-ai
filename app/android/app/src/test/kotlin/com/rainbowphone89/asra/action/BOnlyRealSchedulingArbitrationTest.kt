@@ -181,6 +181,29 @@ class BOnlyRealSchedulingArbitrationTest {
         assertEquals("CONSUMED", c.gate.stateName())
     }
 
+    @Test fun asynchronousSchedulingExceptionCannotEscapeOrPublish() {
+        val c = Case()
+        val pending = c.start()
+        assertEquals("B_FACTORY_REAL_PENDING", pending.status)
+        val finished = CountDownLatch(1)
+        val escaped = AtomicReference<Throwable?>()
+        c.timing.onPost = { throw IllegalStateException("secret-async-post") }
+        Thread {
+            try { c.callback!!(null, Any()) }
+            catch (t: Throwable) { escaped.set(t) }
+            finally { finished.countDown() }
+        }.start()
+        waitFor(finished)
+        assertNull(escaped.get())
+        val r = c.drain(pending.handle!!)
+        assertEquals("B_FACTORY_REAL_FAILED", r.status)
+        assertEquals("CALLBACK_DRAIN_SCHEDULING_FAILED", r.reason)
+        assertFalse(r.toString().contains("secret-async-post"))
+        c.assertComparatorCleared()
+        c.assertHandoffClosedWithoutFacts()
+        assertEquals("CONSUMED", c.gate.stateName())
+    }
+
     @Test fun explicitPredDeadlineDrainAndAtDeadlineCloseSchedulingFailure() {
         for (atDeadline in listOf(false, true)) {
             val c = Case()
