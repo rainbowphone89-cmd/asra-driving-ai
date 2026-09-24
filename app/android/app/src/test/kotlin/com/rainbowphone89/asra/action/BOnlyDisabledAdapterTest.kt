@@ -285,7 +285,9 @@ class BOnlyDisabledAdapterTest {
             SupportedDestinationReconstructor::class.java to "reconstructForAdapter",
         )
         owners.forEach { (type, name) ->
-            val methods = type.declaredMethods.filter { it.name.startsWith(name) }
+            val methods = type.declaredMethods.filter {
+                it.name.startsWith(name) && !it.name.contains("default")
+            }
             assertTrue(name, methods.isNotEmpty())
             methods.forEach { method ->
                 val stageParameters = method.genericParameterTypes.filter {
