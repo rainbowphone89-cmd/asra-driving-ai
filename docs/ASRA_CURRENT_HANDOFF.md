@@ -1,6 +1,20 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-129 audit COMPLETE; F2 terminalization next, 2026-09-24
+## Current authoritative handoff — D-130 F2 installed terminalization repair COMPLETE; post-implementation audit next, 2026-09-24
+
+Guarded main `2f23d503e2288bb3f451a7d00369062268c7f470` matched. [D-130 provenance](PHASE_5_G6_D130_INSTALLED_OPERATION_TERMINALIZATION_REPAIR_PROVENANCE.md) records the narrow real-only F2 repair. F2 source repair now terminalizes the still-owned post-install/pre-consume readiness/context refusal: phase FAILED, fixed `PRE_CONSUME_READINESS_OR_CONTEXT_INVALID`, handoff CLOSED, comparator null, gate ARMED and invocations0. A delivered exact idle INSTALLED drain fails before deadline or at/after strict deadline; active start/ISSUING drain remains excluded. Stale handle and replaced parent/profile cannot touch the replacement; same consumed profile cannot retry, while a later legitimately issued profile can run independently. F3 early one-shot timer without rearm remains OPEN; F4 callback→operation→parent→A retention remains OPEN; F5 injected scheduler notification ordering remains OPEN. F1 exact SCHEDULED→COMPLETED CAS and fake D-117/D-119 semantics remain unchanged.
+
+Final implementation `3cd324a454e402b7a5b89d1a51150c0d48d260db`, exact-head [run35996470064](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35996470064)/job107622485913: model PASS; Android unit PASS (`BUILD SUCCESSFUL in 56s`); debug compile PASS (`BUILD SUCCESSFUL in 15s`); artifact upload FAIL due storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Seven new D-130 focused +296 preserved = **303 relevant/0 FAIL**, compiled `@Test` inventory plus successful aggregate Android unit task, not testcase-by-testcase transcript. First implementation run35996130206 had Android unit FAIL from the premature in-turn profile issuance in a new test; it is not final PASS evidence.
+
+Product bridge callers0, production readiness issuers0, permit issuers0, MainActivity/KNApplication bridge wiring0/0. Factory expressions new1/historical3; app-wide once OPEN. No SDK execution or call authorization. Current/synthetic S NO, factory acceptance/SAME_CONTEXT/atomicity UNPROVEN, active KNTrip untouched, A-remain non-arithmetic. VersionName0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel mutation/execution OFF.
+
+### NEXT EXACT TASK — Post-D-130 audit only
+
+**GPT-6 Astra — Medium reasoning — exactly one post-D-130 installed-operation terminalization design/evidence audit. First guard remote main against the D-130 final documentation commit; STOP on mismatch. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-130 provenance and exact source, seven focused tests and exact-head CI → D-129 F2/F3/F4/F5 findings and D-128 F1/D-117/D-119 bounds. Re-evaluate F2 exact abort/drain/ownership/clock/one-shot/gate and test limitations, F3/F4/F5 still OPEN, dormancy, fake/real evidence and app-wide once; select exactly one earliest subsequent prerequisite without implementing it. Audit/documentation only; no implementation/test/build/rerun, SDK/provider/device/APK, runtime/readiness/permit/legacy/G4/ordinary wiring, authorization, current/synthetic S, route/V/config/guidance/waypoint/Fuel, AWS/secrets/quota or version/model/product change. Commit necessary docs, verify remote main and STOP.**
+
+Exactly one active NEXT EXACT TASK is defined above. F3/F4/F5 are separate open findings; older successor headings below are historical.
+
+## Historical handoff — D-129 audit COMPLETE; F2 terminalization next, 2026-09-24
 
 Guarded main `f4d146b01f6aee37f89f561964cb833ac646ec48` matched. [D-129 audit](PHASE_5_G6_POST_D128_SCHEDULING_ARBITRATION_AUDIT.md) independently closes F1 at the source level: exact SCHEDULED→COMPLETED CAS is required after owner validation; scheduling failure/retirement that won cannot be bypassed by local facts. The deterministic F1 latch test establishes its exact counterexample. Valid earlier completion followed by retirement remains historical diagnostic, not renewed authority. Duplicate callbacks cannot reschedule; fake semantics remain unchanged.
 
@@ -12,11 +26,11 @@ D-128 implementation `04a6bb882cb9287e3b365532f56c3d3dd8a8629c`, exact-head [run
 
 Version0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Current/synthetic S NO; factory acceptance/SAME_CONTEXT/atomicity UNPROVEN; active KNTrip untouched; A-remain non-arithmetic.
 
-### NEXT EXACT TASK — Narrow F2 installed-operation terminalization repair
+### HISTORICAL NEXT TASK — D-130 F2 repair completed
 
 **GPT-6 Sol — Medium reasoning — exactly one narrow F2 installed-operation terminalization repair under D-129 §9. First guard remote main against the commit containing this D-129 audit; STOP on mismatch. Terminalize exact post-install/pre-consume readiness or context aborts; close handoff and clear comparator without gate consumption or SDK invocation. Allow non-inflight INSTALLED timeout/drain terminalization while preserving active-start/ISSUING exclusion, exact parent/profile/handle replacement targeting, strict deadline and consumed-profile/no-retry/no-refund semantics. Add D-129 §9 minimum offline/fake evidence and preserve all296 relevant baseline cases; record exact-head unit/compile evidence and honest overall CI status. F3 timer arithmetic/rearm, F4 capture restructuring and F5 notification ordering remain OPEN and outside this repair. No product runtime entry, readiness/permit issuer, authorization, MainActivity/KNApplication/G4/ordinary/legacy-exclusion wiring, real SDK/provider/device/APK/current or synthetic S/route/V/config/guidance/waypoint/Fuel, AWS/secrets/quota or version/model/product changes. Commit bounded implementation/evidence docs, verify remote main and STOP.**
 
-Exactly one active NEXT EXACT TASK is defined above. F3/F4/F5 are recorded outstanding findings, not additional active tasks; all older successor headings below are historical.
+This D-129 successor was completed by D-130; the topmost handoff defines the sole active task.
 
 ## Historical handoff — D-128 F1 arbitration repair COMPLETE; post-implementation audit next, 2026-09-24
 
