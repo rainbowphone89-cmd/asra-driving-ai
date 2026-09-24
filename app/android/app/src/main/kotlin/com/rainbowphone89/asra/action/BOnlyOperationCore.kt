@@ -45,6 +45,89 @@ internal class BOnlyFirstResponseMailbox(
     fun payloadRetained(): Boolean = state.get() is State.Reserved
 }
 
+
+/**
+ * Real callback handoff only. A single atomic cell arbitrates the first facts,
+ * drain-post outcome, owner completion, and terminal closure. The fake mailbox
+ * above retains its original D-117 mechanics and typed evidence.
+ */
+internal class BOnlyScheduledCallbackHandoff {
+    private sealed interface State {
+        data object Empty : State
+        data class Unresolved(val facts: BOnlyCallbackFacts) : State
+        data class Scheduled(val facts: BOnlyCallbackFacts) : State
+        data object SchedulingFailed : State
+        data object Completed : State
+        data object Closed : State
+    }
+    internal enum class Completion { COMPLETED, UNRESOLVED, SCHEDULING_FAILED, STALE }
+    private val state = AtomicReference<State>(State.Empty)
+
+    fun reserve(facts: BOnlyCallbackFacts): BOnlyReservation {
+        val reserved = State.Unresolved(facts.copy())
+        return if (state.compareAndSet(State.Empty, reserved)) BOnlyReservation.RESERVED
+            else when (state.get()) {
+                is State.Unresolved, is State.Scheduled -> BOnlyReservation.DROPPED_DUPLICATE
+                else -> BOnlyReservation.DROPPED_STALE
+            }
+    }
+
+    /** Invoked only by the first callback after its neutral post returns true. */
+    fun schedulingSucceeded(): Boolean {
+        while (true) {
+            val before = state.get() as? State.Unresolved ?: return false
+            if (state.compareAndSet(before, State.Scheduled(before.facts))) return true
+        }
+    }
+
+    /** Post rejection/exception releases facts; no second callback can schedule. */
+    fun schedulingFailed(): Boolean {
+        while (true) {
+            val before = state.get() as? State.Unresolved ?: return false
+            if (state.compareAndSet(before, State.SchedulingFailed)) return true
+        }
+    }
+
+    /** A local copy is only a candidate; it never authorizes owner publication. */
+    fun candidateFacts(): BOnlyCallbackFacts? = when (val snapshot = state.get()) {
+        is State.Unresolved -> snapshot.facts
+        is State.Scheduled -> snapshot.facts
+        else -> null
+    }
+
+    fun isSchedulingFailure(): Boolean = state.get() === State.SchedulingFailed
+
+    /** The sole positive publication ticket. A stale owner-local fact cannot win. */
+    fun complete(facts: BOnlyCallbackFacts): Completion {
+        while (true) {
+            when (val before = state.get()) {
+                is State.Scheduled -> {
+                    if (before.facts !== facts) return Completion.STALE
+                    if (state.compareAndSet(before, State.Completed)) return Completion.COMPLETED
+                }
+                is State.Unresolved -> return Completion.UNRESOLVED
+                State.SchedulingFailed -> return Completion.SCHEDULING_FAILED
+                else -> return Completion.STALE
+            }
+        }
+    }
+
+    fun retire() { state.getAndSet(State.Closed) }
+    internal fun stateName(): String = when (state.get()) {
+        State.Empty -> "EMPTY"
+        is State.Unresolved -> "UNRESOLVED"
+        is State.Scheduled -> "SCHEDULED"
+        State.SchedulingFailed -> "SCHEDULING_FAILED"
+        State.Completed -> "COMPLETED"
+        State.Closed -> "CLOSED"
+    }
+    internal fun payloadRetained(): Boolean =
+        when (state.get()) {
+            is State.Unresolved, is State.Scheduled -> true
+            else -> false
+        }
+}
+
 /** Shared mechanical phases; evidence labels stay in distinct typed wrappers. */
 internal class BOnlyOperationPhase {
     var state: String = "INSTALLED"

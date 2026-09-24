@@ -532,14 +532,14 @@ class ActiveGuidanceObservationState private constructor(
         val binding: BOnlyExperimentBinding,
         val gate: BOnlyExperimentGate,
         val handle: BOnlyRealOperationHandle = BOnlyRealOperationHandle.issue(token),
-        val mailbox: BOnlyFirstResponseMailbox = BOnlyFirstResponseMailbox(),
+        val handoff: BOnlyScheduledCallbackHandoff = BOnlyScheduledCallbackHandoff(),
         val phase: BOnlyOperationPhase = BOnlyOperationPhase(),
         val comparator: AtomicReference<Any?> = AtomicReference(parent.tripReference),
         var reason: String? = null,
     ) {
         fun retire() {
             phase.invalidate()
-            mailbox.retire()
+            handoff.retire()
             comparator.set(null)
         }
     }
@@ -1226,10 +1226,16 @@ class ActiveGuidanceObservationState private constructor(
                         candidate != null && capturedA != null && candidate === capturedA,
                         timing.onMain(),
                     )
-                    val disposition = operation.mailbox.reserve(facts)
-                    if (disposition == BOnlyReservation.RESERVED &&
-                        !timing.scheduleDrain(operation.handle)
-                    ) operation.mailbox.retire()
+                    if (operation.handoff.reserve(facts) == BOnlyReservation.RESERVED) {
+                        // The callback never enters the observer monitor or carries raw objects.
+                        val posted = try {
+                            timing.scheduleDrain(operation.handle)
+                        } catch (_: Exception) {
+                            false
+                        }
+                        if (posted) operation.handoff.schedulingSucceeded()
+                        else operation.handoff.schedulingFailed()
+                    }
                 }
                 if (ownsRealOperation(operation)) {
                     operation.phase.returned()
@@ -1271,6 +1277,10 @@ class ActiveGuidanceObservationState private constructor(
     private fun reconcileRealOperation(operation: BRealOperation) {
         if (!ownsRealOperation(operation) || operation.phase.state != "AWAITING_CALLBACK") return
         try {
+            if (operation.handoff.isSchedulingFailure()) {
+                failRealOperation(operation, "CALLBACK_DRAIN_SCHEDULING_FAILED")
+                return
+            }
             val now = sampleLiveClock()
             if (!ownsRealOperation(operation)) return
             if (!liveClockValid(now, operation.parent.record)) {
@@ -1282,7 +1292,11 @@ class ActiveGuidanceObservationState private constructor(
                 failRealOperation(operation, "READINESS_INVALID")
                 return
             }
-            val facts = operation.mailbox.reserved() ?: return
+            if (operation.handoff.isSchedulingFailure()) {
+                failRealOperation(operation, "CALLBACK_DRAIN_SCHEDULING_FAILED")
+                return
+            }
+            val facts = operation.handoff.candidateFacts() ?: return
             val finalClock = sampleLiveClock()
             if (!ownsRealOperation(operation)) return
             if (finalClock.monotonicNanos < now.monotonicNanos ||
@@ -1294,11 +1308,22 @@ class ActiveGuidanceObservationState private constructor(
             }
             lastLiveClockNanos = finalClock.monotonicNanos
             val failure = bOnlyCallbackFailure(facts)
-            if (failure != null) failRealOperation(operation, failure)
-            else {
-                operation.phase.complete()
-                operation.mailbox.retire()
-                operation.comparator.set(null)
+            if (failure != null) {
+                if (operation.handoff.isSchedulingFailure())
+                    failRealOperation(operation, "CALLBACK_DRAIN_SCHEDULING_FAILED")
+                else failRealOperation(operation, failure)
+                return
+            }
+            when (operation.handoff.complete(facts)) {
+                BOnlyScheduledCallbackHandoff.Completion.COMPLETED -> {
+                    operation.phase.complete()
+                    operation.handoff.retire()
+                    operation.comparator.set(null)
+                }
+                BOnlyScheduledCallbackHandoff.Completion.SCHEDULING_FAILED ->
+                    failRealOperation(operation, "CALLBACK_DRAIN_SCHEDULING_FAILED")
+                BOnlyScheduledCallbackHandoff.Completion.UNRESOLVED -> Unit
+                BOnlyScheduledCallbackHandoff.Completion.STALE -> Unit
             }
         } catch (_: Exception) {
             if (ownsRealOperation(operation))
@@ -1323,7 +1348,7 @@ class ActiveGuidanceObservationState private constructor(
         ) return
         operation.phase.fail()
         operation.reason = reason
-        operation.mailbox.retire()
+        operation.handoff.retire()
         operation.comparator.set(null)
         if (retireParent) retireExactLiveLease(operation.parent)
     }
