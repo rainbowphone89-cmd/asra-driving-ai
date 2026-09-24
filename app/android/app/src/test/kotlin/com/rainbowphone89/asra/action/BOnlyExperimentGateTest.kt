@@ -3,7 +3,6 @@ package com.rainbowphone89.asra.action
 import org.junit.Assert.*
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicInteger
 
 class BOnlyExperimentGateTest {
     private fun setup(): Pair<BOnlyExperimentBinding, BOnlyExperimentGate> {

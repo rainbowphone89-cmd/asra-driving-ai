@@ -95,7 +95,7 @@ class BOnlyRealFactoryBridgeTest {
         val r = c.start()
         assertEquals("B_FACTORY_REAL_PENDING", r.status)
         assertEquals(0, c.timing.drains.size)
-        c.f.clock.now = 100
+        c.f.clock.now = c.authority.profile.record!!.deadlineMonotonicNanos
         assertEquals("B_FACTORY_REAL_FAILED", c.drain(r.handle!!).status)
         assertEquals("CONSUMED", c.gate.stateName())
         c.callback!!(null, Any())
