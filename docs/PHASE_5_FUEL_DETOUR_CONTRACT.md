@@ -1,3 +1,13 @@
+## D-134 F3 timeout/deadline cleanup — implementation evidence closeout, 2026-09-24
+
+Starting D-133 main `92f1edf8bb001a4a11d54f54bd9b805508e23691`; initial implementation `6054395dc929f3c9317d3593b8ea9cff16c9b90a`, corrected exact implementation head `109c19b9a1c8ef74a89c50de02120f3ce5330341`. [D-134 provenance](PHASE_5_G6_D134_F3_TIMEOUT_DEADLINE_CLEANUP_REPAIR_PROVENANCE.md) verifies one-use timeout tickets, overflow-safe nanos→millis ceiling (10.9ms→11ms), immutable strict deadline, early delivery future cleanup or exact fail, maximum eight rearms, no recursive rearm or second invocation, and stale/replacement isolation. F1/F2 preserved in unchanged source and aggregate regressions; F4/F5 OPEN. This is implementation/evidence closeout, pending one independent Astra audit before claiming full F3 closure.
+
+Final exact-head [run36005863178](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36005863178)/job107653722920: model PASS; Android unit PASS (1m23s); debug compile PASS (26s); artifact upload FAIL — storage quota; overall workflow **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Earlier run36005348324 on `6054395d` failed focused tests and is correction history only. Exact source: 10 new +309 preserved = **319 relevant/0 FAIL** by compiled inventory and successful aggregate unit task, not individual CI case transcript; all Android test source 364 methods includes 45 unrelated FuelInputEvidence/FuelReachability. No SDK/device/APK execution or CI rerun in this document-only closeout.
+
+Fresh scan: product/runtime B-only callers0, production readiness/permit issuers0/0, MainActivity/KNApplication wiring0/0; factory expressions new1/historical3/total4. App-wide once OPEN; versionName0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE=OPEN, G6-EXEC=OPEN, planning_dispatch=false, Fuel OFF; no factory/current-S authorization.
+
+Exactly one NEXT EXACT TASK: **GPT-6 Astra / Medium — post-D-134 F3 timeout/deadline cleanup design/evidence audit only**. Independently assess F3 closure/D-134 defects, F4/F5 and the next smallest prerequisite; audit/documents only. Older successor statements below are historical.
+
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
 ## D-133 — F2 owner boundary closed; F3 cleanup remains prerequisite, 2026-09-24

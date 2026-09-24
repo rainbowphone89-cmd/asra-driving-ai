@@ -1,6 +1,20 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-133 audit COMPLETE; F3 cleanup selected, 2026-09-24
+## Current authoritative handoff — D-134 F3 implementation/evidence closeout, 2026-09-24
+
+Starting D-133 main `92f1edf8bb001a4a11d54f54bd9b805508e23691`; initial implementation `6054395dc929f3c9317d3593b8ea9cff16c9b90a`, corrected exact implementation head `109c19b9a1c8ef74a89c50de02120f3ce5330341`. [D-134 provenance](PHASE_5_G6_D134_F3_TIMEOUT_DEADLINE_CLEANUP_REPAIR_PROVENANCE.md) verifies one-use timeout tickets, overflow-safe nanos→millis ceiling (10.9ms→11ms), immutable strict deadline, early delivery future cleanup or exact fail, maximum eight rearms, no recursive rearm or second invocation, and stale/replacement isolation. F1/F2 preserved in unchanged source and aggregate regressions; F4/F5 OPEN. This is implementation/evidence closeout, pending one independent Astra audit before claiming full F3 closure.
+
+Final exact-head [run36005863178](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36005863178)/job107653722920: model PASS; Android unit PASS (1m23s); debug compile PASS (26s); artifact upload FAIL — storage quota; overall workflow **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Earlier run36005348324 on `6054395d` failed focused tests and is correction history only. Exact source: 10 new +309 preserved = **319 relevant/0 FAIL** by compiled inventory and successful aggregate unit task, not individual CI case transcript; all Android test source 364 methods includes 45 unrelated FuelInputEvidence/FuelReachability. No SDK/device/APK execution or CI rerun in this document-only closeout.
+
+Fresh scan: product/runtime B-only callers0, production readiness/permit issuers0/0, MainActivity/KNApplication wiring0/0; factory expressions new1/historical3/total4. App-wide once OPEN; versionName0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE=OPEN, G6-EXEC=OPEN, planning_dispatch=false, Fuel OFF; no factory/current-S authorization.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — post-D-134 F3 timeout/deadline cleanup design/evidence audit only.** Guard remote main against the final D-134 documentation commit; read MASTER → PHASE PLAN → CURRENT_HANDOFF, then [D-134 provenance](PHASE_5_G6_D134_F3_TIMEOUT_DEADLINE_CLEANUP_REPAIR_PROVENANCE.md) and exact source/tests/CI. Independently determine F3 full source closure, any D-134 defect, F4/F5 status, and the next smallest prerequisite. Audit/documentation only; no F4/F5 implementation, SDK/device/runtime/permit/readiness wiring, Fuel/provider/AWS/secrets/version/model/product changes. Commit audit/status/handoff only if supported, verify main, STOP. G6-ACTIVE=OPEN; G6-EXEC=OPEN.
+
+All older successors below are historical.
+
+## Historical handoff — D-133 audit COMPLETE; F3 cleanup selected, 2026-09-24
 
 Guarded main `c78b4d218fc834352ea3e3a2663d28a5832539e8` matched. [D-133 audit](PHASE_5_G6_POST_D132_F2R_OWNER_LINEAGE_AUDIT.md) independently reviewed current source, all six focused tests, historical R1/R2 source and exact CI. **Full F2 is source-closed within the current returning/Exception admitted owner seams**: original owned-abort, R1 no stale pre-install P/Q/event, and R2 no old-gate consume after context retirement. No concrete new D-132 defect/smaller blocker found. Final helper is pure, uses captured event and all exact lineage/slot/turn predicates, with no external seam before installation. Readiness caveat: helper checks binding identity, NOT readiness currentness; a pre-install context can revoke readiness and cause transient exact installation, but D-130 post-install checks terminalize before gate/call. No claim of cross-thread readiness atomicity or production transport.
 
