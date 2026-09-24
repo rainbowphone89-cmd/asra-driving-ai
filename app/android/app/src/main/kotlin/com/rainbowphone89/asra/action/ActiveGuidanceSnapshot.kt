@@ -542,9 +542,11 @@ class ActiveGuidanceObservationState private constructor(
         var timeoutTicket: BOnlyRealOperationHandle? = handle,
         var timeoutScheduling: Boolean = false,
         var timeoutDeferred: Boolean = false,
+        var callbackDrainDeferred: Boolean = false,
         var timeoutRearms: Int = 0,
     ) {
         fun retire() {
+            callbackDrainDeferred = false
             phase.invalidate()
             handoff.retire()
             comparator.set(null)
@@ -1258,6 +1260,7 @@ class ActiveGuidanceObservationState private constructor(
                 if (ownsRealOperation(operation))
                     failRealOperation(operation, "INVOCATION_EXCEPTION")
             }
+            finishDeferredRealCallback(operation)
             return realResult(operation)
         } catch (_: Exception) {
             if (ownsRealOperation(operation))
@@ -1289,6 +1292,7 @@ class ActiveGuidanceObservationState private constructor(
         try {
             finishDeferredRealTimeout(operation)
         } finally {
+            finishDeferredRealCallback(operation)
             if (realOperationTurn === operation) realOperationTurn = null
         }
         return realResult(operation)
@@ -1358,6 +1362,41 @@ class ActiveGuidanceObservationState private constructor(
         positiveNanos / 1_000_000L +
             if (positiveNanos % 1_000_000L == 0L) 0L else 1L
 
+    /** The claimed notice belongs to this exact owner turn, after its last rearm seam. */
+    private fun finishDeferredRealCallback(operation: BRealOperation) {
+        if (!operation.callbackDrainDeferred) return
+        operation.callbackDrainDeferred = false
+        if (!ownsRealOperation(operation) || operation.phase.state != "AWAITING_CALLBACK") return
+        reconcileRealOperation(operation)
+        // A timer can reenter during the callback's clock seams. Never recurse
+        // between callback and timeout continuations; unresolved work fails closed.
+        if (ownsRealOperation(operation) && operation.phase.state == "AWAITING_CALLBACK" &&
+            operation.timeoutDeferred
+        ) {
+            operation.timeoutTicket = null
+            operation.timeoutDeferred = false
+            failRealOperation(operation, "TIMEOUT_REARM_FAILED")
+        }
+    }
+
+    /** Called only after the neutral delivery has atomically claimed ADMITTED. */
+    @Synchronized
+    internal fun drainAdmittedBOnlyRealOperation(
+        handle: BOnlyRealOperationHandle, handoff: BOnlyScheduledCallbackHandoff,
+    ): BOnlyRealOperationResult {
+        val operation = currentBRealOperation ?: return realRejected("STALE_OPERATION")
+        if (handle !== operation.handle || !handle.matches(operation.token) ||
+            handoff !== operation.handoff || !ownsRealOperation(operation)
+        ) return realRejected("STALE_OPERATION")
+        if ((operation.phase.state == "AWAITING_CALLBACK" ||
+                operation.phase.state == "ISSUING") && realOperationTurn === operation
+        ) {
+            operation.callbackDrainDeferred = true
+            return realRejected("OPERATION_IN_FLIGHT")
+        }
+        return drainBOnlyRealOperation(handle)
+    }
+
     /** Only an opaque token is ever posted; callback ingress never waits for this monitor. */
     @Synchronized
     internal fun drainBOnlyRealOperation(handle: BOnlyRealOperationHandle): BOnlyRealOperationResult {
@@ -1375,6 +1414,7 @@ class ActiveGuidanceObservationState private constructor(
                 terminalizeAbandonedRealOperation(operation)
             else reconcileRealOperation(operation)
         } finally {
+            finishDeferredRealCallback(operation)
             if (realOperationTurn === operation) realOperationTurn = null
         }
         // A timeout serviced inside this callback owner turn consumed its ticket.
@@ -1383,6 +1423,7 @@ class ActiveGuidanceObservationState private constructor(
             try {
                 finishDeferredRealTimeout(operation)
             } finally {
+                finishDeferredRealCallback(operation)
                 if (realOperationTurn === operation) realOperationTurn = null
             }
         }
@@ -1454,6 +1495,7 @@ class ActiveGuidanceObservationState private constructor(
             when (operation.handoff.complete(facts)) {
                 BOnlyScheduledCallbackHandoff.Completion.COMPLETED -> {
                     operation.phase.complete()
+                    operation.callbackDrainDeferred = false
                     operation.handoff.retire()
                     operation.comparator.set(null)
                 }
@@ -1509,6 +1551,7 @@ class ActiveGuidanceObservationState private constructor(
             operation.phase.state == "COMPLETE" || operation.phase.state == "FAILED"
         ) return
         operation.phase.fail()
+        operation.callbackDrainDeferred = false
         operation.reason = reason
         operation.handoff.retire()
         operation.comparator.set(null)

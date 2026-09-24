@@ -57,7 +57,8 @@ internal class BOnlyRealDrainDelivery(
 ) {
     fun deliver(owner: ActiveGuidanceObservationState): BOnlyRealOperationResult? =
         when (handoff.admitDelivery()) {
-            BOnlyScheduledCallbackHandoff.Delivery.ADMITTED,
+            BOnlyScheduledCallbackHandoff.Delivery.ADMITTED ->
+                owner.drainAdmittedBOnlyRealOperation(handle, handoff)
             BOnlyScheduledCallbackHandoff.Delivery.EARLY_FAILED ->
                 owner.drainBOnlyRealOperation(handle)
             BOnlyScheduledCallbackHandoff.Delivery.STALE -> null

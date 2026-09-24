@@ -9,10 +9,14 @@ class BOnlyTimeoutDeadlineCleanupTest {
     private class Timing : BOnlyRealTiming {
         data class Ticket(val handle: BOnlyRealOperationHandle, val delay: Long)
         val tickets = mutableListOf<Ticket>()
+        val deliveries = mutableListOf<BOnlyRealDrainDelivery>()
         var onSchedule: (Int, BOnlyRealOperationHandle) -> Unit = { _, _ -> }
         var accept: (Int) -> Boolean = { true }
         override fun onMain() = true
-        override fun scheduleDrain(delivery: BOnlyRealDrainDelivery) = true
+        override fun scheduleDrain(delivery: BOnlyRealDrainDelivery): Boolean {
+            deliveries.add(delivery)
+            return true
+        }
         override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean {
             val index = tickets.size
             tickets.add(Ticket(handle, delayMillis))
@@ -64,6 +68,12 @@ class BOnlyTimeoutDeadlineCleanupTest {
         )
         fun timer(index: Int) =
             fixture.state.drainBOnlyRealTimeout(timing.tickets[index].handle)
+        fun publishAndAdmit(): BOnlyRealDrainDelivery {
+            completion!!(null, Any())
+            val delivery = timing.deliveries.single()
+            assertEquals("OPERATION_IN_FLIGHT", delivery.deliver(fixture.state)!!.reason)
+            return delivery
+        }
         fun event() {
             fixture.state.beginLiveEvent("F3_TIMER_SUPERSEDED")
             fixture.state.endLiveEvent()
@@ -342,5 +352,130 @@ class BOnlyTimeoutDeadlineCleanupTest {
             race.fixture.state.drainBOnlyRealOperation(
                 active.handle!!).status)
         assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", race.timer(1).status)
+    }
+
+    @Test fun admittedRearmNoticeCompletesWithinTimeoutOwnerTurnWithoutManualDrain() {
+        val c = Case()
+        assertEquals("B_FACTORY_REAL_PENDING", c.start().status)
+        c.fixture.clock.now = c.deadline - 1L
+        var admitted: BOnlyRealDrainDelivery? = null
+        c.timing.onSchedule = { index, _ -> if (index == 1) admitted = c.publishAndAdmit() }
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", c.timer(0).status)
+        assertEquals(2, c.timing.tickets.size)
+        assertEquals(1, c.timing.deliveries.size)
+        assertNull(admitted!!.deliver(c.fixture.state))
+        c.completion!!(null, Any())
+        assertEquals(1, c.timing.deliveries.size)
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", c.timer(1).status)
+        assertEquals(1, c.calls)
+        assertEquals("CONSUMED", c.gate.stateName())
+        assertEquals(c.deadline - 1L, c.fixture.clock.now)
+    }
+
+    @Test fun admittedLateClockNoticeCompletesAfterTimeoutTail() {
+        val c = Case()
+        c.start()
+        c.fixture.clock.now = c.deadline - 1L
+        var samples = 0
+        c.fixture.clock.onSample = {
+            if (++samples == 2) c.publishAndAdmit()
+        }
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", c.timer(0).status)
+        assertEquals(2, c.timing.tickets.size)
+        assertEquals(1, c.calls)
+    }
+
+    @Test fun admittedNoticeInStartsDeferredTimeoutTailCompletesBeforeStartReturns() {
+        val c = Case()
+        c.timing.onSchedule = { index, ticket ->
+            when (index) {
+                0 -> assertEquals("OPERATION_IN_FLIGHT",
+                    c.fixture.state.drainBOnlyRealTimeout(ticket).reason)
+                1 -> c.publishAndAdmit()
+            }
+        }
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", c.start().status)
+        assertEquals(2, c.timing.tickets.size)
+        assertEquals(1, c.calls)
+        assertEquals("CONSUMED", c.gate.stateName())
+    }
+
+    @Test fun admittedNoticeInOrdinaryDrainsDeferredTimeoutTailCompletes() {
+        val c = Case()
+        val pending = c.start()
+        var samples = 0
+        c.fixture.clock.onSample = {
+            if (++samples == 1) assertEquals("OPERATION_IN_FLIGHT", c.timer(0).reason)
+        }
+        c.timing.onSchedule = { index, _ -> if (index == 1) c.publishAndAdmit() }
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY",
+            c.fixture.state.drainBOnlyRealOperation(pending.handle!!).status)
+        assertEquals(2, c.timing.tickets.size)
+        assertEquals(1, c.calls)
+    }
+
+    @Test fun rearmRejectOrExceptionAfterAdmittedNoticeWinsFailClosed() {
+        for (throws in listOf(false, true)) {
+            val c = Case()
+            c.start()
+            c.fixture.clock.now = c.deadline - 1L
+            c.timing.onSchedule = { index, _ -> if (index == 1) c.publishAndAdmit() }
+            c.timing.accept = { index ->
+                if (index == 1 && throws) throw IllegalStateException("private timer")
+                index != 1
+            }
+            val result = c.timer(0)
+            assertEquals("TIMEOUT_REARM_FAILED", result.reason)
+            assertEquals("B_FACTORY_REAL_FAILED", result.status)
+            assertEquals("CONSUMED", c.gate.stateName())
+            assertEquals(1, c.calls)
+            c.assertClosed()
+        }
+    }
+
+    @Test fun deferredNoticeRespectsReadinessLossAndTerminalRetirement() {
+        val lost = Case()
+        lost.start()
+        lost.timing.onSchedule = { index, _ ->
+            if (index == 1) { lost.publishAndAdmit(); lost.controller.loseForeground() }
+        }
+        assertEquals("READINESS_INVALID", lost.timer(0).reason)
+        lost.assertClosed()
+        val retired = Case()
+        retired.start()
+        val old = retired.operation()!!
+        var delivery: BOnlyRealDrainDelivery? = null
+        retired.timing.onSchedule = { index, _ ->
+            if (index == 1) { delivery = retired.publishAndAdmit(); retired.event() }
+        }
+        assertEquals("B_FACTORY_REAL_REJECTED", retired.timer(0).status)
+        assertNull(delivery!!.deliver(retired.fixture.state))
+        assertEquals(false, old.javaClass.getDeclaredField("callbackDrainDeferred")
+            .also { it.isAccessible = true }.getBoolean(old))
+        retired.freshProfileSucceeds()
+    }
+
+    @Test fun deferredNoticeKeepsStrictOriginalDeadlineAtMinusOneEqualityAndPlusOne() {
+        for (offset in listOf(-1L, 0L, 1L)) {
+            val c = Case()
+            c.start()
+            c.fixture.clock.now = c.deadline - 2L
+            var samples = 0
+            c.fixture.clock.onSample = {
+                if (++samples == 2) {
+                    c.fixture.clock.now = c.deadline + offset
+                    c.publishAndAdmit()
+                }
+            }
+            val result = c.timer(0)
+            if (offset < 0) {
+                assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", result.status)
+            } else {
+                assertEquals("DEADLINE_OR_CLOCK_INVALID", result.reason)
+                c.assertClosed()
+            }
+            assertEquals(1, c.calls)
+            assertEquals("CONSUMED", c.gate.stateName())
+        }
     }
 }
