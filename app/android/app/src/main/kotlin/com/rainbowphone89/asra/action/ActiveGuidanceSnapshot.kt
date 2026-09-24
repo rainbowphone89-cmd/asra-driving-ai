@@ -1204,9 +1204,11 @@ class ActiveGuidanceObservationState private constructor(
                 return realResult(operation)
             }
             lastLiveClockNanos = now.monotonicNanos
-            if (!ownsRealOperation(operation) || !readiness.isCurrent(this) ||
-                !timing.onMain()
-            ) return realResult(operation)
+            if (!ownsRealOperation(operation)) return realResult(operation)
+            if (!readiness.isCurrent(this) || !timing.onMain()) {
+                failRealOperation(operation, "PRE_CONSUME_READINESS_OR_CONTEXT_INVALID")
+                return realResult(operation)
+            }
             if (!gate.consume(binding)) {
                 failRealOperation(operation, "EXPERIMENT_GATE_UNAVAILABLE")
                 return realResult(operation)
@@ -1264,13 +1266,38 @@ class ActiveGuidanceObservationState private constructor(
         ) return realRejected("STALE_OPERATION")
         if (realOperationTurn != null || operation.phase.state == "ISSUING")
             return realRejected("OPERATION_IN_FLIGHT")
-        if (operation.phase.state != "AWAITING_CALLBACK") return realResult(operation)
+        if (operation.phase.state != "AWAITING_CALLBACK" &&
+            operation.phase.state != "INSTALLED") return realResult(operation)
         realOperationTurn = operation
         try {
-            reconcileRealOperation(operation)
+            if (operation.phase.state == "INSTALLED")
+                terminalizeAbandonedRealOperation(operation)
+            else reconcileRealOperation(operation)
             return realResult(operation)
         } finally {
             if (realOperationTurn === operation) realOperationTurn = null
+        }
+    }
+
+    /** An INSTALLED turn with no active start owner turn cannot resume invocation. */
+    private fun terminalizeAbandonedRealOperation(operation: BRealOperation) {
+        if (!ownsRealOperation(operation) || operation.phase.state != "INSTALLED") return
+        try {
+            val now = sampleLiveClock()
+            if (!ownsRealOperation(operation)) return
+            if (!liveClockValid(now, operation.parent.record) ||
+                now.monotonicNanos < (lastLiveClockNanos ?:
+                    operation.profile.record.createdMonotonicNanos)
+            ) {
+                failRealOperation(operation, "DEADLINE_OR_CLOCK_INVALID", retireParent = true)
+                return
+            }
+            lastLiveClockNanos = now.monotonicNanos
+            // Even if readiness has since recovered, the old start turn is gone.
+            failRealOperation(operation, "PRE_CONSUME_READINESS_OR_CONTEXT_INVALID")
+        } catch (_: Exception) {
+            if (ownsRealOperation(operation))
+                failRealOperation(operation, "CLOCK_OR_OPERATION_EXCEPTION", retireParent = true)
         }
     }
 
