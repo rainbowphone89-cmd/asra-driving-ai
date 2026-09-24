@@ -3,6 +3,7 @@ package com.rainbowphone89.asra.action
 import android.os.Handler
 import android.os.Looper
 import com.kakaomobility.knsdk.KNSDK
+import java.util.concurrent.atomic.AtomicReference
 
 /** Distinct real-bridge diagnostic. Never a planning or execution capability. */
 internal data class BOnlyRealOperationResult(
@@ -43,6 +44,38 @@ internal interface BOnlyRealTiming {
     fun onMain(): Boolean
     fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean
     fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean
+}
+
+/**
+ * The raw completion receiver retains only these four callback inputs.
+ * In particular it has no reference to the retired operation, its parent,
+ * profile, graph, gate, readiness, or binding.
+ */
+internal class BOnlyRealCallbackIngress(
+    private val handoff: BOnlyScheduledCallbackHandoff,
+    private val comparator: AtomicReference<Any?>,
+    private val handle: BOnlyRealOperationHandle,
+    private val timing: BOnlyRealTiming,
+) {
+    fun receive(error: Any?, candidate: Any?) {
+        // A read already in progress can keep this local A until this call returns.
+        val capturedA = comparator.get()
+        val facts = BOnlyCallbackFacts(
+            error != null, candidate != null,
+            candidate != null && capturedA != null && candidate === capturedA,
+            timing.onMain(),
+        )
+        if (handoff.reserve(facts) == BOnlyReservation.RESERVED) {
+            // Only an opaque handle is posted; raw callback arguments remain local.
+            val posted = try {
+                timing.scheduleDrain(handle)
+            } catch (_: Exception) {
+                false
+            }
+            if (posted) handoff.schedulingSucceeded()
+            else handoff.schedulingFailed()
+        }
+    }
 }
 
 internal class BOnlyRealFactoryBridge private constructor(

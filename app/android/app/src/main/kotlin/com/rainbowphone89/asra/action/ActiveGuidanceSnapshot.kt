@@ -1241,26 +1241,13 @@ class ActiveGuidanceObservationState private constructor(
                 return realResult(operation)
             }
             operation.phase.issuing()
+            // The bound callback method retains only this narrow ingress object,
+            // never the operation's parent/profile or the prepared graph.
+            val callbackIngress = BOnlyRealCallbackIngress(
+                operation.handoff, operation.comparator, operation.handle, timing,
+            )
             try {
-                call.invoke(graph) { error, candidate ->
-                    // Raw callback arguments exist only in this invocation extent.
-                    val capturedA = operation.comparator.get()
-                    val facts = BOnlyCallbackFacts(
-                        error != null, candidate != null,
-                        candidate != null && capturedA != null && candidate === capturedA,
-                        timing.onMain(),
-                    )
-                    if (operation.handoff.reserve(facts) == BOnlyReservation.RESERVED) {
-                        // The callback never enters the observer monitor or carries raw objects.
-                        val posted = try {
-                            timing.scheduleDrain(operation.handle)
-                        } catch (_: Exception) {
-                            false
-                        }
-                        if (posted) operation.handoff.schedulingSucceeded()
-                        else operation.handoff.schedulingFailed()
-                    }
-                }
+                call.invoke(graph, callbackIngress::receive)
                 if (ownsRealOperation(operation)) {
                     operation.phase.returned()
                     reconcileRealOperation(operation)

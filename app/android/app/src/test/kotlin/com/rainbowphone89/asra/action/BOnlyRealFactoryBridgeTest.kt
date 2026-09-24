@@ -2,13 +2,18 @@ package com.rainbowphone89.asra.action
 
 import org.junit.Assert.*
 import org.junit.Test
+import java.lang.reflect.Modifier
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class BOnlyRealFactoryBridgeTest {
     private class Timing(var main: Boolean = true) : BOnlyRealTiming {
         val drains = mutableListOf<BOnlyRealOperationHandle>()
         val timeouts = mutableListOf<BOnlyRealOperationHandle>()
         var onTimeout: (() -> Unit)? = null
-        override fun onMain() = main
+        var onMainHook: (() -> Unit)? = null
+        override fun onMain(): Boolean { onMainHook?.invoke(); return main }
         override fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean {
             drains.add(handle); return true
         }
@@ -244,6 +249,125 @@ class BOnlyRealFactoryBridgeTest {
         assertNotEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", again.status)
         assertEquals("CONSUMED", c.gate.stateName())
         assertEquals(1, c.calls)
+    }
+
+    private fun field(instance: Any, name: String): Any? =
+        instance.javaClass.getDeclaredField(name).also { it.isAccessible = true }.get(instance)
+
+    @Test fun sdkCallbackRetainsOnlyNarrowIngressAndSharesRetireCells() {
+        val c = Case()
+        val pending = c.start()
+        assertEquals("B_FACTORY_REAL_PENDING", pending.status)
+        val callback = c.callback!!
+        val operation = field(c.f.state, "currentBRealOperation")!!
+        val retained = generateSequence(callback.javaClass as Class<*>?) { it.superclass }
+            .flatMap { it.declaredFields.asSequence() }
+            .filterNot { Modifier.isStatic(it.modifiers) }
+            .map { it.isAccessible = true; it.get(callback) }
+            .filterNotNull().toList()
+        val ingress = retained.single { it is BOnlyRealCallbackIngress }
+        assertEquals(
+            setOf("handoff", "comparator", "handle", "timing"),
+            BOnlyRealCallbackIngress::class.java.declaredFields
+                .filterNot { Modifier.isStatic(it.modifiers) }.map { it.name }.toSet(),
+        )
+        assertSame(field(operation, "handoff"), field(ingress, "handoff"))
+        assertSame(field(operation, "comparator"), field(ingress, "comparator"))
+        assertSame(field(operation, "handle"), field(ingress, "handle"))
+        assertSame(c.timing, field(ingress, "timing"))
+        assertFalse(retained.any { it === operation || it === c.f.state })
+        c.f.state.beginLiveEvent("RETIRE")
+        c.f.state.endLiveEvent()
+        assertNull(field(c.f.state, "currentBRealOperation"))
+        assertNull((field(ingress, "comparator") as AtomicReference<*>).get())
+        callback(null, c.f.trip)
+        assertEquals("CLOSED", (field(ingress, "handoff") as BOnlyScheduledCallbackHandoff).stateName())
+        assertEquals("B_FACTORY_REAL_REJECTED", c.drain(pending.handle!!).status)
+    }
+
+    @Test fun callbackAlreadyReadingAWhenOwnerRetiresCannotPublishOrRetarget() {
+        val c = Case()
+        val pending = c.start()
+        assertEquals("B_FACTORY_REAL_PENDING", pending.status)
+        val comparator = field(field(c.f.state, "currentBRealOperation")!!, "comparator") as AtomicReference<*>
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val failure = AtomicReference<Throwable?>()
+        c.timing.onMainHook = {
+            entered.countDown()
+            check(release.await(5, TimeUnit.SECONDS)) { "callback release timed out" }
+        }
+        val worker = Thread {
+            try { c.callback!!(null, c.f.trip) }
+            catch (error: Throwable) { failure.set(error) }
+        }
+        worker.start()
+        try {
+            assertTrue("callback did not reach the pause", entered.await(5, TimeUnit.SECONDS))
+            c.f.state.beginLiveEvent("RETIRE_DURING_CALLBACK")
+            c.f.state.endLiveEvent()
+            assertNull(comparator.get())
+        } finally {
+            release.countDown()
+            worker.join(5_000)
+        }
+        assertFalse("callback worker still running", worker.isAlive)
+        assertNull(failure.get())
+        assertEquals(0, c.timing.drains.size)
+        assertEquals("B_FACTORY_REAL_REJECTED", c.drain(pending.handle!!).status)
+        assertEquals("CONSUMED", c.gate.stateName())
+    }
+
+    @Test fun isolatedIngressPreservesAliasDistinctAndDuplicateOutcome() {
+        val alias = Case()
+        val a = alias.start()
+        assertEquals("B_FACTORY_REAL_PENDING", a.status)
+        alias.callback!!(null, alias.f.trip)
+        alias.callback!!(null, Any())
+        assertEquals("B_FACTORY_REAL_FAILED", alias.drain(a.handle!!).status)
+
+        val distinct = Case()
+        val d = distinct.start()
+        assertEquals("B_FACTORY_REAL_PENDING", d.status)
+        distinct.callback!!(null, Any())
+        distinct.callback!!(null, distinct.f.trip)
+        assertEquals(1, distinct.timing.drains.size)
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY",
+            distinct.drain(d.handle!!).status)
+        assertFalse(distinct.drain(d.handle!!).executionAuthorized)
+    }
+
+    @Test fun failedSchedulingAndThrownInvocationCloseRetainedCallback() {
+        val failed = Case()
+        failed.timing.main = true
+        failed.timing.onMainHook = null
+        val bridge = BOnlyRealFactoryBridge.isolatedTest(
+            failed.f.state, failed.gate,
+            BOnlyRealCall { _, completion ->
+                failed.callback = completion
+                completion(null, Any())
+            },
+            object : BOnlyRealTiming {
+                override fun onMain() = true
+                override fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean = false
+                override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long) = true
+            },
+        )
+        val r = bridge.attempt(
+            failed.authority.profile.handle!!, failed.authority.profile.record!!,
+            failed.authority.parent.handle!!, failed.authority.parent.record!!,
+            failed.f::read, failed.ready, failed.binding,
+        )
+        assertEquals("B_FACTORY_REAL_FAILED", r.status)
+        failed.callback!!(null, Any())
+        assertEquals("B_FACTORY_REAL_FAILED", failed.drain(r.handle!!).status)
+
+        val thrown = Case()
+        thrown.onInvoke = { it(null, Any()); throw IllegalStateException("SDK failure") }
+        val t = thrown.start()
+        assertEquals("INVOCATION_EXCEPTION", t.reason)
+        thrown.callback!!(null, Any())
+        assertEquals("B_FACTORY_REAL_FAILED", thrown.drain(t.handle!!).status)
     }
 
 }
