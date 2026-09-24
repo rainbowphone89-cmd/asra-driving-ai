@@ -180,12 +180,17 @@ class BOnlyOwnerLineageRevalidationTest {
 
     @Test fun postinstallContextExceptionTerminalizesStillOwnedOperation() {
         val c = Case()
-        c.timing.atCheck = { if (it == 4) throw IllegalStateException("secret context") }
+        var captured: Any? = null
+        c.timing.atCheck = { if (it == 4) {
+            captured = c.ownerField("currentBRealOperation")
+            throw IllegalStateException("secret context")
+        } }
         val result = c.start()
         assertEquals("B_FACTORY_REAL_FAILED", result.status)
         assertEquals("CLOCK_OR_OPERATION_EXCEPTION", result.reason)
         assertFalse(result.toString().contains("secret context"))
-        val operation = c.ownerField("currentBRealOperation")!!
+        assertNull(c.ownerField("currentBRealOperation"))
+        val operation = captured!!
         val handoffField = operation.javaClass.getDeclaredField("handoff")
         handoffField.isAccessible = true
         assertEquals("CLOSED", (handoffField.get(operation) as BOnlyScheduledCallbackHandoff).stateName())
