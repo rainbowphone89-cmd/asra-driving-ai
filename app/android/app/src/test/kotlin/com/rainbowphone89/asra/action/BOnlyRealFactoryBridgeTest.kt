@@ -6,6 +6,8 @@ import java.lang.reflect.Modifier
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import com.kakaomobility.knsdk.KNRouteAvoidOption
+import com.kakaomobility.knsdk.KNRoutePriority
 
 class BOnlyRealFactoryBridgeTest {
     private class Timing(var main: Boolean = true) : BOnlyRealTiming {
@@ -368,6 +370,82 @@ class BOnlyRealFactoryBridgeTest {
         assertEquals("INVOCATION_EXCEPTION", t.reason)
         thrown.callback!!(null, Any())
         assertEquals("B_FACTORY_REAL_FAILED", thrown.drain(t.handle!!).status)
+    }
+
+    @Test fun oldCallbackCannotSubstituteReplacementAOrDisturbFreshProfile() {
+        val c = Case()
+        val pending = c.start()
+        assertEquals("B_FACTORY_REAL_PENDING", pending.status)
+        val callback = c.callback!!
+        val oldOperation = field(c.f.state, "currentBRealOperation")!!
+        val oldComparator = field(oldOperation, "comparator") as AtomicReference<*>
+        assertSame(c.f.trip, oldComparator.get())
+        val a2 = Any()
+        val route2 = Any()
+        val baseline = c.f.read()
+        val generation = c.f.state.beginLaunch(
+            c.f.destination, emptyList(),
+            ActiveGuidanceRequestedRouteOptions(
+                KNRoutePriority.values().first().toString(),
+                KNRouteAvoidOption.KNRouteAvoidOption_None.value,
+            ),
+        )
+        assertTrue(c.f.state.bindPendingTrip(generation, a2))
+        assertTrue(c.f.state.onGuidanceStarted(
+            a2, baseline.goal, baseline.vias, baseline.configuration,
+        ))
+        c.f.state.onLocation(c.f.location)
+        val readA2 = {
+            c.f.read().copy(
+                tripLocalReference = a2,
+                routeLocalReference = route2,
+                rawRouteReferences = ActiveGuidanceRead.value(listOf(route2)),
+            )
+        }
+        val freshParent = c.f.state.issueLivePlanningInputLease(100, readA2)
+        assertEquals("LIVE_INPUT_LEASE_ISSUED", freshParent.status)
+        val freshProfile = c.f.state.issueBFactoryMechanicsInput(
+            freshParent.handle!!, freshParent.record!!, readA2,
+        )
+        assertEquals("B_FACTORY_INPUT_ISSUED", freshProfile.status)
+        val installedProfile = field(c.f.state, "currentBProfile")
+        assertNull(oldComparator.get())
+        callback(null, a2)
+        callback(null, c.f.trip)
+        assertSame(installedProfile, field(c.f.state, "currentBProfile"))
+        assertEquals(0, c.timing.drains.size)
+        assertEquals("B_FACTORY_REAL_REJECTED", c.drain(pending.handle!!).status)
+        assertEquals("CONSUMED", c.gate.stateName())
+    }
+
+    @Test fun drainSchedulerExceptionClosesFactsWithoutRetry() {
+        val c = Case()
+        var calls = 0
+        val timing = object : BOnlyRealTiming {
+            override fun onMain() = true
+            override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long) = true
+            override fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean {
+                calls++
+                throw IllegalStateException("scheduler rejected")
+            }
+        }
+        val bridge = BOnlyRealFactoryBridge.isolatedTest(
+            c.f.state, c.gate,
+            BOnlyRealCall { _, callback ->
+                c.callback = callback
+                callback(null, Any())
+            }, timing,
+        )
+        val r = bridge.attempt(
+            c.authority.profile.handle!!, c.authority.profile.record!!,
+            c.authority.parent.handle!!, c.authority.parent.record!!,
+            c.f::read, c.ready, c.binding,
+        )
+        assertEquals("B_FACTORY_REAL_FAILED", r.status)
+        assertEquals("CALLBACK_DRAIN_SCHEDULING_FAILED", r.reason)
+        c.callback!!(null, Any())
+        assertEquals(1, calls)
+        assertEquals("B_FACTORY_REAL_FAILED", c.drain(r.handle!!).status)
     }
 
 }
