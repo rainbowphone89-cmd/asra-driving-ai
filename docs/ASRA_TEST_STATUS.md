@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## D-122 post-D-121 audit — COMPLETE; internal test-stage POI escape found; tests NOT RUN, 2026-09-24
+
+[D-122 audit](PHASE_5_G6_POST_D121_DISABLED_ADAPTER_AUDIT.md) reviews guarded main b2dd4fc4d5c58ce68a3c2dc669d7362828c3200a. A custom stage can retain the O at O_READBACK and mutate it in a later stage after projection validation; final owner checks unchanged immutable profile authority, so a fake positive need not prove unchanged prepared input in that test path. This is a concrete source-traced schedule, not executed failure evidence. Ordinary create is fixed no-op and there are zero product callers/main concrete ports. Select only a narrow internal graph-stage mutable-reference isolation repair; no authorization/real-call work.
+
+Fresh CI run/job/log review preserves D-121 implementation 703b26a14fd818099ab612c1fe524d0b67a9abd7, run 35897728395/job 107305736011: model PASS, Android unit PASS (1m27s), debug compile PASS (26s), artifact upload storage-quota FAIL, overall FAILURE. **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** 14 focused + 249 inherited = 263 relevant/0 FAIL by compiled @Test inventory plus successful unit step, not individual-case transcript. Full Android inventory 308 includes 45 other Fuel cases. Intermediate 35897033507 compile failure and35897379027 one-test failure remain correction history, not final PASS evidence.
+
+Fourteen groups are mapped to exact claims and limits in audit §7. Existing mismatch test alters each POI before its own check, not after it; stage exceptions are simulated boundary exceptions, not forced SDK failures. Deep scalar immutability, exact owner/one-shot, neutral mailbox, D-119 ordinary isolation and D-117 CLOSED are preserved. No tests/build/rerun/SDK/physical action or new PASS count in this audit. Version 0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN, planning/Fuel OFF.
+
+
 ## D-121 disabled B-only adapter — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota, 2026-09-23
 
 [D-121 provenance](PHASE_5_G6_D121_DISABLED_B_ONLY_ADAPTER_PROVENANCE.md). Guarded main `3a54fd3a061a95ec1d5b6f965f0c85871c1442eb`; implementation `703b26a14fd818099ab612c1fe524d0b67a9abd7`, exact-head run 35897728395. Internal, uncalled-by-product adapter composes the exact profile/parent, fresh D-113 O, supported D-093 D, new private mutable empty vias and null csId, then final D-115 owner operation with one test-injected fake port call. Six deterministic stage events and supersession force final rejection; callback and once-only semantics reuse the unchanged D-117/D-119 primitive. No compiled real factory invocation in the adapter, no MainActivity wiring or route/V/Fuel dispatch. Factory acceptance and SAME_CONTEXT/atomicity remain unproven.

@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-122 — Isolate mutable POIs from graph-stage scheduling before further promotion, 2026-09-24
+
+[D-122 audit](PHASE_5_G6_POST_D121_DISABLED_ADAPTER_AUDIT.md) finds one bounded preparation-integrity defect in D-121's explicit internal test arrangement: a hook can save O/D at readback and alter it at a later stage after its comparison but before the port. Immutable profile ownership does not detect mutation of the separate prepared SDK object. Ordinary no-op construction and absent product/MainActivity/real-factory callers are preserved. This is not a production dispatch flaw; it blocks an unconditional prepared-graph guarantee across the admitted test path.
+
+The sole next slice is GPT-6 Sol Medium internal graph-stage mutable-reference isolation, with stage-only timing and immutable/fixed fault evidence; no raw POI/position/list/graph export. Preserve exact D-113/D-093 recipes, new mutable empty vias/null csId, unchanged D-115 owner and D-117/D-119 callback boundaries. Fake port mutation/retention after entry is outside graph-preservation claims; fake success is not acceptance or shape proof.
+
+D-121 retains 263 relevant/0 FAIL from compiled inventory plus successful unit step. Run35897728395: model/unit/compile PASS, upload quota FAIL, overall FAILURE. No new test/build/SDK/physical evidence here. Current/synthetic S remain unnecessary for the repair; station-required/DEFAULT/CURRENT_LIVE refusal remains. G6-ACTIVE/G6-EXEC OPEN, planning_dispatch=false, Fuel mutation/execution OFF; factory acceptance, same context and atomicity unproven. Real bridge review and exact one-call/executable/environment gates remain deferred; none is authorized by this audit.
+
+
 ## D-121 — Disabled B-only fake-port adapter implemented; post-adapter audit next, 2026-09-23
 
 [D-121 provenance](PHASE_5_G6_D121_DISABLED_B_ONLY_ADAPTER_PROVENANCE.md), guarded main `3a54fd3a061a95ec1d5b6f965f0c85871c1442eb`, implementation `703b26a14fd818099ab612c1fe524d0b67a9abd7`. The internal adapter checks exact observer/parent/profile authority before selecting frozen scalars, constructs fresh D-113 O and supported D-093 D and checks their public projections, creates a private new mutable empty vias list and null csId, then reenters the existing synchronized D-115 final preflight/one-shot fake operation. Stage events, supersession, input changes and deadline failure discard the graph; the factory port has test-only concrete implementations. No real SDK factory call, MainActivity wiring, route/V/provider/Fuel dispatch or current/synthetic S. This is a fake state-machine diagnostic, never factory acceptance, detour or execution readiness.
