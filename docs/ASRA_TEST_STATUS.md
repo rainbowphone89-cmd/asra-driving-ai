@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-125 real-bridge shape audit — COMPLETE; design only, tests NOT RUN, 2026-09-24
+
+[D-125 audit](PHASE_5_G6_D125_REAL_FACTORY_BRIDGE_SHAPE_AUDIT.md), guarded `fc992c28fb456b39fee4ed48af764c4f857ef43a`: no additional concrete D-124/D-123 defect. Defined private readiness, shared neutral owner core with typed fake/real evidence, main ASRA invocation policy, captured-A/no-getter callback reduction, neutral drain and process-wide no-refund gate. No new implementation or execution evidence; static class-file inspection is not SDK execution.
+
+Selected next slice A is dormant bridge + inseparable gate with offline/fake tests, no runtime issuer/entry. The app-wide experiment-interval count also requires later G4/ordinary-factory exclusion and quiescence; current source does not enforce that scope. Post-implementation Astra audit precedes any authorization. No physical evidence or real SDK execution required for next implementation.
+
+D-123: **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Implementation `6f6f19aa36ec1a52315ad67c83ba080cb35af298`, run35944412934/job107459077321; 3 new +14 preserved adapter +249 inherited=266 relevant/0 FAIL, compiled @Test inventory plus successful aggregate unit step, NOT testcase transcript. Model/unit/debug compile PASS; upload storage quota FAIL; overall FAILURE. No rerun, quota remediation or new PASS count.
+
+G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; factory acceptance/SAME_CONTEXT/atomicity UNPROVEN; current/synthetic S NO. Version0.5.21/code50 and MASTER/PHASE v1.5 unchanged.
+
 ## D-124 post-D-123 isolation audit — COMPLETE; no concrete defect found; tests NOT RUN, 2026-09-24
 
 [D-124 audit](PHASE_5_G6_POST_D123_GRAPH_STAGE_ISOLATION_AUDIT.md) at guarded main `449a34ae9e092b209da34a6e78769800a0fe7260`: D-122 O/D pre-port escape closed by String-only stages and fixed copied-projection faults. Ordinary no-op/NONE, exact O/D recipes, six stages, fresh graph, final owner/one-shot, D-117 closure/D-119 isolation and callbacks are preserved. Source/type tracing supports no prepared-object export through admitted scheduler/fault seams; new signature/reflection and later-stage O/D tests do not establish hostile-JVM security. Historical KNPOI test helpers do not receive the adapter's locals. All concrete factory ports remain tests; zero product adapter caller.

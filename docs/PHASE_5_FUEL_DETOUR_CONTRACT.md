@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-125 — Real bridge shape specified; no implementation or authorization, 2026-09-24
+
+[D-125 audit](PHASE_5_G6_D125_REAL_FACTORY_BRIDGE_SHAPE_AUDIT.md) at guarded `fc992c28fb456b39fee4ed48af764c4f857ef43a` selects one dormant bridge+gate implementation slice. Exact readiness comes from trusted singleton initialization/lifecycle provenance; MainActivity is transport, not B authority. The owner binds exact parent/profile/operation and captured A; final main-context checks precede non-reentrant gate CAS and same-graph direct invocation. Main is ASRA policy, not a documented Kakao mandate.
+
+Future candidate callback reduces presence/error/reference-alias/context within callback extent: no candidate KNTrip retention or getter, no raw error, neutral-only owner drain, normal-return gating, CLOSED retirement and no retry/refund. Maximum later diagnostic is B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY. No usable B/readback/routing/lifetime/Fuel proof follows.
+
+One total means all factory entries during the authorized experiment interval after A setup. Existing G4 two calls and ordinary factory remain unchanged; later source-enforced exclusion/admission/quiescence are mandatory before authorization. Shared process gate defaults unavailable, survives Activity recreation without budget reset and fails closed on restart. Next implementation has no production readiness/permit issuer, runtime entry or G4 changes, and requires subsequent Astra review.
+
+D-123 remains **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Exact-head run35944412934: model/unit/debug compile PASS; upload quota FAIL; workflow FAILURE. 266 relevant/0 FAIL is inventory plus aggregate task evidence, not per-test transcript. D-125 tests/build/SDK/device NOT RUN.
+
+G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel waypoint mutation/execution OFF. Current/synthetic S NO. Active KNTrip untouched; fresh B != active A required; A-remain non-arithmetic. Factory acceptance/SAME_CONTEXT/atomicity UNPROVEN. Version0.5.21/code50, MASTER/PHASE v1.5 unchanged.
+
 ## D-124 — Graph-stage isolation audit clean within scope; exact real-bridge shape design next, 2026-09-24
 
 [D-124 audit](PHASE_5_G6_POST_D123_GRAPH_STAGE_ISOLATION_AUDIT.md) reviewed guarded main `449a34ae9e092b209da34a6e78769800a0fe7260`. No concrete D-123 defect found. String-only scheduling/fixed immutable projection faults close D-122 O/D reference escape, preserving actual D-113/D-093 mechanics, fresh list/null csId and exact owner callback/one-shot controls. Fake port is a separate post-entry mutable boundary; no SDK acceptance or universal graph immutability follows. No product entry or main concrete factory port exists.

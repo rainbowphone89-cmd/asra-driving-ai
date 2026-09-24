@@ -1,6 +1,24 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-124 post-D-123 audit COMPLETE; exact real-bridge shape audit next, 2026-09-24
+## Current authoritative handoff — D-125 real-bridge shape audit COMPLETE; dormant implementation next, 2026-09-24
+
+Guarded remote main `fc992c28fb456b39fee4ed48af764c4f857ef43a` matched. [D-125 audit](PHASE_5_G6_D125_REAL_FACTORY_BRIDGE_SHAPE_AUDIT.md) resolves concrete singleton/readiness, main-context owner turn, captured-A identity reduction, neutral callback/drain and shared gate boundaries. No additional concrete D-124/D-123 defect found. Documentation only: no implementation, tests/build, SDK/provider execution, device work or authorization.
+
+Select A: dormant real B-only bridge + inseparable once gate. Extract the narrow neutral operation core while preserving distinct fake/real APIs and evidence. Readiness must derive from an exact trusted initialization-success/lifecycle binding, never sdkInitialized or caller Boolean. Main invocation is ASRA policy, not a Kakao mandate. Final owner checks → fixed gate CAS → direct same-graph singleton call; no post/suspend seam. Candidate callback retains no KNTrip/KNError and reads no getters; four neutral facts and opaque-token drain only.
+
+One-call scope is the entire authorized app experiment interval after completed A setup, including historical paths. Existing UI-reachable G4 has two factory expressions and ordinary navigation has a third. They remain unchanged; later all-call-site exclusion and quiescence are mandatory before real authorization. Next dormant implementation has no readiness/permit issuer or runtime entry and cannot claim executable app-wide isolation. Per-profile once is insufficient. Process-wide gate defaults unavailable, is shared across instances, never refunds, never resets on Activity recreation, and cannot auto-arm/replay after process restart.
+
+D-123 remains **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Implementation `6f6f19aa36ec1a52315ad67c83ba080cb35af298`, run35944412934/job107459077321: model/unit/debug compile PASS, artifact quota FAIL, workflow FAILURE. 3+14+249=266 relevant/0 FAIL by compiled @Test inventory plus aggregate unit task, not per-case transcript. D-125 adds no test evidence. SDK static inspection and its bounded file/hash caveat are recorded in the audit.
+
+### NEXT EXACT TASK — Dormant implementation only
+
+**GPT-6 Sol — Medium reasoning — implement exactly one structurally dormant real B-only factory bridge plus its inseparable process-wide experiment once gate under D-125 §§3–8, including only the required neutral operation extraction and private readiness boundary. Guard remote main against this D-125 documentation commit; STOP on mismatch. Preserve fake typed APIs/evidence, D-117 CLOSED, D-119 ordinary isolation, D-123 String-only graph stages, exact O/D/fresh-vias/null-csId mechanics and owner final-turn checks. Add the specified offline/fake tests and compile evidence, with zero SDK execution and zero product runtime entry. Do not wire initialization/lifecycle producers, permit issuance, MainActivity/Application, G4, UI/service/worker/receiver/voice/action or runtime flags. No authorization, APK install/physical test, provider/S/route/V/config/guidance/waypoint/Fuel, AWS/secrets/quota remediation or version/model/product changes. Require a later post-implementation GPT-6 Astra audit before any authorization. Record exact source/CI evidence without inflating PASS, update necessary provenance/handoff/status/contract, commit, verify remote main and STOP.**
+
+Version0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current/synthetic S NO. Factory acceptance/SAME_CONTEXT/atomicity UNPROVEN; active KNTrip untouched; A-remain non-arithmetic. Maximum future authorized claim remains B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY.
+
+Exactly one active task is defined above. Every successor/task instruction below is historical and superseded.
+
+## Historical handoff — D-124 post-D-123 audit COMPLETE; exact real-bridge shape audit next, 2026-09-24
 
 Guarded main `449a34ae9e092b209da34a6e78769800a0fe7260` matched. [D-124 audit](PHASE_5_G6_POST_D123_GRAPH_STAGE_ISOLATION_AUDIT.md) finds **no concrete D-123 defect** within admitted source/module/test seams. Stage callbacks accept only String; ordinary create fixes no-op/NONE; fixed O/D copied-projection faults alter actual comparison inputs but never live POIs. D-122 O/D retain-then-mutate schedules are closed. Exact six-stage order, recipe/readback, fresh graphs, final owner/one-shot, D-117 CLOSED, D-119 ordinary isolation, callbacks and sanitization are preserved. Full 103-file source/config scan finds zero product adapter/custom-stage callers, main concrete factory ports or indirect graph registry. The main BOnlyFakeExecutor closure is the intentional local forwarding closure, not a concrete BOnlyFakeFactoryPort or real bridge.
 
@@ -8,7 +26,7 @@ D-123 remains **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall F
 
 Earliest real-execution prerequisite is a concrete reviewed bridge shape: SDK instance/init, context policy, exact active-trip identity reduction, neutral callback/owner drain and experiment-wide once gate need exact integration. Per-profile once is insufficient across new profiles. No real bridge exists to authorize; implementing it or issuing one-call/executable authorization now is premature. The total gate is an inseparable design boundary within the selected shape audit, not a second task.
 
-### NEXT EXACT TASK — Design/evidence audit only
+### HISTORICAL NEXT TASK — Design/evidence audit only
 
 **GPT-6 Astra — Medium reasoning — exactly one B-only REAL-FACTORY BRIDGE SHAPE DESIGN / EVIDENCE AUDIT under D-124 §9. Guard remote main against this D-124 documentation commit and STOP on mismatch. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-124 audit → D-114/D-123 source/evidence → owner/lease/profile/operation/mailbox → KNApplication/MainActivity/pinned SDK surfaces → Fuel contract/TEST_STATUS. Specify proposed file/type/method boundaries for explicit initialized SDK supply, selected ASRA invocation context (not an invented Kakao mandate), exact owner/active-trip identity, fresh O/D/vias/null-csId, no post-final-check seam, immediate neutral no-getter/no-retention callback reduction and owner drain, one total experimental app invocation across profiles/instances with fail-closed restart/rearm policy, and structural dormancy. Compare concrete alternatives and document minimum implementation/review evidence; select only one subsequent task. No source/test modification, tests/build/APK/device/SDK execution, real call authorization, provider/S/route/V/config/guidance/waypoint/Fuel, AWS/secrets, quota work or version/model/product changes. Update necessary audit/handoff/status/contract docs, commit, verify remote main and STOP.**
 
@@ -17,7 +35,7 @@ Version 0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE/G6-EXEC OPEN; planning_dispa
 Exactly one active task is defined above. All successor instructions below are historical.
 
 
-## Current authoritative handoff — D-123 graph-stage reference isolation COMPLETE; post-repair audit next, 2026-09-24
+## Historical handoff — D-123 graph-stage reference isolation COMPLETE; post-repair audit next, 2026-09-24
 
 Guarded starting main `035d3f427728db64984617ca040b400ac1cf8fbd` matched. [D-123 provenance](PHASE_5_G6_D123_GRAPH_STAGE_MUTABLE_REFERENCE_ISOLATION_PROVENANCE.md) records implementation `6f6f19aa36ec1a52315ad67c83ba080cb35af298`: the internal graph-stage hook and O/D helper callbacks now accept only `(String) -> Unit`; ordinary create binds a fixed no-op. No live POI, position, vias or graph is passed to stage scheduling. Fixed test-only O/D copied-projection fault modes retain mismatch evidence without mutable SDK exposure. Actual O/D constructors, readbacks, new empty vias/null csId, six timing events and final synchronized owner/one-shot fake-port invocation remain.
 
@@ -25,14 +43,14 @@ Three new focused tests verify the stored stage signature and O/D integrity afte
 
 Product callers and concrete main factory ports remain zero, and no real SDK factory or MainActivity dispatch path was added. D-117 CLOSED, D-119 ordinary construction isolation, neutral callbacks, exact initial/final owner checks and per-attempt graph discard remain. Fake port may mutate/retain graph after entry; factory acceptance, SAME_CONTEXT and atomicity remain UNPROVEN. Version 0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false, Fuel mutation/execution OFF. Current/synthetic S is unnecessary here; station-required/DEFAULT/CURRENT_LIVE refusal unchanged.
 
-### NEXT EXACT TASK — Audit only
+### HISTORICAL NEXT TASK — Audit only
 
 **GPT-6 Astra — Medium reasoning — one bounded post-D-123 graph-stage isolation design/evidence audit. First guard remote main against this D-123 documentation commit; STOP on mismatch. Read MASTER → PHASE MODEL PLAN → CURRENT_HANDOFF → D-123 provenance/source/tests/CI → D-122 audit → D-121 provenance → O/D helpers, D-115/D-117/D-119 owner/mailbox evidence and Fuel contract/TEST_STATUS. Source-trace all six stages, O/D actual construction/projection and fixed fault modes, no pre-port mutable graph escape through the stage seam, initial/final exact owner/one-shot, callback behavior, per-attempt graph isolation and production caller reachability. Distinguish tested evidence, source trace and unknowns; report CI unit/compile/upload/overall separately. Audit only: no real SDK factory bridge/call, MainActivity/runtime flag, route/V/config/provider/S/Fuel, AWS/secrets, version/product/model changes, APK install, physical work or quota remediation. Commit necessary audit and handoff docs, verify remote main, leave exactly one next authorized task and STOP.**
 
 Exactly one active task is defined above. All successor instructions below are historical.
 
 
-## Current authoritative handoff — D-122 audit COMPLETE; internal graph-stage POI escape repair next, 2026-09-24
+## Historical handoff — D-122 audit COMPLETE; internal graph-stage POI escape repair next, 2026-09-24
 
 Guarded main b2dd4fc4d5c58ce68a3c2dc669d7362828c3200a matched. [D-122 audit](PHASE_5_G6_POST_D121_DISABLED_ADAPTER_AUDIT.md) finds one concrete graph-integrity gap in the explicit internal test-hook path: O_READBACK can save O, then a later D_READBACK/BEFORE_FINAL_PREFLIGHT stage can mutate that already-checked O. Final owner preflight validates the immutable profile, not the constructed POI, so a fake positive can follow with changed input. D has an analogous schedule. This source-traced counterexample was NOT executed; it is not a product exploit or newly failed test. Ordinary create fixes no-op; product callers and main concrete factory ports remain zero.
 
@@ -42,14 +60,14 @@ D-121 implementation 703b26a14fd818099ab612c1fe524d0b67a9abd7 retains **SOURCE /
 
 Version 0.5.21/code50, MASTER/PHASE v1.5, G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Current/synthetic S NO, full station-required/DEFAULT/CURRENT_LIVE boundary unchanged. Factory acceptance UNPROVEN, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN. Active KNTrip untouched, fresh B != active A, A-remain non-arithmetic.
 
-### NEXT EXACT TASK — Work only
+### HISTORICAL NEXT TASK — Work only
 
 **GPT-6 Sol — Medium reasoning — implement exactly one bounded internal graph-stage mutable-reference isolation repair under D-122 §9. First directly verify remote main against the final D-122 documentation commit supplied for that session; STOP on mismatch. Read MASTER → PHASE MODEL PLAN → CURRENT_HANDOFF → D-122 audit → D-121 source/tests/provenance → O/D helpers and D-115/D-117/D-119 owner/mailbox evidence → Fuel contract/TEST_STATUS. Replace mutable POI-bearing scheduling inputs with stage-only internal scheduling; preserve mismatch fault evidence using immutable projections or fixed test fault modes without exporting a live POI/position/list/graph. Ordinary create stays fixed no-op. Do not rely on a final extra readback while retained mutable references can still escape. Preserve recipes, profile policy, exact owner same-turn once-only primitive, neutral callbacks and all 263 relevant cases; add actual focused closure evidence and report exact-head model/unit/compile/upload/overall separately. Minimum source scope is adapter, existing O/D internal seams, focused tests and necessary docs. ZERO real factory bridge/call, MainActivity/runtime flag, route/V/config/provider/S/Fuel, AWS/secrets, version/product/model change, APK install/physical work or quota remediation. Commit verified implementation and docs, verify remote main, leave exactly one post-repair design/evidence audit successor and STOP.**
 
 Exactly one active task is defined above. All successor instructions below are historical.
 
 
-## Current authoritative handoff — D-121 disabled B-only adapter COMPLETE; post-adapter audit next, 2026-09-23
+## Historical handoff — D-121 disabled B-only adapter COMPLETE; post-adapter audit next, 2026-09-23
 
 Guarded remote main `3a54fd3a061a95ec1d5b6f965f0c85871c1442eb` matched before any edits. [D-121 provenance](PHASE_5_G6_D121_DISABLED_B_ONLY_ADAPTER_PROVENANCE.md) records implementation `703b26a14fd818099ab612c1fe524d0b67a9abd7` and exact-head CI run 35897728395. New internal adapter takes the exact owner/parent/profile handles and record identity, prepares fresh D-113 O and D-093 D with exact readbacks, private mutable empty vias and null csId, then delegates final synchronized preflight/one-shot consumption/fake-port invoke to D-115. The graph is per attempt and discarded on stale authority, event, supersession, expiry or failure. Port has concrete implementations only in tests; no real factory path or MainActivity caller.
 
@@ -57,14 +75,14 @@ Fourteen new adapter-focused tests cover construction, independence, six staged 
 
 Version 0.5.21/code50, MASTER/PHASE v1.5, model policy unchanged. G6-ACTIVE=OPEN and G6-EXEC=OPEN, planning_dispatch=false, Fuel waypoint mutation/execution OFF. Current/synthetic S NO; DEFAULT/CURRENT_LIVE rejection and station-required policy remain. Active KNTrip untouched, fresh B != active A, A-remain non-arithmetic, SAME_CONTEXT_UNPROVEN, atomicity UNPROVEN. Factory acceptance UNPROVEN.
 
-### NEXT EXACT TASK — Work only
+### HISTORICAL NEXT TASK — Work only
 
 **GPT-6 Astra — Medium reasoning — post-D-121 disabled-adapter design/evidence audit. First verify remote main against this handoff's final documentation commit; STOP on mismatch. Review D-121 provenance, exact-head CI and source/tests against D-120 §§8–10 and D-111/D-113/D-093/D-115/D-117/D-119. Determine whether the adapter leaves a concrete smaller authority, graph, test-seam, callback, lifetime or sanitizer defect; if so select one bounded repair, otherwise decide whether the later one-call authorization plus executable/environment provenance can be considered as a distinct next slice. No real SDK factory invocation, no route/V, no MainActivity wiring, no physical experiment, no current/synthetic S, no Fuel execution, no quota remediation in this audit. Preserve baseline and leave exactly one next task. STOP after audit docs/commit/remote verification.**
 
 Exactly one active task is defined above. All instructions below are historical.
 
 
-## Current authoritative handoff — D-120 post-D-119 audit COMPLETE; disabled B-only adapter selected, 2026-09-23
+## Historical handoff — D-120 post-D-119 audit COMPLETE; disabled B-only adapter selected, 2026-09-23
 
 Guarded main `9d535851ac86fe59591b102b156152025a9e4b91` matched. [D-120 audit](PHASE_5_G6_POST_D119_TEST_HOOK_ISOLATION_AUDIT.md) finds **no concrete D-119 defect** in ordinary ASRA construction/call paths. Public Kotlin/Java source construction fixes the hook to no-op; main custom-hook/factory callers = 0. MainActivity remains ordinary. D-119's owner-held callback uses that path; all pre-CAS schedules still exercise the unchanged D-117 mailbox.
 
@@ -76,7 +94,7 @@ Select **B: one disabled B-only adapter/orchestrator** using current exact profi
 
 Version 0.5.21/code50; MASTER/PHASE v1.5 and model policy unchanged. G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel mutation/execution OFF. B_FACTORY_INPUT_OBJECT_GRAPH_OFFLINE_ELIGIBLE bounded closed; factory acceptance UNPROVEN. Full station-required/DEFAULT/CURRENT_LIVE refusal preserved. No current/synthetic S prerequisite; active KNTrip untouched, fresh B != active A, A-remain non-arithmetic, SAME_CONTEXT_UNPROVEN and atomicity UNPROVEN.
 
-### NEXT EXACT TASK — Work only
+### HISTORICAL NEXT TASK — Work only
 
 **GPT-6 Sol — Medium reasoning — implement exactly one disabled B-only adapter/orchestrator under D-120 §§8–9. First directly verify remote main against the final D-120 documentation commit supplied for that session; STOP on mismatch. Read MASTER v1.5 → PHASE PLAN v1.5 → CURRENT_HANDOFF → D-120 audit → D-119/D-117/D-115 source/tests/provenance → D-111 profile → D-113 O/D-093 D recipes and D-114 ownership/context limits → Fuel contract/TEST_STATUS. Consume exact current observer/parent/profile handles and retained records; construct fresh private O/D/positions from frozen scalars, enforce exact D-113/D-093 projection and a fresh mutable empty vias list with null csId. Finish graph construction/readback before final owner preflight; discard the entire graph on event/supersession/expiry/failure without reuse or O-only refresh. Reuse D-115/D-117/D-119 once-only operation primitive for same-owner final exact parent/profile/event/deadline preflight → installation/consumption → one injected fake factory invocation. Factory-port concrete implementations only in tests; no default executor, runtime flag or global scheduling hook. ZERO compiled real makeTripWithStart path in the new/changed adapter source, including disabled lambdas. No MainActivity wiring, real factory/KNTrip/KNError callback/getter/lifetime path, S/provider/route/V/config/guidance/waypoint/Fuel work, AWS/secrets, version/model/product changes, APK install/physical action or quota remediation. Preserve ordinary construction isolation, atomic CLOSED and all 249 related regressions; add deterministic fresh-graph/projection/independence/discard/preflight/once-only and callback/throw/deadline tests per §9, report actual counts and exact implementation CI model/unit/compile/upload/overall separately. Update necessary provenance/status/contract/handoff docs, commit, verify remote main, leave exactly one post-adapter design/evidence audit successor and STOP.**
 
