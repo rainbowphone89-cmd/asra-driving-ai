@@ -1,5 +1,22 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-139 post-D-138 F5 audit, 2026-09-24
+
+Guarded remote main `fc5b0bc1371dcbbc489827e58b5fbc57949c5a0d` matched. [D-139 audit](PHASE_5_G6_POST_D138_F5_NOTIFICATION_PUBLICATION_AUDIT.md) selects **B: F5 remains OPEN with one concrete residual F5-R defect.** D-138 closes the old UNRESOLVED early-notification/return-to-publication counterexample, but an admitted SCHEDULED callback notice can be consumed while an exact timeout owner turn is busy **after its reconciliation**, in the late clock/rearm seam. The owner returns OPERATION_IN_FLIGHT without recording callback continuation; the tail can return PENDING with deliveryClaimed=true. A future timer at the strict deadline fails instead of producing the valid predeadline diagnostic. F3 cleanup remains intact; it does not close F5.
+
+This is a concrete admitted injected-scheduler source trace, not a newly executed test or an observed production Handler/SDK defect. The busy-return/rearm tail predates D-138; D-138's one-shot delivery claim composes with that gap. The existing D-134 rearm-callback test uses an explicit manual drain and does not cover claimed delivery during that owner turn. F1/F2/F3/F4 retain only their established scopes. **F1–F5 are not yet closed enough to move the active task to runtime preparation.**
+
+Exact D-138 implementation `9c552ec88e9020b4d404ee2d36ce0f0af5e824d3`, [run36017907925](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36017907925)/job107695067987: model **479/0 PASS**; Android unit **PASS** (1m29s); debug build **PASS** (26s); artifact upload **FAIL — storage quota**; overall workflow **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Eight new +325 preserved =333 relevant/0 FAIL from378 annotations minus unrelated Fuel9+36 and successful aggregate unit task, NOT testcase-by-testcase transcript or evidence for F5-R. This audit adds no test/PASS and runs no tests/build.
+
+Fresh guarded tree254 entries;81 source/config files plus22 Android test Kotlin files read, including29 main Kotlin files. Product/runtime bridge caller0; production readiness/permit issuer0/0; MainActivity/KNApplication wiring0/0. Factory expressions: bridge1 + historical3 =4; D-138 added no expression relative to D-137. App-wide once OPEN/NOT ENFORCED; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. MASTER/PHASE v1.5 and app0.5.21/code50 unchanged. No call authorization.
+
+### NEXT EXACT TASK
+
+**GPT-6 Sol / Medium — narrow F5-R admitted callback-delivery / busy-owner continuation repair only**, under [D-139 §9](PHASE_5_G6_POST_D138_F5_NOTIFICATION_PUBLICATION_AUDIT.md#9-exactly-one-next-exact-task). Guard final D-139 documentation main. Preserve shared-cell early failure, one-shot notification, exact positive CAS and F1–F4; ensure an admitted notification cannot be lost at the late clock/rearm seams of direct or deferred timeout owner turns. Require deterministic busy-owner queued-delivery evidence without manual second drain, preserved333 relevant regressions and truthful exact-head CI. No runtime/readiness/permit/legacy-exclusion/G4/ordinary/SDK execution in that repair. The successor is not implemented by this audit.
+
+All earlier handoff/successor statements below are historical; D-138's full-closure wording is superseded by this F5-R finding.
+
+
 ## Current authoritative handoff — D-138 F5 notification/publication repair, 2026-09-24
 
 Guarded exact implementation [`9c552ec88e9020b4d404ee2d36ce0f0af5e824d3`](https://github.com/rainbowphone89-cmd/asra-driving-ai/commit/9c552ec88e9020b4d404ee2d36ce0f0af5e824d3) is the authoritative source/test head. [D-138 provenance](PHASE_5_G6_D138_F5_NOTIFICATION_PUBLICATION_CONTRACT_REPAIR_PROVENANCE.md) records shared handoff CAS admission for early delivery (UNRESOLVED → payload-free SCHEDULING_FAILED), admitted queued delivery only after SCHEDULED publication, duplicate/stale suppression, fixed owner-targeted cleanup, and unchanged start/timeout/lineage checks. F1/F2/F3/F4 retain their established bounded evidence. **F5 bounded source/offline contract repaired; production scheduling and SDK behavior unproven.**
