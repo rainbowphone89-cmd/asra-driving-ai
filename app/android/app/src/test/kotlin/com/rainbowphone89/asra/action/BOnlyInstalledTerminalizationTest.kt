@@ -12,7 +12,7 @@ class BOnlyInstalledTerminalizationTest {
         var onTimeout: (BOnlyRealOperationHandle) -> Unit = {}
         var timeout: BOnlyRealOperationHandle? = null
         override fun onMain(): Boolean { onMainCheck?.invoke(); return main }
-        override fun scheduleDrain(handle: BOnlyRealOperationHandle) = true
+        override fun scheduleDrain(delivery: BOnlyRealDrainDelivery) = true
         override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean {
             timeout = handle
             onTimeout(handle)

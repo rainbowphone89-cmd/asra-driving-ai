@@ -16,8 +16,8 @@ class BOnlyRealFactoryBridgeTest {
         var onTimeout: (() -> Unit)? = null
         var onMainHook: (() -> Unit)? = null
         override fun onMain(): Boolean { onMainHook?.invoke(); return main }
-        override fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean {
-            drains.add(handle); return true
+        override fun scheduleDrain(delivery: BOnlyRealDrainDelivery): Boolean {
+            drains.add(delivery.handle); return true
         }
         override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean {
             timeouts.add(handle); onTimeout?.invoke(); return true
@@ -351,7 +351,7 @@ class BOnlyRealFactoryBridgeTest {
             },
             object : BOnlyRealTiming {
                 override fun onMain() = true
-                override fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean = false
+                override fun scheduleDrain(delivery: BOnlyRealDrainDelivery): Boolean = false
                 override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long) = true
             },
         )
@@ -424,7 +424,7 @@ class BOnlyRealFactoryBridgeTest {
         val timing = object : BOnlyRealTiming {
             override fun onMain() = true
             override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long) = true
-            override fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean {
+            override fun scheduleDrain(delivery: BOnlyRealDrainDelivery): Boolean {
                 calls++
                 throw IllegalStateException("scheduler rejected")
             }

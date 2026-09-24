@@ -42,8 +42,26 @@ internal fun interface BOnlyRealCall {
 
 internal interface BOnlyRealTiming {
     fun onMain(): Boolean
-    fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean
+    fun scheduleDrain(delivery: BOnlyRealDrainDelivery): Boolean
     fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean
+}
+
+/**
+ * Neutral scheduler notification. Neither this object nor the handoff holds
+ * the owner, operation, graph, candidate or error. The owner is supplied only
+ * at the actual delivery point.
+ */
+internal class BOnlyRealDrainDelivery(
+    private val handoff: BOnlyScheduledCallbackHandoff,
+    val handle: BOnlyRealOperationHandle,
+) {
+    fun deliver(owner: ActiveGuidanceObservationState): BOnlyRealOperationResult? =
+        when (handoff.admitDelivery()) {
+            BOnlyScheduledCallbackHandoff.Delivery.ADMITTED,
+            BOnlyScheduledCallbackHandoff.Delivery.EARLY_FAILED ->
+                owner.drainBOnlyRealOperation(handle)
+            BOnlyScheduledCallbackHandoff.Delivery.STALE -> null
+        }
 }
 
 /**
@@ -68,7 +86,7 @@ internal class BOnlyRealCallbackIngress(
         if (handoff.reserve(facts) == BOnlyReservation.RESERVED) {
             // Only an opaque handle is posted; raw callback arguments remain local.
             val posted = try {
-                timing.scheduleDrain(handle)
+                timing.scheduleDrain(BOnlyRealDrainDelivery(handoff, handle))
             } catch (_: Exception) {
                 false
             }
@@ -91,8 +109,8 @@ internal class BOnlyRealFactoryBridge private constructor(
             val handler = Handler(Looper.getMainLooper())
             val timing = object : BOnlyRealTiming {
                 override fun onMain() = Looper.myLooper() === Looper.getMainLooper()
-                override fun scheduleDrain(handle: BOnlyRealOperationHandle) =
-                    handler.post { owner.drainBOnlyRealOperation(handle) }
+                override fun scheduleDrain(delivery: BOnlyRealDrainDelivery) =
+                    handler.post { delivery.deliver(owner) }
                 override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long) =
                     handler.postDelayed({ owner.drainBOnlyRealTimeout(handle) }, delayMillis)
             }

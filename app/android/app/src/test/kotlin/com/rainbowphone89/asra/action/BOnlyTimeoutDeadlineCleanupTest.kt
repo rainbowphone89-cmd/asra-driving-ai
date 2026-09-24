@@ -12,7 +12,7 @@ class BOnlyTimeoutDeadlineCleanupTest {
         var onSchedule: (Int, BOnlyRealOperationHandle) -> Unit = { _, _ -> }
         var accept: (Int) -> Boolean = { true }
         override fun onMain() = true
-        override fun scheduleDrain(handle: BOnlyRealOperationHandle) = true
+        override fun scheduleDrain(delivery: BOnlyRealDrainDelivery) = true
         override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean {
             val index = tickets.size
             tickets.add(Ticket(handle, delayMillis))

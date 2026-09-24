@@ -55,12 +55,13 @@ internal class BOnlyScheduledCallbackHandoff {
     private sealed interface State {
         data object Empty : State
         data class Unresolved(val facts: BOnlyCallbackFacts) : State
-        data class Scheduled(val facts: BOnlyCallbackFacts) : State
+        data class Scheduled(val facts: BOnlyCallbackFacts, val deliveryClaimed: Boolean = false) : State
         data object SchedulingFailed : State
         data object Completed : State
         data object Closed : State
     }
     internal enum class Completion { COMPLETED, UNRESOLVED, SCHEDULING_FAILED, STALE }
+    internal enum class Delivery { ADMITTED, EARLY_FAILED, STALE }
     private val state = AtomicReference<State>(State.Empty)
 
     fun reserve(facts: BOnlyCallbackFacts): BOnlyReservation {
@@ -85,6 +86,26 @@ internal class BOnlyScheduledCallbackHandoff {
         while (true) {
             val before = state.get() as? State.Unresolved ?: return false
             if (state.compareAndSet(before, State.SchedulingFailed)) return true
+        }
+    }
+
+    /**
+     * The delivered callback notice and the post result arbitrate in this same cell.
+     * An early notice consumes no owner authority and leaves no fact payload.
+     */
+    fun admitDelivery(): Delivery {
+        while (true) {
+            when (val before = state.get()) {
+                is State.Unresolved ->
+                    if (state.compareAndSet(before, State.SchedulingFailed))
+                        return Delivery.EARLY_FAILED
+                is State.Scheduled -> {
+                    if (before.deliveryClaimed) return Delivery.STALE
+                    if (state.compareAndSet(before, before.copy(deliveryClaimed = true)))
+                        return Delivery.ADMITTED
+                }
+                else -> return Delivery.STALE
+            }
         }
     }
 

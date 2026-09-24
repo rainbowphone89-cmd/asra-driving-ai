@@ -17,7 +17,7 @@ class BOnlyOwnerLineageRevalidationTest {
             atCheck(checks)
             return allowed
         }
-        override fun scheduleDrain(handle: BOnlyRealOperationHandle) = true
+        override fun scheduleDrain(delivery: BOnlyRealDrainDelivery) = true
         override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean {
             timeoutCount++
             timeoutHandle = handle

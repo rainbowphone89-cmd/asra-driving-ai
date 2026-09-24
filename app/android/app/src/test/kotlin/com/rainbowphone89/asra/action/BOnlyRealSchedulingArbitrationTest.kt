@@ -10,7 +10,8 @@ import java.util.concurrent.atomic.AtomicReference
 /** Fake invoker and controllable clock/post only; no real KNSDK factory call. */
 class BOnlyRealSchedulingArbitrationTest {
     private class Timing : BOnlyRealTiming {
-        var onPost: () -> Boolean = { true }
+        var onPost: (BOnlyRealDrainDelivery) -> Boolean = { true }
+        var queued: BOnlyRealDrainDelivery? = null
         var posts = 0
         var timeoutHandle: BOnlyRealOperationHandle? = null
         override fun onMain() = true
@@ -18,9 +19,10 @@ class BOnlyRealSchedulingArbitrationTest {
             timeoutHandle = handle
             return true
         }
-        override fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean {
+        override fun scheduleDrain(delivery: BOnlyRealDrainDelivery): Boolean {
             posts++
-            return onPost()
+            queued = delivery
+            return onPost(delivery)
         }
     }
 
@@ -347,4 +349,162 @@ class BOnlyRealSchedulingArbitrationTest {
         assertFalse(inverse.payloadRetained())
         assertEquals("CLOSED", inverse.stateName())
     }
+    @Test fun earlyDeliveryBeforeScheduleReturnTrueFailsWithoutReopening() {
+        val c = Case()
+        val pending = c.start()
+        assertEquals("B_FACTORY_REAL_PENDING", pending.status)
+        var early: BOnlyRealOperationResult? = null
+        c.timing.onPost = { delivery ->
+            early = delivery.deliver(c.f.state)
+            true
+        }
+        c.callback!!(null, Any())
+        assertEquals("B_FACTORY_REAL_FAILED", early!!.status)
+        assertEquals("CALLBACK_DRAIN_SCHEDULING_FAILED", early!!.reason)
+        assertEquals("B_FACTORY_REAL_FAILED", c.drain(pending.handle!!).status)
+        assertEquals(1, c.timing.posts)
+        assertNull(c.timing.queued!!.deliver(c.f.state))
+        c.callback!!(null, Any())
+        assertEquals(1, c.timing.posts)
+        c.assertComparatorCleared()
+        c.assertHandoffClosedWithoutFacts()
+        assertEquals("CONSUMED", c.gate.stateName())
+        assertEquals(1, c.invocations)
+    }
+
+    @Test fun earlyDeliveryFollowedByFalseOrExceptionCannotRescue() {
+        for (throws in listOf(false, true)) {
+            val c = Case()
+            val pending = c.start()
+            c.timing.onPost = { delivery ->
+                assertEquals("CALLBACK_DRAIN_SCHEDULING_FAILED",
+                    delivery.deliver(c.f.state)!!.reason)
+                if (throws) throw IllegalStateException("secret early post")
+                false
+            }
+            c.callback!!(null, Any())
+            assertEquals("CALLBACK_DRAIN_SCHEDULING_FAILED",
+                c.drain(pending.handle!!).reason)
+            assertEquals(1, c.timing.posts)
+            assertNull(c.timing.queued!!.deliver(c.f.state))
+            assertFalse(c.drain(pending.handle!!).toString().contains("secret early post"))
+            c.assertComparatorCleared()
+            c.assertHandoffClosedWithoutFacts()
+            assertEquals("CONSUMED", c.gate.stateName())
+        }
+    }
+
+    @Test fun acceptedPostBeforePublicationStillCountsAsEarlyDelivery() {
+        val handoff = BOnlyScheduledCallbackHandoff()
+        val facts = BOnlyCallbackFacts(false, true, false, true)
+        assertEquals(BOnlyReservation.RESERVED, handoff.reserve(facts))
+        val delivery = BOnlyRealDrainDelivery(handoff, BOnlyRealOperationHandle.issue(Any()))
+        val queued = mutableListOf<BOnlyRealDrainDelivery>()
+        // The post has returned true, but the callback has not linearized publication.
+        assertTrue(queued.add(delivery))
+        assertEquals(BOnlyScheduledCallbackHandoff.Delivery.EARLY_FAILED,
+            handoff.admitDelivery())
+        assertFalse(handoff.schedulingSucceeded())
+        assertFalse(handoff.schedulingFailed())
+        assertEquals("SCHEDULING_FAILED", handoff.stateName())
+        assertFalse(handoff.payloadRetained())
+        assertEquals(BOnlyScheduledCallbackHandoff.Delivery.STALE,
+            handoff.admitDelivery())
+        assertSame(delivery, queued.single())
+    }
+
+    @Test fun queuedPostPublicationDeliveryCompletesWithoutSecondDrain() {
+        val c = Case()
+        val pending = c.start()
+        assertEquals("B_FACTORY_REAL_PENDING", pending.status)
+        c.callback!!(null, Any())
+        assertEquals(1, c.timing.posts)
+        val delivered = c.timing.queued!!.deliver(c.f.state)
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", delivered!!.status)
+        assertFalse(delivered.executionAuthorized)
+        assertNull(c.timing.queued!!.deliver(c.f.state))
+        c.assertComparatorCleared()
+        c.assertHandoffClosedWithoutFacts()
+    }
+
+    @Test fun synchronousCallbackWithQueuedDeliveryUsesStartReconcile() {
+        val c = Case()
+        c.onInvoke = { it(null, Any()) }
+        val result = c.start()
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", result.status)
+        assertEquals(1, c.timing.posts)
+        assertNull(c.timing.queued!!.deliver(c.f.state))
+        c.assertComparatorCleared()
+        c.assertHandoffClosedWithoutFacts()
+    }
+
+    @Test fun earlyNoticeWhileIssuingRecordsFailureBeforeBusyOwnerDrain() {
+        val c = Case()
+        var early: BOnlyRealOperationResult? = null
+        c.timing.onPost = { delivery ->
+            early = delivery.deliver(c.f.state)
+            true
+        }
+        c.onInvoke = { it(null, Any()) }
+        val result = c.start()
+        assertEquals("OPERATION_IN_FLIGHT", early!!.reason)
+        assertEquals("B_FACTORY_REAL_FAILED", result.status)
+        assertEquals("CALLBACK_DRAIN_SCHEDULING_FAILED", result.reason)
+        assertEquals("CONSUMED", c.gate.stateName())
+        assertEquals(1, c.invocations)
+        assertEquals(1, c.timing.posts)
+        c.assertComparatorCleared()
+        c.assertHandoffClosedWithoutFacts()
+    }
+
+    @Test fun queuedOldDeliveryAfterEventAndProfileReplacementIsStale() {
+        val c = Case()
+        val pending = c.start()
+        c.callback!!(null, Any())
+        val old = c.timing.queued!!
+        c.f.state.beginLiveEvent("F5_SUPERSEDED")
+        c.f.state.endLiveEvent()
+        val next = c.f.profile()
+        val before = c.f.state.javaClass.getDeclaredField("currentBProfile")
+            .also { it.isAccessible = true }.get(c.f.state)
+        assertNull(old.deliver(c.f.state))
+        assertSame(before, c.f.state.javaClass.getDeclaredField("currentBProfile")
+            .also { it.isAccessible = true }.get(c.f.state))
+        assertEquals("B_FACTORY_REAL_REJECTED", c.drain(pending.handle!!).status)
+        assertEquals("CONSUMED", c.gate.stateName())
+        val binding = BOnlyExperimentBinding.isolatedTest(
+            c.f.state, next.profile.record!!, c.readiness, Any(), Any())
+        val gate = BOnlyExperimentGate.isolatedTest(binding)
+        val timing = Timing()
+        val bridge = BOnlyRealFactoryBridge.isolatedTest(
+            c.f.state, gate, BOnlyRealCall { _, done -> done(null, Any()) }, timing)
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY",
+            bridge.attempt(next.profile.handle!!, next.profile.record!!,
+                next.parent.handle!!, next.parent.record!!,
+                c.f::read, c.readiness, binding).status)
+        assertEquals("CONSUMED", gate.stateName())
+        assertNull(old.deliver(c.f.state))
+    }
+
+    @Test fun deliveryObjectCapturesOnlyExactNeutralCellAndHandle() {
+        val c = Case()
+        c.start()
+        c.callback!!(null, Any())
+        val delivery = c.timing.queued!!
+        val names = delivery.javaClass.declaredFields
+            .filterNot { java.lang.reflect.Modifier.isStatic(it.modifiers) }
+            .map { it.name }.toSet()
+        assertEquals(setOf("handoff", "handle"), names)
+        val operation = c.f.state.javaClass.getDeclaredField("currentBRealOperation")
+            .also { it.isAccessible = true }.get(c.f.state)!!
+        val handoff = operation.javaClass.getDeclaredField("handoff")
+            .also { it.isAccessible = true }.get(operation)
+        val cell = delivery.javaClass.getDeclaredField("handoff")
+            .also { it.isAccessible = true }.get(delivery)
+        assertSame(handoff, cell)
+        assertSame(c.timing.queued!!.handle,
+            operation.javaClass.getDeclaredField("handle")
+                .also { it.isAccessible = true }.get(operation))
+    }
+
 }
