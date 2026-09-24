@@ -1,3 +1,19 @@
+# ASRA TEST STATUS
+
+## D-135 post-D-134 F3 audit — source-closed; F4 selected, 2026-09-24
+
+Guarded remote main `8c87eb8af4de5dd8218860f6c8c1ee257b3ed7f0` matched. [D-135 audit](PHASE_5_G6_POST_D134_F3_TIMEOUT_DEADLINE_AUDIT.md) independently traces current source, ten focused methods, preserved D-132/D-130/D-128/fake contracts and exact CI. **F3 is fully source-closed under bounded admitted returning/Exception scheduler and owner-turn progress; no concrete new D-134 defect or smaller blocker found.** One-use ticket claim precedes external seams; an early timer leaves a fresh cleanup opportunity or terminalizes. Overflow-safe ceil gives10.9ms→11ms, original strict deadline is immutable, initial plus up to8 rearms is fail-closed, synchronous rearm cannot recurse, stale/replacement/terminal isolation is preserved. F1/F2 remain closed in their established scopes. No guarantee after process/Looper loss, lost delivery or nonreturning work.
+
+**F4 remains the sole next prerequisite:** raw callback still captures full operation→parent/profile→LiveLease→A despite comparator clearing. Source graph known; candidate B not retained; actual SDK retention duration unknown and production leak not established. F5 remains OPEN in admitted injected notification-before-SCHEDULED ordering; fixed approved-main Handler defect is not proven. D-134 bounds its pending cleanup but does not guarantee the missed positive diagnostic. F4 is selected for the fixed-source lifetime mismatch and local repairability while preserving F1.
+
+D-134 exact implementation `109c19b9a1c8ef74a89c50de02120f3ce5330341`, [run36005863178](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36005863178)/job107653722920: model PASS (479/0), Android unit PASS (1m23s), debug compile PASS (26s), artifact upload FAIL — storage quota, overall workflow **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Initial6054395d/run36005348324's focused NPE failures are correction history only.10 new+309 preserved=319 relevant/0 FAIL from compiled annotation inventory plus aggregate unit PASS, not individual CI transcript. D-135 runs no tests/build and adds no PASS count.
+
+Fresh250-entry tree scan:85 source/config files plus22 Android test Kotlin files; product B-only callers0, production readiness/permit issuers0/0, MainActivity/KNApplication wiring0/0; factory expressions1+3=4; app-wide once OPEN/NOT ENFORCED. Version0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE=OPEN, G6-EXEC=OPEN; planning_dispatch=false; Fuel OFF; no call authorization/current-or-synthetic S/physical work.
+
+Exactly one active successor: **GPT-6 Sol / Medium — narrow F4 callback-capture/lifetime isolation implementation only, under D-135 §10.** Guard remote main against the final D-135 documentation commit; STOP on mismatch. Remove direct full operation/parent/profile capture from the raw SDK completion lambda using a narrow callback context (handoff, clearable captured-A comparator, neutral handle, timing), preserving exact A identity comparison, four neutral facts, owner-independent ingress, fixed drain scheduling, F1 CAS, F2 lineage and F3 timeout/deferred/rearm behavior. Add structural capture and deterministic retirement/late/duplicate/alias/replacement evidence; distinguish permitted timing→owner reachability from the removed retired-lineage edge and avoid universal GC/SDK-retention claims. Preserve all319 relevant cases, obtain truthful exact implementation-head CI and documentation. F5 stays OPEN; no notification/publication redesign, runtime/readiness/permit/G4/ordinary/legacy-exclusion wiring, real SDK/APK/device/provider/S/route/V/config/guidance/waypoint/Fuel/AWS/secrets/quota/version/model/product changes. Commit, verify main and STOP; leave exactly one Astra Medium post-implementation audit.
+
+All older successor statements below are historical.
+
 ## D-134 F3 timeout/deadline cleanup — implementation evidence closeout, 2026-09-24
 
 Starting D-133 main `92f1edf8bb001a4a11d54f54bd9b805508e23691`; initial implementation `6054395dc929f3c9317d3593b8ea9cff16c9b90a`, corrected exact implementation head `109c19b9a1c8ef74a89c50de02120f3ce5330341`. [D-134 provenance](PHASE_5_G6_D134_F3_TIMEOUT_DEADLINE_CLEANUP_REPAIR_PROVENANCE.md) verifies one-use timeout tickets, overflow-safe nanos→millis ceiling (10.9ms→11ms), immutable strict deadline, early delivery future cleanup or exact fail, maximum eight rearms, no recursive rearm or second invocation, and stale/replacement isolation. F1/F2 preserved in unchanged source and aggregate regressions; F4/F5 OPEN. This is implementation/evidence closeout, pending one independent Astra audit before claiming full F3 closure.
@@ -7,8 +23,6 @@ Final exact-head [run36005863178](https://github.com/rainbowphone89-cmd/asra-dri
 Fresh scan: product/runtime B-only callers0, production readiness/permit issuers0/0, MainActivity/KNApplication wiring0/0; factory expressions new1/historical3/total4. App-wide once OPEN; versionName0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE=OPEN, G6-EXEC=OPEN, planning_dispatch=false, Fuel OFF; no factory/current-S authorization.
 
 Exactly one NEXT EXACT TASK: **GPT-6 Astra / Medium — post-D-134 F3 timeout/deadline cleanup design/evidence audit only**. Independently assess F3 closure/D-134 defects, F4/F5 and the next smallest prerequisite; audit/documents only. Older successor statements below are historical.
-
-# ASRA TEST STATUS
 
 ## D-133 post-D-132 audit — F2 source-closed; tests NOT RUN, 2026-09-24
 
