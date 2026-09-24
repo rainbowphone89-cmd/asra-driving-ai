@@ -116,9 +116,10 @@ class BOnlyTimeoutDeadlineCleanupTest {
         assertEquals(1L, c.timing.tickets[1].delay)
         assertEquals("B_FACTORY_REAL_REJECTED", c.timer(0).status)
         assertEquals(2, c.timing.tickets.size)
+        val op = c.operation()!!
         c.fixture.clock.now = c.deadline
         assertEquals("DEADLINE_OR_CLOCK_INVALID", c.timer(1).reason)
-        c.assertClosed()
+        c.assertClosed(op)
         assertEquals("CONSUMED", c.gate.stateName())
         assertEquals(1, c.calls)
         assertEquals("B_FACTORY_REAL_REJECTED", c.timer(0).status)
@@ -143,6 +144,7 @@ class BOnlyTimeoutDeadlineCleanupTest {
         for (offset in listOf(-1L, 0L, 1L)) {
             val c = Case()
             c.start()
+            val op = c.operation()!!
             c.fixture.clock.now = c.deadline + offset
             val result = c.timer(0)
             if (offset < 0) {
@@ -153,7 +155,7 @@ class BOnlyTimeoutDeadlineCleanupTest {
                 assertEquals("B_FACTORY_REAL_FAILED", result.status)
                 assertEquals("DEADLINE_OR_CLOCK_INVALID", result.reason)
                 assertEquals(1, c.timing.tickets.size)
-                c.assertClosed()
+                c.assertClosed(op)
             }
         }
     }
@@ -193,18 +195,14 @@ class BOnlyTimeoutDeadlineCleanupTest {
         assertEquals("B_FACTORY_REAL_PENDING", initial.start().status)
         assertEquals(2, initial.timing.tickets.size)
         assertEquals(1, initial.calls)
+        val oldOp = initial.operation()!!
         initial.fixture.clock.now = initial.deadline
         assertEquals("B_FACTORY_REAL_FAILED", initial.timer(1).status)
-        initial.assertClosed()
+        initial.assertClosed(oldOp)
 
         val issuing = Case()
         issuing.timing.onSchedule = { _, _ -> }
-        val oldCall = issuing.bridge
-        assertNotNull(oldCall)
-        // Simulate delivery from the call's ISSUING phase via the injected call seam.
-        issuing.immediateCallback = false
-        issuing.completion = null
-        // The bridge above has a fixed isolated invoker; a separate fixture below supplies the hook.
+        // A separate isolated invoker delivers the timer in the ISSUING phase.
         val hookedTiming = Timing()
         val hookedBridge = BOnlyRealFactoryBridge.isolatedTest(
             issuing.fixture.state, issuing.gate, BOnlyRealCall { _, _ ->
@@ -270,6 +268,43 @@ class BOnlyTimeoutDeadlineCleanupTest {
         duplicate.fixture.clock.now = duplicate.deadline
         assertEquals("B_FACTORY_REAL_REJECTED", duplicate.timer(0).status)
         assertEquals("B_FACTORY_REAL_FAILED", duplicate.timer(1).status)
+    }
+
+    @Test fun newParentIssuedInsideRearmSeamRemainsAvailableAfterOldTurn() {
+        val c = Case()
+        c.start()
+        c.fixture.clock.now = c.deadline - 1L
+        var freshParent: LivePlanningInputResult? = null
+        c.timing.onSchedule = { index, _ ->
+            if (index == 1) {
+                freshParent = c.fixture.state.issueLivePlanningInputLease(
+                    100L, c.fixture::read,
+                )
+                assertEquals("LIVE_INPUT_LEASE_ISSUED", freshParent!!.status)
+            }
+        }
+        assertEquals("B_FACTORY_REAL_REJECTED", c.timer(0).status)
+        assertEquals("B_FACTORY_REAL_REJECTED", c.timer(1).status)
+        assertEquals("CONSUMED", c.gate.stateName())
+        val fresh = c.fixture.state.issueBFactoryMechanicsInput(
+            freshParent!!.handle!!, freshParent!!.record!!, c.fixture::read,
+        )
+        assertEquals("B_FACTORY_INPUT_ISSUED", fresh.status)
+        val binding = BOnlyExperimentBinding.isolatedTest(
+            c.fixture.state, fresh.record!!, c.readiness, Any(), Any(),
+        )
+        val gate = BOnlyExperimentGate.isolatedTest(binding)
+        val bridge = BOnlyRealFactoryBridge.isolatedTest(
+            c.fixture.state, gate, BOnlyRealCall { _, callback ->
+                callback(null, Any())
+            }, Timing(),
+        )
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY",
+            bridge.attempt(fresh.handle!!, fresh.record!!,
+                freshParent!!.handle!!, freshParent!!.record!!,
+                c.fixture::read, c.readiness, binding).status)
+        assertEquals("CONSUMED", gate.stateName())
+        assertEquals(1, c.calls)
     }
 
     @Test fun rollbackAndEpochMismatchFailWithoutRearm() {
