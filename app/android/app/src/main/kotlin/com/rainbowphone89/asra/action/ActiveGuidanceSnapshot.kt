@@ -1205,7 +1205,7 @@ class ActiveGuidanceObservationState private constructor(
             }
             lastLiveClockNanos = now.monotonicNanos
             if (!ownsRealOperation(operation)) return realResult(operation)
-            if (!readiness.isCurrent(this) || !timing.onMain()) {
+            if (!timing.onMain() || !readiness.isCurrent(this)) {
                 failRealOperation(operation, "PRE_CONSUME_READINESS_OR_CONTEXT_INVALID")
                 return realResult(operation)
             }

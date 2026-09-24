@@ -8,9 +8,10 @@ import java.util.concurrent.atomic.AtomicReference
 class BOnlyInstalledTerminalizationTest {
     private class Timing : BOnlyRealTiming {
         var main = true
+        var onMainCheck: (() -> Unit)? = null
         var onTimeout: (BOnlyRealOperationHandle) -> Unit = {}
         var timeout: BOnlyRealOperationHandle? = null
-        override fun onMain() = main
+        override fun onMain(): Boolean { onMainCheck?.invoke(); return main }
         override fun scheduleDrain(handle: BOnlyRealOperationHandle) = true
         override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean {
             timeout = handle
@@ -117,6 +118,20 @@ class BOnlyInstalledTerminalizationTest {
         assertEquals(10L, clock.fixture.clock.now)
     }
 
+    @Test fun readinessInvalidatedInLastContextCheckNeverConsumesGate() {
+        val c = Case()
+        c.timing.onTimeout = {
+            c.timing.onMainCheck = {
+                c.timing.onMainCheck = null
+                c.controller.loseForeground()
+            }
+        }
+        val r = c.start()
+        assertEquals("B_FACTORY_REAL_FAILED", r.status)
+        assertEquals("PRE_CONSUME_READINESS_OR_CONTEXT_INVALID", r.reason)
+        c.assertTerminal()
+    }
+
     @Test fun contextRefusalAfterInstallAndRestorationCannotRetry() {
         val c = Case()
         c.timing.onTimeout = { c.timing.main = false }
@@ -195,20 +210,18 @@ class BOnlyInstalledTerminalizationTest {
 
     @Test fun readinessLossDuringClockWithParentReplacementDoesNotFailFreshProfile() {
         val c = Case()
-        var next: BOnlyRealBridgeFixture.Authority? = null
         c.timing.onTimeout = {
             c.fixture.clock.onSample = {
                 c.fixture.clock.onSample = null
                 c.fixture.state.beginLiveEvent("F2_SUPERSESSION")
                 c.fixture.state.endLiveEvent()
-                next = c.fixture.profile()
             }
         }
         val old = c.start()
         assertNotEquals("B_FACTORY_REAL_FAILED", old.status)
         assertEquals("ARMED", c.gate.stateName())
         assertEquals(0, c.calls)
-        val fresh = next!!
+        val fresh = c.fixture.profile()
         val binding = BOnlyExperimentBinding.isolatedTest(
             c.fixture.state, fresh.profile.record!!, c.readiness, Any(), Any(),
         )
