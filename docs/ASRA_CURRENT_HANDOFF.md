@@ -1,5 +1,24 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-137 post-D-136 F4 audit, 2026-09-24
+
+Guarded remote main `c06c3f593e4a6c9cf5ad647a5d884e71e2b2e751` matched, including after read-phase interruption. [D-137 audit](PHASE_5_G6_POST_D136_F4_CALLBACK_CAPTURE_LIFETIME_AUDIT.md) concludes **F4 fully source-closed in its intended bounded direct-capture scope; no concrete D-136 defect or smaller residual F4 blocker found.** Bound completion retains the four-field ingress with exact shared comparator/handoff and opaque handle. Production nested SDK wrapper needs only completion in source; its exact compiled field inventory is UNPROVEN because the fake structural test inspects the supplied completion, not that nested wrapper, and no matching artifact was available.
+
+Timing still reaches owner. After authority retirement and returning-frame unwind, owner slots no longer retain the detached old operation/profile/parent; however terminal current tombstones, current guidance, and the existing at-most-eight retiredTripReferences history can retain A through different owner paths. Local A can persist for an executing callback's extent. No SDK release/GC/production-leak claim is established.
+
+**F5 remains OPEN in admitted injected early notification:** owner can see UNRESOLVED before scheduleDrain returns true, then notification is spent before SCHEDULED publication. This misses/delays a positive diagnostic; F3 may clean up at deadline but does not close F5. No fixed approved-main Handler counterexample is proven. F1/F2 remain closed in established scopes; F3 remains closed under bounded returning/Exception scheduler and owner-turn progress.
+
+Exact D-136 implementation `7f9a373f47410488d2e789b605184040cb3e5eba`, [run36013378438](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36013378438)/job107679518512: model479/0 PASS, Android unit PASS (1m20s), debug PASS (24s), artifact upload quota FAIL, overall **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Six D-136 new+319 preserved=325 relevant/0 FAIL from370 Android annotations minus45 unrelated Fuel and aggregate unit PASS, not a per-case transcript. This audit runs no tests/build and adds no PASS count; the later6s log is Gradle post-action cleanup, not model evidence.
+
+Fresh252-entry tree,81 source/config files under explicit exclusions plus22 Android test Kotlin files: product bridge callers0; production readiness/permit issuers0/0; MainActivity/KNApplication wiring0/0; factory expressions1+3=4. App-wide once OPEN/NOT ENFORCED. Version0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; no call authorization.
+
+### NEXT EXACT TASK
+
+**GPT-6 Sol / Medium — narrow F5 notification/publication scheduling-contract repair only, under D-137 §9.** Guard final documentation main. Enforce a neutral exact-handoff delivery boundary: attempted scheduler delivery before successful SCHEDULED publication atomically fails closed instead of spending the sole wakeup then silently becoming SCHEDULED. This includes the return-to-publication interval; no naïve publish-before-post shortcut. A queued accepted post-publication delivery remains capable of the diagnostic. Preserve owner-independent ingress, raw-object isolation, exact handle targeting and F1/F2/F3/F4. No source changes are made by this audit. Future implementation must include deterministic early/inverse delivery evidence, all325 relevant regressions and truthful exact-head CI; no runtime/readiness/permit/G4/ordinary/legacy-exclusion or real SDK execution.
+
+All earlier handoff/successor statements below are historical.
+
+
 ## D-136 F4 callback capture isolation — implemented, bounded, 2026-09-24
 
 Guarded authoritative remote main `ac1d6002e90ff41df4009644bcfd79ba900fc7d8` matched before changes. [D-136 provenance](PHASE_5_G6_D136_F4_CALLBACK_CAPTURE_LIFETIME_ISOLATION_PROVENANCE.md) records final implementation `7f9a373f47410488d2e789b605184040cb3e5eba`, structural capture test, concurrent retirement, replacement A/profile, alias/distinct/duplicate, callback-then-throw and scheduling-failure regressions. **F4's direct callback→BRealOperation→parent/profile→A reference edge is removed in the dormant bridge:** the bound callback retains a four-field ingress with the exact shared handoff, clearable comparator, opaque handle and timing. The comparator is cleared by existing owner terminal paths. A local A already read by a running callback can persist until that invocation returns. Production timing can still indirectly reach the owner; SDK release/GC timing and a production leak are unproven.
