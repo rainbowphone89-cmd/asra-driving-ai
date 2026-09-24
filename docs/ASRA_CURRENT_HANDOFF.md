@@ -1,5 +1,27 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-145 terminal/async settlement adapter audit, 2026-09-24
+
+Guarded main `d8f1c1c72779ed99319f21c1b7af12ee20008921` matched. [D-145 audit](PHASE_5_G6_LEGACY_TERMINAL_COMPLETION_ADAPTER_AUDIT.md) establishes a conservative **app-authoritative one-shot settlement contract**, without claiming SDK terminality, exactly-once delivery, cancellation or network/server idle. Normal lexical return alone never settles; accepted well-formed first response + normal return + settled handler/atomic child transfer can settle an app CallRecord. Late/duplicate ingress must be source-inert before getters or effects. Invocation/handler ambiguity and malformed or contradictory payloads stay uncertain; missing callbacks/queued handlers remain outstanding.
+
+**A narrow SDK-free terminal/async-step adapter is the next prerequisite.** WorkStep alone lacks the submission-return barrier needed for synchronous callback followed by submission throw. Retain the exact parent until submission normal return and handler completion; transfer child before dispatch, never retire in finally. This is an adapter integration hazard, not a concrete defect requiring D-143 coordinator redesign. Factory CallRecord already has its return barrier. Extend the narrow handoff discipline to search, route, UI and ordinary worker submission.
+
+Choose **tracked G4_FINAL_DIAGNOSTIC** through final route and queued diagnostic handler; missing/ambiguous completion blocks. Ordinary error cleanup is authoritative: failPendingLaunch and bindPendingTrip invalidate live observation authority even before their stale checks. Keep factory error cleanup under its CallRecord; register ORDINARY_GUIDANCE_EFFECT before route UI submission, including cleanup or a later stale no-op. Actual source checks staleness inside the queued UI handler, so its responsibility cannot disappear while queued. Guidance return is not observed-A readiness; ambiguous guidance throw stays uncertain.
+
+Fresh full pinned AAR and CRC-checked classes.jar hashes match D-092/D-125; static bytecode rechecks bounded factory main-Looper posting. This is not a global thread/once/terminal guarantee. Current official reference and pinned ABI differ on search point type (FloatPoint vs DoublePoint); no signature change authorized. Official exactly-once/terminal/cancellation/thread guarantee for the three SDK APIs was not established. Android runOnUiThread explicitly permits immediate UI-thread execution. See audit for evidence classes, per-API table, 27-row outcome matrix and exact operation/lineage contracts.
+
+Source/test head remains `1a9da3722c6c39f1a382aa09a9cda7f993666b7d`; current non-doc blob hashes match that implementation tree. F1–F5 bounded closures preserved. Coordinator product caller0; MainActivity/KNApplication/bridge/gate refs0/0/0/0; production readiness/B permit issuers0/0. Factory expressions legacy3 + dormant bridge1 =4. **App-wide once OPEN / NOT ENFORCED.**
+
+Preserved [run36034852458](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36034852458), job107752252570: model **479/0 PASS**, Android unit **PASS**, debug build **PASS**, artifact upload **FAIL — storage quota**, overall **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Focused27 + prior340 =367 relevant unchanged; D-144's case18/case21 coverage qualifications remain. D-145 modifies docs only and executes no tests/build/CI or SDK/provider calls.
+
+MASTER/PHASE v1.5; version0.5.21/code50. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Real call authorization NO; current S/synthetic S/physical SDK evidence not next. No runtime integration/readiness/permit.
+
+### NEXT EXACT TASK
+
+**GPT-6 Sol / Medium — implement the dormant SDK-free terminal/async settlement adapter core with deterministic fake tests, NO MainActivity integration**, following D-145 §§4–9. Exercise real fake throw, callback-then-throw, missing/malformed/contradictory outcomes, one-shot concurrent ingress, worker/UI return barriers and atomic child transfer; replace weak false-constant permission evidence with actual reservation/capability structure checks. No coordinator redesign, SDK types, production wiring or readiness/permit issuer. Preserve367 relevant tests and derive future new counts from actual annotations.
+
+All earlier handoff and NEXT EXACT TASK entries below are historical and superseded by this entry. D-142/D-144 SDK-terminal-unknown language does not forbid the narrower reviewed app settlement defined here; no SDK-idle guarantee or present production enforcement follows.
+
 ## Current authoritative handoff — D-144 post-D-143 coordinator audit, 2026-09-24
 
 Guarded remote main `df3fdb11091c3df836b2451da215659678caf675` matched. [D-144 audit](PHASE_5_G6_POST_D143_DORMANT_FACTORY_EXCLUSION_COORDINATOR_AUDIT.md) selects **A — D-143 coordinator source/evidence ACCEPTED in bounded dormant scope; no concrete source defect.** Exact implementation/test head remains `1a9da3722c6c39f1a382aa09a9cda7f993666b7d`. F1–F5 retain their established bounded closures.
