@@ -295,7 +295,7 @@ class BOnlyDisabledAdapterTest {
                 }
                 assertEquals(name, 1, stageParameters.size)
                 val signature = stageParameters.single().typeName
-                assertTrue(signature.contains("String"))
+                assertTrue(signature.contains("Function1"))
                 listOf("KNPOI", "MutableList", "BOnlyPreparedGraph", "IntPoint").forEach {
                     assertFalse(signature, signature.contains(it))
                 }
