@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## D-123 graph-stage mutable-reference isolation — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota, 2026-09-24
+
+[D-123 provenance](PHASE_5_G6_D123_GRAPH_STAGE_MUTABLE_REFERENCE_ISOLATION_PROVENANCE.md), guarded main `035d3f427728db64984617ca040b400ac1cf8fbd`, implementation `6f6f19aa36ec1a52315ad67c83ba080cb35af298`. Internal stage hooks in the adapter and O/D helpers are `(String) -> Unit`; ordinary create fixes no-op. Fixed test-only copied-projection O/D fault modes preserve mismatch assertions without exporting live graph/SDK objects. Existing D-113/D-093 recipes, six stage events, final D-115 owner operation, D-117 one-shot/neutral callbacks and D-119 ordinary isolation remain.
+
+Three added focused tests + 14 preserved adapter + 249 inherited relevant = **266 / 0 FAIL**, by compiled `@Test` inventory plus successful aggregate Android unit task, not individual CI transcript. Full Android inventory is 311 including 45 other Fuel cases. Exact implementation-head run [35944412934](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35944412934)/job 107459077321: model PASS, Android unit PASS (1m22s), debug compile PASS (25s), artifact upload FAIL (storage quota), overall FAILURE. Three intermediate reflection-assertion failures were corrected before the final implementation run. No quota action, real SDK invocation, APK install or physical test.
+
+Product adapter callers and concrete main factory ports remain zero. Factory acceptance, SAME_CONTEXT and atomicity remain UNPROVEN; G6-ACTIVE/G6-EXEC OPEN, planning/Fuel OFF; version 0.5.21/code50. Exactly one next task is a GPT-6 Astra Medium post-D-123 graph-stage isolation design/evidence audit.
+
+
 ## D-122 post-D-121 audit — COMPLETE; internal test-stage POI escape found; tests NOT RUN, 2026-09-24
 
 [D-122 audit](PHASE_5_G6_POST_D121_DISABLED_ADAPTER_AUDIT.md) reviews guarded main b2dd4fc4d5c58ce68a3c2dc669d7362828c3200a. A custom stage can retain the O at O_READBACK and mutate it in a later stage after projection validation; final owner checks unchanged immutable profile authority, so a fake positive need not prove unchanged prepared input in that test path. This is a concrete source-traced schedule, not executed failure evidence. Ordinary create is fixed no-op and there are zero product callers/main concrete ports. Select only a narrow internal graph-stage mutable-reference isolation repair; no authorization/real-call work.

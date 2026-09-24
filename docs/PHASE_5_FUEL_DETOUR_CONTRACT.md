@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-123 — Graph-stage scheduling reference isolation complete; audit next, 2026-09-24
+
+[D-123 provenance](PHASE_5_G6_D123_GRAPH_STAGE_MUTABLE_REFERENCE_ISOLATION_PROVENANCE.md), guarded main `035d3f427728db64984617ca040b400ac1cf8fbd`, implementation `6f6f19aa36ec1a52315ad67c83ba080cb35af298`. Internal six-stage timing callback is `(String) -> Unit`, with fixed ordinary no-op and test-only fixed copied-projection fault modes; the D-122 schedule cannot retain live O/D through this seam and alter them after readback. O/D actual recipes, new private empty vias/null csId and synchronized D-115 owner/one-shot fake invocation remain. Fake port behavior after entry and SDK acceptance are outside this repair; no real factory path.
+
+Three new + fourteen preserved adapter + 249 inherited relevant = 266/0 FAIL by compiled inventory and successful aggregate Android unit step. Exact implementation-head run 35944412934/job 107459077321: model/unit/debug compile PASS; artifact upload quota FAIL; workflow overall FAILURE. No quota remediation, SDK or physical proof. G6-ACTIVE/G6-EXEC OPEN, planning_dispatch=false, Fuel mutation/execution OFF; current/synthetic S unnecessary and station-required/DEFAULT/CURRENT_LIVE refusal unchanged. Factory acceptance, SAME_CONTEXT and atomicity UNPROVEN. Exactly one successor: GPT-6 Astra Medium post-D-123 design/evidence audit. STOP before real bridge.
+
+
 ## D-122 — Isolate mutable POIs from graph-stage scheduling before further promotion, 2026-09-24
 
 [D-122 audit](PHASE_5_G6_POST_D121_DISABLED_ADAPTER_AUDIT.md) finds one bounded preparation-integrity defect in D-121's explicit internal test arrangement: a hook can save O/D at readback and alter it at a later stage after its comparison but before the port. Immutable profile ownership does not detect mutation of the separate prepared SDK object. Ordinary no-op construction and absent product/MainActivity/real-factory callers are preserved. This is not a production dispatch flaw; it blocks an unconditional prepared-graph guarantee across the admitted test path.
