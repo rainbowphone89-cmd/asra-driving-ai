@@ -185,8 +185,11 @@ class AppWideFactoryAdmissionTest {
 
     @Test fun lostSearchWorkerAndRouteBlockWithoutTimeoutRelease() {
         val a = Admission.isolatedTest(); val (_, s) = g4(a); val (_, w) = ordinary(a)
+        val (r, search) = g4(a); val n = AtomicInteger()
+        val c = commit(a, r, first(a, r, search), n)
+        val route = callback(a, c, listOf(Admission.StepStage.G4_BASELINE_ROUTE)).single()
         val e = close(a); repeat(100) { assertNull(a.tryReserve(e)) }
-        assertEquals(2, a.inspect().steps); assertNotNull(s); assertNotNull(w)
+        assertEquals(3, a.inspect().steps); assertNotNull(s); assertNotNull(w); assertNotNull(route)
     }
 
     @Test fun coordinatorExposesNoBArmFunctionOrCallablePermit() {
