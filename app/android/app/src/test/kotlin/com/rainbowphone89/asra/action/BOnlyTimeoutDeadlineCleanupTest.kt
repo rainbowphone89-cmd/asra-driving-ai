@@ -459,6 +459,7 @@ class BOnlyTimeoutDeadlineCleanupTest {
         for (offset in listOf(-1L, 0L, 1L)) {
             val c = Case()
             c.start()
+            val oldOperation = c.operation()!!
             c.fixture.clock.now = c.deadline - 2L
             var samples = 0
             c.fixture.clock.onSample = {
@@ -472,7 +473,7 @@ class BOnlyTimeoutDeadlineCleanupTest {
                 assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", result.status)
             } else {
                 assertEquals("DEADLINE_OR_CLOCK_INVALID", result.reason)
-                c.assertClosed()
+                c.assertClosed(oldOperation)
             }
             assertEquals(1, c.calls)
             assertEquals("CONSUMED", c.gate.stateName())
