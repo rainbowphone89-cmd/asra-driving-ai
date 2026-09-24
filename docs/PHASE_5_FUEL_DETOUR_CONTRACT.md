@@ -1,5 +1,21 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-143 dormant SDK-free exclusion/quiescence coordinator, 2026-09-24
+
+[D-143 provenance](PHASE_5_G6_D143_DORMANT_FACTORY_EXCLUSION_COORDINATOR_PROVENANCE.md) records exact stage-A implementation/test head `1a9da3722c6c39f1a382aa09a9cda7f993666b7d` (initial source/test commit `6f94dc197c22b60107a00078c1f5a0e91aa9ab2d`, then focused test coverage correction). Pure Kotlin process-scoped dormant `AppWideFactoryAdmission` tracks exact G4_CHAIN/ORDINARY_LAUNCH roots, finite WorkSteps, ENTERING/in-flight CallRecords, one-shot close and same-lock single quiescence reservation. Private process/session identity and exact token membership prevent cross-process/stale mutation. Child obligations transfer before parent release; synchronous callback does not settle before invocation return. Ambiguous SDK completion/submission stays uncertain and blocks reservation. No reopen, production B arm, readiness issuer or SDK invocation is provided.
+
+All D-142 26-case offline scenarios are covered by 26 focused methods plus one structural test: **27 new `@Test`**. Preserved relevant340, combined relevant367; Android annotations412 =385 preserved+27, excluding unrelated Fuel45. These are source inventory and aggregate unit-task evidence, not a testcase transcript. All29 pre-D-143 Android production Kotlin files plus the new coordinator scanned: product coordinator caller0, MainActivity references0, KNApplication references0, bridge/gate references0. Factory expressions unchanged: legacy3 + dormant B1 = total4. **Current app-wide once OPEN / NOT ENFORCED** because the three MainActivity expressions do not use this coordinator. F1–F5 retain their prior bounded closures.
+
+Exact implementation-head [run36034852458](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36034852458)/job107752252570: model **479/0 PASS**, Android unit **PASS**, debug build **PASS**, artifact upload **FAIL — storage quota**, overall **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Docs-only closeout adds no source/test change or CI rerun. Prior D-140 baseline run36028482022/job107730950860 remains history.
+
+Version0.5.21/code50; MASTER/PHASE v1.5. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Production readiness issuer0; B permit issuer0; product B-only caller0. Real KNSDK cancellation/terminal characterization NONE, exact A readiness not certified, real call authorization NO; current S/synthetic S/physical evidence not required next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — post-D-143 dormant exclusion/quiescence coordinator DESIGN / EVIDENCE AUDIT ONLY.** Independently assess state-model soundness, the 26-case evidence, concrete D-143 defects and choose the single smallest successor. No three-site production integration, readiness or permit arm during the audit.
+
+All earlier handoff and NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-142 legacy factory exclusion/quiescence design audit, 2026-09-24
 
 Guarded remote main `f9307118b85601841df457332b12f10d0845ae98` matched. [D-142 audit](PHASE_5_G6_APP_WIDE_FACTORY_EXCLUSION_QUIESCENCE_AUDIT.md) maps all legacy factory entries and specifies a future process-scoped exclusion/quiescence boundary. **DESIGN / DOCUMENTATION ONLY; app-wide once remains OPEN / NOT ENFORCED.** F1–F5 retain D-141's established bounded closures; no concrete bridge defect was found.
