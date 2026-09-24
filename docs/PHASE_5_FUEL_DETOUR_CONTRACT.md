@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-128 — Real callback scheduling outcome atomically arbitrated, 2026-09-24
+
+[D-128 provenance](PHASE_5_G6_D128_DRAIN_SCHEDULING_ARBITRATION_REPAIR_PROVENANCE.md) closes D-127 F1's fake-realm owner completion race: first neutral facts reserve as UNRESOLVED; only successful post becomes SCHEDULED; false/exception becomes terminal SCHEDULING_FAILED; owner positive requires exact scheduled→completed CAS after final checks. Event/throw/timeout retirement closes the same cell. Callback ingress stays owner-independent and candidate KNTrip/KNError is neither retained nor read by getters. F2 installed-abort PENDING, F3 early one-shot timeout without rescheduling, and F4 callback-held parent→A after comparator clear remain OPEN, as does app-wide experiment once. No real SDK execution, runtime entry, readiness/permit production issuance or call authorization.
+
+Implementation `04a6bb882cb9287e3b365532f56c3d3dd8a8629c`; exact-head run35991403177/job107606109879: model/unit/debug compile PASS; artifact upload FAIL — storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** 12 new +284 preserved =296 relevant/0 FAIL by compiled inventory plus successful aggregate Android unit task, not per-case transcript.
+
+Zero product/runtime bridge callers and production readiness/permit issuers. Exactly one new B-only factory expression plus three unchanged historical MainActivity expressions. G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Current/synthetic S NO; factory acceptance/SAME_CONTEXT/atomicity UNPROVEN, active KNTrip untouched, A-remain non-arithmetic; full station-required/DEFAULT/CURRENT_LIVE refusal unchanged. VersionName0.5.21/code50, MASTER/PHASE v1.5 unchanged. Sole successor is a GPT-6 Astra Medium post-D-128 source/CI design/evidence audit before any wiring or authorization.
+
 ## D-127 — Dormancy preserved, callback completion repair required before promotion, 2026-09-24
 
 [D-127 audit](PHASE_5_G6_POST_D126_DORMANT_REAL_BRIDGE_AUDIT.md) finds F1: drain scheduling rejection can close the neutral mailbox after owner has read its facts, yet owner can still emit the positive diagnostic in an admitted isolated interleaving. Thus unconditional scheduling-failure fail-closed completion is NOT established. Exactly one next task is a narrow real callback scheduling-failure/completion arbitration repair; no execution or readiness/permit wiring. Installed-abort cleanup, early timeout cleanup and callback-held parent/A retention are separately recorded open findings, not silently cleared or additional active successors.

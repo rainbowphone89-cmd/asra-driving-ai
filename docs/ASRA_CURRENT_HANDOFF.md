@@ -1,6 +1,20 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-127 audit COMPLETE; concrete callback handoff defect, 2026-09-24
+## Current authoritative handoff — D-128 F1 arbitration repair COMPLETE; post-implementation audit next, 2026-09-24
+
+Guarded start remote main `017ac91bf1cda51a994eac6d1da86e6ec48aae36` matched. [D-128 provenance](PHASE_5_G6_D128_DRAIN_SCHEDULING_ARBITRATION_REPAIR_PROVENANCE.md) records a real-only neutral atomic handoff for callback facts, drain-post outcome and owner-positive completion. F1's stale-local-facts-after-scheduling-failure path is closed by one exact scheduled→completed CAS after owner validation; scheduling false/exception permanently removes facts and the next owner turn fails exactly that operation. Deterministic fake-only latch test reproduces F1 ordering; inverse scheduling success remains diagnostic. D-117 fake mailbox/labels and D-119 ordinary isolation remain. Product runtime B-only bridge callers, production readiness/permit issuers and MainActivity/KNApplication bridge wiring remain 0. One new fixed B-only factory expression +3 unchanged MainActivity expressions; app-wide once is OPEN.
+
+**F2, F3 and F4 remain OPEN:** installed readiness/context abort may stay PENDING even at timeout; early one-shot timer can fire before deadline without rescheduling; callback may retain operation→parent→A after comparator field clearing. The F1 repair does not make real factory use safe or authorized. No readiness/permit issuance, legacy factory exclusion/quiescence, SDK/device work or Fuel mutation/dispatch occurred. Current/synthetic S NO; factory acceptance/SAME_CONTEXT/atomicity UNPROVEN; active KNTrip untouched; A-remain non-arithmetic.
+
+Final implementation `04a6bb882cb9287e3b365532f56c3d3dd8a8629c`, exact-head [run35991403177](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/35991403177)/job107606109879: model PASS, Android unit PASS, debug compile PASS, artifact upload FAIL due storage quota, overall workflow FAILURE. New 12 focused +284 preserved = **296 relevant/0 FAIL**, compiled `@Test` inventory plus successful aggregate unit task, not testcase transcript. Initial implementation `dd96f9c…`/run35991085475 had 11 new tests and is not evidence for the added async case. VersionName0.5.21/code50, MASTER/PHASE v1.5; G6-ACTIVE=OPEN, G6-EXEC=OPEN; planning_dispatch=false, Fuel execution OFF.
+
+### NEXT EXACT TASK — Post-D-128 audit only
+
+**GPT-6 Astra — Medium reasoning — exactly one post-D-128 scheduling-arbitration design/evidence audit. First guard remote main against this final D-128 documentation commit; STOP if mismatched. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-128 provenance/source/tests and exact-head CI → D-127 F1/F2/F3/F4 findings → D-125/D-117/D-119 boundaries. Independently re-evaluate F1 linearization and deterministic test scope; assess F2/F3/F4 as still OPEN, then select exactly one smallest subsequent prerequisite without implementing it. Preserve fake/real evidence and app-wide once separation. Audit/documentation only; no source/test changes, tests/build/rerun, SDK/provider/device/APK, runtime/legacy/readiness/permit wiring, authorization, route/V/config/guidance/waypoint/Fuel, AWS/secrets/quota or version/model/product changes. Commit necessary audit/handoff/status docs, verify remote main and STOP.**
+
+Exactly one active NEXT EXACT TASK is defined above; older successor headings below are historical.
+
+## Historical handoff — D-127 audit COMPLETE; concrete callback handoff defect, 2026-09-24
 
 Guarded main `0ef072ba3c2b7af76d898b1d21a782df045c8010` matched. [D-127 audit](PHASE_5_G6_POST_D126_DORMANT_REAL_BRIDGE_AUDIT.md) independently reviewed exact D-126 implementation `a0f909c00f0f5461a53cd2e319da1f0160018ed5`, current main source/config and historical CI. **Structural dormancy preserved; promotion blocked.** Product bridge callers, production readiness issuers and production permit issuers remain zero. Production gate cannot arm/consume; no admitted test-gate route to fixed production receiver. One new B-only factory expression plus three unchanged MainActivity expressions; app-wide once remains OPEN.
 
@@ -8,11 +22,11 @@ Selected F1: callback-side drain-post rejection closes mailbox, but owner may al
 
 D-126 evidence remains **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Exact-head run35986491197/job107590273924: model/unit/debug compile PASS, upload storage-quota FAIL, overall FAILURE. 18 new +266 preserved =284 relevant/0 FAIL by compiled @Test inventory plus successful aggregate Android unit task, not individual CI transcript. Initial run35985847674 unit compile FAILURE is not PASS evidence. D-127 adds no tests/build/SDK/device evidence.
 
-### NEXT EXACT TASK — Narrow scheduling-failure arbitration repair only
+### HISTORICAL NEXT TASK — D-128 implementation completed
 
 **GPT-6 Sol — Medium reasoning — exactly one narrow D-126 real callback drain-scheduling failure / completion arbitration repair (D-127 §3 F1 and §10). Guard remote main against the commit containing this D-127 audit; STOP on mismatch. Make scheduling outcome and positive completion race-safe, with neutral owner-independent ingress, exact targeted terminal cleanup, absorbing closure, no retry/refund and deterministic fake-only interleaving evidence. Follow D-127 §10 minimum tests and source/CI bounds; preserve all284 relevant historical cases. Carry F2/F3/F4 forward explicitly without bundling their independent repairs. No runtime entry, trusted readiness/permit issuance, authorization, MainActivity/KNApplication/G4/legacy-exclusion wiring, SDK invocation, APK/device/provider/S/route/V/config/guidance/waypoint/Fuel, AWS/secrets/quota or version/model/product changes. Record exact evidence, require subsequent review of all open findings, verify remote main and STOP.**
 
-Only the heading above defines the active successor; all prior handoffs below are historical. Current/synthetic S NO; factory acceptance/SAME_CONTEXT/atomicity UNPROVEN; G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Active KNTrip untouched; A-remain non-arithmetic; version0.5.21/code50 and MASTER/PHASE v1.5 unchanged.
+The former active D-127 successor is complete; the D-128 successor above is now the sole active task. Current/synthetic S NO; factory acceptance/SAME_CONTEXT/atomicity UNPROVEN; G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Active KNTrip untouched; A-remain non-arithmetic; version0.5.21/code50 and MASTER/PHASE v1.5 unchanged.
 
 ## Historical handoff — D-126 dormant bridge + gate implementation COMPLETE; post-implementation audit next, 2026-09-24
 
