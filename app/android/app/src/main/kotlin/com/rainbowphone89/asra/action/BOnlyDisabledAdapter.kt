@@ -12,6 +12,52 @@ internal class BOnlyPreparedGraph(
     override fun toString(): String = "BOnlyPreparedGraph(REDACTED)"
 }
 
+/** Exact D-121 graph mechanics, with String-only stages and fixed ordinary no-op. */
+internal object BOnlyPreparedGraphFactory {
+    internal data class Result(val graph: BOnlyPreparedGraph?, val reason: String?)
+    fun prepare(
+        record: BFactoryMechanicsInput,
+        graphStageForTest: (String) -> Unit = {},
+        projectionFaultForTest: BOnlyGraphProjectionFaultForTest =
+            BOnlyGraphProjectionFaultForTest.NONE,
+    ): Result {
+        return try {
+            if (record.profilePolicyVersion != BFactoryMechanicsInput.POLICY_VERSION ||
+                record.originConstructorRecipeVersion !=
+                    BOriginConstructorProjectionCharacterizer.RECIPE_VERSION ||
+                record.submittedViasCount != 0 ||
+                record.submittedViasPolicy != BFactoryMechanicsInput.ZERO_VIAS ||
+                record.csIdPolicy != BFactoryMechanicsInput.NULL_CSID ||
+                record.configurationApplication != BFactoryMechanicsInput.UNAPPLIED_CONFIG
+            ) return Result(null, "GRAPH_POLICY_INVALID")
+
+            val origin = BOriginConstructorProjectionCharacterizer.constructCheckedForAdapter(
+                BOriginConstructorInput(
+                    record.origin.convertedX, record.origin.convertedY,
+                    record.originConstructorRecipeVersion,
+                ),
+                graphStageForTest,
+                projectionFaultForTest,
+            ) ?: return Result(null, "ORIGIN_PROJECTION_INVALID")
+            val destinationResult = SupportedDestinationReconstructor.reconstructForAdapter(
+                record.destination.projection,
+                graphStageForTest,
+                projectionFaultForTest,
+            )
+            if (!destinationResult.matched) return Result(null, "DESTINATION_PROJECTION_INVALID")
+            val destination = destinationResult.poi ?: return Result(null, "DESTINATION_PROJECTION_INVALID")
+            graphStageForTest("VIAS_CREATION")
+            val vias = mutableListOf<KNPOI>()
+            val csId: String? = null
+            if (vias.isNotEmpty() || csId != null) return Result(null, "GRAPH_POLICY_INVALID")
+            Result(BOnlyPreparedGraph(origin, destination, vias, csId), null)
+        } catch (_: Exception) {
+            return Result(null, "GRAPH_PREPARATION_EXCEPTION")
+        }
+
+    }
+}
+
 /** Explicit fake injection only. There is no production implementation or SDK bridge. */
 internal fun interface BOnlyFakeFactoryPort {
     fun invoke(
@@ -65,40 +111,10 @@ internal class BOnlyDisabledAdapter private constructor(
             captured.record !== presentedProfile || captured.handle !== profileHandle
         ) return rejected("AUTHORITY_NOT_CURRENT")
 
-        val graph = try {
-            val record = presentedProfile
-            if (record.profilePolicyVersion != BFactoryMechanicsInput.POLICY_VERSION ||
-                record.originConstructorRecipeVersion !=
-                    BOriginConstructorProjectionCharacterizer.RECIPE_VERSION ||
-                record.submittedViasCount != 0 ||
-                record.submittedViasPolicy != BFactoryMechanicsInput.ZERO_VIAS ||
-                record.csIdPolicy != BFactoryMechanicsInput.NULL_CSID ||
-                record.configurationApplication != BFactoryMechanicsInput.UNAPPLIED_CONFIG
-            ) return rejected("GRAPH_POLICY_INVALID")
-
-            val origin = BOriginConstructorProjectionCharacterizer.constructCheckedForAdapter(
-                BOriginConstructorInput(
-                    record.origin.convertedX, record.origin.convertedY,
-                    record.originConstructorRecipeVersion,
-                ),
-                graphStageForTest,
-                projectionFaultForTest,
-            ) ?: return rejected("ORIGIN_PROJECTION_INVALID")
-            val destinationResult = SupportedDestinationReconstructor.reconstructForAdapter(
-                record.destination.projection,
-                graphStageForTest,
-                projectionFaultForTest,
-            )
-            if (!destinationResult.matched) return rejected("DESTINATION_PROJECTION_INVALID")
-            val destination = destinationResult.poi ?: return rejected("DESTINATION_PROJECTION_INVALID")
-            graphStageForTest("VIAS_CREATION")
-            val vias = mutableListOf<KNPOI>()
-            val csId: String? = null
-            if (vias.isNotEmpty() || csId != null) return rejected("GRAPH_POLICY_INVALID")
-            BOnlyPreparedGraph(origin, destination, vias, csId)
-        } catch (_: Exception) {
-            return rejected("GRAPH_PREPARATION_EXCEPTION")
-        }
+        val prepared = BOnlyPreparedGraphFactory.prepare(
+            presentedProfile, graphStageForTest, projectionFaultForTest,
+        )
+        val graph = prepared.graph ?: return rejected(prepared.reason ?: "GRAPH_PREPARATION_EXCEPTION")
 
         // All graph work, including the only test stage before final entry, precedes
         // the existing synchronized owner operation. No stage seam is passed to it.
