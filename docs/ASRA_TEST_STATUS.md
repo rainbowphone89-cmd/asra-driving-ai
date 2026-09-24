@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## D-124 post-D-123 isolation audit — COMPLETE; no concrete defect found; tests NOT RUN, 2026-09-24
+
+[D-124 audit](PHASE_5_G6_POST_D123_GRAPH_STAGE_ISOLATION_AUDIT.md) at guarded main `449a34ae9e092b209da34a6e78769800a0fe7260`: D-122 O/D pre-port escape closed by String-only stages and fixed copied-projection faults. Ordinary no-op/NONE, exact O/D recipes, six stages, fresh graph, final owner/one-shot, D-117 closure/D-119 isolation and callbacks are preserved. Source/type tracing supports no prepared-object export through admitted scheduler/fault seams; new signature/reflection and later-stage O/D tests do not establish hostile-JVM security. Historical KNPOI test helpers do not receive the adapter's locals. All concrete factory ports remain tests; zero product adapter caller.
+
+Fresh run/job/log review confirms D-123 implementation `6f6f19aa36ec1a52315ad67c83ba080cb35af298`, run35944412934/job107459077321: model PASS, Android unit PASS (1m22s), debug compile PASS (25s), artifact upload storage-quota FAIL, overall FAILURE. **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** 3 new + 14 preserved adapter + 249 inherited = **266 relevant/0 FAIL** by compiled @Test inventory + successful aggregate task, not per-case transcript; full311 includes45 other Fuel tests. Three intermediate reflection failures remain correction history only.
+
+No test/build/rerun/SDK/physical evidence added by this audit. Select exactly one next bridge-shape DESIGN/EVIDENCE audit, including the required experiment-wide once boundary; do not implement or authorize a nonexistent bridge. Current/synthetic S and device evidence unnecessary for that audit. Version0.5.21/code50, G6-ACTIVE/G6-EXEC OPEN, planning/Fuel OFF.
+
+
 ## D-123 graph-stage mutable-reference isolation — SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota, 2026-09-24
 
 [D-123 provenance](PHASE_5_G6_D123_GRAPH_STAGE_MUTABLE_REFERENCE_ISOLATION_PROVENANCE.md), guarded main `035d3f427728db64984617ca040b400ac1cf8fbd`, implementation `6f6f19aa36ec1a52315ad67c83ba080cb35af298`. Internal stage hooks in the adapter and O/D helpers are `(String) -> Unit`; ordinary create fixes no-op. Fixed test-only copied-projection O/D fault modes preserve mismatch assertions without exporting live graph/SDK objects. Existing D-113/D-093 recipes, six stage events, final D-115 owner operation, D-117 one-shot/neutral callbacks and D-119 ordinary isolation remain.

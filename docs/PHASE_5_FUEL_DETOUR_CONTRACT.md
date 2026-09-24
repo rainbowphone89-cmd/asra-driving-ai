@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-124 — Graph-stage isolation audit clean within scope; exact real-bridge shape design next, 2026-09-24
+
+[D-124 audit](PHASE_5_G6_POST_D123_GRAPH_STAGE_ISOLATION_AUDIT.md) reviewed guarded main `449a34ae9e092b209da34a6e78769800a0fe7260`. No concrete D-123 defect found. String-only scheduling/fixed immutable projection faults close D-122 O/D reference escape, preserving actual D-113/D-093 mechanics, fresh list/null csId and exact owner callback/one-shot controls. Fake port is a separate post-entry mutable boundary; no SDK acceptance or universal graph immutability follows. No product entry or main concrete factory port exists.
+
+The sole next task is exact real-factory bridge shape DESIGN/EVIDENCE audit (D-124 §9), with explicit SDK/init/context/active-trip identity, neutral callback and owner-drain mapping plus an experiment-wide one-total-invocation gate design. The existing primitive is once per profile only. These are parts of one bridge boundary; no standalone gate implementation, bridge implementation, authorization or real call is approved here. D-114's nonexistent-implementation principle still applies. Main-thread submission remains a prospective ASRA policy, not a documented SDK requirement; callback-thread universal contract NOT ESTABLISHED, getter affinity/lifetime UNKNOWN.
+
+D-123 implementation `6f6f19a...`/run35944412934 retains model/unit/compile PASS, upload quota FAIL, workflow overall FAILURE; 266 relevant/0 FAIL is inventory plus aggregate unit evidence. D-124 adds no execution. G6-ACTIVE/G6-EXEC OPEN, planning_dispatch=false, Fuel mutation/execution OFF. Current/synthetic S unnecessary next; full station-required/DEFAULT/CURRENT_LIVE refusal unchanged. Factory acceptance, SAME_CONTEXT and atomicity UNPROVEN; active KNTrip untouched, fresh B != active A, A-remain non-arithmetic. Future separately authorized maximum first claim remains B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY.
+
+
 ## D-123 — Graph-stage scheduling reference isolation complete; audit next, 2026-09-24
 
 [D-123 provenance](PHASE_5_G6_D123_GRAPH_STAGE_MUTABLE_REFERENCE_ISOLATION_PROVENANCE.md), guarded main `035d3f427728db64984617ca040b400ac1cf8fbd`, implementation `6f6f19aa36ec1a52315ad67c83ba080cb35af298`. Internal six-stage timing callback is `(String) -> Unit`, with fixed ordinary no-op and test-only fixed copied-projection fault modes; the D-122 schedule cannot retain live O/D through this seam and alter them after readback. O/D actual recipes, new private empty vias/null csId and synchronized D-115 owner/one-shot fake invocation remain. Fake port behavior after entry and SDK acceptance are outside this repair; no real factory path.
