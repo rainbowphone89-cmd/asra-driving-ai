@@ -1,5 +1,25 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-142 legacy factory exclusion/quiescence design audit, 2026-09-24
+
+Guarded remote main `f9307118b85601841df457332b12f10d0845ae98` matched. [D-142 audit](PHASE_5_G6_APP_WIDE_FACTORY_EXCLUSION_QUIESCENCE_AUDIT.md) maps all legacy factory entries and specifies a future process-scoped exclusion/quiescence boundary. **DESIGN / DOCUMENTATION ONLY; app-wide once remains OPEN / NOT ENFORCED.** F1–F5 retain D-141's established bounded closures; no concrete bridge defect was found.
+
+Fresh source/config inventory:81 files in the untruncated257-entry tree. Factory expressions: G4 baseline MainActivity:725, G4 via:761, ordinary worker:3171, dormant bridge:121 — **legacy3 + bridge1 =4**. G4 search → factory1 → baseline route → factory2 and ordinary queued Thread each need an actual-entry guard. Complete direct and indirect UI/search/voice callers, lifecycle paths and pending continuations are recorded in the audit. Product/runtime B-only caller0; production readiness/permit issuer0/0; MainActivity/KNApplication B-only wiring0/0.
+
+Select a narrow process-scoped coordinator plus a future common guard immediately around each legacy expression. Exact root/step/call identities distinguish pending continuations from ENTERING/in-flight calls; an integer or Activity Boolean is insufficient. Close admissions first, settle all tracked obligations, then atomically reserve the same closed lineage. A pre-close entry commitment blocks reservation even if preempted before the physical SDK call. Never hold the coordinator lock across SDK/user callbacks. Ordinary route/UI effects that can replace A remain setup obligations; final G4 diagnostic-only work can be classified separately.
+
+Already-entered SDK cancellation/terminal completion is **UNKNOWN / not established** by current source. Never-callback, lost continuation, exception ambiguity or launch supersession cannot clear that obligation by timeout. Unknown work blocks reservation/arm. A reservation alone supplies no B authority: exact B gate, trusted readiness and later reviewed permit integration remain required. Activity recreation retains process state; restart creates new identities with B unavailable; no automatic reopen after B success/failure.
+
+D-140 implementation remains `34f3a0855563419915e703c6fdc952f90c86a441`. Retained exact-head [run36028482022](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36028482022)/job107730950860: model **479/0 PASS**, Android unit **PASS**, debug build **PASS**, artifact upload **FAIL — storage quota**, overall **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Retained annotation inventory385 minus Fuel45 gives340 relevant =333 preserved+7 focused. Inventory plus aggregate task success is not a testcase transcript. D-142 adds no source/tests, executes no tests/build/CI and claims no new PASS result.
+
+Version0.5.21/code50, MASTER/PHASE v1.5 unchanged. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Real SDK characterization NONE; real call authorization NO. Current S, synthetic S, physical evidence and SDK execution are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Sol / Medium — implement the structurally dormant SDK-free app-wide legacy factory exclusion/quiescence coordinator and deterministic offline tests, with no production integration or B permit arm.** This is independently testable before production completion adapters/readiness. No MainActivity/KNApplication, bridge/gate/readiness wiring or production reservation/permit issuer. Preserve340 relevant regressions; derive new counts from actual tests. The audit's26-case future matrix covers close/entry races, G4 second-call suppression, queued ordinary workers, multiple roots, atomic transfer/reservation, reentrant callback-before-return, uncertainty, stale identities and lifecycle/no-reopen. Fake evidence cannot establish current app-wide enforcement; all-three-site source integration remains later.
+
+All earlier handoff and NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-141 post-D-140 F5-R audit, 2026-09-24
 
 Guarded remote main `e10917f846b0f3d0cdce2224b12b7a2af077dedf` matched. [D-141 audit](PHASE_5_G6_POST_D140_F5R_BUSY_OWNER_CONTINUATION_AUDIT.md) selects **A — F5 fully source-closed under the bounded admitted model.** F5-R is closed, no concrete D-140 defect or smaller bridge blocker was found, and F1/F2/F3/F4 retain their established scopes. This permits selecting the next architecture prerequisite outside bridge mechanics; it grants no SDK call authorization.
