@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-126 dormant real bridge + process once gate — SOURCE/OFFLINE TEST/COMPILE, 2026-09-24
+
+[D-126 provenance](PHASE_5_G6_D126_DORMANT_REAL_FACTORY_BRIDGE_PROVENANCE.md): implementation `a0f909c00f0f5461a53cd2e319da1f0160018ed5`; exact-head run35986491197/job107590273924: model PASS; Android unit PASS; debug compile PASS; artifact upload FAIL — storage quota; workflow overall FAILURE. Four focused new test suites: core 4 + readiness 1 + gate 3 + real bridge 10 = 18 new focused; 266 preserved → 284 relevant / 0 FAIL. Preserved 266 relevant baseline; 284 relevant/0 FAIL by compiled @Test inventory and successful aggregate Android unit task, not per-test CI transcript.
+
+The bridge is structurally dormant: one new production B-only factory expression, zero product runtime callers, zero production readiness/permit issuers; isolated fake test invoker never enters SDK. MainActivity/KNApplication/G4/ordinary factory unchanged. Bridge-seam once gate exists; app-wide experiment interval once remains unproven until separate legacy-call exclusion/quiescence wiring. Real diagnostic label is source/offline simulated only, no SDK characterization or call authorization.
+
+D-123 historical evidence remains **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**, run35944412934/job107459077321. Model/unit/debug compile PASS, artifact quota FAIL, overall FAILURE. G6-ACTIVE/G6-EXEC OPEN, planning_dispatch=false, Fuel OFF, factory acceptance/SAME_CONTEXT/atomicity UNPROVEN. Version0.5.21/code50 and MASTER/PHASE v1.5 unchanged.
+
 ## D-125 real-bridge shape audit — COMPLETE; design only, tests NOT RUN, 2026-09-24
 
 [D-125 audit](PHASE_5_G6_D125_REAL_FACTORY_BRIDGE_SHAPE_AUDIT.md), guarded `fc992c28fb456b39fee4ed48af764c4f857ef43a`: no additional concrete D-124/D-123 defect. Defined private readiness, shared neutral owner core with typed fake/real evidence, main ASRA invocation policy, captured-A/no-getter callback reduction, neutral drain and process-wide no-refund gate. No new implementation or execution evidence; static class-file inspection is not SDK execution.

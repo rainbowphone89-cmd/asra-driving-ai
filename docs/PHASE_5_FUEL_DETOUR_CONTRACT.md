@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-126 — Dormant B-only real bridge + shared gate implemented, not executable, 2026-09-24
+
+[D-126 provenance](PHASE_5_G6_D126_DORMANT_REAL_FACTORY_BRIDGE_PROVENANCE.md) records one new fixed singleton KNSDK factory expression under private exact owner/profile/deadline, approved ASRA-main context and a process-shared gate. Production readiness/permit issuance and product bridge callers remain zero. Tests use isolated fake invoker/facts; returned KNTrip is never retained or read by getters. Callback ingress is neutral-only; D-117 CLOSED and fake evidence remain, real label is diagnostic-only. Existing active KNTrip is never mutated by the bridge; top-level candidate alias is compared to call-time captured A. A-remain is non-arithmetic.
+
+The app-wide experiment-interval once claim is not closed: existing two G4 and one ordinary factory expressions were not modified. Separate exclusion/quiescence and authorization review are required before any real execution. No provider/S/route/V/config/guidance/waypoint/Fuel mutation or execution was enabled. Current/synthetic S NO, factory acceptance/SAME_CONTEXT/atomicity UNPROVEN. G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel execution OFF. Version0.5.21/code50 and MASTER/PHASE v1.5 unchanged.
+
+Exact implementation-head run35986491197: model PASS; Android unit PASS; debug compile PASS; artifact upload FAIL — storage quota; workflow overall FAILURE. D-123 preserved **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.**
+
 ## D-125 — Real bridge shape specified; no implementation or authorization, 2026-09-24
 
 [D-125 audit](PHASE_5_G6_D125_REAL_FACTORY_BRIDGE_SHAPE_AUDIT.md) at guarded `fc992c28fb456b39fee4ed48af764c4f857ef43a` selects one dormant bridge+gate implementation slice. Exact readiness comes from trusted singleton initialization/lifecycle provenance; MainActivity is transport, not B authority. The owner binds exact parent/profile/operation and captured A; final main-context checks precede non-reentrant gate CAS and same-graph direct invocation. Main is ASRA policy, not a documented Kakao mandate.
