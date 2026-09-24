@@ -1,5 +1,20 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-138 F5 notification/publication repair, 2026-09-24
+
+Guarded exact implementation [`9c552ec88e9020b4d404ee2d36ce0f0af5e824d3`](https://github.com/rainbowphone89-cmd/asra-driving-ai/commit/9c552ec88e9020b4d404ee2d36ce0f0af5e824d3) is the authoritative source/test head. [D-138 provenance](PHASE_5_G6_D138_F5_NOTIFICATION_PUBLICATION_CONTRACT_REPAIR_PROVENANCE.md) records shared handoff CAS admission for early delivery (UNRESOLVED → payload-free SCHEDULING_FAILED), admitted queued delivery only after SCHEDULED publication, duplicate/stale suppression, fixed owner-targeted cleanup, and unchanged start/timeout/lineage checks. F1/F2/F3/F4 retain their established bounded evidence. **F5 bounded source/offline contract repaired; production scheduling and SDK behavior unproven.**
+
+Eight new focused `@Test` + 325 preserved relevant = **333 relevant / 0 FAIL** by 378-source-annotation inventory minus unrelated Fuel 9+36 and passing aggregate Android unit task; focused suite 12+8=20. Exact [CI run 36017907925](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36017907925) / job107695067987 checked out `9c552ec88e9020b4d404ee2d36ce0f0af5e824d3`: model **479/0 PASS**, Android unit **PASS**, debug build **PASS**, artifact upload **FAIL** due storage quota, overall workflow **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** No CI rerun for documentation.
+
+Complete 253-entry implementation tree and 29 Android main Kotlin files: product/runtime bridge callers **0**; production readiness/permit issuers **0/0**; MainActivity/KNApplication B-only wiring **0/0**; `KNSDK.makeTripWithStart(` expressions D-138 bridge **1** + existing MainActivity **3** = **4**. Production timing still indirectly reaches owner; delivery stores only handoff/handle. App-wide once OPEN/NOT ENFORCED, G6-ACTIVE/G6-EXEC OPEN, planning_dispatch=false, Fuel OFF; no SDK or runtime authorization.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — post-D-138 F5 notification/publication contract design/evidence audit only.** Guard documentation main, inspect the bounded D-138 source closure and exact implementation-head evidence; decide whether a concrete remaining F5 defect exists and select exactly one subsequent prerequisite. No implementation, build/test rerun, SDK execution, runtime wiring, readiness/permit, legacy exclusion, G4/ordinary, or Fuel activation in this audit.
+
+All earlier handoff/successor statements below are historical.
+
+
 ## Current authoritative handoff — D-137 post-D-136 F4 audit, 2026-09-24
 
 Guarded remote main `c06c3f593e4a6c9cf5ad647a5d884e71e2b2e751` matched, including after read-phase interruption. [D-137 audit](PHASE_5_G6_POST_D136_F4_CALLBACK_CAPTURE_LIFETIME_AUDIT.md) concludes **F4 fully source-closed in its intended bounded direct-capture scope; no concrete D-136 defect or smaller residual F4 blocker found.** Bound completion retains the four-field ingress with exact shared comparator/handoff and opaque handle. Production nested SDK wrapper needs only completion in source; its exact compiled field inventory is UNPROVEN because the fake structural test inspects the supplied completion, not that nested wrapper, and no matching artifact was available.
