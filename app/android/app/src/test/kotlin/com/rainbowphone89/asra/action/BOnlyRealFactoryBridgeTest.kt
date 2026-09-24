@@ -7,12 +7,13 @@ class BOnlyRealFactoryBridgeTest {
     private class Timing(var main: Boolean = true) : BOnlyRealTiming {
         val drains = mutableListOf<BOnlyRealOperationHandle>()
         val timeouts = mutableListOf<BOnlyRealOperationHandle>()
+        var onTimeout: (() -> Unit)? = null
         override fun onMain() = main
         override fun scheduleDrain(handle: BOnlyRealOperationHandle): Boolean {
             drains.add(handle); return true
         }
         override fun scheduleTimeout(handle: BOnlyRealOperationHandle, delayMillis: Long): Boolean {
-            timeouts.add(handle); return true
+            timeouts.add(handle); onTimeout?.invoke(); return true
         }
     }
     private inner class Case {
@@ -168,4 +169,81 @@ class BOnlyRealFactoryBridgeTest {
         assertEquals("B_FACTORY_REAL_REJECTED", d.drain(pending.handle!!).status)
         assertEquals("CONSUMED", d.gate.stateName())
     }
+    @Test fun capturedAAndPreparedGraphAreFreshAcrossSeparateOwners() {
+        val a = Case()
+        val b = Case()
+        var originA: Any? = null
+        var destinationA: Any? = null
+        val first = BOnlyRealFactoryBridge.isolatedTest(
+            a.f.state, a.gate,
+            BOnlyRealCall { graph, cb ->
+                originA = graph.origin
+                destinationA = graph.destination
+                cb(null, Any())
+            }, a.timing,
+        )
+        val r = first.attempt(
+            a.authority.profile.handle!!, a.authority.profile.record!!,
+            a.authority.parent.handle!!, a.authority.parent.record!!,
+            a.f::read, a.ready, a.binding,
+        )
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", r.status)
+        b.onInvoke = { it(null, Any()) }
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", b.start().status)
+        assertNotNull(originA); assertNotNull(destinationA)
+        assertNotSame(a.f.trip, originA)
+        assertNotSame(a.f.trip, destinationA)
+        assertEquals(0, a.authority.profile.record!!.submittedViasCount)
+        assertEquals(0, b.authority.profile.record!!.submittedViasCount)
+    }
+
+    @Test fun lastClockReentryAndRollbackRejectBeforeConsume() {
+        val event = Case()
+        event.timing.onTimeout = { event.f.clock.onSample = {
+            event.f.clock.onSample = null
+            event.f.state.beginLiveEvent("REENTRY")
+            event.f.state.endLiveEvent()
+        } }
+        assertNotEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", event.start().status)
+        assertEquals(0, event.calls)
+        assertEquals("ARMED", event.gate.stateName())
+
+        val rollback = Case()
+        rollback.f.clock.now = 0
+        assertNotEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", rollback.start().status)
+        assertEquals(0, rollback.calls)
+        assertEquals("ARMED", rollback.gate.stateName())
+    }
+
+    @Test fun readinessLossBeforeNeutralDrainFailsClosedWithoutRefund() {
+        val c = Case()
+        val pending = c.start()
+        assertEquals("B_FACTORY_REAL_PENDING", pending.status)
+        c.callback!!(null, Any())
+        c.controller.loseForeground()
+        val after = c.drain(pending.handle!!)
+        assertEquals("B_FACTORY_REAL_FAILED", after.status)
+        assertEquals("READINESS_INVALID", after.reason)
+        assertEquals("CONSUMED", c.gate.stateName())
+        c.callback!!(null, Any())
+        assertEquals(1, c.calls)
+    }
+
+    @Test fun twoBridgeInstancesShareTheOneGate() {
+        val c = Case()
+        c.onInvoke = { it(null, Any()) }
+        assertEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", c.start().status)
+        val second = BOnlyRealFactoryBridge.isolatedTest(
+            c.f.state, c.gate, BOnlyRealCall { _, _ -> fail("second SDK entry") }, c.timing,
+        )
+        val again = second.attempt(
+            c.authority.profile.handle!!, c.authority.profile.record!!,
+            c.authority.parent.handle!!, c.authority.parent.record!!,
+            c.f::read, c.ready, c.binding,
+        )
+        assertNotEquals("B_FACTORY_CALLBACK_TRIP_PRESENT_DIAGNOSTIC_ONLY", again.status)
+        assertEquals("CONSUMED", c.gate.stateName())
+        assertEquals(1, c.calls)
+    }
+
 }

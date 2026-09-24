@@ -41,8 +41,10 @@ internal class BOnlyRealBridgeFixture {
         value(KNRouteAvoidOption.KNRouteAvoidOption_None.value),
     )
 
-    class Clock(var now: Long = 10, var epoch: String = "clock", var throws: Boolean = false) {
+    class Clock(var now: Long = 10, var epoch: String = "clock", var throws: Boolean = false,
+        var onSample: (() -> Unit)? = null) {
         fun sample(): PlanningBoundaryClockSample {
+            onSample?.invoke()
             if (throws) throw IllegalStateException("secret clock")
             return PlanningBoundaryClockSample(epoch, now)
         }
