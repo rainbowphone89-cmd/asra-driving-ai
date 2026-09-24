@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-127 — Dormancy preserved, callback completion repair required before promotion, 2026-09-24
+
+[D-127 audit](PHASE_5_G6_POST_D126_DORMANT_REAL_BRIDGE_AUDIT.md) finds F1: drain scheduling rejection can close the neutral mailbox after owner has read its facts, yet owner can still emit the positive diagnostic in an admitted isolated interleaving. Thus unconditional scheduling-failure fail-closed completion is NOT established. Exactly one next task is a narrow real callback scheduling-failure/completion arbitration repair; no execution or readiness/permit wiring. Installed-abort cleanup, early timeout cleanup and callback-held parent/A retention are separately recorded open findings, not silently cleared or additional active successors.
+
+Production B-only bridge callers/readiness issuers/permit issuers remain zero; production gate cannot arm or consume; test capabilities cannot reach fixed real receiver through admitted source. New factory expressions=1, unchanged legacy=3. G4's delayed second-stage continuation and ordinary worker factory remain outside the gate; later app-wide exclusion/quiescence and trusted readiness controls are mandatory. No real call authorization follows from compilation or offline fake diagnostics.
+
+D-126 remains **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota**, exact head `a0f909c00f0f5461a53cd2e319da1f0160018ed5`, run35986491197/job107590273924; model/unit/debug compile PASS, artifact quota FAIL, overall FAILURE. 284 relevant/0 FAIL is compiled inventory plus aggregate unit evidence, not per-case transcript. D-127 tests/build/SDK/device NOT RUN.
+
+Current/synthetic S NO; G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Factory acceptance/SAME_CONTEXT/atomicity UNPROVEN. Candidate B not retained/read by getters; explicit comparator terminal clearing is distinct from the remaining callback→operation→parent A reference. Active KNTrip untouched; A-remain non-arithmetic; full station-required/DEFAULT/CURRENT_LIVE refusal unchanged. Version0.5.21/code50 and MASTER/PHASE v1.5 unchanged.
+
 ## D-126 — Dormant B-only real bridge + shared gate implemented, not executable, 2026-09-24
 
 [D-126 provenance](PHASE_5_G6_D126_DORMANT_REAL_FACTORY_BRIDGE_PROVENANCE.md) records one new fixed singleton KNSDK factory expression under private exact owner/profile/deadline, approved ASRA-main context and a process-shared gate. Production readiness/permit issuance and product bridge callers remain zero. Tests use isolated fake invoker/facts; returned KNTrip is never retained or read by getters. Callback ingress is neutral-only; D-117 CLOSED and fake evidence remain, real label is diagnostic-only. Existing active KNTrip is never mutated by the bridge; top-level candidate alias is compared to call-time captured A. A-remain is non-arithmetic.

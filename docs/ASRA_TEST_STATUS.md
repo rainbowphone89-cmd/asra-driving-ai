@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-127 post-D-126 audit — concrete defects found; tests NOT RUN, 2026-09-24
+
+[D-127 audit](PHASE_5_G6_POST_D126_DORMANT_REAL_BRIDGE_AUDIT.md) at guarded main `0ef072ba3c2b7af76d898b1d21a782df045c8010` preserves structural dormancy but finds an uncovered source counterexample: owner can complete from already-read facts after callback-side drain scheduling failure closes the mailbox. This F1 simulated-realm interleaving was source-traced, not executed. Exactly one selected next task is narrow scheduling-failure/completion arbitration repair, with deterministic fake-only evidence per audit §10. F2 installed-abort PENDING, F3 early timeout without reschedule and F4 callback→operation→parent A retention remain explicit outstanding findings, not additional active tasks.
+
+**SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** D-126 exact implementation `a0f909c00f0f5461a53cd2e319da1f0160018ed5`, run35986491197/job107590273924: model PASS; Android unit PASS; debug compile PASS; upload FAIL — storage quota; workflow overall FAILURE. 4+1+3+10=18 new +266 preserved =284 relevant/0 FAIL by compiled @Test inventory and aggregate successful unit task, not testcase transcript. Initial run35985847674 unit compile FAILURE remains failure history, not PASS. Audit §7 maps every new test and its limits: no real SDK evidence, real Timing always accepts drain scheduling, manual deadline drain is not timer-delivery coverage, and test names do not prove actual Activity recreation or full cross-owner graph identity.
+
+No test/build/workflow rerun, implementation or physical/SDK action in D-127. Zero product bridge callers and production readiness/permit issuers; one new plus three legacy factory expressions; production gate unavailable and app-wide once unproven. Version0.5.21/code50; MASTER/PHASE v1.5; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; factory acceptance/SAME_CONTEXT/atomicity UNPROVEN. No authorization.
+
 ## D-126 dormant real bridge + process once gate — SOURCE/OFFLINE TEST/COMPILE, 2026-09-24
 
 [D-126 provenance](PHASE_5_G6_D126_DORMANT_REAL_FACTORY_BRIDGE_PROVENANCE.md): implementation `a0f909c00f0f5461a53cd2e319da1f0160018ed5`; exact-head run35986491197/job107590273924: model PASS; Android unit PASS; debug compile PASS; artifact upload FAIL — storage quota; workflow overall FAILURE. Four focused new test suites: core 4 + readiness 1 + gate 3 + real bridge 10 = 18 new focused; 266 preserved → 284 relevant / 0 FAIL. Preserved 266 relevant baseline; 284 relevant/0 FAIL by compiled @Test inventory and successful aggregate Android unit task, not per-test CI transcript.

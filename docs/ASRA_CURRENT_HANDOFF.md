@@ -1,6 +1,20 @@
 # ASRA CURRENT HANDOFF
 
-## Current authoritative handoff — D-126 dormant bridge + gate implementation COMPLETE; post-implementation audit next, 2026-09-24
+## Current authoritative handoff — D-127 audit COMPLETE; concrete callback handoff defect, 2026-09-24
+
+Guarded main `0ef072ba3c2b7af76d898b1d21a782df045c8010` matched. [D-127 audit](PHASE_5_G6_POST_D126_DORMANT_REAL_BRIDGE_AUDIT.md) independently reviewed exact D-126 implementation `a0f909c00f0f5461a53cd2e319da1f0160018ed5`, current main source/config and historical CI. **Structural dormancy preserved; promotion blocked.** Product bridge callers, production readiness issuers and production permit issuers remain zero. Production gate cannot arm/consume; no admitted test-gate route to fixed production receiver. One new B-only factory expression plus three unchanged MainActivity expressions; app-wide once remains OPEN.
+
+Selected F1: callback-side drain-post rejection closes mailbox, but owner may already hold neutral facts and complete after closure. The audit gives an admitted isolated timing/clock interleaving, not an executed failure or production SDK observation. Other concrete open findings are F2 installed readiness/context abort remaining PENDING even on timeout, F3 early one-shot timer without rescheduling, and F4 callback retaining operation→parent→A despite comparator field clearing. These remain outstanding review items, not additional active tasks; fixing F1 alone cannot clear real execution.
+
+D-126 evidence remains **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.** Exact-head run35986491197/job107590273924: model/unit/debug compile PASS, upload storage-quota FAIL, overall FAILURE. 18 new +266 preserved =284 relevant/0 FAIL by compiled @Test inventory plus successful aggregate Android unit task, not individual CI transcript. Initial run35985847674 unit compile FAILURE is not PASS evidence. D-127 adds no tests/build/SDK/device evidence.
+
+### NEXT EXACT TASK — Narrow scheduling-failure arbitration repair only
+
+**GPT-6 Sol — Medium reasoning — exactly one narrow D-126 real callback drain-scheduling failure / completion arbitration repair (D-127 §3 F1 and §10). Guard remote main against the commit containing this D-127 audit; STOP on mismatch. Make scheduling outcome and positive completion race-safe, with neutral owner-independent ingress, exact targeted terminal cleanup, absorbing closure, no retry/refund and deterministic fake-only interleaving evidence. Follow D-127 §10 minimum tests and source/CI bounds; preserve all284 relevant historical cases. Carry F2/F3/F4 forward explicitly without bundling their independent repairs. No runtime entry, trusted readiness/permit issuance, authorization, MainActivity/KNApplication/G4/legacy-exclusion wiring, SDK invocation, APK/device/provider/S/route/V/config/guidance/waypoint/Fuel, AWS/secrets/quota or version/model/product changes. Record exact evidence, require subsequent review of all open findings, verify remote main and STOP.**
+
+Only the heading above defines the active successor; all prior handoffs below are historical. Current/synthetic S NO; factory acceptance/SAME_CONTEXT/atomicity UNPROVEN; G6-ACTIVE=OPEN; G6-EXEC=OPEN; planning_dispatch=false; Fuel mutation/execution OFF. Active KNTrip untouched; A-remain non-arithmetic; version0.5.21/code50 and MASTER/PHASE v1.5 unchanged.
+
+## Historical handoff — D-126 dormant bridge + gate implementation COMPLETE; post-implementation audit next, 2026-09-24
 
 Guarded start main `5d46b3434a188ac87f5e6a17bc36f2b30da00b53` matched. [D-126 provenance](PHASE_5_G6_D126_DORMANT_REAL_FACTORY_BRIDGE_PROVENANCE.md) records narrow shared neutral operation core, distinct fake/real results, private test-realm readiness, unavailable-by-default process gate and one source-level singleton KNSDK factory expression in the dormant B-only bridge. Exact owner turn binds profile/parent/events/deadline, captures A at attempt, consumes gate before direct fixed call, and reduces candidate callbacks to four neutral facts without getters or candidate retention. No product caller, production readiness issuer or production permit issuer exists.
 
@@ -8,11 +22,11 @@ App-wide once remains OPEN: existing UI-reachable G4 expressions (two) and ordin
 
 Implementation `a0f909c00f0f5461a53cd2e319da1f0160018ed5`; exact-head run35986491197/job107590273924: model PASS; Android unit PASS; debug compile PASS; artifact upload FAIL — storage quota; workflow overall FAILURE. New focused counts core 4 + readiness 1 + gate 3 + real bridge 10 = 18 new focused; 266 preserved → 284 relevant / 0 FAIL; 266 preserved relevant baseline, combined 284 by compiled @Test inventory plus successful aggregate unit task, not per-test transcript. D-123 historical wording remains **SOURCE / TEST / CI UNIT+COMPILE PASS bounded; workflow overall FAILURE due artifact upload quota.**
 
-### NEXT EXACT TASK — Post-implementation audit only
+### HISTORICAL NEXT TASK — Superseded by D-127
 
 **GPT-6 Astra — Medium reasoning — exactly one post-D-126 structurally dormant real B-only bridge + process-wide once-gate design/evidence audit. First guard remote main against this D-126 documentation commit and STOP on mismatch. Read MASTER → PHASE PLAN → CURRENT_HANDOFF → D-126 provenance and source/offline tests/CI → D-125 §§3–8 → D-123/D-117/D-119 owner/mailbox/adapter evidence → MainActivity/KNApplication read-only and Fuel contract. Verify exact owner/readiness/gate/direct-call ordering, pinned SDK singleton signature, graph freshness, no callback raw-candidate/error retention/getters, neutral closure/drain/timeout, fake/real evidence separation, process gate realm, test/production isolation, source reachability and all existing factory paths. Distinguish source/offline tests from real SDK characterization and bridge-seam once from app-wide once. Select one minimal subsequent task without enabling entry or authorizing call. No source/test implementation, real SDK/provider/device/APK install, MainActivity/KNApplication/G4/ordinary factory changes, permit/readiness issuer, AWS/secrets/quota work, route/V/Fuel or version/model/product changes. Commit bounded audit/handoff/status docs, verify remote main and STOP.**
 
-Exactly one active NEXT EXACT TASK is defined above; older successor headings below are historical.
+This prior successor was completed by D-127 and is no longer active.
 
 ## Current authoritative handoff — D-125 real-bridge shape audit COMPLETE; dormant implementation next, 2026-09-24
 
