@@ -1023,22 +1023,24 @@ class LegacyTerminalSettlementAdapterTest {
         val a = Admission.isolatedTest(); val adapter = Adapter(a)
         val tails = mutableListOf<Adapter.TerminalTail>()
         val (root, search) = g4(a)
-        adapter.watchRoot(root, search) { tail ->
-            tails.add(tail)
-            throw IllegalStateException("observer delivery failed")
+        var attempts = 0
+        adapter.watchRoot(root, search) { _ ->
+            attempts++
+            throw IllegalStateException("observer delivery failed before capture")
         }
         var callback: Adapter.ResponseSink? = null
         adapter.asyncStep(search, submit = { callback = it })
         val ex = noReservation(a)
         assertTrue(callback!!.accept { Adapter.Outcome.ERROR_ONLY })
-        assertEquals(1, tails.size)
+        assertEquals(1, attempts)
+        assertTrue(tails.isEmpty())
         assertEquals(0, a.inspect().steps)
         assertEquals(1, a.inspect().roots)
         assertNull(a.tryReserve(ex))
         assertFalse(callback!!.accept { fail("duplicate getter"); Adapter.Outcome.ERROR_ONLY })
-        assertEquals(1, tails.size)
+        assertEquals(1, attempts)
         assertEquals(0, a.inspect().uncertain)
-        // No test owner acts on the failed delivery; root remains as the fail-closed barrier.
+        // No test owner captured a tail; the exact root remains the fail-closed barrier.
         assertEquals(1, a.inspect().roots)
     }
 
