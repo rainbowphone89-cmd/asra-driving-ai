@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-157 SDK-free host guard implementation, 2026-09-25
+
+**Dormant SDK-free exact-host/launch-claim guard + 30 deterministic fake lifecycle cases PASS bounded.** [D157 provenance](PHASE_5_G6_D157_LEGACY_HOST_GENERATION_PROVENANCE.md) records one ProcessOwner realm, opaque Activity-generation identity, weak exact original host/owner refs, absorbing destroy, pause/resume without launch restoration, same-host supersession, serialized deterministic original-owner mutation, completed lifecycle-clear evidence and missing-owner/throw uncertainty. No main wiring or SDK effect is present. D156's full host-recreation and escaped-SDK limitations remain.
+
+Exact final implementation/test head `1c4235a9b54c728615ed4e225172bdf077929214`; CI run **36136417338** job **108075468011**: Model **479/479 PASS, 0 FAIL**; Android full unit **PASS**; debug build **PASS**; artifact upload **FAIL — storage quota**; overall workflow **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D157 focused **30**, preserved relevant **424**, combined relevant **454**, full Android `@Test` **499**, unrelated Fuel **45**. Docs-only closeout does not rerun CI.
+
+Product host-guard caller **0**; MainActivity/KNApplication/adapter/coordinator/B guard refs **0**. Product adapter caller **0**; readiness/B permit issuer **0/0**; factory expressions legacy **3** + dormant B **1** = **4**. App-wide once **OPEN / NOT ENFORCED**; Android host recreation **NOT PROVEN**; SDK-owned continuation cancellation, delegate release and reinit survival **NOT PROVEN**; SDK idle **NOT PROVEN**; real-call authorization **NO**. G6-ACTIVE/G6-EXEC **OPEN/OPEN**; MASTER/PHASE v1.5; version0.5.21/code50; planning_dispatch=false; Fuel OFF.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D-157 LEGACY HOST GENERATION / LIFECYCLE GUARD DESIGN / EVIDENCE AUDIT ONLY.** Review exact realm/claim/clear/weak ordering and SDK-owned continuation residuals independently; no production wiring. This supersedes earlier next-task sections below; historical CI and source evidence remain preserved.
+
 ## Current authoritative handoff — D-156 host-generation / Activity lifecycle audit, 2026-09-25
 
 **Option A — SDK-free host guard required before production placement.** [D156 audit](PHASE_5_G6_LEGACY_ROOT_HOST_GENERATION_LIFECYCLE_AUDIT.md) selects one exact opaque generation per Activity, shared by its roots; pause/stop make it inactive and retire ordinary launch continuity, destroy permanently invalidates it. Resume may reactivate the surviving host but never an old launch. No old root may use replacement Activity/observation/view.
