@@ -1,5 +1,18 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-160 post-D159 host-guard audit, 2026-09-25
+
+**Verdict A — D159 failed-inactive-clear repair ACCEPTED within the dormant SDK-free contract.** [D160 audit](PHASE_5_G6_POST_D159_FAILED_INACTIVE_CLEAR_REPAIR_AUDIT.md) independently closes the D158 reactivation counterexample. The private failure fact is never reset after construction; fresh activation and clean pause/resume are preserved; throwing/missing-owner inactive clear blocks activation, CURRENT and begin/bind/fail/check entry. Prior clear evidence cannot mask a later failure; later successful inactive clear cannot resurrect the generation. Successful final destroy may truthfully report stale clearing only on permanently INVALIDATED state. No new concrete host-guard defect was found.
+
+Fresh comparison proves D159 implementation changed only host source **+7/-0** and tests **+128/-0**. All prior **30** test bodies remain unchanged; new **10**, host focused **40**, relevant baseline **454**, current relevant **464**, Android `@Test` **509**, unrelated Fuel **45** verified by fresh source scan. Untested requested variants are distinguished from test assertions and closed by source reasoning in the audit. D160 ran no tests/build/CI and changed no source/test.
+
+Existing exact D159 head `2c2ee41c870723722971eacec22f2ad8600969fe`, run **36140188953**, job **108087831645**: Model **479/479 PASS, 0 FAIL**; Android full unit **PASS**; debug build **PASS**; artifact upload **FAIL — storage quota**; overall **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+Fresh product host/adapter callers **0/0**; MainActivity/KNApplication/adapter/coordinator/B host refs **0**; factories legacy **3** + dormant B **1** = **4**. Shared-generation release is whole-generation disposal, never single-root cleanup. Same-adapter lineage, staged null/false NON-AUTHORITATIVE and capture-only TerminalTail are preserved. App-wide once **OPEN / NOT ENFORCED**; Android recreation, delegate release, escaped SDK continuation cancellation, SDK reinit survival and SDK idle **NOT PROVEN**; real-call authorization **NO**. Version **0.5.21/code50**, MASTER/PHASE **v1.5**, planning_dispatch=false, Fuel **OFF**; G6-ACTIVE/G6-EXEC **OPEN/OPEN**.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — LEGACY GUIDANCE DELEGATE / ESCAPED SDK CONTINUATION OWNERSHIP — STATIC CONTRACT / DESIGN EVIDENCE AUDIT ONLY.** This already known D156 ownership prerequisite precedes renewed final three-site placement: six shared delegates still target MainActivity and escaped SDK work may retain/operate on the old view/trip. The next audit must establish ownership/handover and escape-to-terminal evidence, or identify the smallest concrete blocker; it authorizes no implementation or runtime execution. This section supersedes all historical NEXT EXACT TASK statements below.
+
+
 ## Current authoritative handoff — D-159 failed-inactive-clear repair, 2026-09-25
 
 **Verdict: D-158 failed inactive clear reactivation source defect repaired in the dormant SDK-free host guard.** [D159 provenance](PHASE_5_G6_D159_FAILED_INACTIVE_CLEAR_REPAIR_PROVENANCE.md). A private monotonic failure fact distinguishes fresh inactive or successfully paused generations from inactive generations whose owner clear threw or could not find its weak original owner. Such a generation cannot reactivate, issue a new claim, mutate through bind/fail or yield CURRENT; later successful inactive clear does not erase the failure. Existing first activation, clean pause/resume and permanent invalidate behavior are preserved. Whole-generation release and escaped SDK continuation behavior are unchanged.
