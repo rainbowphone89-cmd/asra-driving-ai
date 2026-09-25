@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-150 empty-gate normal-return first-entry preservation repair, 2026-09-25
+
+Guarded starting main `4cf265ceb444579891c89f97e0a3d705c83e14c8` matched. [D150 provenance](PHASE_5_G6_D150_EMPTY_GATE_PUBLICATION_REPAIR_PROVENANCE.md) identifies the SDK-free source/test implementation `9225d3c02d6a01f0c9f1b2b943f57a1eaa6c7d43`. The D149 empty returned gate gap is closed at the adapter's dispatchLock: RETURNED_NORMALLY publication and removal of an unselected gate occur together. First child entry before that decision stages once; after it sees no gate and proceeds normally. An already-selected gate remains mapped through one-shot drain, so a duplicate stays inert. Dispatch throw still marks the exact live child uncertain. A test-only isolated-coordinator probe holds the publication boundary for deterministic factory/async/duplicate/close/descendant evidence; it cannot be installed on dormantProduction.
+
+New focused @Test **5**; old focused **37** preserved; focused **42**. Prior relevant baseline **404**; current relevant **409** (42+other367). Full Android annotations454 minus unrelated Fuel45 =409. Exact implementation-head [run36106946185](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36106946185), job107981531972: model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Stage B documentation only; no CI rerun.
+
+D143 coordinator source/API unchanged, F1–F5 bounded scope preserved. Same-adapter exact-lineage mediation and staged null/false non-authority remain bounded future placement contracts; direct coordinator/different-instance bypass remains outside them. Product adapter caller0; MainActivity/KNApplication/B bridge/gate/readiness refs0/0/0/0/0; readiness/B permit issuers0/0. Factory expressions legacy3 + bridge1 =4. **App-wide once OPEN / NOT ENFORCED**; SDK idle NOT PROVEN; real call authorization NO. MASTER/PHASE v1.5; versionName0.5.21/versionCode50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current S/synthetic S/physical SDK and runtime integration are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — post-D-150 empty-gate publication repair DESIGN / EVIDENCE AUDIT ONLY.** Recheck source closure, stage/return/removal ordering, throw protection and preserved regressions before choosing one further prerequisite. No implementation/SDK/readiness/permit in that audit.
+
+All earlier NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-149 post-D148 dispatch-return design/evidence audit, 2026-09-25
 
 **Verdict B — one concrete D148 residual adapter defect.** [D149 audit](PHASE_5_G6_POST_D148_DISPATCH_RETURN_SETTLEMENT_AUDIT.md) identifies a valid same-instance first-entry race: dispatch returns with no staged entry; S43–46 publishes RETURNED_NORMALLY but the gate remains mapped until S51; a first delayed child call in that interval is REJECTED at S28 and is neither run nor staged. The gate clears, leaving an unclaimed child with no continuation. Root/reservation stay blocked. This is a progress defect, not a new unsafe reservation or lost uncertainty target. The current delayed test enters only after full gate removal and misses the interval.
