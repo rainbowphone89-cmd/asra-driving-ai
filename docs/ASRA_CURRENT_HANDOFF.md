@@ -1,5 +1,23 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-165 post-D164 ownership audit, 2026-09-26 KST
+
+**Verdict A — D164 dormant guidance ownership/no-reuse core ACCEPTED in bounded SDK-free clean-test/unknown-production trusted-integration scope; concrete residual core defect NO.** [D165 independent audit](PHASE_5_G6_POST_D164_DORMANT_GUIDANCE_NO_REUSE_CORE_AUDIT.md) records the transition proof, schedule search and all 42 actual test stimuli/assertions/limits. **Current app no-reuse NOT ENFORCED; strict one-escape policy is NOT acceptable final V1 policy.**
+
+Production accessor is an exact canonical singleton starting UNKNOWN_BASELINE; no transition promotes it to FREE. Internal clean test factory is same-module callable, accepted only as the explicit isolated fake seam: test call expressions1, product callers0. Production accessor test expressions4, product callers0. Internal Attempt state is cooperative implementation detail, not language-private authority: direct caller writes are prohibited and absent in the current scan. Private phase/reuseConsumed have no consumed-reset path. Transition methods preserve one PREPARED lease, bind-once exact references, disarm plus truthful no-entry cleanup, failed-cleanup blocking, one-shot entry and monotonic consumption. Marker equals may match distinct references, but identity authority never uses value equality or marker-keyed hash collections.
+
+After guidanceEnded, EXACT_CURRENT_INTERVAL is still possible; this is accepted interval diagnosis, not permission to restore presentation or proof of active navigation. Cleanup/freshness booleans and real-object marker provenance remain trusted integration evidence. No root settlement, TerminalTail, B readiness/permit or SDK drain authority is created.
+
+D164 provenance wording is narrowed: test33 exercises concurrent plus later sequential duplicate entry, **not actual recursion**; test25 performs no real root-finish event; test42 checks only direct field type names. The audit's source proof supplies the structural bounds separately. All42 historical tests remain present; 42-case prose is not wholly equivalent to executed coverage. Fresh source count: Android @Test551 minus unrelated Fuel45 = relevant506; pre-D164 relevant464 and Android509.
+
+Historical exact implementation head `dfe03aca536788bbfb5294d0c38c9bdc6161f530`; CI run `36156053531`, job `108140749531`: Model479/479 PASS,0 FAIL; Android full unit PASS; Debug build PASS; artifact upload FAIL — storage quota; workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D165 read existing evidence only and reran no tests/build/CI.
+
+Fresh 33-main/26-test source scan: ownership product caller0; MainActivity/KNApplication/host/adapter/coordinator/B refs0; guidance INIT1, NEW_DESTINATION1, direct startWithTrip0/startWithoutTrip0; factory legacy3+dormant B1=4. App-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50; MASTER/PHASE v1.5. Exact SDK drain, safe reuse, delegate proxy, real callback attribution and reattachment remain unresolved.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — PRODUCTION GUIDANCE OWNERSHIP CLEAN-BASELINE / ALL START-ENTRY MEDIATION PLACEMENT / EVIDENCE AUDIT ONLY.** This is the prerequisite before renewed three-site integration: establish actual process bootstrap/clean issuance before raw starts or delegate ownership and prove complete early prepare/entry mediation with no product test-factory bypass. That later audit also identifies required composite coordinator/guidance exclusion; D165 does not implement or settle its placement.
+
+All following entries are historical. This D165 section alone controls the current verdict and next task.
+
 ## Current authoritative handoff — D-164 dormant guidance no-reuse core, 2026-09-26 KST
 
 **Verdict A — D-164 dormant SDK-free source/fake-test evidence bounded; product guidance no-reuse NOT ENFORCED.** [D164 provenance](PHASE_5_G6_D164_DORMANT_GUIDANCE_NO_REUSE_CORE_PROVENANCE.md). Exact implementation/test SHA `dfe03aca536788bbfb5294d0c38c9bdc6161f530`; CI run `36156053531`, job `108140749531`: Model 479/479 PASS, 0 FAIL; Android full unit PASS (42 new fake cases included); Debug build PASS; artifact upload FAIL — storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D164 focused42; relevant 464+42=506; Android @Test 509+42=551; unrelated Fuel45. Docs-only closeout does not rerun CI.
