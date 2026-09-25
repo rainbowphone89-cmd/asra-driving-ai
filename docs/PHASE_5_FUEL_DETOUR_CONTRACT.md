@@ -1,5 +1,25 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-152 three-site placement/evidence audit, 2026-09-25
+
+**Decision B — integration remains blocked by a concrete SDK-free completion API gap.** [D152 audit](PHASE_5_G6_THREE_SITE_LEGACY_INTEGRATION_PLACEMENT_AUDIT.md) maps all three legacy expressions and their search/worker/callback/route/UI responsibilities. Current adapter provides no exact zero-child terminal notification. Close-refused factory entry removes its step without a tracked pending-launch cleanup hook or terminal notification. A handler runs before settlement; staged null/false and inspect polling cannot authorize cleanup/root finish. No coordinator change is established as necessary.
+
+Selected future ownership: existing action-layer process singleton, one captured root context and stable adapter per root, exact original observation owner and invalidatable host generation; Activity-only storage is insufficient and old callbacks never attach to a replacement Activity. All actual entries can be wrapped structurally. Search/route/error values must be copied inside accepted ingress before callback return/queued UI. KNTrip cross-return lifetime remains NOT PROVEN; pinned factory main-post evidence does not exclude callback-before-return on the ordinary background caller. Payload/lifetime and narrow lifecycle-host evidence remain additional prerequisites, not bundled into the selected next task.
+
+Guarded main `f968a3dd7e617d2a7dd29696efaebf565655a9a8` matched. D150 implementation/test head remains `9225d3c02d6a01f0c9f1b2b943f57a1eaa6c7d43`. D149 race and D147 uncertainty targeting remain CLOSED in accepted same-adapter/exact-lineage scope; isolated probe remains test-only; staged factory/async null and worker false remain NON-AUTHORITATIVE. Typed disposition is not a prerequisite.
+
+No source/test changes or test/build/CI rerun. D150 focused new5/total42; relevant409; Android454 minus unrelated Fuel45. Existing run36106946185/job107981531972: model479/479 PASS,0 FAIL; Android full unit PASS; Debug build PASS; Artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+Current integration callers0; MainActivity/KNApplication/B integration refs0; readiness/B permit issuers0/0; factory expressions legacy3 + dormant B1 =4. **App-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO.** MASTER/PHASE v1.5; version0.5.21/code50; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current/synthetic S and physical SDK are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Sol / Medium — SDK-FREE LEGACY TERMINAL SETTLEMENT COMPLETION NOTIFICATION / TRACKED CLOSE-REFUSAL CLEANUP — NARROW ADAPTER IMPLEMENTATION + FAKE TESTS ONLY.**
+
+Scope/evidence: D152 §6/10. Expected future source/test files: LegacyTerminalSettlementAdapter.kt and LegacyTerminalSettlementAdapterTest.kt, with at most a small SDK-free terminal-owner type if justified. No production wiring, MainActivity/KNApplication/coordinator/B modification, payload redesign, host implementation, readiness/permit or SDK execution in that task. D152 itself stops after docs commit and remote-main verification.
+
+All earlier NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-151 post-D150 empty-gate publication audit, 2026-09-25
 
 **Verdict A — no new concrete residual adapter defect established within the accepted contract.** [D151 audit](PHASE_5_G6_POST_D150_EMPTY_GATE_PUBLICATION_AUDIT.md) independently source-closes D149: stage-wins records one continuation; return-wins removes the empty gate in the publication lock; a lock-waiting first entry must take one of those outcomes. Selected duplicate rejection, one-shot drain, D147 exact-child uncertainty on dispatch throw and nested descendant identity remain preserved. Lock-waiter closure and production probe rejection are source proofs, not dedicated newly executed tests.
