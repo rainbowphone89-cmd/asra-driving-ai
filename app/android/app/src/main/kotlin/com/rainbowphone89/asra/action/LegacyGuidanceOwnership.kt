@@ -152,6 +152,12 @@ internal class LegacyGuidanceOwnership private constructor(cleanTestProcess: Boo
         }
     }
 
+    /** Exact consumed identity, independent of START_OBSERVED or any host/lineage eligibility. */
+    fun matchesConsumedAttempt(attempt: Attempt, identity: Identity): Boolean = synchronized(lock) {
+        phase == Phase.CONSUMED && current === attempt && attempt.belongsTo(this) &&
+            attempt.sealedIdentity?.let { same(it, identity) } == true
+    }
+
     /** Shape-only observations. None is a completion, cancellation or settlement receipt. */
     fun observe(attempt: Attempt, identity: Identity, event: Event): Boolean = synchronized(lock) {
         if (phase != Phase.CONSUMED || current !== attempt || !attempt.belongsTo(this) ||

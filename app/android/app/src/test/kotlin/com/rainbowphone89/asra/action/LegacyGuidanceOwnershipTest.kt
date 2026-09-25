@@ -414,4 +414,73 @@ class LegacyGuidanceOwnershipTest {
         assertEquals(Ownership.Phase.CONSUMED, f.realm.inspect().phase)
         // Exact source-tree import and product-caller scans are independently recorded in D164 provenance.
     }
+
+    @Test fun case43ExactConsumedReadOnlyQueryRequiresEntryNotStartObservation() {
+        val f = Fixture()
+        val attempt = f.prepare()
+        assertFalse(f.realm.matchesConsumedAttempt(attempt, f.identity()))
+        assertTrue(f.realm.seal(attempt, f.identity()))
+        val before = f.realm.inspect()
+        assertFalse(f.realm.matchesConsumedAttempt(attempt, f.identity()))
+        assertEquals(before, f.realm.inspect())
+        assertTrue(f.realm.enter(attempt, f.identity()))
+        val consumed = f.realm.inspect()
+        assertFalse(consumed.startObserved)
+        assertTrue(f.realm.matchesConsumedAttempt(attempt, f.identity()))
+        assertEquals(consumed, f.realm.inspect())
+    }
+
+    @Test fun case44ExactConsumedReadOnlyQueryRejectsEachWrongTupleDimension() {
+        val f = Fixture()
+        val attempt = f.entered()
+        val wrong = listOf(
+            f.identity(mode = Ownership.Mode.NEW_DESTINATION),
+            f.identity(root = f.realm.marker(Ownership.Role.ROOT)),
+            f.identity(claim = f.realm.marker(Ownership.Role.LAUNCH_CLAIM)),
+            f.identity(lineage = f.realm.marker(Ownership.Role.SDK_LINEAGE)),
+            f.identity(guidance = f.realm.marker(Ownership.Role.GUIDANCE)),
+            f.identity(trip = f.realm.marker(Ownership.Role.TRIP)),
+            f.identity(host = f.realm.marker(Ownership.Role.HOST_GENERATION)),
+            f.identity(view = f.realm.marker(Ownership.Role.VIEW_ATTACHMENT)),
+            f.identity(epoch = f.realm.marker(Ownership.Role.DELEGATE_EPOCH)),
+        )
+        val before = f.realm.inspect()
+        for (identity in wrong) {
+            assertFalse(f.realm.matchesConsumedAttempt(attempt, identity))
+        }
+        assertEquals(before, f.realm.inspect())
+        assertTrue(f.realm.matchesConsumedAttempt(attempt, f.identity()))
+    }
+
+    @Test fun case45ConsumedQueryRejectsForeignAndRetiredAttemptsEvenWhenMarkersLookEqual() {
+        val first = Fixture()
+        val old = first.sealedAttempt()
+        assertTrue(first.realm.disarm(old))
+        assertTrue(first.realm.cleanupSucceeded(old))
+        val newer = first.prepare()
+        assertFalse(first.realm.matchesConsumedAttempt(old, first.identity()))
+        assertFalse(first.realm.matchesConsumedAttempt(newer, first.identity()))
+        assertTrue(first.realm.seal(newer, first.identity()))
+        assertTrue(first.realm.enter(newer, first.identity()))
+        assertFalse(first.realm.matchesConsumedAttempt(old, first.identity()))
+        val foreign = Fixture()
+        val other = foreign.entered()
+        assertFalse(first.realm.matchesConsumedAttempt(other, foreign.identity()))
+        assertFalse(foreign.realm.matchesConsumedAttempt(newer, first.identity()))
+        val equalLooking = first.realm.marker(Ownership.Role.ROOT)
+        assertEquals(first.root, equalLooking)
+        assertFalse(first.root === equalLooking)
+        assertFalse(first.realm.matchesConsumedAttempt(newer, first.identity(root = equalLooking)))
+    }
+
+    @Test fun case46ConsumedQueryIsHistoricalIdentityDespiteHostAndLineageLoss() {
+        val f = Fixture()
+        val attempt = f.entered()
+        assertTrue(f.realm.loseHost(attempt))
+        assertTrue(f.realm.invalidateLineage(attempt))
+        val before = f.realm.inspect()
+        assertTrue(f.realm.matchesConsumedAttempt(attempt, f.identity()))
+        assertEquals(before, f.realm.inspect())
+        assertFalse(f.realm.inspect().startObserved)
+    }
 }
