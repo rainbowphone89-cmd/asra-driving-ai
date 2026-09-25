@@ -18,6 +18,13 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
     private class DispatchGate(var state: DispatchState = DispatchState.DISPATCHING, var entry: (() -> Unit)? = null)
     private val dispatchLock = Any()
     private val dispatchGates = IdentityHashMap<AppWideFactoryAdmission.WorkStep, DispatchGate>()
+    private var isolatedReturnProbe: ((Boolean) -> Unit)? = null
+
+    /** An isolated fake may observe the completed handoff before the selected work runs. */
+    internal fun installIsolatedReturnProbeForTest(probe: (Boolean) -> Unit) {
+        check(admission !== AppWideFactoryAdmission.dormantProduction())
+        synchronized(dispatchLock) { isolatedReturnProbe = probe }
+    }
 
     private fun stageEntry(step: AppWideFactoryAdmission.WorkStep, entry: () -> Unit): EntryDecision =
         synchronized(dispatchLock) {
@@ -40,15 +47,23 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
                 check(admission.markUncertain(child))
                 return
             }
-            val staged = synchronized(dispatchLock) {
+            val (staged, probe) = synchronized(dispatchLock) {
                 gate.state = DispatchState.RETURNED_NORMALLY
-                gate.entry
+                val selected = gate.entry
+                // An empty gate no longer owns a continuation. Release it in
+                // the same critical section that publishes normal return:
+                // the first later entry can claim the exact live child.
+                if (selected == null) dispatchGates.remove(child)
+                selected to isolatedReturnProbe
             }
+            probe?.invoke(staged != null) // Isolated fake only; never called under dispatchLock.
             // Drain outside locks. RETURNED_NORMALLY still rejects duplicate entry
-            // until this one-shot continuation has claimed its exact step.
+            // only when a selected one-shot continuation still owns this gate.
             staged?.invoke()
         } finally {
-            synchronized(dispatchLock) { dispatchGates.remove(child) }
+            synchronized(dispatchLock) {
+                if (dispatchGates[child] === gate) dispatchGates.remove(child)
+            }
         }
     }
 

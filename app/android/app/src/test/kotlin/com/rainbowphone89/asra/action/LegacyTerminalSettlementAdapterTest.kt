@@ -565,4 +565,169 @@ class LegacyTerminalSettlementAdapterTest {
         assertTrue(a.finishRoot(root))
         val ex = a.beginExclusion()!!; assertNotNull(a.tryReserve(ex))
     }
+
+    @Test fun returnedEmptyGatePreservesFirstDelayedFactoryAndRejectsDuplicate() {
+        val a = Admission.isolatedTest(); val (root, search) = g4(a); val adapter = Adapter(a)
+        val child = AtomicReference<Admission.WorkStep>()
+        val published = CountDownLatch(1); val release = CountDownLatch(1); val done = CountDownLatch(1)
+        val calls = AtomicInteger(); val effects = AtomicInteger(); val duplicates = AtomicInteger()
+        adapter.installIsolatedReturnProbeForTest { selected ->
+            if (!selected) { published.countDown(); release.await() }
+        }
+        val parent = Thread {
+            try {
+                adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+                    dispatch = { child.set(it) })
+            } finally { done.countDown() }
+        }
+        parent.isDaemon = true; parent.start()
+        try {
+            assertTrue(published.await(10, TimeUnit.SECONDS))
+            assertNotNull(child.get())
+            assertNotNull(adapter.factory(root, child.get(), submit = { sink ->
+                calls.incrementAndGet(); sink.accept { Adapter.Outcome.ERROR_ONLY }
+            }, handler = { _, _ -> effects.incrementAndGet() }))
+            assertNull(adapter.factory(root, child.get(), submit = { duplicates.incrementAndGet() }))
+        } finally { release.countDown() }
+        assertTrue(done.await(10, TimeUnit.SECONDS))
+        assertEquals(1, calls.get()); assertEquals(1, effects.get()); assertEquals(0, duplicates.get())
+        assertEquals(0, a.inspect().steps); assertEquals(0, a.inspect().uncertain)
+        assertTrue(a.finishRoot(root)); val ex = a.beginExclusion()!!
+        assertNotNull(a.tryReserve(ex))
+    }
+
+    @Test fun returnedEmptyGatePreservesFirstDelayedAsyncChild() {
+        val a = Admission.isolatedTest(); val (root, firstFactory) = first(a); val adapter = Adapter(a)
+        val child = AtomicReference<Admission.WorkStep>()
+        val published = CountDownLatch(1); val release = CountDownLatch(1); val done = CountDownLatch(1)
+        val submissions = AtomicInteger(); val reducers = AtomicInteger(); val effects = AtomicInteger()
+        adapter.installIsolatedReturnProbeForTest { selected ->
+            if (!selected) { published.countDown(); release.await() }
+        }
+        val parent = Thread {
+            try {
+                adapter.factory(root, firstFactory, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+                    dispatch = { child.set(it) })
+            } finally { done.countDown() }
+        }
+        parent.isDaemon = true; parent.start()
+        try {
+            assertTrue(published.await(10, TimeUnit.SECONDS))
+            assertNotNull(adapter.asyncStep(child.get(), submit = { sink ->
+                submissions.incrementAndGet()
+                sink.accept { reducers.incrementAndGet(); Adapter.Outcome.ERROR_ONLY }
+            }, handler = { _, _ -> effects.incrementAndGet() }))
+        } finally { release.countDown() }
+        assertTrue(done.await(10, TimeUnit.SECONDS))
+        assertEquals(1, submissions.get()); assertEquals(1, reducers.get()); assertEquals(1, effects.get())
+        assertEquals(0, a.inspect().steps); assertEquals(0, a.inspect().uncertain)
+        assertTrue(a.finishRoot(root)); val ex = a.beginExclusion()!!
+        assertNotNull(a.tryReserve(ex))
+    }
+
+    @Test fun alreadySelectedReturnedGateStillRejectsAnotherEntry() {
+        val a = Admission.isolatedTest(); val (root, search) = g4(a); val adapter = Adapter(a)
+        val child = AtomicReference<Admission.WorkStep>()
+        val selected = CountDownLatch(1); val release = CountDownLatch(1); val done = CountDownLatch(1)
+        val submissions = AtomicInteger(); val effects = AtomicInteger(); val duplicates = AtomicInteger()
+        adapter.installIsolatedReturnProbeForTest { hasEntry ->
+            if (hasEntry) { selected.countDown(); release.await() }
+        }
+        val parent = Thread {
+            try {
+                adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+                    dispatch = { step ->
+                        child.set(step)
+                        assertNull(adapter.factory(root, step, submit = { sink ->
+                            submissions.incrementAndGet(); sink.accept { Adapter.Outcome.ERROR_ONLY }
+                        }, handler = { _, _ -> effects.incrementAndGet() }))
+                        assertEquals(0, submissions.get())
+                    })
+            } finally { done.countDown() }
+        }
+        parent.isDaemon = true; parent.start()
+        try {
+            assertTrue(selected.await(10, TimeUnit.SECONDS))
+            assertEquals(0, submissions.get())
+            assertNull(adapter.factory(root, child.get(), submit = { duplicates.incrementAndGet() }))
+        } finally { release.countDown() }
+        assertTrue(done.await(10, TimeUnit.SECONDS))
+        assertEquals(1, submissions.get()); assertEquals(1, effects.get()); assertEquals(0, duplicates.get())
+        assertEquals(0, a.inspect().uncertain); assertTrue(a.finishRoot(root))
+        val ex = a.beginExclusion()!!; assertNotNull(a.tryReserve(ex))
+    }
+
+    @Test fun returnedEmptyGateHandoffAndCloseHaveBothTruthfulOrders() {
+        for (closeFirst in listOf(true, false)) {
+            val a = Admission.isolatedTest(); val (root, search) = g4(a); val adapter = Adapter(a)
+            val child = AtomicReference<Admission.WorkStep>()
+            val callback = AtomicReference<Adapter.ResponseSink>()
+            val published = CountDownLatch(1); val release = CountDownLatch(1); val done = CountDownLatch(1)
+            val calls = AtomicInteger()
+            adapter.installIsolatedReturnProbeForTest { hasEntry ->
+                if (!hasEntry) { published.countDown(); release.await() }
+            }
+            val parent = Thread {
+                try {
+                    adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+                        dispatch = { child.set(it) })
+                } finally { done.countDown() }
+            }
+            parent.isDaemon = true; parent.start()
+            try {
+                assertTrue(published.await(10, TimeUnit.SECONDS))
+                if (closeFirst) {
+                    val ex = noReservation(a)
+                    assertNull(adapter.factory(root, child.get(), submit = { calls.incrementAndGet() }))
+                    assertEquals(0, calls.get()); assertEquals(0, a.inspect().steps)
+                    release.countDown(); assertTrue(done.await(10, TimeUnit.SECONDS))
+                    assertTrue(a.finishRoot(root)); assertNotNull(a.tryReserve(ex))
+                } else {
+                    assertNotNull(adapter.factory(root, child.get(), submit = { sink ->
+                        calls.incrementAndGet(); callback.set(sink)
+                    }))
+                    assertEquals(1, calls.get()); assertEquals(1, a.inspect().calls)
+                    val ex = noReservation(a)
+                    assertTrue(callback.get().accept { Adapter.Outcome.ERROR_ONLY })
+                    release.countDown(); assertTrue(done.await(10, TimeUnit.SECONDS))
+                    assertTrue(a.finishRoot(root)); assertNotNull(a.tryReserve(ex))
+                }
+                assertEquals(0, a.inspect().uncertain)
+            } finally { release.countDown() }
+        }
+    }
+
+    @Test fun returnedEmptyFirstChildCanDispatchIndependentNestedDescendant() {
+        val a = Admission.isolatedTest(); val (root, search) = g4(a); val adapter = Adapter(a)
+        val child = AtomicReference<Admission.WorkStep>()
+        val published = CountDownLatch(1); val release = CountDownLatch(1); val done = CountDownLatch(1)
+        val firstCalls = AtomicInteger(); val routeCalls = AtomicInteger(); val descendantDispatch = AtomicInteger()
+        adapter.installIsolatedReturnProbeForTest { hasEntry ->
+            if (!hasEntry) { published.countDown(); release.await() }
+        }
+        val parent = Thread {
+            try {
+                adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+                    dispatch = { child.set(it) })
+            } finally { done.countDown() }
+        }
+        parent.isDaemon = true; parent.start()
+        try {
+            assertTrue(published.await(10, TimeUnit.SECONDS))
+            assertNotNull(adapter.factory(root, child.get(), submit = { sink ->
+                firstCalls.incrementAndGet(); sink.accept { Adapter.Outcome.SUCCESS }
+            }, dispatch = { route ->
+                descendantDispatch.incrementAndGet()
+                assertNull(adapter.asyncStep(route, submit = { sink ->
+                    routeCalls.incrementAndGet(); sink.accept { Adapter.Outcome.ERROR_ONLY }
+                }))
+                assertEquals(0, routeCalls.get())
+            }))
+        } finally { release.countDown() }
+        assertTrue(done.await(10, TimeUnit.SECONDS))
+        assertEquals(1, firstCalls.get()); assertEquals(1, descendantDispatch.get())
+        assertEquals(1, routeCalls.get()); assertEquals(0, a.inspect().steps)
+        assertEquals(0, a.inspect().uncertain); assertTrue(a.finishRoot(root))
+        val ex = a.beginExclusion()!!; assertNotNull(a.tryReserve(ex))
+    }
 }
