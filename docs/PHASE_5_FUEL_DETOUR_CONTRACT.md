@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-170 pre-receipt cleanup failure latch repair, 2026-09-26 KST
+
+**Repair verdict PASS bounded — D169 concrete pre-receipt failure-latch defect repaired YES.** [D170 provenance](PHASE_5_G6_D170_PRE_RECEIPT_CLEANUP_FAILURE_LATCH_REPAIR_PROVENANCE.md) records one SDK-free epoch source edit and three new fake tests at exact implementation commit `d113ed772d97aa834ff0bde24b90e81ac8d57838`. `recordCleanup` now latches the four explicit failure outcomes before suppressing a same-slot duplicate success, provided the epoch is revoked and no aggregate receipt has been published. cleanupFailed stays sticky, so a later success, all other slots, launch cleanup and producer retirement cannot issue a no-entry receipt. Pre-revoke and already-issued-receipt behavior, duplicate success return, ownership transitions and ingress contracts remain unchanged.
+
+New ET34 covers 6 slots × 2 successful shapes × 4 failures = 48 reported-evidence schedules; ET35 preserves duplicate-success behavior; ET36 races same-slot success against failure using synchronized decision + CountDownLatch, without sleeps. Existing33 epoch tests preserved; epoch total36, ownership46 unchanged, focused combined82, relevant546, Android @Test591, unrelated Fuel45. CI full unit covers all tests; standalone local focused/relevant-only Gradle runs were unavailable because this Work image lacks Gradle/Android SDK and private-repo CLI access. No separate focused/relevant-only PASS is claimed.
+
+Exact-head [run36171494745](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36171494745)/job108191858378: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL — storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Documentation closeout does not rerun CI or alter quota.
+
+Product ownership/epoch callers0; MainActivity/KNApplication/host/observation/adapter/coordinator/B epoch refs0; direct Activity setters6; INIT1/NEW1/direct starts0/0; factory legacy3+dormant B1=4. Canonical production UNKNOWN_BASELINE; product no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50; MASTER/PHASE v1.5 unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D-170 PRE-RECEIPT CLEANUP FAILURE LATCH REPAIR DESIGN / EVIDENCE AUDIT ONLY.** Independently audit failure precedence, six slots/four failures/two success shapes, duplicate success and race linearization, trusted fake evidence and preserved epoch/ownership contracts. Actual Kakao proxy, HostIngress and product placement are not begun.
+
+All following entries are historical. This D170 section controls the current verdict and next task.
+
 ## Current authoritative handoff — D-169 post-D168 delegate-epoch core audit, 2026-09-26 KST
 
 **Verdict B — concrete residual D168 core defect YES: pre-receipt cleanup failure can be dropped for an already-confirmed slot.** [D169 audit](PHASE_5_G6_POST_D168_DORMANT_GUIDANCE_DELEGATE_EPOCH_CORE_AUDIT.md) independently verifies ancestry and source/test/CI evidence at main `0d4dac298cbd5a034b4a653313929a21da423570`.
