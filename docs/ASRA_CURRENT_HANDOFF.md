@@ -1,5 +1,19 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-148 child dispatch-return settlement repair, 2026-09-25
+
+[D148 provenance](PHASE_5_G6_D148_DISPATCH_RETURN_SETTLEMENT_REPAIR_PROVENANCE.md) records narrow SDK-free source/test implementation `373f0f574a715f825cebcde383b49ce16c3c7a1f` on guarded starting main `7df2fdc57b7a80b650aad791ccd0930c2b00e33a`. D147's admitted dispatch defect is repaired in source/offline fake scope: the exact registered child stays live through outer dispatch return; reentrant same-instance entry is staged once. Throw marks that still-live child uncertain before it can be consumed. Normal return drains exactly once outside locks. A would-be child SUCCESS→descendant before an outer throw is prevented while the enclosing dispatch is still active. Delayed child work remains independently tracked. Same-instance closed ownership and staged nullable return semantics require the next independent design/evidence audit.
+
+Eight actual new focused tests plus prior29 = **37** focused; other relevant367 preserved, combined **404** (Android449 @Test excluding unrelated Fuel45). Exact implementation-head [run36102510314](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36102510314), job107967850448: model479/479 PASS; full Android unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Stage B is documentation only; no CI rerun.
+
+D143 coordinator source/API unchanged; no finalizing redesign or commit-null/inspect repair. Product adapter caller0; MainActivity/KNApplication/B bridge/gate/readiness refs0/0/0/0/0; production readiness/B permit issuers0/0. Factory expressions legacy3 + dormant bridge1 =4. F1–F5 preserved in bounded scope. **App-wide once OPEN / NOT ENFORCED.** SDK idle NOT PROVEN; real-call authorization NO. VersionName0.5.21/versionCode50; MASTER/PHASE v1.5; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current/synthetic S, physical SDK evidence, runtime wiring are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — post-D-148 dispatch-return settlement repair DESIGN / EVIDENCE AUDIT ONLY.** Independently verify the source/return-barrier mechanism, synchronous and delayed cases, guidance SUCCESS test and residual defects before any three-site placement decision. No implementation or SDK execution in this audit.
+
+All earlier NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-147 post-D146 adapter design/evidence audit, 2026-09-25
 
 **Verdict B: one concrete residual adapter defect.** [D147 audit](PHASE_5_G6_POST_D146_DORMANT_TERMINAL_ASYNC_SETTLEMENT_ADAPTER_AUDIT.md) proves a valid exact-lineage schedule in which external dispatch synchronously settles its child and then throws. markUncertain(child) returns false for the removed token; the exception is swallowed without sticky uncertainty. D146 is not accepted as a complete adapter. D143 coordinator remains unchanged and accepted in its trusted primitive scope.
