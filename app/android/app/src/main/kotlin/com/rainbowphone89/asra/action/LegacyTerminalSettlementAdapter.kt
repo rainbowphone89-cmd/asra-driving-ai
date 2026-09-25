@@ -1,0 +1,265 @@
+package com.rainbowphone89.asra.action
+
+/** Dormant, SDK-free app-response accounting. No production caller uses this adapter. */
+internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFactoryAdmission) {
+    enum class Outcome { SUCCESS, ERROR_ONLY, EMPTY, STALE, MALFORMED_NULL, CONTRADICTORY }
+    enum class Submission { NOT_STARTED, SUBMITTING, RETURNED_NORMALLY, THREW }
+
+    fun interface ResponseSink {
+        /** The reducer runs only for the first accepted app response. */
+        fun accept(reduce: () -> Outcome): Boolean
+    }
+
+    /** Submission can execute the action synchronously and subsequently throw. */
+    inner class QueuedAction internal constructor(private val owner: Operation) {
+        fun submit(enqueue: (() -> Unit) -> Unit, action: () -> Unit) {
+            synchronized(owner.lock) {
+                check(owner.accepted && !owner.handlerReturned && !owner.queuedUsed && !owner.broken)
+                owner.queuedUsed = true
+            }
+            try {
+                enqueue {
+                    if (!owner.isBroken()) {
+                        try { action() } catch (_: Throwable) { owner.breakUncertain() }
+                    }
+                    synchronized(owner.lock) { owner.queuedExecuted = true }
+                    owner.finishIfReady()
+                }
+                synchronized(owner.lock) { owner.queuedReturned = true }
+                owner.finishIfReady()
+            } catch (_: Throwable) { owner.breakUncertain() }
+        }
+    }
+
+    /** Facts are monotonic; callback and handler may finish before lexical submission returns. */
+    abstract inner class Operation internal constructor(
+        protected val handler: (Outcome, QueuedAction) -> Unit,
+        protected val dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit,
+    ) {
+        internal val lock = Any()
+        internal var submission = Submission.NOT_STARTED
+        internal var accepted = false
+        internal var handlerReturned = false
+        internal var queuedUsed = false
+        internal var queuedReturned = false
+        internal var queuedExecuted = false
+        internal var broken = false
+        private var finalizing = false
+        private val queue = QueuedAction(this)
+        private var selected: Outcome? = null
+
+        fun isBroken() = synchronized(lock) { broken }
+
+        fun breakUncertain(submissionThrew: Boolean = false) {
+            val first = synchronized(lock) {
+                if (broken || finalizing) false else {
+                    broken = true
+                    if (submissionThrew) submission = Submission.THREW
+                    true
+                }
+            }
+            if (first) markUncertain()
+        }
+
+        protected abstract fun claim(): Boolean
+        protected abstract fun markUncertain()
+        protected abstract fun transfer(children: List<AppWideFactoryAdmission.StepStage>): List<AppWideFactoryAdmission.WorkStep>?
+        protected abstract fun childStages(outcome: Outcome): List<AppWideFactoryAdmission.StepStage>
+
+        val ingress = ResponseSink { reducer ->
+            val won = synchronized(lock) {
+                if (accepted || broken || submission == Submission.NOT_STARTED || finalizing) false
+                else { accepted = true; true }
+            }
+            if (!won) false
+            else if (!claim()) { breakUncertain(); false }
+            else {
+                try {
+                    val outcome = reducer()
+                    if (outcome == Outcome.MALFORMED_NULL || outcome == Outcome.CONTRADICTORY) {
+                        breakUncertain()
+                    } else {
+                        childStages(outcome) // fixed coordinator graph, checked before effects
+                        handler(outcome, queue)
+                        synchronized(lock) { selected = outcome; handlerReturned = true }
+                        finishIfReady()
+                    }
+                } catch (_: Throwable) { breakUncertain() }
+                true
+            }
+        }
+
+        fun beginSubmission() {
+            synchronized(lock) { check(submission == Submission.NOT_STARTED); submission = Submission.SUBMITTING }
+        }
+
+        fun normalReturn() {
+            if (!recordNormalReturn()) { breakUncertain(); return }
+            synchronized(lock) { if (!broken) submission = Submission.RETURNED_NORMALLY }
+            finishIfReady()
+        }
+
+        protected open fun recordNormalReturn(): Boolean = true
+
+        fun finishIfReady() {
+            val outcome = synchronized(lock) {
+                if (broken || finalizing || submission != Submission.RETURNED_NORMALLY || !accepted ||
+                    !handlerReturned || (queuedUsed && (!queuedReturned || !queuedExecuted))
+                ) null else selected?.also { finalizing = true }
+            } ?: return
+            val children = try { transfer(childStages(outcome)) } catch (_: Throwable) { null }
+            if (children == null) {
+                synchronized(lock) { broken = true }
+                markUncertain()
+                return
+            }
+            // Coordinator inserts all children before removing the parent. External dispatch is unlocked.
+            for (child in children) {
+                try { dispatch(child) } catch (_: Throwable) { admission.markUncertain(child) }
+            }
+        }
+    }
+
+    inner class FactoryCall internal constructor(
+        val call: AppWideFactoryAdmission.CallRecord,
+        handler: (Outcome, QueuedAction) -> Unit,
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit,
+    ) : Operation(handler, dispatch) {
+        override fun claim() = admission.claimTerminalCallback(call)
+        override fun markUncertain() { admission.markUncertain(call) }
+        override fun recordNormalReturn() = admission.recordInvocationReturn(call)
+        override fun transfer(children: List<AppWideFactoryAdmission.StepStage>) = admission.finishCallback(call, children)
+        override fun childStages(outcome: Outcome): List<AppWideFactoryAdmission.StepStage> = when (outcome) {
+            Outcome.SUCCESS -> listOf(when (call.kind) {
+                AppWideFactoryAdmission.StepStage.G4_FIRST_FACTORY -> AppWideFactoryAdmission.StepStage.G4_BASELINE_ROUTE
+                AppWideFactoryAdmission.StepStage.G4_SECOND_FACTORY -> AppWideFactoryAdmission.StepStage.G4_FINAL_DIAGNOSTIC
+                AppWideFactoryAdmission.StepStage.ORDINARY_WORKER -> AppWideFactoryAdmission.StepStage.ORDINARY_ROUTE
+                else -> error("Not a factory stage")
+            })
+            Outcome.ERROR_ONLY -> emptyList()
+            Outcome.STALE -> if (call.kind == AppWideFactoryAdmission.StepStage.ORDINARY_WORKER) emptyList()
+                else error("Stale bind belongs to ordinary factory")
+            else -> error("Unsupported factory response")
+        }
+    }
+
+    /** Commit and mark started directly before the lexical fake invocation. */
+    fun factory(
+        root: AppWideFactoryAdmission.LegacyRoot,
+        step: AppWideFactoryAdmission.WorkStep,
+        submit: (ResponseSink) -> Unit,
+        handler: (Outcome, QueuedAction) -> Unit = { _, _ -> },
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit = {},
+    ): FactoryCall? {
+        if (!admission.claimStep(step)) return null
+        return committedFactory(root, step, submit, handler, dispatch)
+    }
+
+    private fun committedFactory(
+        root: AppWideFactoryAdmission.LegacyRoot,
+        step: AppWideFactoryAdmission.WorkStep,
+        submit: (ResponseSink) -> Unit,
+        handler: (Outcome, QueuedAction) -> Unit,
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit,
+    ): FactoryCall? {
+        val call = admission.commitLegacyEntry(root, step, step.stage)
+        if (call == null) {
+            if (admission.inspect().state == AppWideFactoryAdmission.State.LEGACY_ALLOWED) {
+                // A mismatched root/protocol error is not evidence of a close refusal.
+                admission.markUncertain(step)
+            } else {
+                check(admission.finishStep(step, emptyList()) != null) // close refused before escape
+            }
+            return null
+        }
+        val op = FactoryCall(call, handler, dispatch)
+        op.beginSubmission()
+        if (!admission.recordInvocationStarted(call)) { op.breakUncertain(); return op }
+        try {
+            submit(op.ingress) // No queue or user hook after the started marker.
+            op.normalReturn()
+        } catch (_: Throwable) { op.breakUncertain(submissionThrew = true) }
+        return op
+    }
+
+    inner class AsyncStep internal constructor(
+        val step: AppWideFactoryAdmission.WorkStep,
+        handler: (Outcome, QueuedAction) -> Unit,
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit,
+    ) : Operation(handler, dispatch) {
+        override fun claim() = true // Exact step claimed before submission.
+        override fun markUncertain() { admission.markUncertain(step) }
+        override fun transfer(children: List<AppWideFactoryAdmission.StepStage>) = admission.finishStep(step, children)
+        override fun childStages(outcome: Outcome): List<AppWideFactoryAdmission.StepStage> {
+            val successor = when (step.stage) {
+                AppWideFactoryAdmission.StepStage.G4_AROUND_SEARCH -> AppWideFactoryAdmission.StepStage.G4_FIRST_FACTORY
+                AppWideFactoryAdmission.StepStage.G4_BASELINE_ROUTE -> AppWideFactoryAdmission.StepStage.G4_SECOND_FACTORY
+                AppWideFactoryAdmission.StepStage.ORDINARY_ROUTE -> AppWideFactoryAdmission.StepStage.ORDINARY_GUIDANCE_EFFECT
+                AppWideFactoryAdmission.StepStage.G4_FINAL_DIAGNOSTIC,
+                AppWideFactoryAdmission.StepStage.ORDINARY_GUIDANCE_EFFECT -> null
+                else -> error("Use worker or factory boundary for this stage")
+            }
+            return when (outcome) {
+                Outcome.SUCCESS -> successor?.let(::listOf) ?: emptyList()
+                Outcome.ERROR_ONLY -> if (step.stage == AppWideFactoryAdmission.StepStage.ORDINARY_ROUTE)
+                    listOf(AppWideFactoryAdmission.StepStage.ORDINARY_GUIDANCE_EFFECT) else emptyList()
+                Outcome.EMPTY, Outcome.STALE -> emptyList()
+                else -> error("Malformed/contradictory response")
+            }
+        }
+    }
+
+    fun asyncStep(
+        step: AppWideFactoryAdmission.WorkStep,
+        submit: (ResponseSink) -> Unit,
+        handler: (Outcome, QueuedAction) -> Unit = { _, _ -> },
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit = {},
+    ): AsyncStep? {
+        if (!admission.claimStep(step)) return null
+        val op = AsyncStep(step, handler, dispatch)
+        op.beginSubmission()
+        try { submit(op.ingress); op.normalReturn() } catch (_: Throwable) { op.breakUncertain(submissionThrew = true) }
+        return op
+    }
+
+    /** Worker step is the ordinary factory stage: retain it until Thread.start-like return. */
+    fun ordinaryWorker(
+        root: AppWideFactoryAdmission.LegacyRoot,
+        step: AppWideFactoryAdmission.WorkStep,
+        start: (body: () -> Unit) -> Unit,
+        factorySubmit: (ResponseSink) -> Unit,
+        factoryHandler: (Outcome, QueuedAction) -> Unit = { _, _ -> },
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit = {},
+    ): Boolean {
+        if (step.stage != AppWideFactoryAdmission.StepStage.ORDINARY_WORKER || !admission.claimStep(step)) return false
+        val lock = Any()
+        var returned = false
+        var entered = false
+        var consumed = false
+        fun attempt() {
+            val ready = synchronized(lock) {
+                if (returned && entered && !consumed) { consumed = true; true } else false
+            }
+            if (ready) committedFactory(root, step, factorySubmit, factoryHandler, dispatch)
+        }
+        try {
+            start {
+                val first = synchronized(lock) {
+                    if (entered || consumed) false else { entered = true; true }
+                }
+                if (first) attempt()
+            }
+            synchronized(lock) { returned = true }
+            attempt()
+        } catch (_: Throwable) {
+            val shouldMark = synchronized(lock) {
+                if (returned || consumed) false else { consumed = true; true }
+            }
+            if (shouldMark) admission.markUncertain(step)
+        }
+        return true
+    }
+
+    /** Only a registered, unclaimed step proven never submitted may be retired. */
+    fun retireUnsubmitted(step: AppWideFactoryAdmission.WorkStep) = admission.retireUnsubmitted(step)
+}
