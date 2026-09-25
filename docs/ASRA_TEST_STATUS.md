@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-161 guidance ownership static audit, 2026-09-25
+
+**Verdict B — pending guidance-start exact terminal/drain boundary remains unsupported; production placement stays blocked.** [D161 audit](PHASE_5_G6_LEGACY_GUIDANCE_DELEGATE_ESCAPED_SDK_OWNERSHIP_AUDIT.md) records current source, exact pinned bytecode, official contracts, proposed policy, and UNKNOWN separately. This does not reopen the accepted D159 SDK-free host-guard repair.
+
+Pinned `knsdk_ui:1.12.8-hotfix02` hashes and ZIP integrity were freshly verified. All six guidance delegates are strongly stored, nullable-annotated and directly replaceable; getters permit identity comparison. Null/overwrite does not flush captured callbacks or cancel SDK work. Dispatch mixes captured old delegates and delivery-time reads of current slots. INIT submits actor/route work; NEW_DESTINATION retains the old view/trip and can later replace shared guidance. INIT also installs an over-speed callback retaining the old view beyond the six slots.
+
+Direct Activity delegates, a mutable process proxy, and per-generation proxy alone cannot establish safe A→B ownership. Current started forwarding occurs even after failed observation association. Future callback validation must precede observation/view/UI/audio effects. Exact attempt identity and compare-before-detach are required, but safe active reattachment, pending-start cancellation/drain and reinit survival remain unproved. Missing terminal evidence must retain uncertainty and block replacement legacy guidance as well as B experiment admission under the proposed fail-closed contract. No production enforcement was added.
+
+Existing adapter AsyncStep can keep escaped work outstanding. ORDINARY_GUIDANCE_EFFECT cannot settle on SDK method return. Capture-only TerminalTail remains compatible only after actual owned obligations settle; root completion does not end ongoing guidance ownership or prove SDK idle.
+
+D161 is documentation/static inspection only: **no source/test edits and no tests/build/CI rerun**. Historical D159 implementation/test head `2c2ee41c870723722971eacec22f2ad8600969fe`; run `36140188953`, job `108087831645`: Model 479/479 PASS, 0 FAIL; Android full unit PASS; Debug build PASS; artifact upload FAIL — storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Relevant 464; Android @Test 509; unrelated Fuel 45; host focused 40 (30+10).
+
+Product host caller0; product adapter caller0; MainActivity integration0; KNApplication host/adapter refs0; production readiness issuer0; production B permit issuer0; factory legacy3 + dormant B1 =4. App-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE/G6-EXEC OPEN/OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. Current/synthetic S and physical SDK evidence are not next.
+
+**NEXT EXACT TASK: D-162 — PENDING GUIDANCE-START EXACT TERMINAL / DRAIN BOUNDARY — STATIC EVIDENCE AUDIT ONLY (GPT-6 Astra / Medium).** Determine only whether a pending INIT/NEW_DESTINATION attempt has an exact app-observable boundary after which it cannot mutate shared guidance/old attachment, sufficient for ownership reuse; inspect the pinned route completion/cancellation and error-retry chain. No implementation, wiring, execution, or new authority. Commit docs, verify remote main, STOP.
+
+Prior entries below are historical; this D161 section controls the current next task.
+
 ## Current authoritative handoff — D-160 post-D159 host-guard audit, 2026-09-25
 
 **Verdict A — D159 failed-inactive-clear repair ACCEPTED within the dormant SDK-free contract.** [D160 audit](PHASE_5_G6_POST_D159_FAILED_INACTIVE_CLEAR_REPAIR_AUDIT.md) independently closes the D158 reactivation counterexample. The private failure fact is never reset after construction; fresh activation and clean pause/resume are preserved; throwing/missing-owner inactive clear blocks activation, CURRENT and begin/bind/fail/check entry. Prior clear evidence cannot mask a later failure; later successful inactive clear cannot resurrect the generation. Successful final destroy may truthfully report stale clearing only on permanently INVALIDATED state. No new concrete host-guard defect was found.
