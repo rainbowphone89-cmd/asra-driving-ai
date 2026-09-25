@@ -1,5 +1,21 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-153 terminal notification and tracked close cleanup, 2026-09-25
+
+**SDK-free narrow adapter implementation and fake tests complete at implementation head `794e7848041bdc99c3c630f6d55df1eea3d080fe`.** [D153 provenance](PHASE_5_G6_D153_TERMINAL_COMPLETION_NOTIFICATION_PROVENANCE.md) records exact root-tail notification after successful zero-child parent removal and a live claimed step until predeclared no-invocation close-refusal cleanup finishes. Child-producing transitions never emit a root tail; nested descendants carry the exact registered root through the same adapter. Observer failure leaves the root live and reservation blocked. Handler/immediate null/false remain non-authoritative.
+
+D153 new focused15, focused total57, relevant baseline409 → combined424, Android @Test469, unrelated Fuel45. Exact implementation-head run **36114333892**, job **108004750574**: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No test/build/CI rerun after this docs-only closeout.
+
+D147 dispatch-throw targeting and D150 empty-gate stage/return ordering remain accepted in same-adapter exact-lineage scope. Source/test changes are limited to LegacyTerminalSettlementAdapter.kt and its fake test file; coordinator, MainActivity, KNApplication and B are unchanged. Adapter product caller0, MainActivity integration0, KNApplication refs0, B bridge/gate/readiness refs0, readiness/B permit issuers0/0; factory expressions legacy3 + dormant B1 =4. **App-wide once OPEN / NOT ENFORCED; KNTrip lifetime NOT PROVEN; host recreation safety NOT PROVEN; SDK idle NOT PROVEN; real-call authorization NO.** MASTER/PHASE v1.5; version0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current/synthetic S and physical SDK are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — POST-D-153 TERMINAL COMPLETION NOTIFICATION / TRACKED CLOSE-REFUSAL CLEANUP DESIGN / EVIDENCE AUDIT ONLY.**
+
+Audit exact settlement timing, close cleanup accounting, failure, root identity, D147/D150 preservation and any concrete residual defect. Decide the next smallest prerequisite only after that audit. No automatic three-site wiring or payload/host implementation.
+
+All earlier NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-152 three-site placement/evidence audit, 2026-09-25
 
 **Decision B — integration remains blocked by a concrete SDK-free completion API gap.** [D152 audit](PHASE_5_G6_THREE_SITE_LEGACY_INTEGRATION_PLACEMENT_AUDIT.md) maps all three legacy expressions and their search/worker/callback/route/UI responsibilities. Current adapter provides no exact zero-child terminal notification. Close-refused factory entry removes its step without a tracked pending-launch cleanup hook or terminal notification. A handler runs before settlement; staged null/false and inspect polling cannot authorize cleanup/root finish. No coordinator change is established as necessary.
