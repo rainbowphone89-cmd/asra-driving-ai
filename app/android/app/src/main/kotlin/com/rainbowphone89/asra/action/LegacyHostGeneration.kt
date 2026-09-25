@@ -97,6 +97,8 @@ internal class LegacyHostGeneration private constructor(
     private var state = State.ATTACHED_INACTIVE
     private var currentClaim: LaunchClaim? = null
     private var completedClear: Any? = null
+    // A failed non-permanent clear cannot be repaired by resuming or by a later clear.
+    private var lifecycleClearFailed = false
     private var released = false
 
     fun inspect(): Diagnostic = synchronized(monitor) {
@@ -109,6 +111,7 @@ internal class LegacyHostGeneration private constructor(
             released -> Result.Refused(Refusal.RELEASED)
             state == State.INVALIDATED -> Result.Refused(
                 if (completedClear != null) Refusal.HOST_STALE_CLEARED else Refusal.CLEANUP_UNKNOWN)
+            lifecycleClearFailed -> Result.Refused(Refusal.CLEANUP_UNKNOWN)
             hostReference?.get() == null -> Result.Refused(Refusal.HOST_UNAVAILABLE)
             hostReference?.get() !== host -> Result.Refused(Refusal.WRONG_HOST)
             ownerReference?.get() == null -> Result.Refused(Refusal.OWNER_UNAVAILABLE)
@@ -130,6 +133,7 @@ internal class LegacyHostGeneration private constructor(
         val owner = ownerReference?.get()
         if (permanent) hostReference = null
         if (owner == null) {
+            if (!permanent) lifecycleClearFailed = true
             if (permanent) ownerReference = null
             return@synchronized Result.Refused(Refusal.OWNER_UNAVAILABLE)
         }
@@ -138,6 +142,7 @@ internal class LegacyHostGeneration private constructor(
             completedClear = Any()
             Result.Applied(Unit)
         } catch (_: Throwable) {
+            if (!permanent) lifecycleClearFailed = true
             Result.Refused(Refusal.MUTATION_FAILED)
         } finally {
             if (permanent) ownerReference = null
@@ -148,6 +153,7 @@ internal class LegacyHostGeneration private constructor(
         caller !== process -> Refusal.WRONG_PROCESS
         released -> Refusal.RELEASED
         state == State.INVALIDATED -> if (completedClear != null) Refusal.HOST_STALE_CLEARED else Refusal.CLEANUP_UNKNOWN
+        lifecycleClearFailed -> Refusal.CLEANUP_UNKNOWN
         state != State.ATTACHED_ACTIVE -> Refusal.INACTIVE
         hostReference?.get() == null -> Refusal.HOST_UNAVAILABLE
         hostReference?.get() !== host -> Refusal.WRONG_HOST
@@ -194,6 +200,7 @@ internal class LegacyHostGeneration private constructor(
             caller !== process || (claim != null && (claim.hostGeneration !== this ||
                 claim.ownerIdentity !== ownerIdentity || claim.root !== root)) -> Effect.WRONG_IDENTITY
             released -> Effect.RELEASED
+            lifecycleClearFailed && state != State.INVALIDATED -> Effect.CLEANUP_UNKNOWN
             state != State.ATTACHED_ACTIVE -> {
                 if (completedClear != null && (claim == null || completedClear !== claim.clearAtCreation))
                     Effect.HOST_STALE_CLEARED

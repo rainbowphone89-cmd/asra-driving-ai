@@ -311,4 +311,132 @@ class LegacyHostGenerationTest {
         assertEquals(1, sdkInternal) // guard cannot cancel already escaped SDK code
         assertEquals(0, appReentry)
     }
+
+    @Test fun failedInactiveClearRetiresClaimAndBlocksFreshBegin() {
+        val f = Fixture(); f.active(); val r1 = f.root(); val c1 = f.claim(r1)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.MUTATION_FAILED),
+            f.process.markInactive(f.generation) { throw IllegalStateException("clear") })
+        assertEquals(Guard.State.ATTACHED_INACTIVE, f.generation.inspect().state)
+        assertFalse(f.generation.inspect().claimPresent)
+        assertFalse(f.generation.inspect().clearingCompleted)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN), f.process.markActive(f.generation, f.host))
+        assertEquals(Guard.Effect.CLEANUP_UNKNOWN, f.effect(c1, r1))
+        assertEquals(Guard.Effect.CLEANUP_UNKNOWN,
+            f.process.effectAtDelivery(f.generation, null, null, f.host, f.owner))
+        var begins = 0
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN),
+            f.process.beginLaunch(f.generation, f.root(), f.host, f.owner) { begins++; 2L })
+        assertEquals(0, begins)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN),
+            f.process.bind(f.generation, c1, r1, f.host, f.owner) { _, _ -> f.owner.binds++; true })
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN),
+            f.process.fail(f.generation, c1, r1, f.host, f.owner) { _, _ -> f.owner.fails++; true })
+        assertEquals(0, f.owner.binds); assertEquals(0, f.owner.fails)
+    }
+
+    @Test fun partialOwnerClearThenThrowCannotReopen() {
+        val f = Fixture(); f.active()
+        assertEquals(Guard.Result.Refused(Guard.Refusal.MUTATION_FAILED),
+            f.process.markInactive(f.generation) { assertSame(f.owner, it); f.owner.clears++; throw IllegalStateException("partial") })
+        assertEquals(1, f.owner.clears); assertFalse(f.generation.inspect().clearingCompleted)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN), f.process.markActive(f.generation, f.host))
+        var begins = 0
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN),
+            f.process.beginLaunch(f.generation, f.root(), f.host, f.owner) { begins++; 1L })
+        assertEquals(0, begins)
+    }
+
+    @Test fun freshInactiveGenerationStillAcceptsFirstActivation() {
+        val f = Fixture()
+        assertEquals(Guard.State.ATTACHED_INACTIVE, f.generation.inspect().state)
+        assertFalse(f.generation.inspect().clearingCompleted)
+        f.active()
+        assertEquals(Guard.State.ATTACHED_ACTIVE, f.generation.inspect().state)
+    }
+
+    @Test fun successfulPauseResumeRetiresOldClaimButAllowsFreshLaunch() {
+        val f = Fixture(); f.active(); val r1 = f.root(); val c1 = f.claim(r1)
+        assertEquals(Guard.Result.Applied(Unit), f.pause())
+        assertEquals(Guard.State.ATTACHED_INACTIVE, f.generation.inspect().state)
+        assertFalse(f.generation.inspect().claimPresent); assertTrue(f.generation.inspect().clearingCompleted)
+        f.active()
+        assertEquals(Guard.Effect.HOST_STALE_CLEARED, f.effect(c1, r1))
+        val r2 = f.root(); val c2 = f.claim(r2)
+        assertNotSame(c1, c2); assertEquals(Guard.Effect.CURRENT, f.effect(c2, r2))
+    }
+
+    @Test fun earlierSuccessfulPauseCannotMaskLaterFailedPause() {
+        val f = Fixture(); f.active(); assertEquals(Guard.Result.Applied(Unit), f.pause()); f.active()
+        val r2 = f.root(); val c2 = f.claim(r2)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.MUTATION_FAILED),
+            f.process.markInactive(f.generation) { throw IllegalStateException("second") })
+        assertFalse(f.generation.inspect().clearingCompleted)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN), f.process.markActive(f.generation, f.host))
+        assertEquals(Guard.Effect.CLEANUP_UNKNOWN, f.effect(c2, r2))
+        var begins = 0
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN),
+            f.process.beginLaunch(f.generation, f.root(), f.host, f.owner) { begins++; 3L })
+        assertEquals(0, begins)
+    }
+
+    @Test fun laterSuccessfulPauseDoesNotEraseEarlierFailure() {
+        val f = Fixture(); f.active()
+        assertEquals(Guard.Result.Refused(Guard.Refusal.MUTATION_FAILED),
+            f.process.markInactive(f.generation) { throw IllegalStateException("first") })
+        assertEquals(Guard.Result.Applied(Unit), f.pause())
+        assertTrue(f.generation.inspect().clearingCompleted)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN), f.process.markActive(f.generation, f.host))
+        assertEquals(Guard.Effect.CLEANUP_UNKNOWN,
+            f.process.effectAtDelivery(f.generation, null, null, f.host, f.owner))
+        var begins = 0
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN),
+            f.process.beginLaunch(f.generation, f.root(), f.host, f.owner) { begins++; 1L })
+        assertEquals(0, begins)
+    }
+
+    @Test fun repeatedActivationCannotRevivePoisonedGeneration() {
+        val f = Fixture(); f.active()
+        f.process.markInactive(f.generation) { throw IllegalStateException("clear") }
+        repeat(3) {
+            assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN), f.process.markActive(f.generation, f.host))
+            assertEquals(Guard.State.ATTACHED_INACTIVE, f.generation.inspect().state)
+        }
+    }
+
+    @Test fun successfulDestroyAfterPoisonRemainsInvalidated() {
+        val f = Fixture(); f.active()
+        f.process.markInactive(f.generation) { throw IllegalStateException("clear") }
+        assertEquals(Guard.Result.Applied(Unit), f.clear())
+        assertEquals(Guard.State.INVALIDATED, f.generation.inspect().state)
+        assertTrue(f.generation.inspect().clearingCompleted)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.HOST_STALE_CLEARED),
+            f.process.markActive(f.generation, f.host))
+    }
+
+    @Test fun releaseAfterPoisonPreservesWholeGenerationDisposal() {
+        val f = Fixture(); f.active()
+        f.process.markInactive(f.generation) { throw IllegalStateException("clear") }
+        assertEquals(Guard.Result.Applied(Unit), f.process.release(f.generation))
+        assertTrue(f.generation.inspect().released)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.RELEASED), f.process.markActive(f.generation, f.host))
+        assertEquals(Guard.Effect.RELEASED, f.process.effectAtDelivery(f.generation, null, null, f.host, f.owner))
+        var begins = 0
+        assertEquals(Guard.Result.Refused(Guard.Refusal.RELEASED),
+            f.process.beginLaunch(f.generation, f.root(), f.host, f.owner) { begins++; 1L })
+        assertEquals(0, begins)
+    }
+
+    @Test fun missingOwnerDuringInactiveClearPoisonsWithoutGcTiming() {
+        val f = Fixture(); f.active()
+        val weakOwner = Guard::class.java.getDeclaredField("ownerReference").apply { isAccessible = true }
+            .get(f.generation) as WeakReference<*>
+        weakOwner.clear()
+        assertEquals(Guard.Result.Refused(Guard.Refusal.OWNER_UNAVAILABLE), f.pause())
+        assertEquals(Guard.State.ATTACHED_INACTIVE, f.generation.inspect().state)
+        assertFalse(f.generation.inspect().clearingCompleted)
+        assertEquals(Guard.Result.Refused(Guard.Refusal.CLEANUP_UNKNOWN), f.process.markActive(f.generation, f.host))
+        assertEquals(Guard.Effect.CLEANUP_UNKNOWN,
+            f.process.effectAtDelivery(f.generation, null, null, f.host, f.owner))
+        assertEquals(0, f.owner.clears)
+    }
 }
