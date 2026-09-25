@@ -1,5 +1,23 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-169 post-D168 delegate-epoch core audit, 2026-09-26 KST
+
+**Verdict B — concrete residual D168 core defect YES: pre-receipt cleanup failure can be dropped for an already-confirmed slot.** [D169 audit](PHASE_5_G6_POST_D168_DORMANT_GUIDANCE_DELEGATE_EPOCH_CORE_AUDIT.md) independently verifies ancestry and source/test/CI evidence at main `0d4dac298cbd5a034b4a653313929a21da423570`.
+
+Exact schedule: revoke → truthful exact C.disarm/report → record slot CONFIRMED_NULL → before aggregate receipt report GETTER_FAILED (or FOREIGN_PRESENT/CLEAR_SETTER_FAILED/READBACK_FAILED) for that same slot → E.recordCleanup returns false at the already-detached-bit guard without setting cleanupFailed → finish remaining slot/launch/producer evidence → noEntryCleanupReceipt can incorrectly return non-null. This is before aggregate retirement, not a late failure after successful C cleanup. D167 requires failed cleanup to remain blocking. A wrapper's independent failure ledger could mask the issue but does not repair the core receipt. No source fix is made here.
+
+Ownership exact-consumed query is correct and read-only; existing transitions preserved. Immutable markers, six-slot attempted accounting, arm plus consumed, one-shot START, ongoing/ended tokens and stale voice decisions pass the inspected bounded checks. Truthful disarm makes the no-entry query gap stable; no independent enter/disarm TOCTOU is found. No external callback/vendor/host operation or ownership monitor nested under the epoch monitor; no raw host/view/SDK graph, growing registry, root/TerminalTail/B authority.
+
+Evidence qualification: ET08 has real thread competition; ET09/17 have external fake reentry. ET24 models attempted-without-return and cleanup reports without executing a setter throw; ET14/15 bracket reported association rather than run concurrent association loss; ET33 counts17 names only. Existing failure tests cover failure→null, not success→failure before receipt. Source review supplies monitor/transitive-retention proof. Counts unchanged: ownership42+4=46, epoch33, new37/focused79, relevant543, Android @Test588, unrelated Fuel45.
+
+Historical exact implementation `482993214c4402bbe29cc61785e483b4400e36c3`; run36168660978/job108182544108 independently re-read: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL — storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D169 runs no tests/build/CI.
+
+Fresh34-main scan: ownership/epoch product callers0; MainActivity/KNApplication/host/observation/adapter/coordinator/B epoch refs0; Activity delegate setters6; INIT1/NEW1/direct starts0; factories legacy3+B1=4. Canonical production UNKNOWN_BASELINE, product no-reuse NOT ENFORCED, app-wide once OPEN / NOT ENFORCED, SDK idle NOT PROVEN, real-call authorization NO, G6-ACTIVE OPEN, G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50; MASTER/PHASE v1.5 unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — DORMANT GUIDANCE DELEGATE-EPOCH PRE-RECEIPT CLEANUP FAILURE LATCH REPAIR + DETERMINISTIC FAKE TESTS ONLY.** Latch pre-receipt failure outcomes before duplicate-success suppression and add deterministic success→failure evidence for each failure/slot while preserving current cleanup/ingress contracts. No ownership transition change or SDK/product wiring. This successor is selected, not begun.
+
+All following entries are historical. This D169 section controls the current verdict and next task.
+
 ## Current authoritative handoff — D-168 dormant guidance delegate epoch core, 2026-09-26 KST
 
 **Verdict A — SDK-free epoch decision core implemented at exact head `482993214c4402bbe29cc61785e483b4400e36c3`; product guidance ingress remains unmediated.** [D168 provenance](PHASE_5_G6_D168_DORMANT_GUIDANCE_DELEGATE_EPOCH_PROVENANCE.md) records the narrow read-only exact-consumed query, immutable sealed attempt/identity epoch, six fixed install/cleanup masks and exact receipts, arm/consumed conjunction, one-shot START association and history, serialized ordinary and ended tokens, stale voice denial, revoke-first no-entry cleanup and deterministic fake evidence. External slot/association/disarm facts are trusted wrapper inputs; no real Kakao proxy, callback provenance, SDK drain, weak exact-A endpoint or product wiring was added.
