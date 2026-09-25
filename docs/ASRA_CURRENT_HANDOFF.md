@@ -1,5 +1,23 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-172 first-start association helper placement audit, 2026-09-26 KST
+
+**Verdict B — concrete helper-design blocker YES; existing O API sufficient as-is NO for association-success reporting.** [D172 audit](PHASE_5_G6_D172_GUIDANCE_FIRST_START_ASSOCIATION_ONLY_HELPER_PLACEMENT_AUDIT.md) confirms guarded main `14a7c854ee97b7562261e75428843325895dc061`, docs-only D171, parent `832735d3a5da35863c565cda9320b7093159997c` and D170 implementation `d113ed772d97aa834ff0bde24b90e81ac8d57838`.
+
+New source-derived blocker: with a valid pending exact launch/trip and observation counter MAX-2 before beginLiveEvent, begin advances it to MAX-1. Matching onGuidanceStarted reaches its final invalidate; advanceCounter calls failLiveCounters, clearing BOUND/start evidence, but onGuidanceStarted still unconditionally returns true (O1782–1783,2237–2264,2315–2318). H.bind preserves the claim and a future helper could publish E association/C START/E ACTIVE incorrectly. Existing seedLiveCountersForTest supplies deterministic future setup; no test was executed and no astronomical real-process count is claimed. This is internal loss before the association method returns, distinct from accepted history after a completed association and subsequent external loss. Repair the Boolean result first; no O state-machine split or helper implementation now.
+
+Conditional placement: new internal stateless LegacyGuidanceFirstStartAssociation object in action/LegacyGuidanceFirstStartAssociation.kt, no retained Activity/view/SDK/O/closures. Exact E claim → captured O begin → outside-lock copied read → post-read original E/C/H/claim/root/owner/V/L recheck → deterministic H.bind/O association → E receipt → fixed C.observe → E history → claim-bound outcome → finally exact O end. Forwarding always0. Existing guidanceStartedEvent is not reusable wholesale. H true preserves exact LaunchClaim; false/throw retires; other refusals do not fabricate retirement.
+
+D167 lane contract removes an external loss seam between H.bind true and immediate E receipt; current E still refuses an artificial off-lane loss-before-receipt. After receipt, history may survive loss/end/revoke without presentation. No worker concurrency guarantee or current production serialization is claimed. H→O only; SDK read outside E/C/H/O; no new reverse lock path. Detailed read-validation, loss schedule and future fake matrices are in the audit, all conditional on the blocker repair.
+
+Fresh34-main/27-test-source scan: C/E product callers0; first-start helper0; MainActivity/KNApplication/H/O/adapter/coordinator/B epoch wiring0. Direct Activity setters6; INIT1/NEW1/direct starts0/0; legacy factories3+dormant B1=4. Ownership46, epoch36, focused82, relevant546, Android @Test591, unrelated Fuel45 unchanged. Historical D170 CI remains Model479/479 PASS,0 FAIL; full unit PASS; debug PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D172 ran no tests/build/CI.
+
+Canonical production UNKNOWN_BASELINE; product no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50; MASTER/PHASE v1.5 unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — OBSERVATION FIRST-START ASSOCIATION COUNTER-EXHAUSTION FALSE-SUCCESS REPAIR + DETERMINISTIC FAKE TESTS ONLY.** Narrow onGuidanceStarted result repair plus deterministic counter-boundary/H.bind evidence only. No helper/proxy/HostIngress/product wiring or automatic successor execution.
+
+All following entries are historical. This D172 section controls the current verdict and next task.
+
 ## Current authoritative handoff — D-171 post-D170 cleanup repair audit, 2026-09-26 KST
 
 **Verdict A — D169 defect repaired YES; concrete residual D170 cleanup/authority/race defect NO within bounded trusted-reported-evidence scope.** [D171 audit](PHASE_5_G6_POST_D170_PRE_RECEIPT_CLEANUP_FAILURE_LATCH_AUDIT.md) verifies exact ancestry `50349841baf01b6fd5adf52bd5223b05fdf4b89d → d113ed772d97aa834ff0bde24b90e81ac8d57838 → 832735d3a5da35863c565cda9320b7093159997c`, two-file implementation scope and docs-only closeout.
