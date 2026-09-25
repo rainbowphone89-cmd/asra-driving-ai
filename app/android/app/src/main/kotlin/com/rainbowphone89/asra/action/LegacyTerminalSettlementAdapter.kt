@@ -1,5 +1,7 @@
 package com.rainbowphone89.asra.action
 
+import java.util.IdentityHashMap
+
 /** Dormant, SDK-free app-response accounting. No production caller uses this adapter. */
 internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFactoryAdmission) {
     enum class Outcome { SUCCESS, ERROR_ONLY, EMPTY, STALE, MALFORMED_NULL, CONTRADICTORY }
@@ -8,6 +10,46 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
     fun interface ResponseSink {
         /** The reducer runs only for the first accepted app response. */
         fun accept(reduce: () -> Outcome): Boolean
+    }
+
+    /** The exact child remains in the coordinator until its enclosing dispatch has returned. */
+    private enum class DispatchState { DISPATCHING, RETURNED_NORMALLY, THREW }
+    private enum class EntryDecision { UNGUARDED, STAGED, REJECTED }
+    private class DispatchGate(var state: DispatchState = DispatchState.DISPATCHING, var entry: (() -> Unit)? = null)
+    private val dispatchLock = Any()
+    private val dispatchGates = IdentityHashMap<AppWideFactoryAdmission.WorkStep, DispatchGate>()
+
+    private fun stageEntry(step: AppWideFactoryAdmission.WorkStep, entry: () -> Unit): EntryDecision =
+        synchronized(dispatchLock) {
+            val gate = dispatchGates[step] ?: return@synchronized EntryDecision.UNGUARDED
+            if (gate.state == DispatchState.DISPATCHING && gate.entry == null) {
+                gate.entry = entry
+                EntryDecision.STAGED
+            } else EntryDecision.REJECTED
+        }
+
+    private fun dispatchChild(child: AppWideFactoryAdmission.WorkStep, dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit) {
+        val gate = DispatchGate()
+        synchronized(dispatchLock) { check(dispatchGates.put(child, gate) == null) }
+        try {
+            try {
+                dispatch(child)
+            } catch (_: Throwable) {
+                synchronized(dispatchLock) { gate.state = DispatchState.THREW }
+                // No staged entry has run: the exact coordinator child is still live.
+                check(admission.markUncertain(child))
+                return
+            }
+            val staged = synchronized(dispatchLock) {
+                gate.state = DispatchState.RETURNED_NORMALLY
+                gate.entry
+            }
+            // Drain outside locks. RETURNED_NORMALLY still rejects duplicate entry
+            // until this one-shot continuation has claimed its exact step.
+            staged?.invoke()
+        } finally {
+            synchronized(dispatchLock) { dispatchGates.remove(child) }
+        }
     }
 
     /** Submission can execute the action synchronously and subsequently throw. */
@@ -119,9 +161,7 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
                 return
             }
             // Coordinator inserts all children before removing the parent. External dispatch is unlocked.
-            for (child in children) {
-                try { dispatch(child) } catch (_: Throwable) { admission.markUncertain(child) }
-            }
+            for (child in children) dispatchChild(child, dispatch)
         }
     }
 
@@ -155,6 +195,18 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
         submit: (ResponseSink) -> Unit,
         handler: (Outcome, QueuedAction) -> Unit = { _, _ -> },
         dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit = {},
+    ): FactoryCall? {
+        if (stageEntry(step) { factoryCore(root, step, submit, handler, dispatch) } != EntryDecision.UNGUARDED)
+            return null // Exact entry is either staged or rejected; no invocation has escaped.
+        return factoryCore(root, step, submit, handler, dispatch)
+    }
+
+    private fun factoryCore(
+        root: AppWideFactoryAdmission.LegacyRoot,
+        step: AppWideFactoryAdmission.WorkStep,
+        submit: (ResponseSink) -> Unit,
+        handler: (Outcome, QueuedAction) -> Unit,
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit,
     ): FactoryCall? {
         if (!admission.claimStep(step)) return null
         return committedFactory(root, step, submit, handler, dispatch)
@@ -220,6 +272,17 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
         handler: (Outcome, QueuedAction) -> Unit = { _, _ -> },
         dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit = {},
     ): AsyncStep? {
+        if (stageEntry(step) { asyncStepCore(step, submit, handler, dispatch) } != EntryDecision.UNGUARDED)
+            return null // A synchronous nested entry is drained after dispatch returns.
+        return asyncStepCore(step, submit, handler, dispatch)
+    }
+
+    private fun asyncStepCore(
+        step: AppWideFactoryAdmission.WorkStep,
+        submit: (ResponseSink) -> Unit,
+        handler: (Outcome, QueuedAction) -> Unit,
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit,
+    ): AsyncStep? {
         if (!admission.claimStep(step)) return null
         val op = AsyncStep(step, handler, dispatch)
         op.beginSubmission()
@@ -235,6 +298,20 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
         factorySubmit: (ResponseSink) -> Unit,
         factoryHandler: (Outcome, QueuedAction) -> Unit = { _, _ -> },
         dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit = {},
+    ): Boolean {
+        if (step.stage != AppWideFactoryAdmission.StepStage.ORDINARY_WORKER) return false
+        if (stageEntry(step) { ordinaryWorkerCore(root, step, start, factorySubmit, factoryHandler, dispatch) } !=
+            EntryDecision.UNGUARDED) return false
+        return ordinaryWorkerCore(root, step, start, factorySubmit, factoryHandler, dispatch)
+    }
+
+    private fun ordinaryWorkerCore(
+        root: AppWideFactoryAdmission.LegacyRoot,
+        step: AppWideFactoryAdmission.WorkStep,
+        start: (body: () -> Unit) -> Unit,
+        factorySubmit: (ResponseSink) -> Unit,
+        factoryHandler: (Outcome, QueuedAction) -> Unit,
+        dispatch: (AppWideFactoryAdmission.WorkStep) -> Unit,
     ): Boolean {
         if (step.stage != AppWideFactoryAdmission.StepStage.ORDINARY_WORKER || !admission.claimStep(step)) return false
         val lock = Any()
@@ -266,5 +343,8 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
     }
 
     /** Only a registered, unclaimed step proven never submitted may be retired. */
-    fun retireUnsubmitted(step: AppWideFactoryAdmission.WorkStep) = admission.retireUnsubmitted(step)
+    fun retireUnsubmitted(step: AppWideFactoryAdmission.WorkStep): Boolean {
+        if (synchronized(dispatchLock) { dispatchGates.containsKey(step) }) return false
+        return admission.retireUnsubmitted(step)
+    }
 }

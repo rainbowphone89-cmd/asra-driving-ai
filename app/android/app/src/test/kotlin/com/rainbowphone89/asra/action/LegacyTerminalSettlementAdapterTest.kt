@@ -400,4 +400,169 @@ class LegacyTerminalSettlementAdapterTest {
         assertNull(Adapter(a).factory(root, step, submit = { calls.incrementAndGet() }))
         assertEquals(0, calls.get()); assertTrue(a.finishRoot(root)); assertNotNull(a.tryReserve(ex))
     }
+
+    @Test fun synchronousSettledChildThenOuterDispatchThrowKeepsExactChildUncertain() {
+        val a = Admission.isolatedTest(); val (root, search) = g4(a); val adapter = Adapter(a)
+        val response = AtomicReference<Adapter.ResponseSink>()
+        val childSubmissions = AtomicInteger(); val childEffects = AtomicInteger(); val dispatches = AtomicInteger()
+        val staged = AtomicInteger()
+        adapter.asyncStep(search, submit = { sink ->
+            response.set(sink)
+            assertTrue(sink.accept { Adapter.Outcome.SUCCESS })
+        }, dispatch = { child ->
+            dispatches.incrementAndGet()
+            assertNull(adapter.factory(root, child, submit = { sink ->
+                childSubmissions.incrementAndGet()
+                sink.accept { Adapter.Outcome.ERROR_ONLY }
+            }, handler = { _, _ -> childEffects.incrementAndGet() }))
+            assertEquals(0, childSubmissions.get())
+            assertEquals(1, a.inspect().steps)
+            assertFalse(adapter.retireUnsubmitted(child))
+            staged.incrementAndGet()
+            throw IllegalStateException("dispatch failed after synchronous child handoff")
+        })
+        assertEquals(1, dispatches.get()); assertEquals(1, staged.get())
+        assertEquals(0, childSubmissions.get()); assertEquals(0, childEffects.get())
+        assertEquals(1, a.inspect().steps); assertEquals(1, a.inspect().uncertain)
+        assertFalse(a.finishRoot(root))
+        val ex = noReservation(a)
+        assertNull(a.tryReserve(ex))
+        assertFalse(response.get().accept { childEffects.incrementAndGet(); Adapter.Outcome.SUCCESS })
+        assertEquals(0, childEffects.get()); assertEquals(1, dispatches.get())
+    }
+
+    @Test fun synchronousChildTransferOnwardThenOuterThrowCannotConsumeUncertaintyTarget() {
+        val a = Admission.isolatedTest(); val (root, search) = g4(a); val adapter = Adapter(a)
+        val childSubmissions = AtomicInteger(); val descendants = AtomicInteger(); val staged = AtomicInteger()
+        // G4_FIRST_FACTORY SUCCESS would transfer G4_BASELINE_ROUTE. Its
+        // reentrant entry cannot consume the uncertainty target before return.
+        adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { child ->
+                assertNull(adapter.factory(root, child, submit = { sink ->
+                    childSubmissions.incrementAndGet()
+                    sink.accept { Adapter.Outcome.SUCCESS }
+                }, dispatch = { descendants.incrementAndGet() }))
+                assertEquals(0, childSubmissions.get())
+                assertEquals(0, descendants.get())
+                staged.incrementAndGet()
+                throw IllegalStateException("would have thrown after descendant transfer")
+            })
+        assertEquals(1, staged.get())
+        assertEquals(0, childSubmissions.get()); assertEquals(0, descendants.get())
+        assertEquals(1, a.inspect().uncertain); assertFalse(a.finishRoot(root))
+        val ex = noReservation(a); assertNull(a.tryReserve(ex))
+    }
+
+    @Test fun normalSynchronousFactoryChildDispatchDrainsOnceAndFinalDiagnosticSettles() {
+        val a = Admission.isolatedTest(); val (root, firstStep) = first(a); val adapter = Adapter(a)
+        val firstCalls = AtomicInteger(); val secondCalls = AtomicInteger(); val finalCalls = AtomicInteger()
+        val route = AtomicReference<Admission.WorkStep>()
+        adapter.factory(root, firstStep, submit = { firstCalls.incrementAndGet(); it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { route.set(it) })
+        adapter.asyncStep(route.get(), submit = { it.accept { Adapter.Outcome.SUCCESS } }, dispatch = { second ->
+            assertNull(adapter.factory(root, second, submit = { sink ->
+                secondCalls.incrementAndGet(); sink.accept { Adapter.Outcome.SUCCESS }
+            }, dispatch = { final ->
+                assertNull(adapter.asyncStep(final, submit = { sink ->
+                    finalCalls.incrementAndGet(); sink.accept { Adapter.Outcome.SUCCESS }
+                }))
+                assertEquals(0, finalCalls.get())
+            }))
+            assertEquals(0, secondCalls.get())
+        })
+        assertEquals(1, firstCalls.get()); assertEquals(1, secondCalls.get()); assertEquals(1, finalCalls.get())
+        assertEquals(0, a.inspect().steps); assertEquals(0, a.inspect().calls)
+        assertEquals(0, a.inspect().uncertain)
+        assertTrue(a.finishRoot(root))
+        val ex = a.beginExclusion()!!; assertNotNull(a.tryReserve(ex))
+    }
+
+    @Test fun normalDispatchReturnLeavesDelayedChildCallbackIndependentlyOutstanding() {
+        val a = Admission.isolatedTest(); val (root, step) = g4(a); val adapter = Adapter(a)
+        val child = AtomicReference<Admission.WorkStep>(); val response = AtomicReference<Adapter.ResponseSink>()
+        adapter.asyncStep(step, submit = { it.accept { Adapter.Outcome.SUCCESS } }, dispatch = { child.set(it) })
+        assertNotNull(child.get())
+        adapter.factory(root, child.get(), submit = { response.set(it) })
+        val ex = noReservation(a)
+        assertEquals(1, a.inspect().calls); assertNull(a.tryReserve(ex))
+        assertTrue(response.get().accept { Adapter.Outcome.ERROR_ONLY })
+        assertFalse(response.get().accept { Adapter.Outcome.SUCCESS })
+        assertEquals(0, a.inspect().uncertain); assertEquals(0, a.inspect().calls)
+        assertTrue(a.finishRoot(root)); assertNotNull(a.tryReserve(ex))
+    }
+
+    @Test fun throwBeforeChildEntryMarksAlreadyRegisteredExactStepUncertain() {
+        val a = Admission.isolatedTest(); val (root, step) = g4(a)
+        Adapter(a).asyncStep(step, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { throw IllegalStateException("before entry") })
+        assertEquals(1, a.inspect().steps); assertEquals(1, a.inspect().uncertain)
+        assertFalse(a.finishRoot(root)); noReservation(a)
+    }
+
+    @Test fun closeWhileDispatchingPreservesBothReturnAndThrowObligations() {
+        for (throwAfterClose in listOf(false, true)) {
+            val a = Admission.isolatedTest(); val (root, search) = g4(a); val adapter = Adapter(a)
+            val inDispatch = CountDownLatch(1); val release = CountDownLatch(1)
+            val finished = CountDownLatch(1); val calls = AtomicInteger()
+            val thread = Thread {
+                adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+                    dispatch = { child ->
+                        assertNull(adapter.factory(root, child, submit = { calls.incrementAndGet() }))
+                        inDispatch.countDown()
+                        release.await()
+                        if (throwAfterClose) throw IllegalStateException("close during dispatch")
+                    })
+                finished.countDown()
+            }
+            thread.start()
+            assertTrue(inDispatch.await(10, TimeUnit.SECONDS))
+            val ex = noReservation(a)
+            release.countDown(); assertTrue(finished.await(10, TimeUnit.SECONDS))
+            assertEquals(0, calls.get())
+            if (throwAfterClose) {
+                assertEquals(1, a.inspect().uncertain)
+                assertFalse(a.finishRoot(root)); assertNull(a.tryReserve(ex))
+            } else {
+                assertEquals(0, a.inspect().uncertain); assertEquals(0, a.inspect().steps)
+                assertTrue(a.finishRoot(root)); assertNotNull(a.tryReserve(ex))
+            }
+        }
+    }
+
+    @Test fun reentrantDuplicateChildEntryStagesOnlyOneContinuation() {
+        val a = Admission.isolatedTest(); val (root, step) = g4(a); val adapter = Adapter(a)
+        val submissions = AtomicInteger(); val effects = AtomicInteger()
+        adapter.asyncStep(step, submit = { it.accept { Adapter.Outcome.SUCCESS } }, dispatch = { child ->
+            repeat(3) {
+                assertNull(adapter.factory(root, child, submit = { sink ->
+                    submissions.incrementAndGet(); sink.accept { Adapter.Outcome.ERROR_ONLY }
+                }, handler = { _, _ -> effects.incrementAndGet() }))
+            }
+            assertEquals(0, submissions.get()); assertEquals(1, a.inspect().steps)
+        })
+        assertEquals(1, submissions.get()); assertEquals(1, effects.get())
+        assertEquals(0, a.inspect().uncertain)
+        assertTrue(a.finishRoot(root))
+        val ex = a.beginExclusion()!!; assertNotNull(a.tryReserve(ex))
+    }
+
+    @Test fun ordinaryGuidanceEffectSuccessWithQueuedActionCompletesNormally() {
+        val a = Admission.isolatedTest(); val (root, worker) = ordinary(a); val adapter = Adapter(a)
+        val route = AtomicReference<Admission.WorkStep>(); val effect = AtomicReference<Admission.WorkStep>()
+        val actions = AtomicInteger(); val submissions = AtomicInteger()
+        adapter.ordinaryWorker(root, worker, start = { it() },
+            factorySubmit = { it.accept { Adapter.Outcome.SUCCESS } }, dispatch = { route.set(it) })
+        adapter.asyncStep(route.get(), submit = { it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { effect.set(it) })
+        adapter.asyncStep(effect.get(), submit = { sink ->
+            submissions.incrementAndGet()
+            assertTrue(sink.accept { Adapter.Outcome.SUCCESS })
+        }, handler = { _, queue ->
+            queue.submit({ run -> run() }, { actions.incrementAndGet() })
+        })
+        assertEquals(1, submissions.get()); assertEquals(1, actions.get())
+        assertEquals(0, a.inspect().steps); assertEquals(0, a.inspect().uncertain)
+        assertTrue(a.finishRoot(root))
+        val ex = a.beginExclusion()!!; assertNotNull(a.tryReserve(ex))
+    }
 }
