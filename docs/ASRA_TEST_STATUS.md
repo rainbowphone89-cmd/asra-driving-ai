@@ -1,5 +1,16 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-159 failed-inactive-clear repair, 2026-09-25
+
+**Verdict: D-158 failed inactive clear reactivation source defect repaired in the dormant SDK-free host guard.** [D159 provenance](PHASE_5_G6_D159_FAILED_INACTIVE_CLEAR_REPAIR_PROVENANCE.md). A private monotonic failure fact distinguishes fresh inactive or successfully paused generations from inactive generations whose owner clear threw or could not find its weak original owner. Such a generation cannot reactivate, issue a new claim, mutate through bind/fail or yield CURRENT; later successful inactive clear does not erase the failure. Existing first activation, clean pause/resume and permanent invalidate behavior are preserved. Whole-generation release and escaped SDK continuation behavior are unchanged.
+
+Implementation/test head `2c2ee41c870723722971eacec22f2ad8600969fe`; CI run **36140188953**, job **108087831645**. Model contracts **479/479 PASS, 0 FAIL**; Android full unit **PASS**; debug build **PASS**; artifact upload **FAIL — storage quota**; overall workflow **FAILURE**. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No CI rerun after documentation. New D159 focused **10**, D157 focused **30 preserved**, host focused **40**, prior relevant baseline **454**, combined relevant **464**, Android `@Test` **509**, unrelated Fuel **45**.
+
+Structural dormancy retained: product host caller **0**; MainActivity/KNApplication/adapter/coordinator/B guard refs **0**; factory expressions legacy **3** plus dormant B **1** = **4**. App-wide once **OPEN / NOT ENFORCED**; Android recreation, delegate release and SDK continuation cancellation **NOT PROVEN**; SDK idle **NOT PROVEN**; real-call authorization **NO**. MASTER/PHASE v1.5; versionName **0.5.21**, versionCode **50**; `planning_dispatch=false`; Fuel **OFF**; G6-ACTIVE **OPEN**, G6-EXEC **OPEN**. Release remains whole-generation disposal, never per-root cleanup. No product wiring or SDK/provider/device activity.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D-159 FAILED-INACTIVE-CLEAR HOST-GUARD REPAIR DESIGN / EVIDENCE AUDIT ONLY.** Decide whether delegate/escaped-SDK continuation ownership or renewed three-site placement audit is the next smallest prerequisite. No automatic MainActivity integration. This section supersedes historical next-task statements below.
+
+
 ## Current authoritative handoff — D-158 post-D157 guard audit, 2026-09-25
 
 **Verdict B — concrete failed-inactive-clear reactivation defect.** [D158 audit](PHASE_5_G6_POST_D157_LEGACY_HOST_GENERATION_AUDIT.md) source-traces ACTIVE+C1 → markInactive(clear throws) → INACTIVE/no claim/no receipt → markActive(exact host) → **ACTIVE/Applied**. Old C1 stays retired, but claim-null CURRENT and fresh begin admission reopen without completed lifecycle cleanup. Existing test25 covers permanent invalidate throw only. Fresh initial inactive must remain distinguishable from failed inactive cleanup.
