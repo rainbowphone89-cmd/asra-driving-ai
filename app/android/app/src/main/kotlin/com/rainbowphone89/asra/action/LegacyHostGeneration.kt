@@ -120,8 +120,8 @@ internal class LegacyHostGeneration private constructor(
                                clear: (Any) -> Unit): Result<Unit> = synchronized(monitor) {
         if (caller !== process) return@synchronized Result.Refused(Refusal.WRONG_PROCESS)
         if (released) return@synchronized Result.Refused(Refusal.RELEASED)
-        if (state == State.INVALIDATED) return@synchronized
-            if (completedClear != null) Result.Applied(Unit) else Result.Refused(Refusal.CLEANUP_UNKNOWN)
+        if (state == State.INVALIDATED) return@synchronized if (completedClear != null)
+            Result.Applied(Unit) else Result.Refused(Refusal.CLEANUP_UNKNOWN)
 
         // Publish ineligibility before invoking the exact original owner's deterministic clear.
         state = if (permanent) State.INVALIDATED else State.ATTACHED_INACTIVE
