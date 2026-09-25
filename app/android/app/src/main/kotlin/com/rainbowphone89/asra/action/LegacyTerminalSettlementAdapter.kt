@@ -19,11 +19,15 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
             }
             try {
                 enqueue {
-                    if (!owner.isBroken()) {
-                        try { action() } catch (_: Throwable) { owner.breakUncertain() }
+                    val first = synchronized(owner.lock) {
+                        if (owner.queuedClaimed || owner.broken) false
+                        else { owner.queuedClaimed = true; true }
                     }
-                    synchronized(owner.lock) { owner.queuedExecuted = true }
-                    owner.finishIfReady()
+                    if (first) {
+                        try { action() } catch (_: Throwable) { owner.breakUncertain() }
+                        synchronized(owner.lock) { owner.queuedExecuted = true }
+                        owner.finishIfReady()
+                    }
                 }
                 synchronized(owner.lock) { owner.queuedReturned = true }
                 owner.finishIfReady()
@@ -41,6 +45,7 @@ internal class LegacyTerminalSettlementAdapter(private val admission: AppWideFac
         internal var accepted = false
         internal var handlerReturned = false
         internal var queuedUsed = false
+        internal var queuedClaimed = false
         internal var queuedReturned = false
         internal var queuedExecuted = false
         internal var broken = false

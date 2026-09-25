@@ -116,6 +116,9 @@ class LegacyTerminalSettlementAdapterTest {
         callback.get().invoke()
         assertEquals(1, effects.get()); assertEquals(0, a.inspect().calls)
         assertTrue(a.finishRoot(root)); assertNotNull(a.tryReserve(ex))
+        callback.get().invoke() // physically repeated queued delivery must be source-inert
+        assertEquals(1, effects.get())
+        assertEquals(Admission.State.QUIESCENT_RESERVED, a.inspect().state)
     }
 
     @Test fun queuedHandlerNeverExecutesAndCannotBeTimedOutOfTheLedger() {
