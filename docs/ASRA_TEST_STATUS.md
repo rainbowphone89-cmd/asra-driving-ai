@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-162 exact pending-start terminal/drain audit, 2026-09-25
+
+**Verdict B — NO EXACT TERMINAL / DRAIN BOUNDARY ESTABLISHED.** [D162 audit](PHASE_5_G6_D162_PENDING_GUIDANCE_START_TERMINAL_DRAIN_AUDIT.md) completes the narrow INIT/NEW_DESTINATION queue, route-cardinality, error-retry and cancellation review against exact pinned `knsdk_ui:1.12.8-hotfix02` bytecode. A/B/C/D/E evidence labels distinguish current source, pinned artifact, official contract, inference/policy and UNKNOWN. No broad delegate re-audit or implementation occurred.
+
+[B/D] INIT escapes at startWithTrip → z.r0 actor submission. NEW_DESTINATION escapes at routeWithPriority → KNLockThreadPool submission; main-delivered n2.e retains old view/trip, calls startWithTrip, then sets DriveNormal. Its return leaves inner start work; its error return leaves dialog/retry descendants. Dialog button code dismisses BEFORE invoking the retry listener. Route callback whole-request exactly-once cardinality is UNKNOWN. Null/empty/missing callbacks do not synthesize exact terminal failure.
+
+[B/D/E] Started POST is not terminal. Correctly attributed started DELIVERY is success evidence only, not drain: the same main Runnable delivers routes afterward and g may still run its post-notification tail. Raw started delivery carries no immutable attempt identity. Stop/cancel/guideCancel/release returns do not join all route/actor/main/dialog descendants. Exclusive unresolved-attempt policy alone proves neither attribution after an unproved prior drain nor drain itself. Exact pending→active transfer remains unestablished; old work can mutate after candidate acknowledgment. Concrete integration blocker remains YES.
+
+[A/D] ORDINARY_GUIDANCE_EFFECT must remain outstanding on post-escape uncertainty. TerminalTail cannot precede true settlement. Root completion is not active-guidance drain; a later separate unresolved/active ownership barrier is still needed. D161 delegate/proxy/reattachment constraints and accepted D159 host repair remain unchanged. No reusable terminal policy was established; ASRA_DECISIONS is unchanged.
+
+Historical D159 implementation/test head `2c2ee41c870723722971eacec22f2ad8600969fe`; run `36140188953`, job `108087831645`: Model 479/479 PASS, 0 FAIL; Android full unit PASS; Debug build PASS; artifact upload FAIL — storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Relevant464; Android @Test509; unrelated Fuel45; host40 (30+10). D162 reruns nothing.
+
+Product host caller0; adapter caller0; MainActivity integration0; KNApplication host/adapter refs0; readiness issuer0; B permit issuer0. Factory legacy3 + dormant B1 = total4. App-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE/G6-EXEC OPEN/OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. No source/test/product change or new runtime authority.
+
+**Exactly one NEXT EXACT TASK: D-163 — FAIL-CLOSED NO-REUSE GUIDANCE OWNERSHIP DESIGN / EVIDENCE AUDIT ONLY (GPT-6 Astra / Medium).** Define the minimum process-scoped unresolved/poisoned ownership interval and its admission/accounting consequences using D162's concrete counterexamples. Minimum evidence: explicit pre-escape/escaped/observed-start/active/host-loss transitions, ownership of remaining descendants, and proof that no root finish, host clear, timeout, generic error, dismiss or stop fabricates reuse. No implementation, production placement, SDK execution or product policy rollout is authorized.
+
+All following entries are historical. This D162 section alone controls the current next task.
+
 ## Current authoritative handoff — D-161 guidance ownership static audit, 2026-09-25
 
 **Verdict B — pending guidance-start exact terminal/drain boundary remains unsupported; production placement stays blocked.** [D161 audit](PHASE_5_G6_LEGACY_GUIDANCE_DELEGATE_ESCAPED_SDK_OWNERSHIP_AUDIT.md) records current source, exact pinned bytecode, official contracts, proposed policy, and UNKNOWN separately. This does not reopen the accepted D159 SDK-free host-guard repair.
