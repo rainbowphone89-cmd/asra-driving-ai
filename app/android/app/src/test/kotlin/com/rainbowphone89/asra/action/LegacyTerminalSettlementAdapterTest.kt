@@ -95,6 +95,21 @@ class LegacyTerminalSettlementAdapterTest {
         noReservation(a)
     }
 
+    @Test fun acceptedReducerThrowIsUncertainBeforeAnyHandlerOrChild() {
+        val a = Admission.isolatedTest(); val (root, step) = first(a)
+        val effects = AtomicInteger(); val children = AtomicInteger(); val callback = AtomicReference<Adapter.ResponseSink>()
+        Adapter(a).factory(root, step, submit = { callback.set(it); assertTrue(it.accept {
+            throw IllegalStateException("fake getter failed")
+        }) }, handler = { _, _ -> effects.incrementAndGet() }, dispatch = { children.incrementAndGet() })
+        assertFalse(callback.get().accept { effects.incrementAndGet(); Adapter.Outcome.SUCCESS })
+        assertEquals(0, effects.get()); assertEquals(0, children.get())
+        assertEquals(1, a.inspect().uncertain); noReservation(a)
+
+        val b = Admission.isolatedTest(); val (_, search) = g4(b)
+        Adapter(b).asyncStep(search, submit = { it.accept { throw IllegalArgumentException("fake search getter") } })
+        assertEquals(1, b.inspect().uncertain); noReservation(b)
+    }
+
     @Test fun malformedAndContradictoryFactoryResponsesReallyBlock() {
         for (bad in listOf(Adapter.Outcome.MALFORMED_NULL, Adapter.Outcome.CONTRADICTORY)) {
             val a = Admission.isolatedTest(); val (root, step) = first(a)
