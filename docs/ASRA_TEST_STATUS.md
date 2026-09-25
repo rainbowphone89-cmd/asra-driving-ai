@@ -1,5 +1,25 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-163 no-reuse ownership design audit, 2026-09-26 KST
+
+**Verdict A — FAIL-CLOSED NO-REUSE OWNERSHIP CONTRACT SUFFICIENTLY DEFINED for a dormant SDK-free core.** [D163 audit](PHASE_5_G6_D163_FAIL_CLOSED_NO_REUSE_GUIDANCE_OWNERSHIP_AUDIT.md) selects an evidence/development gate, **not an acceptable final V1 product policy**. Concrete design blocker for this bounded core: NO; production drain/reuse/reattachment blocker: YES, unchanged. D162's lack of an exact all-descendant drain is preserved, not re-audited.
+
+[D] One canonical process-scoped interval allows at most **one independently admitted potentially escaped guidance-start attempt per OS process**, counting INIT and NEW_DESTINATION together. Reserve PREPARED before beginLaunch/owner mutation; exact proved no-entry failures can disarm, clean up and retire to FREE. The one-shot ENTERING seam, immediately before the vendor call, monotonically consumes reuse. Return, error, empty/missing callback, START_OBSERVED, ended, stop/cancel, host loss, TerminalTail, SDK reinit/release and timeout cannot reset it. Only actual new-process clean baseline starts a fresh domain; another same-process object is not a reset.
+
+[A/D] **Selected root policy: keep escaped ORDINARY_GUIDANCE_EFFECT live/uncertain, even after exact START_OBSERVED.** No residual-obligation transfer or SUCCESS reinterpretation is selected. A separate guidance barrier is still required: LEGACY_ALLOWED may admit another root while the old one lives. Existing exact original-owner active callbacks can be conditionally classified without granting a new start, B takeover, delegate handover or B experiment reservation. Host/claim/lineage eligibility remains required; no lifecycle claim revival.
+
+[D/E] Conditional sole-interval attribution is supportable only under a proved clean, fully mediated one-ever baseline plus exact identities; the current raw app does not establish it. Current source scan: initWithGuidance1, guideNewDestinations1, direct startWithTrip0/startWithoutTrip0. No-reuse is NOT currently enforced. In the selected dormant core slice, the canonical production instance remains UNKNOWN_BASELINE/closed; explicitly isolated fake-process fixtures may model clean FREE. No product clean-baseline issuer or reset API is authorized.
+
+[D] Liveness cost is explicit: no second destination, new INIT/NEW_DESTINATION, post-ended restart or Activity B reattachment after first possible escape. Same eligible owner may continue active callbacks; old startup effects remain unresolved. A fresh process removes old in-memory closures, but restart is not selected as production UX. MASTER's mainstream navigation requirements still need stronger vendor/architecture evidence before production reuse.
+
+Historical implementation/test head `2c2ee41c870723722971eacec22f2ad8600969fe`; CI run `36140188953`, job `108087831645`: Model479/479 PASS,0 FAIL; Android unit PASS; Debug build PASS; artifact upload FAIL — storage quota; workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Relevant464; Android @Test509; unrelated Fuel45; host40 (30+10). D163 changes docs only and reruns nothing.
+
+Product host caller0; adapter caller0; guidance ownership caller0/core not implemented; MainActivity integration0; KNApplication refs0; readiness issuer0; B permit issuer0. Factory legacy3 + dormant B1 =4. App-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE/G6-EXEC OPEN/OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50.
+
+**Exactly one NEXT EXACT TASK: D-164 — DORMANT SDK-FREE LEGACY GUIDANCE OWNERSHIP / NO-REUSE CORE IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY (GPT-6 Sol / Medium).** Implement only the bounded opaque-identity, PREPARED/one-shot-entry/monotonic-consumption model and deterministic fake matrix in the audit. No SDK/Android objects/imports, MainActivity/KNApplication wiring, proxy, host/adapter/coordinator/observation/B changes, readiness/permit or real SDK/provider/device execution. This future slice is selected, not implemented in D163.
+
+All following handoff entries are historical; this D163 section alone controls the next task.
+
 ## Current authoritative handoff — D-162 exact pending-start terminal/drain audit, 2026-09-25
 
 **Verdict B — NO EXACT TERMINAL / DRAIN BOUNDARY ESTABLISHED.** [D162 audit](PHASE_5_G6_D162_PENDING_GUIDANCE_START_TERMINAL_DRAIN_AUDIT.md) completes the narrow INIT/NEW_DESTINATION queue, route-cardinality, error-retry and cancellation review against exact pinned `knsdk_ui:1.12.8-hotfix02` bytecode. A/B/C/D/E evidence labels distinguish current source, pinned artifact, official contract, inference/policy and UNKNOWN. No broad delegate re-audit or implementation occurred.

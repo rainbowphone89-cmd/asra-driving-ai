@@ -1,5 +1,17 @@
 # ASRA DECISIONS
 
+## D-163 — 2026-09-26 KST — Dormant guidance no-reuse evidence contract; not final V1 policy
+
+Select [D163's bounded contract](PHASE_5_G6_D163_FAIL_CLOSED_NO_REUSE_GUIDANCE_OWNERSHIP_AUDIT.md) for a future dormant SDK-free core. This is a reusable development/evidence rule, **not current product enforcement or acceptance of one-start-per-process V1 UX**. D162's missing exact pending-start drain remains unresolved.
+
+A canonical process-scoped ownership interval reserves PREPARED before live launch mutation. Proved pre-entry failure may retire only after exact entry revocation and tracked cleanup. The one-shot ambiguous vendor entry seam consumes reuse irreversibly: at most one independently admitted potentially escaped INIT/NEW_DESTINATION attempt per process. SDK-internal retry descendants remain that same interval, not new admission. Normal return, start observation, error, ended, host loss, stop/cancel, root finish/tail, SDK reinit/release and timeout never restore reuse. No reset/force-unpoison or same-process realm replacement. A genuinely new process may establish a clean in-memory domain; no restart UX is selected.
+
+Keep escaped ORDINARY_GUIDANCE_EFFECT live/uncertain even after exact start observation; no process-sink transfer or root SUCCESS reinterpretation is selected. Root accounting and process reuse ownership are separate. Another legacy guidance start and B reservation require the guidance barrier as well as existing coordinator rules. Same original eligible owner may continue active callbacks without creating reusable capacity.
+
+Opaque exact identities only; no SDK/Android object graphs in the future core. Clean-baseline provenance remains a trusted integration precondition, not something the core can infer from callbacks. The dormant production instance is UNKNOWN_BASELINE/closed while product paths remain raw; clean process fixtures are explicitly isolated tests only. No current product safety/idle claim.
+
+Verdict A is limited to implementing that denial core and its deterministic fake tests later. The final product still requires stronger evidence for repeated destinations, restart and recreation. Current D163 work is documentation only; all source/tests/wiring and runtime authority remain unchanged.
+
 ## D-100 — 2026-09-22 — Close request-ownership reentrancy before live integration or SDK planning
 
 Accept the [post-D-099 audit](PHASE_5_G6_POST_D099_NEXT_SLICE_AUDIT.md). D-099's offline request boundary remains bounded PASS, but the smallest unresolved prerequisite is final ownership closure across external clock/reader seams and nested reentrant operations.
