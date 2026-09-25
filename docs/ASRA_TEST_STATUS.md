@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-154 post-D153 terminal completion audit, 2026-09-25
+
+**Verdict A — no concrete D153 residual adapter defect in the accepted dormant exact-pair/same-adapter/capture-only-observer/explicit-ordinary-cleanup contract.** [D154 audit](PHASE_5_G6_POST_D153_TERMINAL_COMPLETION_NOTIFICATION_AUDIT.md) independently traces `TerminalTail` after coordinator parent removal, zero-child one-shot notification, child-root inheritance before dispatch, and live claimed step until close-refusal cleanup and queue barriers complete. D147 exact-child dispatch-throw and D150 atomic empty-gate protections remain bounded CLOSED.
+
+Required future placement: `watchRoot` must bind the *coordinator-returned exact root/initial step* before work escapes; source validates stage/duplicates, not coordinator ownership. Omission/late or mispaired binding can lose/misattribute a tail and is outside the admitted contract. The observer only captures a tail and returns; inline `finishRoot` then throw would defeat failed-delivery blocking and is excluded. D153 default no-op cleanup is valid for a G4 branch with no pending cleanup, while ordinary placement **must explicitly provide** pending-launch cleanup before close-refusal completion. Staged close-refusal is source-closed; no dedicated combined fake test is claimed.
+
+Guarded remote main `4f194ca520369b4491f0dec78e7611a4cefadca6` matched. D153 implementation/test head remains `794e7848041bdc99c3c630f6d55df1eea3d080fe`. Existing CI run36114333892/job108004750574: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D154 did not rerun test/build/CI. Source annotations: D153 new15, focused57, relevant424, Android469 minus unrelated Fuel45. Fresh inventory: product adapter caller0, MainActivity/KNApplication/B refs0, readiness/B permit issuer0/0, factories legacy3 + dormant B1=4.
+
+App-wide once **OPEN / NOT ENFORCED**, KNTrip lifetime **NOT PROVEN**, host recreation **NOT PROVEN**, SDK idle **NOT PROVEN**, real-call authorization **NO**. MASTER/PHASE v1.5; version0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current/synthetic S and physical SDK are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — KNTRIP / SDK PAYLOAD LIFETIME STATIC CONTRACT / EVIDENCE AUDIT ONLY.**
+
+Determine whether the exact pinned SDK and official contract support carrying G4/ordinary KNTrip across lexical return into later route/guidance. Keep lifecycle host work separate. No implementation, production wiring, test/build/CI rerun or SDK/provider/device execution in this successor.
+
+All earlier NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-153 terminal notification and tracked close cleanup, 2026-09-25
 
 **SDK-free narrow adapter implementation and fake tests complete at implementation head `794e7848041bdc99c3c630f6d55df1eea3d080fe`.** [D153 provenance](PHASE_5_G6_D153_TERMINAL_COMPLETION_NOTIFICATION_PROVENANCE.md) records exact root-tail notification after successful zero-child parent removal and a live claimed step until predeclared no-invocation close-refusal cleanup finishes. Child-producing transitions never emit a root tail; nested descendants carry the exact registered root through the same adapter. Observer failure leaves the root live and reservation blocked. Handler/immediate null/false remain non-authoritative.
