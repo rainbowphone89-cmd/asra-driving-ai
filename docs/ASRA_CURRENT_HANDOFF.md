@@ -1,5 +1,23 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-149 post-D148 dispatch-return design/evidence audit, 2026-09-25
+
+**Verdict B — one concrete D148 residual adapter defect.** [D149 audit](PHASE_5_G6_POST_D148_DISPATCH_RETURN_SETTLEMENT_AUDIT.md) identifies a valid same-instance first-entry race: dispatch returns with no staged entry; S43–46 publishes RETURNED_NORMALLY but the gate remains mapped until S51; a first delayed child call in that interval is REJECTED at S28 and is neither run nor staged. The gate clears, leaving an unclaimed child with no continuation. Root/reservation stay blocked. This is a progress defect, not a new unsafe reservation or lost uncertainty target. The current delayed test enters only after full gate removal and misses the interval.
+
+The exact D147 synchronous consume→dispatch throw counterexample **is source-closed within the explicit same-instance contract**. Same-instance lineage ownership is an acceptable bounded placement precondition; one stable adapter per root is the smallest future ownership candidate. Staged null/false is non-authoritative; a typed disposition is not required on present evidence. Neither clarification removes the first-entry race, which obeys both contracts. Different-adapter consumption during an active gate and direct coordinator consumption remain possible outside exclusive mediation; no general arbitrary-caller safety is claimed.
+
+Guarded main `e8d2243883d6e262af2e1933a71a74a3e7fbc22f` matched. Source/test implementation remains `373f0f574a715f825cebcde383b49ce16c3c7a1f`. D149 is docs only: no source/test edit or test/build/CI rerun. D148 new8 + prior29 = focused37; other relevant367, combined404; Android449 minus unrelated Fuel45. Previous29 test bodies are exact-preserved. Normal guidance SUCCESS evidence now closes D147's bounded app-settlement example gap.
+
+Existing exact implementation-head [run36102510314](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36102510314), job107967850448: model479/479 PASS,0 FAIL; Android unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+D143 coordinator unchanged/accepted; F1–F5 preserved within established bounded scopes. Adapter product callers0; MainActivity/KNApplication/B bridge/gate/readiness refs0/0/0/0/0; production readiness/B permit issuers0/0. Factory expressions legacy3 + dormant bridge1 =4. **App-wide once OPEN / NOT ENFORCED**; SDK idle NOT PROVEN; real-call authorization NO. MASTER/PHASE v1.5; version0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current S/synthetic S/physical SDK and runtime integration are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Sol / Medium — narrow dormant adapter empty-gate normal-return publication / first delayed child entry preservation repair.** Resolve the empty returned-gate interval without losing first child entry; preserve already-staged duplicate rejection and exact uncertainty on dispatch throw. Require deterministic evidence for first factory/async entry at the publication boundary, both return/stage orderings and preserved37 focused regressions/current404 baseline. No coordinator, production wiring, readiness/permit or SDK work. Full scope and minimum evidence: D149 audit §11.
+
+All earlier NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-148 child dispatch-return settlement repair, 2026-09-25
 
 [D148 provenance](PHASE_5_G6_D148_DISPATCH_RETURN_SETTLEMENT_REPAIR_PROVENANCE.md) records narrow SDK-free source/test implementation `373f0f574a715f825cebcde383b49ce16c3c7a1f` on guarded starting main `7df2fdc57b7a80b650aad791ccd0930c2b00e33a`. D147's admitted dispatch defect is repaired in source/offline fake scope: the exact registered child stays live through outer dispatch return; reentrant same-instance entry is staged once. Throw marks that still-live child uncertain before it can be consumed. Normal return drains exactly once outside locks. A would-be child SUCCESS→descendant before an outer throw is prevented while the enclosing dispatch is still active. Delayed child work remains independently tracked. Same-instance closed ownership and staged nullable return semantics require the next independent design/evidence audit.
