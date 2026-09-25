@@ -1,5 +1,21 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-151 post-D150 empty-gate publication audit, 2026-09-25
+
+**Verdict A — no new concrete residual adapter defect established within the accepted contract.** [D151 audit](PHASE_5_G6_POST_D150_EMPTY_GATE_PUBLICATION_AUDIT.md) independently source-closes D149: stage-wins records one continuation; return-wins removes the empty gate in the publication lock; a lock-waiting first entry must take one of those outcomes. Selected duplicate rejection, one-shot drain, D147 exact-child uncertainty on dispatch throw and nested descendant identity remain preserved. Lock-waiter closure and production probe rejection are source proofs, not dedicated newly executed tests.
+
+Guarded remote main `6ea952fce19f6812c5e996eb438658b41fb40a96` matched. Implementation/test head remains `9225d3c02d6a01f0c9f1b2b943f57a1eaa6c7d43`. Old37 test bodies are exact-preserved; D150 new5, focused42, relevant409, Android454 minus unrelated Fuel45. Existing run36106946185/job107981531972 metadata/steps/logs rechecked: model479/479 PASS,0 FAIL; Android unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D151 is documentation only, with no test/build/CI rerun.
+
+Same-adapter exact-lineage mediation remains an accepted bounded placement precondition; direct coordinator/different-adapter consumption of active gated lineage is outside it. Staged factory/async null and worker false remain NON-AUTHORITATIVE; typed disposition is not a prerequisite. Isolated return probe is accepted test observation only, blocked on dormantProduction; arbitrary isolated probe throw/block is not a production guarantee. Production placement and payload/root-completion ownership still require the next audit.
+
+Fresh inventory: adapter product caller0; MainActivity/KNApplication/B bridge/gate/readiness refs0/0/0/0/0; production readiness/B permit issuers0/0; factory expressions legacy3 + dormant bridge1 =4. Coordinator and other source/test blobs unchanged; F1–F5 bounded scopes preserved. **App-wide once OPEN / NOT ENFORCED**; SDK idle NOT PROVEN; real-call authorization NO. MASTER/PHASE v1.5; version0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current S/synthetic S/physical SDK are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — THREE-SITE PRODUCTION LEGACY INTEGRATION — PLACEMENT / EVIDENCE AUDIT ONLY.** Map exact stable root/adapter ownership, actual-entry placement, producer/handler/queued responsibility, payload lifetime and truthful root completion for two G4 sites and the ordinary site. Identify any smaller evidence-backed prerequisite. No implementation, production wiring, test/build/CI rerun, SDK/provider/device, readiness/permit or activation. Full scope: D151 §8.
+
+All earlier NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-150 empty-gate normal-return first-entry preservation repair, 2026-09-25
 
 Guarded starting main `4cf265ceb444579891c89f97e0a3d705c83e14c8` matched. [D150 provenance](PHASE_5_G6_D150_EMPTY_GATE_PUBLICATION_REPAIR_PROVENANCE.md) identifies the SDK-free source/test implementation `9225d3c02d6a01f0c9f1b2b943f57a1eaa6c7d43`. The D149 empty returned gate gap is closed at the adapter's dispatchLock: RETURNED_NORMALLY publication and removal of an unselected gate occur together. First child entry before that decision stages once; after it sees no gate and proceeds normally. An already-selected gate remains mapped through one-shot drain, so a duplicate stays inert. Dispatch throw still marks the exact live child uncertain. A test-only isolated-coordinator probe holds the publication boundary for deterministic factory/async/duplicate/close/descendant evidence; it cannot be installed on dormantProduction.
