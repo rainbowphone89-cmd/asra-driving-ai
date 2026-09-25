@@ -1,5 +1,21 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-156 host-generation / Activity lifecycle audit, 2026-09-25
+
+**Option A — SDK-free host guard required before production placement.** [D156 audit](PHASE_5_G6_LEGACY_ROOT_HOST_GENERATION_LIFECYCLE_AUDIT.md) selects one exact opaque generation per Activity, shared by its roots; pause/stop make it inactive and retire ordinary launch continuity, destroy permanently invalidates it. Resume may reactivate the surviving host but never an old launch. No old root may use replacement Activity/observation/view.
+
+Exact host/owner/launch validation and deterministic observation mutation serialize with invalidation under host→observation lock order. No SDK/provider/external effect under that lock. Guidance entry uses uninterrupted checked main execution (ASRA policy), with execution-time rechecks. Weak/detachable Activity and original-owner access avoid unconditional strong host graphs; raw observation trip references mean “pure scalar owner” retention cannot be assumed safe. Current same-host pre-trip supersession also requires an exact launch claim before bind/fail, both of which invalidate authority before rejecting generation mismatch.
+
+G4 successful factory still transfers its legal child; a delivered stale diagnostic may complete as a guarded no-op. Ordinary STALE requires completed exact-owner clearing and no remaining cleanup; dropped actions/missing callbacks remain live. TerminalTail stays capture-only; finishRoot/release stay outside notification. D143/D147/D150/D153 and D155 same-process/same-SDK-lineage contracts are preserved.
+
+**Host recreation NOT PROVEN.** No explicit guidance delegate detach was found in onDestroy; SDK-owned guideNewDestinations continuation can outlive the app call and bypass an ASRA guard. Exact delegate/escaped-operation ownership and process SDK-reinit lineage remain production integration blockers. The dormant core is necessary, not a proof of full recreation safety.
+
+Guarded main `487f4900ed92b8156dddbedbf38254dcc9348b68` matched. D153 implementation/test head `794e7848041bdc99c3c630f6d55df1eea3d080fe`; existing CI run36114333892/job108004750574: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D156 ran no tests/build/CI. Counts new15/focused57/relevant424/Android469/Fuel45 unchanged.
+
+Adapter product caller0; MainActivity/KNApplication/B integration0; readiness/B permit issuers0/0; factories legacy3+dormant B1=4. App-wide once **OPEN / NOT ENFORCED**; SDK idle **NOT PROVEN**; real-call authorization **NO**. G6-ACTIVE/G6-EXEC **OPEN/OPEN**; planning_dispatch=false; Fuel OFF; version0.5.21/code50 unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — Implement SDK-free LegacyHostGeneration/guard core with deterministic fake lifecycle tests; NO MainActivity wiring.** Minimum API/evidence and 30 future fake cases are in D156 §10. No integration/SDK execution/readiness follows. This supersedes earlier next-task statements below; previous sections remain historical evidence.
+
 ## Current authoritative handoff — D-155 KNTrip / SDK payload lifetime audit, 2026-09-25
 
 **Verdict A — KNTRIP PAYLOAD LIFETIME STATIC CONTRACT SUFFICIENT for bounded same-process root-local retention.** [D155 audit](PHASE_5_G6_KNTRIP_SDK_PAYLOAD_LIFETIME_AUDIT.md) combines freshly verified pinned bytecode with official generated-trip → async route → same-trip guidance use. A normal strong reference can retain the exact accepted successful KNTrip beyond callback extent and lexical factory return within one SDK initialization lineage. Reachability alone is not semantic validity. Activity recreation and SDK reinit survival remain unproved.
