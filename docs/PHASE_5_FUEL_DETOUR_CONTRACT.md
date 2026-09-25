@@ -1,5 +1,27 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-155 KNTrip / SDK payload lifetime audit, 2026-09-25
+
+**Verdict A — KNTRIP PAYLOAD LIFETIME STATIC CONTRACT SUFFICIENT for bounded same-process root-local retention.** [D155 audit](PHASE_5_G6_KNTRIP_SDK_PAYLOAD_LIFETIME_AUDIT.md) combines freshly verified pinned bytecode with official generated-trip → async route → same-trip guidance use. A normal strong reference can retain the exact accepted successful KNTrip beyond callback extent and lexical factory return within one SDK initialization lineage. Reachability alone is not semantic validity. Activity recreation and SDK reinit survival remain unproved.
+
+Selected future **ASRA POLICY: main-thread confinement for route/guidance**, synchronized one-assignment exact-root trip holder, tracked main child entry when the adapter's last barrier occurs off-main. Factory main-post evidence does not prove callback-after-lexical-return; existing return/ingress and D147/D150 barriers remain required. Copy route/error/search diagnostics inside accepted ingress; no raw result graphs in coordinator/TerminalTail/UI payloads. Duplicate, error+trip and null/null cannot populate/replace the holder.
+
+KNPOI reconstruction is sufficiently specified only for the current ASRA scalar constructors and pinned G4 KNPoiAroundData.toKNPOI provenance: preserve full supported fields and known default indoor/filter/destination/linkId state, distinguish guide-null RPFlag from converted "*", compare reconstructed projection, and reject unknown/different/unsupported provenance. Arbitrary four-field provider copying is not accepted. No smaller payload evidence blocker remains within that scope. guideNewDestinations internally routes asynchronously and retains the view/trip; method return never proves SDK idle. Original-host ownership is the remaining next prerequisite.
+
+Fresh AAR:31,732,161 bytes, SHA256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f`; classes.jar:4,672,451 bytes, SHA256 `c3392ca5b7d0c5bdec284818c43f612fa5d70e95fe590429fb49fffbd916e2e6`, entry CRC32 `74d921c4`. ZIP integrity and both hashes matched. Static inspection only; SDK classes were not executed.
+
+Guarded remote main `1e1386cb78bee0f4f0e8d51d431d46d80df7470c` matched. D153 implementation/test head remains `794e7848041bdc99c3c630f6d55df1eea3d080fe`. Existing CI run36114333892/job108004750574: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D155 ran no tests/build/CI. Counts remain new15/focused57/relevant424/Android469/Fuel45. Product adapter caller0; MainActivity/KNApplication/B integration0; readiness/B permit issuers0/0; factories legacy3 + dormant B1=4.
+
+D153/D154 exact-pair watchRoot-before-escape, same-adapter lineage, capture-only TerminalTail observer, explicit ordinary close-refusal cleanup and staged null/false NON-AUTHORITATIVE contracts are preserved. App-wide once **OPEN / NOT ENFORCED**; host recreation **NOT PROVEN**; SDK idle **NOT PROVEN**; real-call authorization **NO**. MASTER/PHASE v1.5; version0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. B candidate-discard policy unchanged. Current/synthetic S and physical SDK evidence are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Astra / Medium — LEGACY ROOT HOST-GENERATION / ACTIVITY LIFECYCLE DESIGN / EVIDENCE AUDIT ONLY.**
+
+Map exact original Activity/observation owner/root/launch and SDK initialization lineage, queued main work, stale-host rejection/cleanup and both guidance APIs including the internal async view capture. Establish a bounded host contract or one concrete residual prerequisite. No implementation, wiring, test/build/CI rerun or SDK/provider/device execution.
+
+All earlier NEXT EXACT TASK entries and broader lifetime-open wording below are historical and superseded by this bounded D155 entry; no predecessor evidence is upgraded to runtime or production authority.
+
 ## Current authoritative handoff — D-154 post-D153 terminal completion audit, 2026-09-25
 
 **Verdict A — no concrete D153 residual adapter defect in the accepted dormant exact-pair/same-adapter/capture-only-observer/explicit-ordinary-cleanup contract.** [D154 audit](PHASE_5_G6_POST_D153_TERMINAL_COMPLETION_NOTIFICATION_AUDIT.md) independently traces `TerminalTail` after coordinator parent removal, zero-child one-shot notification, child-root inheritance before dispatch, and live claimed step until close-refusal cleanup and queue barriers complete. D147 exact-child dispatch-throw and D150 atomic empty-gate protections remain bounded CLOSED.
