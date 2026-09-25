@@ -1,5 +1,17 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-168 dormant guidance delegate epoch core, 2026-09-26 KST
+
+**Verdict A — SDK-free epoch decision core implemented at exact head `482993214c4402bbe29cc61785e483b4400e36c3`; product guidance ingress remains unmediated.** [D168 provenance](PHASE_5_G6_D168_DORMANT_GUIDANCE_DELEGATE_EPOCH_PROVENANCE.md) records the narrow read-only exact-consumed query, immutable sealed attempt/identity epoch, six fixed install/cleanup masks and exact receipts, arm/consumed conjunction, one-shot START association and history, serialized ordinary and ended tokens, stale voice denial, revoke-first no-entry cleanup and deterministic fake evidence. External slot/association/disarm facts are trusted wrapper inputs; no real Kakao proxy, callback provenance, SDK drain, weak exact-A endpoint or product wiring was added.
+
+Implementation commit `482993214c4402bbe29cc61785e483b4400e36c3` (tree `1b5440de51c5c1f52d651df009abec050c1ed845`) changed exactly two new and two narrowly related Kotlin source/test files. Ownership old42 + new4 = 46; epoch new33; new focused37, combined focused79; relevant506→543; Android @Test551→588; unrelated Fuel45. Exact-head [run36168660978](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36168660978)/job108182544108: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL — storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** This documentation-only closeout does not rerun CI.
+
+Product callers of ownership or epoch0; MainActivity/KNApplication/host/observation/adapter/coordinator/B epoch refs0. Six existing direct Activity delegate setters; INIT1/NEW_DESTINATION1/direct startWithTrip0/startWithoutTrip0; factories legacy3+dormant B1=4. Canonical production UNKNOWN_BASELINE, product no-reuse NOT ENFORCED, app-wide once OPEN / NOT ENFORCED, SDK idle NOT PROVEN, real-call authorization NO; G6-ACTIVE OPEN, G6-EXEC OPEN; planning_dispatch=false, Fuel OFF, version0.5.21/code50 and MASTER/PHASE v1.5 unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D-168 DORMANT GUIDANCE DELEGATE-EPOCH / CALLBACK-INGRESS CORE DESIGN / EVIDENCE AUDIT ONLY.** Independently verify query, immutable binding, six-slot masks, attempted-then-throw, sticky cleanup, revoke/disarm ordering, arm plus consumed, first-start concurrency/reentrancy and association/observation failure, loss, ordinary/terminal tokens, stale voice, monitor boundaries, fake evidence and concrete residual defects. Actual proxy and production placement are outside this audit.
+
+All following entries are historical. This D168 section alone controls the current verdict and next task.
+
 ## Current authoritative handoff — D-167 delegate-epoch callback-ingress audit, 2026-09-26 KST
 
 **Verdict A — delegate-epoch proxy / callback-ingress ownership contract sufficiently defined for one dormant SDK-free implementation slice; concrete remaining callback-design blocker NO.** [D167 audit](PHASE_5_G6_D167_GUIDANCE_DELEGATE_EPOCH_CALLBACK_INGRESS_AUDIT.md) records all17 current callback families, first-start/ongoing/ended ordering, installation/cleanup and deterministic future evidence. This is conditional app-callback containment, not product enforcement, SDK drain, safe recreation or final V1 reuse.
