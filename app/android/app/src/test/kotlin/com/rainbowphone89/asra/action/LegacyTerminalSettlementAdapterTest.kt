@@ -730,4 +730,356 @@ class LegacyTerminalSettlementAdapterTest {
         assertEquals(0, a.inspect().uncertain); assertTrue(a.finishRoot(root))
         val ex = a.beginExclusion()!!; assertNotNull(a.tryReserve(ex))
     }
+
+    private fun trackedG4(
+        a: Admission,
+        adapter: Adapter,
+        tails: MutableList<Adapter.TerminalTail>,
+    ): Pair<Admission.LegacyRoot, Admission.WorkStep> =
+        g4(a).also { (root, search) -> adapter.watchRoot(root, search, tails::add) }
+
+    private fun trackedFirst(
+        a: Admission,
+        adapter: Adapter,
+        tails: MutableList<Adapter.TerminalTail>,
+    ): Pair<Admission.LegacyRoot, Admission.WorkStep> {
+        val (root, search) = trackedG4(a, adapter, tails)
+        var first: Admission.WorkStep? = null
+        adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { first = it })
+        assertEquals(0, tails.size)
+        return root to first!!
+    }
+
+    @Test fun terminalFactoryWaitsForLexicalReturnAndCarriesExactRoot() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        val (root, first) = trackedFirst(a, adapter, tails)
+        var captured: Adapter.ResponseSink? = null
+        adapter.factory(root, first, submit = { sink ->
+            captured = sink
+            assertTrue(sink.accept { Adapter.Outcome.ERROR_ONLY })
+            assertEquals(0, tails.size)
+            assertEquals(1, a.inspect().calls)
+            assertFalse(sink.accept { throw AssertionError("duplicate reducer") })
+        })
+        assertEquals(1, tails.size)
+        assertSame(root, tails.single().root)
+        assertEquals(Adapter.TerminalReason.ZERO_CHILD_SETTLED, tails.single().reason)
+        assertFalse(captured!!.accept { throw AssertionError("late reducer") })
+        assertEquals(1, tails.size)
+        assertEquals(0, a.inspect().calls)
+        assertEquals(1, a.inspect().roots)
+        assertTrue(a.finishRoot(tails.single().root))
+    }
+
+    @Test fun terminalFactoryReturnBeforeCallbackAndMissingCallbackBlock() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        val (root, first) = trackedFirst(a, adapter, tails)
+        var callback: Adapter.ResponseSink? = null
+        adapter.factory(root, first, submit = { callback = it })
+        assertEquals(0, tails.size)
+        assertFalse(a.finishRoot(root))
+        assertTrue(callback!!.accept { Adapter.Outcome.ERROR_ONLY })
+        assertEquals(1, tails.size)
+        assertSame(root, tails.single().root)
+        assertTrue(a.finishRoot(root))
+    }
+
+    @Test fun terminalAsyncSynchronousAndDelayedQueueRequireAllBarriers() {
+        for (synchronous in listOf(true, false)) {
+            val a = Admission.isolatedTest(); val adapter = Adapter(a)
+            val tails = mutableListOf<Adapter.TerminalTail>()
+            val (root, search) = trackedG4(a, adapter, tails)
+            var queued: (() -> Unit)? = null
+            var effects = 0
+            adapter.asyncStep(search, submit = { sink ->
+                assertTrue(sink.accept { Adapter.Outcome.ERROR_ONLY })
+                assertEquals(0, tails.size) // callback before submit normal return
+            }, handler = { _, queue ->
+                queue.submit({ action ->
+                    if (synchronous) {
+                        action()
+                        assertEquals(0, tails.size) // enqueue has not returned yet
+                    } else queued = action
+                }, { effects++ })
+                assertEquals(0, tails.size) // handler has not returned yet
+            })
+            if (!synchronous) {
+                assertEquals(0, tails.size)
+                assertFalse(a.finishRoot(root))
+                queued!!.invoke()
+                queued!!.invoke()
+            }
+            assertEquals(1, effects)
+            assertEquals(1, tails.size)
+            assertSame(root, tails.single().root)
+            assertTrue(a.finishRoot(root))
+        }
+    }
+
+    @Test fun terminalQueueActionThenEnqueueThrowAndMissingActionStayBlocking() {
+        for (throwAfterAction in listOf(true, false)) {
+            val a = Admission.isolatedTest(); val adapter = Adapter(a)
+            val tails = mutableListOf<Adapter.TerminalTail>()
+            val (_, search) = trackedG4(a, adapter, tails)
+            adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.ERROR_ONLY } },
+                handler = { _, queue ->
+                    queue.submit({ run ->
+                        if (throwAfterAction) {
+                            run()
+                            throw IllegalStateException("enqueue threw")
+                        } // otherwise never delivered
+                    }, { })
+                })
+            assertTrue(tails.isEmpty())
+            if (throwAfterAction) assertEquals(1, a.inspect().uncertain)
+            else assertEquals(1, a.inspect().steps)
+            noReservation(a)
+        }
+    }
+
+    @Test fun terminalMalformedReducerHandlerAndSubmitThrowNeverNotify() {
+        for (failure in listOf("malformed", "contradictory", "reducer", "handler", "callbackThenThrow", "throwBefore")) {
+            val a = Admission.isolatedTest(); val adapter = Adapter(a)
+            val tails = mutableListOf<Adapter.TerminalTail>()
+            val (_, search) = trackedG4(a, adapter, tails)
+            adapter.asyncStep(search, submit = { sink ->
+                when (failure) {
+                    "malformed" -> sink.accept { Adapter.Outcome.MALFORMED_NULL }
+                    "contradictory" -> sink.accept { Adapter.Outcome.CONTRADICTORY }
+                    "reducer" -> sink.accept { throw IllegalArgumentException("reducer") }
+                    "handler" -> sink.accept { Adapter.Outcome.ERROR_ONLY }
+                    "callbackThenThrow" -> {
+                        sink.accept { Adapter.Outcome.ERROR_ONLY }
+                        throw IllegalStateException("submit after callback")
+                    }
+                    else -> throw IllegalStateException("submit before callback")
+                }
+            }, handler = { _, _ ->
+                if (failure == "handler") throw IllegalStateException("handler")
+            })
+            assertTrue(tails.isEmpty())
+            assertEquals(1, a.inspect().uncertain)
+            noReservation(a)
+        }
+    }
+
+    @Test fun childProducingChainNotifiesOnlyOriginalRootAtFinalDescendant() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        val (root, first) = trackedFirst(a, adapter, tails)
+        var baseline: Admission.WorkStep? = null
+        adapter.factory(root, first, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { baseline = it })
+        assertTrue(tails.isEmpty())
+        var second: Admission.WorkStep? = null
+        adapter.asyncStep(baseline!!, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { second = it })
+        assertTrue(tails.isEmpty())
+        var diagnostic: Admission.WorkStep? = null
+        adapter.factory(root, second!!, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { diagnostic = it })
+        assertTrue(tails.isEmpty())
+        adapter.asyncStep(diagnostic!!, submit = { it.accept { Adapter.Outcome.SUCCESS } })
+        assertEquals(1, tails.size)
+        assertSame(root, tails.single().root)
+        assertEquals(Adapter.TerminalReason.ZERO_CHILD_SETTLED, tails.single().reason)
+        assertTrue(a.finishRoot(root))
+    }
+
+    @Test fun stagedDescendantNullReturnStillLeadsToOneExactTerminalSignal() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        val (root, search) = trackedG4(a, adapter, tails)
+        var count = 0
+        adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } }, dispatch = { first ->
+            assertNull(adapter.factory(root, first, submit = { sink ->
+                count++
+                sink.accept { Adapter.Outcome.ERROR_ONLY }
+            }))
+            assertEquals(0, count)
+            assertEquals(0, tails.size)
+        })
+        assertEquals(1, count)
+        assertEquals(1, tails.size)
+        assertSame(root, tails.single().root)
+        assertTrue(a.finishRoot(root))
+    }
+
+    @Test fun dispatchThrowLeavesExactChildUncertainWithoutTerminalSignal() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        val (_, search) = trackedG4(a, adapter, tails)
+        adapter.asyncStep(search, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+            dispatch = { throw IllegalStateException("child dispatch") })
+        assertTrue(tails.isEmpty())
+        assertEquals(1, a.inspect().uncertain)
+        noReservation(a)
+    }
+
+    @Test fun closeRefusedG4FactoriesHaveNoInvocationAndTrackBothTails() {
+        for (secondSite in listOf(false, true)) {
+            val a = Admission.isolatedTest(); val adapter = Adapter(a)
+            val tails = mutableListOf<Adapter.TerminalTail>()
+            val (root, first) = trackedFirst(a, adapter, tails)
+            val target = if (secondSite) {
+                var baseline: Admission.WorkStep? = null
+                adapter.factory(root, first, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+                    dispatch = { baseline = it })
+                var second: Admission.WorkStep? = null
+                adapter.asyncStep(baseline!!, submit = { it.accept { Adapter.Outcome.SUCCESS } },
+                    dispatch = { second = it })
+                second!!
+            } else first
+            assertTrue(tails.isEmpty())
+            val ex = noReservation(a)
+            var factoryCalls = 0
+            var cleanups = 0
+            adapter.factory(root, target, submit = { factoryCalls++ },
+                onNoInvocationCleanup = Adapter.NoInvocationCleanup { cleanups++ })
+            // The nullable return is intentionally ignored; only the tail is authoritative.
+            assertEquals(0, factoryCalls)
+            assertEquals(1, cleanups)
+            assertEquals(1, tails.size)
+            assertEquals(Adapter.TerminalReason.CLOSE_REFUSED_AFTER_CLEANUP, tails.single().reason)
+            assertSame(root, tails.single().root)
+            assertTrue(a.finishRoot(tails.single().root))
+            assertNotNull(a.tryReserve(ex))
+        }
+    }
+
+    @Test fun closeRefusedOrdinaryDelayedCleanupHoldsStepUntilActionAndQueueReturn() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        val (root, worker) = ordinary(a)
+        adapter.watchRoot(root, worker, tails::add)
+        var queued: (() -> Unit)? = null
+        var factoryCalls = 0
+        var pendingCleanup = 0
+        val ex = noReservation(a)
+        adapter.ordinaryWorker(root, worker,
+            start = { body -> body() },
+            factorySubmit = { factoryCalls++ },
+            onNoInvocationCleanup = Adapter.NoInvocationCleanup { queue ->
+                queue.submit({ queued = it }, { pendingCleanup++ })
+            })
+        assertEquals(0, factoryCalls)
+        assertEquals(0, pendingCleanup)
+        assertEquals(1, a.inspect().steps)
+        assertTrue(tails.isEmpty())
+        assertFalse(a.finishRoot(root))
+        assertNull(a.tryReserve(ex))
+        queued!!.invoke()
+        queued!!.invoke()
+        assertEquals(1, pendingCleanup)
+        assertEquals(0, a.inspect().steps)
+        assertEquals(1, tails.size)
+        assertSame(root, tails.single().root)
+        assertTrue(a.finishRoot(tails.single().root))
+        assertNotNull(a.tryReserve(ex))
+    }
+
+    @Test fun closeRefusedMissingCleanupDeliveryNeverSettles() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        val (root, worker) = ordinary(a); adapter.watchRoot(root, worker, tails::add)
+        val ex = noReservation(a)
+        adapter.ordinaryWorker(root, worker, start = { it() }, factorySubmit = { fail("SDK invoked") },
+            onNoInvocationCleanup = Adapter.NoInvocationCleanup { q -> q.submit({ }, { fail("not delivered") }) })
+        assertEquals(1, a.inspect().steps)
+        assertTrue(tails.isEmpty())
+        assertFalse(a.finishRoot(root))
+        assertNull(a.tryReserve(ex))
+    }
+
+    @Test fun closeRefusedCleanupHandlerQueueOrActionThrowMarksExactStepUncertain() {
+        for (failure in listOf("handler", "enqueue", "action", "actionThenEnqueue")) {
+            val a = Admission.isolatedTest(); val adapter = Adapter(a)
+            val tails = mutableListOf<Adapter.TerminalTail>()
+            val (root, worker) = ordinary(a); adapter.watchRoot(root, worker, tails::add)
+            val ex = noReservation(a)
+            adapter.ordinaryWorker(root, worker, start = { it() }, factorySubmit = { fail("SDK invoked") },
+                onNoInvocationCleanup = Adapter.NoInvocationCleanup { q ->
+                    when (failure) {
+                        "handler" -> throw IllegalStateException("handler")
+                        "enqueue" -> q.submit({ throw IllegalStateException("enqueue") }, { })
+                        "action" -> q.submit({ run -> run() }, { throw IllegalStateException("action") })
+                        else -> q.submit({ run ->
+                            run(); throw IllegalStateException("after action")
+                        }, { })
+                    }
+                })
+            assertTrue(tails.isEmpty())
+            assertEquals(1, a.inspect().steps)
+            assertEquals(1, a.inspect().uncertain)
+            assertFalse(a.finishRoot(root))
+            assertNull(a.tryReserve(ex))
+        }
+    }
+
+    @Test fun observerThrowRetainsRootAfterSettledParentWithoutRetry() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        val (root, search) = g4(a)
+        adapter.watchRoot(root, search) { tail ->
+            tails.add(tail)
+            throw IllegalStateException("observer delivery failed")
+        }
+        var callback: Adapter.ResponseSink? = null
+        adapter.asyncStep(search, submit = { callback = it })
+        val ex = noReservation(a)
+        assertTrue(callback!!.accept { Adapter.Outcome.ERROR_ONLY })
+        assertEquals(1, tails.size)
+        assertEquals(0, a.inspect().steps)
+        assertEquals(1, a.inspect().roots)
+        assertNull(a.tryReserve(ex))
+        assertFalse(callback!!.accept { fail("duplicate getter"); Adapter.Outcome.ERROR_ONLY })
+        assertEquals(1, tails.size)
+        assertEquals(0, a.inspect().uncertain)
+        // No test owner acts on the failed delivery; root remains as the fail-closed barrier.
+        assertEquals(1, a.inspect().roots)
+    }
+
+    @Test fun observerReentryAndCrossRootRemainIndependent() {
+        val a = Admission.isolatedTest(); val adapter = Adapter(a)
+        val (firstRoot, firstStep) = g4(a)
+        val (secondRoot, secondStep) = g4(a)
+        val tails = mutableListOf<Adapter.TerminalTail>()
+        var firstSink: Adapter.ResponseSink? = null
+        adapter.watchRoot(firstRoot, firstStep) { tail ->
+            tails.add(tail)
+            assertFalse(firstSink!!.accept { fail("reentry getter"); Adapter.Outcome.ERROR_ONLY })
+        }
+        adapter.watchRoot(secondRoot, secondStep, tails::add)
+        adapter.asyncStep(firstStep, submit = { firstSink = it; it.accept { Adapter.Outcome.ERROR_ONLY } })
+        assertEquals(1, tails.size)
+        assertSame(firstRoot, tails.single().root)
+        assertFalse(a.finishRoot(secondRoot))
+        assertTrue(a.finishRoot(tails.single().root))
+        val ex = noReservation(a)
+        assertNull(a.tryReserve(ex))
+        adapter.asyncStep(secondStep, submit = { it.accept { Adapter.Outcome.ERROR_ONLY } })
+        assertEquals(2, tails.size)
+        assertSame(secondRoot, tails.last().root)
+        assertTrue(a.finishRoot(secondRoot))
+        assertNotNull(a.tryReserve(ex))
+    }
+
+    @Test fun ordinaryWorkerStartThrowCannotIssueTerminalTail() {
+        for (startBodyFirst in listOf(false, true)) {
+            val a = Admission.isolatedTest(); val adapter = Adapter(a)
+            val tails = mutableListOf<Adapter.TerminalTail>()
+            val (root, worker) = ordinary(a); adapter.watchRoot(root, worker, tails::add)
+            adapter.ordinaryWorker(root, worker, start = { body ->
+                if (startBodyFirst) body()
+                throw IllegalStateException("worker start")
+            }, factorySubmit = { fail("SDK must not run") },
+                onNoInvocationCleanup = Adapter.NoInvocationCleanup { fail("no cleanup success") })
+            assertTrue(tails.isEmpty())
+            assertEquals(1, a.inspect().uncertain)
+            noReservation(a)
+        }
+    }
 }
