@@ -1,5 +1,19 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-158 post-D157 guard audit, 2026-09-25
+
+**Verdict B — concrete failed-inactive-clear reactivation defect.** [D158 audit](PHASE_5_G6_POST_D157_LEGACY_HOST_GENERATION_AUDIT.md) source-traces ACTIVE+C1 → markInactive(clear throws) → INACTIVE/no claim/no receipt → markActive(exact host) → **ACTIVE/Applied**. Old C1 stays retired, but claim-null CURRENT and fresh begin admission reopen without completed lifecycle cleanup. Existing test25 covers permanent invalidate throw only. Fresh initial inactive must remain distinguishable from failed inactive cleanup.
+
+Exactly one selected repair: **GPT-6 Sol / Medium — one narrow LegacyHostGeneration failed-inactive-clear reactivation repair only.** Preserve normal first activation and successful pause/resume; retain failure history so the failed generation cannot silently reactivate. No implementation was performed by D158; no test/build/CI rerun.
+
+Release clarification: ProcessOwner.release(generation) destroys shared generation access for every root. It is **not** D156 per-root context-slot release. A root tail/finishRoot path must drop only that root's references, never release the shared generation. Tests21/28 show whole-generation inertness, not multi-root context cleanup. This placement/evidence limitation is recorded separately; no release redesign is bundled into the selected repair.
+
+Exact D157 head `1c4235a9b54c728615ed4e225172bdf077929214`; existing run36136417338/job108075468011: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Fresh source inventory remains D157 focused30 / preserved relevant424 / current relevant454 / Android @Test499 / unrelated Fuel45. Passing aggregate CI does not close the newly found design defect.
+
+Fresh product host-guard caller0; MainActivity/KNApplication/adapter/coordinator/B guard refs0; adapter product caller0; readiness/B permit issuers0/0; factories legacy3+dormant B1=4. App-wide once **OPEN / NOT ENFORCED**; real Android recreation, delegate release, SDK-owned continuation cancellation and SDK reinit survival **NOT PROVEN**; SDK idle **NOT PROVEN**; real-call authorization **NO**. D143/D147/D150/D153/D155 bounded contracts, same-adapter lineage, staged null/false NON-AUTHORITATIVE and capture-only TerminalTail preserved.
+
+G6-ACTIVE/G6-EXEC **OPEN/OPEN**; MASTER/PHASE v1.5; version0.5.21/code50; planning_dispatch=false; Fuel OFF. This section supersedes prior NEXT EXACT TASK statements; earlier results remain historical evidence.
+
 ## Current authoritative handoff — D-157 SDK-free host guard implementation, 2026-09-25
 
 **Dormant SDK-free exact-host/launch-claim guard + 30 deterministic fake lifecycle cases PASS bounded.** [D157 provenance](PHASE_5_G6_D157_LEGACY_HOST_GENERATION_PROVENANCE.md) records one ProcessOwner realm, opaque Activity-generation identity, weak exact original host/owner refs, absorbing destroy, pause/resume without launch restoration, same-host supersession, serialized deterministic original-owner mutation, completed lifecycle-clear evidence and missing-owner/throw uncertainty. No main wiring or SDK effect is present. D156's full host-recreation and escaped-SDK limitations remain.
