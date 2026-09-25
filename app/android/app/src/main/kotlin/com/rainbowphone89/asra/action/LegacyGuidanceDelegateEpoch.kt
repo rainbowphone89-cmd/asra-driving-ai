@@ -156,18 +156,20 @@ internal class LegacyGuidanceDelegateEpoch private constructor(
 
     /** Revocation precedes external compare/detach. Every slot, including a throwing setter, is read. */
     fun recordCleanup(slot: Slot, outcome: Cleanup): Boolean = synchronized(lock) {
-        if (!revoked || cleanupReceipt != null || detachedConfirmedMask and bit(slot) != 0) false
+        if (!revoked || cleanupReceipt != null) false
         else when (outcome) {
-            Cleanup.CONFIRMED_NULL -> {
-                detachedConfirmedMask = detachedConfirmedMask or bit(slot); true
-            }
-            Cleanup.EXACT_OWN_DETACHED -> {
-                if (attemptedMask and bit(slot) == 0) { cleanupFailed = true; false }
-                else { detachedConfirmedMask = detachedConfirmedMask or bit(slot); true }
-            }
             Cleanup.FOREIGN_PRESENT, Cleanup.GETTER_FAILED,
             Cleanup.CLEAR_SETTER_FAILED, Cleanup.READBACK_FAILED -> {
                 cleanupFailed = true; false
+            }
+            Cleanup.CONFIRMED_NULL -> {
+                if (detachedConfirmedMask and bit(slot) != 0) false
+                else { detachedConfirmedMask = detachedConfirmedMask or bit(slot); true }
+            }
+            Cleanup.EXACT_OWN_DETACHED -> {
+                if (detachedConfirmedMask and bit(slot) != 0) false
+                else if (attemptedMask and bit(slot) == 0) { cleanupFailed = true; false }
+                else { detachedConfirmedMask = detachedConfirmedMask or bit(slot); true }
             }
         }
     }

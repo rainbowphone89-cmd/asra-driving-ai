@@ -520,4 +520,70 @@ class LegacyGuidanceDelegateEpochTest {
         assertEquals(15, ordinary.size)
         assertEquals(1, terminal.size)
     }
+
+    @Test fun case34EverySlotAndFailurePoisonAfterEitherSuccessfulCleanupShape() {
+        val failures = listOf(Epoch.Cleanup.FOREIGN_PRESENT, Epoch.Cleanup.GETTER_FAILED,
+            Epoch.Cleanup.CLEAR_SETTER_FAILED, Epoch.Cleanup.READBACK_FAILED)
+        for (slot in slots) for (success in listOf(Epoch.Cleanup.CONFIRMED_NULL,
+            Epoch.Cleanup.EXACT_OWN_DETACHED)) for (failure in failures) {
+            val f = Fixture()
+            // Full installation makes EXACT_OWN_DETACHED an eligible outcome for every slot.
+            f.install()
+            assertTrue(f.epoch.revoke())
+            assertTrue(f.realm.disarm(f.attempt))
+            assertTrue(f.epoch.recordNoEntryDisarm())
+            assertTrue(f.epoch.recordCleanup(slot, success))
+            assertFalse(f.epoch.inspect().cleanupFailed)
+            assertFalse(f.epoch.recordCleanup(slot, failure))
+            assertTrue(f.epoch.inspect().cleanupFailed)
+            // A later report of successful/null cleanup cannot cure the earlier failure.
+            assertFalse(f.epoch.recordCleanup(slot, Epoch.Cleanup.CONFIRMED_NULL))
+            for (other in slots) if (other != slot)
+                assertTrue(f.epoch.recordCleanup(other, Epoch.Cleanup.EXACT_OWN_DETACHED))
+            assertEquals(63, f.epoch.inspect().detachedConfirmedMask)
+            assertTrue(f.epoch.recordOriginalLaunchCleaned())
+            assertTrue(f.epoch.recordProducersRetired())
+            assertNull(f.epoch.noEntryCleanupReceipt())
+            assertEquals(Ownership.Phase.PREPARED, f.realm.inspect().phase)
+        }
+    }
+
+    @Test fun case35DuplicateSuccessfulCleanupStillDoesNotPoison() {
+        for (success in listOf(Epoch.Cleanup.CONFIRMED_NULL,
+            Epoch.Cleanup.EXACT_OWN_DETACHED)) {
+            val f = Fixture(); f.install()
+            assertTrue(f.epoch.revoke())
+            assertTrue(f.realm.disarm(f.attempt))
+            assertTrue(f.epoch.recordNoEntryDisarm())
+            for (slot in slots) {
+                assertTrue(f.epoch.recordCleanup(slot, success))
+                assertFalse(f.epoch.recordCleanup(slot, success))
+                assertFalse(f.epoch.inspect().cleanupFailed)
+            }
+            assertTrue(f.epoch.recordOriginalLaunchCleaned())
+            assertTrue(f.epoch.recordProducersRetired())
+            assertNotNull(f.epoch.noEntryCleanupReceipt())
+        }
+    }
+
+    @Test fun case36ConcurrentSameSlotSuccessAndFailureAlwaysLatchesBeforeReceipt() {
+        for (slot in slots) {
+            val f = Fixture(); f.install()
+            assertTrue(f.epoch.revoke())
+            assertTrue(f.realm.disarm(f.attempt))
+            assertTrue(f.epoch.recordNoEntryDisarm())
+            val (success, failure) = race(
+                { f.epoch.recordCleanup(slot, Epoch.Cleanup.CONFIRMED_NULL) },
+                { f.epoch.recordCleanup(slot, Epoch.Cleanup.GETTER_FAILED) },
+            )
+            assertTrue(success)
+            assertFalse(failure)
+            assertTrue(f.epoch.inspect().cleanupFailed)
+            for (other in slots) if (other != slot)
+                assertTrue(f.epoch.recordCleanup(other, Epoch.Cleanup.EXACT_OWN_DETACHED))
+            assertTrue(f.epoch.recordOriginalLaunchCleaned())
+            assertTrue(f.epoch.recordProducersRetired())
+            assertNull(f.epoch.noEntryCleanupReceipt())
+        }
+    }
 }
