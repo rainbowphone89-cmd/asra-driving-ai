@@ -1,5 +1,23 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-147 post-D146 adapter design/evidence audit, 2026-09-25
+
+**Verdict B: one concrete residual adapter defect.** [D147 audit](PHASE_5_G6_POST_D146_DORMANT_TERMINAL_ASYNC_SETTLEMENT_ADAPTER_AUDIT.md) proves a valid exact-lineage schedule in which external dispatch synchronously settles its child and then throws. markUncertain(child) returns false for the removed token; the exception is swallowed without sticky uncertainty. D146 is not accepted as a complete adapter. D143 coordinator remains unchanged and accepted in its trusted primitive scope.
+
+Starting remote main `7ae86360a3fcc7b2d43703ecbcd8cbf32ce0ba84` matched. Source/test implementation stays `dff78b4161da6dc2e12ccdf6a603dfbdbbd32c2a`. D147 changes documentation only; no test/build/CI rerun. First-response and queue one-shot gates, individual factory/async/worker normal-return barriers retain their bounded support. Missing callback or queued action remains outstanding indefinitely. Outer dispatch-return responsibility is the smaller blocker.
+
+The commit-null→inspect path is safe only with exact matching live root/factory-stage step and exclusive ownership: then non-close null is excluded. A same-coordinator wrong-root input can race close and be retired instead of becoming uncertain; that defensive TOCTOU is documented, not covered by foreign-token test28 and not accepted as general rejection handling. It falls outside valid-pair use; the selected admitted source defect is dispatch composition. Normal successful guidance-effect completion also lacks a dedicated successful focused test.
+
+All **29** actual focused methods are mapped to stimuli/assertions/source limits; preserved relevant **367**, combined **396** (Android441 minus unrelated Fuel45). Existing exact-head [run36091852259](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36091852259), job107935755273: model479 pass/0 fail; Android unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Existing CI does not cover the source-derived dispatch counterexample.
+
+Adapter product callers0; MainActivity/KNApplication/B bridge/gate/readiness refs0/0/0/0/0; production readiness/B permit issuers0/0. Factory legacy3 + dormant bridge1 =4; D146/D147 new expressions0/0. F1–F5 bounded closures preserved. App-wide once OPEN / NOT ENFORCED; SDK idle not proven; real-call authorization NO. MASTER/PHASE v1.5; version0.5.21/code50; G6-ACTIVE/G6-EXEC OPEN; planning_dispatch=false; Fuel OFF. Current S/synthetic S/physical SDK/runtime wiring are not next.
+
+### NEXT EXACT TASK
+
+**GPT-6 Sol / Medium — narrow dormant SDK-free terminal/async adapter dispatch-return settlement and uncertainty-target repair.** Retain exact live responsibility through external dispatch normal return, including synchronous child settlement/transfer followed by throw; prove sticky uncertainty and reservation blocking with deterministic fakes. Preserve coordinator source/API and existing barriers. No production integration, readiness/permit or SDK execution. Detailed minimum evidence is in D147 audit §8.
+
+All earlier NEXT EXACT TASK entries below are historical and superseded by this entry.
+
 ## Current authoritative handoff — D-146 dormant terminal/async settlement adapter, 2026-09-25
 
 Guarded starting main `ec352ea76ab43a4a980f63a09a7244203178f43a` matched. [D-146 provenance](PHASE_5_G6_D146_DORMANT_TERMINAL_ASYNC_SETTLEMENT_ADAPTER_PROVENANCE.md) identifies authoritative SDK-free adapter source/test implementation `dff78b4161da6dc2e12ccdf6a603dfbdbbd32c2a`. Initial source/test commit `c6bfbb3ffabb51a3f90b14dc691db31a1447ce17`, queued-handler one-shot correction `ea3c065b446b36b1c9533c965658b2af171e4149`, final reducer-throw fake evidence `dff78b4161da6dc2e12ccdf6a603dfbdbbd32c2a` are stage-A history. No D-143 coordinator source/API change.
