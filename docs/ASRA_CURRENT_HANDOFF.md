@@ -1,5 +1,19 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-175 dormant first-start association-only helper, 2026-09-26 KST
+
+**Implementation PASS bounded — dormant helper implemented YES.** [D175 provenance](PHASE_5_G6_D175_DORMANT_GUIDANCE_FIRST_START_ASSOCIATION_HELPER_PROVENANCE.md) records exact source/test ancestry `18ce9c1d7febb1bc462e260cbf5a33071352aecd → 83ca9503ce6b35fc5845b313b81a98d249a33715 → aec8940dd4016cb304622021f63997c329cb7df0`. Only new `LegacyGuidanceFirstStartAssociation.kt` and `LegacyGuidanceFirstStartAssociationTest.kt` were added; C/E/H/O, MainActivity/KNApplication, adapter/coordinator/B, workflow/model/version sources were unchanged.
+
+The stateless object fixes one C Attempt/Identity and E by reservation, claims E first, balances exact O event begin/end, freezes copied app-side reads outside C/E/H/O, rechecks original H/O/claim/root and view/lineage/guidance app evidence, binds H→O deterministically, immediately records E association receipt on true, then C START and E history commit. It returns only bounded diagnostics/history status, no delivery grant. H false and D173 MAX-2 retire the exact claim and withhold C/E history; MAX-3 succeeds. Forwarding/UI/audio/root/B operations0. Same-lane D167/D172 integration precondition remains; product lane/proxy/HostIngress not implemented.
+
+New fake test methods15; O24/H42/C46/E36 unchanged; Android @Test611, relevant566, unrelated Fuel45. Actual C/E/H/O composition, claim-first refusal/reentry/concurrent arbitration, read/freshness failure, H and MAX-2/MAX-3 boundaries, monitor checks and artificial post-receipt C/E historical bracket are covered. Actual Kakao callback, Activity lifecycle, production serialization, SDK idle and presentation are unproven. No standalone local Gradle run. Exact final-head [run36216949428](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36216949428)/job108334687503: checkout exact `aec8940dd4016cb304622021f63997c329cb7df0`; Model contracts 479/479 PASS, 0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL — storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**.
+
+Fresh tree: C/E/helper product callers0/0/0; MainActivity/KNApplication helper/epoch refs0; actual six-interface proxy0, HostIngress0; Activity setters6; INIT1/NEW_DESTINATION1/direct starts0/0; legacy factories3+dormant B1=4. Canonical production UNKNOWN_BASELINE; product no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50; MASTER/PHASE unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D175 DORMANT GUIDANCE FIRST-START ASSOCIATION-ONLY HELPER DESIGN / EVIDENCE AUDIT ONLY.** Selected, not started. No production activation.
+
+All following entries are historical. This D175 section controls current implementation status and next task.
+
 ## Current authoritative handoff — D-174 post-D173 first-start counter-exhaustion repair audit, 2026-09-26 KST
 
 **Verdict A — D172 false-success repaired YES; concrete residual D173 defect NO within the accepted association contract.** [D174 audit](PHASE_5_G6_POST_D173_OBSERVATION_FIRST_START_COUNTER_EXHAUSTION_REPAIR_AUDIT.md) independently verifies guarded main `b7e124c997c8febf328e33d55a8c50e39b3d950e`, implementation `b103882f1524b79dd414c2a2ac018a5ac0f83c42`, parent `4c99f35be71824d9f9dd788621a4e5693dbb5a93`, exact three-file implementation and four-doc closeout. H/C/E and other production source blobs are unchanged.
