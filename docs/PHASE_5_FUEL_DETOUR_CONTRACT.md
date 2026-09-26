@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-185 post-D184 SDK init settlement core audit, 2026-09-26 KST
+
+**Verdict A — concrete residual D184 settlement core defect NO within D183's bounded API-result/exclusive-custody contract.** [D185 audit](PHASE_5_G6_POST_D184_DORMANT_SDK_INIT_SETTLEMENT_CORE_AUDIT.md) independently verifies `28e071824901d473a61cb8ea9ce65632b605f980 → 5d8411bc6f87670ee4f02a4096158e87e7658680 → ef340ac83be94d49c949f34660614f951713cea2`: implementation exactly two new Kotlin files, closeout exactly four docs, all other blobs unchanged. Five bounded fields; pre-return staging; return/callback no-loss; throw uncertainty; precommit conflict; exact commit under settlement→holder locks; terminal refusal/no fallback; diagnostic-only postcommit contradiction. Duplicate settlements on one R cannot double-publish: holder permits only one accepted result, losers become HOLDER_REFUSED; exclusive custody still requires trusted future placement.
+
+All27 test methods map to D183 T1–T30 by actual stimulus/assertions. Two-worker races account attempts/completions, propagate failures and join workers; neither proves both lock orders in one run. Foreign/fabricated R tests directly cover success only; other targets, duplicate-settlement misuse, independent holder visibility and selected late/exception schedules have explicit source-only proofs. No blanket dynamic-coverage claim. Fresh counts: settlement27/holder16/helper18/O24/H42/C46/E36, C/E82; Android657/relevant612/unrelated Fuel45. No D185 test/build/CI rerun or local focused run.
+
+Independently read D184 exact-head run36243745939/job108408962933 and log: checkout `5d8411bc6f87670ee4f02a4096158e87e7658680`; model479/479 PASS0FAIL; full Android unit/debug PASS; artifact storage-quota FAIL; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+D182 §5 is closed as audited dormant support; §8 live activation restrictions remain. Holder product caller/instance0/0; settlement caller0; MainActivity/KNApplication holder+settlement refs0; C/E/F callers0/0/0; HostIngress/proxy0/0; callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. No physical/vendor/host safety or production wiring claim.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — DORMANT PROCESS SDK INIT MEDIATION SUPPORT DESIGN / EVIDENCE AUDIT ONLY.** Narrow fixed-holder admission/fast-path, exclusive settlement custody, external-call and no-entry/catch composition contract plus fake matrix; unchanged D183 reducer, no live MainActivity/KNApplication wiring, active-attachment reinit or broad replanning. Selected, not started. STOP.
+
+All following entries are historical. This D185 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-184 dormant SDK init invocation settlement core, 2026-09-26 KST
 
 **Implementation PASS bounded.** [D184 provenance](PHASE_5_G6_D184_DORMANT_SDK_INIT_SETTLEMENT_CORE_PROVENANCE.md) pins exact implementation `5d8411bc6f87670ee4f02a4096158e87e7658680`, parent D183 `28e071824901d473a61cb8ea9ce65632b605f980`. Tree/content inspection verifies exactly two new Kotlin files, `LegacySdkInitInvocationSettlement.kt` and its test; holder and every existing source/test blob unchanged. D183 contract implemented: fixed holder/R, INVOKING candidate staging, one normal-return commit, throw uncertainty, no-return/no-callback waiting, pre-return conflict uncertainty, settlement→holder lock edge with no unlocked commit gap, terminal refusal and bounded diagnostic-only late events. No product caller/wiring.
