@@ -350,6 +350,37 @@ class LegacyGuidanceFirstStartAssociationTest {
         f.balanced()
     }
 
+    @Test fun artificialPostReceiptLossAllowsHistoryButDeniesDelivery() {
+        // Core bracket only: the production helper has no callback seam between bind and receipt.
+        for (kind in listOf("HOST", "VIEW", "CLAIM", "LINEAGE", "END", "REVOKE")) {
+            val f = Fixture(); f.enter()
+            val start = requireNotNull(f.epoch.claimFirstStart())
+            f.owner.beginLiveEvent("GUIDANCE_START_ENTRY")
+            try {
+                val bound = f.process.bind(f.generation, f.claim, f.root, f.host, f.owner) { exact, number ->
+                    exact === f.owner && f.owner.isCurrentPendingLaunch(number, f.trip) &&
+                        f.owner.onGuidanceStarted(f.trip, v(goal), v(emptyList()), config())
+                }
+                assertEquals(H.Result.Applied(true), bound)
+                assertTrue(f.epoch.recordAssociationSucceeded(start))
+                when (kind) {
+                    "HOST" -> assertTrue(f.epoch.lose(E.Loss.HOST))
+                    "VIEW" -> assertTrue(f.epoch.lose(E.Loss.VIEW))
+                    "CLAIM" -> assertTrue(f.epoch.lose(E.Loss.CLAIM))
+                    "LINEAGE" -> assertTrue(f.epoch.lose(E.Loss.LINEAGE))
+                    "END" -> assertNotNull(f.epoch.claimEnd())
+                    "REVOKE" -> assertTrue(f.epoch.revoke())
+                }
+                assertTrue(f.realm.observe(f.attempt, f.identity, C.Event.START_OBSERVED))
+                assertTrue(f.epoch.commitStartHistory(start, true))
+                assertEquals(E.Start.COMMITTED, f.epoch.inspect().start)
+                assertNotEquals(E.Presentation.ACTIVE, f.epoch.inspect().presentation)
+                assertNull(f.epoch.claimDelivery())
+            } finally { f.owner.endLiveEvent() }
+            f.balanced()
+        }
+    }
+
     @Test fun bindingAndOutcomeCarryOnlyBoundedCoreOrDiagnosticState() {
         val f = Fixture(); f.enter()
         assertEquals(Helper.Code.HISTORY_COMMITTED, f.associate().code)
