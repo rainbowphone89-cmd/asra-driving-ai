@@ -1,5 +1,21 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-179 weak exact-A HostIngress boundary audit, 2026-09-26
+
+**Verdict B — concrete HostIngress prerequisite blocker YES.** [D179 audit](PHASE_5_G6_D179_WEAK_EXACT_A_HOSTINGRESS_BOUNDARY_DESIGN_AUDIT.md) refines D167: select a standalone attachment-scoped endpoint strongly owned by original A, with one clearable exact raw capsule; SDK proxy holds one weak endpoint reference plus permanent detach, never A/O/view/guidance/trip/closures. H remains H/claim authority, not HostIngress. Family-specific synchronous ingress, main-Looper identity gate, exact guidance/trip, private Original/freshness/read composition, irreversible detach, no retarget and fresh checks after external seams are defined. HISTORY_COMMITTED grants no presentation.
+
+Earliest blocker: no production process-owned exact SDK-lineage/init-request holder. MainActivity sdkInitialized Boolean and C SDK_LINEAGE marker cannot authenticate an init interval; overlapping/out-of-order init and stale Activity completion are source-permitted. D166's already-selected process-owned holder must precede truthful attachment assembly. Future pairing is final route-success after exact guidance resolution and before six-slot install; exact app-owned view-attachment token is also required because placeholder/removal can leave naviView pointing to the old view. These are future contracts, not product enforcement.
+
+Verified input main `acfe22b91cb6cb2051f1afabe46f9875af959acc` and ancestry `a583ca3 → 75818e6 → acfe22b`; D178 exactly four docs. Fresh 35-main/28-test-source scan: C/E/helper product callers0/0/0; HostIngress/proxy0/0; MainActivity/KNApplication helper/epoch refs0; raw callback families17; setters6; INIT1/NEW1; direct starts0/0; factories3+1=4. Helper18; O24/H42/C46/E36; C/E82; Android614; relevant569; unrelated Fuel45. Twenty-seven future fake case groups are specified, not implemented or run. No D179 source/test changes, tests/build/CI reruns or SDK execution.
+
+Inherited exact D177 implementation `a583ca319b9f2cc18ab549258ed534bb026fb1f5`, run36234899913/job108384778570: model479/479 PASS 0 FAIL, full unit PASS, debug PASS, artifact storage-quota FAIL, overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No new focused/CI evidence.
+
+Canonical production UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. MASTER/PHASE/DECISIONS and historical D167/D172/D175–D178 evidence unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — DORMANT PROCESS-OWNED SDK-LINEAGE IDENTITY / INIT-REQUEST HOLDER IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY.** Implement only the SDK/Android-free constant-size holder and fakes specified in D179 §2; no HostIngress/proxy, production wiring, init execution, clean issuer or C/E/H/O/helper redesign. Selected, not started. STOP.
+
+All following entries are historical. This D179 section controls the current verdict and next task.
+
 ## Current authoritative handoff — D-178 post-D177 monitor-entry repair audit, 2026-09-26 KST
 
 **Verdict A — D176 inherited-O defect repaired YES; concrete residual D177 defect NO within the accepted dormant contract.** [D178 audit](PHASE_5_G6_POST_D177_FIRST_START_HELPER_INHERITED_O_MONITOR_REJECTION_AUDIT.md) independently verifies `f8a1a29456dc2f24483a03c1498d6859a1475ad9 → a583ca319b9f2cc18ab549258ed534bb026fb1f5 → 75818e6ce54b28da31dd93597bd9a5789aa89dec`: two-file implementation, four-doc closeout, all other source blobs unchanged. S64 checks the invoking thread's exact original O monitor before E claim/core locks/callbacks. ENTRY_MONITOR_REFUSED does not consume/reject E or grant history/delivery.
