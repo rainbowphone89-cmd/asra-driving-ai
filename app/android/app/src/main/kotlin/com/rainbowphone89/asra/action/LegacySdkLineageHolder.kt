@@ -26,6 +26,16 @@ internal class LegacySdkLineageHolder {
         }
     }
 
+    /**
+     * One ordinary decision. These wrappers carry exact tokens but grant no authority by
+     * themselves; a current snapshot must still be checked at the point of use.
+     */
+    sealed class EnsureResult private constructor() {
+        class Current internal constructor(val lineage: Lineage) : EnsureResult()
+        class Admitted internal constructor(val request: InitRequest) : EnsureResult()
+        object Blocked : EnsureResult()
+    }
+
     enum class RequestPhase { NONE, PENDING, UNCERTAIN }
 
     data class Diagnostic(val requestPhase: RequestPhase, val lineageAvailable: Boolean)
@@ -46,6 +56,24 @@ internal class LegacySdkLineageHolder {
             InitRequest.issue(this).also {
                 outstanding = it
                 requestPhase = RequestPhase.PENDING
+            }
+        }
+    }
+
+    /**
+     * Selects an existing lineage or admits a first/retry request in one holder-lock decision.
+     * Unlike explicit invalidating [admitInit], this operation never clears a healthy lineage.
+     */
+    internal fun ensureLineageOrAdmit(): EnsureResult = synchronized(lock) {
+        if (outstanding != null) EnsureResult.Blocked
+        else {
+            val existing = current
+            if (existing != null) EnsureResult.Current(existing)
+            else {
+                val request = InitRequest.issue(this)
+                outstanding = request
+                requestPhase = RequestPhase.PENDING
+                EnsureResult.Admitted(request)
             }
         }
     }
