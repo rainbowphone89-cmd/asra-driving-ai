@@ -110,6 +110,65 @@ class LegacyGuidanceFirstStartAssociationTest {
         fun rejected() { assertEquals(E.Start.REJECTED, epoch.inspect().start); assertFalse(cStart()); balanced() }
     }
 
+
+    @Test fun inheritedExactOMonitorRefusesBeforeClaimWithoutChangingOriginalState() {
+        val f = Fixture(); f.enter()
+        synchronized(f.owner) {
+            assertTrue(Thread.holdsLock(f.owner))
+            assertEquals(Helper.Code.ENTRY_MONITOR_REFUSED, f.associate().code)
+            assertEquals(0, f.reads)
+            assertEquals(0, f.freshness)
+            assertEquals(E.Start.UNCLAIMED, f.epoch.inspect().start)
+            assertFalse(f.cStart())
+            assertEquals(H.Effect.CURRENT, f.hEffect())
+            assertTrue(f.owner.isCurrentPendingLaunch(f.claim.launchGeneration, f.trip))
+            f.balanced()
+        }
+        assertEquals(E.Start.UNCLAIMED, f.epoch.inspect().start)
+        assertEquals(H.Effect.CURRENT, f.hEffect())
+        assertTrue(f.owner.isCurrentPendingLaunch(f.claim.launchGeneration, f.trip))
+        f.balanced()
+    }
+
+    @Test fun actualCaptureDoubleCallbackRefusesBothInheritedMonitorEntries() {
+        val f = Fixture(); f.enter()
+        var entryAttempts = 0
+        val refusals = mutableListOf<Helper.Code>()
+        // capture's two SDK-read callbacks run under its actual @Synchronized O monitor.
+        f.owner.capture {
+            entryAttempts++
+            assertTrue(Thread.holdsLock(f.owner))
+            refusals += f.associate().code
+            f.sdk()
+        }
+        assertEquals(2, entryAttempts)
+        assertEquals(listOf(Helper.Code.ENTRY_MONITOR_REFUSED,
+            Helper.Code.ENTRY_MONITOR_REFUSED), refusals)
+        assertEquals(0, f.reads)
+        assertEquals(0, f.freshness)
+        assertEquals(E.Start.UNCLAIMED, f.epoch.inspect().start)
+        assertFalse(f.cStart())
+        assertEquals(H.Effect.CURRENT, f.hEffect())
+        assertTrue(f.owner.isCurrentPendingLaunch(f.claim.launchGeneration, f.trip))
+        f.balanced()
+        // The capture result/status is not helper association authority.
+    }
+
+    @Test fun inheritedMonitorRefusalAllowsSameExactFixtureOutsideMonitor() {
+        val f = Fixture(); f.enter()
+        synchronized(f.owner) {
+            assertEquals(Helper.Code.ENTRY_MONITOR_REFUSED, f.associate().code)
+        }
+        assertFalse(Thread.holdsLock(f.owner))
+        assertEquals(E.Start.UNCLAIMED, f.epoch.inspect().start)
+        assertEquals(Helper.Code.HISTORY_COMMITTED, f.associate().code)
+        assertEquals(1, f.reads)
+        assertEquals(2, f.freshness)
+        assertTrue(f.cStart())
+        assertEquals(E.Start.COMMITTED, f.epoch.inspect().start)
+        f.balanced()
+    }
+
     @Test fun claimBeforeBeginAndReadForPreparedAndUnarmed() {
         for (mode in 0..2) {
             val f = Fixture()

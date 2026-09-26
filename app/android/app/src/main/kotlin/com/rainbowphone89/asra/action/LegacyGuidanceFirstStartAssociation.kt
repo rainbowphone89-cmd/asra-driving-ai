@@ -35,7 +35,7 @@ internal object LegacyGuidanceFirstStartAssociation {
     )
 
     enum class Code {
-        CLAIM_REFUSED, REQUIRED_READ_FAILED, FRESHNESS_REFUSED, HOST_REFUSED,
+        ENTRY_MONITOR_REFUSED, CLAIM_REFUSED, REQUIRED_READ_FAILED, FRESHNESS_REFUSED, HOST_REFUSED,
         ASSOCIATION_FALSE, MUTATION_FAILED, RECEIPT_REFUSED, OBSERVE_FAILED,
         HISTORY_COMMIT_FAILED, HISTORY_COMMITTED,
     }
@@ -60,6 +60,8 @@ internal object LegacyGuidanceFirstStartAssociation {
     fun associate(binding: Binding, original: Original,
                   readObservation: () -> ActiveGuidanceSdkObservation,
                   readAppFreshness: (Original) -> Boolean): Outcome {
+        // Reject a caller's inherited exact O monitor before any core lock or StartClaim.
+        if (Thread.holdsLock(original.owner)) return Outcome.of(Code.ENTRY_MONITOR_REFUSED)
         val epoch = binding.epoch
         val startClaim = epoch.claimFirstStart() ?: return Outcome.of(Code.CLAIM_REFUSED)
 
