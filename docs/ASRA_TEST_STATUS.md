@@ -1,5 +1,19 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-178 post-D177 monitor-entry repair audit, 2026-09-26 KST
+
+**Verdict A — D176 inherited-O defect repaired YES; concrete residual D177 defect NO within the accepted dormant contract.** [D178 audit](PHASE_5_G6_POST_D177_FIRST_START_HELPER_INHERITED_O_MONITOR_REJECTION_AUDIT.md) independently verifies `f8a1a29456dc2f24483a03c1498d6859a1475ad9 → a583ca319b9f2cc18ab549258ed534bb026fb1f5 → 75818e6ce54b28da31dd93597bd9a5789aa89dec`: two-file implementation, four-doc closeout, all other source blobs unchanged. S64 checks the invoking thread's exact original O monitor before E claim/core locks/callbacks. ENTRY_MONITOR_REFUSED does not consume/reject E or grant history/delivery.
+
+Direct synchronized(O) and actual O.capture double reentry refuse with callbacks0, E UNCLAIMED, C START false, H CURRENT and exact O pending intact. Same fixture later commits normally outside O. Event0 follows source early return plus state evidence, not direct begin/end counters. Capture itself still performs local diagnostic work; whole O state untouched is not claimed. The exact-O guard does not replace the no-inherited-private-C/E/H or serialized-lane premises. Prior15 helper tests are textually preserved; no new deadlock experiment or D178 test/build/CI run occurred.
+
+Fresh source counts: helper18; O24/H42/C46/E36; C/E82; Android614, relevant569, unrelated Fuel45. Independently verified exact implementation `a583ca319b9f2cc18ab549258ed534bb026fb1f5`, [run36234899913](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36234899913)/job108384778570: checkout exact, model479/479 PASS 0 FAIL, full unit PASS, debug PASS, artifact storage quota FAIL, overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No separate focused run.
+
+Fresh product scan: C/E/helper callers0/0/0; MainActivity/KNApplication helper/epoch refs0; proxy/HostIngress0/0; setters6, INIT1/NEW1, direct starts0/0, factories3+1=4. Canonical production UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. MASTER/PHASE unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — WEAK EXACT-A HOSTINGRESS BOUNDARY DESIGN / EVIDENCE AUDIT ONLY.** D167 weak-endpoint ownership and D172 trusted Original assembly remain unimplemented; define the narrow endpoint resolution/lifetime/evidence boundary before its implementation or proxy/product wiring. Selected, not started. STOP.
+
+All following entries are historical. This D178 section controls the current verdict and next task.
+
 ## Current authoritative handoff — D-177 inherited-O-monitor entry rejection repair, 2026-09-26 KST
 
 **Repair PASS bounded — D176 inherited-O defect repaired YES.** [D177 provenance](PHASE_5_G6_D177_FIRST_START_HELPER_INHERITED_O_MONITOR_REJECTION_REPAIR_PROVENANCE.md) records exact implementation `a583ca319b9f2cc18ab549258ed534bb026fb1f5`, parent D176 `f8a1a29456dc2f24483a03c1498d6859a1475ad9`, and exactly two source/test changes. Helper associate now checks `Thread.holdsLock(original.owner)` before binding access/E claim/C/E/H/O locks/callbacks and returns bounded ENTRY_MONITOR_REFUSED without consuming or rejecting E. Normal outside-monitor ordering remains. Three new deterministic fakes prove direct synchronized(O) refusal with E UNCLAIMED/C false/H CURRENT/O pending intact, two refusals inside actual synchronized O.capture callback, and successful HISTORY_COMMITTED on the same fixture afterward. Prior15 tests retained; helper18, Android @Test614, relevant569, unrelated Fuel45.
