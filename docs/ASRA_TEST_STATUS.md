@@ -1,5 +1,23 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-174 post-D173 first-start counter-exhaustion repair audit, 2026-09-26 KST
+
+**Verdict A — D172 false-success repaired YES; concrete residual D173 defect NO within the accepted association contract.** [D174 audit](PHASE_5_G6_POST_D173_OBSERVATION_FIRST_START_COUNTER_EXHAUSTION_REPAIR_AUDIT.md) independently verifies guarded main `b7e124c997c8febf328e33d55a8c50e39b3d950e`, implementation `b103882f1524b79dd414c2a2ac018a5ac0f83c42`, parent `4c99f35be71824d9f9dd788621a4e5693dbb5a93`, exact three-file implementation and four-doc closeout. H/C/E and other production source blobs are unchanged.
+
+Final five-condition predicate is sufficient YES: matching success satisfies all; final invalidate exhaustion clears bound/start evidence and sets the absorbing latch before return. routeBindingOpen and other omitted fields require no extra Boolean guard on this control flow. Entry live-event, guidance, final observation and already-terminal paths cannot report success. This is a return-time association fact, not a future lease or presentation grant.
+
+Three actual O boundary tests cover MAX-3 true/BOUND, MAX-2 false/LOST with cleared authority and future lease denial, and terminal-entry false. All balance begin/end. Actual H/O composition gives Applied(false)→exact CLAIM_RETIRED and Applied(true)→exact CURRENT. H retireOnFalse, failLiveCounters, normal matching/mismatch and lock graph are preserved. No E/C receipt/history or helper wiring is added. Source proof and private-state test limits are distinguished in the audit.
+
+Fresh34-main/27-test-source inventory: O24, H42, new5; C46/E36/focused82 unchanged; Android @Test596, relevant551, unrelated Fuel45. Existing exact-head run36212873831/job108322918597 independently checked: Model479/479 PASS,0 FAIL; full Android unit PASS; debug build PASS; artifact upload FAIL—storage quota; overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No separate focused/relevant-only run or D174 test/build/CI rerun.
+
+C/E product callers0; helper class/callers0; MainActivity/KNApplication/H/O/adapter/coordinator/B epoch/helper wiring0. Activity setters6; INIT1/NEW1/direct starts0/0; factories legacy3+B1=4. Canonical production UNKNOWN_BASELINE; product no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50; MASTER/PHASE unchanged.
+
+D172's stateless association-only helper design is now implementable as dormant code under D167's serialized lane and detached-read contracts. Preserve private StartClaim custody, outside-lock reads, exact post-read H/claim/O/V/L checks, immediate true→receipt segment, fixed C history and finally original O end. Forwarding always0; no current product serialization is claimed.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — DORMANT GUIDANCE FIRST-START ASSOCIATION-ONLY ORCHESTRATION HELPER IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY.** Selected, not started. No proxy/HostIngress/product wiring or real-call authorization.
+
+All following entries are historical. This D174 section controls the current verdict and next task.
+
 ## Current authoritative handoff — D-173 first-start counter-exhaustion false-success repair, 2026-09-26 KST
 
 **Repair PASS bounded — D172 concrete false-success defect repaired YES.** [D173 provenance](PHASE_5_G6_D173_OBSERVATION_FIRST_START_COUNTER_EXHAUSTION_FALSE_SUCCESS_REPAIR_PROVENANCE.md) records implementation `b103882f1524b79dd414c2a2ac018a5ac0f83c42`, parent `4c99f35be71824d9f9dd788621a4e5693dbb5a93` and exact three-file source/test scope. O.onGuidanceStarted now checks at final return that liveCounterExhausted=false, continuity BOUND, startObserved=true, boundGuidance nonnull and pendingLaunch null. Final invalidate cannot clear the association and still report true. failLiveCounters and ordinary association semantics remain unchanged.
