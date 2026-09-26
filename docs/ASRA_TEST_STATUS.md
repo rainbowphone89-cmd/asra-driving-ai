@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-180 dormant process SDK-lineage holder, 2026-09-26 KST
+
+**Implementation PASS bounded.** [D180 provenance](PHASE_5_G6_D180_DORMANT_PROCESS_SDK_LINEAGE_HOLDER_PROVENANCE.md) pins exact implementation `2edfb2e10464d7c47aff025b0ddd290fd89c985e`, parent D179 `96b12000f4c16fa0c3aed13ab97b2a1797eefbb5`, and exactly two new source/test files. `LegacySdkLineageHolder` is a dormant SDK/Android-free process-realm type with opaque exact InitRequest/Lineage identities. Admission immediately invalidates old lineage, one PENDING request excludes overlaps, exact success publishes a fresh token, confirmed finished failure permits retry, and UNCERTAIN blocks permanently. Foreign/stale/duplicate tokens do not mutate current state; a held lineage snapshot needs fresh exact recheck. Constant-size private synchronized state; no recovery/reset, production singleton or external/core calls.
+
+New deterministic holder tests16 include a two-thread one-winner admission schedule. No local Gradle/SDK, hence no local focused/relevant test result. Exact SHA [run36239031049](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36239031049)/job108395976438: model479/479 PASS 0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL due storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No quota rerun.
+
+Fresh holder16, helper18, O24/H42/C46/E36 (C/E82), Android @Test630, relevant585, unrelated Fuel45. Product C/E/helper/holder callers0/0/0/0; HostIngress/proxy0/0; MainActivity/KNApplication lineage/helper/epoch refs0; raw callback families17; direct setters6; INIT1/NEW1; direct starts0/0; factories legacy3+dormant B1=4. Canonical production UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. D179 and all earlier audit evidence, MASTER/PHASE/DECISIONS unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D180 DORMANT PROCESS SDK-LINEAGE HOLDER DESIGN / EVIDENCE AUDIT ONLY.** Selected, not started. STOP.
+
+All following entries are historical. This D180 section controls current status and next task.
+
 ## Current authoritative handoff — D-179 weak exact-A HostIngress boundary audit, 2026-09-26
 
 **Verdict B — concrete HostIngress prerequisite blocker YES.** [D179 audit](PHASE_5_G6_D179_WEAK_EXACT_A_HOSTINGRESS_BOUNDARY_DESIGN_AUDIT.md) refines D167: select a standalone attachment-scoped endpoint strongly owned by original A, with one clearable exact raw capsule; SDK proxy holds one weak endpoint reference plus permanent detach, never A/O/view/guidance/trip/closures. H remains H/claim authority, not HostIngress. Family-specific synchronous ingress, main-Looper identity gate, exact guidance/trip, private Original/freshness/read composition, irreversible detach, no retarget and fresh checks after external seams are defined. HISTORY_COMMITTED grants no presentation.
