@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-189 post-D188 atomic holder API audit, 2026-09-27 KST
+
+**Verdict A — concrete residual D188 defect NO within D187's bounded contract.** [D189 audit](PHASE_5_G6_POST_D188_ATOMIC_SDK_LINEAGE_CURRENT_OR_ADMIT_HOLDER_API_AUDIT.md) independently verifies `cd55baf61e427766d89e4d35cbd34c57d88378ee → b6d89545596d9cdde515deaa6416dfa695049f7a → 0ebf4489ea7b6f1e1226f1f757ebb5706b6999eb`: implementation exactly holder/source test2, closeout exactly docs4, all other blobs unchanged. Original holder text and16 test bodies preserved. One existing lock, outstanding-first, exact Current/Admitted and payload-free Blocked; no healthy invalidation, fallback, new state/lock or recovery surface. D186 atomic prerequisite is implementation+audit closed.
+
+Success race yields only Blocked or Current(exact L); failure and uncertainty outcomes match final state; two fresh decisions admit once without intervening completion; healthy decisions preserve L; legacy invalidation remains valid. Eleven new tests and T1–T32 mapping inspected. New harness accounts attempts/completions/results/failures and timeouts; old D181 harness remains historical. Uncontrolled race does not prove both orders; deterministic latch orders plus source proof do.
+
+Fresh counts holder27/settlement27/helper18/O24/H42/C46/E36, C/E82; Android668/relevant623/unrelated Fuel45. Independently verified D188 exact-head run36257096548/job108445830491: model479/479 PASS0FAIL; full unit/debug PASS; artifact quota FAIL; overall FAILURE. No local focused run; D189 added0/runs0. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+Fresh product scan: holder/atomic API exist; product caller/holder instance0/0; settlement caller0; mediation support0/0; MainActivity/KNApplication refs0; C/E/F callers0/0/0; HostIngress/proxy0/0; callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — DORMANT PROCESS SDK INIT MEDIATION SUPPORT DESIGN / EVIDENCE AUDIT ONLY.** Resume deferred D186 §5 onward with audited atomic holder API; no production wiring or support implementation. Selected, not started. STOP.
+
+All following entries are historical. This D189 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-188 atomic current-or-admit holder API implementation, 2026-09-27 KST
 
 **Implementation PASS bounded.** [D188 provenance](PHASE_5_G6_D188_ATOMIC_SDK_LINEAGE_CURRENT_OR_ADMIT_HOLDER_API_PROVENANCE.md) records exact implementation `b6d89545596d9cdde515deaa6416dfa695049f7a` from D187 input `cd55baf61e427766d89e4d35cbd34c57d88378ee`: only LegacySdkLineageHolder.kt and its test changed. `internal ensureLineageOrAdmit()` and nested sealed Current(exact L)/Admitted(exact R)/Blocked use the existing lock, outstanding-first, with zero healthy mutation. Existing admitInit and completion semantics unchanged. Eleven additive holder tests cover deterministic orders, actual races, two fresh/healthy decisions, legacy invalidation and old composite. Holder27; Android668/relevant623/unrelated Fuel45; settlement27/helper18/O24/H42/C46/E36 unchanged.
