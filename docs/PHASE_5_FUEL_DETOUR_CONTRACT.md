@@ -1,5 +1,21 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-183 SDK init invocation/completion settlement design, 2026-09-26 KST
+
+**Verdict A — concrete remaining settlement-design blocker NO within the bounded API-result contract.** [D183 audit](PHASE_5_G6_D183_SDK_INIT_INVOCATION_COMPLETION_SETTLEMENT_DESIGN_AUDIT.md) closes D182 §5 with future `action/LegacySdkInitInvocationSettlement.kt`: one fixed holder/exact admitted R, one private monitor, six phases and four candidates, no SDK/Android/host/function dependency. D181 Verdict A and D180 holder semantics remain unchanged. Fresh ancestry/tree verification pins input main `0a93da33475b8b8554dd821d68a533da201e85bc` and confirms D182 changed exactly four docs.
+
+Before return, SUCCESS/FAILURE only stage; same-kind duplicates are idempotent, opposite candidates become CONFLICT. Normal return plus one candidate commits once; return without callback stays pending. Throw while unsettled or return with conflict commits UNCERTAIN. Selected lock order is settlement→holder through the complete decision/commit segment; holder has no reverse callback/lock path. Null/false commit becomes terminal HOLDER_REFUSED without retry, replacement or invented holder state. Exclusive one-settlement custody per invocation is a trusted placement precondition.
+
+Postcommit same result is inert duplicate; opposite result is diagnostic-only contradiction with no holder mutation, rollback, retry/reset or persistent authority latch. L records the accepted normal-return/API-result history, not physical vendor safety. No settlement link alongside L is required under this explicit bound; fresh holder.matchesCurrent plus independent H/V/C/E gates remain necessary. Exactly-once/thread/physical drain remain UNKNOWN; no new vendor research or execution.
+
+Fresh state unchanged: holder product caller/instance0/0; settlement class/caller0/0; MainActivity/KNApplication holder+settlement refs0; C/E/F callers0/0/0; HostIngress/proxy0/0; callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Android630/relevant585/Fuel45; holder16/helper18/O24/H42/C46/E36. D183 adds/runs no tests/build/CI. Inherited D180 exact `2edfb2e10464d7c47aff025b0ddd290fd89c985e`, run36239031049/job108395976438: model479/479 PASS0FAIL, full unit/debug PASS, artifact quota FAIL, workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. D182 product activation gates remain; this is design closure only. Nineteen schedule rows and thirty future fake groups are documented, not executed tests or predicted @Test counts.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — DORMANT SDK INIT INVOCATION/COMPLETION SETTLEMENT CORE IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY.** New dormant class/test only; unchanged holder and no production wiring. Selected, not started. STOP.
+
+All following entries are historical. This D183 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-182 init-site mediation placement audit, 2026-09-26
 
 **Verdict B — concrete init-site composition prerequisite YES; new D180 holder defect NO.** [D182 audit](PHASE_5_G6_D182_PROCESS_SDK_LINEAGE_INIT_SITE_MEDIATION_PLACEMENT_AUDIT.md) verifies input main `7fbc8987c83dfacd7cf48d6c35af7cf8765445f9`, full D179→D180 implementation→closeout→D181 ancestry and exact tree scopes. Select future KNApplication private final instance holder, constructed before install, with fixed internal typed getter and no replacement/reset. Activity-owned construction is invalid. Install/Boolean/vendor enum never issue lineage.
