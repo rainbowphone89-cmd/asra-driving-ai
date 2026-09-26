@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-176 post-D175 association helper audit, 2026-09-26
+
+**Verdict B — concrete residual D175 helper defect YES.** [D176 audit](PHASE_5_G6_POST_D175_DORMANT_GUIDANCE_FIRST_START_ASSOCIATION_HELPER_AUDIT.md) independently verifies main `d9f2115d042ab7ea678632c9c625e0bbaba5a2cf`, ancestry `18ce9c1 → 83ca950 → aec8940 → d9f2115` and exact source/test/docs scope. D172 explicitly requires refusing an inherited original O monitor at entry. D175 has no such guard: calling under synchronized(original.owner), including O.capture reentry, can consume E's claim, acquire C/E/H under O and run freshness/read callbacks while O remains held. This is a concrete source-derived lock/read-boundary defect; no deadlock/SDK experiment was run. Existing normal-entry reflection tests do not cover it.
+
+Fixed Binding/private claim, required reads and scalar/list detachment, same-lane bind→receipt→C history, false/throw refusal and post-receipt historical semantics remain bounded as detailed in the audit. Begin-counter exhaustion can still reach a read but cannot establish history; early rejection may retain H CURRENT without E delivery authority. D173 repair remains intact. D175's unconditional outside-monitor claims are qualified by this audit; its original provenance remains historical.
+
+Helper15; O24/H42/C46/E36; C/E82; Android611, relevant566, unrelated Fuel45 unchanged. Exact implementation `aec8940dd4016cb304622021f63997c329cb7df0`, run36216949428/job108334687503 independently checked: model479/479 PASS, unit PASS, debug PASS, artifact FAIL storage quota, overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No D176 CI/test/build execution; source-only defensive gaps and all15 fake tests are qualified in the audit.
+
+Fresh C/E/helper product callers0/0/0; MainActivity/KNApplication helper/epoch refs0; proxy/HostIngress0; setters6; INIT1/NEW1; direct starts0/0; factories3+1=4. Canonical production UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. Source/test, MASTER/PHASE and historical evidence unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — DORMANT FIRST-START HELPER INHERITED-O-MONITOR ENTRY REJECTION REPAIR + DETERMINISTIC FAKE TESTS ONLY.** Guard before E claim/core locks/callbacks; fake synchronized(O)/O.capture refusal and normal control. Selected, not started. Documentation-only audit complete; STOP.
+
+All following entries are historical. This D176 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-175 dormant first-start association-only helper, 2026-09-26 KST
 
 **Implementation PASS bounded — dormant helper implemented YES.** [D175 provenance](PHASE_5_G6_D175_DORMANT_GUIDANCE_FIRST_START_ASSOCIATION_HELPER_PROVENANCE.md) records exact source/test ancestry `18ce9c1d7febb1bc462e260cbf5a33071352aecd → 83ca9503ce6b35fc5845b313b81a98d249a33715 → aec8940dd4016cb304622021f63997c329cb7df0`. Only new `LegacyGuidanceFirstStartAssociation.kt` and `LegacyGuidanceFirstStartAssociationTest.kt` were added; C/E/H/O, MainActivity/KNApplication, adapter/coordinator/B, workflow/model/version sources were unchanged.
