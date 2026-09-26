@@ -1,5 +1,21 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-190 dormant process SDK init mediation support design audit, 2026-09-27 KST
+
+**Verdict A — concrete mediation-support blocker NO within trusted private-R custody.** [D190 audit](PHASE_5_G6_D190_DORMANT_PROCESS_SDK_INIT_MEDIATION_SUPPORT_DESIGN_AUDIT.md) verifies input main `20e730ff250318f48a137195585a505d53ffd5a2`, D187→D188 implementation→closeout→D189 ancestry and D189's exact four-doc delta. Completes D186 §§5–7 after audited atomic prerequisite; no Holder/Settlement redesign or support implementation.
+
+Selected future LegacySdkInitMediationSupport stores only fixed Holder. ensure calls atomic ensureLineageOrAdmit exactly once and maps Current(exact L)/Admitted(private Admission)/Blocked. Admission has Holder/R/monitor/phase only; PRE_ENTRY→one open or no-entry close, terminal fallback HOLDER_REFUSED before exact failure call. Open constructs S→CompletionPort→Invocation→Opened before publishing INVOCATION_OPENED. Same monitor makes close/open and two opens one-winner; no raw R/S output, extra reducer, cache, registry or function-taking API. Multiple supports sharing Holder need no global gate.
+
+Narrow port/outcome facade delegates unchanged S.EventResult. Actual expression outside all core locks; all ordinary fallible preparation before open; catch only external expression/minimal completion, recordReturned afterwards. Port-only callback has no host/log/UI delivery; asynchronous process success remains available to a later eligible ensure. Host death/staleness never suppresses process settlement. Proper custody has no supported stale-before-open path, so matchesPending prerequisite NO; deliberate bypass can yield Holder refusal but does not prove vendor safety. Fatal allocation/post-open gap has no reset/retry guarantee. T1–T52 fake case groups and strong accounted concurrency harness specified, not run or predicted @Test count.
+
+Fresh counts Holder27/settlement27/helper18/O24/H42/C46/E36, C/E82; Android668/relevant623/unrelated Fuel45. Inherited D188 `b6d89545596d9cdde515deaa6416dfa695049f7a`, run36257096548/job108445830491: model479/479 PASS0FAIL; Android full unit/debug PASS; artifact quota FAIL; overall FAILURE. D190 Kotlin/test edits0; test/build/CI runs0. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Not evidence for the absent support.
+
+Fresh product scan: atomic product caller/production Holder0/0; settlement caller0; support class/caller0/0; M/A refs0; C/E/F callers0/0/0; HostIngress/proxy0/0; callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. D182 §8 production enablement restrictions unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — DORMANT PROCESS SDK INIT MEDIATION SUPPORT IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY.** Selected, not started. No production wiring or live authorization. STOP.
+
+All following entries are historical. This D190 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-189 post-D188 atomic holder API audit, 2026-09-27 KST
 
 **Verdict A — concrete residual D188 defect NO within D187's bounded contract.** [D189 audit](PHASE_5_G6_POST_D188_ATOMIC_SDK_LINEAGE_CURRENT_OR_ADMIT_HOLDER_API_AUDIT.md) independently verifies `cd55baf61e427766d89e4d35cbd34c57d88378ee → b6d89545596d9cdde515deaa6416dfa695049f7a → 0ebf4489ea7b6f1e1226f1f757ebb5706b6999eb`: implementation exactly holder/source test2, closeout exactly docs4, all other blobs unchanged. Original holder text and16 test bodies preserved. One existing lock, outstanding-first, exact Current/Admitted and payload-free Blocked; no healthy invalidation, fallback, new state/lock or recovery surface. D186 atomic prerequisite is implementation+audit closed.
