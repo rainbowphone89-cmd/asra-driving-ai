@@ -1,5 +1,19 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-173 first-start counter-exhaustion false-success repair, 2026-09-26 KST
+
+**Repair PASS bounded — D172 concrete false-success defect repaired YES.** [D173 provenance](PHASE_5_G6_D173_OBSERVATION_FIRST_START_COUNTER_EXHAUSTION_FALSE_SUCCESS_REPAIR_PROVENANCE.md) records implementation `b103882f1524b79dd414c2a2ac018a5ac0f83c42`, parent `4c99f35be71824d9f9dd788621a4e5693dbb5a93` and exact three-file source/test scope. O.onGuidanceStarted now checks at final return that liveCounterExhausted=false, continuity BOUND, startObserved=true, boundGuidance nonnull and pendingLaunch null. Final invalidate cannot clear the association and still report true. failLiveCounters and ordinary association semantics remain unchanged.
+
+Five new SDK-free tests: O MAX-3 control true/BOUND, MAX-2 final invalidation false/LOST, already terminal false; all balance begin/end. H.bind composition at MAX-2 gives Applied(false) and exact CLAIM_RETIRED; MAX-3 gives Applied(true) and exact CURRENT claim. No E/C history/receipt or helper is wired. Existing O21→24, H40→42; C46/E36 unchanged; Android @Test596, relevant551, unrelated Fuel45. New tests ran only within full CI Android unit, not standalone focused/relevant-only Gradle.
+
+Exact [run36212873831](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36212873831)/job108322918597 checked out `b103882f1524b79dd414c2a2ac018a5ac0f83c42`: Model479/479 PASS,0 FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL — storage quota; overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No SDK/provider/device execution or quota action.
+
+Fresh34-main scan: C/E product callers0, helper class/callers0; MainActivity/KNApplication/H/O/adapter/coordinator/B epoch wiring0. Direct Activity delegate setters6; INIT1/NEW1/direct starts0/0; factories legacy3+B1=4. Canonical production UNKNOWN_BASELINE; product no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50, MASTER/PHASE v1.5 unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D-173 OBSERVATION FIRST-START COUNTER-EXHAUSTION FALSE-SUCCESS REPAIR DESIGN / EVIDENCE AUDIT ONLY.** Independently audit D173 source/fake/CI evidence, then identify the smallest prerequisite. No automatic helper/proxy/HostIngress/product wiring.
+
+All following entries are historical. This D173 section controls current repair status and next task.
+
 ## Current authoritative handoff — D-172 first-start association helper placement audit, 2026-09-26 KST
 
 **Verdict B — concrete helper-design blocker YES; existing O API sufficient as-is NO for association-success reporting.** [D172 audit](PHASE_5_G6_D172_GUIDANCE_FIRST_START_ASSOCIATION_ONLY_HELPER_PLACEMENT_AUDIT.md) confirms guarded main `14a7c854ee97b7562261e75428843325895dc061`, docs-only D171, parent `832735d3a5da35863c565cda9320b7093159997c` and D170 implementation `d113ed772d97aa834ff0bde24b90e81ac8d57838`.
