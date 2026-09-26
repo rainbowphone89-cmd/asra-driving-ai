@@ -1,5 +1,21 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-187 atomic current-or-admit holder API design audit, 2026-09-27 KST
+
+**Verdict A — concrete remaining atomic-holder design blocker NO.** [D187 audit](PHASE_5_G6_D187_ATOMIC_SDK_LINEAGE_CURRENT_OR_ADMIT_HOLDER_API_DESIGN_AUDIT.md) verifies input main `10eada1b445dab1232aa3d949c662e545c7ca372`, D184→closeout→D185→D186 ancestry and D186's exact four-document scope. D186 race confirmed; design closes it, but **atomic API remains absent today and implementation/source closure is pending**.
+
+Selected additive `internal fun ensureLineageOrAdmit(): EnsureResult` uses only existing H.lock, outstanding-first, then exact current, then fresh admission. Nested sealed Current(exact L)/Admitted(exact R)/Blocked, no reason. S0 admits; S1/S2 block; S3 returns same L mutation0. New method never clears current. Success race yields only BLOCKED/CURRENT; failure permits later fresh admission; uncertainty always blocks. Existing admitInit and all exact holder/settlement semantics remain unchanged. CURRENT is a snapshot requiring fresh matchesCurrent; ADMITTED is custody, not SDK/host permission. Minimal duplicated issuance lines selected over refactoring legacy admission. No new lock/function/reset/lookup.
+
+Future T1–T32 are case groups, not predicted @Test count or executed evidence. Deterministic before/after orders plus actual races require attempt/completion/result/failure accounting, failing timeouts, bounded joins/no alive workers, no sleep or production lock hook. Full mediation support remains deferred.
+
+Fresh counts unchanged: settlement27/holder16/helper18/O24/H42/C46/E36, C/E82; Android657/relevant612/unrelated Fuel45. Inherited D184 `5d8411bc6f87670ee4f02a4096158e87e7658680`, run36243745939/job108408962933: model479/479 PASS0FAIL; full Android unit/debug PASS; artifact quota FAIL; overall FAILURE. No D187 test/build/CI rerun. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Not evidence of compilation/execution of the absent atomic method.
+
+Holder product caller/instance0/0; settlement caller0; atomic API0; mediation class/caller0/0; MainActivity/KNApplication refs0; C/E/F callers0/0/0; HostIngress/proxy0/0; callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — ATOMIC SDK-LINEAGE CURRENT-OR-ADMIT HOLDER API IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY.** Add method/result and holder tests only; existing methods and settlement unchanged; no support implementation or wiring. Selected, not started. STOP.
+
+All following entries are historical. This D187 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-186 dormant process init mediation support audit, 2026-09-27 KST
 
 **Verdict B — concrete mediation-support prerequisite YES: atomic healthy-lineage-or-admit decision missing.** [D186 audit](PHASE_5_G6_D186_DORMANT_PROCESS_SDK_INIT_MEDIATION_SUPPORT_DESIGN_AUDIT.md) verifies input main `0ad78337b24b8e3527e1104f80d527dc9e024bf6`, D183→D184 implementation→closeout→D185 ancestry and exact file scopes; D185 changed only four docs. No new D180 holder/D184 settlement defect within their accepted contracts.
