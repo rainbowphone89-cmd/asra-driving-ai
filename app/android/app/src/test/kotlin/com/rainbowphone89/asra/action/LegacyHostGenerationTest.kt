@@ -46,6 +46,84 @@ class LegacyHostGenerationTest {
             process.effectAtDelivery(generation, claim, root, host, owner)
     }
 
+    private fun assertGuidanceStartBindCounterBoundary(counter: Long, success: Boolean) {
+        val process = Guard.ProcessOwner()
+        val host = FakeHost()
+        val originalOwner = ActiveGuidanceObservationState("host-first-start-counter")
+        val generation = process.attach(host, originalOwner)
+        assertEquals(Guard.Result.Applied(Unit), process.markActive(generation, host))
+        val root = AppWideFactoryAdmission.isolatedTest()
+            .beginLegacyRoot(AppWideFactoryAdmission.RootKind.ORDINARY_LAUNCH)!!
+        val goal = ActiveGuidancePoiObservation(
+            ActiveGuidanceRead.value(100), ActiveGuidanceRead.value(200),
+            ActiveGuidanceRead.value("goal"), ActiveGuidanceRead.value("G"),
+            ActiveGuidanceRead.value("LINK"), ActiveGuidanceRead.value("DEST"),
+            ActiveGuidanceTargetExtensionState.SDK_NULL,
+        )
+        val trip = Any()
+        val options = ActiveGuidanceRequestedRouteOptions("RECOMMEND", 0)
+        val begin = process.beginLaunch(generation, root, host, originalOwner) { exact ->
+            assertSame(originalOwner, exact)
+            originalOwner.beginLaunch(goal, emptyList(), options)
+        }
+        assertTrue(begin is Guard.Result.Applied)
+        val claim = (begin as Guard.Result.Applied).value
+        assertTrue(originalOwner.bindPendingTrip(claim.launchGeneration, trip))
+        originalOwner.seedLiveCountersForTest(observation = counter)
+        val configuration = ActiveGuidanceConfigurationObservation(
+            ActiveGuidanceRead.sdkNull(), ActiveGuidanceRead.sdkNull(),
+            ActiveGuidanceRead.value("RECOMMEND"), ActiveGuidanceRead.value(0),
+        )
+
+        originalOwner.beginLiveEvent("GUIDANCE_START_ENTRY")
+        try {
+            val result = process.bind(generation, claim, root, host, originalOwner) { exact, number ->
+                assertSame(originalOwner, exact)
+                assertEquals(claim.launchGeneration, number)
+                originalOwner.isCurrentPendingLaunch(number, trip) &&
+                    originalOwner.onGuidanceStarted(
+                        trip, ActiveGuidanceRead.value(goal),
+                        ActiveGuidanceRead.value(emptyList()), configuration,
+                    )
+            }
+            assertEquals(Guard.Result.Applied(success), result)
+            assertEquals(
+                if (success) Guard.Effect.CURRENT else Guard.Effect.CLAIM_RETIRED,
+                process.effectAtDelivery(generation, claim, root, host, originalOwner),
+            )
+            val observation = originalOwner.capture {
+                ActiveGuidanceSdkObservation(
+                    guidanceStateAvailable = true,
+                    tripPresent = true,
+                    tripReadState = ActiveGuidanceReadState.VALUE,
+                    tripLocalReference = trip,
+                    goal = ActiveGuidanceRead.value(goal),
+                    vias = ActiveGuidanceRead.value(emptyList()),
+                    passedVias = ActiveGuidanceRead.value(emptyList()),
+                    routePresent = false,
+                    routeLocalReference = null,
+                    routeKeyPresent = false,
+                    configuration = configuration,
+                    remainDist = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.SDK_NULL),
+                    remainTime = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.SDK_NULL),
+                )
+            }
+            assertEquals(if (success) "BOUND" else "LOST", observation.continuityState)
+            assertEquals(success, observation.guidanceStartObserved)
+        } finally {
+            originalOwner.endLiveEvent()
+        }
+        assertFalse(originalOwner.liveEventProcessingForTest())
+    }
+
+    @Test fun firstStartCounterExhaustionFalseBindRetiresExactLaunchClaim() {
+        assertGuidanceStartBindCounterBoundary(Long.MAX_VALUE - 2L, success = false)
+    }
+
+    @Test fun firstStartCounterControlTrueBindKeepsExactLaunchClaim() {
+        assertGuidanceStartBindCounterBoundary(Long.MAX_VALUE - 3L, success = true)
+    }
+
     @Test fun activeAOrdinaryCallbackMutatesOnlyOriginalOwner() {
         val f = Fixture(); f.active(); val root = f.root(); val claim = f.claim(root)
         assertEquals(Guard.Result.Applied(true), f.bind(claim, root))

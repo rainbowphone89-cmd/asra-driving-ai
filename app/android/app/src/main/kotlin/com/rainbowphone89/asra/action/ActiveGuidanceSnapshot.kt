@@ -1780,7 +1780,10 @@ class ActiveGuidanceObservationState private constructor(
         routeBindingOpen = true
         lastEnvelope = null
         invalidate("MATCHING_GUIDANCE_START")
-        return true
+        // A terminal observer counter can clear the association inside invalidate().
+        // Report success only when that final state survived until this return.
+        return !liveCounterExhausted && continuity == Continuity.BOUND &&
+            guidanceStartObserved && boundGuidance != null && pendingLaunch == null
     }
 
     @Synchronized

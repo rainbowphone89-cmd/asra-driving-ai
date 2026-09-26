@@ -467,6 +467,84 @@ class ActiveGuidanceSnapshotTest {
         assertEquals("BLOCKED_NO_ACTIVE_GUIDANCE", second.status)
     }
 
+    private fun pendingStartAtObservationCounter(counter: Long): Pair<ActiveGuidanceObservationState, Long> {
+        val state = ActiveGuidanceObservationState("process-start-counter")
+        val generation = state.beginLaunch(
+            goal, emptyList(), ActiveGuidanceRequestedRouteOptions("RECOMMEND", 0),
+        )
+        assertTrue(state.bindPendingTrip(generation, trip))
+        state.seedLiveCountersForTest(observation = counter)
+        return state to generation
+    }
+
+    @Test fun firstStartAssociationSurvivesLastAvailableObservationIncrement() {
+        val (state, generation) = pendingStartAtObservationCounter(Long.MAX_VALUE - 3L)
+        state.beginLiveEvent("GUIDANCE_START_ENTRY")
+        try {
+            assertTrue(state.liveEventProcessingForTest())
+            assertTrue(state.onGuidanceStarted(
+                trip, value(goal), value(emptyList()), configuration(),
+            ))
+            val result = state.capture { sdk() }
+            assertEquals(Long.MAX_VALUE - 1L, result.header.observationGeneration)
+            assertEquals("BOUND", result.continuityState)
+            assertTrue(result.guidanceStartObserved)
+            assertEquals(generation, result.boundGuidanceGeneration)
+            assertNull(result.pendingLaunchGeneration)
+            assertEquals("START_BOUND", result.launchBinding)
+        } finally {
+            state.endLiveEvent()
+        }
+        assertFalse(state.liveEventProcessingForTest())
+    }
+
+    @Test fun firstStartFinalObservationExhaustionCannotReportSuccess() {
+        val (state, _) = pendingStartAtObservationCounter(Long.MAX_VALUE - 2L)
+        state.beginLiveEvent("GUIDANCE_START_ENTRY")
+        try {
+            assertTrue(state.liveEventProcessingForTest())
+            assertFalse(state.onGuidanceStarted(
+                trip, value(goal), value(emptyList()), configuration(),
+            ))
+            val result = state.capture { sdk() }
+            assertEquals(Long.MAX_VALUE - 1L, result.header.observationGeneration)
+            assertEquals("LOST", result.continuityState)
+            assertEquals("OBSERVER_COUNTER_EXHAUSTED", result.continuityReason)
+            assertFalse(result.guidanceStartObserved)
+            assertNull(result.boundGuidanceGeneration)
+            assertNull(result.pendingLaunchGeneration)
+            assertEquals("NONE", result.launchBinding)
+            assertEquals("BLOCKED_NO_ACTIVE_GUIDANCE", result.status)
+            assertNull(result.envelope)
+        } finally {
+            state.endLiveEvent()
+        }
+        assertFalse(state.liveEventProcessingForTest())
+        assertEquals("COUNTER_EXHAUSTED",
+            state.issueLivePlanningInputLease(1_000_000L) { sdk() }.reason)
+    }
+
+    @Test fun firstStartAlreadyTerminalObserverCounterRejectsAndBalancesEvent() {
+        val (state, _) = pendingStartAtObservationCounter(Long.MAX_VALUE - 1L)
+        state.beginLiveEvent("GUIDANCE_START_ENTRY")
+        try {
+            assertTrue(state.liveEventProcessingForTest())
+            assertFalse(state.onGuidanceStarted(
+                trip, value(goal), value(emptyList()), configuration(),
+            ))
+            val result = state.capture { sdk() }
+            assertEquals("LOST", result.continuityState)
+            assertEquals("OBSERVER_COUNTER_EXHAUSTED", result.continuityReason)
+            assertFalse(result.guidanceStartObserved)
+            assertNull(result.boundGuidanceGeneration)
+        } finally {
+            state.endLiveEvent()
+        }
+        assertFalse(state.liveEventProcessingForTest())
+        assertEquals("COUNTER_EXHAUSTED",
+            state.issueLivePlanningInputLease(1_000_000L) { sdk() }.reason)
+    }
+
     @Test fun delegateForwardingAndZeroMutationArePreserved() {
         val state = activeState()
         val bridge = ActiveGuidanceReadOnlyCallbackBridge(state)
