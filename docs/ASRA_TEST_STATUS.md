@@ -1,5 +1,21 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-182 init-site mediation placement audit, 2026-09-26
+
+**Verdict B — concrete init-site composition prerequisite YES; new D180 holder defect NO.** [D182 audit](PHASE_5_G6_D182_PROCESS_SDK_LINEAGE_INIT_SITE_MEDIATION_PLACEMENT_AUDIT.md) verifies input main `7fbc8987c83dfacd7cf48d6c35af7cf8765445f9`, full D179→D180 implementation→closeout→D181 ancestry and exact tree scopes. Select future KNApplication private final instance holder, constructed before install, with fixed internal typed getter and no replacement/reset. Activity-owned construction is invalid. Install/Boolean/vendor enum never issue lineage.
+
+Earliest gap: synchronous completion can close R before initialize returns; a later throw cannot become UNCERTAIN on that closed token, and synchronous failure could admit retry while the original invocation remains active. Official completed-API result wording does not establish completion-over-throw precedence. Required smaller boundary stages completion until invocation outcome and must close exact selection/commit races and late-contradiction limits before implementation. No holder repair or immediate product wiring selected.
+
+Future placement: local prechecks and fresh main-lane host checks → current-L fast path, otherwise exact admit → old authority retirement → external call outside locks. Exact process settlement is independent of A lifetime; A/O/view/UI require separate fresh original-host/current-L/local-delivery checks. Ordinary entry is first-init/retry only; healthy-L reinit is forbidden, active-attachment reinit awaits real retirement support. Raw callbacks/lifecycle/view paths mean live overlap refusal is behavioral activation, not dormant tracking. D166/D167 atomic enablement remains required.
+
+Fresh state: holder product callers/production instance0/0; MainActivity/KNApplication holder refs0/0; C/E/F callers0/0/0; HostIngress/proxy0/0; callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Android630/relevant585/Fuel45; holder16/helper18/O24/H42/C46/E36. No D182 tests/build/CI rerun. Inherited D180 exact `2edfb2e10464d7c47aff025b0ddd290fd89c985e`, run36239031049/job108395976438: model479 PASS0FAIL, full unit/debug PASS, artifact quota FAIL, workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. Only D182 audit and these three prefixes change; historical D179–D181, MASTER/PHASE/DECISIONS and source/tests unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — DORMANT SDK INIT INVOCATION-RETURN / COMPLETION SETTLEMENT DESIGN / EVIDENCE AUDIT ONLY.** Narrow §5 settlement design, not another broad placement audit. Selected, not started. STOP.
+
+All following entries are historical. This D182 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-181 post-D180 SDK-lineage holder audit, 2026-09-26 KST
 
 **Verdict A — concrete residual D180 holder defect NO within D179 §2.** [D181 audit](PHASE_5_G6_POST_D180_DORMANT_PROCESS_SDK_LINEAGE_HOLDER_AUDIT.md) independently verifies `96b12000f4c16fa0c3aed13ab97b2a1797eefbb5 → 2edfb2e10464d7c47aff025b0ddd290fd89c985e → 288d0b1e164ef1d9af41aef147db7713ad032c2b`: exactly two new Kotlin files, then four-doc closeout; all other blobs unchanged. Four reachable states exhaust holder transitions. Admission invalidates old L atomically, exact completion is one-shot, stale/foreign/duplicate tokens cannot mutate newer state, UNCERTAIN has no exit/reset. Same-module internal issue() is callable but cannot publish outstanding/current authority; matchesCurrent's phase check is redundant by invariant.
