@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-191 dormant process SDK init mediation support implementation, 2026-09-27 KST
+
+**Implementation PASS bounded.** [D191 provenance](PHASE_5_G6_D191_DORMANT_PROCESS_SDK_INIT_MEDIATION_SUPPORT_PROVENANCE.md) pins input `7e0aef08600b4f57461d1c4f0e2438ce6fae8e28`, implementation `40c1e34a3752fb94862be3270dc61159ce8e695a`, exactly two new files: `LegacySdkInitMediationSupport.kt` and its fake test. Holder/Settlement and all preexisting blobs unchanged. One fixed Holder support; atomic ensure mapping once; private Admission/R, terminal close/open arbitration; narrow Invocation/CompletionPort direct S.EventResult; no production external call/host/delivery/retry/registry/reinit. A deliberate same-module bypass is outside private-custody placement, with exact Holder refusal preserving newer R but no vendor-safety claim.
+
+New support tests34 `@Test` map D190 T1–T52, including deterministic ordering, accounted actual races and test-only external fake/catch composition. Static counts Holder27/Settlement27/helper18/O24/H42/C46/E36/C·E82; Android702/relevant657/unrelated Fuel45. Local test/build NOT RUN (no Gradle/Android SDK). Exact-head [run36260563898](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36260563898), job108455429752: checkout exact implementation; model479/479 PASS0FAIL; Android full unit/debug PASS; artifact storage quota FAIL; workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+Atomic method and S constructor each have one dormant support-source caller; actual MainActivity/KNApplication product caller0, production Holder/support instance0. Support class exists/product caller0; M/A refs0; C/E/F callers0/0/0; HostIngress/proxy0/0; raw callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO. G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. D182 §8 live enablement restriction intact.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D191 DORMANT PROCESS SDK INIT MEDIATION SUPPORT DESIGN / EVIDENCE AUDIT ONLY.** Selected, not started; no production wiring. STOP.
+
+All following entries are historical. This D191 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-190 dormant process SDK init mediation support design audit, 2026-09-27 KST
 
 **Verdict A — concrete mediation-support blocker NO within trusted private-R custody.** [D190 audit](PHASE_5_G6_D190_DORMANT_PROCESS_SDK_INIT_MEDIATION_SUPPORT_DESIGN_AUDIT.md) verifies input main `20e730ff250318f48a137195585a505d53ffd5a2`, D187→D188 implementation→closeout→D189 ancestry and D189's exact four-doc delta. Completes D186 §§5–7 after audited atomic prerequisite; no Holder/Settlement redesign or support implementation.
