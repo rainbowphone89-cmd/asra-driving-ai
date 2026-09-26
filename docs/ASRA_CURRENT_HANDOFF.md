@@ -1,5 +1,17 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-177 inherited-O-monitor entry rejection repair, 2026-09-26 KST
+
+**Repair PASS bounded — D176 inherited-O defect repaired YES.** [D177 provenance](PHASE_5_G6_D177_FIRST_START_HELPER_INHERITED_O_MONITOR_REJECTION_REPAIR_PROVENANCE.md) records exact implementation `a583ca319b9f2cc18ab549258ed534bb026fb1f5`, parent D176 `f8a1a29456dc2f24483a03c1498d6859a1475ad9`, and exactly two source/test changes. Helper associate now checks `Thread.holdsLock(original.owner)` before binding access/E claim/C/E/H/O locks/callbacks and returns bounded ENTRY_MONITOR_REFUSED without consuming or rejecting E. Normal outside-monitor ordering remains. Three new deterministic fakes prove direct synchronized(O) refusal with E UNCLAIMED/C false/H CURRENT/O pending intact, two refusals inside actual synchronized O.capture callback, and successful HISTORY_COMMITTED on the same fixture afterward. Prior15 tests retained; helper18, Android @Test614, relevant569, unrelated Fuel45.
+
+Exact implementation [run36234899913](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36234899913)/job108384778570: head/checkout exact SHA, model479/479 PASS 0 FAIL, Android full unit PASS, debug build PASS, artifact upload FAIL (“Artifact storage quota has been hit”), overall workflow FAILURE. No local focused/relevant-only run or CI rerun. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** D175 provenance/D176 audit remain historical; this entry supersedes the open defect status.
+
+Product C/E/helper callers0/0/0; MainActivity/KNApplication helper/epoch refs0; actual proxy/HostIngress0/0; setters6; INIT1/NEW1; direct starts0/0; factories3+1=4. Canonical production UNKNOWN_BASELINE, product no-reuse NOT ENFORCED, app-wide once OPEN / NOT ENFORCED, SDK idle NOT PROVEN, real-call authorization NO, G6-ACTIVE OPEN, G6-EXEC OPEN, planning_dispatch=false, Fuel OFF, version0.5.21/code50. MASTER/PHASE unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D177 FIRST-START HELPER INHERITED-O-MONITOR REJECTION DESIGN / EVIDENCE AUDIT ONLY.** Selected, not started. STOP.
+
+All following entries are historical. This D177 section controls current repair status and next task.
+
 ## Current authoritative handoff — D-176 post-D175 association helper audit, 2026-09-26
 
 **Verdict B — concrete residual D175 helper defect YES.** [D176 audit](PHASE_5_G6_POST_D175_DORMANT_GUIDANCE_FIRST_START_ASSOCIATION_HELPER_AUDIT.md) independently verifies main `d9f2115d042ab7ea678632c9c625e0bbaba5a2cf`, ancestry `18ce9c1 → 83ca950 → aec8940 → d9f2115` and exact source/test/docs scope. D172 explicitly requires refusing an inherited original O monitor at entry. D175 has no such guard: calling under synchronized(original.owner), including O.capture reentry, can consume E's claim, acquire C/E/H under O and run freshness/read callbacks while O remains held. This is a concrete source-derived lock/read-boundary defect; no deadlock/SDK experiment was run. Existing normal-entry reflection tests do not cover it.
