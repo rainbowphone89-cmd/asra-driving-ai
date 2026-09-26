@@ -1,5 +1,21 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-186 dormant process init mediation support audit, 2026-09-27 KST
+
+**Verdict B — concrete mediation-support prerequisite YES: atomic healthy-lineage-or-admit decision missing.** [D186 audit](PHASE_5_G6_D186_DORMANT_PROCESS_SDK_INIT_MEDIATION_SUPPORT_DESIGN_AUDIT.md) verifies input main `0ad78337b24b8e3527e1104f80d527dc9e024bf6`, D183→D184 implementation→closeout→D185 ancestry and exact file scopes; D185 changed only four docs. No new D180 holder/D184 settlement defect within their accepted contracts.
+
+Exact counterexample: existing R1 pending/S1 RETURNED_WAITING → ensure reads currentLineage null → worker S1 publishes L1 and closes R1 → ensure calls admitInit, which clears L1 and admits R2. Ordinary setup accidentally invalidates healthy lineage. Finite double-checks, post-admit checks and an ensure-only local lock do not repair it. A new gate could work only if every relevant writer shares it; that stronger holder-wide confinement is not established by fixed-holder/per-invocation custody and is not selected. Minimum prerequisite: one current-or-admit decision under the existing holder lock, conceptually CURRENT(exact L)/ADMITTED(exact R)/BLOCKED, preserving existing admitInit semantics.
+
+Full mediation-support API/implementation approval is deferred at this first blocker. Candidate LegacySdkInitMediationSupport and private admission/invocation ports remain conditional, not implemented; no-entry/open custody, external-call/catch, host-free retention and later fake requirements are recorded without claiming complete design closure. No source/test/build/CI or product change.
+
+Fresh counts unchanged: settlement27/holder16/helper18/O24/H42/C46/E36, C/E82; Android657/relevant612/unrelated Fuel45. Inherited D184 exact `5d8411bc6f87670ee4f02a4096158e87e7658680`, run36243745939/job108408962933 (verified by D185): model479/479 PASS0FAIL; Android full unit/debug PASS; artifact quota FAIL; overall workflow FAILURE. No D186 rerun or local focused run. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+Holder product caller/instance0/0; settlement caller0; mediation class/caller0/0; MainActivity/KNApplication holder/settlement/mediation refs0; C/E/F callers0/0/0; HostIngress/proxy0/0; callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. D182 §8 live wiring/atomic enablement restrictions remain.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — ATOMIC SDK-LINEAGE CURRENT-OR-ADMIT HOLDER API DESIGN / EVIDENCE AUDIT ONLY.** Narrow additive API/linearization/compatibility/fake-evidence contract; no holder or mediation implementation, no live wiring. Selected, not started. STOP.
+
+All following entries are historical. This D186 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-185 post-D184 SDK init settlement core audit, 2026-09-26 KST
 
 **Verdict A — concrete residual D184 settlement core defect NO within D183's bounded API-result/exclusive-custody contract.** [D185 audit](PHASE_5_G6_POST_D184_DORMANT_SDK_INIT_SETTLEMENT_CORE_AUDIT.md) independently verifies `28e071824901d473a61cb8ea9ce65632b605f980 → 5d8411bc6f87670ee4f02a4096158e87e7658680 → ef340ac83be94d49c949f34660614f951713cea2`: implementation exactly two new Kotlin files, closeout exactly four docs, all other blobs unchanged. Five bounded fields; pre-return staging; return/callback no-loss; throw uncertainty; precommit conflict; exact commit under settlement→holder locks; terminal refusal/no fallback; diagnostic-only postcommit contradiction. Duplicate settlements on one R cannot double-publish: holder permits only one accepted result, losers become HOLDER_REFUSED; exclusive custody still requires trusted future placement.
