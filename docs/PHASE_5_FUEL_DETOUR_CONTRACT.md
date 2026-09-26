@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-184 dormant SDK init invocation settlement core, 2026-09-26 KST
+
+**Implementation PASS bounded.** [D184 provenance](PHASE_5_G6_D184_DORMANT_SDK_INIT_SETTLEMENT_CORE_PROVENANCE.md) pins exact implementation `5d8411bc6f87670ee4f02a4096158e87e7658680`, parent D183 `28e071824901d473a61cb8ea9ce65632b605f980`. Tree/content inspection verifies exactly two new Kotlin files, `LegacySdkInitInvocationSettlement.kt` and its test; holder and every existing source/test blob unchanged. D183 contract implemented: fixed holder/R, INVOKING candidate staging, one normal-return commit, throw uncertainty, no-return/no-callback waiting, pre-return conflict uncertainty, settlement→holder lock edge with no unlocked commit gap, terminal refusal and bounded diagnostic-only late events. No product caller/wiring.
+
+New settlement tests27 `@Test` cover 30 D183 case groups, including actual accounted two-worker callback/return and callback/throw races, foreign/fabricated/stale refusal and exact L. Counts: Android630→657; relevant585→612; unrelated Fuel45 unchanged. Local focused/holder/full unit/debug **NOT RUN** (no local Kotlin/Gradle/Android SDK). Exact-head [run36243745939](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36243745939), job108408962933: checkout exact implementation SHA; model479/479 PASS0FAIL; Android full unit PASS; debug build PASS; artifact upload FAIL due storage quota; overall workflow FAILURE. No quota remediation or rerun. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+Product holder caller/instance0/0; settlement caller0; MainActivity/KNApplication holder+settlement refs0; C/E/F callers0/0/0; HostIngress/proxy0/0; callbacks17/setters6; INIT1/NEW1/direct starts0/0; factories3+1=4. Production ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; real-call authorization NO; G6-ACTIVE OPEN; G6-EXEC OPEN; planning_dispatch=false; Fuel OFF; version0.5.21/code50. Dormant support only; D182 product activation gates remain. MASTER/PHASE/DECISIONS and D179–D183 historical evidence unchanged.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D184 DORMANT SDK INIT INVOCATION/COMPLETION SETTLEMENT CORE DESIGN / EVIDENCE AUDIT ONLY.** Independently audit the exact core/test/CI evidence; selected, not started. STOP.
+
+All following entries are historical. This D184 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-183 SDK init invocation/completion settlement design, 2026-09-26 KST
 
 **Verdict A — concrete remaining settlement-design blocker NO within the bounded API-result contract.** [D183 audit](PHASE_5_G6_D183_SDK_INIT_INVOCATION_COMPLETION_SETTLEMENT_DESIGN_AUDIT.md) closes D182 §5 with future `action/LegacySdkInitInvocationSettlement.kt`: one fixed holder/exact admitted R, one private monitor, six phases and four candidates, no SDK/Android/host/function dependency. D181 Verdict A and D180 holder semantics remain unchanged. Fresh ancestry/tree verification pins input main `0a93da33475b8b8554dd821d68a533da201e85bc` and confirms D182 changed exactly four docs.
