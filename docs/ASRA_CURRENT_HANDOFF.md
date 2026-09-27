@@ -1,5 +1,14 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-219 independent debt/drain primitive audit, 2026-09-27
+
+**Verdict A bounded; concrete primitive residual blocker NO.** [D219 independent audit](PHASE_5_G6_D219_POST_D218_CLEANUP_DEBT_DRAIN_PRIMITIVE_INDEPENDENT_AUDIT.md) verifies the private owner-scoped exact debt and outside-original-O synchronous zero-argument one-shot drain against D217. D217→D218 implementation is exactly MainActivity.kt +148/−15 and OriginalRootLaunchCustodyTest.kt +152/−0; existing product bodies and 18 test bodies unchanged, eight new bodies added. Debt graph, local retirement/P/C separation, PENDING_MONITOR, missing weak originals, exact H.fail/result mapping, successor O pending isolation and no-drain denial pass the bounded source audit. The actual H-return/adoption R5 gap, full R3 H-entry guards and real product outside-O handoff remain OPEN.
+
+Inherited exact-head D218 [run36332984215/job108658368757](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36332984215/job/108658368757): checkout `6bf7739b305c1e6f326afec1d2f9b4c48d1dca5c`, model479/479 PASS, Android full unit/Kotlin compile PASS, debug build PASS; artifact quota FAIL and overall workflow FAILURE. D219 ran no CI; intermediate `72d89efa0612d706ca60f3b3031ebb785d89bb7a` is not final evidence.
+
+Product remains dormant: Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: DORMANT ORIGINAL-ROOT LAUNCH CUSTODY / R3 INHERITED-O H-ENTRY GUARD INTEGRATION + DETERMINISTIC TESTS ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-218 exact cleanup debt/drain primitive, 2026-09-28
 
 **Primitive implementation PASS bounded; full R3 and R1/R2/R4/R5 remain OPEN.** [D218 provenance](PHASE_5_G6_D218_DORMANT_EXACT_RETIRED_OWNER_CLEANUP_DEBT_OUTSIDE_O_DRAIN_IMPLEMENTATION_PROVENANCE.md) pins D217 input `3b08f26b5f4a30d8582e87cbae776517592e83ce` and final implementation `6bf7739b305c1e6f326afec1d2f9b4c48d1dca5c`. Only dormant MainActivity.kt (+148/-15) and OriginalRootLaunchCustodyTest.kt (+152) changed; product bodies and existing 18 test bodies are unchanged. Eight new deterministic tests cover inherited O retirement, nested monitor, explicit outside-O one-shot drain, successor pending trip, no drain, weak original loss, ACQUIRING state and debt structure.
