@@ -1,5 +1,17 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-201 dormant exact current-BOUND observation query, 2026-09-27 KST
+
+**Implementation PASS bounded. D200 Q1–Q10 CLOSED within deterministic fake tests / source proof.** [D201 provenance](PHASE_5_G6_D201_DORMANT_EXACT_CURRENT_BOUND_OBSERVATION_QUERY_PROVENANCE.md) pins input `ffceb9cabb20ed32aad73990097ac4ac9a5b98bf` and implementation `fc35ba9cb23c2cc69e909019b49fe76c1c518fe9`. Only the synchronized read-only O.matchesCurrentBoundLaunch query (+16 lines) and new LegacyGuidanceBoundObservationIdentityTest.kt (14 tests) changed. Existing O mutation semantics and other cores remain byte-identical.
+
+True iff non-exhausted, BOUND, start observed, no pending launch, nonnull binding, equal generation and exact trip reference. No SDK/getter/callback, H/C/E/L/V call, raw return, storage or product caller. Tests use real O/F/C/E/H/L/V; normal route/progress/location invalidation and live scopes remain true; counter loss denies the next fake effect. H identity cannot be replaced by a scalar. Authorized terminal closure deliberately does not re-require BOUND after its own O end. Synthetic field faults, sequential gate models and source-only structural evidence are explicitly distinguished from product/physical proof.
+
+Exact-head CI run36306013363/job108582714934: model479/479 PASS0FAIL, Android full unit PASS, debug build PASS; upload FAIL only from artifact storage quota; overall workflow **FAILURE**. SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded. Local tests/build NOT RUN; CI ran once without rerun. New tests14; inherited-base Android/relevant/unrelated arithmetic767/722/45, not a fresh whole-project census.
+
+Query product callers0; HostIngress/proxy absent. MainActivity/KNApplication and product wiring unchanged. Other inventories inherited from D200. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; planning_dispatch=false; Fuel OFF; version0.5.21/code50.
+
+**Exactly one NEXT EXACT TASK: DORMANT WEAK EXACT-A HOSTINGRESS / SIX-SLOT CORE IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY.** Use the already frozen D200 §§2–11 contract plus this query; only new LegacyGuidanceHostIngress.kt / LegacyGuidanceDelegateSlots.kt, their two fake test files and required closeout docs. No actual Kakao proxy/Android adapter, MainActivity/KNApplication/product wiring, SDK entry, clean issuer/FREE, Fuel/B/provider or existing-core mutation changes. D200's82 downstream cases remain future requirements. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-200 post-custody exact-A HostIngress / proxy design audit, 2026-09-27 KST
 
 **Verdict B — concrete smaller prerequisite: exact current-BOUND observation query missing.** [D200 audit](PHASE_5_G6_D200_POST_CUSTODY_WEAK_EXACT_A_HOSTINGRESS_SIX_INTERFACE_PROXY_DESIGN_AUDIT.md) verified input main `3eb10c609e15374245139739ac3e1bb8e77e72b2` and continued the requested scoped reads. P custody through D199, L through D192 and V through D195 remain CLOSED bounded; no new P/C/E/F/H/L/V defect. O mutations need no semantic repair.
