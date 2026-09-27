@@ -44,6 +44,10 @@ class OriginalRootLaunchCustodyTest {
         var routeSubmitThrow = false
         var factorySubmitThrow = false
         var startThrow = false
+        var workerAuto = true
+        var workerCommand: Any? = null
+        var workerSubmitCount = 0
+        var factorySubmitCount = 0
         var routeDispatchThrow = false
         var finalDispatchThrow = false
         var routeCommand: Any? = null
@@ -58,10 +62,13 @@ class OriginalRootLaunchCustodyTest {
             val arguments = args ?: emptyArray()
             when (method.name) {
                 "startWorker" -> {
+                    workerSubmitCount++
+                    workerCommand = arguments[0]
                     if (startThrow) throw IllegalStateException("worker start")
-                    call(arguments[0], "run", arguments[1])
+                    if (workerAuto) runWorker()
                 }
                 "makeTrip" -> {
+                    factorySubmitCount++
                     factoryReply = arguments[0]
                     if (factoryAuto) deliverFactory()
                     if (factorySubmitThrow) throw IllegalStateException("factory return")
@@ -95,6 +102,7 @@ class OriginalRootLaunchCustodyTest {
             }
             null
         }
+        fun runWorker() { call(requireNotNull(workerCommand), "run") }
         fun deliverFactory(candidate: KNTrip? = trip): Boolean =
             call(requireNotNull(factoryReply), "deliver", factoryError, candidate) as Boolean
         fun deliverRoute(): Boolean =
@@ -934,6 +942,120 @@ class OriginalRootLaunchCustodyTest {
         assertEquals("EXACT_PENDING_CLEARED", f.drain())
         assertEquals("ALREADY_ATTEMPTED", f.drain())
         assertFalse(f.h.inspect().claimPresent)
+        assertEquals(0, f.accepted())
+    }
+
+    @Test fun workerTransportHasOnlyExactExecuteOnlyCommand() {
+        val driver = type("OriginalLaunchCustodyDriver")
+        val command = type("CustodyWorkerCommand")
+        val start = driver.declaredMethods.single { it.name == "startWorker" }
+        assertEquals(1, start.parameterCount)
+        assertSame(command, start.parameterTypes[0])
+        val run = command.declaredMethods.single { it.name == "run" }
+        assertEquals(0, run.parameterCount)
+        assertTrue(command.declaredFields.none {
+            it.type.name.startsWith("kotlin.jvm.functions.") ||
+                it.type.simpleName in setOf("CustodyRawCapsule", "MainActivity",
+                    "ActiveGuidanceObservationState", "KNNaviView", "KNTrip") ||
+                it.type.simpleName.contains("Driver")
+        })
+        assertTrue(command.declaredMethods.none {
+            it.name == "run" && it.parameterCount != 0
+        })
+    }
+
+    @Test fun delayedExecuteOnlyWorkerRunsExactFactoryChainAfterStartReturns() {
+        val d = FakeDriver().apply { workerAuto = false }
+        val f = Fixture(d); f.create(); f.start()
+        assertNotNull(d.workerCommand)
+        assertEquals(1, d.workerSubmitCount)
+        assertEquals(0, d.factorySubmitCount)
+        assertNull(d.factoryReply)
+        assertNull(d.routeCommand)
+        assertEquals(0, f.accepted())
+        assertNotNull(get(f.owner!!, "workerContinuation"))
+        d.runWorker()
+        assertEquals(1, d.factorySubmitCount)
+        assertEquals(1, f.accepted())
+        assertEquals(1, f.entered())
+        assertEquals(2, d.childStages.size)
+        assertNull(get(f.owner!!, "workerContinuation"))
+    }
+
+    @Test fun duplicateExecuteOnlyWorkerCannotSubmitFactoryTwice() {
+        val d = FakeDriver().apply { workerAuto = false; routeAuto = false }
+        val f = Fixture(d); f.create(); f.start()
+        d.runWorker()
+        val reply = requireNotNull(d.factoryReply)
+        assertEquals(1, d.factorySubmitCount)
+        d.runWorker()
+        assertSame(reply, d.factoryReply)
+        assertEquals(1, d.factorySubmitCount)
+        assertEquals(1, d.workerSubmitCount)
+        assertTrue(get(f.owner!!, "tripAssigned") as Boolean)
+    }
+
+    @Test fun retirementRevokesRetainedWorkerCommandAndRawCapsule() {
+        val d = FakeDriver().apply { workerAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val command = requireNotNull(d.workerCommand)
+        assertNotNull(get(owner, "workerContinuation"))
+        synchronized(f.o) { call(owner, "retire") }
+        assertNull(get(owner, "workerContinuation"))
+        assertNull(get(owner, "capsule"))
+        call(command, "run")
+        assertEquals(0, d.factorySubmitCount)
+        assertNull(d.factoryReply)
+        assertNull(d.routeCommand)
+        assertNull(d.finalCommand)
+        assertEquals(0, f.accepted())
+        assertTrue(f.retired())
+    }
+
+    @Test fun retainedCommandAfterStartThrowCannotResurrectWorkerOrRawState() {
+        val d = FakeDriver().apply { workerAuto = false; startThrow = true }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        assertNotNull(d.workerCommand)
+        assertTrue(f.pco.inspect().uncertain > 0)
+        assertTrue(f.retired())
+        assertNull(get(owner, "workerContinuation"))
+        assertNull(get(owner, "capsule"))
+        d.runWorker()
+        assertEquals(0, d.factorySubmitCount)
+        assertNull(d.factoryReply)
+        assertEquals(0, f.accepted())
+    }
+
+    @Test fun twoRetainedWorkerCommandsExecuteOnlyTheirOwnSContinuations() {
+        val dx = FakeDriver().apply { workerAuto = false; routeAuto = false }
+        val x = Fixture(dx); val ox = x.create(); x.start()
+        val dy = FakeDriver().apply { workerAuto = false; routeAuto = false }
+        val y = Fixture(dy); val oy = y.create(); y.start()
+        assertNotSame(dx.workerCommand, dy.workerCommand)
+        dx.runWorker()
+        assertEquals(1, dx.factorySubmitCount)
+        assertEquals(0, dy.factorySubmitCount)
+        assertNull(dy.factoryReply)
+        assertSame(oy, y.owner)
+        assertNotNull(get(oy, "workerContinuation"))
+        dy.runWorker()
+        assertEquals(1, dy.factorySubmitCount)
+        assertNotSame(dx.factoryReply, dy.factoryReply)
+        assertNull(get(ox, "workerContinuation"))
+        assertNull(get(oy, "workerContinuation"))
+    }
+
+    @Test fun delayedWorkerUsesCurrentOwnerDriverAndRejectsLostRawDriver() {
+        val oldDriver = FakeDriver().apply { workerAuto = false }
+        val f = Fixture(oldDriver); val owner = f.create(); f.start()
+        val cap = requireNotNull(get(owner, "capsule"))
+        set(cap, "driver", null)
+        oldDriver.runWorker()
+        assertEquals(0, oldDriver.factorySubmitCount)
+        assertNull(oldDriver.factoryReply)
+        assertTrue(f.retired())
+        assertNull(get(owner, "workerContinuation"))
+        assertNull(get(owner, "capsule"))
         assertEquals(0, f.accepted())
     }
 }

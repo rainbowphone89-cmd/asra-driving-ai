@@ -343,7 +343,7 @@ class MainActivity : AppCompatActivity(),
 
     /** Named transport only. The fake owns no authority to supply a root, step, or tuple. */
     private interface OriginalLaunchCustodyDriver {
-        fun startWorker(command: CustodyWorkerCommand, body: () -> Unit)
+        fun startWorker(command: CustodyWorkerCommand)
         fun makeTrip(reply: CustodyFactoryReply)
         fun requestRoute(trip: com.kakaomobility.knsdk.trip.kntrip.KNTrip, reply: CustodyRouteReply)
         fun dispatchRoute(command: CustodyRouteCommand)
@@ -356,13 +356,7 @@ class MainActivity : AppCompatActivity(),
         val child: AppWideFactoryAdmission.WorkStep,
         val parent: AppWideFactoryAdmission.LegacyRoot,
     ) {
-        private val lock = Any()
-        private var used = false
-        fun run(body: () -> Unit) {
-            if (!owner.isWorkerCommand(this)) return
-            val first = synchronized(lock) { if (used) false else { used = true; true } }
-            if (first) body()
-        }
+        fun run() = owner.runWorker(this)
     }
 
     private class CustodyRouteCommand(
@@ -470,6 +464,7 @@ class MainActivity : AppCompatActivity(),
         )
         private val lock = Any()
         private val worker = CustodyWorkerCommand(this, initial, root)
+        private var workerContinuation: (() -> Unit)? = null
         private var routeCommand: CustodyRouteCommand? = null
         private var routeStep: AppWideFactoryAdmission.WorkStep? = null
         private var finalCommand: CustodyFinalCommand? = null
@@ -730,27 +725,55 @@ class MainActivity : AppCompatActivity(),
             return outcome
         }
 
-        fun isWorkerCommand(command: CustodyWorkerCommand): Boolean =
-            synchronized(lock) { !retired && worker === command && command.child === initial &&
-                command.parent === root && binding != null }
+        /** The transport can execute only this exact owner's bound S continuation. */
+        fun runWorker(command: CustodyWorkerCommand) {
+            val body = synchronized(lock) {
+                if (retired || worker !== command || command.child !== initial ||
+                    command.parent !== root || binding == null) null
+                else workerContinuation.also { workerContinuation = null }
+            }
+            body?.invoke()
+        }
+
+        private fun submitWorkerFromStart(body: () -> Unit) {
+            val bound = synchronized(lock) {
+                if (retired || capsule == null || binding == null || workerContinuation != null) false
+                else { workerContinuation = body; true }
+            }
+            if (!bound) { retire(); return }
+            val cap = currentCap() ?: run { retire(); return }
+            val driver = cap.driver ?: run { retire(); return }
+            if (!fresh(cap) || currentCap() !== cap || cap.driver !== driver) {
+                retire(); return
+            }
+            try { driver.startWorker(worker) }
+            catch (failure: Throwable) { retire(); throw failure }
+        }
+
+        private fun submitFactoryFromWorker(sink: LegacyTerminalSettlementAdapter.ResponseSink) {
+            val cap = currentCap() ?: run { retire(); return }
+            val driver = cap.driver ?: run { retire(); return }
+            val reply = CustodyFactoryReply(this, sink, Any())
+            val published = synchronized(lock) {
+                if (retired || capsule !== cap || cap.driver !== driver ||
+                    binding == null || factoryReply != null) false
+                else { factoryReply = reply; true }
+            }
+            if (!published || currentCap() !== cap || cap.driver !== driver) {
+                retire(); return
+            }
+            try { driver.makeTrip(reply) }
+            catch (failure: Throwable) { retire(); throw failure }
+        }
 
         /** Ordinary worker may be staged; its Boolean is never final authority. */
         fun start() {
             val cap = currentCap() ?: return
-            val driver = cap.driver ?: return
-            if (!fresh(cap) || binding == null) { retire(); return }
+            if (cap.driver == null || !fresh(cap) || binding == null) { retire(); return }
             try {
                 settlement.ordinaryWorker(root, initial,
-                    start = { body -> try { driver.startWorker(worker, body) }
-                        catch (failure: Throwable) { retire(); throw failure } },
-                    factorySubmit = { sink ->
-                        val reply = CustodyFactoryReply(this, sink, Any())
-                        synchronized(lock) { if (!retired) factoryReply = reply }
-                        val current = currentCap()
-                        if (current !== cap || current?.driver !== driver) { retire(); return@ordinaryWorker }
-                        try { driver.makeTrip(reply) }
-                        catch (failure: Throwable) { retire(); throw failure }
-                    },
+                    start = { body -> submitWorkerFromStart(body) },
+                    factorySubmit = { sink -> submitFactoryFromWorker(sink) },
                     factoryHandler = { outcome, _ ->
                         try {
                             if (outcome != LegacyTerminalSettlementAdapter.Outcome.SUCCESS) retire()
@@ -1013,6 +1036,7 @@ class MainActivity : AppCompatActivity(),
                 detached = capsule ?: return
                 capsule = null
                 p = prepared
+                workerContinuation = null
                 val exactClaim = claim
                 if (exactClaim != null && hostCleanupDebt == null) {
                     hostCleanupDebt = ExactHostCleanupDebt(hostCleanupOwnerStamp,
