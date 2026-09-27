@@ -41,10 +41,16 @@ class LegacyGuidanceOriginalAPortTest {
         val owner = ActiveGuidanceObservationState("real-original-a-test")
         val w = mock(KNNaviView::class.java)
         val canvas = mock(FrameLayout::class.java)
-        val trip = Mockito.mock(KNTrip::class.java, Mockito.CALLS_REAL_METHODS)
-        val g = Mockito.mock(KNGuidance::class.java, Mockito.CALLS_REAL_METHODS)
-        val poi = Mockito.mock(KNPOI::class.java, Mockito.CALLS_REAL_METHODS)
-        val point = Mockito.mock(IntPoint::class.java, Mockito.CALLS_REAL_METHODS)
+        val trip = mock(KNTrip::class.java)
+        val g = mock(KNGuidance::class.java)
+        val poi = mock(KNPOI::class.java)
+        val point = mock(IntPoint::class.java)
+        private fun enumValue(name: String): Any {
+            val type = poi.javaClass.methods.first { it.name == "get" + name && it.parameterCount == 0 }.returnType
+            return type.enumConstants?.firstOrNull() ?: Mockito.mock(type)
+        }
+        val linkValue = enumValue("LinkFilterType")
+        val destinationValue = enumValue("DestinationType")
         val realm = LegacyGuidanceOwnership.isolatedCleanTestRealm()
         val root = requireNotNull(AppWideFactoryAdmission.isolatedTest().beginLegacyRoot(
             AppWideFactoryAdmission.RootKind.ORDINARY_LAUNCH))
@@ -96,7 +102,7 @@ class LegacyGuidanceOriginalAPortTest {
                 early) as LegacyGuidancePreparedEvidence.PrepareResult.Prepared).handle
             val expectedPoi = ActiveGuidancePoiObservation(v(100), v(200),
                 ActiveGuidanceRead.sdkNull(), ActiveGuidanceRead.sdkNull(),
-                v("null"), v("null"), ActiveGuidanceTargetExtensionState.SDK_NULL)
+                v(linkValue.toString()), v(destinationValue.toString()), ActiveGuidanceTargetExtensionState.SDK_NULL)
             val launched = process.beginLaunch(h, root, a, owner) { exact ->
                 check(exact === owner)
                 owner.beginLaunch(expectedPoi, emptyList(), ActiveGuidanceRequestedRouteOptions("R", 0))
@@ -143,7 +149,7 @@ class LegacyGuidanceOriginalAPortTest {
             }
         }
 
-        fun started(): LegacyGuidanceHostIngress {
+        fun entered(): LegacyGuidanceHostIngress {
             val e = attached()
             val slots = object : LegacyGuidanceDelegateSlots.SlotPort {
                 override val binding = e.weakIngress.binding
@@ -165,6 +171,11 @@ class LegacyGuidanceOriginalAPortTest {
             assertTrue(LegacyGuidanceDelegateSlots.arm(e, slots, receipt))
             assertTrue(realm.enter(prepared.attempt, e.weakIngress.binding.identity))
             set(scope, "active", false)
+            return e
+        }
+
+        fun started(): LegacyGuidanceHostIngress {
+            val e = entered()
             e.weakIngress.guidanceGuideStarted(true, g)
             assertEquals(LegacyGuidanceDelegateEpoch.Start.COMMITTED,
                 e.weakIngress.binding.epoch.inspect().start)
@@ -197,7 +208,7 @@ class LegacyGuidanceOriginalAPortTest {
         Mockito.verify(f.status).text = "PHASE2 · 실제 길안내 시작됨 · 목적지"
         val loc = mock(com.kakaomobility.knsdk.guidance.knguidance.locationguide.KNGuide_Location::class.java)
         e.weakIngress.guidanceDidUpdateLocation(true, f.g, loc)
-        Mockito.verify(f.w).guidanceDidUpdateLocation(f.g, loc)
+        Mockito.verify(f.w, Mockito.never()).guidanceDidUpdateLocation(f.g, loc)
         assertFalse(e.weakIngress.detached.get())
     }
 
@@ -250,6 +261,152 @@ class LegacyGuidanceOriginalAPortTest {
         Mockito.verify(f.w).willPlayVoiceGuide(f.g, voice)
         e.weakIngress.didFinishPlayVoiceGuide(true, f.g, voice)
         assertSame(revision, get(f.a, "currentVoiceRevision"))
+    }
+
+    @Test fun remainingTypedFamiliesForwardOnlyOriginalReferences() {
+        val f = Fixture()
+        val e = f.started()
+        val error = mock(com.kakaomobility.knsdk.common.objects.KNError::class.java)
+        val route = mock(com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute::class.java)
+        val point = mock(com.kakaomobility.knsdk.guidance.knguidance.common.KNLocation::class.java)
+        val reason = com.kakaomobility.knsdk.guidance.knguidance.KNGuideRouteChangeReason.values().first()
+        val routes = listOf(route)
+        val routeGuide = mock(com.kakaomobility.knsdk.guidance.knguidance.routeguide.KNGuide_Route::class.java)
+        val safety = mock(com.kakaomobility.knsdk.guidance.knguidance.safetyguide.KNGuide_Safety::class.java)
+        val safeties = listOf(mock(com.kakaomobility.knsdk.guidance.knguidance.safetyguide.objects.KNSafety::class.java))
+        val cits = mock(com.kakaomobility.knsdk.guidance.knguidance.citsguide.KNGuide_Cits::class.java)
+        e.weakIngress.guidanceRouteUnchangedWithError(true, f.g, error)
+        e.weakIngress.guidanceRouteChanged(true, f.g, route, point, route, point, reason)
+        e.weakIngress.guidanceDidUpdateRoutes(true, f.g, routes, null)
+        e.weakIngress.guidanceDidUpdateRouteGuide(true, f.g, routeGuide)
+        e.weakIngress.guidanceDidUpdateSafetyGuide(true, f.g, safety)
+        e.weakIngress.guidanceDidUpdateAroundSafeties(true, f.g, safeties)
+        e.weakIngress.didUpdateCitsGuide(true, f.g, cits)
+        Mockito.verify(f.w).guidanceRouteUnchangedWithError(f.g, error)
+        Mockito.verify(f.w).guidanceRouteChanged(f.g)
+        Mockito.verify(f.w).guidanceDidUpdateRoutes(f.g, routes, null)
+        Mockito.verify(f.w).guidanceDidUpdateRouteGuide(f.g, routeGuide)
+        Mockito.verify(f.w).guidanceDidUpdateSafetyGuide(f.g, safety)
+        Mockito.verify(f.w).guidanceDidUpdateAroundSafeties(f.g, safeties)
+        Mockito.verify(f.w).didUpdateCitsGuide(f.g, cits)
+        e.weakIngress.guidanceGuideEnded(true, f.g)
+        Mockito.verify(f.w).guidanceGuideEnded(f.g)
+    }
+
+    @Test fun lossDuringExactViewCallStopsNextPresentation() {
+        val f = Fixture()
+        val e = f.started()
+        Mockito.doAnswer {
+            e.detach(LegacyGuidanceHostIngress.DetachReason.EXPLICIT)
+            null
+        }.`when`(f.w).guidanceCheckingRouteChange(f.g)
+        e.weakIngress.guidanceCheckingRouteChange(true, f.g)
+        assertTrue(e.weakIngress.detached.get())
+        Mockito.verify(f.status, Mockito.never()).text = "PHASE2 · 경로 재탐색 확인 중"
+    }
+
+    @Test fun staleDropCannotEraseSuccessorEndpoint() {
+        val old = Fixture()
+        val e = old.attached()
+        val successor = Fixture().attached()
+        set(old.a, "endpointPublicationSlot", successor)
+        e.detach(LegacyGuidanceHostIngress.DetachReason.EXPLICIT)
+        assertSame(successor, get(old.a, "endpointPublicationSlot"))
+    }
+
+    @Test fun replacingRevisionDuringTtsStopPreventsWillForward() {
+        val f = Fixture()
+        val e = f.started()
+        val tts = mock(android.speech.tts.TextToSpeech::class.java)
+        set(f.a, "textToSpeech", tts)
+        Mockito.`when`(tts.isSpeaking).thenReturn(true)
+        Mockito.doAnswer {
+            set(f.a, "currentVoiceRevision", construct("VoiceRevision"))
+            0
+        }.`when`(tts).stop()
+        val voice = mock(KNGuide_Voice::class.java)
+        e.weakIngress.willPlayVoiceGuide(true, f.g, voice)
+        assertTrue(e.weakIngress.detached.get())
+        Mockito.verify(f.w, Mockito.never()).willPlayVoiceGuide(f.g, voice)
+        assertNull(get(f.port, "pendingWillRevision"))
+    }
+
+    @Test fun firstGetterFailureAndFinalTripReplacementNeverForwardStart() {
+        val failing = Fixture()
+        val e = failing.entered()
+        Mockito.doThrow(IllegalStateException("getter")).`when`(failing.g).trip
+        e.weakIngress.guidanceGuideStarted(true, failing.g)
+        Mockito.verify(failing.w, Mockito.never()).guidanceGuideStarted(failing.g)
+        assertNotEquals(LegacyGuidanceDelegateEpoch.Start.COMMITTED, e.weakIngress.binding.epoch.inspect().start)
+
+        val changed = Fixture()
+        val other = mock(KNTrip::class.java)
+        val e2 = changed.entered()
+        Mockito.`when`(changed.g.trip).thenReturn(changed.trip, other)
+        e2.weakIngress.guidanceGuideStarted(true, changed.g)
+        Mockito.verify(changed.w, Mockito.never()).guidanceGuideStarted(changed.g)
+    }
+
+    @Test fun locationCopyRejectsLossDuringSdkGetterAndAcceptsCopiedCoordinates() {
+        val lost = Fixture()
+        val e = lost.started()
+        val payload = mock(com.kakaomobility.knsdk.guidance.knguidance.locationguide.KNGuide_Location::class.java)
+        Mockito.doAnswer {
+            e.detach(LegacyGuidanceHostIngress.DetachReason.EXPLICIT)
+            null
+        }.`when`(payload).locationForPrimaryRoute
+        e.weakIngress.guidanceDidUpdateLocation(true, lost.g, payload)
+        Mockito.verify(lost.w, Mockito.never()).guidanceDidUpdateLocation(lost.g, payload)
+
+        val accepted = Fixture()
+        val e2 = accepted.started()
+        val loc = mock(com.kakaomobility.knsdk.guidance.knguidance.locationguide.KNGuide_Location::class.java)
+        val primary = mock(com.kakaomobility.knsdk.guidance.knguidance.common.KNLocation::class.java)
+        val pos = mock(com.kakaomobility.knsdk.common.util.DoublePoint::class.java)
+        Mockito.`when`(loc.locationForPrimaryRoute).thenReturn(primary)
+        Mockito.`when`(primary.pos).thenReturn(pos)
+        Mockito.`when`(pos.x).thenReturn(10.25)
+        Mockito.`when`(pos.y).thenReturn(20.75)
+        e2.weakIngress.guidanceDidUpdateLocation(true, accepted.g, loc)
+        Mockito.verify(accepted.w).guidanceDidUpdateLocation(accepted.g, loc)
+    }
+
+    @Test fun focusAndRecognizerReplacementNeverClearOrForwardStaleWill() {
+        val focus = Fixture()
+        val e = focus.started()
+        val t = mock(android.speech.tts.TextToSpeech::class.java)
+        val f0 = mock(android.media.AudioFocusRequest::class.java)
+        val f1 = mock(android.media.AudioFocusRequest::class.java)
+        val manager = mock(android.media.AudioManager::class.java)
+        set(focus.a, "textToSpeech", t)
+        set(focus.a, "audioManager", manager)
+        set(focus.a, "asraTtsFocusRequest", f0)
+        Mockito.`when`(t.isSpeaking).thenReturn(true)
+        Mockito.doAnswer {
+            set(focus.a, "asraTtsFocusRequest", f1)
+            set(focus.a, "currentVoiceRevision", construct("VoiceRevision"))
+            1
+        }.`when`(manager).abandonAudioFocusRequest(f0)
+        val voice = mock(KNGuide_Voice::class.java)
+        e.weakIngress.willPlayVoiceGuide(true, focus.g, voice)
+        assertSame(f1, get(focus.a, "asraTtsFocusRequest"))
+        Mockito.verify(focus.w, Mockito.never()).willPlayVoiceGuide(focus.g, voice)
+
+        val recognizer = Fixture()
+        val e2 = recognizer.started()
+        val q0 = mock(android.speech.SpeechRecognizer::class.java)
+        val q1 = mock(android.speech.SpeechRecognizer::class.java)
+        set(recognizer.a, "speechRecognizer", q0)
+        Mockito.doAnswer {
+            set(recognizer.a, "speechRecognizer", q1)
+            set(recognizer.a, "currentVoiceRevision", construct("VoiceRevision"))
+            null
+        }.`when`(q0).cancel()
+        val voice2 = mock(KNGuide_Voice::class.java)
+        e2.weakIngress.willPlayVoiceGuide(true, recognizer.g, voice2)
+        assertSame(q1, get(recognizer.a, "speechRecognizer"))
+        Mockito.verify(q1, Mockito.never()).cancel()
+        Mockito.verify(recognizer.w, Mockito.never()).willPlayVoiceGuide(recognizer.g, voice2)
     }
 
     @Test fun productionPortHasNoCheckpointOrPayloadField() {
