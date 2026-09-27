@@ -1,5 +1,18 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-214 dormant original-root launch custody implementation, 2026-09-28
+
+**Implementation PASS; dormant implementability maintained YES (bounded).** [D214 provenance](PHASE_5_G6_D214_DORMANT_ORIGINAL_ROOT_LAUNCH_CUSTODY_ACCEPTED_FINAL_PRODUCER_IMPLEMENTATION_PROVENANCE.md) pins input `0caa0223c0dbdc3603fc59ac3ce55955012c0e42` and final implementation `b6701c7dc9d66d0311e49408aebe3c6e48bbfe99`. Delta is private dormant additions/imports in MainActivity.kt (+648/-0) and new OriginalRootLaunchCustodyTest.kt (+382). Existing product bodies reconstruct unchanged; product caller 0, no real driver or endpoint.
+
+Private nested non-inner OriginalRootLaunchCustody owns one Pco root and its own S child chain, trusted W↔V.Token/H/L record, immutable mode/P/key/claim, once-assigned factory trip, original route outcome and exact final-arrival/handler gates. ERROR_ONLY child and coherent foreign context cannot issue an accepted diagnostic; accepted final only records raw-free count and retires without pair/scope/compose/install/entry. A single detachable raw capsule is cleared on exact retirement; successor and valid attachment tau are preserved. D213 implementation contract remains the boundary; no C FREE/root settlement.
+
+Final exact-head [run36328629545/job108646146918](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36328629545/job/108646146918), attempt1 at `b6701c7dc9d66d0311e49408aebe3c6e48bbfe99`: model479/479 PASS; full Android unit/Kotlin compile PASS including 18 new test methods; debug build PASS; artifact storage quota FAIL; overall workflow FAILURE. Earlier D214 runs had import and test assertion failures or only partial evidence; they are not final PASS. No quota rerun. Physical attachment/product callback lanes and SDK transport identity remain unproven.
+
+Product unchanged: Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. OPEN: lifecycle/view removal and voice/UI writer mediation, pair/scope and HostIngress compose integration, delegate/six-slot install, C.enter/INIT/NEW, clean/FREE/once, SDK/device/audio/runtime and two-worker evidence.
+
+**Exactly one NEXT EXACT TASK: POST-D214 DORMANT ORIGINAL-ROOT LAUNCH CUSTODY / ACCEPTED-FINAL-PRODUCER INDEPENDENT AUDIT ONLY.** Independent bounded source/test/CI audit; no automatic product integration or follow-on implementation. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-213 original-root launch custody design audit, 2026-09-27
 
 **Verdict A; concrete smaller prerequisite blocker NO; dormant implementability YES.** [D213 design/evidence audit](PHASE_5_G6_D213_DORMANT_ORIGINAL_ROOT_LAUNCH_CUSTODY_ACCEPTED_FINAL_PRODUCER_DESIGN_AUDIT.md) freezes input `a678cb99cac46b2798337ec82d3d21c8ccabd396`. Select private nested non-inner MainActivity.OriginalRootLaunchCustody, created by original-A private start preparation, fixed to one admitted Pco root and its own S. No arbitrary WorkStep/tuple authentication, root-live query or core change.
