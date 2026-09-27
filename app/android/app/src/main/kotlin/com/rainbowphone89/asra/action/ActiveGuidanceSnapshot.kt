@@ -1724,6 +1724,22 @@ class ActiveGuidanceObservationState private constructor(
             pending.tripReference === tripReference
     }
 
+    /**
+     * Snapshot of this observer's exact current start binding, not host/effect authority.
+     * Compose under the original H.checkBoundTrip; never use the scalar generation alone.
+     * Legitimate live scopes and route/location invalidation do not require planning readiness.
+     */
+    @Synchronized
+    internal fun matchesCurrentBoundLaunch(generation: Long, tripReference: Any): Boolean {
+        val binding = boundGuidance ?: return false
+        return !liveCounterExhausted &&
+            continuity == Continuity.BOUND &&
+            guidanceStartObserved &&
+            pendingLaunch == null &&
+            binding.generation == generation &&
+            binding.tripReference === tripReference
+    }
+
     @Synchronized
     fun failPendingLaunch(generation: Long, reason: String = "LAUNCH_FAILED"): Boolean {
         invalidateLiveAuthority()
