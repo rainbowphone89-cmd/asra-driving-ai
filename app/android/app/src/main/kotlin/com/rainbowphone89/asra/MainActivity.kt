@@ -416,6 +416,21 @@ class MainActivity : AppCompatActivity(),
         private var capsule: CustodyRawCapsule?,
     ) {
         private enum class RouteDecision { UNSET, SUCCESS, ERROR, EMPTY, STALE, INVALID, UNCERTAIN }
+        private enum class HostAcquisition { NOT_STARTED, ACQUIRING, CLOSED_NO_CLAIM, EXACT_RESULT }
+        private enum class HostDrainResult {
+            PENDING_MONITOR, AWAITING_RESULT, NO_CLAIM, ALREADY_ATTEMPTED,
+            EXACT_PENDING_CLEARED, NOT_CLEARED, REFUSED_STALE, REFUSED_OTHER,
+            BLOCKED_UNAVAILABLE, FAILED_UNKNOWN,
+        }
+        /** SDK-free, exact one-claim debt. Original host/observation remain in existing weak records. */
+        private class ExactHostCleanupDebt(
+            val ownerStamp: Any,
+            val process: LegacyHostGeneration.ProcessOwner,
+            val generation: LegacyHostGeneration,
+            val root: AppWideFactoryAdmission.LegacyRoot,
+            val claim: LegacyHostGeneration.LaunchClaim,
+            val originalOwnerMarker: Any,
+        )
         private val lock = Any()
         private val worker = CustodyWorkerCommand(this, initial, root)
         private var routeCommand: CustodyRouteCommand? = null
@@ -436,6 +451,12 @@ class MainActivity : AppCompatActivity(),
         private var acceptedCount = 0
         private var finalHandlerCount = 0
         private var terminalTailSeen = false
+        private val hostCleanupOwnerStamp = Any()
+        private var hostAcquisition = HostAcquisition.NOT_STARTED
+        private var hostCleanupDebt: ExactHostCleanupDebt? = null
+        private var hostCleanupAttempting = false
+        private var hostCleanupResult: HostDrainResult? = null
+        private var hostCleanupRefusal: LegacyHostGeneration.Refusal? = null
 
         companion object {
             fun create(
@@ -514,14 +535,17 @@ class MainActivity : AppCompatActivity(),
             val a = cap.activity ?: return false
             val o = cap.observation ?: return false
             val inputs = cap.inputs ?: return false
+            if (!markHostClaimAcquiring()) return false
             val started = attachment.process.beginLaunch(
                 attachment.generation, root, a, o) { exact ->
                 if (exact !== o) -1L else o.beginLaunch(inputs.goal, inputs.stops, inputs.options)
-            } as? LegacyHostGeneration.Result.Applied ?: return false
+            } as? LegacyHostGeneration.Result.Applied
+            if (started == null) { closeHostClaimWithoutResult(); return false }
             synchronized(lock) {
                 if (retired || capsule !== cap) return false
                 claim = started.value
             }
+            if (!offerReturnedHostClaim(started.value)) return false
             val bound = p.bindClaim(started.value)
                 as? LegacyGuidancePreparedEvidence.ClaimBindResult.Bound ?: return false
             synchronized(lock) {
@@ -531,6 +555,111 @@ class MainActivity : AppCompatActivity(),
             return fresh(cap) && attachment.process.effectAtDelivery(
                 attachment.generation, started.value, root, a, o) ==
                 LegacyHostGeneration.Effect.CURRENT
+        }
+
+        /** A returned H claim remains the caller's obligation until this exact owner accepts it. */
+        private fun markHostClaimAcquiring(): Boolean = synchronized(lock) {
+            if (hostAcquisition != HostAcquisition.NOT_STARTED) false
+            else { hostAcquisition = HostAcquisition.ACQUIRING; true }
+        }
+
+        private fun closeHostClaimWithoutResult() {
+            synchronized(lock) {
+                if (hostAcquisition == HostAcquisition.ACQUIRING)
+                    hostAcquisition = HostAcquisition.CLOSED_NO_CLAIM
+            }
+        }
+
+        private fun offerReturnedHostClaim(exact: LegacyHostGeneration.LaunchClaim): Boolean =
+            synchronized(lock) {
+                if (exact.hostGeneration !== attachment.generation || exact.root !== root ||
+                    (hostAcquisition != HostAcquisition.ACQUIRING &&
+                        hostAcquisition != HostAcquisition.EXACT_RESULT)) false
+                else if (hostAcquisition == HostAcquisition.EXACT_RESULT) {
+                    hostCleanupDebt?.claim === exact || (!retired && claim === exact)
+                } else {
+                    if (retired) {
+                        if (hostCleanupDebt != null) false
+                        else {
+                            hostCleanupDebt = ExactHostCleanupDebt(hostCleanupOwnerStamp,
+                                attachment.process, attachment.generation, root, exact,
+                                exact.ownerIdentity)
+                            hostAcquisition = HostAcquisition.EXACT_RESULT
+                            true
+                        }
+                    } else if (claim === exact) {
+                        hostAcquisition = HostAcquisition.EXACT_RESULT
+                        true
+                    } else false
+                }
+            }
+
+        /** Diagnostic only. A caller may explicitly drain this SAME retired owner outside O. */
+        private fun drainExactHostCleanup(): HostDrainResult {
+            val debt = synchronized(lock) {
+                if (!retired) return HostDrainResult.NO_CLAIM
+                if (hostCleanupAttempting || hostCleanupResult != null)
+                    return HostDrainResult.ALREADY_ATTEMPTED
+                hostCleanupDebt ?: return if (hostAcquisition == HostAcquisition.ACQUIRING)
+                    HostDrainResult.AWAITING_RESULT else if (hostAcquisition == HostAcquisition.EXACT_RESULT)
+                    HostDrainResult.FAILED_UNKNOWN else HostDrainResult.NO_CLAIM
+            }
+            if (debt.ownerStamp !== hostCleanupOwnerStamp ||
+                debt.process !== attachment.process ||
+                debt.generation !== attachment.generation || debt.root !== root ||
+                debt.claim.hostGeneration !== debt.generation ||
+                debt.claim.root !== debt.root ||
+                debt.claim.ownerIdentity !== debt.originalOwnerMarker) {
+                synchronized(lock) {
+                    if (hostCleanupDebt === debt && hostCleanupResult == null &&
+                        !hostCleanupAttempting) hostCleanupResult = HostDrainResult.FAILED_UNKNOWN
+                }
+                return HostDrainResult.FAILED_UNKNOWN
+            }
+            val exactO = attachment.observation.get()
+            if (exactO != null && Thread.holdsLock(exactO)) return HostDrainResult.PENDING_MONITOR
+            val exactA = activity.get()
+            if (exactA == null || exactO == null || attachment.activity.get() !== exactA) {
+                synchronized(lock) {
+                    if (hostCleanupDebt === debt && hostCleanupResult == null &&
+                        !hostCleanupAttempting) hostCleanupResult = HostDrainResult.BLOCKED_UNAVAILABLE
+                }
+                return HostDrainResult.BLOCKED_UNAVAILABLE
+            }
+            val won = synchronized(lock) {
+                if (hostCleanupDebt !== debt || hostCleanupAttempting || hostCleanupResult != null) false
+                else { hostCleanupAttempting = true; true }
+            }
+            if (!won) return HostDrainResult.ALREADY_ATTEMPTED
+            var outcome = HostDrainResult.FAILED_UNKNOWN
+            var refusal: LegacyHostGeneration.Refusal? = null
+            try {
+                // Only invocation locals capture exact raw A/O; the fixed callback is never stored.
+                when (val result = debt.process.fail(debt.generation, debt.claim, debt.root,
+                    exactA, exactO) { original, number ->
+                    original === exactO && exactO.failPendingLaunch(number)
+                }) {
+                    is LegacyHostGeneration.Result.Applied ->
+                        outcome = if (result.value) HostDrainResult.EXACT_PENDING_CLEARED
+                            else HostDrainResult.NOT_CLEARED
+                    is LegacyHostGeneration.Result.Refused -> {
+                        refusal = result.reason
+                        outcome = if (result.reason == LegacyHostGeneration.Refusal.CLAIM_RETIRED ||
+                            result.reason == LegacyHostGeneration.Refusal.HOST_STALE_CLEARED)
+                            HostDrainResult.REFUSED_STALE else HostDrainResult.REFUSED_OTHER
+                    }
+                }
+            } catch (failure: Throwable) {
+                outcome = HostDrainResult.FAILED_UNKNOWN
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            } finally {
+                synchronized(lock) {
+                    hostCleanupRefusal = refusal
+                    hostCleanupResult = outcome
+                    hostCleanupAttempting = false
+                }
+            }
+            return outcome
         }
 
         fun isWorkerCommand(command: CustodyWorkerCommand): Boolean =
@@ -792,35 +921,39 @@ class MainActivity : AppCompatActivity(),
         fun retire() {
             val detached: CustodyRawCapsule
             val p: LegacyGuidancePreparedEvidence?
-            val c: LegacyHostGeneration.LaunchClaim?
             val gate: CustodyFinalArrivalGate?
             synchronized(lock) {
                 if (retired) return
                 retired = true
                 gate = finalGate
-                gate?.fail()
                 finalGate = null
                 detached = capsule ?: return
                 capsule = null
                 p = prepared
-                c = claim
+                val exactClaim = claim
+                if (exactClaim != null && hostCleanupDebt == null) {
+                    hostCleanupDebt = ExactHostCleanupDebt(hostCleanupOwnerStamp,
+                        attachment.process, attachment.generation, root, exactClaim,
+                        exactClaim.ownerIdentity)
+                    hostAcquisition = HostAcquisition.EXACT_RESULT
+                } else if (exactClaim == null && hostAcquisition == HostAcquisition.NOT_STARTED) {
+                    hostAcquisition = HostAcquisition.CLOSED_NO_CLAIM
+                }
                 factoryReply = null
                 routeReply = null
                 routeCommand = null
                 finalCommand = null
             }
             val a = detached.activity
-            val o = detached.observation
-            try { p?.retire() } catch (_: Throwable) { }
-            try { p?.let { ownership.disarm(it.attempt) } } catch (_: Throwable) { }
-            if (c != null && a != null && o != null) try {
-                attachment.process.fail(attachment.generation, c, root, a, o) { exact, number ->
-                    exact === o && o.failPendingLaunch(number)
-                }
-            } catch (_: Throwable) { }
-            if (a != null && a.onCustodyLane() && a.originalRootCustodySlot === this)
-                a.originalRootCustodySlot = null
-            detached.clear()
+            try {
+                gate?.fail()
+                try { p?.retire() } catch (_: Throwable) { }
+                try { p?.let { ownership.disarm(it.attempt) } } catch (_: Throwable) { }
+                // A monitor-owning caller leaves exact H debt pending; no H entry occurs there.
+                drainExactHostCleanup()
+                if (a != null && a.onCustodyLane() && a.originalRootCustodySlot === this)
+                    a.originalRootCustodySlot = null
+            } finally { detached.clear() }
         }
 
         fun diagnostic(): List<Any> = synchronized(lock) {

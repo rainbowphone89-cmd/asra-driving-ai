@@ -141,6 +141,9 @@ class OriginalRootLaunchCustodyTest {
         fun state(): List<*> = call(requireNotNull(owner), "diagnostic") as List<*>
         fun accepted() = state()[3] as Int
         fun entered() = state()[4] as Int
+        fun drain(): String = (call(requireNotNull(owner), "drainExactHostCleanup") as Enum<*>).name
+        fun debt(): Any? = get(requireNotNull(owner), "hostCleanupDebt")
+        fun retired(): Boolean = state()[5] as Boolean
     }
 
     @Test fun actualWorkerRouteFinalChainAcceptsOnceAndRetiresWithoutEntry() {
@@ -378,5 +381,151 @@ class OriginalRootLaunchCustodyTest {
         assertNull(get(f.a, "originalPairSlot"))
         assertNull(get(f.a, "acceptedProducerSlot"))
         assertNull(get(f.a, "endpointPublicationSlot"))
+    }
+
+    @Test fun inheritedOriginalMonitorPublishesLocalDenialAndLeavesExactDebtPending() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val claim = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+        val gate = requireNotNull(get(owner, "finalGate"))
+        synchronized(f.o) {
+            call(owner, "retire")
+            assertEquals("PENDING_MONITOR", f.drain())
+            assertTrue(f.retired())
+            assertNull(get(owner, "capsule"))
+            assertNotNull(f.debt())
+            assertEquals(true, get(gate, "failed"))
+            assertEquals(0, f.accepted())
+        }
+        // If H.fail had been entered while O was inherited, the exact live claim would be retired.
+        assertTrue(f.h.inspect().claimPresent)
+        assertTrue(f.o.isCurrentPendingLaunch(claim.launchGeneration, d.trip))
+        val prepared = get(owner, "prepared") as LegacyGuidancePreparedEvidence
+        assertTrue(prepared.inspect().retired)
+        assertTrue(f.c.inspect().preparationDisarmed)
+        d.deliverArrival()
+        assertEquals(0, f.accepted())
+    }
+
+    @Test fun explicitOutsideMonitorDrainCleansExactClaimOnce() {
+        val d = FakeDriver().apply { factoryAuto = false }
+        val f = Fixture(d); val owner = f.create()
+        val claim = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+        synchronized(f.o) { call(owner, "retire"); assertEquals("PENDING_MONITOR", f.drain()) }
+        assertTrue(f.h.inspect().claimPresent)
+        assertEquals("EXACT_PENDING_CLEARED", f.drain())
+        assertFalse(f.h.inspect().claimPresent)
+        assertFalse(f.o.isCurrentPendingLaunch(claim.launchGeneration, d.trip))
+        assertEquals("ALREADY_ATTEMPTED", f.drain())
+        assertEquals(0, f.accepted())
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+    }
+
+    @Test fun nestedOriginalMonitorCannotDrainUntilOuterExit() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false }); val owner = f.create()
+        synchronized(f.o) {
+            synchronized(f.o) { call(owner, "retire") }
+            assertEquals("PENDING_MONITOR", f.drain())
+        }
+        assertTrue(f.h.inspect().claimPresent)
+        assertEquals("EXACT_PENDING_CLEARED", f.drain())
+        assertEquals("ALREADY_ATTEMPTED", f.drain())
+    }
+
+    @Test fun oldDebtRefusesAfterNewClaimAndPreservesSuccessorSlotAndToken() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false }); val old = f.create()
+        synchronized(f.o) { call(old, "retire") }
+        assertNotNull(f.debt())
+        assertTrue(call(f.a, "beginDormantCustodyAttachment",
+            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        val successorToken = get(requireNotNull(get(f.a, "custodyAttachmentRecord")), "token")
+            as LegacyViewAttachmentIdentity.Token
+        val successor = requireNotNull(call(f.a, "createDormantOriginalRootCustody",
+            LegacyGuidanceOwnership.isolatedCleanTestRealm(),
+            AppWideFactoryAdmission.isolatedTest(), FakeDriver().instance,
+            LegacyGuidanceOwnership.Mode.INIT, f.inputs))
+        val nextClaim = get(successor, "claim") as LegacyHostGeneration.LaunchClaim
+        assertEquals("REFUSED_STALE", f.drain())
+        assertEquals(LegacyHostGeneration.Refusal.CLAIM_RETIRED,
+            get(old, "hostCleanupRefusal"))
+        assertTrue(f.h.inspect().claimPresent)
+        assertSame(successor, get(f.a, "originalRootCustodySlot"))
+        assertTrue(f.v.matchesCurrent(successorToken, f.h, f.l))
+        assertFalse(f.o.failPendingLaunch(nextClaim.launchGeneration + 1L))
+        assertEquals("ALREADY_ATTEMPTED", f.drain())
+    }
+
+    @Test fun noDrainCannotTurnPendingDebtIntoCleanupOrFree() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false }); val owner = f.create()
+        synchronized(f.o) { call(owner, "retire") }
+        assertNotNull(f.debt())
+        assertNull(get(owner, "hostCleanupResult"))
+        assertTrue(f.retired())
+        assertEquals(0, f.accepted())
+        assertTrue(f.h.inspect().claimPresent)
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+    }
+
+    @Test fun missingFixedWeakOriginalsNeverSelectReplacement() {
+        for (missing in listOf("activity", "observation")) {
+            val f = Fixture(FakeDriver().apply { factoryAuto = false }); val owner = f.create()
+            synchronized(f.o) { call(owner, "retire") }
+            if (missing == "activity") {
+                (get(owner, "activity") as java.lang.ref.WeakReference<*>).clear()
+            } else {
+                val record = requireNotNull(get(owner, "attachment"))
+                (get(record, "observation") as java.lang.ref.WeakReference<*>).clear()
+            }
+            assertEquals("BLOCKED_UNAVAILABLE", f.drain())
+            assertEquals("ALREADY_ATTEMPTED", f.drain())
+            assertTrue(f.h.inspect().claimPresent)
+            assertEquals(0, f.accepted())
+        }
+    }
+
+    @Test fun acquiringDebtWaitsForExactReturnedResultAndRejectsForeignOverwrite() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false }); val owner = f.create()
+        val returned = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+        // Private reflection models the R5 return-before-adoption gap; production R5 wiring is deferred.
+        val acquiring = get(owner, "hostAcquisition")!!.javaClass.enumConstants
+            .first { (it as Enum<*>).name == "ACQUIRING" }
+        set(owner, "claim", null)
+        set(owner, "hostAcquisition", acquiring)
+        synchronized(f.o) { call(owner, "retire") }
+        assertEquals("AWAITING_RESULT", f.drain())
+        assertNull(f.debt())
+        assertEquals(true, call(owner, "offerReturnedHostClaim", returned))
+        assertSame(returned, get(requireNotNull(f.debt()), "claim"))
+        assertEquals(true, call(owner, "offerReturnedHostClaim", returned))
+        val foreign = Fixture().also { it.create() }
+        assertEquals(false, call(owner, "offerReturnedHostClaim",
+            get(foreign.owner!!, "claim")))
+        assertEquals("EXACT_PENDING_CLEARED", f.drain())
+        assertEquals("ALREADY_ATTEMPTED", f.drain())
+    }
+
+    @Test fun debtStructureHasOnlyExactSdkFreeIdentityAndZeroArgumentDrain() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false }); val owner = f.create()
+        synchronized(f.o) { call(owner, "retire") }
+        val debt = requireNotNull(f.debt())
+        assertEquals(1, owner.javaClass.declaredMethods.count {
+            it.name == "drainExactHostCleanup" && it.parameterCount == 0
+        })
+        val prohibited = setOf(MainActivity::class.java, ActiveGuidanceObservationState::class.java,
+            KNNaviView::class.java, KNTrip::class.java)
+        for (member in debt.javaClass.declaredFields) {
+            assertFalse(member.name, member.type in prohibited)
+            assertFalse(member.name, member.type.name.startsWith("kotlin.jvm.functions."))
+            assertFalse(member.name, member.type.name.contains("Driver"))
+            assertFalse(member.name, member.type.name.contains("Guidance"))
+        }
+        assertTrue(owner.javaClass.declaredFields.none { it.name.contains("cleanupQueue", true) ||
+            it.name.contains("cleanupRegistry", true) })
+        assertEquals("PENDING_MONITOR", synchronized(f.o) { f.drain() })
     }
 }
