@@ -191,6 +191,641 @@ class MainActivity : AppCompatActivity(),
     private var currentVoiceUtteranceId: String? = null
     private var asraTtsFocusRequest: AudioFocusRequest? = null
 
+
+    // D214 dormant original-root custody. No product method calls these private seams.
+    private var originalRootCustodySlot: OriginalRootLaunchCustody? = null
+    private var pendingCustodyAttachment: PendingCustodyAttachment? = null
+    private var custodyAttachmentRecord: CustodyAttachmentRecord? = null
+
+    private class PendingCustodyAttachment(
+        val activity: WeakReference<MainActivity>,
+        val observation: WeakReference<ActiveGuidanceObservationState>,
+        val view: WeakReference<KNNaviView>,
+        val process: LegacyHostGeneration.ProcessOwner,
+        val generation: LegacyHostGeneration,
+        val holder: LegacySdkLineageHolder,
+        val lineage: LegacySdkLineageHolder.Lineage,
+        val identity: LegacyViewAttachmentIdentity,
+        val attempt: LegacyViewAttachmentIdentity.Attempt,
+    )
+
+    private class CustodyAttachmentRecord(
+        val activity: WeakReference<MainActivity>,
+        val observation: WeakReference<ActiveGuidanceObservationState>,
+        val view: WeakReference<KNNaviView>,
+        val process: LegacyHostGeneration.ProcessOwner,
+        val generation: LegacyHostGeneration,
+        val holder: LegacySdkLineageHolder,
+        val lineage: LegacySdkLineageHolder.Lineage,
+        val identity: LegacyViewAttachmentIdentity,
+        val token: LegacyViewAttachmentIdentity.Token,
+    )
+
+    private fun onCustodyLane(): Boolean =
+        Looper.getMainLooper() != null && Looper.myLooper() === Looper.getMainLooper()
+
+    /** Called only by a future trusted physical-attachment owner; currently no caller. */
+    private fun beginDormantCustodyAttachment(
+        view: KNNaviView, process: LegacyHostGeneration.ProcessOwner,
+        generation: LegacyHostGeneration, holder: LegacySdkLineageHolder,
+        lineage: LegacySdkLineageHolder.Lineage, identity: LegacyViewAttachmentIdentity,
+    ): Boolean {
+        if (!onCustodyLane() || pendingCustodyAttachment != null ||
+            !holder.matchesCurrent(lineage)) return false
+        val begun = identity.beginAttachment(generation, lineage)
+            as? LegacyViewAttachmentIdentity.BeginResult.Begun ?: return false
+        pendingCustodyAttachment = PendingCustodyAttachment(
+            WeakReference(this), WeakReference(activeGuidanceObservation), WeakReference(view),
+            process, generation, holder, lineage, identity, begun.attempt)
+        custodyAttachmentRecord = null
+        return true
+    }
+
+    /** The future adapter must physically install and publish that SAME view before this call. */
+    private fun finishDormantCustodyAttachment(): Boolean {
+        if (!onCustodyLane()) return false
+        val pending = pendingCustodyAttachment ?: return false
+        val view = pending.view.get() ?: return false
+        val observation = pending.observation.get() ?: return false
+        if (pending.activity.get() !== this || observation !== activeGuidanceObservation ||
+            naviView !== view || !::canvasHost.isInitialized || view.parent !== canvasHost ||
+            !pending.holder.matchesCurrent(pending.lineage) ||
+            !pending.identity.matchesPending(pending.attempt, pending.generation, pending.lineage)
+        ) {
+            if (pendingCustodyAttachment === pending) pendingCustodyAttachment = null
+            pending.identity.abort(pending.attempt)
+            return false
+        }
+        val committed = pending.identity.commitAttached(pending.attempt)
+            as? LegacyViewAttachmentIdentity.CommitResult.Attached ?: return false
+        val record = CustodyAttachmentRecord(
+            pending.activity, pending.observation, pending.view, pending.process,
+            pending.generation, pending.holder, pending.lineage, pending.identity, committed.token)
+        if (pendingCustodyAttachment !== pending ||
+            naviView !== view || view.parent !== canvasHost ||
+            !pending.holder.matchesCurrent(pending.lineage) ||
+            !pending.identity.matchesCurrent(committed.token, pending.generation, pending.lineage)
+        ) {
+            pending.identity.retireExact(committed.token)
+            if (pendingCustodyAttachment === pending) pendingCustodyAttachment = null
+            return false
+        }
+        pendingCustodyAttachment = null
+        custodyAttachmentRecord = record
+        return true
+    }
+
+    private class CustodyLaunchInputs(
+        val goal: ActiveGuidancePoiObservation,
+        val stops: List<ActiveGuidancePoiObservation>,
+        val options: ActiveGuidanceRequestedRouteOptions,
+    ) {
+        fun copyExact() = CustodyLaunchInputs(goal.copy(), stops.map { it.copy() }, options.copy())
+    }
+
+    private class CustodyRawCapsule(
+        var activity: MainActivity?,
+        var observation: ActiveGuidanceObservationState?,
+        var view: KNNaviView?,
+        var driver: OriginalLaunchCustodyDriver?,
+        var inputs: CustodyLaunchInputs?,
+        var trip: com.kakaomobility.knsdk.trip.kntrip.KNTrip? = null,
+    ) {
+        fun clear() {
+            activity = null
+            observation = null
+            view = null
+            driver = null
+            inputs = null
+            trip = null
+        }
+    }
+
+    /** Named transport only. The fake owns no authority to supply a root, step, or tuple. */
+    private interface OriginalLaunchCustodyDriver {
+        fun startWorker(command: CustodyWorkerCommand, body: () -> Unit)
+        fun makeTrip(reply: CustodyFactoryReply)
+        fun requestRoute(trip: com.kakaomobility.knsdk.trip.kntrip.KNTrip, reply: CustodyRouteReply)
+        fun dispatchRoute(command: CustodyRouteCommand)
+        fun dispatchFinal(command: CustodyFinalCommand)
+        fun enqueueFinal(arrival: CustodyFinalArrival)
+    }
+
+    private class CustodyWorkerCommand(
+        private val owner: OriginalRootLaunchCustody,
+        val child: AppWideFactoryAdmission.WorkStep,
+        val parent: AppWideFactoryAdmission.LegacyRoot,
+    ) {
+        private val lock = Any()
+        private var used = false
+        fun run(body: () -> Unit) {
+            if (!owner.isWorkerCommand(this)) return
+            val first = synchronized(lock) { if (used) false else { used = true; true } }
+            if (first) body()
+        }
+    }
+
+    private class CustodyRouteCommand(
+        private val owner: OriginalRootLaunchCustody,
+        val child: AppWideFactoryAdmission.WorkStep,
+        val parent: AppWideFactoryAdmission.WorkStep,
+    ) {
+        fun run() = owner.runRoute(this)
+    }
+
+    private class CustodyFinalCommand(
+        private val owner: OriginalRootLaunchCustody,
+        val child: AppWideFactoryAdmission.WorkStep,
+        val parent: AppWideFactoryAdmission.WorkStep,
+    ) {
+        fun run() = owner.runFinal(this)
+    }
+
+    private class CustodyFactoryReply(
+        private val owner: OriginalRootLaunchCustody,
+        private val sink: LegacyTerminalSettlementAdapter.ResponseSink,
+        val invocation: Any,
+    ) {
+        fun deliver(error: KNError?, trip: com.kakaomobility.knsdk.trip.kntrip.KNTrip?): Boolean =
+            sink.accept { owner.factoryReducer(this, error, trip) }
+    }
+
+    private class CustodyRouteReply(
+        private val owner: OriginalRootLaunchCustody,
+        private val sink: LegacyTerminalSettlementAdapter.ResponseSink,
+        val invocation: Any,
+    ) {
+        fun deliver(error: KNError?, routes: List<KNRoute>?): Boolean =
+            sink.accept { owner.routeReducer(this, error, routes) }
+    }
+
+    private class CustodyFinalArrival(private val gate: CustodyFinalArrivalGate) {
+        fun run() = gate.arrive()
+    }
+
+    private class CustodyFinalArrivalGate(
+        private val owner: OriginalRootLaunchCustody,
+        private val command: CustodyFinalCommand,
+        private val sink: LegacyTerminalSettlementAdapter.ResponseSink,
+        val invocation: Any,
+    ) {
+        private val lock = Any()
+        private var arrived = false
+        private var enqueueReturned = false
+        private var failed = false
+        private var consumed = false
+        val arrival = CustodyFinalArrival(this)
+        fun fail() { synchronized(lock) { failed = true } }
+        fun returned() { synchronized(lock) { enqueueReturned = true }; drain() }
+        fun arrive() { synchronized(lock) { arrived = true }; drain() }
+        private fun drain() {
+            val ready = synchronized(lock) {
+                if (!arrived || !enqueueReturned || failed || consumed) false
+                else { consumed = true; true }
+            }
+            if (!ready) return
+            if (!owner.onOriginalLane()) { owner.retire(); return }
+            try {
+                sink.accept { owner.finalReducer(command, this) }
+            } catch (failure: Throwable) {
+                owner.retire()
+                throw failure
+            }
+        }
+        fun admitted(command: CustodyFinalCommand): Boolean =
+            synchronized(lock) { this.command === command && arrived && enqueueReturned &&
+                !failed && consumed }
+    }
+
+    /**
+     * One immutable original root and one Pco-backed S. The only entry to the
+     * accepted body is the handler of its own final S child.
+     */
+    private class OriginalRootLaunchCustody private constructor(
+        private val activity: WeakReference<MainActivity>,
+        private val attachment: CustodyAttachmentRecord,
+        private val ownership: LegacyGuidanceOwnership,
+        private val admission: AppWideFactoryAdmission,
+        private val settlement: LegacyTerminalSettlementAdapter,
+        private val root: AppWideFactoryAdmission.LegacyRoot,
+        private val initial: AppWideFactoryAdmission.WorkStep,
+        private val mode: LegacyGuidanceOwnership.Mode,
+        private var capsule: CustodyRawCapsule?,
+    ) {
+        private enum class RouteDecision { UNSET, SUCCESS, ERROR, EMPTY, STALE, INVALID, UNCERTAIN }
+        private val lock = Any()
+        private val worker = CustodyWorkerCommand(this, initial, root)
+        private var routeCommand: CustodyRouteCommand? = null
+        private var finalCommand: CustodyFinalCommand? = null
+        private var finalGate: CustodyFinalArrivalGate? = null
+        private var factoryReply: CustodyFactoryReply? = null
+        private var routeReply: CustodyRouteReply? = null
+        private var prepared: LegacyGuidancePreparedEvidence? = null
+        private var key: LegacyGuidancePreparedEvidence.RawCaptureKey? = null
+        private var early: LegacyGuidancePreparedEvidence.EarlyEvidence? = null
+        private var claim: LegacyHostGeneration.LaunchClaim? = null
+        private var binding: LegacyGuidancePreparedEvidence.ClaimBinding? = null
+        private var tripAssigned = false
+        private var decision = RouteDecision.UNSET
+        private var retired = false
+        private var finalVisiting = false
+        private var acceptedCount = 0
+        private var finalHandlerCount = 0
+        private var terminalTailSeen = false
+
+        companion object {
+            fun create(
+                a: MainActivity, record: CustodyAttachmentRecord,
+                ownership: LegacyGuidanceOwnership, admission: AppWideFactoryAdmission,
+                driver: OriginalLaunchCustodyDriver, mode: LegacyGuidanceOwnership.Mode,
+                inputs: CustodyLaunchInputs,
+            ): OriginalRootLaunchCustody? {
+                if (!a.onCustodyLane() || a.originalRootCustodySlot != null ||
+                    a.custodyAttachmentRecord !== record) return null
+                val view = record.view.get() ?: return null
+                val observation = record.observation.get() ?: return null
+                if (record.activity.get() !== a || observation !== a.activeGuidanceObservation ||
+                    a.naviView !== view || !a::canvasHost.isInitialized ||
+                    view.parent !== a.canvasHost ||
+                    !record.holder.matchesCurrent(record.lineage) ||
+                    !record.identity.matchesCurrent(record.token, record.generation, record.lineage))
+                    return null
+                val root = admission.beginLegacyRoot(AppWideFactoryAdmission.RootKind.ORDINARY_LAUNCH)
+                    ?: return null
+                val initial = admission.registerInitialStep(
+                    root, AppWideFactoryAdmission.StepStage.ORDINARY_WORKER) ?: return null
+                val settlement = LegacyTerminalSettlementAdapter(admission)
+                val owner = OriginalRootLaunchCustody(WeakReference(a), record, ownership,
+                    admission, settlement, root, initial, mode,
+                    CustodyRawCapsule(a, observation, view, driver, inputs.copyExact()))
+                a.originalRootCustodySlot = owner
+                try {
+                    settlement.watchRoot(root, initial) { tail ->
+                        if (tail.root === root) synchronized(owner.lock) { owner.terminalTailSeen = true }
+                    }
+                    if (!owner.prepareAndClaim()) { owner.retire(); return null }
+                    return owner
+                } catch (failure: Throwable) {
+                    owner.retire()
+                    throw failure
+                }
+            }
+        }
+
+        private fun currentCap(): CustodyRawCapsule? = synchronized(lock) {
+            if (retired) null else capsule
+        }
+        fun onOriginalLane(): Boolean = activity.get()?.onCustodyLane() == true
+        private fun fresh(cap: CustodyRawCapsule): Boolean {
+            val a = cap.activity ?: return false
+            val o = cap.observation ?: return false
+            val w = cap.view ?: return false
+            return onOriginalLane() && a.originalRootCustodySlot === this &&
+                a.custodyAttachmentRecord === attachment &&
+                attachment.activity.get() === a && attachment.observation.get() === o &&
+                attachment.view.get() === w && a.activeGuidanceObservation === o &&
+                a.naviView === w && a::canvasHost.isInitialized && w.parent === a.canvasHost &&
+                attachment.holder.matchesCurrent(attachment.lineage) &&
+                attachment.identity.matchesCurrent(attachment.token,
+                    attachment.generation, attachment.lineage) &&
+                currentCap() === cap
+        }
+
+        private fun prepareAndClaim(): Boolean {
+            val cap = currentCap() ?: return false
+            if (!fresh(cap)) return false
+            val e = LegacyGuidancePreparedEvidence.EarlyEvidence(root, attachment.process,
+                attachment.generation, attachment.holder, attachment.lineage,
+                attachment.identity, attachment.token)
+            val result = LegacyGuidancePreparedEvidence.prepare(ownership, mode, e)
+                as? LegacyGuidancePreparedEvidence.PrepareResult.Prepared ?: return false
+            val p = result.handle
+            synchronized(lock) {
+                if (retired || capsule !== cap) return false
+                early = e
+                prepared = p
+                key = p.rawCaptureKey
+            }
+            if (!fresh(cap)) return false
+            val a = cap.activity ?: return false
+            val o = cap.observation ?: return false
+            val inputs = cap.inputs ?: return false
+            val started = attachment.process.beginLaunch(
+                attachment.generation, root, a, o) { exact ->
+                if (exact !== o) -1L else o.beginLaunch(inputs.goal, inputs.stops, inputs.options)
+            } as? LegacyHostGeneration.Result.Applied ?: return false
+            synchronized(lock) {
+                if (retired || capsule !== cap) return false
+                claim = started.value
+            }
+            val bound = p.bindClaim(started.value)
+                as? LegacyGuidancePreparedEvidence.ClaimBindResult.Bound ?: return false
+            synchronized(lock) {
+                if (retired || capsule !== cap) return false
+                binding = bound.binding
+            }
+            return fresh(cap) && attachment.process.effectAtDelivery(
+                attachment.generation, started.value, root, a, o) ==
+                LegacyHostGeneration.Effect.CURRENT
+        }
+
+        fun isWorkerCommand(command: CustodyWorkerCommand): Boolean =
+            synchronized(lock) { !retired && worker === command && command.child === initial &&
+                command.parent === root && binding != null }
+
+        /** Ordinary worker may be staged; its Boolean is never final authority. */
+        fun start() {
+            val cap = currentCap() ?: return
+            val driver = cap.driver ?: return
+            if (!fresh(cap) || binding == null) { retire(); return }
+            try {
+                settlement.ordinaryWorker(root, initial,
+                    start = { body -> try { driver.startWorker(worker, body) }
+                        catch (failure: Throwable) { retire(); throw failure } },
+                    factorySubmit = { sink ->
+                        val reply = CustodyFactoryReply(this, sink, Any())
+                        synchronized(lock) { if (!retired) factoryReply = reply }
+                        val current = currentCap()
+                        if (current !== cap || current?.driver !== driver) { retire(); return@ordinaryWorker }
+                        try { driver.makeTrip(reply) }
+                        catch (failure: Throwable) { retire(); throw failure }
+                    },
+                    factoryHandler = { outcome, _ ->
+                        try {
+                            if (outcome != LegacyTerminalSettlementAdapter.Outcome.SUCCESS) retire()
+                        } catch (failure: Throwable) { retire(); throw failure }
+                    },
+                    dispatch = { child -> onRouteChild(child) },
+                    onNoInvocationCleanup = LegacyTerminalSettlementAdapter.NoInvocationCleanup {
+                        retire()
+                    })
+            } catch (failure: Throwable) { retire(); throw failure }
+        }
+
+        fun factoryReducer(reply: CustodyFactoryReply, error: KNError?,
+                           trip: com.kakaomobility.knsdk.trip.kntrip.KNTrip?):
+            LegacyTerminalSettlementAdapter.Outcome {
+            val cap = currentCap() ?: return LegacyTerminalSettlementAdapter.Outcome.STALE
+            if (synchronized(lock) { factoryReply !== reply || retired }) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
+            if (error != null && trip != null) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.CONTRADICTORY
+            }
+            if (error != null) return LegacyTerminalSettlementAdapter.Outcome.ERROR_ONLY
+            if (trip == null) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.MALFORMED_NULL
+            }
+            val a = cap.activity ?: return LegacyTerminalSettlementAdapter.Outcome.STALE
+            val o = cap.observation ?: return LegacyTerminalSettlementAdapter.Outcome.STALE
+            val c = claim ?: return LegacyTerminalSettlementAdapter.Outcome.STALE
+            if (a.originalRootCustodySlot !== this || a.custodyAttachmentRecord !== attachment ||
+                !attachment.identity.matchesCurrent(attachment.token, attachment.generation, attachment.lineage) ||
+                attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
+                    LegacyHostGeneration.Effect.CURRENT) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
+            val reserved = synchronized(lock) {
+                if (retired || capsule !== cap || tripAssigned) false
+                else { tripAssigned = true; cap.trip = trip; true }
+            }
+            if (!reserved) { retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE }
+            val applied = try {
+                attachment.process.bind(attachment.generation, c, root, a, o) { exact, number ->
+                    exact === o && o.bindPendingTrip(number, trip)
+                }
+            } catch (failure: Throwable) { retire(); throw failure }
+            if (applied !is LegacyHostGeneration.Result.Applied || applied.value != true ||
+                currentCap() !== cap ||
+                attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
+                    LegacyHostGeneration.Effect.CURRENT ||
+                !o.isCurrentPendingLaunch(c.launchGeneration, trip)) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
+            return LegacyTerminalSettlementAdapter.Outcome.SUCCESS
+        }
+
+        private fun onRouteChild(child: AppWideFactoryAdmission.WorkStep) {
+            if (child.stage != AppWideFactoryAdmission.StepStage.ORDINARY_ROUTE) {
+                retire(); return
+            }
+            val command = synchronized(lock) {
+                if (retired || routeCommand != null) null
+                else CustodyRouteCommand(this, child, initial).also { routeCommand = it }
+            } ?: return
+            val driver = currentCap()?.driver ?: return
+            try { driver.dispatchRoute(command) }
+            catch (failure: Throwable) { retire(); throw failure }
+        }
+
+        fun runRoute(command: CustodyRouteCommand) {
+            if (synchronized(lock) {
+                if (retired || routeCommand !== command || command.parent !== initial ||
+                    command.child.stage != AppWideFactoryAdmission.StepStage.ORDINARY_ROUTE) false
+                else { routeCommand = null; true }
+            }.not()) return
+            val cap = currentCap() ?: return
+            val trip = cap.trip ?: run { retire(); return }
+            val driver = cap.driver ?: run { retire(); return }
+            try {
+                settlement.asyncStep(command.child,
+                    submit = { sink ->
+                        val reply = CustodyRouteReply(this, sink, Any())
+                        synchronized(lock) { if (!retired) routeReply = reply }
+                        if (currentCap() !== cap) { retire(); return@asyncStep }
+                        try { driver.requestRoute(trip, reply) }
+                        catch (failure: Throwable) { retire(); throw failure }
+                    },
+                    handler = { _, _ -> },
+                    dispatch = { child -> onFinalChild(child, command.child) })
+            } catch (failure: Throwable) { retire(); throw failure }
+        }
+
+        fun routeReducer(reply: CustodyRouteReply, error: KNError?, routes: List<KNRoute>?):
+            LegacyTerminalSettlementAdapter.Outcome {
+            if (synchronized(lock) { retired || routeReply !== reply || decision != RouteDecision.UNSET }) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
+            val cap = currentCap() ?: return LegacyTerminalSettlementAdapter.Outcome.STALE
+            val outcome = try {
+                when {
+                    error != null && routes != null -> RouteDecision.INVALID
+                    error != null -> RouteDecision.ERROR
+                    routes.isNullOrEmpty() -> RouteDecision.EMPTY
+                    !onOriginalLane() || !fresh(cap) || cap.trip == null ||
+                        claim == null || cap.observation?.isCurrentPendingLaunch(
+                            claim!!.launchGeneration, cap.trip!!) != true -> RouteDecision.STALE
+                    else -> RouteDecision.SUCCESS
+                }
+            } catch (failure: Throwable) {
+                synchronized(lock) { decision = RouteDecision.UNCERTAIN }
+                retire()
+                throw failure
+            }
+            synchronized(lock) {
+                if (retired || capsule !== cap || decision != RouteDecision.UNSET)
+                    return LegacyTerminalSettlementAdapter.Outcome.STALE
+                decision = outcome
+            }
+            if (outcome != RouteDecision.SUCCESS && outcome != RouteDecision.ERROR) retire()
+            return when (outcome) {
+                RouteDecision.SUCCESS -> LegacyTerminalSettlementAdapter.Outcome.SUCCESS
+                RouteDecision.ERROR -> LegacyTerminalSettlementAdapter.Outcome.ERROR_ONLY
+                RouteDecision.EMPTY -> LegacyTerminalSettlementAdapter.Outcome.EMPTY
+                RouteDecision.STALE -> LegacyTerminalSettlementAdapter.Outcome.STALE
+                RouteDecision.INVALID -> LegacyTerminalSettlementAdapter.Outcome.CONTRADICTORY
+                else -> LegacyTerminalSettlementAdapter.Outcome.CONTRADICTORY
+            }
+        }
+
+        private fun onFinalChild(child: AppWideFactoryAdmission.WorkStep,
+                                 parent: AppWideFactoryAdmission.WorkStep) {
+            if (child.stage != AppWideFactoryAdmission.StepStage.ORDINARY_GUIDANCE_EFFECT) {
+                retire(); return
+            }
+            val command = synchronized(lock) {
+                if (retired || finalCommand != null) null
+                else CustodyFinalCommand(this, child, parent).also { finalCommand = it }
+            } ?: return
+            val driver = currentCap()?.driver ?: return
+            try { driver.dispatchFinal(command) }
+            catch (failure: Throwable) { retire(); throw failure }
+        }
+
+        fun runFinal(command: CustodyFinalCommand) {
+            if (synchronized(lock) {
+                if (retired || finalCommand !== command ||
+                    command.child.stage != AppWideFactoryAdmission.StepStage.ORDINARY_GUIDANCE_EFFECT)
+                    false
+                else { finalCommand = null; true }
+            }.not()) return
+            val cap = currentCap() ?: return
+            val driver = cap.driver ?: return
+            try {
+                settlement.asyncStep(command.child,
+                    submit = { sink ->
+                        val gate = CustodyFinalArrivalGate(this, command, sink, Any())
+                        synchronized(lock) { if (!retired) finalGate = gate }
+                        if (currentCap() !== cap) { gate.fail(); retire(); return@asyncStep }
+                        try {
+                            driver.enqueueFinal(gate.arrival)
+                            gate.returned()
+                        } catch (failure: Throwable) {
+                            gate.fail()
+                            retire()
+                            throw failure
+                        }
+                    },
+                    handler = { _, _ ->
+                        synchronized(lock) { finalHandlerCount++ }
+                        try {
+                            val gate = synchronized(lock) { finalGate }
+                            if (gate != null && gate.admitted(command) && canAcceptFinal(cap)) {
+                                synchronized(lock) {
+                                    if (!retired && !finalVisiting && acceptedCount == 0 &&
+                                        capsule === cap) finalVisiting = true
+                                }
+                                if (synchronized(lock) { finalVisiting }) {
+                                    try { acceptedFinalBody() }
+                                    finally { synchronized(lock) { finalVisiting = false } }
+                                }
+                            }
+                        } finally { retire() }
+                    })
+            } catch (failure: Throwable) { retire(); throw failure }
+        }
+
+        fun finalReducer(command: CustodyFinalCommand, gate: CustodyFinalArrivalGate):
+            LegacyTerminalSettlementAdapter.Outcome {
+            if (currentCap() == null || synchronized(lock) { finalGate !== gate } ||
+                !gate.admitted(command)) return LegacyTerminalSettlementAdapter.Outcome.STALE
+            return LegacyTerminalSettlementAdapter.Outcome.SUCCESS
+        }
+
+        private fun canAcceptFinal(cap: CustodyRawCapsule): Boolean {
+            if (!onOriginalLane() || synchronized(lock) {
+                retired || decision != RouteDecision.SUCCESS || capsule !== cap ||
+                    prepared == null || key == null || claim == null || binding == null ||
+                    early == null || !tripAssigned
+            }) return false
+            val p = prepared ?: return false
+            val k = key ?: return false
+            val c = claim ?: return false
+            val b = binding ?: return false
+            val e = early ?: return false
+            val a = cap.activity ?: return false
+            val o = cap.observation ?: return false
+            val trip = cap.trip ?: return false
+            if (p.rawCaptureKey !== k || p.early !== e || p.mode != mode ||
+                b.claim !== c || c.root !== root || c.hostGeneration !== attachment.generation ||
+                e.root !== root || e.viewToken !== attachment.token ||
+                p.inspect().retired || !fresh(cap) ||
+                attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
+                    LegacyHostGeneration.Effect.CURRENT ||
+                attachment.process.checkBoundTrip(
+                    attachment.generation, c, root, a, o) { exact, number ->
+                    exact === o && o.isCurrentPendingLaunch(number, trip)
+                } != LegacyHostGeneration.Result.Applied(true) ||
+                !fresh(cap)) return false
+            return true
+        }
+
+        private fun acceptedFinalBody() {
+            synchronized(lock) {
+                if (!retired && finalVisiting && decision == RouteDecision.SUCCESS) acceptedCount++
+            }
+        }
+
+        fun retire() {
+            val detached: CustodyRawCapsule
+            val p: LegacyGuidancePreparedEvidence?
+            val c: LegacyHostGeneration.LaunchClaim?
+            val gate: CustodyFinalArrivalGate?
+            synchronized(lock) {
+                if (retired) return
+                retired = true
+                gate = finalGate
+                finalGate = null
+                detached = capsule ?: return
+                capsule = null
+                p = prepared
+                c = claim
+                factoryReply = null
+                routeReply = null
+                routeCommand = null
+                finalCommand = null
+            }
+            gate?.fail()
+            val a = detached.activity
+            val o = detached.observation
+            try { p?.retire() } catch (_: Throwable) { }
+            try { p?.let { ownership.disarm(it.attempt) } } catch (_: Throwable) { }
+            if (c != null && a != null && o != null) try {
+                attachment.process.fail(attachment.generation, c, root, a, o) { exact, number ->
+                    exact === o && o.failPendingLaunch(number)
+                }
+            } catch (_: Throwable) { }
+            if (a != null && a.onCustodyLane() && a.originalRootCustodySlot === this)
+                a.originalRootCustodySlot = null
+            detached.clear()
+        }
+
+        fun diagnostic(): List<Any> = synchronized(lock) {
+            listOf(root, initial, decision.name, acceptedCount, finalHandlerCount,
+                retired, terminalTailSeen, tripAssigned)
+        }
+    }
+
+    private fun createDormantOriginalRootCustody(
+        ownership: LegacyGuidanceOwnership, admission: AppWideFactoryAdmission,
+        driver: OriginalLaunchCustodyDriver, mode: LegacyGuidanceOwnership.Mode,
+        inputs: CustodyLaunchInputs,
+    ): OriginalRootLaunchCustody? {
+        val record = custodyAttachmentRecord ?: return null
+        return OriginalRootLaunchCustody.create(this, record, ownership, admission, driver, mode, inputs)
+    }
+
+
     // Dormant original-A ingress state. Existing launch/callback/lifecycle paths do not touch it.
     private class OriginalPair(
         val key: LegacyGuidancePreparedEvidence.RawCaptureKey,
