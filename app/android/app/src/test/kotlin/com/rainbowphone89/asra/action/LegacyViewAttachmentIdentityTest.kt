@@ -208,7 +208,10 @@ class LegacyViewAttachmentIdentityTest {
                 }
                 try {
                     if (expected.parent !== canvas || raw !== expected || !eligible(p)) return null
-                    val t = attached(v.commitAttached(p))
+                    val t = when (val committed = v.commitAttached(p)) {
+                        is LegacyViewAttachmentIdentity.CommitResult.Attached -> committed.token
+                        LegacyViewAttachmentIdentity.CommitResult.Refused -> return null
+                    }
                     pair = Pairing(expected, t)
                     return t
                 } finally { v.abort(p) /* inert after commit */ }
