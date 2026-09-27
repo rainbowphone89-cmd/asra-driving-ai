@@ -1,5 +1,19 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-194 dormant exact view-attachment identity / lifetime core implementation, 2026-09-27 KST
+
+**Implementation PASS bounded.** [D194 provenance](PHASE_5_G6_D194_DORMANT_EXACT_VIEW_ATTACHMENT_IDENTITY_LIFETIME_CORE_PROVENANCE.md) pins D193 input `4ffe7be7dd842436324d610f8385857b1a87aa07`, initial two-file addition `2f6d458c9fc86ced56b49323213c63bf0fb2122d`, then test-only nested-fixture compile fix and final implementation head `ba965281494b47e52df42e9b103cb43268695c29`. Effective delta is exactly new LegacyViewAttachmentIdentity.kt and its test; all preexisting blobs unchanged. Initial run36292577643 failed Android test compilation (unresolved outer helper from nested fake); final exact-head run below passes unit+compile.
+
+V has exactly lock/pending/current, IDLE/PENDING/ATTACHED, opaque typed H/L-bound Attempt/Token, exact begin/commit/abort/retire/invalidate and identity-only snapshots. Replacement begin retires old Token before raw external work; pending second begin blocks; stale/foreign/duplicate handles never revive. No H/Holder query, Android/SDK/raw View, cross-core lock, registry/history, product caller or HostIngress/proxy. Test-only A/raw/canvas/pair/main-lane/non-reentrant guard fixture covers partial failure, same-H and distinct-H rebind, lineage loss, stale raw reference, reentrant invalidation and exact races. 28 new @Test map all D193 T1–T47 with source-only qualifications; no Android physical proof or actual product guard/pair.
+
+Fresh static counts V28/Support34/Holder27/Settlement27/helper18/O24/H42/C46/E36/C·E82; Android730/relevant685/unrelated Fuel45. Local focused/full/build NOT RUN (no Gradle/kotlinc/Android SDK). Final [run36292727528](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36292727528), job108545773416 checks out exact `ba965281494b47e52df42e9b103cb43268695c29`: model479/479 PASS0FAIL, Android full unit and debug PASS, artifact storage quota FAIL, workflow FAILURE; no quota rerun. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+V exists/dormant H/L type references, V product caller0, MainActivity/KNApplication V refs0/0, HostIngress/proxy0/0. Production Holder/Support instance0; Support app caller0; C/E/F product callers0/0/0. Raw callbacks17/setters6; INIT/NEW1/1; direct starts0/0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; planning_dispatch=false; Fuel OFF; version0.5.21/code50. M's naviView-before-add and placeholder stale-reference defect remains present; D182 §8 product enablement restrictions intact.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-D194 DORMANT EXACT VIEW-ATTACHMENT IDENTITY / LIFETIME CORE DESIGN / EVIDENCE AUDIT ONLY.** Independently review source and fake evidence; no production wiring or next implementation now. STOP.
+
+All following entries are historical. This D194 section controls current verdict and next task.
+
 ## Current authoritative handoff — D-193 exact view-attachment identity / lifetime design audit, 2026-09-27 KST
 
 **Verdict A — concrete remaining V-identity design blocker NO within trusted physical-proof and non-reentrant main-lane placement.** [D193 audit](PHASE_5_G6_D193_EXACT_VIEW_ATTACHMENT_IDENTITY_LIFETIME_DESIGN_AUDIT.md) verifies `40c1e34a3752fb94862be3270dc61159ce8e695a → ad4c223fa4ffdfa2ca926aad58ad8ee11ec2b627 → 500d5fac3e1fa807e5a5161c55175dca90e4e255`, exact four-doc D192 scope and fresh source inventory. Current M1125 publishes raw view before add1127; placeholder1149 removes without clearing it. This existing product defect is documented, not source-repaired.
