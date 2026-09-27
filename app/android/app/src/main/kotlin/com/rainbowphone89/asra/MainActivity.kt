@@ -9,6 +9,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
 import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -58,6 +59,11 @@ import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.action.EmptyFuelReachabilityPolicyRegistry
 import com.rainbowphone89.asra.action.ActiveGuidanceLocationObservation
+import com.rainbowphone89.asra.action.AppWideFactoryAdmission
+import com.rainbowphone89.asra.action.LegacyGuidanceHostIngress
+import com.rainbowphone89.asra.action.LegacyGuidanceOwnership
+import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
+import com.rainbowphone89.asra.action.LegacyHostGeneration
 import com.rainbowphone89.asra.action.ActiveGuidanceConfigurationObservation
 import com.rainbowphone89.asra.action.ActiveGuidanceObservationState
 import com.rainbowphone89.asra.action.ActiveGuidancePoiObservation
@@ -102,6 +108,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.lang.ref.WeakReference
 import java.util.UUID
 
 private data class ToiletEvidenceCandidate(
@@ -183,6 +190,38 @@ class MainActivity : AppCompatActivity(),
     private var sttResultAtNanos: Long? = null
     private var currentVoiceUtteranceId: String? = null
     private var asraTtsFocusRequest: AudioFocusRequest? = null
+
+    // Dormant original-A ingress state. Existing launch/callback/lifecycle paths do not touch it.
+    private class OriginalPair(
+        val key: LegacyGuidancePreparedEvidence.RawCaptureKey,
+        val root: AppWideFactoryAdmission.LegacyRoot,
+        val claim: LegacyHostGeneration.LaunchClaim,
+        val mode: LegacyGuidanceOwnership.Mode,
+        val view: WeakReference<KNNaviView>,
+        val trip: WeakReference<com.kakaomobility.knsdk.trip.kntrip.KNTrip>,
+    ) {
+        var publicationUsed: Boolean = false
+            private set
+        fun markPublished(): Boolean {
+            if (publicationUsed) return false
+            publicationUsed = true
+            return true
+        }
+    }
+
+    private class AcceptedLaunchScope(val pair: OriginalPair) {
+        var active: Boolean = false
+        var composing: Boolean = false
+    }
+
+    private class VoiceRevision
+    private class OriginalPortAbort : RuntimeException()
+
+    private var originalPairSlot: OriginalPair? = null
+    private var acceptedProducerSlot: AcceptedLaunchScope? = null
+    private var endpointPublicationSlot: LegacyGuidanceHostIngress? = null
+    private var currentVoiceRevision: VoiceRevision? = null
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -3491,4 +3530,420 @@ class MainActivity : AppCompatActivity(),
         private const val PHASE5_TOILET_OFFICIAL_MAX_ROWS = 40
         private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss")
     }
+
+    /** Dormant, fixed original-A port. Only a trusted same-call assembly owner may construct it. */
+    private class LegacyGuidanceOriginalAPort(
+        private val original: MainActivity,
+        private val pair: OriginalPair,
+    ) : LegacyGuidanceHostIngress.OriginalAPort {
+        private var pendingWillRevision: VoiceRevision? = null
+
+        override fun isOnOriginalLane(): Boolean = try {
+            val main = Looper.getMainLooper()
+            main != null && Looper.myLooper() === main
+        } catch (_: Exception) { false }
+
+        override fun matchesLocal(host: Any, owner: ActiveGuidanceObservationState,
+                                  view: Any, trip: Any, endpoint: LegacyGuidanceHostIngress?,
+                                  key: LegacyGuidancePreparedEvidence.RawCaptureKey): Boolean =
+            host === original && owner === original.activeGuidanceObservation &&
+                original.originalPairSlot === pair && key === pair.key &&
+                pair.view.get() === view && pair.trip.get() === trip &&
+                original.naviView === view && original.endpointPublicationSlot === endpoint
+
+        override fun launchProducerCurrent(key: LegacyGuidancePreparedEvidence.RawCaptureKey,
+                                           root: AppWideFactoryAdmission.LegacyRoot,
+                                           claim: LegacyHostGeneration.LaunchClaim, trip: Any,
+                                           mode: LegacyGuidanceOwnership.Mode): Boolean {
+            val scope = original.acceptedProducerSlot
+            return scope != null && scope.active && scope.pair === pair &&
+                original.originalPairSlot === pair && key === pair.key &&
+                root === pair.root && claim === pair.claim && trip === pair.trip.get() &&
+                mode == pair.mode
+        }
+
+        override fun parentMatches(view: Any): Boolean =
+            view === pair.view.get() && (view as? KNNaviView)?.parent === original.canvasHost
+
+        override fun publishExact(endpoint: LegacyGuidanceHostIngress,
+                                  key: LegacyGuidancePreparedEvidence.RawCaptureKey): Boolean {
+            if (!isOnOriginalLane() || original.originalPairSlot !== pair || key !== pair.key ||
+                original.endpointPublicationSlot != null) return false
+            val scope = original.acceptedProducerSlot
+            if (scope == null || scope.pair !== pair || !scope.active || !scope.composing ||
+                pair.view.get() !== original.naviView || pair.trip.get() == null ||
+                !pair.markPublished()) return false
+            original.endpointPublicationSlot = endpoint
+            return true
+        }
+
+        override fun dropExact(endpoint: LegacyGuidanceHostIngress): Boolean {
+            if (!isOnOriginalLane() || original.endpointPublicationSlot !== endpoint) return false
+            original.endpointPublicationSlot = null
+            if (original.originalPairSlot === pair) original.originalPairSlot = null
+            if (original.acceptedProducerSlot?.pair === pair) original.acceptedProducerSlot = null
+            pendingWillRevision = null
+            return true
+        }
+
+        // Inline seam blocks are invoked immediately, never stored or handed to an async caller.
+        private fun gate(cp: LegacyGuidanceHostIngress.Checkpoint, revision: VoiceRevision? = null) {
+            if (!cp.valid()) throw OriginalPortAbort()
+            val w = pair.view.get()
+            if (w == null || original.originalPairSlot !== pair || original.naviView !== w ||
+                (revision != null && original.currentVoiceRevision !== revision)) throw OriginalPortAbort()
+        }
+
+        private inline fun <T> seam(cp: LegacyGuidanceHostIngress.Checkpoint,
+                                    operation: () -> T): T {
+            gate(cp)
+            val value = operation()
+            gate(cp)
+            return value
+        }
+
+        private inline fun <T> viewCall(cp: LegacyGuidanceHostIngress.Checkpoint,
+                                        revision: VoiceRevision? = null,
+                                        operation: (KNNaviView) -> T): T {
+            gate(cp, revision)
+            val w = pair.view.get() ?: throw OriginalPortAbort()
+            if (original.naviView !== w) throw OriginalPortAbort()
+            val result = operation(w)
+            gate(cp, revision)
+            return result
+        }
+
+        private fun <T : Any> value(x: T) = ActiveGuidanceRead.value(x)
+        private fun <T : Any> nullable(x: T?): ActiveGuidanceRead<T> =
+            if (x == null) ActiveGuidanceRead.sdkNull() else value(x)
+        private fun <T : Any> missing(): ActiveGuidanceRead<T> = ActiveGuidanceRead.sdkNull()
+
+        private fun poiCopy(poi: KNPOI, cp: LegacyGuidanceHostIngress.Checkpoint): ActiveGuidancePoiObservation {
+            val pos = seam(cp) { poi.pos } ?: throw OriginalPortAbort()
+            val x = seam(cp) { pos.x }
+            val y = seam(cp) { pos.y }
+            val id = seam(cp) { poi.poiId }
+            val rp = seam(cp) { poi.rpFlag }
+            val link = seam(cp) { poi.linkFilterType }
+            val linkText = seam(cp) { link.toString() }
+            val destination = seam(cp) { poi.destinationType }
+            val destinationText = seam(cp) { destination.toString() }
+            val indoor = seam(cp) { poi.indoorInfo }
+            if (indoor != null) throw OriginalPortAbort()
+            return ActiveGuidancePoiObservation(value(x), value(y), nullable(id), nullable(rp),
+                value(linkText), value(destinationText), ActiveGuidanceTargetExtensionState.SDK_NULL)
+        }
+
+        override fun readStart(g: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint):
+            ActiveGuidanceSdkObservation? = try {
+            gate(checkpoint)
+            val guidance = g as? KNGuidance ?: throw OriginalPortAbort()
+            val expected = pair.trip.get() ?: throw OriginalPortAbort()
+            val trip = seam(checkpoint) { guidance.trip } ?: throw OriginalPortAbort()
+            if (trip !== expected) throw OriginalPortAbort()
+            val goal = seam(checkpoint) { trip.goal } ?: throw OriginalPortAbort()
+            val goalCopy = poiCopy(goal, checkpoint)
+            val viaSource = seam(checkpoint) { trip.vias }
+            val vias: ActiveGuidanceRead<List<ActiveGuidancePoiObservation>> =
+                if (viaSource == null) missing() else {
+                    val copied = ArrayList<ActiveGuidancePoiObservation>()
+                    val iterator = seam(checkpoint) { viaSource.iterator() }
+                    while (seam(checkpoint) { iterator.hasNext() }) {
+                        copied.add(poiCopy(seam(checkpoint) { iterator.next() }, checkpoint))
+                    }
+                    value(copied.toList())
+                }
+            val routeSource = seam(checkpoint) { guidance.routesOnGuide }
+            val route = if (routeSource == null) null else {
+                val iterator = seam(checkpoint) { routeSource.iterator() }
+                if (seam(checkpoint) { iterator.hasNext() }) seam(checkpoint) { iterator.next() } else null
+            }
+            val config = seam(checkpoint) { trip.routeConfig }
+            val projection: ActiveGuidanceRead<ActiveGuidanceRouteConfigurationProjection> =
+                if (config == null) missing() else {
+                    val freight = seam(checkpoint) { config.freightOption }
+                    val autonomous = seam(checkpoint) { config.autonomousDrivingOption }
+                    val preferred = seam(checkpoint) { config.preferredRouteOption }
+                    val car = seam(checkpoint) { config.carType }
+                    val carText = seam(checkpoint) { car.toString() }
+                    val fuel = seam(checkpoint) { config.fuel }
+                    val fuelText = seam(checkpoint) { fuel.toString() }
+                    val hipass = seam(checkpoint) { config.useHipass }
+                    val usage = seam(checkpoint) { config.usage }
+                    val usageText = seam(checkpoint) { usage.toString() }
+                    val width = seam(checkpoint) { config.carWidth }
+                    val height = seam(checkpoint) { config.carHeight }
+                    val length = seam(checkpoint) { config.carLength }
+                    val weight = seam(checkpoint) { config.carWeight }
+                    val avoidTurn = if (freight == null) missing<Boolean>() else value(seam(checkpoint) { freight.avoidUTurn })
+                    val avoidLane = if (freight == null) missing<Int>() else value(seam(checkpoint) { freight.avoidLaneCnt })
+                    val avoidWater = if (freight == null) missing<Boolean>() else value(seam(checkpoint) { freight.avoidWaterProtection })
+                    val avoidCity: ActiveGuidanceRead<String> = if (freight == null) missing() else {
+                        val city = seam(checkpoint) { freight.avoidCityRestriction }
+                        value(seam(checkpoint) { city.toString() })
+                    }
+                    val autonomousLink = if (autonomous == null) missing<Boolean>() else value(seam(checkpoint) { autonomous.useAutonomousDrivingLink })
+                    val autonomousOdd = if (autonomous == null) missing<Int>() else value(seam(checkpoint) { autonomous.oddId })
+                    val preferredType: ActiveGuidanceRead<String> = if (preferred == null) missing() else {
+                        val type = seam(checkpoint) { preferred.predefinedOptionType }
+                        value(seam(checkpoint) { type.toString() })
+                    }
+                    val preferredExtra = if (preferred == null) missing<String>() else nullable(seam(checkpoint) { preferred.predefinedOptionExtra })
+                    value(ActiveGuidanceRouteConfigurationProjection(
+                        carType = value(carText), fuel = value(fuelText), useHipass = value(hipass),
+                        usage = value(usageText), carWidth = value(width), carHeight = value(height),
+                        carLength = value(length), carWeight = value(weight),
+                        freightOption = nullable(freight?.let { true }),
+                        freightAvoidUTurn = avoidTurn, freightAvoidLaneCnt = avoidLane,
+                        freightAvoidWaterProtection = avoidWater, freightAvoidCityRestriction = avoidCity,
+                        autonomousDrivingOption = nullable(autonomous?.let { true }),
+                        autonomousUseAutonomousDrivingLink = autonomousLink, autonomousOddId = autonomousOdd,
+                        preferredRouteOption = nullable(preferred?.let { true }),
+                        preferredPredefinedOptionType = preferredType,
+                        preferredPredefinedOptionExtra = preferredExtra,
+                    ))
+                }
+            val multi = value(seam(checkpoint) { trip.useMultiRoute })
+            val priority = if (route == null) missing() else {
+                val raw = seam(checkpoint) { route.priority }
+                value(seam(checkpoint) { raw.toString() })
+            }
+            val avoid: ActiveGuidanceRead<Int> =
+                if (route == null) missing() else nullable(seam(checkpoint) { route.avoidOptions })
+            val again = seam(checkpoint) { guidance.trip }
+            if (again !== expected) throw OriginalPortAbort()
+            gate(checkpoint)
+            ActiveGuidanceSdkObservation(
+                guidanceStateAvailable = false, tripPresent = true,
+                tripReadState = ActiveGuidanceReadState.VALUE, tripLocalReference = trip,
+                goal = value(goalCopy), vias = vias, passedVias = ActiveGuidanceRead.unsupported(),
+                routePresent = false, routeLocalReference = null,
+                rawRouteReferences = ActiveGuidanceRead.unsupported(), routeKeyPresent = false,
+                configuration = ActiveGuidanceConfigurationObservation(projection, multi, priority, avoid),
+                remainDist = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.UNSUPPORTED,
+                    unavailableReason = "OMITTED_FIRST_ASSOCIATION"),
+                remainTime = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.UNSUPPORTED,
+                    unavailableReason = "OMITTED_FIRST_ASSOCIATION"),
+            )
+        } catch (_: Exception) { null }
+
+        override fun readLocation(payload: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint):
+            ActiveGuidanceLocationObservation? = try {
+            gate(checkpoint)
+            val location = payload as? KNGuide_Location ?: throw OriginalPortAbort()
+            val primary = seam(checkpoint) { location.locationForPrimaryRoute }
+            val pos = if (primary == null) null else seam(checkpoint) { primary.pos }
+            val raw = seam(checkpoint) { location.gpsOrigin } != null
+            val matched = seam(checkpoint) { location.gpsMatched } != null
+            val x: ActiveGuidanceRead<Double> = if (pos == null) missing() else value(seam(checkpoint) { pos.x })
+            val y: ActiveGuidanceRead<Double> = if (pos == null) missing() else value(seam(checkpoint) { pos.y })
+            gate(checkpoint)
+            ActiveGuidanceLocationObservation(raw, matched, primary != null, x, y, primary != null)
+        } catch (_: Exception) { null }
+
+        override fun forwardGuidanceGuideStarted(g: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceGuideStarted(g as KNGuidance) }
+        override fun forwardGuidanceCheckingRouteChange(g: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceCheckingRouteChange(g as KNGuidance) }
+        override fun forwardGuidanceRouteUnchanged(g: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceRouteUnchanged(g as KNGuidance) }
+        override fun forwardGuidanceRouteUnchangedWithError(g: Any, error: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceRouteUnchangedWithError(g as KNGuidance, error as KNError) }
+        override fun forwardGuidanceOutOfRoute(g: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceOutOfRoute(g as KNGuidance) }
+        override fun forwardGuidanceRouteChanged(g: Any, fromRoute: Any, fromLocation: Any,
+                toRoute: Any, toLocation: Any, changeReason: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceRouteChanged(g as KNGuidance) }
+        override fun forwardGuidanceDidUpdateIndoorRoute(g: Any, route: Any?, checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceDidUpdateIndoorRoute(g as KNGuidance, route as KNRoute?) }
+        override fun forwardGuidanceDidUpdateRoutes(g: Any, routes: Any, multiRouteInfo: Any?,
+                checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceDidUpdateRoutes(g as KNGuidance, routes as List<KNRoute>,
+                multiRouteInfo as KNMultiRouteInfo?) }
+        override fun forwardGuidanceDidUpdateLocation(g: Any, locationGuide: Any,
+                checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceDidUpdateLocation(g as KNGuidance, locationGuide as KNGuide_Location) }
+        override fun forwardGuidanceDidUpdateRouteGuide(g: Any, routeGuide: Any,
+                checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceDidUpdateRouteGuide(g as KNGuidance, routeGuide as KNGuide_Route) }
+        override fun forwardGuidanceDidUpdateSafetyGuide(g: Any, safetyGuide: Any?,
+                checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceDidUpdateSafetyGuide(g as KNGuidance, safetyGuide as KNGuide_Safety?) }
+        override fun forwardGuidanceDidUpdateAroundSafeties(g: Any, safeties: Any?,
+                checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceDidUpdateAroundSafeties(g as KNGuidance, safeties as List<KNSafety>?) }
+        override fun forwardDidUpdateCitsGuide(g: Any, citsGuide: Any,
+                checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.didUpdateCitsGuide(g as KNGuidance, citsGuide as KNGuide_Cits) }
+        override fun forwardGuidanceGuideEnded(g: Any, checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.guidanceGuideEnded(g as KNGuidance) }
+
+        override fun queryVoice(g: Any, voiceGuide: Any, newData: Any,
+                                checkpoint: LegacyGuidanceHostIngress.Checkpoint): Boolean =
+            try {
+                viewCall(checkpoint) { it.shouldPlayVoiceGuide(g as KNGuidance, voiceGuide as KNGuide_Voice,
+                    newData as MutableList<ByteArray>) } && checkpoint.valid()
+            } catch (_: Exception) { false }
+
+        override fun forwardWillPlayVoiceGuide(g: Any, voiceGuide: Any,
+                checkpoint: LegacyGuidanceHostIngress.Checkpoint) {
+            val r = pendingWillRevision ?: throw OriginalPortAbort()
+            try {
+                viewCall(checkpoint, r) { it.willPlayVoiceGuide(g as KNGuidance, voiceGuide as KNGuide_Voice) }
+            } finally {
+                if (pendingWillRevision === r) pendingWillRevision = null
+            }
+        }
+        override fun forwardDidFinishPlayVoiceGuide(g: Any, voiceGuide: Any,
+                checkpoint: LegacyGuidanceHostIngress.Checkpoint) =
+            viewCall(checkpoint) { it.didFinishPlayVoiceGuide(g as KNGuidance, voiceGuide as KNGuide_Voice) }
+
+        private fun interactions(cp: LegacyGuidanceHostIngress.Checkpoint) {
+            gate(cp)
+            if (original::guideButton.isInitialized) {
+                gate(cp)
+                original.guideButton.isEnabled =
+                    original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null
+            }
+            if (original::searchButton.isInitialized) {
+                gate(cp)
+                val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null
+                original.searchButton.isEnabled = ready && !original.guidanceActive
+            }
+            if (original::waypointButton.isInitialized) {
+                gate(cp)
+                val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null
+                original.waypointButton.isEnabled = ready && !original.guidanceActive
+            }
+            if (original::routeOptionButton.isInitialized) {
+                gate(cp)
+                val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null
+                original.routeOptionButton.isEnabled = ready && !original.guidanceActive
+            }
+            if (original::voiceButton.isInitialized) {
+                gate(cp)
+                original.voiceButton.isEnabled = !original.navigationVoiceActive
+            }
+            if (original::searchInput.isInitialized) {
+                gate(cp)
+                original.searchInput.isEnabled = !original.guidanceActive
+            }
+            gate(cp)
+        }
+
+        override fun presentStarted(checkpoint: LegacyGuidanceHostIngress.Checkpoint) {
+            gate(checkpoint)
+            original.guidanceActive = true
+            gate(checkpoint)
+            original.safeDrivingAfterCancel = false
+            gate(checkpoint)
+            original.guideButton.text = "길안내 종료 · " + (original.activeDestinationName ?: "목적지")
+            gate(checkpoint)
+            original.statusView.text = "PHASE2 · 실제 길안내 시작됨 · " +
+                (original.activeDestinationName ?: "목적지")
+            interactions(checkpoint)
+        }
+
+        override fun presentRoute(kind: LegacyGuidanceHostIngress.RouteKind, error: Any?,
+                                  checkpoint: LegacyGuidanceHostIngress.Checkpoint) {
+            val status = when (kind) {
+                LegacyGuidanceHostIngress.RouteKind.CHECKING -> "PHASE2 · 경로 재탐색 확인 중"
+                LegacyGuidanceHostIngress.RouteKind.UNCHANGED -> "PHASE2 · 기존 경로 유지"
+                LegacyGuidanceHostIngress.RouteKind.ERROR -> {
+                    val knError = error as? KNError ?: throw OriginalPortAbort()
+                    val code = seam(checkpoint) { knError.code }
+                    "PHASE2 · 경로 재탐색 실패 · " + seam(checkpoint) { code.toString() }
+                }
+                LegacyGuidanceHostIngress.RouteKind.OUT_OF_ROUTE -> "PHASE2 · 경로 이탈 감지 · 재탐색 대기"
+                LegacyGuidanceHostIngress.RouteKind.CHANGED -> "PHASE2 · 경로 재탐색 적용됨"
+                LegacyGuidanceHostIngress.RouteKind.INDOOR,
+                LegacyGuidanceHostIngress.RouteKind.ROUTES -> return
+            }
+            gate(checkpoint)
+            original.statusView.text = status
+            gate(checkpoint)
+        }
+
+        override fun presentEnded(checkpoint: LegacyGuidanceHostIngress.Checkpoint) {
+            gate(checkpoint)
+            original.guidanceActive = false
+            gate(checkpoint)
+            original.guideButton.text = "회귀 테스트 길안내 · 강남역"
+            gate(checkpoint)
+            original.activeDestinationName = null
+            gate(checkpoint)
+            original.statusView.text = "PHASE2 · 길안내 종료"
+            interactions(checkpoint)
+        }
+
+        override fun beforeVoiceWill(checkpoint: LegacyGuidanceHostIngress.Checkpoint) {
+            gate(checkpoint)
+            if (pendingWillRevision != null) throw OriginalPortAbort()
+            val r = VoiceRevision()
+            pendingWillRevision = r
+            original.currentVoiceRevision = r
+            try {
+                original.navigationVoiceActive = true
+                val t = original.textToSpeech
+                var f = original.asraTtsFocusRequest
+                var u = original.currentVoiceUtteranceId
+                val q = original.speechRecognizer
+                fun local() {
+                    if (original.currentVoiceRevision !== r || original.textToSpeech !== t ||
+                        original.asraTtsFocusRequest !== f || original.currentVoiceUtteranceId !== u ||
+                        original.speechRecognizer !== q || !original.navigationVoiceActive)
+                        throw OriginalPortAbort()
+                }
+                fun fresh() { gate(checkpoint, r); local() }
+                fresh()
+                val speaking = if (t == null) false else {
+                    fresh()
+                    val result = t.isSpeaking
+                    fresh()
+                    result
+                }
+                if (speaking) {
+                    fresh()
+                    t!!.stop()
+                    fresh()
+                    if (f != null) {
+                        fresh()
+                        original.audioManager.abandonAudioFocusRequest(f)
+                        fresh()
+                        if (original.asraTtsFocusRequest !== f) throw OriginalPortAbort()
+                        original.asraTtsFocusRequest = null
+                        f = null
+                    }
+                    fresh()
+                    if (original.currentVoiceUtteranceId !== u) throw OriginalPortAbort()
+                    original.currentVoiceUtteranceId = null
+                    u = null
+                    fresh()
+                    original.voiceView.text = "ASRA TTS: 내비 안내 우선으로 중단됨"
+                    fresh()
+                }
+                fresh()
+                original.voiceCancelledForNavigation = true
+                fresh()
+                if (q != null) {
+                    fresh()
+                    q.cancel()
+                    fresh()
+                }
+                if (original::voiceButton.isInitialized) {
+                    fresh()
+                    original.voiceButton.isEnabled = false
+                    fresh()
+                }
+                fresh()
+                original.statusView.text = "PHASE3 · 내비 음성 우선"
+                fresh()
+            } catch (failure: Exception) {
+                if (pendingWillRevision === r) pendingWillRevision = null
+                throw failure
+            }
+        }
+    }
+
+
 }
