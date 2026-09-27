@@ -805,4 +805,135 @@ class OriginalRootLaunchCustodyTest {
         beginReplacement(f)
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
     }
+
+    private fun returnedPreparedFor(f: Fixture, owner: Any,
+                                    realm: LegacyGuidanceOwnership):
+        Pair<LegacyGuidancePreparedEvidence.EarlyEvidence, LegacyGuidancePreparedEvidence> {
+        val record = requireNotNull(get(owner, "attachment"))
+        val early = LegacyGuidancePreparedEvidence.EarlyEvidence(
+            get(owner, "root") as AppWideFactoryAdmission.LegacyRoot,
+            f.process, f.h, f.holder, f.l, f.v,
+            get(record, "token") as LegacyViewAttachmentIdentity.Token)
+        val result = LegacyGuidancePreparedEvidence.prepare(
+            realm, LegacyGuidanceOwnership.Mode.INIT, early)
+            as LegacyGuidancePreparedEvidence.PrepareResult.Prepared
+        return early to result.handle
+    }
+
+    private fun modelReturnedClaimBeforeAdoption(owner: Any):
+        LegacyHostGeneration.LaunchClaim {
+        // The fixture's real beginLaunch result is held as the invocation-local result.
+        val returned = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+        val acquiring = get(owner, "hostAcquisition")!!.javaClass.enumConstants
+            .first { (it as Enum<*>).name == "ACQUIRING" }
+        set(owner, "claim", null)
+        set(owner, "hostAcquisition", acquiring)
+        return returned
+    }
+
+    @Test fun returnedPreparedRejectedByRetiredOwnerRetiresOnlyItsExactAttempt() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false })
+        val owner = f.create()
+        val cap = requireNotNull(get(owner, "capsule"))
+        val foreign = LegacyGuidanceOwnership.isolatedCleanTestRealm()
+        val (early, p) = returnedPreparedFor(f, owner, foreign)
+        synchronized(f.o) { call(owner, "retire") }
+        assertEquals(false, call(owner, "adoptReturnedPrepared", cap, early, p))
+        assertNull(get(owner, "capsule"))
+        assertNotSame(p, get(owner, "prepared"))
+        assertEquals(LegacyGuidancePreparedEvidence.Phase.TERMINAL, p.inspect().phase)
+        assertEquals(LegacyGuidancePreparedEvidence.TerminalOutcome.PRE_SEAL,
+            p.inspect().terminalOutcome)
+        assertTrue(foreign.inspect().preparationDisarmed)
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, foreign.inspect().phase)
+        assertFalse(f.c.inspect().reuseConsumed)
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertEquals(0, f.accepted())
+    }
+
+    @Test fun successfulPreparedAdoptionTransfersCleanupToOwnerRetirement() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false })
+        val owner = f.create()
+        val exact = get(owner, "prepared") as LegacyGuidancePreparedEvidence
+        assertSame(f.c, exact.ownership)
+        assertFalse(exact.inspect().retired)
+        assertSame(exact, get(owner, "prepared"))
+        call(owner, "retire")
+        assertTrue(exact.inspect().retired)
+        assertEquals(LegacyGuidancePreparedEvidence.TerminalOutcome.PRE_SEAL,
+            exact.inspect().terminalOutcome)
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+    }
+
+    @Test fun returnedClaimAfterRetirementPublishesExactDebtAndDrainsOutsideOwnerMonitor() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false })
+        val owner = f.create()
+        val exact = modelReturnedClaimBeforeAdoption(owner)
+        synchronized(f.o) {
+            call(owner, "retire")
+            assertEquals("AWAITING_RESULT", f.drain())
+            assertEquals(true, call(owner, "offerReturnedHostClaim", exact))
+            assertNull(get(owner, "claim"))
+            assertSame(exact, get(requireNotNull(f.debt()), "claim"))
+            assertEquals("EXACT_RESULT", (get(owner, "hostAcquisition") as Enum<*>).name)
+            assertEquals("PENDING_MONITOR", f.drain())
+            assertTrue(f.h.inspect().claimPresent)
+        }
+        assertEquals("EXACT_PENDING_CLEARED", f.drain())
+        assertFalse(f.h.inspect().claimPresent)
+        assertEquals("ALREADY_ATTEMPTED", f.drain())
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+        assertEquals(0, f.accepted())
+    }
+
+    @Test fun returnedClaimDebtCannotEraseActualSuccessorHostAndPendingTrip() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false })
+        val old = f.create()
+        val exact = modelReturnedClaimBeforeAdoption(old)
+        synchronized(f.o) { call(old, "retire") }
+        assertEquals("AWAITING_RESULT", f.drain())
+        assertEquals(true, call(old, "offerReturnedHostClaim", exact))
+        assertTrue(call(f.a, "beginDormantCustodyAttachment",
+            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        val successorToken = get(requireNotNull(get(f.a, "custodyAttachmentRecord")), "token")
+            as LegacyViewAttachmentIdentity.Token
+        val nextDriver = FakeDriver().apply { routeAuto = false }
+        val successor = requireNotNull(call(f.a, "createDormantOriginalRootCustody",
+            LegacyGuidanceOwnership.isolatedCleanTestRealm(),
+            AppWideFactoryAdmission.isolatedTest(), nextDriver.instance,
+            LegacyGuidanceOwnership.Mode.INIT, f.inputs))
+        val nextClaim = get(successor, "claim") as LegacyHostGeneration.LaunchClaim
+        call(successor, "start")
+        assertTrue(f.o.isCurrentPendingLaunch(nextClaim.launchGeneration, nextDriver.trip))
+        assertEquals("REFUSED_STALE", f.drain())
+        assertEquals(LegacyHostGeneration.Refusal.CLAIM_RETIRED,
+            get(old, "hostCleanupRefusal"))
+        assertSame(exact, get(requireNotNull(get(old, "hostCleanupDebt")), "claim"))
+        assertSame(successor, get(f.a, "originalRootCustodySlot"))
+        assertTrue(f.h.inspect().claimPresent)
+        assertTrue(f.v.matchesCurrent(successorToken, f.h, f.l))
+        assertTrue(f.o.isCurrentPendingLaunch(nextClaim.launchGeneration, nextDriver.trip))
+    }
+
+    @Test fun liveReturnedClaimAdoptionThenRetirementKeepsOneExactDebt() {
+        val f = Fixture(FakeDriver().apply { factoryAuto = false })
+        val owner = f.create()
+        val exact = modelReturnedClaimBeforeAdoption(owner)
+        assertEquals(true, call(owner, "offerReturnedHostClaim", exact))
+        assertSame(exact, get(owner, "claim"))
+        assertEquals("EXACT_RESULT", (get(owner, "hostAcquisition") as Enum<*>).name)
+        synchronized(f.o) {
+            call(owner, "retire")
+            assertSame(exact, get(requireNotNull(f.debt()), "claim"))
+            assertEquals("PENDING_MONITOR", f.drain())
+        }
+        assertEquals("EXACT_PENDING_CLEARED", f.drain())
+        assertEquals("ALREADY_ATTEMPTED", f.drain())
+        assertFalse(f.h.inspect().claimPresent)
+        assertEquals(0, f.accepted())
+    }
 }

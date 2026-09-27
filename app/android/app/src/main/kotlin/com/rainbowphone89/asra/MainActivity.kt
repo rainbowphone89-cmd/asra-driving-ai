@@ -562,12 +562,7 @@ class MainActivity : AppCompatActivity(),
             val result = LegacyGuidancePreparedEvidence.prepare(ownership, mode, e)
                 as? LegacyGuidancePreparedEvidence.PrepareResult.Prepared ?: return false
             val p = result.handle
-            synchronized(lock) {
-                if (retired || capsule !== cap) return false
-                early = e
-                prepared = p
-                key = p.rawCaptureKey
-            }
+            if (!adoptReturnedPrepared(cap, e, p)) return false
             if (!fresh(cap)) return false
             val a = cap.activity ?: return false
             val o = cap.observation ?: return false
@@ -583,11 +578,14 @@ class MainActivity : AppCompatActivity(),
                 if (exact !== o) -1L else o.beginLaunch(inputs.goal, inputs.stops, inputs.options)
             } as? LegacyHostGeneration.Result.Applied
             if (started == null) { closeHostClaimWithoutResult(); return false }
-            synchronized(lock) {
-                if (retired || capsule !== cap) return false
-                claim = started.value
+            // The exact returned claim stays invocation-owned until one locked decision
+            // publishes it either in the live owner or in that owner's retired debt.
+            val exactClaim = started.value
+            if (!offerReturnedHostClaim(exactClaim)) return false
+            if (synchronized(lock) { retired }) {
+                drainExactHostCleanup()
+                return false
             }
-            if (!offerReturnedHostClaim(started.value)) return false
             val bound = p.bindClaim(started.value)
                 as? LegacyGuidancePreparedEvidence.ClaimBindResult.Bound ?: return false
             synchronized(lock) {
@@ -599,6 +597,31 @@ class MainActivity : AppCompatActivity(),
             return attachment.process.effectAtDelivery(
                 attachment.generation, started.value, root, a, o) ==
                 LegacyHostGeneration.Effect.CURRENT
+        }
+
+        /** The returned P handle belongs to this invocation until the exact owner publishes it. */
+        private fun adoptReturnedPrepared(
+            cap: CustodyRawCapsule, e: LegacyGuidancePreparedEvidence.EarlyEvidence,
+            p: LegacyGuidancePreparedEvidence,
+        ): Boolean {
+            var adopted = false
+            try {
+                adopted = synchronized(lock) {
+                    if (retired || capsule !== cap) false
+                    else {
+                        early = e
+                        prepared = p
+                        key = p.rawCaptureKey
+                        true
+                    }
+                }
+                return adopted
+            } finally {
+                if (!adopted) {
+                    try { p.retire() }
+                    finally { p.ownership.disarm(p.attempt) }
+                }
+            }
         }
 
         /** A returned H claim remains the caller's obligation until this exact owner accepts it. */
@@ -631,7 +654,8 @@ class MainActivity : AppCompatActivity(),
                             hostAcquisition = HostAcquisition.EXACT_RESULT
                             true
                         }
-                    } else if (claim === exact) {
+                    } else if (claim == null && capsule != null) {
+                        claim = exact
                         hostAcquisition = HostAcquisition.EXACT_RESULT
                         true
                     } else false
