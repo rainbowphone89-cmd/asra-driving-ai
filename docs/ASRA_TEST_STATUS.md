@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-208 post-D207 proxy / SDK SlotPort independent audit, 2026-09-27
+
+**Verdict A; residual implementation blocker NO.** [D208 independent audit](PHASE_5_G6_D208_POST_PROXY_SDK_SLOTPORT_INDEPENDENT_AUDIT.md) independently checks final implementation `26e45b959017c53a764f9833fd5a95f609285fb4` from input main `8e3dbd4457c7e6935c46020e1e4ed242164fb07d`. Effective D206→D207 scope is exactly two production adapters, two tests and Gradle test-only Robolectric4.13/Mockito5.12.0 dependencies. Actual six interfaces/17 callbacks, weak-only proxy custody, main-Looper-first opaque forwarding, fixed original guidance/proxy, six typed slots and exact-own clear satisfy the bounded contract; R1/R2 core fencing/sticky cleanup preserved.
+
+All 10 adapter test bodies inspected. Selected dynamic identity/lane/cleanup assertions are distinguished from source proof and unexecuted matrix cases; no blanket runtime/retention proof. Inherited exact-head run36313813921/job108604624495: model479/479, Android unit/compile and debug PASS; artifact upload storage quota FAIL; overall workflow FAILURE. D208 adds no execution evidence or CI rerun.
+
+OriginalAPort per-getter/audio/UI/revision/checkpoint custody and physical migration remain OPEN ADAPTER; SDK synchronous INIT/NEW/device and bounded two-worker core evidence remain OPEN EXECUTED EVIDENCE. Proxy/SlotPort remain DORMANT; MainActivity/KNApplication unchanged, no product wiring or SDK lifecycle/provider/device entry. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; Fuel OFF; C FREE/reinit/B/readiness unchanged.
+
+**Exactly one NEXT EXACT TASK: DORMANT ORIGINAL-A PORT / PER-GETTER AND EFFECT CHECKPOINT DESIGN / EVIDENCE AUDIT ONLY.** Design audit first: freeze concrete original-A getter/effect/local-revision and checkpoint lifetime seams before implementation; D206 §6 leaves these open. No implementation or product wiring selected. Not started. STOP.
+
 ## Current authoritative handoff — D-207 dormant Kakao proxy / six-slot adapter implementation, 2026-09-27
 
 **Implementation PASS bounded.** [D207 provenance](PHASE_5_G6_D207_DORMANT_KAKAO_SIX_INTERFACE_PROXY_SIX_SLOT_SDK_ADAPTER_IMPLEMENTATION_PROVENANCE.md) pins input `6903804437e60f8e8e2b589e42a2d562dd6b784c` and final implementation `26e45b959017c53a764f9833fd5a95f609285fb4`. Exactly four new production/test files: actual Kakao six-interface `LegacyGuidanceDelegateProxy`, original-guidance-fixed `LegacyGuidanceSdkSlotPort`, and their two deterministic tests. `app/android/app/build.gradle.kts` adds only test dependencies Robolectric4.13/Mockito5.12.0. No existing core/product source/test changed. Proxy has one immutable WeakIngress field, actual main Looper first, exact17 synchronous opaque payload methods and fail-closed voice false. SlotPort uses same proxy in STATE→LOCATION→ROUTE→SAFETY→VOICE→CITS, exact original identity/readback/own-only clear; no vendor entry or C FREE.
