@@ -181,15 +181,8 @@ class LegacyGuidanceOriginalAPortTest {
         fun started(): LegacyGuidanceHostIngress {
             val e = entered()
             e.weakIngress.guidanceGuideStarted(true, g)
-            val result = e.weakIngress.binding.epoch.inspect()
-            if (result.start != LegacyGuidanceDelegateEpoch.Start.COMMITTED) {
-                when (result.rejectReason) {
-                    LegacyGuidanceDelegateEpoch.RejectReason.REQUIRED_READ_FAILED -> throw RequiredReadProbe()
-                    LegacyGuidanceDelegateEpoch.RejectReason.ASSOCIATION_FALSE -> throw AssociationProbe()
-                    LegacyGuidanceDelegateEpoch.RejectReason.OBSERVE_FAILED -> throw ObserveProbe()
-                    null -> throw NoClaimProbe()
-                }
-            }
+            assertEquals(LegacyGuidanceDelegateEpoch.Start.COMMITTED,
+                e.weakIngress.binding.epoch.inspect().start)
             return e
         }
     }
