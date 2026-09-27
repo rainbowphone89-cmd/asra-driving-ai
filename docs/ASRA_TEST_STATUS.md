@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-226 execute-only worker continuation and raw-capture removal, 2026-09-28
+
+**R2 repair PASS bounded.** [D226 provenance](PHASE_5_G6_D226_DORMANT_R2_EXACT_EXECUTE_ONLY_WORKER_CONTINUATION_RAW_CAPTURE_REMOVAL_IMPLEMENTATION_PROVENANCE.md) pins implementation `b60e902db06e52b558fed8af15b4e5e7ad73aefc` from verified main `39db8883a1d65daf6f667cd7a5a0b958bb27918a`. Only dormant MainActivity.kt +47/−23 and dedicated test +123/−1 changed. Existing 45 test bodies preserved and seven appended (52). Driver startWorker(command) and command.run() have no body parameter; the exact S continuation binds once inside owner, executes outside lock, and is revoked on retirement. S callbacks no longer durably capture start() cap/driver; factory submission resolves current cap/driver on its invocation stack.
+
+Exact-head [run36357338180/job108727573701](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36357338180/job/108727573701), attempt1: checkout exact implementation, model479/479, full Android unit/Kotlin compile and debug build PASS; artifact storage quota FAIL, workflow FAILURE. Inline chain and seven new deterministic signature/delay/duplicate/retire/throw/two-owner/current-driver-loss cases pass. Bounded source retention analysis does not prove general GC, synthetic closure layouts, hostile reflection or real two-worker Android execution.
+
+R1 remains OPEN; R3/R4/R5 bounded closures preserved. Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: POST-D226 R2 EXACT EXECUTE-ONLY WORKER CONTINUATION AND RAW-CAPTURE REMOVAL INDEPENDENT AUDIT ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-225 independent R5 returned-result adoption audit, 2026-09-28
 
 **Verdict A; concrete residual R5 implementation blocker NO bounded.** [D225 independent audit](PHASE_5_G6_D225_POST_D224_R5_EXACT_RETURNED_P_H_RESULT_ADOPTION_CLEANUP_INDEPENDENT_AUDIT.md) confirms immediate returned-P adoption/finally cleanup and returned-H offer before retired-state return, one-lock live/debt transfer, exact owner retirement, inherited-O guard and successor refusal. D223→D224 compare is exactly MainActivity.kt +35/−11 and tests +131/−0; D222's 40 old bodies are preserved and five appended (45). No product/core/R1/R2/R3/R4 source change beyond the R5 helpers.
