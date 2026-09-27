@@ -1,5 +1,14 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-222 exact attachment attempt/token failure cleanup, 2026-09-28
+
+**R4 repair PASS bounded.** [D222 provenance](PHASE_5_G6_D222_DORMANT_R4_EXACT_ATTEMPT_TOKEN_FAILURE_CLEANUP_IMPLEMENTATION_PROVENANCE.md) pins final implementation `67a2355b74b5d4ae5b7539796fddf675c9ab79c9` from checked main `f07add80301fbd4afb36c82841c6f0d55c0a9630`. Only dormant MainActivity.kt attachment helper +63/−26 and OriginalRootLaunchCustodyTest.kt +194 changed; old 30 bodies preserved, ten tests appended (40). First/second parent, weak W/O, H loss, exact commit refusal and stale pending/token successor cases use real V/H/L and exact abort/retireExact cleanup. New attachment H snapshot checks inherited original O before H, preserving R3. Physical product caller remains absent.
+
+Final exact-head [run36336023830/job108666910312](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36336023830/job/108666910312), attempt1: model479/479, Android full unit/Kotlin compile and debug build PASS; artifact quota FAIL, workflow FAILURE. Earlier `03965f45…` run is intermediate only. No quota rerun.
+
+R1/R2/R5 remain OPEN; R3 bounded source guard is preserved. Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: POST-D222 R4 EXACT ATTEMPT-TOKEN FAILURE CLEANUP INDEPENDENT AUDIT ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-221 independent R3 H-entry guard audit, 2026-09-28
 
 **Verdict A; concrete residual R3 implementation blocker NO.** [D221 independent audit](PHASE_5_G6_D221_POST_D220_R3_INHERITED_O_H_ENTRY_GUARD_INDEPENDENT_AUDIT.md) grants bounded source closure for seven dormant custody H entries plus retire's drain-only H.fail. Each uses exact original O, guards after the last relevant seam, and retires/denies before H when inherited. D218 debt/drain and product bodies remain unchanged. D219→D220 scope is exactly MainActivity.kt +31/−9 and OriginalRootLaunchCustodyTest.kt +80/−0; all 26 old bodies preserved, four appended (30 total). Direct invocation spies are absent: observed core state is EXECUTED evidence, H-call0 uses source guard proof. Four individually unexecuted intermediate schedules remain OPEN EXECUTED EVIDENCE without a concrete R3 defect.
