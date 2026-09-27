@@ -593,6 +593,59 @@ class LegacyGuidancePreparedEvidenceTest {
         assertEquals(1, results.count { it === Prepared.ClaimResult.Refused })
     }
 
+    @Test fun claimAndRetireRaceHasNoEscapingAssemblyExecutor() {
+        val f = FakeA()
+        val ready = CountDownLatch(2)
+        val go = CountDownLatch(1)
+        val attempted = AtomicInteger()
+        val completed = AtomicInteger()
+        val claimResult = AtomicReference<Prepared.ClaimResult?>()
+        val retireResult = AtomicReference<Prepared.RetireResult?>()
+        val failures = arrayOfNulls<Throwable>(2)
+        val threads = listOf(
+            Thread {
+                ready.countDown()
+                try {
+                    check(go.await(5, TimeUnit.SECONDS))
+                    attempted.incrementAndGet()
+                    claimResult.set(f.prepared.claimAssembly())
+                } catch (t: Throwable) { failures[0] = t }
+                finally { completed.incrementAndGet() }
+            },
+            Thread {
+                ready.countDown()
+                try {
+                    check(go.await(5, TimeUnit.SECONDS))
+                    attempted.incrementAndGet()
+                    retireResult.set(f.prepared.retire())
+                } catch (t: Throwable) { failures[1] = t }
+                finally { completed.incrementAndGet() }
+            },
+        )
+        threads.forEach { it.start() }
+        try {
+            assertTrue(ready.await(5, TimeUnit.SECONDS))
+            go.countDown()
+        } finally {
+            go.countDown()
+            threads.forEach { it.join(5000) }
+        }
+        assertTrue(threads.none { it.isAlive })
+        failures.filterNotNull().firstOrNull()?.let { throw it }
+        assertEquals(2, attempted.get())
+        assertEquals(2, completed.get())
+        assertSame(Prepared.RetireResult.RETIRED, retireResult.get())
+        val claimed = claimResult.get()
+        if (claimed is Prepared.ClaimResult.Claimed) {
+            assertFalse(f.prepared.assemblyStillCurrent(claimed.claim))
+            assertSame(Prepared.AssemblyResult.Refused,
+                f.prepared.assemble(claimed.claim, f.source))
+        } else assertSame(Prepared.ClaimResult.Refused, claimed)
+        assertEquals(Prepared.Phase.TERMINAL, f.prepared.inspect().phase)
+        assertEquals(0, f.captureCalls)
+        assertEquals(C.Phase.PREPARED, f.realm.inspect().phase)
+    }
+
     @Test fun tripSlotAndOClaimMustBothBeCurrentWithoutHarmfulProbe() {
         val slot = FakeA()
         slot.tripSlot = Any()
