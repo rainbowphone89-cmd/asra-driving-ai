@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-207 dormant Kakao proxy / six-slot adapter implementation, 2026-09-27
+
+**Implementation PASS bounded.** [D207 provenance](PHASE_5_G6_D207_DORMANT_KAKAO_SIX_INTERFACE_PROXY_SIX_SLOT_SDK_ADAPTER_IMPLEMENTATION_PROVENANCE.md) pins input `6903804437e60f8e8e2b589e42a2d562dd6b784c` and final implementation `26e45b959017c53a764f9833fd5a95f609285fb4`. Exactly four new production/test files: actual Kakao six-interface `LegacyGuidanceDelegateProxy`, original-guidance-fixed `LegacyGuidanceSdkSlotPort`, and their two deterministic tests. `app/android/app/build.gradle.kts` adds only test dependencies Robolectric4.13/Mockito5.12.0. No existing core/product source/test changed. Proxy has one immutable WeakIngress field, actual main Looper first, exact17 synchronous opaque payload methods and fail-closed voice false. SlotPort uses same proxy in STATE→LOCATION→ROUTE→SAFETY→VOICE→CITS, exact original identity/readback/own-only clear; no vendor entry or C FREE.
+
+Final exact-head [run36313813921](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36313813921), job108604624495: model479/479 PASS, Android Kotlin compile/unit PASS (including 10 adapter @Test), debug build PASS, artifact storage quota upload FAIL, overall workflow FAILURE. Separate local focused run NOT RUN (no Gradle/Android SDK); no quota rerun. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Same-reference payload assertions added before final CI.
+
+Adapters remain DORMANT. MainActivity/KNApplication unchanged; no actual OriginalAPort or product caller/wiring, SDK/provider/device entry, C FREE, reinit or Fuel/B/readiness change. Actual original-A getter/audio/UI microsteps OPEN ADAPTER; vendor synchronous INIT/NEW callback and bounded two-worker core evidence OPEN EXECUTED EVIDENCE. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; Fuel OFF; prior product restrictions unchanged.
+
+**Exactly one NEXT EXACT TASK: POST-D207 DORMANT KAKAO SIX-INTERFACE PROXY / SIX-SLOT SDK ADAPTER INDEPENDENT AUDIT ONLY.** Independent source/test/CI audit only, selected not started. STOP.
+
 ## Current authoritative handoff — D-206 Kakao proxy / SDK SlotPort design audit, 2026-09-27
 
 **Verdict A; concrete smaller blocker NO.** [D206 design/evidence audit](PHASE_5_G6_D206_DORMANT_KAKAO_SIX_INTERFACE_PROXY_SIX_SLOT_SDK_ADAPTER_DESIGN_EVIDENCE_AUDIT.md) verified input main `b2e68f342f056a1a0be3bb990624ff9071128652` and the actual pinned `knsdk_ui:1.12.8-hotfix02` AAR. All six interfaces / 17 required callbacks match MainActivity; nullable slot getters/setters exist. Binary evidence resolves the web reference's abbreviated routeChanged signature. Static inspection only, no SDK execution or new compilation.
