@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-200 post-custody exact-A HostIngress / proxy design audit, 2026-09-27 KST
+
+**Verdict B — concrete smaller prerequisite: exact current-BOUND observation query missing.** [D200 audit](PHASE_5_G6_D200_POST_CUSTODY_WEAK_EXACT_A_HOSTINGRESS_SIX_INTERFACE_PROXY_DESIGN_AUDIT.md) verified input main `3eb10c609e15374245139739ac3e1bb8e77e72b2` and continued the requested scoped reads. P custody through D199, L through D192 and V through D195 remain CLOSED bounded; no new P/C/E/F/H/L/V defect. O mutations need no semantic repair.
+
+Concrete schedule: after successful F association, O route/progress/live-event counter exhaustion can clear BOUND while H/C/E/L/V remain eligible. Unit mutation return is not binding-survival proof; current pending-launch/diagnostic queries cannot enforce D167's observation-continuity veto. Freeze minimal read-only `O.matchesCurrentBoundLaunch(generation, exactTrip)` under existing O monitor; compose through exact H.checkBoundTrip. No SDK callback, mutation or raw return. Active delivery checks it; authorized terminal closure must not require BOUND after its own O end.
+
+D200 conditionally freezes actual AssembledEvidence-to-capsule transfer, original-A narrow port/checkpoint, one weak endpoint boundary, all17 family sequences, six-slot install/cleanup and retention/locks. Construction wraps one actual P.assemble and its consumed same-call candidate; no replayable fromEvidence/raw-tuple constructor. F owns first claim. Voice finish conservatively forwards only, without unproved local release. Endpoint/proxy implementation is deferred behind the query; product wiring remains absent.
+
+D200 source/test changes0; tests/builds/CI runs0. Q1–Q10 prerequisite and82 downstream cases are future requirements, not executed coverage/counts. D199 counts/CI inherited, not freshly rerun: Android753/relevant708/unrelated45; model479/479 PASS; unit/debug PASS; artifact quota FAIL, workflow FAILURE at implementation `07f1cff25ea5709c93eadd0386f627b6ac883199`, run36297840386/job108559885219. No endpoint/proxy compile/test evidence.
+
+M raw callbacks17/setters6/INIT1/NEW1 unchanged. Other product inventories inherited from D199: Prepared/C/E/F/V callers0, Holder/Support0/0, HostIngress/proxy0/0. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; planning_dispatch=false; Fuel OFF; version0.5.21/code50.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — DORMANT EXACT CURRENT-BOUND OBSERVATION QUERY IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY.** Only the frozen read-only query in ActiveGuidanceSnapshot.kt and new LegacyGuidanceBoundObservationIdentityTest.kt, plus required closeout documentation. No O mutation semantics change, other core edit, HostIngress/WeakIngress/slots/proxy, MainActivity/KNApplication or product wiring. Selected, not started.
+
 ## Current authoritative handoff — D-199 post-D198 prepared custody / one-time assembly independent audit, 2026-09-27 KST
 
 **Verdict A. Concrete residual D198 source defect NO.** [D199 audit](PHASE_5_G6_POST_D198_DORMANT_PREPARED_MARKER_TYPED_EVIDENCE_CUSTODY_ONE_TIME_ASSEMBLY_CORE_AUDIT.md) independently verifies final implementation `07f1cff25ea5709c93eadd0386f627b6ac883199`. D196 marker tuple1 + typed tuple2 substitution is CLOSED within D197's trusted original-owner contract: fixed typed custody, exact candidate comparisons, one RUNNING executor, pre/post-reserve validation and final local transfer/retirement arbitration. This does not prove endpoint/product/SDK authority.
