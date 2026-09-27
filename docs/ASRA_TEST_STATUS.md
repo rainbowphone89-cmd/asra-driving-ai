@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-227 independent R2 execute-only worker audit, 2026-09-27 UTC
+
+**Verdict A; concrete residual R2 implementation blocker NO bounded.** [D227 independent audit](PHASE_5_G6_D227_POST_D226_R2_EXECUTE_ONLY_WORKER_CONTINUATION_RAW_CAPTURE_REMOVAL_INDEPENDENT_AUDIT.md) independently confirms exact command-only transport, zero-argument run, S-owned continuation binding/take/null and retire revocation, and owner-only durable callbacks with invocation-local cap/driver resolution. D225→D226 scope is exactly MainActivity.kt +47/−23 and tests +123/−1. All 45 D224 test bodies are unchanged; seven appended (52). Product callers and real driver remain absent; R3/R4/R5 bounded closures are preserved.
+
+Inherited [run36357338180/job108727573701](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36357338180/job/108727573701), attempt1, checks out `b60e902db06e52b558fed8af15b4e5e7ad73aefc`: model479/479, full Android unit/Kotlin compile and debug build PASS; artifact storage quota FAIL, workflow FAILURE. D227 runs no CI. Inline-worker-then-start-throw is SOURCE-PROVEN with OPEN EXECUTED EVIDENCE; two-owner tests assert factory isolation but not every downstream counter. Reflection driver-loss modeling is not product/GC evidence. No universal closure-layout, scheduler or in-flight-retirement guarantee.
+
+R1 remains the sole concrete OPEN defect from D215: final H/O/raw checks are not fully revalidated after the last parent getter. Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: DORMANT ORIGINAL-ROOT LAUNCH CUSTODY / R1 FINAL POST-PARENT EXACT FRESHNESS REVALIDATION + DETERMINISTIC TESTS ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-226 execute-only worker continuation and raw-capture removal, 2026-09-28
 
 **R2 repair PASS bounded.** [D226 provenance](PHASE_5_G6_D226_DORMANT_R2_EXACT_EXECUTE_ONLY_WORKER_CONTINUATION_RAW_CAPTURE_REMOVAL_IMPLEMENTATION_PROVENANCE.md) pins implementation `b60e902db06e52b558fed8af15b4e5e7ad73aefc` from verified main `39db8883a1d65daf6f667cd7a5a0b958bb27918a`. Only dormant MainActivity.kt +47/−23 and dedicated test +123/−1 changed. Existing 45 test bodies preserved and seven appended (52). Driver startWorker(command) and command.run() have no body parameter; the exact S continuation binds once inside owner, executes outside lock, and is revoked on retirement. S callbacks no longer durably capture start() cap/driver; factory submission resolves current cap/driver on its invocation stack.
