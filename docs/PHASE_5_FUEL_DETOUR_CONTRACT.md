@@ -1,5 +1,16 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-225 independent R5 returned-result adoption audit, 2026-09-28
+
+**Verdict A; concrete residual R5 implementation blocker NO bounded.** [D225 independent audit](PHASE_5_G6_D225_POST_D224_R5_EXACT_RETURNED_P_H_RESULT_ADOPTION_CLEANUP_INDEPENDENT_AUDIT.md) confirms immediate returned-P adoption/finally cleanup and returned-H offer before retired-state return, one-lock live/debt transfer, exact owner retirement, inherited-O guard and successor refusal. D223→D224 compare is exactly MainActivity.kt +35/−11 and tests +131/−0; D222's 40 old bodies are preserved and five appended (45). No product/core/R1/R2/R3/R4 source change beyond the R5 helpers.
+
+Evidence qualifications: #41 uses a foreign C realm and asserts notSame(p, prepared), not prepared=null or a same-owner natural P race. #43–45 reconstruct pre-adoption state from an already-created real H claim. #44 lacks its own duplicate-drain assertion. Executed helper outcomes and source-proven actual call ordering are separated; no exact instruction-pointer race or fatal/GC/general concurrency guarantee. These limits do not establish a residual R5 source defect.
+
+Inherited D224 [run36337561540/job108671220240](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36337561540/job/108671220240), attempt1, checkout `cd8490fed7663c9b9f74ee9a2f5ab2974ef6d73c`: model479/479, Android full unit/Kotlin compile and debug build PASS; artifact quota FAIL, workflow FAILURE. D225 executes no CI. R1/R2 remain OPEN; R3/R4 bounded source closure preserved.
+
+Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: DORMANT ORIGINAL-ROOT LAUNCH CUSTODY / R2 EXACT EXECUTE-ONLY WORKER CONTINUATION AND RAW-CAPTURE REMOVAL + DETERMINISTIC TESTS ONLY.** Worker custody precedes R1 final eligibility; no smaller concrete prerequisite is established. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-224 exact returned P/H adoption cleanup, 2026-09-28
 
 **R5 repair PASS bounded.** [D224 provenance](PHASE_5_G6_D224_DORMANT_R5_EXACT_RETURNED_P_H_RESULT_ADOPTION_CLEANUP_IMPLEMENTATION_PROVENANCE.md) pins implementation `cd8490fed7663c9b9f74ee9a2f5ab2974ef6d73c` from verified input `70395cf46d00989d9fde60c80d54d29660a19530`. Only dormant MainActivity.kt +35/−11 and OriginalRootLaunchCustodyTest.kt +131/−0 changed. Existing 40 test bodies are preserved, five appended (45). Returned P stays invocation-owned until locked owner adoption, with failed adoption retiring p and disarming only p.attempt outside lock. Returned H is offered before any retired-state return: the one locked decision adopts the exact claim live or publishes it in the same retired owner's D218 debt; outside-O drain and inherited-O PENDING_MONITOR remain exact. No direct H.fail or product wiring was added.
