@@ -1,5 +1,18 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-212 accepted-producer / exact-pair prerequisite audit, 2026-09-27
+
+**Verdict B; concrete smaller product-side prerequisite blocker YES; new D210/core defect NO.** [D212 design/evidence audit](PHASE_5_G6_D212_ACCEPTED_PRODUCER_EXACT_PAIR_PUBLICATION_PREREQUISITE_DESIGN_AUDIT.md) pins input `826639bc22bc0a223ca74e45dc7b4505df831190`. M's actual final branch uses O launch number/pending trip and route error/empty checks, then shared guidance, six setters and late INIT/NEW mode choice. It has no admitted Pco/S original-root launch context tying P/key/H/L/V/raw pair to its exact final producer.
+
+A separately-current tuple plus active=true cannot establish same-root producer provenance: coherent context X could be offered from accepted S action Y. S also routes ORDINARY_ROUTE ERROR_ONLY to ORDINARY_GUIDANCE_EFFECT, so stage/handler acceptance is insufficient. The smaller missing primitive is private original-root launch custody preserving exact preparation, W/V.Token relation, H claim, one-assignment trip, original route outcome and actual S child-chain ownership. This does not reopen D211's bounded port PASS or require a new root-live/core API.
+
+Frozen downstream requirements: prepare/keyed W+V.Token capture precede H claim; trip binds later from the accepted factory; final OriginalPair is issued only after exact successful final admission. Mode is preselected before prepare. Accepted/composing scopes are lexical and finally-closed; consume clears raw capture, not pair; Attached has exact A endpoint ownership. Normal pre-entry exit must detach, never save scope for later INSTALL/ARM. Audit includes A–L failure ownership and future test groups. Pair/scope-only implementation is not yet ready; smaller custody design is selected.
+
+Inherited D210 run 36319008376/job 108619087993 at `b006252f15ce18853fce65090ec53e06985191f6`: model479/479, Android unit/Kotlin compile and debug PASS; artifact quota FAIL; overall workflow FAILURE. No D212 execution or CI rerun. Product unchanged: Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE. Lifecycle/writer mediation, delegates/install/entry, clean/once, SDK/device and two-worker evidence remain OPEN.
+
+**Exactly one NEXT EXACT TASK: POST-D212 DORMANT ORIGINAL-ROOT LAUNCH CUSTODY / ACCEPTED-FINAL-PRODUCER DESIGN / EVIDENCE AUDIT ONLY.** Freeze the original-root custody issuer and failure/retention contract with actual Pco/S lineage; design/evidence/documentation only. No source/test/product wiring/core change, CI rerun, C.enter/INIT/NEW, C FREE/root settlement or SDK/provider/device call. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-211 dormant Original-A port independent audit, 2026-09-27
 
 **Verdict A; residual D210 implementation blocker NO (bounded).** [D211 independent audit](PHASE_5_G6_D211_DORMANT_ORIGINAL_A_PORT_CHECKPOINT_INDEPENDENT_AUDIT.md) verifies input main `bcedb4a0b463c7aa4aac2ee6252b86695e962730`, D209 input `f77a372ef04b4113c32da42cc5c4891e9e91cfa2` and final implementation `b006252f15ce18853fce65090ec53e06985191f6`. Effective delta is exactly MainActivity.kt (+455/-0) and new LegacyGuidanceOriginalAPortTest.kt (+434). Removing the named dormant additions reconstructs old MainActivity byte-for-byte: six setters, 17 legacy callbacks, launch/lifecycle/listeners unchanged; product caller 0.
