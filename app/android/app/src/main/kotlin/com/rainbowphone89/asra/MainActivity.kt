@@ -536,6 +536,11 @@ class MainActivity : AppCompatActivity(),
             val o = cap.observation ?: return false
             val inputs = cap.inputs ?: return false
             if (!markHostClaimAcquiring()) return false
+            if (Thread.holdsLock(o)) {
+                closeHostClaimWithoutResult()
+                retire()
+                return false
+            }
             val started = attachment.process.beginLaunch(
                 attachment.generation, root, a, o) { exact ->
                 if (exact !== o) -1L else o.beginLaunch(inputs.goal, inputs.stops, inputs.options)
@@ -552,7 +557,9 @@ class MainActivity : AppCompatActivity(),
                 if (retired || capsule !== cap) return false
                 binding = bound.binding
             }
-            return fresh(cap) && attachment.process.effectAtDelivery(
+            if (!fresh(cap)) return false
+            if (Thread.holdsLock(o)) { retire(); return false }
+            return attachment.process.effectAtDelivery(
                 attachment.generation, started.value, root, a, o) ==
                 LegacyHostGeneration.Effect.CURRENT
         }
@@ -713,8 +720,13 @@ class MainActivity : AppCompatActivity(),
             val o = cap.observation ?: return LegacyTerminalSettlementAdapter.Outcome.STALE
             val c = claim ?: return LegacyTerminalSettlementAdapter.Outcome.STALE
             if (a.originalRootCustodySlot !== this || a.custodyAttachmentRecord !== attachment ||
-                !attachment.identity.matchesCurrent(attachment.token, attachment.generation, attachment.lineage) ||
-                attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
+                !attachment.identity.matchesCurrent(attachment.token, attachment.generation, attachment.lineage)) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
+            if (Thread.holdsLock(o)) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
+            if (attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
                     LegacyHostGeneration.Effect.CURRENT) {
                 retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
             }
@@ -723,6 +735,9 @@ class MainActivity : AppCompatActivity(),
                 else { tripAssigned = true; cap.trip = trip; true }
             }
             if (!reserved) { retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE }
+            if (Thread.holdsLock(o)) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
             val applied = try {
                 attachment.process.bind(attachment.generation, c, root, a, o) { exact, number ->
                     exact === o && o.bindPendingTrip(number, trip)
@@ -733,8 +748,13 @@ class MainActivity : AppCompatActivity(),
                 a.custodyAttachmentRecord !== attachment ||
                 !attachment.holder.matchesCurrent(attachment.lineage) ||
                 !attachment.identity.matchesCurrent(attachment.token,
-                    attachment.generation, attachment.lineage) ||
-                attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
+                    attachment.generation, attachment.lineage)) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
+            if (Thread.holdsLock(o)) {
+                retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
+            }
+            if (attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
                     LegacyHostGeneration.Effect.CURRENT ||
                 !o.isCurrentPendingLaunch(c.launchGeneration, trip)) {
                 retire(); return LegacyTerminalSettlementAdapter.Outcome.STALE
@@ -901,10 +921,12 @@ class MainActivity : AppCompatActivity(),
             if (p.rawCaptureKey !== k || p.early !== e || p.mode != mode ||
                 b.claim !== c || c.root !== root || c.hostGeneration !== attachment.generation ||
                 e.root !== root || e.viewToken !== attachment.token ||
-                p.inspect().retired || !fresh(cap) ||
-                attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
-                    LegacyHostGeneration.Effect.CURRENT ||
-                attachment.process.checkBoundTrip(
+                p.inspect().retired || !fresh(cap)) return false
+            if (Thread.holdsLock(o)) { retire(); return false }
+            if (attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
+                LegacyHostGeneration.Effect.CURRENT) return false
+            if (Thread.holdsLock(o)) { retire(); return false }
+            if (attachment.process.checkBoundTrip(
                     attachment.generation, c, root, a, o) { exact, number ->
                     exact === o && o.isCurrentPendingLaunch(number, trip)
                 } != LegacyHostGeneration.Result.Applied(true) ||

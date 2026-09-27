@@ -531,4 +531,84 @@ class OriginalRootLaunchCustodyTest {
             it.name.contains("cleanupRegistry", true) })
         assertEquals("PENDING_MONITOR", synchronized(f.o) { f.drain() })
     }
+
+    @Test fun inheritedOriginalMonitorBeforeBeginDeniesWithoutClaimOrWorkerEscape() {
+        val d = FakeDriver()
+        val f = Fixture(d)
+        val created = synchronized(f.o) {
+            call(f.a, "createDormantOriginalRootCustody", f.c, f.pco, d.instance,
+                LegacyGuidanceOwnership.Mode.INIT, f.inputs)
+        }
+        assertNull(created)
+        assertNull(get(f.a, "originalRootCustodySlot"))
+        assertFalse(f.h.inspect().claimPresent)
+        assertNull(d.factoryReply)
+        assertTrue(d.childStages.isEmpty())
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+        assertTrue(f.c.inspect().preparationDisarmed)
+    }
+
+    @Test fun inheritedOriginalMonitorAtFactoryPreBindDeniesWithoutBindOrFactorySuccess() {
+        val d = FakeDriver().apply { factoryAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val exact = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+        synchronized(f.o) {
+            d.deliverFactory()
+            assertTrue(f.retired())
+            assertNotNull(f.debt())
+            assertEquals("PENDING_MONITOR", f.drain())
+            assertEquals(0, f.accepted())
+        }
+        assertTrue(f.h.inspect().claimPresent)
+        assertFalse(f.o.isCurrentPendingLaunch(exact.launchGeneration, d.trip))
+        assertNull(d.routeCommand)
+        assertEquals("EXACT_PENDING_CLEARED", f.drain())
+        assertEquals("ALREADY_ATTEMPTED", f.drain())
+    }
+
+    @Test fun inheritedOriginalMonitorAtFinalEffectDeniesWithoutAcceptedBody() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val exact = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+        assertTrue(f.o.isCurrentPendingLaunch(exact.launchGeneration, d.trip))
+        synchronized(f.o) {
+            d.deliverArrival()
+            assertTrue(f.retired())
+            assertNotNull(f.debt())
+            assertEquals("PENDING_MONITOR", f.drain())
+            assertEquals(0, f.accepted())
+        }
+        assertTrue(f.h.inspect().claimPresent)
+        assertEquals("EXACT_PENDING_CLEARED", f.drain())
+        assertFalse(f.h.inspect().claimPresent)
+    }
+
+    @Test fun factoryGuardDebtRefusesAfterSuccessorClaimAndPendingTrip() {
+        val d = FakeDriver().apply { factoryAuto = false }
+        val f = Fixture(d); val old = f.create(); f.start()
+        synchronized(f.o) { d.deliverFactory() }
+        assertTrue(f.retired())
+        assertNotNull(f.debt())
+        assertTrue(call(f.a, "beginDormantCustodyAttachment",
+            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        val successorToken = get(requireNotNull(get(f.a, "custodyAttachmentRecord")), "token")
+            as LegacyViewAttachmentIdentity.Token
+        val newerDriver = FakeDriver().apply { routeAuto = false }
+        val newer = requireNotNull(call(f.a, "createDormantOriginalRootCustody",
+            LegacyGuidanceOwnership.isolatedCleanTestRealm(),
+            AppWideFactoryAdmission.isolatedTest(), newerDriver.instance,
+            LegacyGuidanceOwnership.Mode.INIT, f.inputs))
+        val newerClaim = get(newer, "claim") as LegacyHostGeneration.LaunchClaim
+        call(newer, "start")
+        assertTrue(f.o.isCurrentPendingLaunch(newerClaim.launchGeneration, newerDriver.trip))
+        assertEquals("REFUSED_STALE", f.drain())
+        assertEquals(LegacyHostGeneration.Refusal.CLAIM_RETIRED,
+            get(old, "hostCleanupRefusal"))
+        assertTrue(f.h.inspect().claimPresent)
+        assertSame(newer, get(f.a, "originalRootCustodySlot"))
+        assertTrue(f.v.matchesCurrent(successorToken, f.h, f.l))
+        assertTrue(f.o.isCurrentPendingLaunch(newerClaim.launchGeneration, newerDriver.trip))
+        assertEquals("ALREADY_ATTEMPTED", f.drain())
+    }
 }
