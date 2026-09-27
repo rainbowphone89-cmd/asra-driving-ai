@@ -1,5 +1,15 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-198 dormant prepared marker / typed evidence custody and one-time assembly core, 2026-09-27 KST
+
+**Implementation PASS bounded.** [D198 provenance](PHASE_5_G6_D198_DORMANT_PREPARED_MARKER_TYPED_EVIDENCE_CUSTODY_ONE_TIME_ASSEMBLY_CORE_PROVENANCE.md) records final exact implementation SHA `07f1cff25ea5709c93eadd0386f627b6ac883199` and two-file effective delta (new LegacyGuidancePreparedEvidence.kt and its deterministic fake test). Factory-owned C.prepare fixes early H/L/V/root provenance and raw-free key; later H claim binds once; exact one-time executor validates before and after F.Binding.reserve; post-seal failure owns E revoke/C disarm, successful raw-free output transfers once. P1–P69 are mapped with source-proof limits. No HostIngress/proxy, product raw slot, product caller, SDK authority or existing core change.
+
+Final exact-head CI run `36297840386`, job `108559885219` checked out `07f1cff25ea5709c93eadd0386f627b6ac883199`: model 479/479 PASS, Android full unit PASS, debug build PASS, artifact upload FAIL (storage quota); overall workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Local focused/relevant/full unit/debug NOT RUN. New PreparedEvidence tests 23; Android @Test 753; current relevant 708; unrelated Fuel 45.
+
+Product caller counts remain PreparedEvidence 0, C/E/F 0/0/0, V 0, production Holder/Support 0/0; MainActivity/KNApplication PreparedEvidence refs 0/0; HostIngress/proxy 0/0. Activity callbacks 17, setters 6, INIT/NEW 1/1, direct SDK starts 0; factories 3 legacy + 1 dormant B = 4. C production ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN. Version 0.5.21/code50; planning_dispatch=false; Fuel OFF; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+**Exactly one NEXT EXACT TASK:** GPT-6 Astra / Medium — POST-D198 DORMANT PREPARED MARKER / TYPED EVIDENCE CUSTODY AND ONE-TIME ASSEMBLY CORE DESIGN / EVIDENCE AUDIT ONLY. Do not start it in this closeout.
+
 ## Current authoritative handoff — D-197 dormant prepared marker / typed evidence custody and one-time assembly design audit, 2026-09-27 KST
 
 **Verdict A — concrete smaller prepared-evidence prerequisite blocker NO.** [D197 design audit](PHASE_5_G6_D197_DORMANT_PREPARED_MARKER_TYPED_EVIDENCE_CUSTODY_ONE_TIME_ASSEMBLY_DESIGN_AUDIT.md) verified input main `47211e450ce4ccb33368b304cb77aef44012ee3a`, expected ancestry and D196's exact four-doc scope. Select future `LegacyGuidancePreparedEvidence.kt` and matching test only. C/E/F/H/L/V/O/coordinator/adapter unchanged; L through D192 and V through D195 remain CLOSED bounded.
