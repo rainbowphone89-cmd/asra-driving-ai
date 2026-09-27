@@ -764,4 +764,45 @@ class OriginalRootLaunchCustodyTest {
         assertTrue(f.v.matchesCurrent(token, f.h, f.l))
     }
 
+
+    @Test fun exactAttemptConsumedDuringHostSnapshotReachesCommitRefusal() {
+        val f = Fixture(); val pending = beginReplacement(f)
+        val attempt = get(pending, "attempt") as LegacyViewAttachmentIdentity.Attempt
+        val hMonitor = requireNotNull(get(f.h, "monitor"))
+        val mainThread = Thread.currentThread()
+        val locked = java.util.concurrent.CountDownLatch(1)
+        var aborted: LegacyViewAttachmentIdentity.AbortResult? = null
+        var sawBlocked = false
+        val worker = Thread {
+            synchronized(hMonitor) {
+                locked.countDown()
+                val deadline = System.nanoTime() + 3_000_000_000L
+                while (mainThread.state != Thread.State.BLOCKED && System.nanoTime() < deadline)
+                    Thread.yield()
+                sawBlocked = mainThread.state == Thread.State.BLOCKED
+                if (sawBlocked) aborted = f.v.abort(attempt)
+            }
+        }
+        var reads = 0
+        Mockito.`when`(f.w.parent).thenAnswer {
+            if (++reads == 1) {
+                worker.start()
+                assertTrue(locked.await(3, java.util.concurrent.TimeUnit.SECONDS))
+            }
+            f.canvas
+        }
+        assertFalse(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        worker.join(3000)
+        assertFalse(worker.isAlive)
+        assertTrue(sawBlocked)
+        assertEquals(LegacyViewAttachmentIdentity.AbortResult.ABORTED, aborted)
+        assertEquals(1, reads)
+        assertNull(get(f.a, "pendingCustodyAttachment"))
+        assertNull(get(f.a, "custodyAttachmentRecord"))
+        assertNull(f.v.currentToken())
+        Mockito.reset(f.w)
+        Mockito.`when`(f.w.parent).thenReturn(f.canvas)
+        beginReplacement(f)
+        assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+    }
 }
