@@ -988,12 +988,42 @@ class MainActivity : AppCompatActivity(),
             return LegacyTerminalSettlementAdapter.Outcome.SUCCESS
         }
 
-        private fun canAcceptFinal(cap: CustodyRawCapsule): Boolean {
+        /** Fixed original final context, with no parent or other widget getter. */
+        private fun finalExactNoWidget(
+            cap: CustodyRawCapsule,
+            p: LegacyGuidancePreparedEvidence,
+            k: LegacyGuidancePreparedEvidence.RawCaptureKey,
+            c: LegacyHostGeneration.LaunchClaim,
+            b: LegacyGuidancePreparedEvidence.ClaimBinding,
+            e: LegacyGuidancePreparedEvidence.EarlyEvidence,
+            a: MainActivity,
+            o: ActiveGuidanceObservationState,
+            w: KNNaviView,
+            trip: com.kakaomobility.knsdk.trip.kntrip.KNTrip,
+            canvas: FrameLayout,
+        ): Boolean {
             if (!onOriginalLane() || synchronized(lock) {
                 retired || decision != RouteDecision.SUCCESS || capsule !== cap ||
-                    prepared == null || key == null || claim == null || binding == null ||
-                    early == null || !tripAssigned
+                    prepared !== p || key !== k || claim !== c || binding !== b ||
+                    early !== e || !tripAssigned
             }) return false
+            return cap.activity === a && cap.observation === o && cap.view === w &&
+                cap.trip === trip && a.originalRootCustodySlot === this &&
+                a.custodyAttachmentRecord === attachment &&
+                attachment.activity.get() === a && attachment.observation.get() === o &&
+                attachment.view.get() === w && a.activeGuidanceObservation === o &&
+                a.naviView === w && a::canvasHost.isInitialized && a.canvasHost === canvas &&
+                p.rawCaptureKey === k && p.early === e && p.mode == mode &&
+                !p.inspect().retired && b.claim === c && c.root === root &&
+                c.hostGeneration === attachment.generation && e.root === root &&
+                e.viewToken === attachment.token &&
+                attachment.holder.matchesCurrent(attachment.lineage) &&
+                attachment.identity.matchesCurrent(attachment.token,
+                    attachment.generation, attachment.lineage) &&
+                currentCap() === cap
+        }
+
+        private fun canAcceptFinal(cap: CustodyRawCapsule): Boolean {
             val p = prepared ?: return false
             val k = key ?: return false
             val c = claim ?: return false
@@ -1001,11 +1031,13 @@ class MainActivity : AppCompatActivity(),
             val e = early ?: return false
             val a = cap.activity ?: return false
             val o = cap.observation ?: return false
+            val w = cap.view ?: return false
             val trip = cap.trip ?: return false
-            if (p.rawCaptureKey !== k || p.early !== e || p.mode != mode ||
-                b.claim !== c || c.root !== root || c.hostGeneration !== attachment.generation ||
-                e.root !== root || e.viewToken !== attachment.token ||
-                p.inspect().retired || !fresh(cap)) return false
+            if (!a::canvasHost.isInitialized) return false
+            val canvas = a.canvasHost
+            // The preliminary existing check still includes its own parent read.
+            if (!fresh(cap) || !finalExactNoWidget(cap, p, k, c, b, e, a, o, w, trip, canvas))
+                return false
             if (Thread.holdsLock(o)) { retire(); return false }
             if (attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
                 LegacyHostGeneration.Effect.CURRENT) return false
@@ -1013,9 +1045,23 @@ class MainActivity : AppCompatActivity(),
             if (attachment.process.checkBoundTrip(
                     attachment.generation, c, root, a, o) { exact, number ->
                     exact === o && o.isCurrentPendingLaunch(number, trip)
-                } != LegacyHostGeneration.Result.Applied(true) ||
-                !fresh(cap)) return false
-            return true
+                } != LegacyHostGeneration.Result.Applied(true)) return false
+
+            // This is the last external widget seam. Never read parent again.
+            if (!finalExactNoWidget(cap, p, k, c, b, e, a, o, w, trip, canvas))
+                return false
+            if (w.parent !== canvas) return false
+            if (!finalExactNoWidget(cap, p, k, c, b, e, a, o, w, trip, canvas))
+                return false
+            if (Thread.holdsLock(o)) { retire(); return false }
+            if (attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
+                LegacyHostGeneration.Effect.CURRENT) return false
+            if (Thread.holdsLock(o)) { retire(); return false }
+            if (attachment.process.checkBoundTrip(
+                    attachment.generation, c, root, a, o) { exact, number ->
+                    exact === o && o.isCurrentPendingLaunch(number, trip)
+                } != LegacyHostGeneration.Result.Applied(true)) return false
+            return finalExactNoWidget(cap, p, k, c, b, e, a, o, w, trip, canvas)
         }
 
         private fun acceptedFinalBody() {

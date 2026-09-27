@@ -1058,4 +1058,115 @@ class OriginalRootLaunchCustodyTest {
         assertNull(get(owner, "capsule"))
         assertEquals(0, f.accepted())
     }
+
+    /** Count only delivery-stage parent reads; any third getter fails the test. */
+    private fun finalParentSeam(f: Fixture, atSecond: () -> Unit): IntArray {
+        val reads = intArrayOf(0)
+        Mockito.reset(f.w)
+        Mockito.`when`(f.w.parent).thenAnswer {
+            reads[0]++
+            if (reads[0] > 2) throw AssertionError("parent read after final seam")
+            if (reads[0] == 2) atSecond()
+            f.canvas
+        }
+        return reads
+    }
+
+    @Test fun finalBaselineReadsParentOnlyTwiceAndAcceptsOnce() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); f.create(); f.start()
+        val reads = finalParentSeam(f) { }
+        d.deliverArrival()
+        assertEquals(2, reads[0])
+        assertEquals(1, f.accepted())
+        assertEquals(1, f.entered())
+        d.deliverArrival()
+        assertEquals(2, reads[0])
+        assertEquals(1, f.accepted())
+    }
+
+    @Test fun pendingTripLossInsideLastParentDeniesFinalWithoutThirdRead() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val claim = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+        val reads = finalParentSeam(f) {
+            assertTrue(f.o.failPendingLaunch(claim.launchGeneration))
+        }
+        d.deliverArrival()
+        assertEquals(2, reads[0])
+        assertEquals(0, f.accepted())
+        assertEquals(1, f.entered())
+        assertTrue(f.retired())
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+    }
+
+    @Test fun hostLossInsideLastParentDeniesFinalWithoutThirdRead() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); f.create(); f.start()
+        val reads = finalParentSeam(f) {
+            assertEquals(LegacyHostGeneration.Result.Applied(Unit),
+                f.process.markInactive(f.h) { })
+        }
+        d.deliverArrival()
+        assertEquals(2, reads[0])
+        assertEquals(0, f.accepted())
+        assertTrue(f.retired())
+    }
+
+    @Test fun currentViewReplacementInsideLastParentCannotAdoptNewView() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); f.create(); f.start()
+        val replacement = mock(KNNaviView::class.java)
+        val reads = finalParentSeam(f) { set(f.a, "naviView", replacement) }
+        d.deliverArrival()
+        assertEquals(2, reads[0])
+        assertSame(replacement, get(f.a, "naviView"))
+        assertEquals(0, f.accepted())
+        assertTrue(f.retired())
+    }
+
+    @Test fun originalSlotOrRecordLossInsideLastParentDeniesFinal() {
+        for (slot in listOf(true, false)) {
+            val d = FakeDriver().apply { finalAuto = false }
+            val f = Fixture(d); f.create(); f.start()
+            val reads = finalParentSeam(f) {
+                set(f.a, if (slot) "originalRootCustodySlot" else "custodyAttachmentRecord", null)
+            }
+            d.deliverArrival()
+            assertEquals(2, reads[0])
+            assertEquals(0, f.accepted())
+            assertTrue(f.retired())
+            assertNull(get(f.a, "originalPairSlot"))
+        }
+    }
+
+    @Test fun lineageOrViewTokenLossInsideLastParentDeniesFinal() {
+        for (lineage in listOf(true, false)) {
+            val d = FakeDriver().apply { finalAuto = false }
+            val f = Fixture(d); f.create(); f.start()
+            val reads = finalParentSeam(f) {
+                if (lineage) assertNotNull(f.holder.admitInit())
+                else assertTrue(f.v.beginAttachment(f.h, f.l) is
+                    LegacyViewAttachmentIdentity.BeginResult.Begun)
+            }
+            d.deliverArrival()
+            assertEquals(2, reads[0])
+            assertEquals(0, f.accepted())
+            assertTrue(f.retired())
+        }
+    }
+
+    @Test fun fixedPreparationKeyLossInsideLastParentDeniesFinal() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val foreign = Fixture().also { it.create() }
+        val otherKey = requireNotNull(get(foreign.owner!!, "key"))
+        val reads = finalParentSeam(f) { set(owner, "key", otherKey) }
+        d.deliverArrival()
+        assertEquals(2, reads[0])
+        assertEquals(0, f.accepted())
+        assertTrue(f.retired())
+    }
 }
