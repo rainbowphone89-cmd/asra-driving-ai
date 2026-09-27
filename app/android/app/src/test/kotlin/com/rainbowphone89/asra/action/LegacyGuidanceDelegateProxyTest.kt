@@ -52,6 +52,8 @@ class LegacyGuidanceDelegateProxyTest {
 
     @Test fun mainAdmissionForwardsSeventeenTypedCallsWithOpaqueCollections() {
         val (f, g) = fixture()
+        val observedPort = Mockito.spy(f.port)
+        f.javaClass.getDeclaredField("port").apply { isAccessible = true }.set(f, observedPort)
         val e = f.attached()
         val proxy = LegacyGuidanceDelegateProxy(e.weakIngress)
         val knError = mock(KNError::class.java)
@@ -97,6 +99,18 @@ class LegacyGuidanceDelegateProxyTest {
         proxy.guidanceGuideEnded(g)
         assertEquals(LegacyGuidanceDelegateEpoch.Presentation.ENDED, e.weakIngress.binding.epoch.inspect().presentation)
         assertEquals(1, bytes.size)
+        val calls = Mockito.mockingDetails(observedPort).invocations
+        fun saw(method: String, vararg expected: Pair<Int, Any>): Boolean =
+            calls.any { call -> call.method.name == method &&
+                expected.all { (index, value) -> call.arguments[index] === value } }
+        assertTrue(saw("forwardGuidanceRouteUnchangedWithError", 0 to g, 1 to knError))
+        assertTrue(saw("forwardGuidanceRouteChanged", 0 to g, 1 to fromRoute,
+            2 to fromLocation, 3 to toRoute, 4 to toLocation, 5 to reason))
+        assertTrue(saw("forwardGuidanceDidUpdateRoutes", 0 to g, 1 to routes))
+        assertTrue(saw("forwardGuidanceDidUpdateLocation", 0 to g, 1 to location))
+        assertTrue(saw("forwardGuidanceDidUpdateAroundSafeties", 0 to g, 1 to safeties))
+        assertTrue(saw("forwardDidUpdateCitsGuide", 0 to g, 1 to cits))
+        assertTrue(saw("queryVoice", 0 to g, 1 to voice, 2 to bytes))
         Mockito.verifyNoInteractions(knError, fromRoute, fromLocation, toRoute, toLocation, location, routeGuide, voice, cits)
     }
 
