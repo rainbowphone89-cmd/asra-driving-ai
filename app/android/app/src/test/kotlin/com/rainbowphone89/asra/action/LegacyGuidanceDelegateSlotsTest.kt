@@ -168,4 +168,15 @@ class LegacyGuidanceDelegateSlotsTest {
         assertTrue(f.realm.inspect().cleanupFailed)
         assertNull(e.weakIngress.binding.epoch.noEntryCleanupReceipt())
     }
+
+    @Test fun producerLossBeforeFirstPreflightDeniesExactEndpoint() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached()
+        f.producer = false
+        assertSame(S.InstallResult.Refused, S.install(e, f.slots))
+        assertTrue(e.weakIngress.detached.get())
+        assertNull(f.published)
+        assertEquals(0, f.slots.setters)
+        assertTrue(f.slots.values.all { it == null })
+        assertFalse(f.realm.inspect().reuseConsumed)
+    }
 }

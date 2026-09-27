@@ -40,10 +40,11 @@ internal object LegacyGuidanceDelegateSlots {
     fun install(endpoint: LegacyGuidanceHostIngress, port: SlotPort): InstallResult {
         val b = port.binding
         if (port.proxyKey.binding !== b || endpoint.weakIngress.proxyKey !== port.proxyKey ||
-            endpoint.weakIngress.binding !== b || !endpoint.installFresh(port)) return InstallResult.Refused
+            endpoint.weakIngress.binding !== b) return InstallResult.Refused
         var attempted = false
         var succeeded = false
         try {
+            if (!endpoint.installFresh(port)) return InstallResult.Refused
             for (slot in order) {
                 if (!endpoint.installFresh(port)) return InstallResult.Refused
                 if (observedRead(endpoint, port, slot) != LegacyGuidanceDelegateEpoch.Readback.NULL_SLOT ||
