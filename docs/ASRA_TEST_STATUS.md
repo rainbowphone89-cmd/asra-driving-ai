@@ -1,5 +1,20 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-215 independent custody audit, 2026-09-27
+
+**Verdict B; concrete residual implementation blocker YES.** [D215 independent audit](PHASE_5_G6_D215_DORMANT_ORIGINAL_ROOT_LAUNCH_CUSTODY_ACCEPTED_FINAL_PRODUCER_INDEPENDENT_AUDIT.md) pins input main `86e03ea4e6542683b04b05e986818c964a0ef620` and D214 implementation `b6701c7dc9d66d0311e49408aebe3c6e48bbfe99`. Independently verified delta: MainActivity.kt (+648/-0) and OriginalRootLaunchCustodyTest.kt (+382/-0) only; removing additions reproduces all old product bodies exactly. Private/non-inner dormancy, product caller 0 and no real driver/pair/scope/endpoint remain intact.
+
+R1: final parent read can invalidate previously checked H/O or raw slot/W before acceptedCount increments. R2: delayed S worker continuation retains cap/driver and worker command accepts a caller-selected body. R3: inherited O monitor is not rejected before H entry. R4: attachment parent throw/refusal/weak loss can abandon exact pending/committed custody. R5: retirement between P/H result and owner adoption can drop exact cleanup. These source-backed schedules, consequences and minimum repairs are in D215; no new test execution is claimed.
+
+Root/Pco/S derivation, normal prepare/key/claim chronology, trip one-assignment, original route outcome and arrival/return gate have bounded source/test support. No supported coherent X-tuple/Y-final adoption path was found, but the named foreign-command test does not execute that swap. All 18 actual bodies are mapped to D213 A-J; missing evidence and R1-R5 are explicit. D215 supersedes prior broad contract PASS claims, not the historical passing assertions.
+
+Inherited exact-head run36328629545/job108646146918: model479/479 PASS; full Android unit/Kotlin compile PASS; debug build PASS; artifact storage quota FAIL; overall FAILURE. Earlier failed/narrower runs are not final PASS evidence. D215 is documentation only: no source/test/Gradle/core change, CI rerun or SDK/provider/device execution.
+
+Product unchanged: Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Physical attachment/lifecycle, callback lane and voice/UI mediation, pair/scope/compose, delegate/six-slot install, entry/INIT/NEW, clean/FREE/once remain OPEN ADAPTER; SDK identity, hostile reflection, device/audio/runtime and bounded two-worker claims remain OPEN EXECUTED EVIDENCE.
+
+**Exactly one NEXT EXACT TASK: DORMANT ORIGINAL-ROOT LAUNCH CUSTODY / ACCEPTED-FINAL-PRODUCER R1-R5 REPAIR + DETERMINISTIC TESTS ONLY.** Existing dormant custody block/support and dedicated test only; preserve product and closed cores. No pair/scope/compose or product activation. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-214 dormant original-root launch custody implementation, 2026-09-28
 
 **Implementation PASS; dormant implementability maintained YES (bounded).** [D214 provenance](PHASE_5_G6_D214_DORMANT_ORIGINAL_ROOT_LAUNCH_CUSTODY_ACCEPTED_FINAL_PRODUCER_IMPLEMENTATION_PROVENANCE.md) pins input `0caa0223c0dbdc3603fc59ac3ce55955012c0e42` and final implementation `b6701c7dc9d66d0311e49408aebe3c6e48bbfe99`. Delta is private dormant additions/imports in MainActivity.kt (+648/-0) and new OriginalRootLaunchCustodyTest.kt (+382). Existing product bodies reconstruct unchanged; product caller 0, no real driver or endpoint.
