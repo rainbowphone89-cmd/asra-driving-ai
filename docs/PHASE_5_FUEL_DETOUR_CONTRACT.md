@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-228 final post-parent exact freshness repair, 2026-09-28
+
+**R1 repair PASS bounded.** [D228 provenance](PHASE_5_G6_D228_DORMANT_R1_FINAL_POST_PARENT_EXACT_FRESHNESS_REVALIDATION_IMPLEMENTATION_PROVENANCE.md) pins implementation `ec649b4e774307e97c7d6a593f78ebde34815e2b` from checked main `40e1184512cc0828d4f8fb6aa2c65a26afd2ade9`. Only dormant MainActivity.kt final freshness +56/−10 and dedicated tests +111/−0 changed. Existing 52 bodies remain; seven deterministic last-parent-seam tests append (59). Fixed P/key/claim/binding/evidence/A/O/W/trip/canvas, owner slot/record, L/V/cap are checked without widget reads immediately before/after the single last parent getter; exact H CURRENT and O bound trip are checked after it with inherited-O guards. Known O/H/W/slot/record/L/V/P-key seam loss denies final acceptance. R2/R3/R4/R5 bounded paths preserved.
+
+Exact implementation [run36359562793/job108733896391](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36359562793/job/108733896391), attempt1: checkout exact SHA, model479/479, full Android unit/Kotlin compile and debug build PASS; artifact storage quota FAIL, overall workflow FAILURE. No quota rerun. This is a bounded final admission repair, not a cross-core lease or product runtime proof.
+
+Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Product caller and real driver absent; pair/scope/endpoint/entry remain unissued. **Exactly one NEXT EXACT TASK: POST-D228 R1 FINAL POST-PARENT EXACT FRESHNESS REVALIDATION INDEPENDENT AUDIT ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-227 independent R2 execute-only worker audit, 2026-09-27 UTC
 
 **Verdict A; concrete residual R2 implementation blocker NO bounded.** [D227 independent audit](PHASE_5_G6_D227_POST_D226_R2_EXECUTE_ONLY_WORKER_CONTINUATION_RAW_CAPTURE_REMOVAL_INDEPENDENT_AUDIT.md) independently confirms exact command-only transport, zero-argument run, S-owned continuation binding/take/null and retire revocation, and owner-only durable callbacks with invocation-local cap/driver resolution. D225→D226 scope is exactly MainActivity.kt +47/−23 and tests +123/−1. All 45 D224 test bodies are unchanged; seven appended (52). Product callers and real driver remain absent; R3/R4/R5 bounded closures are preserved.
