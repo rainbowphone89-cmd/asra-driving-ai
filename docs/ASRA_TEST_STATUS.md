@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-206 Kakao proxy / SDK SlotPort design audit, 2026-09-27
+
+**Verdict A; concrete smaller blocker NO.** [D206 design/evidence audit](PHASE_5_G6_D206_DORMANT_KAKAO_SIX_INTERFACE_PROXY_SIX_SLOT_SDK_ADAPTER_DESIGN_EVIDENCE_AUDIT.md) verified input main `b2e68f342f056a1a0be3bb990624ff9071128652` and the actual pinned `knsdk_ui:1.12.8-hotfix02` AAR. All six interfaces / 17 required callbacks match MainActivity; nullable slot getters/setters exist. Binary evidence resolves the web reference's abbreviated routeChanged signature. Static inspection only, no SDK execution or new compilation.
+
+Frozen future files: LegacyGuidanceDelegateProxy.kt and LegacyGuidanceSdkSlotPort.kt. One immutable WeakIngress field, weak endpoint edge, exact one proxy in all6 slots; Android main Looper first, off-lane0/false; same-call opaque payload forwarding; fixed original guidance, exact-own compare/null clear, foreign preservation and fail-closed Exception contract. OriginalAPort implementation is separable and stays OPEN ADAPTER. Actual proxy compile/tests are future evidence; SDK synchronous-entry and two-worker core evidence remain OPEN EXECUTED EVIDENCE.
+
+Documentation only; no source/test/MainActivity/KNApplication changes or CI rerun. Inherited D204 run36311610844/job108598509256: model479/479, Android unit/compile/debug PASS; artifact quota FAIL; workflow FAILURE. No actual proxy/adapter/product wiring added. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; Fuel OFF; prior product restrictions unchanged.
+
+**Exactly one NEXT EXACT TASK: DORMANT KAKAO SIX-INTERFACE PROXY / SIX-SLOT SDK ADAPTER IMPLEMENTATION + COMPILE-SIGNATURE / DETERMINISTIC ADAPTER TESTS ONLY.** Two dormant adapters and matching tests; no OriginalAPort implementation/product wiring. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-205 independent producer fence / FOREIGN evidence audit, 2026-09-27
 
 **Verdict A; residual implementation blocker NO (bounded).** [D205 independent audit](PHASE_5_G6_D205_POST_D204_HOSTINGRESS_PRODUCER_FENCE_SIX_SLOT_FOREIGN_EVIDENCE_INDEPENDENT_AUDIT.md) verifies D203→D204 implementation `ab9288a80db6e28e6339521757c462af7caf6f20` changes exactly HostIngress/Slots and their two tests. Input main `c36ca05c7751c9a5425fcda420ba5c00a34e4428` matched before work. R1 post-parent producer fence and R2 FOREIGN sticky evidence are independently CLOSED by source and actual deterministic test bodies (nine added tests). Existing callback/lifetime/cleanup behavior preserved; no new concrete regression found.
