@@ -25,13 +25,18 @@ internal object LegacyGuidanceDelegateSlots {
         LegacyGuidanceDelegateEpoch.Readback =
         try { port.read(slot) } catch (_: Exception) { LegacyGuidanceDelegateEpoch.Readback.READ_FAILED }
 
-    /** A transient getter error is sticky even if the later cleanup getter sees null. */
+    /** Failed and foreign observations remain sticky even if cleanup later sees null. */
     private fun observedRead(endpoint: LegacyGuidanceHostIngress, port: SlotPort,
                              slot: LegacyGuidanceDelegateEpoch.Slot): LegacyGuidanceDelegateEpoch.Readback {
         val result = read(port, slot)
-        if (result == LegacyGuidanceDelegateEpoch.Readback.READ_FAILED) {
+        val failure = when (result) {
+            LegacyGuidanceDelegateEpoch.Readback.READ_FAILED -> LegacyGuidanceDelegateEpoch.Cleanup.GETTER_FAILED
+            LegacyGuidanceDelegateEpoch.Readback.FOREIGN -> LegacyGuidanceDelegateEpoch.Cleanup.FOREIGN_PRESENT
+            else -> null
+        }
+        if (failure != null) {
             endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
-            port.binding.epoch.recordCleanup(slot, LegacyGuidanceDelegateEpoch.Cleanup.GETTER_FAILED)
+            port.binding.epoch.recordCleanup(slot, failure)
         }
         return result
     }

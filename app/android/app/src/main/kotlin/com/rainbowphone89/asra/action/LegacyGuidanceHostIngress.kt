@@ -227,16 +227,19 @@ internal class LegacyGuidanceHostIngress private constructor(
             (try { c.port.parentMatches(c.view) } catch (_: Exception) { false }) &&
             basic(c, phase, delivery, end, true)
 
+    private fun producerCurrent(c: RawCapsule): Boolean = try {
+        c.port.launchProducerCurrent(evidence.rawCaptureKey, evidence.early.root,
+            evidence.claim.claim, c.trip, evidence.mode)
+    } catch (_: Exception) { false }
+
     private fun fresh(c: RawCapsule, phase: Phase,
                       delivery: LegacyGuidanceDelegateEpoch.DeliveryClaim?,
                       published: Boolean): Boolean =
         basic(c, phase, delivery, null, published) &&
-            (if (phase == Phase.INSTALL || phase == Phase.ARM) try {
-                c.port.launchProducerCurrent(evidence.rawCaptureKey, evidence.early.root,
-                    evidence.claim.claim, c.trip, evidence.mode)
-            } catch (_: Exception) { false } else true) &&
+            ((phase != Phase.INSTALL && phase != Phase.ARM) || producerCurrent(c)) &&
             basic(c, phase, delivery, null, published) &&
             (try { c.port.parentMatches(c.view) } catch (_: Exception) { false }) &&
+            ((phase != Phase.INSTALL && phase != Phase.ARM) || producerCurrent(c)) &&
             basic(c, phase, delivery, null, published)
 
     internal fun installFresh(port: LegacyGuidanceDelegateSlots.SlotPort): Boolean {

@@ -44,12 +44,16 @@ internal class LegacyGuidanceFakeFixture {
     var dropCount = 0
     var readStartCount = 0
     var readLocationCount = 0
+    var parentReads = 0
+    var producerChecks = 0
     var effects = 0
     var localRelease = 0
     var onSourceConsume: () -> Unit = {}
     var onPublish: () -> Unit = {}
     var onEffect: () -> Unit = {}
     var onReadStart: () -> Unit = {}
+    var onParent: () -> Unit = {}
+    var onProducerCheck: () -> Unit = {}
     var failConsume = false
     var failPublish = false
     val port = FakePort()
@@ -133,11 +137,18 @@ internal class LegacyGuidanceFakeFixture {
                 published === endpoint
         override fun launchProducerCurrent(key: P.RawCaptureKey,
                                            root: AppWideFactoryAdmission.LegacyRoot, claim: H.LaunchClaim,
-                                           trip: Any, mode: C.Mode) =
-            producer && key === prepared.rawCaptureKey && root === this@LegacyGuidanceFakeFixture.root &&
+                                           trip: Any, mode: C.Mode): Boolean {
+            producerChecks++
+            onProducerCheck()
+            return producer && key === prepared.rawCaptureKey && root === this@LegacyGuidanceFakeFixture.root &&
                 claim === this@LegacyGuidanceFakeFixture.claim &&
                 trip === this@LegacyGuidanceFakeFixture.trip && mode == C.Mode.INIT
-        override fun parentMatches(view: Any) = parent && view === this@LegacyGuidanceFakeFixture.view
+        }
+        override fun parentMatches(view: Any): Boolean {
+            parentReads++
+            onParent()
+            return parent && view === this@LegacyGuidanceFakeFixture.view
+        }
         override fun publishExact(endpoint: I, key: P.RawCaptureKey): Boolean {
             if (published != null || key !== prepared.rawCaptureKey || failPublish) return false
             published = endpoint
@@ -199,6 +210,8 @@ internal class LegacyGuidanceFakeFixture {
         var setters = 0
         var clears = 0
         var reads = 0
+        val cleanupReads = IntArray(6)
+        val clearsBySlot = IntArray(6)
         var onSet: (E.Slot) -> Unit = {}
         var onRead: (E.Slot) -> Unit = {}
         var onClear: (E.Slot) -> Unit = {}
@@ -208,7 +221,9 @@ internal class LegacyGuidanceFakeFixture {
             get() = requireNotNull(fixedKey)
         override fun matchesOriginal(guidanceIdentity: Any) = guidanceIdentity === guidance
         override fun read(slot: E.Slot): E.Readback {
-            reads++; onRead(slot)
+            reads++
+            if (binding.epoch.inspect().revoked) cleanupReads[slot.ordinal]++
+            onRead(slot)
             val actual = values[slot.ordinal]
             return when { actual == null -> E.Readback.NULL_SLOT
                 actual === proxy -> E.Readback.EXACT_OWN
@@ -216,7 +231,7 @@ internal class LegacyGuidanceFakeFixture {
         }
         override fun setOwn(slot: E.Slot) { setters++; onSet(slot); values[slot.ordinal] = proxy }
         override fun clearOwn(slot: E.Slot) {
-            clears++; onClear(slot)
+            clears++; clearsBySlot[slot.ordinal]++; onClear(slot)
             if (values[slot.ordinal] === proxy) values[slot.ordinal] = null
         }
         fun foreign(slot: E.Slot): Any = Any().also { values[slot.ordinal] = it }
@@ -263,6 +278,46 @@ class LegacyGuidanceHostIngressTest {
         assertNull(f.published)
         assertEquals(1, f.dropCount)
         assertTrue(f.realm.inspect().preparationDisarmed)
+    }
+
+    @Test fun postPublicationParentLossDeniesAttachedAndCannotRevive() {
+        val healthy = LegacyGuidanceFakeFixture()
+        assertTrue(healthy.compose() is I.ComposeResult.Attached)
+        assertTrue(healthy.producerChecks >= 2)
+
+        val f = LegacyGuidanceFakeFixture()
+        var transient: I? = null
+        f.onPublish = { transient = f.published }
+        f.onParent = { if (f.published != null) f.producer = false }
+        assertTrue(f.compose() is I.ComposeResult.SealedNeedsCleanup)
+        val e = requireNotNull(transient)
+        assertTrue(e.weakIngress.detached.get())
+        assertNull(f.published)
+        assertEquals(1, f.dropCount)
+        assertEquals(0, f.slots.setters)
+        assertFalse(f.realm.inspect().reuseConsumed)
+        assertTrue(f.parentReads >= 2)
+        f.producer = true
+        f.slots.fix(e)
+        assertSame(S.InstallResult.Refused, S.install(e, f.slots))
+        assertEquals(0, f.slots.setters)
+        assertTrue(e.weakIngress.detached.get())
+        assertNull(f.published)
+    }
+
+    @Test fun postParentProducerCheckThrowDeniesExactPublication() {
+        val f = LegacyGuidanceFakeFixture()
+        var afterPublicationParent = false
+        f.onParent = { if (f.published != null) afterPublicationParent = true }
+        f.onProducerCheck = {
+            if (afterPublicationParent) throw IllegalStateException("producer query lost")
+        }
+        assertTrue(f.compose() is I.ComposeResult.SealedNeedsCleanup)
+        assertTrue(afterPublicationParent)
+        assertEquals(1, f.dropCount)
+        assertNull(f.published)
+        assertEquals(0, f.slots.setters)
+        assertFalse(f.realm.inspect().reuseConsumed)
     }
 
     @Test fun weakIngressDeniesBeforeEnterAndPoisonsExactUnexpectedProducer() {

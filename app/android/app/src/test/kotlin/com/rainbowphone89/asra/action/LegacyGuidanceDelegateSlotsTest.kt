@@ -169,6 +169,142 @@ class LegacyGuidanceDelegateSlotsTest {
         assertNull(e.weakIngress.binding.epoch.noEntryCleanupReceipt())
     }
 
+    @Test fun producerLossAtImmediatePreSetterParentStopsNextWriteAndCannotRevive() {
+        val healthy = LegacyGuidanceFakeFixture(); val healthyEndpoint = healthy.attached()
+        assertNotNull(healthy.install(healthyEndpoint))
+        assertEquals(6, healthy.slots.setters)
+        assertTrue(healthy.producerChecks >= 2)
+
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached()
+        var lost = false
+        f.onParent = {
+            if (!lost && e.weakIngress.binding.epoch.inspect().attemptedMask == 1 &&
+                f.slots.setters == 0) {
+                lost = true
+                f.producer = false
+            }
+        }
+        assertSame(S.InstallResult.Refused, S.install(e, f.slots))
+        assertTrue(lost)
+        assertEquals(0, f.slots.setters)
+        assertTrue(f.slots.cleanupReads.all { it >= 1 })
+        assertTrue(f.slots.values.all { it == null })
+        assertFalse(e.weakIngress.binding.epoch.inspect().armed)
+        assertFalse(f.realm.inspect().reuseConsumed)
+        assertTrue(e.weakIngress.detached.get())
+        assertNull(f.published)
+        f.producer = true
+        assertSame(S.InstallResult.Refused, S.install(e, f.slots))
+        assertEquals(0, f.slots.setters)
+        assertNull(f.published)
+    }
+
+    @Test fun producerLossAtFinalArmParentStopsArmAndCannotRevive() {
+        val healthy = LegacyGuidanceFakeFixture(); val healthyEndpoint = healthy.attached()
+        val healthyReceipt = healthy.install(healthyEndpoint)
+        assertTrue(S.arm(healthyEndpoint, healthy.slots, healthyReceipt))
+        assertTrue(healthy.producerChecks >= 2)
+
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached()
+        val receipt = f.install(e)
+        var armReads = 0
+        var afterLastReadParentCalls = 0
+        f.slots.onRead = { armReads++ }
+        f.onParent = {
+            if (armReads == 6 && ++afterLastReadParentCalls == 2) f.producer = false
+        }
+        assertFalse(S.arm(e, f.slots, receipt))
+        assertEquals(2, afterLastReadParentCalls)
+        assertEquals(6, f.slots.setters)
+        assertFalse(e.weakIngress.binding.epoch.inspect().armed)
+        assertTrue(e.weakIngress.detached.get())
+        assertTrue(f.slots.cleanupReads.all { it >= 1 })
+        assertTrue(f.slots.values.all { it == null })
+        assertFalse(f.realm.inspect().reuseConsumed)
+        f.producer = true
+        assertFalse(S.arm(e, f.slots, receipt))
+        assertEquals(6, f.slots.setters)
+        assertFalse(e.weakIngress.binding.epoch.inspect().armed)
+        assertNull(f.published)
+    }
+
+    private enum class TransientForeign {
+        PREFLIGHT, IMMEDIATE_PRE_SETTER, FINAL_INSTALL_REREAD, ARM_REREAD
+    }
+
+    private fun assertTransientForeignStaysSticky(stage: TransientForeign) {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached()
+        val target = when (stage) {
+            TransientForeign.PREFLIGHT -> E.Slot.ROUTE
+            TransientForeign.IMMEDIATE_PRE_SETTER -> E.Slot.LOCATION
+            TransientForeign.FINAL_INSTALL_REREAD -> E.Slot.STATE
+            TransientForeign.ARM_REREAD -> E.Slot.CITS
+        }
+        val receipt = if (stage == TransientForeign.ARM_REREAD) f.install(e) else null
+        var seen = false
+        var removed = false
+        var foreign: Any? = null
+        f.slots.onRead = { slot ->
+            if (slot == target && !seen && when (stage) {
+                    TransientForeign.PREFLIGHT -> f.slots.setters == 0
+                    TransientForeign.IMMEDIATE_PRE_SETTER -> f.slots.setters == 1
+                    TransientForeign.FINAL_INSTALL_REREAD -> f.slots.setters == 6
+                    TransientForeign.ARM_REREAD -> true
+                }) {
+                foreign = f.slots.foreign(slot)
+                seen = true
+            } else if (slot == target && seen && !removed &&
+                e.weakIngress.binding.epoch.inspect().revoked) {
+                assertSame(foreign, f.slots.values[slot.ordinal])
+                f.slots.values[slot.ordinal] = null // separately mediated removal, not Slots.clearOwn
+                removed = true
+            }
+        }
+        if (receipt == null) assertSame(S.InstallResult.Refused, S.install(e, f.slots))
+        else assertFalse(S.arm(e, f.slots, receipt))
+        assertTrue(seen)
+        assertTrue(removed)
+        assertNotNull(foreign)
+        assertEquals(0, f.slots.clearsBySlot[target.ordinal])
+        assertTrue(f.slots.cleanupReads.all { it >= 1 })
+        assertTrue(f.slots.values.all { it == null })
+        val binding = e.weakIngress.binding
+        assertTrue(e.weakIngress.detached.get())
+        assertTrue(binding.epoch.inspect().cleanupFailed)
+        assertTrue(f.realm.inspect().cleanupFailed)
+        assertFalse(S.cleanup(binding, f.slots).allClean)
+        assertNull(binding.epoch.noEntryCleanupReceipt())
+        assertFalse(f.realm.inspect().reuseConsumed)
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.realm.inspect().phase)
+        assertFalse(binding.epoch.inspect().armed)
+    }
+
+    @Test fun preflightForeignThenNullIsSticky() =
+        assertTransientForeignStaysSticky(TransientForeign.PREFLIGHT)
+
+    @Test fun immediatePreSetterForeignThenNullIsSticky() =
+        assertTransientForeignStaysSticky(TransientForeign.IMMEDIATE_PRE_SETTER)
+
+    @Test fun finalInstallRereadForeignThenNullIsSticky() =
+        assertTransientForeignStaysSticky(TransientForeign.FINAL_INSTALL_REREAD)
+
+    @Test fun armRereadForeignThenNullIsSticky() =
+        assertTransientForeignStaysSticky(TransientForeign.ARM_REREAD)
+
+    @Test fun missingExpectedOwnNullDoesNotBecomeForeignFailure() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached()
+        val receipt = f.install(e)
+        f.slots.values[E.Slot.CITS.ordinal] = null
+        assertFalse(S.arm(e, f.slots, receipt))
+        assertTrue(f.slots.cleanupReads.all { it >= 1 })
+        assertEquals(0, f.slots.clearsBySlot[E.Slot.CITS.ordinal])
+        assertFalse(e.weakIngress.binding.epoch.inspect().cleanupFailed)
+        assertFalse(f.realm.inspect().cleanupFailed)
+        assertTrue(S.cleanup(e.weakIngress.binding, f.slots).allClean)
+        assertNull(e.weakIngress.binding.epoch.noEntryCleanupReceipt())
+        assertFalse(f.realm.inspect().reuseConsumed)
+    }
+
     @Test fun producerLossBeforeFirstPreflightDeniesExactEndpoint() {
         val f = LegacyGuidanceFakeFixture(); val e = f.attached()
         f.producer = false
