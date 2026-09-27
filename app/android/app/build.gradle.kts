@@ -54,4 +54,6 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.2.2")
     implementation("com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix02")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("org.mockito:mockito-core:5.12.0")
 }
