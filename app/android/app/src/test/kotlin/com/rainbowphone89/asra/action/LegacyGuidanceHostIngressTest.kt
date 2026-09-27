@@ -391,4 +391,15 @@ class LegacyGuidanceHostIngressTest {
         assertEquals(0, f.localRelease)
         assertTrue(e.weakIngress.detached.get())
     }
+
+    @Test fun terminalEventEntryCounterLossNeverForwardsOrRecordsEndedHistory() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.start(e)
+        val before = f.effects
+        f.o.seedLiveCountersForTest(eventGeneration = Long.MAX_VALUE - 1L)
+        e.weakIngress.guidanceGuideEnded(true, f.guidance)
+        assertEquals(before, f.effects)
+        assertFalse(f.realm.inspect().guidanceEnded)
+        assertTrue(e.weakIngress.detached.get())
+        assertFalse(f.o.liveEventProcessingForTest())
+    }
 }

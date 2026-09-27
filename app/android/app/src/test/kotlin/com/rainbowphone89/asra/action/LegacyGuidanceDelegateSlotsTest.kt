@@ -139,4 +139,16 @@ class LegacyGuidanceDelegateSlotsTest {
         assertEquals(LegacyGuidanceOwnership.Phase.CONSUMED, f.realm.inspect().phase)
         assertTrue(f.realm.inspect().reuseConsumed)
     }
+
+    @Test fun armRereadForeignDeniesAndPreservesThatField() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached()
+        val receipt = f.install(e)
+        val foreign = f.slots.foreign(E.Slot.CITS)
+        assertFalse(S.arm(e, f.slots, receipt))
+        assertTrue(e.weakIngress.detached.get())
+        assertSame(foreign, f.slots.values[E.Slot.CITS.ordinal])
+        assertFalse(e.weakIngress.binding.epoch.inspect().armed)
+        assertTrue(e.weakIngress.binding.epoch.inspect().cleanupFailed)
+        assertFalse(f.realm.inspect().reuseConsumed)
+    }
 }

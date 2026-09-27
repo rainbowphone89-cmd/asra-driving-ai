@@ -194,7 +194,8 @@ internal class LegacyGuidanceHostIngress private constructor(
                 d.presentation == LegacyGuidanceDelegateEpoch.Presentation.ENDED)) ||
             (phase == Phase.DELIVERY && (delivery == null || !e.deliveryStillCurrent(delivery))) ||
             (phase == Phase.TERMINAL && (end == null || !e.endEffectsStillCurrent(end)))) return false
-        if (phase != Phase.INSTALL && !b.ownership.matchesConsumedAttempt(b.attempt, b.identity)) return false
+        if (phase != Phase.INSTALL && phase != Phase.ARM &&
+            !b.ownership.matchesConsumedAttempt(b.attempt, b.identity)) return false
         val hostCurrent = early.process.effectAtDelivery(early.generation, evidence.claim.claim,
             early.root, c.host, c.owner) == LegacyHostGeneration.Effect.CURRENT
         val lineageCurrent = early.holder.matchesCurrent(early.lineage)
@@ -385,6 +386,13 @@ internal class LegacyGuidanceHostIngress private constructor(
                 c.owner.beginLiveEvent("GUIDANCE_STOP")
                 try {
                     if (!cp.valid()) return
+                    val stillBound = evidence.early.process.checkBoundTrip(evidence.early.generation,
+                        evidence.claim.claim, evidence.early.root, c.host, c.owner) { exact, n ->
+                        exact === c.owner && c.owner.matchesCurrentBoundLaunch(n, c.trip)
+                    }
+                    if (stillBound != LegacyHostGeneration.Result.Applied(true)) {
+                        detach(DetachReason.OBSERVATION); return
+                    }
                     c.owner.onGuidanceEnded("GUIDANCE_STOP")
                     if (!cp.valid()) return
                     if (!evidence.binding.ownership.observe(evidence.binding.attempt,

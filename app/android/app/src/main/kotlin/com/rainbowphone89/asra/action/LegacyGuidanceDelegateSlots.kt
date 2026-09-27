@@ -31,6 +31,7 @@ internal object LegacyGuidanceDelegateSlots {
         if (port.proxyKey.binding !== b || endpoint.weakIngress.proxyKey !== port.proxyKey ||
             endpoint.weakIngress.binding !== b || !endpoint.installFresh(port)) return InstallResult.Refused
         var attempted = false
+        var succeeded = false
         try {
             for (slot in order) {
                 if (!endpoint.installFresh(port)) return InstallResult.Refused
@@ -57,11 +58,13 @@ internal object LegacyGuidanceDelegateSlots {
             }
             if (!endpoint.installFresh(port)) return InstallResult.Refused
             val receipt = b.epoch.finishInstall() ?: return InstallResult.Refused
+            if (!endpoint.armFresh(port)) return InstallResult.Refused
+            succeeded = true
             return InstallResult.Installed(receipt)
         } catch (_: Exception) {
             return InstallResult.Refused
         } finally {
-            if (!b.epoch.inspect().installComplete) {
+            if (!succeeded) {
                 // Includes reentrant detach followed by a late setter write.
                 endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
                 if (attempted || b.epoch.inspect().revoked) cleanup(b, port)
@@ -72,13 +75,25 @@ internal object LegacyGuidanceDelegateSlots {
     /** No C.enter or vendor expression here. Owner rereads every actual slot just before arm. */
     fun arm(endpoint: LegacyGuidanceHostIngress, port: SlotPort,
             receipt: LegacyGuidanceDelegateEpoch.InstallReceipt): Boolean {
-        if (!endpoint.armFresh(port)) return false
-        for (slot in order) {
-            if (!endpoint.armFresh(port) ||
-                read(port, slot) != LegacyGuidanceDelegateEpoch.Readback.EXACT_OWN ||
-                !endpoint.armFresh(port)) return false
+        val b = port.binding
+        if (endpoint.weakIngress.binding !== b || endpoint.weakIngress.proxyKey !== port.proxyKey ||
+            b.epoch.inspect().armed) return false
+        var succeeded = false
+        try {
+            if (!endpoint.armFresh(port)) return false
+            for (slot in order) {
+                if (!endpoint.armFresh(port) ||
+                    read(port, slot) != LegacyGuidanceDelegateEpoch.Readback.EXACT_OWN ||
+                    !endpoint.armFresh(port)) return false
+            }
+            succeeded = endpoint.armFresh(port) && b.epoch.arm(receipt)
+            return succeeded
+        } finally {
+            if (!succeeded) {
+                endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+                cleanup(b, port)
+            }
         }
-        return endpoint.armFresh(port) && port.binding.epoch.arm(receipt)
     }
 
     /** Called after endpoint denial. Complete sweep, even for untouched/throwing-setter slots. */
