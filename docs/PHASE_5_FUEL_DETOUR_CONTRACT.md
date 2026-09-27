@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-223 independent R4 attachment cleanup audit, 2026-09-28
+
+**Verdict A; concrete residual R4 implementation blocker NO in the bounded dormant transaction.** [D223 independent audit](PHASE_5_G6_D223_POST_D222_R4_EXACT_ATTEMPT_TOKEN_FAILURE_CLEANUP_INDEPENDENT_AUDIT.md) verifies invocation ownership of exact attempt before commit and exact returned token before publication, failure-safe finally, conditional pending clear, successor attempt/token/record preservation, parent pre/post checks and inherited-O H guard. D221→D222 is exactly MainActivity.kt +63/−26 and tests +194/−0; existing 30 bodies preserved and ten appended (40). Test #34 is early stale-attempt denial; #40 exercises the controlled H-monitor race but has no direct commit-branch witness, so observed execution and source inference are distinguished. No cross-core atomic lease or physical product attachment is claimed.
+
+Inherited D222 [run36336023830/job108666910312](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36336023830/job/108666910312), attempt1, checkout `67a2355b74b5d4ae5b7539796fddf675c9ab79c9`: model479/479, Android full unit/Kotlin compile and debug build PASS; artifact quota FAIL, workflow FAILURE. `03965f45…` is intermediate only. D223 ran no CI. R1/R2/R5 remain OPEN; R3 bounded guard preserved.
+
+Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: DORMANT ORIGINAL-ROOT LAUNCH CUSTODY / R5 EXACT RETURNED P-H RESULT ADOPTION CLEANUP + DETERMINISTIC TESTS ONLY.** P/H acquisition precedes worker/final stages; only R5 is selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-222 exact attachment attempt/token failure cleanup, 2026-09-28
 
 **R4 repair PASS bounded.** [D222 provenance](PHASE_5_G6_D222_DORMANT_R4_EXACT_ATTEMPT_TOKEN_FAILURE_CLEANUP_IMPLEMENTATION_PROVENANCE.md) pins final implementation `67a2355b74b5d4ae5b7539796fddf675c9ab79c9` from checked main `f07add80301fbd4afb36c82841c6f0d55c0a9630`. Only dormant MainActivity.kt attachment helper +63/−26 and OriginalRootLaunchCustodyTest.kt +194 changed; old 30 bodies preserved, ten tests appended (40). First/second parent, weak W/O, H loss, exact commit refusal and stale pending/token successor cases use real V/H/L and exact abort/retireExact cleanup. New attachment H snapshot checks inherited original O before H, preserving R3. Physical product caller remains absent.
