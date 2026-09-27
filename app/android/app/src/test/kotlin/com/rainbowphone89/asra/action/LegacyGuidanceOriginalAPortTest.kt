@@ -279,15 +279,15 @@ class LegacyGuidanceOriginalAPortTest {
         val safety = mock(com.kakaomobility.knsdk.guidance.knguidance.safetyguide.KNGuide_Safety::class.java)
         val safeties = listOf(mock(com.kakaomobility.knsdk.guidance.knguidance.safetyguide.objects.KNSafety::class.java))
         val cits = mock(com.kakaomobility.knsdk.guidance.knguidance.citsguide.KNGuide_Cits::class.java)
-        e.weakIngress.guidanceRouteUnchangedWithError(true, f.g, error)
         e.weakIngress.guidanceRouteChanged(true, f.g, route, point, route, point, reason)
+        Mockito.verify(f.w).guidanceRouteChanged(f.g)
+        e.weakIngress.guidanceRouteUnchangedWithError(true, f.g, error)
         e.weakIngress.guidanceDidUpdateRoutes(true, f.g, routes, null)
         e.weakIngress.guidanceDidUpdateRouteGuide(true, f.g, routeGuide)
         e.weakIngress.guidanceDidUpdateSafetyGuide(true, f.g, safety)
         e.weakIngress.guidanceDidUpdateAroundSafeties(true, f.g, safeties)
         e.weakIngress.didUpdateCitsGuide(true, f.g, cits)
         Mockito.verify(f.w).guidanceRouteUnchangedWithError(f.g, error)
-        Mockito.verify(f.w).guidanceRouteChanged(f.g)
         Mockito.verify(f.w).guidanceDidUpdateRoutes(f.g, routes, null)
         Mockito.verify(f.w).guidanceDidUpdateRouteGuide(f.g, routeGuide)
         Mockito.verify(f.w).guidanceDidUpdateSafetyGuide(f.g, safety)
@@ -389,8 +389,8 @@ class LegacyGuidanceOriginalAPortTest {
         Mockito.doAnswer {
             set(focus.a, "asraTtsFocusRequest", f1)
             set(focus.a, "currentVoiceRevision", construct("VoiceRevision"))
-            1
-        }.`when`(manager).abandonAudioFocusRequest(f0)
+            0
+        }.`when`(t).stop()
         val voice = mock(KNGuide_Voice::class.java)
         e.weakIngress.willPlayVoiceGuide(true, focus.g, voice)
         assertSame(f1, get(focus.a, "asraTtsFocusRequest"))
