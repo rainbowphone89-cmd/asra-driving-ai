@@ -441,18 +441,21 @@ class OriginalRootLaunchCustodyTest {
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
         val successorToken = get(requireNotNull(get(f.a, "custodyAttachmentRecord")), "token")
             as LegacyViewAttachmentIdentity.Token
+        val nextDriver = FakeDriver().apply { routeAuto = false }
         val successor = requireNotNull(call(f.a, "createDormantOriginalRootCustody",
             LegacyGuidanceOwnership.isolatedCleanTestRealm(),
-            AppWideFactoryAdmission.isolatedTest(), FakeDriver().instance,
+            AppWideFactoryAdmission.isolatedTest(), nextDriver.instance,
             LegacyGuidanceOwnership.Mode.INIT, f.inputs))
         val nextClaim = get(successor, "claim") as LegacyHostGeneration.LaunchClaim
+        call(successor, "start")
+        assertTrue(f.o.isCurrentPendingLaunch(nextClaim.launchGeneration, nextDriver.trip))
         assertEquals("REFUSED_STALE", f.drain())
         assertEquals(LegacyHostGeneration.Refusal.CLAIM_RETIRED,
             get(old, "hostCleanupRefusal"))
         assertTrue(f.h.inspect().claimPresent)
         assertSame(successor, get(f.a, "originalRootCustodySlot"))
         assertTrue(f.v.matchesCurrent(successorToken, f.h, f.l))
-        assertFalse(f.o.failPendingLaunch(nextClaim.launchGeneration + 1L))
+        assertTrue(f.o.isCurrentPendingLaunch(nextClaim.launchGeneration, nextDriver.trip))
         assertEquals("ALREADY_ATTEMPTED", f.drain())
     }
 
