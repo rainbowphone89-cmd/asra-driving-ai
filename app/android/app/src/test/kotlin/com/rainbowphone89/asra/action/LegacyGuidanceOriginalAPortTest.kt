@@ -271,6 +271,14 @@ class LegacyGuidanceOriginalAPortTest {
         val f = Fixture()
         val e = f.started()
         val error = mock(com.kakaomobility.knsdk.common.objects.KNError::class.java)
+        val codeType = error.javaClass.methods.first { it.name == "getCode" && it.parameterCount == 0 }.returnType
+        val codeValue: Any = codeType.enumConstants?.firstOrNull()
+            ?: when (codeType) {
+                java.lang.Integer.TYPE -> 1
+                String::class.java -> "FAKE"
+                else -> mock(codeType)
+            }
+        Mockito.doReturn(codeValue).`when`(error).code
         val route = mock(com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute::class.java)
         val point = mock(com.kakaomobility.knsdk.guidance.knguidance.common.KNLocation::class.java)
         val reason = com.kakaomobility.knsdk.guidance.knguidance.KNGuideRouteChangeReason.values().first()
@@ -293,6 +301,7 @@ class LegacyGuidanceOriginalAPortTest {
         Mockito.verify(f.w).didUpdateCitsGuide(f.g, cits)
         e.weakIngress.guidanceRouteUnchangedWithError(true, f.g, error)
         Mockito.verify(f.w).guidanceRouteUnchangedWithError(f.g, error)
+        assertFalse(e.weakIngress.detached.get())
         e.weakIngress.guidanceGuideEnded(true, f.g)
         Mockito.verify(f.w).guidanceGuideEnded(f.g)
     }
