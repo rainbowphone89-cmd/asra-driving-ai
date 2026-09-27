@@ -1,5 +1,18 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-210 dormant MainActivity-private OriginalAPort, 2026-09-27
+
+**Implementation PASS bounded; independent audit pending.** [D210 provenance](PHASE_5_G6_D210_DORMANT_MAINACTIVITY_PRIVATE_ORIGINAL_A_PORT_IMPLEMENTATION_PROVENANCE.md) pins input `f77a372ef04b4113c32da42cc5c4891e9e91cfa2` and implementation `b006252f15ce18853fce65090ec53e06985191f6`. Effective source/test delta is exactly MainActivity.kt (455 additions, zero deletions: imports, private dormant state and non-inner OriginalAPort) and new LegacyGuidanceOriginalAPortTest.kt (14 deterministic fake @Test). Existing callback, launch, listener, lifecycle and delegate bodies, KNApplication, Gradle and core APIs are unchanged. No product caller/wiring or vendor entry.
+
+The fixed original A and weak W/trip pair, one-way exact publication/drop, main-Looper gate, per-seam Checkpoint checks, copied first/location observations, exact 17 W mappings, guarded presentation, raw-free voice revision and conservative finish are implemented. Actual P/F/E/H/O and isolated C/L/V are exercised in the fake fixture. Tests cover selected getter failure/replacement, copied location, identity/detach, route/progress/terminal and voice reentry. The exhaustive D209 per-getter/effect matrix and real adapter writer/lane coverage are **not** claimed executed; independent audit must assess gaps.
+
+Exact-head [run 36319008376](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36319008376), job 108619087993: model 479/479 PASS; Android unit and Kotlin compile PASS (14 new tests); debug build PASS; artifact upload FAIL due storage quota; overall workflow FAILURE. Local Gradle/focused run unavailable in this environment. No quota-only rerun. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.**
+
+DORMANT only. Accepted-producer publication integration, all original voice/UI writer revision and lane mediation, lifecycle/view removal and product migration remain OPEN ADAPTER. SDK synchronous INIT/NEW callback, actual Android/audio/device and bounded two-worker evidence remain OPEN EXECUTED EVIDENCE. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; Fuel OFF. No C FREE, active reinit, Fuel/B/readiness change.
+
+**Exactly one NEXT EXACT TASK: POST-D210 DORMANT MAINACTIVITY-PRIVATE ORIGINAL-A PORT / CHECKPOINT INDEPENDENT AUDIT ONLY.** Independently audit the D210 source, 14 test bodies, exact-head CI and the unexecuted D209 matrix; source/test/CI rerun/product wiring prohibited. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-209 original-A port / checkpoint design audit, 2026-09-27
 
 **Verdict A; concrete smaller blocker NO; dormant implementability YES.** [D209 design/evidence audit](PHASE_5_G6_D209_DORMANT_ORIGINAL_A_PORT_CHECKPOINT_DESIGN_AUDIT.md) pins input `7c8077053f05f7eaf26e38ab9971501961e30751`. Select private non-inner `MainActivity.LegacyGuidanceOriginalAPort` with explicit exact A, weak fixed W/trip descriptor, private endpoint/producer slots and identity-based voice revision. Freeze every first-start/location getter, 17 exact-W calls, individual started/route/ended widget writes, conservative finish and TTS/focus/recognizer chain. Checkpoint before/after each seam; no retained checkpoint/payload. A raw-free pending will revision protects the gap between preemption and forwarding. Existing core API unchanged.
