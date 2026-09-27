@@ -195,7 +195,7 @@ class OriginalRootLaunchCustodyTest {
         assertEquals(0, f.accepted())
         assertEquals(true, f.state()[5])
         assertNull(get(f.owner!!, "capsule"))
-        assertFalse(f.pco.finishRoot(f.state()[0] as AppWideFactoryAdmission.LegacyRoot))
+        assertTrue(f.pco.inspect().uncertain > 0)
     }
 
     @Test fun factoryAndRouteAmbiguousSubmissionRetireBoundedRawCustody() {
@@ -207,7 +207,7 @@ class OriginalRootLaunchCustodyTest {
             assertEquals(true, f.state()[5])
             assertNull(get(f.owner!!, "capsule"))
             assertEquals(0, f.accepted())
-            assertFalse(f.pco.finishRoot(f.state()[0] as AppWideFactoryAdmission.LegacyRoot))
+            assertTrue(f.pco.inspect().uncertain > 0)
         }
     }
 

@@ -64,6 +64,9 @@ import com.rainbowphone89.asra.action.LegacyGuidanceHostIngress
 import com.rainbowphone89.asra.action.LegacyGuidanceOwnership
 import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
 import com.rainbowphone89.asra.action.LegacyHostGeneration
+import com.rainbowphone89.asra.action.LegacySdkLineageHolder
+import com.rainbowphone89.asra.action.LegacyViewAttachmentIdentity
+import com.rainbowphone89.asra.action.LegacyTerminalSettlementAdapter
 import com.rainbowphone89.asra.action.ActiveGuidanceConfigurationObservation
 import com.rainbowphone89.asra.action.ActiveGuidanceObservationState
 import com.rainbowphone89.asra.action.ActiveGuidancePoiObservation
@@ -720,10 +723,12 @@ class MainActivity : AppCompatActivity(),
                         synchronized(lock) { finalHandlerCount++ }
                         try {
                             val gate = synchronized(lock) { finalGate }
-                            if (gate != null && gate.admitted(command) && canAcceptFinal(cap)) {
+                            val finalCap = currentCap()
+                            if (gate != null && finalCap != null && gate.admitted(command) &&
+                                canAcceptFinal(finalCap)) {
                                 synchronized(lock) {
                                     if (!retired && !finalVisiting && acceptedCount == 0 &&
-                                        capsule === cap) finalVisiting = true
+                                        capsule === finalCap) finalVisiting = true
                                 }
                                 if (synchronized(lock) { finalVisiting }) {
                                     try { acceptedFinalBody() }
