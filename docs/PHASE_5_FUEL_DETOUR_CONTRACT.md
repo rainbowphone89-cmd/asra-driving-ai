@@ -1,5 +1,18 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-218 exact cleanup debt/drain primitive, 2026-09-28
+
+**Primitive implementation PASS bounded; full R3 and R1/R2/R4/R5 remain OPEN.** [D218 provenance](PHASE_5_G6_D218_DORMANT_EXACT_RETIRED_OWNER_CLEANUP_DEBT_OUTSIDE_O_DRAIN_IMPLEMENTATION_PROVENANCE.md) pins D217 input `3b08f26b5f4a30d8582e87cbae776517592e83ce` and final implementation `6bf7739b305c1e6f326afec1d2f9b4c48d1dca5c`. Only dormant MainActivity.kt (+148/-15) and OriginalRootLaunchCustodyTest.kt (+152) changed; product bodies and existing 18 test bodies are unchanged. Eight new deterministic tests cover inherited O retirement, nested monitor, explicit outside-O one-shot drain, successor pending trip, no drain, weak original loss, ACQUIRING state and debt structure.
+
+Retired owner now records a private raw-free exact H/root/claim debt. Immediate denial detaches raw capsule; P.retire and exact C.disarm run outside owner lock. Inside original O monitor, drain returns PENDING_MONITOR with H call0. A caller on the same retired owner outside O can drain once through exact H.fail/O.failPendingLaunch. No drain remains blocking, never C FREE or cleanup success. The other custody H entries still need full R3 guards, and actual H-return/adoption race wiring belongs to future R5 repair. No product caller/outer monitor-exit integration was added.
+
+Final exact-head [run36332984215/job108658368757](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36332984215/job/108658368757), attempt1: model479/479, full Android unit/Kotlin compile and debug build PASS; artifact upload quota FAIL, overall workflow FAILURE. Earlier `72d89efa0612d706ca60f3b3031ebb785d89bb7a` run is intermediate only. No quota rerun or SDK/provider/device execution.
+
+Product unchanged: Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Physical attachment/lifecycle/voice mediation, real outside-O caller handoff, pair/scope/compose/install/entry, clean/FREE/once and runtime evidence remain OPEN.
+
+**Exactly one NEXT EXACT TASK: POST-D218 CLEANUP DEBT / DRAIN PRIMITIVE INDEPENDENT AUDIT ONLY.** Documentation-only independent source/test/CI audit, selected but not started. STOP.
+
+
 ## Current authoritative handoff — D-217 R3 post-monitor cleanup design audit, 2026-09-28
 
 **Verdict B; smaller owner-side cleanup handoff blocker YES; primitive design implementation-ready YES.** [D217 audit](PHASE_5_G6_D217_R3_INHERITED_O_MONITOR_EXACT_CLEANUP_POST_MONITOR_DRAIN_DESIGN_AUDIT.md) pins input main `88cb2046248ef3bb1f7bcbddc5ab35ffa76ba09b`. D216 R1-R5 repair attempt was **NO-CHANGE SAFE STOP**: source0/test0/docs0/commit0/CI0. No R1-R5 repair is complete.
