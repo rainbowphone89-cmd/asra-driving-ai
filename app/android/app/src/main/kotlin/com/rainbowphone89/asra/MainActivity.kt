@@ -419,6 +419,7 @@ class MainActivity : AppCompatActivity(),
         private val lock = Any()
         private val worker = CustodyWorkerCommand(this, initial, root)
         private var routeCommand: CustodyRouteCommand? = null
+        private var routeStep: AppWideFactoryAdmission.WorkStep? = null
         private var finalCommand: CustodyFinalCommand? = null
         private var finalGate: CustodyFinalArrivalGate? = null
         private var factoryReply: CustodyFactoryReply? = null
@@ -599,7 +600,11 @@ class MainActivity : AppCompatActivity(),
                 }
             } catch (failure: Throwable) { retire(); throw failure }
             if (applied !is LegacyHostGeneration.Result.Applied || applied.value != true ||
-                currentCap() !== cap ||
+                currentCap() !== cap || a.originalRootCustodySlot !== this ||
+                a.custodyAttachmentRecord !== attachment ||
+                !attachment.holder.matchesCurrent(attachment.lineage) ||
+                !attachment.identity.matchesCurrent(attachment.token,
+                    attachment.generation, attachment.lineage) ||
                 attachment.process.effectAtDelivery(attachment.generation, c, root, a, o) !=
                     LegacyHostGeneration.Effect.CURRENT ||
                 !o.isCurrentPendingLaunch(c.launchGeneration, trip)) {
@@ -614,7 +619,9 @@ class MainActivity : AppCompatActivity(),
             }
             val command = synchronized(lock) {
                 if (retired || routeCommand != null) null
-                else CustodyRouteCommand(this, child, initial).also { routeCommand = it }
+                else CustodyRouteCommand(this, child, initial).also {
+                    routeCommand = it; routeStep = child
+                }
             } ?: return
             val driver = currentCap()?.driver ?: return
             try { driver.dispatchRoute(command) }
@@ -687,7 +694,7 @@ class MainActivity : AppCompatActivity(),
                 retire(); return
             }
             val command = synchronized(lock) {
-                if (retired || finalCommand != null) null
+                if (retired || finalCommand != null || routeStep !== parent) null
                 else CustodyFinalCommand(this, child, parent).also { finalCommand = it }
             } ?: return
             val driver = currentCap()?.driver ?: return
@@ -698,7 +705,8 @@ class MainActivity : AppCompatActivity(),
         fun runFinal(command: CustodyFinalCommand) {
             if (synchronized(lock) {
                 if (retired || finalCommand !== command ||
-                    command.child.stage != AppWideFactoryAdmission.StepStage.ORDINARY_GUIDANCE_EFFECT)
+                    command.child.stage != AppWideFactoryAdmission.StepStage.ORDINARY_GUIDANCE_EFFECT ||
+                    command.parent !== routeStep)
                     false
                 else { finalCommand = null; true }
             }.not()) return
@@ -790,6 +798,7 @@ class MainActivity : AppCompatActivity(),
                 if (retired) return
                 retired = true
                 gate = finalGate
+                gate?.fail()
                 finalGate = null
                 detached = capsule ?: return
                 capsule = null
@@ -800,7 +809,6 @@ class MainActivity : AppCompatActivity(),
                 routeCommand = null
                 finalCommand = null
             }
-            gate?.fail()
             val a = detached.activity
             val o = detached.observation
             try { p?.retire() } catch (_: Throwable) { }

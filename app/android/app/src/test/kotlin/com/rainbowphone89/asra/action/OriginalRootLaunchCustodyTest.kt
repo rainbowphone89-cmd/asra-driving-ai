@@ -44,6 +44,8 @@ class OriginalRootLaunchCustodyTest {
         var routeSubmitThrow = false
         var factorySubmitThrow = false
         var startThrow = false
+        var routeDispatchThrow = false
+        var finalDispatchThrow = false
         var routeCommand: Any? = null
         var finalCommand: Any? = null
         var factoryReply: Any? = null
@@ -75,11 +77,13 @@ class OriginalRootLaunchCustodyTest {
                     childStages.add(get(arguments[0], "child")
                         .let { (it as AppWideFactoryAdmission.WorkStep).stage })
                     call(arguments[0], "run")
+                    if (routeDispatchThrow) throw IllegalStateException("staged route dispatch")
                 }
                 "dispatchFinal" -> {
                     finalCommand = arguments[0]
                     childStages.add((get(arguments[0], "child") as AppWideFactoryAdmission.WorkStep).stage)
                     call(arguments[0], "run")
+                    if (finalDispatchThrow) throw IllegalStateException("staged final dispatch")
                 }
                 "enqueueFinal" -> {
                     arrival = arguments[0]
@@ -152,6 +156,9 @@ class OriginalRootLaunchCustodyTest {
         assertEquals(true, f.state()[5])
         assertNull(get(f.a, "originalRootCustodySlot"))
         assertNull(get(f.owner!!, "capsule"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
         assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
         assertTrue(f.c.inspect().preparationDisarmed)
     }
@@ -253,6 +260,107 @@ class OriginalRootLaunchCustodyTest {
         assertFalse(t.isAlive)
         assertEquals(0, f.accepted())
         assertEquals(true, f.state()[5])
+    }
+
+
+    @Test fun stageDispatchThenThrowLeavesNoChildSubmissionOrFalseSettlement() {
+        for (route in listOf(true, false)) {
+            val d = FakeDriver().apply {
+                if (route) routeDispatchThrow = true else finalDispatchThrow = true
+            }
+            val f = Fixture(d); f.create(); f.start()
+            assertEquals(0, f.accepted())
+            assertEquals(true, f.state()[5])
+            assertTrue(f.pco.inspect().uncertain > 0)
+            if (route) assertNull(d.routeReply) else assertNull(d.arrival)
+        }
+    }
+
+    @Test fun workerStartThrowAndContradictoryFactoryCannotProduceRoute() {
+        val start = FakeDriver().apply { startThrow = true }
+        val x = Fixture(start); x.create(); x.start()
+        assertTrue(x.pco.inspect().uncertain > 0)
+        assertEquals(0, x.accepted())
+        assertNull(start.factoryReply)
+        val conflict = FakeDriver().apply { factoryError = mock(KNError::class.java) }
+        val y = Fixture(conflict); y.create(); y.start()
+        assertEquals(0, y.accepted())
+        assertNull(conflict.routeCommand)
+        assertNull(get(y.owner!!, "capsule"))
+    }
+
+
+    @Test fun staleRouteAndDuplicateRouteResponseCannotRewriteOutcome() {
+        val d = FakeDriver().apply { routeAuto = false }
+        val f = Fixture(d); f.create(); f.start()
+        val claim = get(f.owner!!, "claim") as LegacyHostGeneration.LaunchClaim
+        assertTrue(f.o.failPendingLaunch(claim.launchGeneration))
+        assertTrue(d.deliverRoute())
+        assertEquals("STALE", f.state()[2])
+        assertFalse(d.deliverRoute())
+        assertEquals(0, f.accepted())
+    }
+
+    @Test fun forgedPreparedKeyAndTripAreDeniedAtFinalVisit() {
+        for (part in listOf("key", "prepared", "claim", "binding", "early", "trip")) {
+            val d = FakeDriver().apply { finalAuto = false }
+            val f = Fixture(d); f.create(); f.start()
+            val foreign = Fixture().also { it.create() }
+            if (part == "trip") {
+                val cap = requireNotNull(get(f.owner!!, "capsule"))
+                set(cap, "trip", foreign.driver.trip)
+            } else set(f.owner!!, part, get(foreign.owner!!, part))
+            d.deliverArrival()
+            assertEquals("forged " + part, 0, f.accepted())
+        }
+    }
+
+    @Test fun attachmentAndLineageLossBeforeFinalCannotBeReconstructed() {
+        for (loss in listOf("view", "token", "lineage", "host")) {
+            val d = FakeDriver().apply { finalAuto = false }
+            val f = Fixture(d); f.create(); f.start()
+            when (loss) {
+                "view" -> set(f.a, "naviView", mock(KNNaviView::class.java))
+                "token" -> assertTrue(f.v.beginAttachment(f.h, f.l) is
+                    LegacyViewAttachmentIdentity.BeginResult.Begun)
+                "lineage" -> requireNotNull(f.holder.admitInit())
+                "host" -> f.process.markInactive(f.h) { }
+            }
+            d.deliverArrival()
+            assertEquals(loss, 0, f.accepted())
+        }
+    }
+
+    @Test fun oldRetirementAndOldTokenCannotClearNewOwnerOrAttachment() {
+        val d = FakeDriver()
+        val f = Fixture(d); val old = f.create(); f.start()
+        val oldRecord = requireNotNull(get(f.a, "custodyAttachmentRecord"))
+        val oldToken = get(oldRecord, "token") as LegacyViewAttachmentIdentity.Token
+        assertTrue(call(f.a, "beginDormantCustodyAttachment",
+            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        assertEquals(LegacyViewAttachmentIdentity.RetireResult.REFUSED, f.v.retireExact(oldToken))
+        val next = call(f.a, "createDormantOriginalRootCustody",
+            LegacyGuidanceOwnership.isolatedCleanTestRealm(),
+            AppWideFactoryAdmission.isolatedTest(), FakeDriver().instance,
+            LegacyGuidanceOwnership.Mode.INIT, f.inputs)
+        assertNotNull(next)
+        call(old, "retire")
+        assertSame(next, get(f.a, "originalRootCustodySlot"))
+    }
+
+    @Test fun callbackClassificationThrowRetiresAndKeepsUncertainAccounting() {
+        val d = FakeDriver().apply {
+            routeResult = object : AbstractList<KNRoute>() {
+                override val size: Int get() = throw IllegalStateException("route list")
+                override fun get(index: Int): KNRoute = throw IndexOutOfBoundsException()
+            }
+        }
+        val f = Fixture(d); f.create(); f.start()
+        assertEquals("UNCERTAIN", f.state()[2])
+        assertEquals(0, f.accepted())
+        assertNull(get(f.owner!!, "capsule"))
+        assertTrue(f.pco.inspect().uncertain > 0)
     }
 
     @Test fun forbiddenDurableRawFieldsAndProductCallerRemainAbsent() {
