@@ -368,7 +368,7 @@ class OriginalRootLaunchCustodyTest {
         val names = owner.declaredFields.map { it.name }
         for (forbidden in listOf("checkpoint", "assemblySource", "guidance", "routes",
             "rawRegistry", "successorActivity")) {
-            assertFalse(names.any { it.contains(forbidden, ignoreCase = true) })
+            assertFalse("forbidden=$forbidden fields=$names", names.any { it.contains(forbidden, ignoreCase = true) })
         }
         val main = MainActivity::class.java
         assertTrue(main.declaredMethods.none { it.name == "fromTuple" || it.name == "adoptRoot" })
