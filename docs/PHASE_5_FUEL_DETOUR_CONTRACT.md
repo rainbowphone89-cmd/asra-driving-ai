@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-203 independent HostIngress / six-slot audit, 2026-09-27 KST
+
+**Verdict B — concrete residual implementation blocker YES (R1/R2).** [D203 independent audit](PHASE_5_G6_D203_POST_D202_DORMANT_WEAK_EXACT_A_HOSTINGRESS_SIX_SLOT_CORE_INDEPENDENT_AUDIT.md) verified input main `c1ecbdc422e0d609fdc0a9ea51a08b9b554db3a9`, exact D202 implementation `7ba25bcfe328d44b3a4783dcf030272a29ded726` and effective four-file source/test addition from `96d1483a938af79753305fbdab9d41a90a54820c`. D202 closeout adds only four docs. Existing cores/product sources unchanged.
+
+R1: HostIngress.fresh checks producer before parentMatches but not after it; reentrant producer loss at the final parent read can precede a successful Attached return, next slot setter or arm. R2: install/arm FOREIGN observations outside recordInstallReadback are not immediately sticky; later null cleanup can report allClean without E/C failure. D203 records exact source traces, authority consequences and minimum repair/regression schedules. Neither is an executed D203 reproduction or a claim that SDK entry/FREE occurred.
+
+Actual P transfer, sole F first claimant, history/presentation split, ordinary BOUND fences, balanced location copy, terminal post-O-end exception, conservative voice finish and weak/detach structure have bounded source proof. Six-slot ordering/exact-own cleanup are preserved; R1/R2 prevent full conformance. Same-view/token isolation and closed-checkpoint authority denial are source-backed within trusted synchronous port confinement. A retained closed checkpoint still retains its raw stamp; no unconditional raw-free/leak-freedom claim. Per-getter/UI/audio microsteps, full actual adapter retention, bounded concurrent execution evidence and actual Kakao interface/SDK coverage remain explicitly OPEN prerequisites, not automatic defects.
+
+Inherited exact-head CI run36307926555/job108588099893 rechecked, NOT rerun: model479/479 PASS0FAIL, Android full unit/compile PASS, debug build PASS; artifact upload storage-quota FAIL; overall workflow **FAILURE**. D203 source/test edits0; tests/builds/CI runs0. Existing new tests12+12=24; whole-suite791/746/45 counts inherited, not fresh census.
+
+MainActivity/KNApplication unchanged; actual Kakao proxy/Android adapter/product caller absent; actual SDK/provider/device work0. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; Fuel OFF; planning_dispatch=false. No C FREE/reinit/B/readiness change.
+
+**Exactly one NEXT EXACT TASK: DORMANT HOSTINGRESS POST-PARENT PRODUCER FENCE / SIX-SLOT STICKY FOREIGN EVIDENCE REPAIR + DETERMINISTIC FAKE TESTS ONLY.** Only R1/R2 in the two dormant files and matching fake tests plus required closeout; no existing P/C/E/F/H/L/V/O edits, actual proxy, M/A or product wiring. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-202 dormant weak exact-A HostIngress / six-slot core, 2026-09-27 KST
 
 **Implementation PASS bounded; independent downstream audit OPEN.** [D202 provenance](PHASE_5_G6_D202_DORMANT_WEAK_EXACT_A_HOSTINGRESS_SIX_SLOT_CORE_PROVENANCE.md) pins input `96d1483a938af79753305fbdab9d41a90a54820c` and final implementation `7ba25bcfe328d44b3a4783dcf030272a29ded726`. Exact effective delta: two new SDK-free production files LegacyGuidanceHostIngress.kt / LegacyGuidanceDelegateSlots.kt and two matching deterministic fake test files; all existing source/tests and product callers unchanged.
