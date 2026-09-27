@@ -280,6 +280,33 @@ class LegacyGuidancePreparedEvidenceTest {
         assertFalse(f.attachment.matchesCurrent(f.token, f.generation, f.lineage))
     }
 
+    @Test fun modeledRawPublicationFailureRetiresPreparationBeforeLaunchEscapes() {
+        val realm = C.isolatedCleanTestRealm()
+        val root = AppWideFactoryAdmission.isolatedTest().beginLegacyRoot(
+            AppWideFactoryAdmission.RootKind.ORDINARY_LAUNCH)!!
+        val process = H.ProcessOwner()
+        val generation = process.attach(Any(), Any())
+        val holder = LegacySdkLineageHolder()
+        val lineage = holder.completeSuccess(holder.admitInit()!!)!!
+        val attachment = LegacyViewAttachmentIdentity()
+        val token = (attachment.commitAttached(
+            (attachment.beginAttachment(generation, lineage) as
+                LegacyViewAttachmentIdentity.BeginResult.Begun).attempt
+        ) as LegacyViewAttachmentIdentity.CommitResult.Attached).token
+        val early = Prepared.EarlyEvidence(root, process, generation, holder, lineage,
+            attachment, token)
+        val handle = (Prepared.prepare(realm, C.Mode.INIT, early) as
+            Prepared.PrepareResult.Prepared).handle
+        // The trusted caller cannot publish its private raw slot: it must not start H or escape
+        // with the bare C.Attempt. This is an owner-side modeled failure, not a core raw resolver.
+        assertSame(Prepared.RetireResult.RETIRED, handle.retire())
+        assertTrue(realm.disarm(handle.attempt))
+        assertSame(Prepared.ClaimResult.Refused, handle.claimAssembly())
+        assertFalse(handle.inspect().claimBound)
+        assertEquals(Prepared.TerminalOutcome.PRE_SEAL, handle.inspect().terminalOutcome)
+        assertTrue(realm.inspect().preparationDisarmed)
+    }
+
     @Test fun exactProducerRawPairAndBindingTransferOnce() {
         val f = FakeA()
         val out = f.assemble()
@@ -301,6 +328,19 @@ class LegacyGuidancePreparedEvidenceTest {
         assertFalse(e.binding.epoch.inspect().installComplete)
         assertSame(Prepared.RetireResult.ALREADY_TERMINAL, f.prepared.retire())
         assertSame(Prepared.ClaimResult.Refused, f.prepared.claimAssembly())
+    }
+
+    @Test fun transferredOutputDoesNotAuthorizeAfterDownstreamHostLoss() {
+        val f = FakeA()
+        val out = f.assemble() as Prepared.AssemblyResult.Transferred
+        assertSame(f.root, out.evidence.early.root)
+        assertFalse(out.evidence.binding.epoch.inspect().armed)
+        assertEquals(H.Result.Applied(Unit), f.process.markInactive(f.generation) { })
+        // Fake downstream publication must recheck H against the original typed tuple.
+        assertNotEquals(H.Effect.CURRENT, f.process.effectAtDelivery(f.generation,
+            f.claim, f.root, f.host, f.observation))
+        assertSame(Prepared.RetireResult.ALREADY_TERMINAL, f.prepared.retire())
+        assertFalse(out.evidence.binding.epoch.inspect().installComplete)
     }
 
     @Test fun claimSubstitutionsAndForeignClaimNeverReplaceOriginal() {
