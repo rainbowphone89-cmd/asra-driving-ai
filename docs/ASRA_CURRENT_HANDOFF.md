@@ -1,5 +1,14 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-229 independent final post-parent freshness audit, 2026-09-28
+
+**Verdict A; concrete residual R1 blocker NO bounded. D215 R1–R5 concrete defect series CLOSED bounded.** [D229 independent audit](PHASE_5_G6_D229_POST_D228_R1_FINAL_POST_PARENT_EXACT_FRESHNESS_REVALIDATION_INDEPENDENT_AUDIT.md) verifies the fixed original tuple, widget-free exact checks before/after the last parent seam, separate inherited-O guards and fresh post-parent H CURRENT/O-trip validation. D227→D228 is exactly MainActivity.kt +56/−10 and tests +111/−0; all 52 old bodies/fake remain, seven appended (59). R2/R3/R4/R5 bounded repairs are preserved; product caller/real driver remain absent.
+
+Inherited [run36359562793/job108733896391](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36359562793/job/108733896391), attempt1, checkout `ec649b4e774307e97c7d6a593f78ebde34815e2b`: model479/479, Android full unit/Kotlin compile and debug build PASS; artifact storage quota FAIL, workflow FAILURE. D229 runs no CI. Outer two-read/acceptance/retirement assertions are executed evidence; O/H/L/V result assertions inside Mockito answers can be caught by S's Throwable handling, so their normal-return branch additionally relies on source proof. No direct H/body spy, global atomic lease or device-runtime closure is claimed.
+
+Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. The next absent boundary is accepted-body pair/scope/assembly/publication ownership, including capture transfer versus unconditional no-entry retirement. **Exactly one NEXT EXACT TASK: POST-R1-R5 DORMANT ACCEPTED-FINAL PRODUCER / EXACT-PAIR-SCOPE-COMPOSE DOWNSTREAM PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-228 final post-parent exact freshness repair, 2026-09-28
 
 **R1 repair PASS bounded.** [D228 provenance](PHASE_5_G6_D228_DORMANT_R1_FINAL_POST_PARENT_EXACT_FRESHNESS_REVALIDATION_IMPLEMENTATION_PROVENANCE.md) pins implementation `ec649b4e774307e97c7d6a593f78ebde34815e2b` from checked main `40e1184512cc0828d4f8fb6aa2c65a26afd2ade9`. Only dormant MainActivity.kt final freshness +56/−10 and dedicated tests +111/−0 changed. Existing 52 bodies remain; seven deterministic last-parent-seam tests append (59). Fixed P/key/claim/binding/evidence/A/O/W/trip/canvas, owner slot/record, L/V/cap are checked without widget reads immediately before/after the single last parent getter; exact H CURRENT and O bound trip are checked after it with inherited-O guards. Known O/H/W/slot/record/L/V/P-key seam loss denies final acceptance. R2/R3/R4/R5 bounded paths preserved.
