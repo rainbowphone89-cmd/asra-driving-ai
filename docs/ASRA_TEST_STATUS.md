@@ -1,5 +1,18 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-213 original-root launch custody design audit, 2026-09-27
+
+**Verdict A; concrete smaller prerequisite blocker NO; dormant implementability YES.** [D213 design/evidence audit](PHASE_5_G6_D213_DORMANT_ORIGINAL_ROOT_LAUNCH_CUSTODY_ACCEPTED_FINAL_PRODUCER_DESIGN_AUDIT.md) freezes input `a678cb99cac46b2798337ec82d3d21c8ccabd396`. Select private nested non-inner MainActivity.OriginalRootLaunchCustody, created by original-A private start preparation, fixed to one admitted Pco root and its own S. No arbitrary WorkStep/tuple authentication, root-live query or core change.
+
+The owner retains the real initial-worker -> accepted factory -> inherited ORDINARY_ROUTE -> ORDINARY_GUIDANCE_EFFECT chain. A trusted attachment record captures W with the exact V commit token/H/L; same W/new token cannot revive it. Mode/P/key precede H claim binding and async escape; factory trip is accepted and bound to H/O exactly once. Original route outcome is immutable: ERROR_ONLY may create a guidance child but cannot enter the private accepted-final body. That body alone is the future pair/scope issuer; a final scheduling return/arrival gate, exact owner/P/key/claim/L/V/W/trip checks and one visit are required.
+
+Pending raw A/O/W/trip/driver reside in one detachable capsule; callbacks retain only owner and SDK-free command identities. Exact retirement clears raw custody, retires P/disarms its attempt and fails only its own H claim, preserving successor and valid attachment. No C FREE/root settlement. Future source scope is inactive MainActivity private structural additions plus OriginalRootLaunchCustodyTest.kt with actual Pco/S deterministic fakes; groups A–J are specified, not executed. No pair/scope issuance, compose, product driver or product wiring in that slice.
+
+Inherited D210 only: `b006252f15ce18853fce65090ec53e06985191f6`, run36319008376/job108619087993, model479/479 and Android unit/Kotlin/debug PASS; artifact quota FAIL; overall workflow FAILURE. No D213 test/build/CI rerun. Product unchanged: Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; app-wide once/no-reuse NOT ENFORCED. Lifecycle/view and voice/UI writer mediation, pair/scope/compose integration, delegates/six-slot install, entry/INIT/NEW, clean/FREE/once, SDK/device/audio/runtime and two-worker evidence remain OPEN.
+
+**Exactly one NEXT EXACT TASK: DORMANT ORIGINAL-ROOT LAUNCH CUSTODY / ACCEPTED-FINAL-PRODUCER IMPLEMENTATION + DETERMINISTIC TESTS ONLY.** Implement only the frozen dormant custody/structural support and deterministic tests; no existing product/closed-core changes, pair/scope issuance, compose/install/arm/entry, lifecycle/voice wiring, clean baseline/C FREE/root settlement or SDK/provider/device execution. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-212 accepted-producer / exact-pair prerequisite audit, 2026-09-27
 
 **Verdict B; concrete smaller product-side prerequisite blocker YES; new D210/core defect NO.** [D212 design/evidence audit](PHASE_5_G6_D212_ACCEPTED_PRODUCER_EXACT_PAIR_PUBLICATION_PREREQUISITE_DESIGN_AUDIT.md) pins input `826639bc22bc0a223ca74e45dc7b4505df831190`. M's actual final branch uses O launch number/pending trip and route error/empty checks, then shared guidance, six setters and late INIT/NEW mode choice. It has no admitted Pco/S original-root launch context tying P/key/H/L/V/raw pair to its exact final producer.
