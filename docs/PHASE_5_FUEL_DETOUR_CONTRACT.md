@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-224 exact returned P/H adoption cleanup, 2026-09-28
+
+**R5 repair PASS bounded.** [D224 provenance](PHASE_5_G6_D224_DORMANT_R5_EXACT_RETURNED_P_H_RESULT_ADOPTION_CLEANUP_IMPLEMENTATION_PROVENANCE.md) pins implementation `cd8490fed7663c9b9f74ee9a2f5ab2974ef6d73c` from verified input `70395cf46d00989d9fde60c80d54d29660a19530`. Only dormant MainActivity.kt +35/−11 and OriginalRootLaunchCustodyTest.kt +131/−0 changed. Existing 40 test bodies are preserved, five appended (45). Returned P stays invocation-owned until locked owner adoption, with failed adoption retiring p and disarming only p.attempt outside lock. Returned H is offered before any retired-state return: the one locked decision adopts the exact claim live or publishes it in the same retired owner's D218 debt; outside-O drain and inherited-O PENDING_MONITOR remain exact. No direct H.fail or product wiring was added.
+
+Exact-head [run36337561540/job108671220240](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36337561540/job/108671220240), attempt1: checkout exact implementation, model479/479, full Android unit/Kotlin compile and debug build PASS; artifact quota FAIL, overall workflow FAILURE. New tests execute real P/H results through private adoption boundaries with reflection-modeled retired/acquiring states. Precise call-return instruction-pointer races are SOURCE-PROVEN by ordering, not directly executed; no production hook was added.
+
+R1/R2 remain OPEN; R3 bounded guards/debt and R4 attachment remain preserved. Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: POST-D224 R5 EXACT RETURNED P-H RESULT ADOPTION CLEANUP INDEPENDENT AUDIT ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-223 independent R4 attachment cleanup audit, 2026-09-28
 
 **Verdict A; concrete residual R4 implementation blocker NO in the bounded dormant transaction.** [D223 independent audit](PHASE_5_G6_D223_POST_D222_R4_EXACT_ATTEMPT_TOKEN_FAILURE_CLEANUP_INDEPENDENT_AUDIT.md) verifies invocation ownership of exact attempt before commit and exact returned token before publication, failure-safe finally, conditional pending clear, successor attempt/token/record preservation, parent pre/post checks and inherited-O H guard. D221→D222 is exactly MainActivity.kt +63/−26 and tests +194/−0; existing 30 bodies preserved and ten appended (40). Test #34 is early stale-attempt denial; #40 exercises the controlled H-monitor race but has no direct commit-branch witness, so observed execution and source inference are distinguished. No cross-core atomic lease or physical product attachment is claimed.
