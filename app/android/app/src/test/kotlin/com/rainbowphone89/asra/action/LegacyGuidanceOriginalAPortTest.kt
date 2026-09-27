@@ -88,6 +88,8 @@ class LegacyGuidanceOriginalAPortTest {
             Mockito.`when`(point.x).thenReturn(100)
             Mockito.`when`(point.y).thenReturn(200)
             Mockito.`when`(poi.pos).thenReturn(point)
+            Mockito.`when`(poi.poiId).thenReturn("goal")
+            Mockito.`when`(poi.rpFlag).thenReturn("G")
             Mockito.`when`(trip.goal).thenReturn(poi)
             Mockito.`when`(trip.vias).thenReturn(mutableListOf())
             Mockito.`when`(g.trip).thenReturn(trip)
@@ -101,7 +103,7 @@ class LegacyGuidanceOriginalAPortTest {
             prepared = (LegacyGuidancePreparedEvidence.prepare(realm, LegacyGuidanceOwnership.Mode.INIT,
                 early) as LegacyGuidancePreparedEvidence.PrepareResult.Prepared).handle
             val expectedPoi = ActiveGuidancePoiObservation(v(100), v(200),
-                ActiveGuidanceRead.sdkNull(), ActiveGuidanceRead.sdkNull(),
+                v("goal"), v("G"),
                 v(linkValue.toString()), v(destinationValue.toString()), ActiveGuidanceTargetExtensionState.SDK_NULL)
             val launched = process.beginLaunch(h, root, a, owner) { exact ->
                 check(exact === owner)
