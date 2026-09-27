@@ -244,38 +244,75 @@ class MainActivity : AppCompatActivity(),
         return true
     }
 
+    /**
+     * Exact attachment snapshot. The parent getter is deliberately outside this function so
+     * callers can check this same transaction before and after each external seam.
+     */
+    private fun attachmentFresh(
+        pending: PendingCustodyAttachment, observation: ActiveGuidanceObservationState,
+        view: KNNaviView, canvas: FrameLayout,
+        token: LegacyViewAttachmentIdentity.Token? = null,
+    ): Boolean {
+        if (pendingCustodyAttachment !== pending || pending.activity.get() !== this ||
+            pending.observation.get() !== observation || pending.view.get() !== view ||
+            activeGuidanceObservation !== observation || naviView !== view ||
+            !::canvasHost.isInitialized || canvasHost !== canvas ||
+            !pending.holder.matchesCurrent(pending.lineage)) return false
+        val identityCurrent = if (token == null)
+            pending.identity.matchesPending(pending.attempt, pending.generation, pending.lineage)
+        else pending.identity.matchesCurrent(token, pending.generation, pending.lineage)
+        if (!identityCurrent || Thread.holdsLock(observation)) return false
+        // No external seam follows the inherited-O check before this read-only H entry.
+        return pending.process.effectAtDelivery(
+            pending.generation, null, null, this, observation) == LegacyHostGeneration.Effect.CURRENT
+    }
+
     /** The future adapter must physically install and publish that SAME view before this call. */
     private fun finishDormantCustodyAttachment(): Boolean {
         if (!onCustodyLane()) return false
         val pending = pendingCustodyAttachment ?: return false
-        val view = pending.view.get() ?: return false
-        val observation = pending.observation.get() ?: return false
-        if (pending.activity.get() !== this || observation !== activeGuidanceObservation ||
-            naviView !== view || !::canvasHost.isInitialized || view.parent !== canvasHost ||
-            !pending.holder.matchesCurrent(pending.lineage) ||
-            !pending.identity.matchesPending(pending.attempt, pending.generation, pending.lineage)
-        ) {
-            if (pendingCustodyAttachment === pending) pendingCustodyAttachment = null
-            pending.identity.abort(pending.attempt)
+        var returnedToken: LegacyViewAttachmentIdentity.Token? = null
+        var published = false
+        try {
+            val observation = pending.observation.get() ?: return false
+            val view = pending.view.get() ?: return false
+            if (!::canvasHost.isInitialized) return false
+            val canvas = canvasHost
+            if (!attachmentFresh(pending, observation, view, canvas)) return false
+            if (view.parent !== canvas) return false
+            if (!attachmentFresh(pending, observation, view, canvas)) return false
+
+            val committed = pending.identity.commitAttached(pending.attempt)
+                as? LegacyViewAttachmentIdentity.CommitResult.Attached ?: return false
+            returnedToken = committed.token
+            val record = CustodyAttachmentRecord(
+                pending.activity, pending.observation, pending.view, pending.process,
+                pending.generation, pending.holder, pending.lineage, pending.identity, committed.token)
+            if (!attachmentFresh(pending, observation, view, canvas, committed.token)) return false
+            if (view.parent !== canvas) return false
+            if (!attachmentFresh(pending, observation, view, canvas, committed.token)) return false
+
+            // Main-lane publication transfers exact token ownership to this record.
+            if (pendingCustodyAttachment !== pending) return false
+            pendingCustodyAttachment = null
+            custodyAttachmentRecord = record
+            published = true
+            return true
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
             return false
+        } finally {
+            try {
+                if (!published) {
+                    val exact = returnedToken
+                    if (exact != null) pending.identity.retireExact(exact)
+                    else pending.identity.abort(pending.attempt)
+                }
+            } finally {
+                if (!published && pendingCustodyAttachment === pending)
+                    pendingCustodyAttachment = null
+            }
         }
-        val committed = pending.identity.commitAttached(pending.attempt)
-            as? LegacyViewAttachmentIdentity.CommitResult.Attached ?: return false
-        val record = CustodyAttachmentRecord(
-            pending.activity, pending.observation, pending.view, pending.process,
-            pending.generation, pending.holder, pending.lineage, pending.identity, committed.token)
-        if (pendingCustodyAttachment !== pending ||
-            naviView !== view || view.parent !== canvasHost ||
-            !pending.holder.matchesCurrent(pending.lineage) ||
-            !pending.identity.matchesCurrent(committed.token, pending.generation, pending.lineage)
-        ) {
-            pending.identity.retireExact(committed.token)
-            if (pendingCustodyAttachment === pending) pendingCustodyAttachment = null
-            return false
-        }
-        pendingCustodyAttachment = null
-        custodyAttachmentRecord = record
-        return true
     }
 
     private class CustodyLaunchInputs(
