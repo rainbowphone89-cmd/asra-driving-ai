@@ -90,6 +90,8 @@ class LegacyGuidanceOriginalAPortTest {
             Mockito.`when`(poi.pos).thenReturn(point)
             Mockito.`when`(poi.poiId).thenReturn("goal")
             Mockito.`when`(poi.rpFlag).thenReturn("G")
+            Mockito.doReturn(linkValue).`when`(poi).linkFilterType
+            Mockito.doReturn(destinationValue).`when`(poi).destinationType
             Mockito.`when`(trip.goal).thenReturn(poi)
             Mockito.`when`(trip.vias).thenReturn(mutableListOf())
             Mockito.`when`(g.trip).thenReturn(trip)
