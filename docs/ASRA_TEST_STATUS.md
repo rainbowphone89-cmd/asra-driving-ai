@@ -1,5 +1,20 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-196 post-prerequisite weak exact-A HostIngress / six-interface proxy design audit, 2026-09-27 KST
+
+**Verdict B — concrete smaller prerequisite YES: preparation-time C marker ↔ typed root/H/L/V evidence custody is missing.** [D196 audit](PHASE_5_G6_D196_POST_PREREQUISITE_WEAK_EXACT_A_HOSTINGRESS_SIX_INTERFACE_PROXY_DESIGN_AUDIT.md) directly verified input main `ed74bc1fe365267ba258948501ea28d391993327`, expected ancestry and D195's exact four-doc scope. L through D192 and V through D195 remain CLOSED bounded; no new C/E/F/H/L/V core defect. F.Original Any alone is not a repair blocker. C's exact consumed marker tuple does not authenticate typed preparation provenance. No existing object preserves the full early relation through final assembly.
+
+The audit records a concrete coherent-tuple substitution schedule, a minimum SDK-free prepared-evidence custody/one-shot assembly contract and its remaining design questions. Full endpoint/port/proxy implementation is NOT frozen or authorized. F.associate already claims first start internally: endpoint must not preclaim. All17 callback signatures, existing E APIs, per-seam observation/effect fences, weak retention, detach/install and lock obligations remain preserved downstream, explicitly deferred behind the smaller prerequisite.
+
+D196 added tests0, ran tests/builds/CI0. Counts unchanged: V28/Support34/Holder27/Settlement27/helper18/O24/H42/C46/E36 (C/E82); Android730/relevant685/unrelated Fuel45. Inherited final V head `ba965281494b47e52df42e9b103cb43268695c29`, run36292727528/job108545773416: model479/479 PASS0FAIL, Android unit/debug PASS, artifact quota FAIL, overall FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** No new execution evidence for absent custody/endpoint/proxy.
+
+Prepared custody/HostIngress/proxy0/0/0; V product caller0; M/A H/L/V/C/E/F integration0; C/E/F product callers0/0/0. Raw callbacks17/setters6; INIT1/NEW1/direct SDK starts0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. planning_dispatch=false; Fuel OFF; version0.5.21/code50. No product/source/test or runtime changes.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — DORMANT PREPARED MARKER / TYPED EVIDENCE CUSTODY AND ONE-TIME ASSEMBLY DESIGN / EVIDENCE AUDIT ONLY.** Freeze creation chronology, exact pairing, original-A raw-capture trust boundary, one-shot claim/retirement/transfer/failure/retention/locks using unchanged C/E/F/H/L/V. No endpoint/proxy implementation, actual Kakao interfaces, M/A pairing/guard or product wiring in that task. Selected, not started.
+
+D196 is documentation-only, exactly the new audit and these three authoritative prefixes; historical text below is retained and superseded where necessary. Commit with [skip ci], verify remote main/content/scope, STOP.
+
+
 ## Current authoritative handoff — D-195 post-D194 dormant exact view-attachment identity / lifetime core audit, 2026-09-27 KST
 
 **Verdict A — concrete residual D194 V-core defect NO.** [D195 independent audit](PHASE_5_G6_POST_D194_DORMANT_EXACT_VIEW_ATTACHMENT_IDENTITY_LIFETIME_CORE_AUDIT.md) verifies exact input main `e5386259c0a9323aa7de34d50a8a2208b5d8f41c` and ancestry `4ffe7be7dd842436324d610f8385857b1a87aa07 → 2f6d458c9fc86ced56b49323213c63bf0fb2122d → ba965281494b47e52df42e9b103cb43268695c29 → e5386259c0a9323aa7de34d50a8a2208b5d8f41c`. Initial addition exactly V/source test; final fix only nested FakeA CommitResult handling; V byte-identical; D194 closeout exactly four docs. V's three fields, exclusive IDLE/PENDING/ATTACHED, exact typed H/L handles, replacement retirement, stale/foreign refusal, no revival and local-only lock graph implement D193.
