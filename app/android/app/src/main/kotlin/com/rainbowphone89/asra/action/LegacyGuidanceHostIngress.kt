@@ -163,12 +163,16 @@ internal class LegacyGuidanceHostIngress private constructor(
     private enum class Phase { INSTALL, ARM, FIRST, DELIVERY, TERMINAL }
 
     /** One invocation only; the port must bracket every individual external seam with valid(). */
-    inner class Checkpoint private constructor(private val exact: RawCapsule,
-                                               private val phase: Phase,
+    inner class Checkpoint internal constructor(private val stamp: Any,
+                                               private val phaseCode: Int,
                                                private val delivery: LegacyGuidanceDelegateEpoch.DeliveryClaim?,
                                                private val end: LegacyGuidanceDelegateEpoch.EndClaim?) {
         private var closed = false
-        fun valid(): Boolean = !closed && full(exact, phase, delivery, end)
+        fun valid(): Boolean {
+            val exact = stamp as? RawCapsule ?: return false
+            val phase = Phase.values().getOrNull(phaseCode) ?: return false
+            return !closed && full(exact, phase, delivery, end)
+        }
         internal fun close() { closed = true }
     }
 
@@ -272,7 +276,7 @@ internal class LegacyGuidanceHostIngress private constructor(
         val e = evidence.binding.epoch
         if (voice && e.voicePermission() != LegacyGuidanceDelegateEpoch.Voice.MAY_QUERY_CURRENT_HOST) return false
         val claim = e.claimDelivery() ?: return false
-        val cp = Checkpoint(c, phase, claim, null)
+        val cp = Checkpoint(c, phase.ordinal, claim, null)
         try {
             if (!cp.valid()) { detach(DetachReason.OBSERVATION); return false }
             body(c, cp)
@@ -294,7 +298,7 @@ internal class LegacyGuidanceHostIngress private constructor(
         val result = LegacyGuidanceFirstStartAssociation.associate(evidence.binding, original,
             readObservation = {
                 if (!fresh(c, Phase.FIRST, null, true)) error("stale first reader")
-                val cp = Checkpoint(c, Phase.FIRST, null, null)
+                val cp = Checkpoint(c, Phase.FIRST.ordinal, null, null)
                 try { c.port.readStart(g, cp)?.also { if (!cp.valid()) error("lost first reader") }
                     ?: error("missing first reader") }
                 finally { cp.close() }
@@ -369,7 +373,7 @@ internal class LegacyGuidanceHostIngress private constructor(
         val end = e.claimEnd() ?: return
         try {
             if (!end.presentationEffects) return
-            val cp = Checkpoint(c, Phase.TERMINAL, null, end)
+            val cp = Checkpoint(c, Phase.TERMINAL.ordinal, null, end)
             try {
                 if (!cp.valid()) return
                 // Check BOUND before intentional O end; after end, only exact terminal facts.
