@@ -1,5 +1,18 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-211 dormant Original-A port independent audit, 2026-09-27
+
+**Verdict A; residual D210 implementation blocker NO (bounded).** [D211 independent audit](PHASE_5_G6_D211_DORMANT_ORIGINAL_A_PORT_CHECKPOINT_INDEPENDENT_AUDIT.md) verifies input main `bcedb4a0b463c7aa4aac2ee6252b86695e962730`, D209 input `f77a372ef04b4113c32da42cc5c4891e9e91cfa2` and final implementation `b006252f15ce18853fce65090ec53e06985191f6`. Effective delta is exactly MainActivity.kt (+455/-0) and new LegacyGuidanceOriginalAPortTest.kt (+434). Removing the named dormant additions reconstructs old MainActivity byte-for-byte: six setters, 17 legacy callbacks, launch/lifecycle/listeners unchanged; product caller 0.
+
+Placement/private access, exact A plus weak W/trip custody, synchronous checkpoints, copied reads, 17 W mappings, presentation fences, voice query/revision/pending bridge, forwarding-only finish and one-way publication/drop are SOURCE-PROVEN within the dormant contract. Closed Checkpoint can still retain raw stamp; no rollback, universal GC or SDK atomicity claim. All 14 test bodies are mapped to D209 A–J with only their actual assertions classified as inherited EXECUTED. Every-getter/widget/voice loss, full config/vias, parent-gap/ABA/replacement coverage, same-view reattach, retained closed checkpoint and bounded two-worker schedules remain OPEN EXECUTED EVIDENCE; successful focus abandonment is not established by the final stop-replacement test.
+
+Inherited exact-head run 36319008376/job 108619087993 (attempt 1) independently rechecked: model 479/479 PASS, Android unit/Kotlin compile PASS, debug build PASS; artifact quota upload FAIL, overall workflow FAILURE. No D211 test/build/CI rerun or source/test changes.
+
+Accepted-producer/raw-pair publication, all legacy voice/UI writer revision/lane coverage, lifecycle/view removal, delegate migration and app-wide clean/once remain OPEN ADAPTER. Actual INIT/NEW, SDK synchronous callback and Android/audio/recognizer/device runtime remain OPEN EXECUTED EVIDENCE. Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. Production C UNKNOWN_BASELINE; no C FREE/reinit or Fuel/B/readiness change.
+
+**Exactly one NEXT EXACT TASK: POST-D211 ACCEPTED-PRODUCER / EXACT-PAIR PUBLICATION PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY.** Determine the smallest trusted accepted-handler/pair/scope/composition/cleanup prerequisite from actual source; design/evidence/documentation only, no product wiring or source/test/CI/SDK execution. Lifecycle/writer/clean-baseline gates remain open. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-210 dormant MainActivity-private OriginalAPort, 2026-09-27
 
 **Implementation PASS bounded; independent audit pending.** [D210 provenance](PHASE_5_G6_D210_DORMANT_MAINACTIVITY_PRIVATE_ORIGINAL_A_PORT_IMPLEMENTATION_PROVENANCE.md) pins input `f77a372ef04b4113c32da42cc5c4891e9e91cfa2` and implementation `b006252f15ce18853fce65090ec53e06985191f6`. Effective source/test delta is exactly MainActivity.kt (455 additions, zero deletions: imports, private dormant state and non-inner OriginalAPort) and new LegacyGuidanceOriginalAPortTest.kt (14 deterministic fake @Test). Existing callback, launch, listener, lifecycle and delegate bodies, KNApplication, Gradle and core APIs are unchanged. No product caller/wiring or vendor entry.
