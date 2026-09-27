@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-199 post-D198 prepared custody / one-time assembly independent audit, 2026-09-27 KST
+
+**Verdict A. Concrete residual D198 source defect NO.** [D199 audit](PHASE_5_G6_POST_D198_DORMANT_PREPARED_MARKER_TYPED_EVIDENCE_CUSTODY_ONE_TIME_ASSEMBLY_CORE_AUDIT.md) independently verifies final implementation `07f1cff25ea5709c93eadd0386f627b6ac883199`. D196 marker tuple1 + typed tuple2 substitution is CLOSED within D197's trusted original-owner contract: fixed typed custody, exact candidate comparisons, one RUNNING executor, pre/post-reserve validation and final local transfer/retirement arbitration. This does not prove endpoint/product/SDK authority.
+
+Git history correction: initial `e726571…` already contains the final production source and20 tests; `11c1150…` changes only the test file (+1 claim/retire race); `07f1cff…` changes only the test file (+2 owner-boundary models). Source blob `70131f189b4b888f2869572e5de1c6d573e15aa0` is byte-identical initial→final. D198's phrase “reserve-uncertainty/source correction” is inaccurate; RESERVE_UNKNOWN propagation was already in the initial blob. Historical D198 is preserved; this prefix and D199 audit supersede that description.
+
+P1–P69 now have independent stimulus/assertion/source/limitation mapping. Complete coherent tuple2, true consume→retire after removal, per-core-call loss injection and reserve-internal allocation failure are source/contract proof, not newly executed tests. C.PREPARED alone does not prove unsealed. Fake source/root/raw checks and reflection remain bounded as documented.
+
+Existing final CI run `36297840386`, job `108559885219` freshly read, not rerun: exact checkout `07f1cff…`, model479/479 PASS0FAIL, Android full unit PASS, debug build PASS; artifact quota FAIL, workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Fresh counts: Prepared23/V28/Support34/Holder27/InitSettlement27/helper18/O24/H42/C46/E36 (C/E82); Android753/relevant708/unrelated Fuel45. D199 adds0/runs0.
+
+Product callers Prepared/C/E/F/V0; M/A Prepared refs0/0; production Holder/Support0/0; HostIngress/proxy0/0. Raw callbacks17, Activity setters6, INIT/NEW1/1, direct SDK starts0, factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; planning_dispatch=false; Fuel OFF; version0.5.21/code50.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Astra / Medium — POST-CUSTODY WEAK EXACT-A HOSTINGRESS / SIX-INTERFACE PROXY DESIGN / EVIDENCE AUDIT ONLY.** D196 endpoint/port/proxy APIs remain unfrozen; use actual AssembledEvidence and existing L/V/C/E/F/H without reopening custody. Selected, not started.
+
 ## Current authoritative handoff — D-198 dormant prepared marker / typed evidence custody and one-time assembly core, 2026-09-27 KST
 
 **Implementation PASS bounded.** [D198 provenance](PHASE_5_G6_D198_DORMANT_PREPARED_MARKER_TYPED_EVIDENCE_CUSTODY_ONE_TIME_ASSEMBLY_CORE_PROVENANCE.md) records final exact implementation SHA `07f1cff25ea5709c93eadd0386f627b6ac883199` and two-file effective delta (new LegacyGuidancePreparedEvidence.kt and its deterministic fake test). Factory-owned C.prepare fixes early H/L/V/root provenance and raw-free key; later H claim binds once; exact one-time executor validates before and after F.Binding.reserve; post-seal failure owns E revoke/C disarm, successful raw-free output transfers once. P1–P69 are mapped with source-proof limits. No HostIngress/proxy, product raw slot, product caller, SDK authority or existing core change.
