@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-202 dormant weak exact-A HostIngress / six-slot core, 2026-09-27 KST
+
+**Implementation PASS bounded; independent downstream audit OPEN.** [D202 provenance](PHASE_5_G6_D202_DORMANT_WEAK_EXACT_A_HOSTINGRESS_SIX_SLOT_CORE_PROVENANCE.md) pins input `96d1483a938af79753305fbdab9d41a90a54820c` and final implementation `7ba25bcfe328d44b3a4783dcf030272a29ded726`. Exact effective delta: two new SDK-free production files LegacyGuidanceHostIngress.kt / LegacyGuidanceDelegateSlots.kt and two matching deterministic fake test files; all existing source/tests and product callers unchanged.
+
+HostIngress wraps actual P.assemble plus same-call captured/consumed candidate, holds raw A/O/W/trip/guidance/port only in a private clearable capsule, and exposes one weak, payload-free 17-family ingress. F owns first-start association, ordinary routes/progress/location use fresh E/C/H/L/V/O checks, and active end uses the intentional post-O-end terminal exception. Six-slot core performs preflight, ordered STATE→LOCATION→ROUTE→SAFETY→VOICE→CITS install, final identity rereads, separate arm rereads and all-six exact cleanup. It does not call C.enter, SDK or vendor expression. Trusted original-A port per-seam behavior is a contract; actual adapter is absent.
+
+D200's82 downstream entries are mapped in the provenance as executed fake stimuli, source/inherited proof or **OPEN independent evidence**, not claimed as82 test passes. New tests24. Final exact-head [CI run36307926555](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36307926555), job108588099893: model479/479 PASS0FAIL; Android full unit+Kotlin compile PASS; debug build PASS; artifact quota upload FAIL; overall workflow **FAILURE**. Previous initial compile and test failures are recorded and superseded by final source. Local test/build NOT RUN. Inherited-base arithmetic Android791/relevant746/unrelated Fuel45, not fresh census.
+
+MainActivity/KNApplication raw callbacks17/setters6/INIT1/NEW1 remain unchanged. New HostIngress/Slots product callers0; actual Kakao proxy0, Android adapter0. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; planning_dispatch=false; Fuel OFF; version0.5.21/code50.
+
+**Exactly one NEXT EXACT TASK: POST-D202 DORMANT WEAK EXACT-A HOSTINGRESS / SIX-SLOT CORE INDEPENDENT AUDIT ONLY.** Audit final four-file source/tests against D200 §§2–11 and explicitly resolve uncovered evidence before any proxy/product work. No existing core edit, MainActivity/KNApplication, real SDK/proxy, AWS/provider/Fuel/B or product activation. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-201 dormant exact current-BOUND observation query, 2026-09-27 KST
 
 **Implementation PASS bounded. D200 Q1–Q10 CLOSED within deterministic fake tests / source proof.** [D201 provenance](PHASE_5_G6_D201_DORMANT_EXACT_CURRENT_BOUND_OBSERVATION_QUERY_PROVENANCE.md) pins input `ffceb9cabb20ed32aad73990097ac4ac9a5b98bf` and implementation `fc35ba9cb23c2cc69e909019b49fe76c1c518fe9`. Only the synchronized read-only O.matchesCurrentBoundLaunch query (+16 lines) and new LegacyGuidanceBoundObservationIdentityTest.kt (14 tests) changed. Existing O mutation semantics and other cores remain byte-identical.
