@@ -1,5 +1,22 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-197 dormant prepared marker / typed evidence custody and one-time assembly design audit, 2026-09-27 KST
+
+**Verdict A — concrete smaller prepared-evidence prerequisite blocker NO.** [D197 design audit](PHASE_5_G6_D197_DORMANT_PREPARED_MARKER_TYPED_EVIDENCE_CUSTODY_ONE_TIME_ASSEMBLY_DESIGN_AUDIT.md) verified input main `47211e450ce4ccb33368b304cb77aef44012ee3a`, expected ancestry and D196's exact four-doc scope. Select future `LegacyGuidancePreparedEvidence.kt` and matching test only. C/E/F/H/L/V/O/coordinator/adapter unchanged; L through D192 and V through D195 remain CLOSED bounded.
+
+Freeze factory-owned early marker/C.prepare/typed custody in one trusted no-external-seam segment; D166 requires prepare BEFORE guarded beginLaunch, so exact LaunchClaim binds once afterward and before factory escape. Existing Attempt immutable internal fields suffice; no C API change. Original-A private raw capture uses one payload-free RawCaptureKey; no durable raw fields/registry in the new handle/output. Final private source reports actual raw/producers under the accepted placement contract, not arbitrary public tuple authority.
+
+One AssemblyClaim plus CLAIMED→RUNNING executor election prevents duplicate reserve even with the same claim. Real Binding.reserve runs once outside the private lock; retirement before final transfer refuses success. Seal may win the last-snapshot race: exact returned Binding is revoked/disarmed and reported as SealedNeedsCleanup, never unsealed/retried. Allocation after seal can leave no returned Binding; fail closed/RESERVE_UNKNOWN, no fabricated E or normal OOM recovery. Successful raw-capture consumption and local transfer yield immutable raw-free AssembledEvidence; downstream still owns fresh publication checks/cleanup. No automatic C FREE/root settlement/callback authority.
+
+D197 added tests0 and ran tests/builds/CI0. Future matrix P1–P69 plus explicit subcases is frozen, not an @Test prediction. Current counts unchanged: V28/Support34/Holder27/Settlement27/helper18/O24/H42/C46/E36 (C/E82); Android730/relevant685/unrelated Fuel45. Inherited V head `ba965281494b47e52df42e9b103cb43268695c29`, run36292727528/job108545773416: model479/479 PASS0FAIL, unit/debug PASS, artifact quota FAIL, workflow FAILURE. **SOURCE / OFFLINE TEST / CI UNIT+COMPILE PASS bounded; overall workflow FAILURE due artifact storage quota.** Not compilation/test evidence for the absent prepared core.
+
+Prepared core/product caller0/0; HostIngress/proxy0/0; C/E/F product callers0/0/0; M/A exact tuple0. Raw callbacks17/setters6; INIT1/NEW1/direct SDK starts0; factories3+1=4. Ownership UNKNOWN_BASELINE; no-reuse NOT ENFORCED; app-wide once OPEN / NOT ENFORCED; SDK idle NOT PROVEN. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. planning_dispatch=false; Fuel OFF; version0.5.21/code50.
+
+**Exactly one NEXT EXACT TASK: GPT-6 Sol / Medium — DORMANT PREPARED MARKER / TYPED EVIDENCE CUSTODY AND ONE-TIME ASSEMBLY CORE IMPLEMENTATION + DETERMINISTIC FAKE TESTS ONLY.** Implement only selected new core/test with the frozen D197 contract and later task's required closeout docs. No existing core repair, HostIngress/proxy/Kakao interface, M/A/raw-pair product wiring, clean issuer/FREE/reinit, SDK/provider/device/APK, B/readiness/permit/Fuel/planning/waypoint, AWS/secrets/quota or version/model/product changes. Selected, not started.
+
+D197 changes only its audit and these three authoritative prefixes. Historical evidence below is retained and superseded only where necessary. MASTER/PHASE PLAN/DECISIONS unchanged. Documentation commit [skip ci]; verify remote main/content/scope; STOP.
+
+
 ## Current authoritative handoff — D-196 post-prerequisite weak exact-A HostIngress / six-interface proxy design audit, 2026-09-27 KST
 
 **Verdict B — concrete smaller prerequisite YES: preparation-time C marker ↔ typed root/H/L/V evidence custody is missing.** [D196 audit](PHASE_5_G6_D196_POST_PREREQUISITE_WEAK_EXACT_A_HOSTINGRESS_SIX_INTERFACE_PROXY_DESIGN_AUDIT.md) directly verified input main `ed74bc1fe365267ba258948501ea28d391993327`, expected ancestry and D195's exact four-doc scope. L through D192 and V through D195 remain CLOSED bounded; no new C/E/F/H/L/V core defect. F.Original Any alone is not a repair blocker. C's exact consumed marker tuple does not authenticate typed preparation provenance. No existing object preserves the full early relation through final assembly.
