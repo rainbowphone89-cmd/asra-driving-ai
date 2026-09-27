@@ -1,5 +1,18 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-217 R3 post-monitor cleanup design audit, 2026-09-28
+
+**Verdict B; smaller owner-side cleanup handoff blocker YES; primitive design implementation-ready YES.** [D217 audit](PHASE_5_G6_D217_R3_INHERITED_O_MONITOR_EXACT_CLEANUP_POST_MONITOR_DRAIN_DESIGN_AUDIT.md) pins input main `88cb2046248ef3bb1f7bcbddc5ab35ffa76ba09b`. D216 R1-R5 repair attempt was **NO-CHANGE SAFE STOP**: source0/test0/docs0/commit0/CI0. No R1-R5 repair is complete.
+
+Selected boundary D: private exact retired-owner cleanup debt plus explicit synchronous drain invoked by a cooperating caller after all original-O monitor acquisitions end. No existing guaranteed outer seam exists; no H/O core change is needed. Owner denial/raw detachment and P.retire/exact C.disarm precede H cleanup. Debt holds only SDK-free owner/H/root/claim/O-identity/state; original weak A/O are promoted only as drain invocation locals. Under inherited O: H call0 and debt remains pending. Outside O: one exact H.fail attempt, successor claim refusal, no producer revival.
+
+D217 freezes all eight current custody H entries plus future R5 claim cleanup, P/C lock separation, debt lifetime and deterministic test plan. Missing drain remains blocked/possibly retaining H/O pending state; it is never cleanup success, C FREE or root settlement. Full R3 guards and R1/R2/R4/R5 remain unimplemented; future product handoff liveness stays OPEN.
+
+Inherited D214 `b6701c7dc9d66d0311e49408aebe3c6e48bbfe99`, run36328629545/job108646146918: model479/479, Android unit/Kotlin and debug PASS; artifact quota FAIL, overall FAILURE. No new execution/CI rerun. Product unchanged: Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Attachment/lifecycle/voice, pair/scope/compose/install/entry, clean/FREE/once and SDK/device/runtime/two-worker boundaries remain OPEN.
+
+**Exactly one NEXT EXACT TASK: DORMANT EXACT RETIRED-OWNER CLEANUP DEBT / OUTSIDE-O SYNCHRONOUS DRAIN PRIMITIVE IMPLEMENTATION + DETERMINISTIC TESTS ONLY.** Private dormant owner/support and dedicated deterministic tests only; no core or product wiring. Prove the smaller primitive before resuming complete R3/R1-R5 repair. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-215 independent custody audit, 2026-09-27
 
 **Verdict B; concrete residual implementation blocker YES.** [D215 independent audit](PHASE_5_G6_D215_DORMANT_ORIGINAL_ROOT_LAUNCH_CUSTODY_ACCEPTED_FINAL_PRODUCER_INDEPENDENT_AUDIT.md) pins input main `86e03ea4e6542683b04b05e986818c964a0ef620` and D214 implementation `b6701c7dc9d66d0311e49408aebe3c6e48bbfe99`. Independently verified delta: MainActivity.kt (+648/-0) and OriginalRootLaunchCustodyTest.kt (+382/-0) only; removing additions reproduces all old product bodies exactly. Private/non-inner dormancy, product caller 0 and no real driver/pair/scope/endpoint remain intact.
