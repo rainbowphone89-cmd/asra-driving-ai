@@ -1,5 +1,15 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-209 original-A port / checkpoint design audit, 2026-09-27
+
+**Verdict A; concrete smaller blocker NO; dormant implementability YES.** [D209 design/evidence audit](PHASE_5_G6_D209_DORMANT_ORIGINAL_A_PORT_CHECKPOINT_DESIGN_AUDIT.md) pins input `7c8077053f05f7eaf26e38ab9971501961e30751`. Select private non-inner `MainActivity.LegacyGuidanceOriginalAPort` with explicit exact A, weak fixed W/trip descriptor, private endpoint/producer slots and identity-based voice revision. Freeze every first-start/location getter, 17 exact-W calls, individual started/route/ended widget writes, conservative finish and TTS/focus/recognizer chain. Checkpoint before/after each seam; no retained checkpoint/payload. A raw-free pending will revision protects the gap between preemption and forwarding. Existing core API unchanged.
+
+Future implementation permits only inactive private MainActivity structural declarations plus a dedicated deterministic test file; existing product callback/launch/lifecycle/listener bodies and delegates remain untouched. Actual accepted-producer integration, all voice-writer revision/lane mediation and lifecycle/wiring remain OPEN ADAPTER prerequisites before activation. No generic facade, current-host resolver, arbitrary lambda bundle, C FREE or SDK call authorization.
+
+Inherited D207 only: `26e45b959017c53a764f9833fd5a95f609285fb4`, run36313813921/job108604624495, model479/479 and Android unit/compile/debug PASS; artifact quota FAIL; overall workflow FAILURE. D209 ran no tests/build/CI and changed no source/test/Gradle. Actual OriginalAPort absent; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; Fuel OFF. SDK/device/audio runtime and bounded two-worker evidence remain OPEN EXECUTED EVIDENCE.
+
+**Exactly one NEXT EXACT TASK: DORMANT MAINACTIVITY-PRIVATE ORIGINAL-A PORT IMPLEMENTATION + PER-GETTER / EFFECT CHECKPOINT DETERMINISTIC TESTS ONLY.** Scope is the dormant nested implementation/private state and fake tests frozen by D209; no product wiring, delegate migration or existing product-body changes. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-208 post-D207 proxy / SDK SlotPort independent audit, 2026-09-27
 
 **Verdict A; residual implementation blocker NO.** [D208 independent audit](PHASE_5_G6_D208_POST_PROXY_SDK_SLOTPORT_INDEPENDENT_AUDIT.md) independently checks final implementation `26e45b959017c53a764f9833fd5a95f609285fb4` from input main `8e3dbd4457c7e6935c46020e1e4ed242164fb07d`. Effective D206→D207 scope is exactly two production adapters, two tests and Gradle test-only Robolectric4.13/Mockito5.12.0 dependencies. Actual six interfaces/17 callbacks, weak-only proxy custody, main-Looper-first opaque forwarding, fixed original guidance/proxy, six typed slots and exact-own clear satisfy the bounded contract; R1/R2 core fencing/sticky cleanup preserved.
