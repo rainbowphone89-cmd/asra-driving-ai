@@ -183,7 +183,7 @@ internal class LegacyGuidanceHostIngress private constructor(
         if (capsule.get() !== c || weakIngress.detached.get() ||
             !c.port.isOnOriginalLane() || Thread.holdsLock(c.owner)) return false
         val local = try { c.port.matchesLocal(c.host, c.owner, c.view, c.trip,
-            if (published) this else null, evidence.rawCaptureKey) } catch (_: Throwable) { false }
+            if (published) this else null, evidence.rawCaptureKey) } catch (_: Exception) { false }
         if (!local || capsule.get() !== c) return false
         val d = e.inspect()
         if (d.revoked || d.cleanupFailed || d.lossMask != 0 ||
@@ -217,14 +217,14 @@ internal class LegacyGuidanceHostIngress private constructor(
             return false
         return capsule.get() === c && !weakIngress.detached.get() &&
             try { c.port.matchesLocal(c.host, c.owner, c.view, c.trip,
-                if (published) this else null, evidence.rawCaptureKey) } catch (_: Throwable) { false }
+                if (published) this else null, evidence.rawCaptureKey) } catch (_: Exception) { false }
     }
 
     private fun full(c: RawCapsule, phase: Phase,
                      delivery: LegacyGuidanceDelegateEpoch.DeliveryClaim?,
                      end: LegacyGuidanceDelegateEpoch.EndClaim?): Boolean =
         basic(c, phase, delivery, end, true) &&
-            (try { c.port.parentMatches(c.view) } catch (_: Throwable) { false }) &&
+            (try { c.port.parentMatches(c.view) } catch (_: Exception) { false }) &&
             basic(c, phase, delivery, end, true)
 
     private fun fresh(c: RawCapsule, phase: Phase,
@@ -234,23 +234,23 @@ internal class LegacyGuidanceHostIngress private constructor(
             (if (phase == Phase.INSTALL || phase == Phase.ARM) try {
                 c.port.launchProducerCurrent(evidence.rawCaptureKey, evidence.early.root,
                     evidence.claim.claim, c.trip, evidence.mode)
-            } catch (_: Throwable) { false } else true) &&
+            } catch (_: Exception) { false } else true) &&
             basic(c, phase, delivery, null, published) &&
-            (try { c.port.parentMatches(c.view) } catch (_: Throwable) { false }) &&
+            (try { c.port.parentMatches(c.view) } catch (_: Exception) { false }) &&
             basic(c, phase, delivery, null, published)
 
     internal fun installFresh(port: LegacyGuidanceDelegateSlots.SlotPort): Boolean {
         val c = capsule.get() ?: return false
         return port.binding === evidence.binding && port.proxyKey === weakIngress.proxyKey &&
             port.proxyKey.binding === evidence.binding &&
-            (try { port.matchesOriginal(c.guidance) } catch (_: Throwable) { false }) &&
+            (try { port.matchesOriginal(c.guidance) } catch (_: Exception) { false }) &&
             fresh(c, Phase.INSTALL, null, true)
     }
 
     internal fun armFresh(port: LegacyGuidanceDelegateSlots.SlotPort): Boolean {
         val c = capsule.get() ?: return false
         return port.binding === evidence.binding && port.proxyKey === weakIngress.proxyKey &&
-            (try { port.matchesOriginal(c.guidance) } catch (_: Throwable) { false }) &&
+            (try { port.matchesOriginal(c.guidance) } catch (_: Exception) { false }) &&
             fresh(c, Phase.ARM, null, true)
     }
 
@@ -266,7 +266,7 @@ internal class LegacyGuidanceHostIngress private constructor(
             else -> { b.epoch.revoke(); b.ownership.disarm(b.attempt) }
         }
         capsule.set(null)
-        try { c.port.dropExact(this) } catch (_: Throwable) { /* denial is already permanent */ }
+        try { c.port.dropExact(this) } catch (_: Exception) { /* denial is already permanent */ }
         return DetachReport(true, reason)
     }
 

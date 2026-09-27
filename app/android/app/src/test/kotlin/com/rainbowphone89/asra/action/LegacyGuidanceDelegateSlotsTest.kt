@@ -151,4 +151,21 @@ class LegacyGuidanceDelegateSlotsTest {
         assertTrue(e.weakIngress.binding.epoch.inspect().cleanupFailed)
         assertFalse(f.realm.inspect().reuseConsumed)
     }
+
+    @Test fun transientGetterFailureRemainsStickyAfterLaterNullCleanup() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached()
+        var failedOnce = false
+        f.slots.onRead = { slot ->
+            if (slot == E.Slot.LOCATION && !failedOnce) {
+                failedOnce = true
+                throw IllegalStateException("one getter failed")
+            }
+        }
+        assertSame(S.InstallResult.Refused, S.install(e, f.slots))
+        assertTrue(failedOnce)
+        assertTrue(f.slots.values.all { it == null })
+        assertTrue(e.weakIngress.binding.epoch.inspect().cleanupFailed)
+        assertTrue(f.realm.inspect().cleanupFailed)
+        assertNull(e.weakIngress.binding.epoch.noEntryCleanupReceipt())
+    }
 }

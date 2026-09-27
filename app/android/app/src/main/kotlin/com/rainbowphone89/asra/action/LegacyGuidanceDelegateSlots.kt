@@ -23,7 +23,18 @@ internal object LegacyGuidanceDelegateSlots {
 
     private fun read(port: SlotPort, slot: LegacyGuidanceDelegateEpoch.Slot):
         LegacyGuidanceDelegateEpoch.Readback =
-        try { port.read(slot) } catch (_: Throwable) { LegacyGuidanceDelegateEpoch.Readback.READ_FAILED }
+        try { port.read(slot) } catch (_: Exception) { LegacyGuidanceDelegateEpoch.Readback.READ_FAILED }
+
+    /** A transient getter error is sticky even if the later cleanup getter sees null. */
+    private fun observedRead(endpoint: LegacyGuidanceHostIngress, port: SlotPort,
+                             slot: LegacyGuidanceDelegateEpoch.Slot): LegacyGuidanceDelegateEpoch.Readback {
+        val result = read(port, slot)
+        if (result == LegacyGuidanceDelegateEpoch.Readback.READ_FAILED) {
+            endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+            port.binding.epoch.recordCleanup(slot, LegacyGuidanceDelegateEpoch.Cleanup.GETTER_FAILED)
+        }
+        return result
+    }
 
     /** No slot port is retained in an epoch/endpoint or in any cleanup receipt. */
     fun install(endpoint: LegacyGuidanceHostIngress, port: SlotPort): InstallResult {
@@ -35,25 +46,25 @@ internal object LegacyGuidanceDelegateSlots {
         try {
             for (slot in order) {
                 if (!endpoint.installFresh(port)) return InstallResult.Refused
-                if (read(port, slot) != LegacyGuidanceDelegateEpoch.Readback.NULL_SLOT ||
+                if (observedRead(endpoint, port, slot) != LegacyGuidanceDelegateEpoch.Readback.NULL_SLOT ||
                     !endpoint.installFresh(port)) return InstallResult.Refused
             }
             for (slot in order) {
                 if (!endpoint.installFresh(port) ||
-                    read(port, slot) != LegacyGuidanceDelegateEpoch.Readback.NULL_SLOT ||
+                    observedRead(endpoint, port, slot) != LegacyGuidanceDelegateEpoch.Readback.NULL_SLOT ||
                     !endpoint.installFresh(port)) return InstallResult.Refused
                 if (!b.epoch.recordSetterAttempt(slot)) return InstallResult.Refused
                 attempted = true
                 if (!endpoint.installFresh(port)) return InstallResult.Refused
                 port.setOwn(slot) // a throw is potentially written; cleanup inspects all six
                 if (!endpoint.installFresh(port) || !b.epoch.recordSetterReturn(slot)) return InstallResult.Refused
-                val result = read(port, slot)
+                val result = observedRead(endpoint, port, slot)
                 if (!endpoint.installFresh(port) || !b.epoch.recordInstallReadback(slot, result))
                     return InstallResult.Refused
             }
             for (slot in order) {
                 if (!endpoint.installFresh(port) ||
-                    read(port, slot) != LegacyGuidanceDelegateEpoch.Readback.EXACT_OWN ||
+                    observedRead(endpoint, port, slot) != LegacyGuidanceDelegateEpoch.Readback.EXACT_OWN ||
                     !endpoint.installFresh(port)) return InstallResult.Refused
             }
             if (!endpoint.installFresh(port)) return InstallResult.Refused
@@ -83,7 +94,7 @@ internal object LegacyGuidanceDelegateSlots {
             if (!endpoint.armFresh(port)) return false
             for (slot in order) {
                 if (!endpoint.armFresh(port) ||
-                    read(port, slot) != LegacyGuidanceDelegateEpoch.Readback.EXACT_OWN ||
+                    observedRead(endpoint, port, slot) != LegacyGuidanceDelegateEpoch.Readback.EXACT_OWN ||
                     !endpoint.armFresh(port)) return false
             }
             succeeded = endpoint.armFresh(port) && b.epoch.arm(receipt)
@@ -115,7 +126,7 @@ internal object LegacyGuidanceDelegateSlots {
                         LegacyGuidanceDelegateEpoch.Readback.FOREIGN -> LegacyGuidanceDelegateEpoch.Cleanup.FOREIGN_PRESENT
                         LegacyGuidanceDelegateEpoch.Readback.READ_FAILED -> LegacyGuidanceDelegateEpoch.Cleanup.GETTER_FAILED
                         LegacyGuidanceDelegateEpoch.Readback.EXACT_OWN -> {
-                            val cleared = try { port.clearOwn(slot); true } catch (_: Throwable) { false }
+                            val cleared = try { port.clearOwn(slot); true } catch (_: Exception) { false }
                             if (!cleared) LegacyGuidanceDelegateEpoch.Cleanup.CLEAR_SETTER_FAILED
                             else when (read(port, slot)) {
                                 LegacyGuidanceDelegateEpoch.Readback.NULL_SLOT ->
