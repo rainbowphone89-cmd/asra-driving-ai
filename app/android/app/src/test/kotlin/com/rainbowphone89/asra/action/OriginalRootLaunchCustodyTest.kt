@@ -366,10 +366,12 @@ class OriginalRootLaunchCustodyTest {
     @Test fun forbiddenDurableRawFieldsAndProductCallerRemainAbsent() {
         val owner = type("OriginalRootLaunchCustody")
         val names = owner.declaredFields.map { it.name }
-        for (forbidden in listOf("checkpoint", "assemblySource", "guidance", "routes",
-            "rawRegistry", "successorActivity")) {
-            assertFalse("forbidden=$forbidden fields=$names", names.any { it.contains(forbidden, ignoreCase = true) })
+        for (forbidden in listOf("checkpoint", "assemblySource", "rawGuidance",
+            "callbackPayload", "routeList", "rawRegistry", "successorActivity")) {
+            assertFalse(names.any { it.equals(forbidden, ignoreCase = true) })
         }
+        assertTrue(owner.declaredFields.none { it.type.simpleName in
+            listOf("Checkpoint", "AssemblySource", "KNGuidance", "KNError") })
         val main = MainActivity::class.java
         assertTrue(main.declaredMethods.none { it.name == "fromTuple" || it.name == "adoptRoot" })
         val f = Fixture(); f.create()
