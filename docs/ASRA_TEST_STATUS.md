@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-221 independent R3 H-entry guard audit, 2026-09-28
+
+**Verdict A; concrete residual R3 implementation blocker NO.** [D221 independent audit](PHASE_5_G6_D221_POST_D220_R3_INHERITED_O_H_ENTRY_GUARD_INDEPENDENT_AUDIT.md) grants bounded source closure for seven dormant custody H entries plus retire's drain-only H.fail. Each uses exact original O, guards after the last relevant seam, and retires/denies before H when inherited. D218 debt/drain and product bodies remain unchanged. D219→D220 scope is exactly MainActivity.kt +31/−9 and OriginalRootLaunchCustodyTest.kt +80/−0; all 26 old bodies preserved, four appended (30 total). Direct invocation spies are absent: observed core state is EXECUTED evidence, H-call0 uses source guard proof. Four individually unexecuted intermediate schedules remain OPEN EXECUTED EVIDENCE without a concrete R3 defect.
+
+Inherited D220 [run36334402124/job108662368474](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36334402124/job/108662368474), attempt1, checks out `cc20881fb5ce65cdc332361e89df98ec029226ba`: model479/479, Android full unit/Kotlin compile and debug build PASS; artifact quota FAIL, workflow FAILURE. D221 executed no CI. R1/R2/R4/R5 remain OPEN; real outside-O product handoff, callback lane/general two-worker runtime/external H misuse are not closed.
+
+Product remains Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: DORMANT CUSTODY ATTACHMENT / R4 EXACT ATTEMPT-TOKEN FAILURE CLEANUP + DETERMINISTIC TESTS ONLY.** R4's attachment record transaction precedes owner acquisition/worker/final stages; only that repair is selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-220 dormant R3 inherited-O H-entry guard integration, 2026-09-28
 
 **Implementation PASS bounded; full dormant custody-side inherited exact-O → H guard integration YES for seven direct entries and retire's drain-only H.fail.** [D220 provenance](PHASE_5_G6_D220_DORMANT_R3_INHERITED_O_H_ENTRY_GUARD_IMPLEMENTATION_PROVENANCE.md) pins implementation `cc20881fb5ce65cdc332361e89df98ec029226ba` from checked input `eb73f0e1bbcc9e52e69d369747622ecb10f84a77`. Only dormant MainActivity.kt +31/−9 and OriginalRootLaunchCustodyTest.kt +80 changed; existing 26 bodies preserved, four tests appended. Begin, pre-worker effect, factory pre-bind effect/bind/post-bind effect, final effect/checkBoundTrip each test original-O monitor immediately before H; inherited-O hit retires/denies. Retire still records D218 exact debt and drains only outside O. Actual tests exercise begin, factory, final, successor; individually unreachable intervening guard schedules remain source-proven with open executed evidence and no artificial hook.
