@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-220 dormant R3 inherited-O H-entry guard integration, 2026-09-28
+
+**Implementation PASS bounded; full dormant custody-side inherited exact-O → H guard integration YES for seven direct entries and retire's drain-only H.fail.** [D220 provenance](PHASE_5_G6_D220_DORMANT_R3_INHERITED_O_H_ENTRY_GUARD_IMPLEMENTATION_PROVENANCE.md) pins implementation `cc20881fb5ce65cdc332361e89df98ec029226ba` from checked input `eb73f0e1bbcc9e52e69d369747622ecb10f84a77`. Only dormant MainActivity.kt +31/−9 and OriginalRootLaunchCustodyTest.kt +80 changed; existing 26 bodies preserved, four tests appended. Begin, pre-worker effect, factory pre-bind effect/bind/post-bind effect, final effect/checkBoundTrip each test original-O monitor immediately before H; inherited-O hit retires/denies. Retire still records D218 exact debt and drains only outside O. Actual tests exercise begin, factory, final, successor; individually unreachable intervening guard schedules remain source-proven with open executed evidence and no artificial hook.
+
+Exact-head [run36334402124/job108662368474](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36334402124/job/108662368474), attempt1: checkout exact implementation, model479/479 PASS, Android full unit/Kotlin compile PASS, debug build PASS; artifact quota FAIL, workflow FAILURE. No quota rerun. R1/R2/R4/R5, real product outside-O caller, callback/two-worker/runtime evidence remain OPEN.
+
+Product unchanged: Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. **Exactly one NEXT EXACT TASK: POST-D220 R3 INHERITED-O H-ENTRY GUARD INDEPENDENT AUDIT ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-219 independent debt/drain primitive audit, 2026-09-27
 
 **Verdict A bounded; concrete primitive residual blocker NO.** [D219 independent audit](PHASE_5_G6_D219_POST_D218_CLEANUP_DEBT_DRAIN_PRIMITIVE_INDEPENDENT_AUDIT.md) verifies the private owner-scoped exact debt and outside-original-O synchronous zero-argument one-shot drain against D217. D217→D218 implementation is exactly MainActivity.kt +148/−15 and OriginalRootLaunchCustodyTest.kt +152/−0; existing product bodies and 18 test bodies unchanged, eight new bodies added. Debt graph, local retirement/P/C separation, PENDING_MONITOR, missing weak originals, exact H.fail/result mapping, successor O pending isolation and no-drain denial pass the bounded source audit. The actual H-return/adoption R5 gap, full R3 H-entry guards and real product outside-O handoff remain OPEN.
