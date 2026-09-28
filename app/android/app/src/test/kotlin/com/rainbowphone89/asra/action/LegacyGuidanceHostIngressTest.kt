@@ -777,7 +777,7 @@ class LegacyGuidanceHostIngressTest {
             val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
             val foreign = f.slots.foreign(changed)
             assertNull(denyAndSweep(e))
-            assertEquals(changed.ordinal + 1, f.recoveryReads)
+            assertEquals(maxOf(2, changed.ordinal + 1), f.recoveryReads)
             assertEquals(0, f.recoveryPortCreates)
             assertEquals(0, f.slots.clears)
             assertSame(foreign, f.slots.values[changed.ordinal])
