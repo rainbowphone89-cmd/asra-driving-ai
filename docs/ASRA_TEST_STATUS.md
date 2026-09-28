@@ -1,5 +1,13 @@
 # ASRA TEST STATUS
 
+## D-243 independent exact-pending snapshot core audit — 2026-09-28
+
+**Verdict A; residual D242 blocker NO bounded.** [D243 independent audit](PHASE_5_G6_D243_POST_D242_EXACT_PENDING_REQUESTED_ROUTE_OPTIONS_SNAPSHOT_CORE_INDEPENDENT_AUDIT.md) verifies exact source +17/−0 and test +125/−0, then four-doc closeout. Existing24 test bodies exact preserved, modified0/removed0, new10, final34. One @Synchronized internal O-local PENDING/exact-generation/trip-identity query returns fresh copies of all three scalar/state fields. Noncanonical String/UNSUPPORTED preserved; no mutation, new state, H/entry authority, SDK decode or production caller. observerMutationCalls alone is not state-equivalence evidence; source proves no mutation.
+
+Inherited D242 `d4f4cc079167b6e7e2c83e98493168a4e2f9456a`, [run36393601976/job108834722735](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36393601976/job/108834722735) attempt1 independently verified: exact checkout, model479/479, Android unit/Kotlin/debug PASS; artifact storage quota FAIL, overall workflow FAILURE. No rerun;34 is source count. R1–R5 CLOSED bounded preserved. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED. D243 source0/test0/Gradle0/CI-rerun0/C.enter0/INIT/NEW0.
+
+**Exactly one NEXT EXACT TASK: ARMED/PREPARED ENDPOINT PRE-ENTRY RAW FRESHNESS BOUNDARY DESIGN / EVIDENCE AUDIT ONLY.** Original private G access/freshness precedes physical installed-proxy recovery; current HI phases cannot represent parked armed/PREPARED after scope closure. Denial can detach without proxy recovery; unresolved physical cleanup remains debt. Only this boundary design is selected, not started; no direct C.enter implementation. STOP.
+
 ## D-242 exact-pending options snapshot implementation — 2026-09-28
 
 **PASS bounded SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD.** [D242 provenance](PHASE_5_G6_D242_DORMANT_EXACT_PENDING_REQUESTED_ROUTE_OPTIONS_SNAPSHOT_CORE_IMPLEMENTATION_PROVENANCE.md): exact implementation `d4f4cc079167b6e7e2c83e98493168a4e2f9456a`, only O source/test +17/+125, old24 @Test bodies unchanged and new10 appended (final34; instruction's existing17 count disagreed with input). Exact PENDING/generation/trip identity yields a fresh copy of all three fields; denied states and repeated read are deterministic. No H authority, SDK decode, MainActivity/HI or C.enter/INIT/NEW.
