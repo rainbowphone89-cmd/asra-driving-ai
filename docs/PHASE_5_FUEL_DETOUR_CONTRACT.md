@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-252 mode-specific entry prerequisite audit — 2026-09-28
+
+**Verdict B; direct combined INIT/NEW implementation blocker YES; smaller prerequisite YES. INIT READY bounded for the supported exact null-configuration-argument recipe; NEW BLOCKED.** [D252 audit](PHASE_5_G6_D252_ARMED_PREPARED_ENDPOINT_EXACT_C_ENTER_VENDOR_INIT_NEW_SYNCHRONOUS_FIRST_START_PREREQUISITE_DESIGN_AUDIT.md) confirms NEW reads W guidance/options in a deferred SDK continuation. No exact initialized-view/deferred-state owner currently prevents legacy same-view retarget; momentary W.guidance===G, C once latch, V attachment and installed proxy do not close that premise. Do not silently drop NEW or start combined/INIT-only implementation.
+
+Frozen future design: same private HI capsule W/G/trip; reconciled original mode; exact H→O D242 options; canonical pinned priority decode/casts/boxing before enter; SDK_NULL admission matches current literal-null constructor argument, VALUE/READ_ERROR/UNSUPPORTED denied without coercion. SDK-free HI prepares a named immutable invocation-local typed plan; selected fixed variant places exact C.enter immediately adjacent to vendor expression. Late D250 read-only unanimous-six proof and final D247 freshness precede enter. D250 denial stays pre-entry only.
+
+Synchronous exact FIRST is structurally compatible with consumed C: claim→fresh/read/freeze→H.bind/O association→START_OBSERVED→history commit. Return/throw are history only; callback-then-throw preserves start and later exact callback remains possible while fresh. D252 supersedes D241's unconditional throw→detach proposal. No rollback/retry/remint, no FREE/root settlement. Detailed 34-case matrix and testability limits are in the audit.
+
+D252 source/test/Gradle edits0, executions/CI reruns/vendor0; production dormant C.enter0, INIT/NEW0, new FIRST integration0. D242/D245/D247/D250/D251 and R1–R5 remain CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; version0.5.21/code50 unchanged. Writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. Prior D250 unit/compile/build PASS bounded and artifact-quota overall FAILURE remain inherited evidence.
+
+Exactly one NEXT EXACT TASK: **DORMANT EXACT NEW-DESTINATION / INITIALIZED-VIEW GUIDANCE AND DEFERRED OPTIONS CUSTODY / PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY**. Establish initialization evidence and deferred-use lifetime/writer fence before selecting any core implementation; no broad rollout. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-251 independent recovery / cleanup custody audit — 2026-09-28
 
 **Verdict A bounded; residual D250 blocker NO; exact installed-proxy recovery / six-slot cleanup custody prerequisite CLOSED bounded.** [D251 independent audit](PHASE_5_G6_D251_POST_D250_EXACT_INSTALLED_PROXY_RECOVERY_SIX_SLOT_CLEANUP_CUSTODY_INDEPENDENT_AUDIT.md) independently verifies final implementation `047dd74895133824e51893c5169665adddfba612` against D249. Exactly five implementation files; initial `238b00a` failure corrected by one test-only +1/-1 expectation change, production unchanged. Host old34/SDK old6 bodies exact preserved; new17/6; final51/12 plus unchanged Proxy4/Slots19 =86 source @Test.
