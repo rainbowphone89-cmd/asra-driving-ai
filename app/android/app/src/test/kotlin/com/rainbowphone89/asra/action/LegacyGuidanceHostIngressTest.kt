@@ -51,6 +51,11 @@ internal class LegacyGuidanceFakeFixture(
     var readLocationCount = 0
     var parentReads = 0
     var producerChecks = 0
+    var recoveryReads = 0
+    var recoveryPortCreates = 0
+    var onRecoveryRead: (E.Slot) -> Unit = {}
+    var onRecoveryPortCreate: () -> Unit = {}
+    var failRecoveryAt: E.Slot? = null
     var effects = 0
     var localRelease = 0
     var onSourceConsume: () -> Unit = {}
@@ -140,6 +145,23 @@ internal class LegacyGuidanceFakeFixture(
 
     inner class FakePort : I.OriginalAPort {
         override fun isOnOriginalLane() = onLane
+        override fun readInstalledDelegateForRecovery(originalGuidance: Any,
+            slot: E.Slot): I.InstalledDelegateRecoveryRead {
+            if (!onLane || originalGuidance !== guidance) return I.InstalledDelegateRecoveryRead.Failed
+            recoveryReads++
+            onRecoveryRead(slot)
+            if (failRecoveryAt == slot) return I.InstalledDelegateRecoveryRead.Failed
+            return I.InstalledDelegateRecoveryRead.Value(slots.values[slot.ordinal])
+        }
+        override fun makeExactRecoveredCleanupPort(originalGuidance: Any, candidate: Any,
+            exactBinding: LegacyGuidanceFirstStartAssociation.Binding,
+            exactProxyKey: I.ProxyKey): S.SlotPort? {
+            recoveryPortCreates++
+            onRecoveryPortCreate()
+            return if (onLane && originalGuidance === guidance &&
+                candidate === slots.physicalProxy && slots.binding === exactBinding &&
+                slots.proxyKey === exactProxyKey) slots else null
+        }
         override fun matchesLocal(host: Any, owner: ActiveGuidanceObservationState, view: Any, trip: Any,
                                   endpoint: I?, key: P.RawCaptureKey): Boolean {
             onLocalMatch()
@@ -213,6 +235,7 @@ internal class LegacyGuidanceFakeFixture(
 
     inner class FakeSlots : S.SlotPort {
         private val proxy = Any()
+        val physicalProxy: Any get() = proxy
         private var fixedBinding: LegacyGuidanceFirstStartAssociation.Binding? = null
         private var fixedKey: I.ProxyKey? = null
         fun fix(endpoint: I) {
@@ -252,6 +275,12 @@ internal class LegacyGuidanceFakeFixture(
 }
 
 class LegacyGuidanceHostIngressTest {
+    private fun denyAndSweep(endpoint: I): S.CleanupReport? {
+        val method = I::class.java.getDeclaredMethod("denyPreEntryAndCleanupRecoveredSlots")
+        method.isAccessible = true
+        return method.invoke(endpoint) as S.CleanupReport?
+    }
+
     private fun parkedOptions(endpoint: I): ActiveGuidanceRequestedRouteOptions? {
         val method = I::class.java.getDeclaredMethod("preEntryRequestedRouteOptions")
         method.isAccessible = true
@@ -706,4 +735,238 @@ class LegacyGuidanceHostIngressTest {
         assertFalse(e.weakIngress.detached.get())
     }
 
+
+    @Test fun recoveryUnanimousSixAndOwnedCleanupKeepCPrepared() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        val installed = f.slots.physicalProxy
+        assertTrue(f.slots.values.all { it === installed })
+        val report = requireNotNull(denyAndSweep(e))
+        assertEquals(6, f.recoveryReads)
+        assertEquals(1, f.recoveryPortCreates)
+        assertTrue(report.allClean)
+        assertEquals(6, report.outcomes.size)
+        assertTrue(f.slots.values.all { it == null })
+        assertTrue(e.weakIngress.detached.get())
+        assertTrue(e.weakIngress.binding.epoch.inspect().revoked)
+        assertEquals(C.Phase.PREPARED, f.realm.inspect().phase)
+        assertTrue(f.realm.inspect().preparationDisarmed)
+        assertFalse(f.realm.inspect().reuseConsumed)
+        assertNull(e.weakIngress.binding.epoch.noEntryCleanupReceipt())
+        assertFalse(f.realm.enter(f.prepared.attempt, e.weakIngress.binding.identity))
+    }
+
+    @Test fun recoveryNullAtEachPositionNeverUsesPrefixForCleanup() {
+        E.Slot.values().forEach { missing ->
+            val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+            f.slots.values[missing.ordinal] = null
+            assertNull(denyAndSweep(e))
+            assertEquals(missing.ordinal + 1, f.recoveryReads)
+            assertEquals(0, f.recoveryPortCreates)
+            assertEquals(0, f.slots.clears)
+            assertTrue(f.slots.values.withIndex().all { (index, value) ->
+                if (index == missing.ordinal) value == null else value === f.slots.physicalProxy
+            })
+            assertTrue(e.weakIngress.detached.get())
+            assertTrue(f.realm.inspect().cleanupFailed)
+            assertFalse(f.realm.inspect().reuseConsumed)
+        }
+    }
+
+    @Test fun recoveryForeignAtEachPositionNeverElectsMajority() {
+        E.Slot.values().forEach { changed ->
+            val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+            val foreign = f.slots.foreign(changed)
+            assertNull(denyAndSweep(e))
+            assertEquals(changed.ordinal + 1, f.recoveryReads)
+            assertEquals(0, f.recoveryPortCreates)
+            assertEquals(0, f.slots.clears)
+            assertSame(foreign, f.slots.values[changed.ordinal])
+            assertTrue(f.realm.inspect().cleanupFailed)
+        }
+    }
+
+    @Test fun recoveryTwoSameDomainPhysicalIdentitiesStillFails() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.slots.values[E.Slot.CITS.ordinal] = Any() // same fake domain, different reference
+        assertNull(denyAndSweep(e))
+        assertEquals(6, f.recoveryReads)
+        assertEquals(0, f.recoveryPortCreates)
+        assertEquals(0, f.slots.clears)
+        assertTrue(f.realm.inspect().cleanupFailed)
+    }
+
+    @Test fun recoveryGetterFailureAtEachPositionStopsWithoutPrefixCleanup() {
+        E.Slot.values().forEach { failed ->
+            val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+            f.failRecoveryAt = failed
+            assertNull(denyAndSweep(e))
+            assertEquals(failed.ordinal + 1, f.recoveryReads)
+            assertEquals(0, f.recoveryPortCreates)
+            assertEquals(0, f.slots.clears)
+            assertTrue(f.slots.values.all { it === f.slots.physicalProxy })
+            assertTrue(f.realm.inspect().cleanupFailed)
+        }
+    }
+
+    @Test fun recoveryCoreLossAfterGetterStopsNextGetterAndPreservesPrefix() {
+        val cases = listOf<(LegacyGuidanceFakeFixture) -> Unit>(
+            { f -> assertTrue(f.realm.disarm(f.prepared.attempt)) },
+            { f -> assertTrue(f.o.failPendingLaunch(f.claim.launchGeneration)) },
+            { f -> assertEquals(H.Result.Applied(Unit), f.process.markInactive(f.h) { }) },
+            { f -> assertNotNull(f.holder.admitInit()) },
+            { f -> assertEquals(LegacyViewAttachmentIdentity.RetireResult.RETIRED,
+                f.attachment.retireExact(f.token)) },
+            { f -> f.localMatch = false },
+            { f -> f.parent = false },
+        )
+        cases.forEach { loss ->
+            val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+            f.onRecoveryRead = { if (f.recoveryReads == 1) loss(f) }
+            assertNull(denyAndSweep(e))
+            assertEquals(1, f.recoveryReads)
+            assertEquals(0, f.recoveryPortCreates)
+            assertEquals(0, f.slots.clears)
+            assertTrue(f.slots.values.all { it === f.slots.physicalProxy })
+            assertFalse(f.realm.inspect().reuseConsumed)
+        }
+    }
+
+    @Test fun recoveryCallbackOwnedDetachStopsWithoutReacquisition() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.onRecoveryRead = {
+            if (f.recoveryReads == 1) e.weakIngress.guidanceGuideStarted(true, f.guidance)
+        }
+        assertNull(denyAndSweep(e))
+        assertEquals(1, f.recoveryReads)
+        assertEquals(0, f.recoveryPortCreates)
+        assertEquals(0, f.slots.clears)
+        assertTrue(e.weakIngress.detached.get())
+        assertNull(f.published)
+    }
+
+    @Test fun recoveryConsumedWinnerDuringGetterIsNeverDetachedByBoundary() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.onRecoveryRead = {
+            if (f.recoveryReads == 1)
+                assertTrue(f.realm.enter(f.prepared.attempt, e.weakIngress.binding.identity))
+        }
+        assertNull(denyAndSweep(e))
+        assertEquals(1, f.recoveryReads)
+        assertEquals(0, f.recoveryPortCreates)
+        assertEquals(0, f.slots.clears)
+        assertEquals(C.Phase.CONSUMED, f.realm.inspect().phase)
+        assertFalse(e.weakIngress.detached.get())
+        assertFalse(e.weakIngress.binding.epoch.inspect().revoked)
+        assertSame(e, f.published)
+    }
+
+    @Test fun recoveryEnterWinsAtFactoryBeforeDisarmKeepsWinner() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.onRecoveryPortCreate = {
+            assertTrue(f.realm.enter(f.prepared.attempt, e.weakIngress.binding.identity))
+        }
+        assertNull(denyAndSweep(e))
+        assertEquals(6, f.recoveryReads)
+        assertEquals(1, f.recoveryPortCreates)
+        assertEquals(C.Phase.CONSUMED, f.realm.inspect().phase)
+        assertFalse(e.weakIngress.detached.get())
+        assertFalse(e.weakIngress.binding.epoch.inspect().revoked)
+        assertEquals(0, f.slots.clears)
+        assertSame(e, f.published)
+    }
+
+    @Test fun recoveryDenialWinsBeforeLaterEnter() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertTrue(requireNotNull(denyAndSweep(e)).allClean)
+        assertFalse(f.realm.enter(f.prepared.attempt, e.weakIngress.binding.identity))
+        assertTrue(f.realm.inspect().preparationDisarmed)
+        assertFalse(f.realm.inspect().reuseConsumed)
+    }
+
+    @Test fun recoveryRejectsOffLaneWithoutOwnerMutationOrPhysicalRead() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.onLane = false
+        assertNull(denyAndSweep(e))
+        assertEquals(0, f.recoveryReads)
+        assertEquals(0, f.recoveryPortCreates)
+        assertEquals(0, f.slots.clears)
+        assertEquals(C.Phase.PREPARED, f.realm.inspect().phase)
+        assertFalse(f.realm.inspect().preparationDisarmed)
+        assertFalse(e.weakIngress.detached.get())
+    }
+
+    @Test fun recoveryRejectsInheritedObserverMonitorBeforeHOrSlots() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        val before = f.h.inspect()
+        synchronized(f.o) { assertNull(denyAndSweep(e)) }
+        assertEquals(before, f.h.inspect())
+        assertEquals(0, f.recoveryReads)
+        assertFalse(f.realm.inspect().preparationDisarmed)
+        assertFalse(e.weakIngress.detached.get())
+    }
+
+    @Test fun recoveryCannotReopenAlreadyLostCapsule() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        e.detach(I.DetachReason.EXPLICIT)
+        assertNull(denyAndSweep(e))
+        assertEquals(0, f.recoveryReads)
+        assertEquals(0, f.recoveryPortCreates)
+        assertEquals(0, f.slots.clears)
+        assertTrue(f.slots.values.all { it === f.slots.physicalProxy })
+    }
+
+    @Test fun recoveryPreservesForeignReplacementDuringCleanupAndLatchesDebt() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        var foreign: Any? = null
+        f.slots.onRead = { slot ->
+            if (slot == E.Slot.ROUTE && f.slots.cleanupReads[slot.ordinal] == 1)
+                foreign = f.slots.foreign(slot)
+        }
+        val report = requireNotNull(denyAndSweep(e))
+        assertFalse(report.allClean)
+        assertEquals(6, report.outcomes.size)
+        assertSame(foreign, f.slots.values[E.Slot.ROUTE.ordinal])
+        assertEquals(0, f.slots.clearsBySlot[E.Slot.ROUTE.ordinal])
+        assertTrue(f.slots.values.filterIndexed { index, _ -> index != E.Slot.ROUTE.ordinal }
+            .all { it == null })
+        assertTrue(f.realm.inspect().cleanupFailed)
+    }
+
+    @Test fun recoveryCleanupGetterThrowSweepsOtherSlotsAndKeepsDebt() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.slots.onRead = { slot ->
+            if (slot == E.Slot.LOCATION && f.slots.cleanupReads[slot.ordinal] == 1)
+                throw IllegalStateException("cleanup getter")
+        }
+        val report = requireNotNull(denyAndSweep(e))
+        assertFalse(report.allClean)
+        assertEquals(6, report.outcomes.size)
+        assertSame(f.slots.physicalProxy, f.slots.values[E.Slot.LOCATION.ordinal])
+        assertNull(f.slots.values[E.Slot.STATE.ordinal])
+        assertNull(f.slots.values[E.Slot.CITS.ordinal])
+        assertTrue(f.realm.inspect().cleanupFailed)
+    }
+
+    @Test fun recoveryCleanupClearThrowSweepsOtherSlotsAndKeepsDebt() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.slots.onClear = { slot ->
+            if (slot == E.Slot.SAFETY) throw IllegalStateException("cleanup clear")
+        }
+        val report = requireNotNull(denyAndSweep(e))
+        assertFalse(report.allClean)
+        assertEquals(6, report.outcomes.size)
+        assertSame(f.slots.physicalProxy, f.slots.values[E.Slot.SAFETY.ordinal])
+        assertNull(f.slots.values[E.Slot.CITS.ordinal])
+        assertEquals(C.Phase.PREPARED, f.realm.inspect().phase)
+        assertTrue(f.realm.inspect().cleanupFailed)
+    }
+
+    @Test fun recoveryOwnsNoDurableProxyOrGuidanceCache() {
+        val fields = I::class.java.declaredFields.map { it.type.name }
+        assertTrue(fields.none { it.contains("KNGuidance") ||
+            it.contains("LegacyGuidanceDelegateProxy") ||
+            it.contains("LegacyGuidanceSdkSlotPort") })
+        assertTrue(I.WeakIngress::class.java.declaredFields.none {
+            it.type.name.contains("LegacyGuidanceDelegateProxy") })
+    }
 }

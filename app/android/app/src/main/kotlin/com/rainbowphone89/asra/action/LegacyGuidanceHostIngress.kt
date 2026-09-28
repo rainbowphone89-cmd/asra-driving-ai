@@ -25,9 +25,20 @@ internal class LegacyGuidanceHostIngress private constructor(
         companion object { internal fun issue(binding: LegacyGuidanceFirstStartAssociation.Binding) = ProxyKey(binding) }
     }
 
+    /** A physical getter may successfully return null; failure grants no slot evidence. */
+    sealed class InstalledDelegateRecoveryRead private constructor() {
+        class Value(val value: Any?) : InstalledDelegateRecoveryRead()
+        object Failed : InstalledDelegateRecoveryRead()
+    }
+
     /** Only original-A field operations and explicitly named, synchronous effects. */
     interface OriginalAPort {
         fun isOnOriginalLane(): Boolean
+        fun readInstalledDelegateForRecovery(originalGuidance: Any,
+            slot: LegacyGuidanceDelegateEpoch.Slot): InstalledDelegateRecoveryRead
+        fun makeExactRecoveredCleanupPort(originalGuidance: Any, candidate: Any,
+            exactBinding: LegacyGuidanceFirstStartAssociation.Binding,
+            exactProxyKey: ProxyKey): LegacyGuidanceDelegateSlots.SlotPort?
         fun matchesLocal(host: Any, owner: ActiveGuidanceObservationState, view: Any, trip: Any,
                          endpoint: LegacyGuidanceHostIngress?, key: LegacyGuidancePreparedEvidence.RawCaptureKey): Boolean
         fun launchProducerCurrent(key: LegacyGuidancePreparedEvidence.RawCaptureKey,
@@ -278,6 +289,63 @@ internal class LegacyGuidanceHostIngress private constructor(
         if (!preEntryPendingCurrent(c) || !preEntryCoreCurrent(c)) return null
         // The final local port seam can itself reenter O; close it with a final exact H→O read.
         return if (preEntryPendingCurrent(c)) options else null
+    }
+
+    /** Exact parked observation for a physical recovery seam; no options copy or receipt. */
+    private fun preEntryRecoveryFresh(c: RawCapsule): Boolean {
+        if (!preEntryCoreCurrent(c) || !preEntryPendingCurrent(c) ||
+            !preEntryCoreCurrent(c)) return false
+        val parent = try { c.port.parentMatches(c.view) } catch (_: Exception) { false }
+        return parent && preEntryCoreCurrent(c) && preEntryPendingCurrent(c) &&
+            preEntryCoreCurrent(c) && preEntryPendingCurrent(c)
+    }
+
+    /** Returns only an invocation-local cleanup port assembled from actual six physical values. */
+    private fun recoverExactInstalledCleanupPort(c: RawCapsule):
+        LegacyGuidanceDelegateSlots.SlotPort? {
+        var candidate: Any? = null
+        for (slot in LegacyGuidanceDelegateEpoch.Slot.values()) {
+            if (!preEntryRecoveryFresh(c)) return null
+            val read = try { c.port.readInstalledDelegateForRecovery(c.guidance, slot) }
+                catch (_: Exception) { InstalledDelegateRecoveryRead.Failed }
+            if (!preEntryRecoveryFresh(c)) return null
+            val value = (read as? InstalledDelegateRecoveryRead.Value)?.value ?: return null
+            if (candidate == null) candidate = value
+            else if (value !== candidate) return null
+        }
+        val same = candidate ?: return null
+        if (!preEntryRecoveryFresh(c)) return null
+        val b = evidence.binding
+        val port = try { c.port.makeExactRecoveredCleanupPort(c.guidance, same, b,
+            weakIngress.proxyKey) } catch (_: Exception) { null }
+        if (!preEntryRecoveryFresh(c) || port == null ||
+            port.binding !== b || port.proxyKey !== weakIngress.proxyKey ||
+            port.proxyKey.binding !== b ||
+            !(try { port.matchesOriginal(c.guidance) } catch (_: Exception) { false })) return null
+        return if (preEntryRecoveryFresh(c)) port else null
+    }
+
+    /**
+     * Dormant same-stack no-entry owner. A null report means no complete sweep was proven.
+     * No production caller until the later entry boundary is reviewed.
+     */
+    private fun denyPreEntryAndCleanupRecoveredSlots():
+        LegacyGuidanceDelegateSlots.CleanupReport? {
+        val c = capsule.get() ?: return null
+        if (Thread.holdsLock(c.owner) ||
+            !(try { c.port.isOnOriginalLane() } catch (_: Exception) { false })) return null
+        val b = evidence.binding
+        val recovered = recoverExactInstalledCleanupPort(c)
+        if (!b.ownership.disarm(b.attempt)) return null
+        // No SDK/port seam between the exact no-entry linearization and detachment.
+        detach(DetachReason.PRE_ENTRY_FAILURE)
+        if (recovered == null || !b.epoch.inspect().revoked) {
+            b.ownership.cleanupFailed(b.attempt)
+            return null
+        }
+        val report = LegacyGuidanceDelegateSlots.cleanup(b, recovered)
+        if (!report.allClean) b.ownership.cleanupFailed(b.attempt)
+        return report
     }
 
     private fun full(c: RawCapsule, phase: Phase,

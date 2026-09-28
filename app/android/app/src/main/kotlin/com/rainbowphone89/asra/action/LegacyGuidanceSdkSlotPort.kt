@@ -66,3 +66,38 @@ internal class LegacyGuidanceSdkSlotPort(
         }
     }
 }
+
+/** Named synchronous physical recovery operations; no proxy or guidance is retained. */
+internal object LegacyGuidanceSdkRecovery {
+    private fun mainLane(): Boolean = try {
+        val main = Looper.getMainLooper()
+        main != null && Looper.myLooper() === main
+    } catch (_: Exception) { false }
+
+    fun read(originalGuidance: Any, slot: LegacyGuidanceDelegateEpoch.Slot):
+        LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead = try {
+        if (!mainLane() || originalGuidance !is KNGuidance)
+            LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Failed
+        else {
+            val value: Any? = when (slot) {
+                LegacyGuidanceDelegateEpoch.Slot.STATE -> originalGuidance.guideStateDelegate
+                LegacyGuidanceDelegateEpoch.Slot.LOCATION -> originalGuidance.locationGuideDelegate
+                LegacyGuidanceDelegateEpoch.Slot.ROUTE -> originalGuidance.routeGuideDelegate
+                LegacyGuidanceDelegateEpoch.Slot.SAFETY -> originalGuidance.safetyGuideDelegate
+                LegacyGuidanceDelegateEpoch.Slot.VOICE -> originalGuidance.voiceGuideDelegate
+                LegacyGuidanceDelegateEpoch.Slot.CITS -> originalGuidance.citsGuideDelegate
+            }
+            LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Value(value)
+        }
+    } catch (_: Exception) { LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Failed }
+
+    fun makePort(originalGuidance: Any, candidate: Any,
+        binding: LegacyGuidanceFirstStartAssociation.Binding,
+        key: LegacyGuidanceHostIngress.ProxyKey): LegacyGuidanceDelegateSlots.SlotPort? = try {
+        if (!mainLane() || originalGuidance !is KNGuidance ||
+            candidate !is LegacyGuidanceDelegateProxy || candidate.detached ||
+            candidate.binding !== binding || candidate.proxyKey !== key ||
+            candidate.proxyKey.binding !== binding) null
+        else LegacyGuidanceSdkSlotPort(originalGuidance, candidate)
+    } catch (_: Exception) { null }
+}

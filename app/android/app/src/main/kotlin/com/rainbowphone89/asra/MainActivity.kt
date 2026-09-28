@@ -66,6 +66,7 @@ import com.rainbowphone89.asra.action.LegacyGuidanceDelegateEpoch
 import com.rainbowphone89.asra.action.LegacyGuidanceDelegateProxy
 import com.rainbowphone89.asra.action.LegacyGuidanceDelegateSlots
 import com.rainbowphone89.asra.action.LegacyGuidanceSdkSlotPort
+import com.rainbowphone89.asra.action.LegacyGuidanceSdkRecovery
 import com.rainbowphone89.asra.action.LegacyGuidanceFirstStartAssociation
 import com.rainbowphone89.asra.action.LegacyGuidanceOwnership
 import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
@@ -4837,6 +4838,16 @@ class MainActivity : AppCompatActivity(),
             val main = Looper.getMainLooper()
             main != null && Looper.myLooper() === main
         } catch (_: Exception) { false }
+
+        override fun readInstalledDelegateForRecovery(originalGuidance: Any,
+            slot: LegacyGuidanceDelegateEpoch.Slot) =
+            LegacyGuidanceSdkRecovery.read(originalGuidance, slot)
+
+        override fun makeExactRecoveredCleanupPort(originalGuidance: Any, candidate: Any,
+            exactBinding: LegacyGuidanceFirstStartAssociation.Binding,
+            exactProxyKey: LegacyGuidanceHostIngress.ProxyKey):
+            LegacyGuidanceDelegateSlots.SlotPort? =
+            LegacyGuidanceSdkRecovery.makePort(originalGuidance, candidate, exactBinding, exactProxyKey)
 
         override fun matchesLocal(host: Any, owner: ActiveGuidanceObservationState,
                                   view: Any, trip: Any, endpoint: LegacyGuidanceHostIngress?,

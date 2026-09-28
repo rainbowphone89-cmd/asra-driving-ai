@@ -142,4 +142,105 @@ class LegacyGuidanceSdkSlotPortTest {
         assertEquals(6, LegacyGuidanceDelegateSlots.cleanup(e.weakIngress.binding, p).outcomes.size)
         assertFalse(f.realm.inspect().reuseConsumed)
     }
+
+    @Test fun recoveryReadsSixRealTypedFieldsAndBuildsExactPort() {
+        val (_, g, e) = fixture()
+        val proxy = LegacyGuidanceDelegateProxy(e.weakIngress)
+        val installed = LegacyGuidanceSdkSlotPort(g, proxy)
+        val slots = LegacyGuidanceDelegateEpoch.Slot.values()
+        slots.forEach { installed.setOwn(it) }
+        slots.forEach { slot ->
+            val read = LegacyGuidanceSdkRecovery.read(g, slot)
+            assertTrue(read is LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Value)
+            assertSame(proxy,
+                (read as LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Value).value)
+        }
+        val recovered = requireNotNull(LegacyGuidanceSdkRecovery.makePort(g, proxy,
+            e.weakIngress.binding, e.weakIngress.proxyKey))
+        assertSame(e.weakIngress.binding, recovered.binding)
+        assertSame(e.weakIngress.proxyKey, recovered.proxyKey)
+        assertTrue(recovered.matchesOriginal(g))
+        slots.forEach { assertEquals(LegacyGuidanceDelegateEpoch.Readback.EXACT_OWN,
+            recovered.read(it)) }
+    }
+
+    @Test fun recoveryDistinguishesPhysicalNullFromGetterFailure() {
+        val (_, g, _) = fixture()
+        val state = LegacyGuidanceDelegateEpoch.Slot.STATE
+        val value = LegacyGuidanceSdkRecovery.read(g, state)
+        assertTrue(value is LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Value)
+        assertNull((value as LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Value).value)
+        Mockito.`when`(g.guideStateDelegate).thenThrow(IllegalStateException("getter"))
+        assertSame(LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Failed,
+            LegacyGuidanceSdkRecovery.read(g, state))
+    }
+
+    @Test fun recoveryOffLaneReadsZeroSdkAndCannotCreatePort() {
+        val (_, g, e) = fixture()
+        val proxy = LegacyGuidanceDelegateProxy(e.weakIngress)
+        Mockito.clearInvocations(g)
+        val result = AtomicReference<Pair<Any?, Any?>>()
+        val worker = Thread {
+            result.set(LegacyGuidanceSdkRecovery.read(g,
+                LegacyGuidanceDelegateEpoch.Slot.STATE) to
+                LegacyGuidanceSdkRecovery.makePort(g, proxy,
+                    e.weakIngress.binding, e.weakIngress.proxyKey))
+        }
+        worker.start(); worker.join(10_000)
+        assertFalse(worker.isAlive)
+        assertSame(LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Failed,
+            result.get().first)
+        assertNull(result.get().second)
+        Mockito.verifyNoInteractions(g)
+    }
+
+    @Test fun recoveryFactoryRejectsWrongTypesBindingKeyAndDetachedProxy() {
+        val (_, g, e) = fixture()
+        val (_, _, other) = fixture()
+        val proxy = LegacyGuidanceDelegateProxy(e.weakIngress)
+        val b = e.weakIngress.binding
+        val k = e.weakIngress.proxyKey
+        assertNull(LegacyGuidanceSdkRecovery.makePort(Any(), proxy, b, k))
+        assertNull(LegacyGuidanceSdkRecovery.makePort(g, Any(), b, k))
+        assertNull(LegacyGuidanceSdkRecovery.makePort(g, proxy, other.weakIngress.binding, k))
+        assertNull(LegacyGuidanceSdkRecovery.makePort(g, proxy, b, other.weakIngress.proxyKey))
+        assertNotNull(LegacyGuidanceSdkRecovery.makePort(g, proxy, b, k))
+        e.detach(LegacyGuidanceHostIngress.DetachReason.EXPLICIT)
+        assertNull(LegacyGuidanceSdkRecovery.makePort(g, proxy, b, k))
+    }
+
+    @Test fun recoveryCannotHistoricallySeparateSixSameIngressReplacementProxy() {
+        val (_, g, e) = fixture()
+        val p1 = LegacyGuidanceDelegateProxy(e.weakIngress)
+        val p2 = LegacyGuidanceDelegateProxy(e.weakIngress)
+        assertNotSame(p1, p2)
+        val installed = LegacyGuidanceSdkSlotPort(g, p1)
+        LegacyGuidanceDelegateEpoch.Slot.values().forEach { installed.setOwn(it) }
+        val replacement = LegacyGuidanceSdkSlotPort(g, p2)
+        LegacyGuidanceDelegateEpoch.Slot.values().forEach { replacement.setOwn(it) }
+        LegacyGuidanceDelegateEpoch.Slot.values().forEach {
+            val read = LegacyGuidanceSdkRecovery.read(g, it)
+                as LegacyGuidanceHostIngress.InstalledDelegateRecoveryRead.Value
+            assertSame(p2, read.value)
+        }
+        assertNotNull(LegacyGuidanceSdkRecovery.makePort(g, p2,
+            e.weakIngress.binding, e.weakIngress.proxyKey))
+        // This adversarial replacement is outside the sole production constructor path.
+    }
+
+    @Test fun recoveryRealPortCannotReinstallAfterDetachButCanClearOwn() {
+        val (_, g, e) = fixture()
+        val proxy = LegacyGuidanceDelegateProxy(e.weakIngress)
+        val port = LegacyGuidanceSdkSlotPort(g, proxy)
+        port.setOwn(LegacyGuidanceDelegateEpoch.Slot.STATE)
+        val recovered = requireNotNull(LegacyGuidanceSdkRecovery.makePort(g, proxy,
+            e.weakIngress.binding, e.weakIngress.proxyKey))
+        e.detach(LegacyGuidanceHostIngress.DetachReason.EXPLICIT)
+        try {
+            recovered.setOwn(LegacyGuidanceDelegateEpoch.Slot.LOCATION)
+            fail("reinstalled")
+        } catch (_: IllegalStateException) { }
+        recovered.clearOwn(LegacyGuidanceDelegateEpoch.Slot.STATE)
+        assertNull(g.guideStateDelegate)
+    }
 }
