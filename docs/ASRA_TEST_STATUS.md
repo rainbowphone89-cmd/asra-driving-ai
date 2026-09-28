@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-251 independent recovery / cleanup custody audit — 2026-09-28
+
+**Verdict A bounded; residual D250 blocker NO; exact installed-proxy recovery / six-slot cleanup custody prerequisite CLOSED bounded.** [D251 independent audit](PHASE_5_G6_D251_POST_D250_EXACT_INSTALLED_PROXY_RECOVERY_SIX_SLOT_CLEANUP_CUSTODY_INDEPENDENT_AUDIT.md) independently verifies final implementation `047dd74895133824e51893c5169665adddfba612` against D249. Exactly five implementation files; initial `238b00a` failure corrected by one test-only +1/-1 expectation change, production unchanged. Host old34/SDK old6 bodies exact preserved; new17/6; final51/12 plus unchanged Proxy4/Slots19 =86 source @Test.
+
+Unanimous six physical identities, exact binding/key/original G, real main lane and per-getter D247 brackets precede invocation-local custody. Exact C.disarm(true) owns no-entry; CONSUMED winner preserved. detach=false is safe only with already-won disarm, authenticated local port and exact E.revoked; absent revoke, cleanup0/debt. HOST/LINEAGE/VIEW/CLAIM detach alone need not revoke. Existing own-only cleanup remains unchanged; allClean is physical sweep only, C PREPARED/disarmed, no FREE/root receipt. No durable recovery state, new proxy, raw guidance export or production orchestrator caller. Full same-ingress p2 historical limit and non-CAS writer assumptions remain explicit.
+
+**SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD PASS bounded; overall workflow FAILURE due artifact storage quota.** Independently retrieved final exact-head run36433923385/job108966832359 attempt1: checkout exact, model479/479/fail0, Android Kotlin/unit/build PASS, upload quota FAIL. D251 source/test/Gradle edits0; executions/reruns0. Test-specific coverage limits are in the audit; 86 is not a CI class count.
+
+R1–R5 CLOSED bounded; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; version0.5.21/code50 unchanged. Legacy direct writers/writer mediation OPEN. G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. No C.enter/INIT/NEW/FIRST implementation or activation.
+
+Exactly one NEXT EXACT TASK: **ARMED/PREPARED ENDPOINT / EXACT C.ENTER + VENDOR INIT/NEW ENTRY / SYNCHRONOUS FIRST-START INTEGRATION PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY**. Includes D241's remaining INIT/NEW semantics, exact options/canonical enum, immediate vendor expression, synchronous FIRST and no rollback; NEW deferred view-state gate remains explicit. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-250 dormant exact installed-proxy recovery implementation — 2026-09-28
 
 **SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD PASS bounded; overall workflow FAILURE due artifact storage quota.** [D250 provenance](PHASE_5_G6_D250_DORMANT_ARMED_PREPARED_ENDPOINT_EXACT_INSTALLED_PROXY_RECOVERY_SIX_SLOT_CLEANUP_CUSTODY_IMPLEMENTATION_PROVENANCE.md) pins final exact implementation `047dd74895133824e51893c5169665adddfba612`, run36433923385/job108966832359 attempt1: checkout exact, model479/479/fail0, Android full unit/Kotlin/debug PASS, artifact upload quota FAIL; no quota-only rerun. Initial implementation `238b00a42e9cea361e21667a8ea3cf20b74e0e4f` had one new test expectation failure; final test-only one-line correction establishes PASS.
