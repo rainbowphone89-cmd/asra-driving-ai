@@ -1,14 +1,19 @@
 package com.rainbowphone89.asra.action
 
 import android.widget.FrameLayout
+import com.kakaomobility.knsdk.KNSDK
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance
 import com.kakaomobility.knsdk.common.objects.KNError
 import com.kakaomobility.knsdk.trip.kntrip.KNTrip
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.MainActivity
 import org.junit.Assert.*
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.MockedStatic
 import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
 import java.lang.reflect.Proxy
@@ -16,6 +21,12 @@ import java.lang.reflect.Proxy
 /** Real dormant owner and Pco/S/P/H/L/V/O/C, with only SDK transport supplied by a fake. */
 @RunWith(RobolectricTestRunner::class)
 class OriginalRootLaunchCustodyTest {
+    private lateinit var guidanceSdk: MockedStatic<KNSDK>
+    @Before fun isolateGuidanceGetter() {
+        guidanceSdk = Mockito.mockStatic(KNSDK::class.java)
+    }
+    @After fun releaseGuidanceGetter() { guidanceSdk.close() }
+
     private fun field(x: Any, name: String) = x.javaClass.getDeclaredField(name).apply { isAccessible = true }
     private fun get(x: Any, name: String): Any? = field(x, name).get(x)
     private fun set(x: Any, name: String, value: Any?) { field(x, name).set(x, value) }
@@ -1167,6 +1178,183 @@ class OriginalRootLaunchCustodyTest {
         d.deliverArrival()
         assertEquals(2, reads[0])
         assertEquals(0, f.accepted())
+        assertTrue(f.retired())
+    }
+
+    /** The real accepted body is the only issuer; capture sees the elected RUNNING P. */
+    @Test fun acceptedBodyPublishesOnceThenDisposesBeforeScopeClose() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val oldCap = requireNotNull(get(owner, "capsule"))
+        val p = get(owner, "prepared") as LegacyGuidancePreparedEvidence
+        val guidance = mock(KNGuidance::class.java)
+        var pair: Any? = null
+        var scope: Any? = null
+        var getters = 0
+        var sawPublished = false
+        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+            getters++
+            assertEquals(LegacyGuidancePreparedEvidence.Phase.RUNNING, p.inspect().phase)
+            pair = requireNotNull(get(f.a, "originalPairSlot"))
+            scope = requireNotNull(get(f.a, "acceptedProducerSlot"))
+            assertSame(pair, get(scope!!, "pair"))
+            assertEquals(true, get(scope!!, "active"))
+            assertEquals(true, get(scope!!, "composing"))
+            assertSame(get(owner, "key"), get(pair!!, "key"))
+            assertSame(get(owner, "root"), get(pair!!, "root"))
+            assertSame(get(owner, "claim"), get(pair!!, "claim"))
+            assertEquals(get(owner, "mode"), get(pair!!, "mode"))
+            assertSame(f.w, (get(pair!!, "view") as java.lang.ref.WeakReference<*>).get())
+            assertSame(d.trip, (get(pair!!, "trip") as java.lang.ref.WeakReference<*>).get())
+            guidance
+        }
+        Mockito.reset(f.w)
+        Mockito.`when`(f.w.parent).thenAnswer {
+            if (get(f.a, "endpointPublicationSlot") != null) {
+                sawPublished = true
+                assertEquals(true, get(scope!!, "active"))
+                assertEquals(true, get(scope!!, "composing"))
+            }
+            f.canvas
+        }
+        d.deliverArrival()
+        assertEquals(1, f.accepted())
+        assertEquals(1, getters)
+        assertTrue(sawPublished)
+        assertEquals(LegacyGuidancePreparedEvidence.Phase.TRANSFERRED, p.inspect().phase)
+        assertEquals(true, get(pair!!, "publicationUsed"))
+        assertEquals(false, get(scope!!, "active"))
+        assertEquals(false, get(scope!!, "composing"))
+        assertEquals(true, get(owner, "rawConsumed"))
+        assertNull(get(owner, "capsule"))
+        for (name in listOf("activity", "observation", "view", "driver", "inputs", "trip"))
+            assertNull(get(oldCap, name))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "originalRootCustodySlot"))
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertNotEquals("NO_CLAIM", (get(owner, "hostCleanupResult") as? Enum<*>)?.name)
+        call(owner, "acceptedFinalBody") // no active visit, count cannot remint
+        assertEquals(1, f.accepted())
+        assertEquals(1, getters)
+        assertNull(get(f.a, "originalPairSlot"))
+    }
+
+    @Test fun occupiedPairScopeOrEndpointNeverReplacesForeignSlot() {
+        for (slot in listOf("originalPairSlot", "acceptedProducerSlot", "endpointPublicationSlot")) {
+            val d = FakeDriver().apply { finalAuto = false }
+            val f = Fixture(d); val owner = f.create(); f.start()
+            val foreign: Any = when (slot) {
+                "endpointPublicationSlot" -> mock(LegacyGuidanceHostIngress::class.java)
+                else -> {
+                    val pair = make("OriginalPair", get(owner, "key"), get(owner, "root"),
+                        get(owner, "claim"), get(owner, "mode"),
+                        java.lang.ref.WeakReference(f.w), java.lang.ref.WeakReference(d.trip))
+                    if (slot == "originalPairSlot") pair else make("AcceptedLaunchScope", pair)
+                }
+            }
+            set(f.a, slot, foreign)
+            d.deliverArrival()
+            assertEquals(1, f.accepted())
+            assertSame(foreign, get(f.a, slot))
+            assertNull(get(owner, "capsule"))
+            guidanceSdk.verifyNoInteractions()
+        }
+    }
+
+    @Test fun preclaimedPRefusesWithoutGuidanceOrPairRetry() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val p = get(owner, "prepared") as LegacyGuidancePreparedEvidence
+        assertTrue(p.claimAssembly() is LegacyGuidancePreparedEvidence.ClaimResult.Claimed)
+        d.deliverArrival()
+        assertEquals(1, f.accepted())
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        guidanceSdk.verifyNoInteractions()
+    }
+
+    @Test fun missingOrThrowingGuidanceClosesExactNoEntryScope() {
+        for (throwing in listOf(false, true)) {
+            val d = FakeDriver().apply { finalAuto = false }
+            val f = Fixture(d); val owner = f.create(); f.start()
+            var reads = 0
+            guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+                reads++
+                if (throwing) throw IllegalStateException("controlled getter")
+                null
+            }
+            d.deliverArrival()
+            assertEquals(1, f.accepted())
+            assertEquals(1, reads)
+            assertEquals(LegacyGuidancePreparedEvidence.Phase.TERMINAL,
+                (get(owner, "prepared") as LegacyGuidancePreparedEvidence).inspect().phase)
+            assertNull(get(f.a, "originalPairSlot"))
+            assertNull(get(f.a, "acceptedProducerSlot"))
+            assertNull(get(f.a, "endpointPublicationSlot"))
+            assertTrue(f.c.inspect().preparationDisarmed)
+            guidanceSdk.reset()
+        }
+    }
+
+    @Test fun guidanceGetterReentryCannotReplaceFixedView() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val other = mock(KNNaviView::class.java)
+        var reads = 0
+        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+            reads++
+            assertEquals(LegacyGuidancePreparedEvidence.Phase.RUNNING,
+                (get(owner, "prepared") as LegacyGuidancePreparedEvidence).inspect().phase)
+            set(f.a, "naviView", other)
+            mock(KNGuidance::class.java)
+        }
+        d.deliverArrival()
+        assertEquals(1, f.accepted())
+        assertEquals(1, reads)
+        assertSame(other, get(f.a, "naviView"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertTrue(f.c.inspect().preparationDisarmed)
+    }
+
+    @Test fun transferredCapsuleNullStillRetiresExactHostDebtAndSlot() {
+        val f = Fixture(FakeDriver().apply { finalAuto = false })
+        val owner = f.create(); f.start()
+        val oldCap = requireNotNull(get(owner, "capsule"))
+        set(owner, "capsule", null)
+        set(owner, "rawConsumed", true)
+        oldCap.javaClass.getDeclaredMethod("clear").apply { isAccessible = true }.invoke(oldCap)
+        call(owner, "retire")
+        assertTrue(f.retired())
+        assertNull(get(f.a, "originalRootCustodySlot"))
+        assertNotNull(f.debt())
+        assertNotNull(get(owner, "hostCleanupResult"))
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertNull(get(owner, "capsule"))
+    }
+
+    @Test fun attachedFallbackRetireDetachesBeforeHostCleanup() {
+        val f = Fixture(FakeDriver().apply { finalAuto = false })
+        val owner = f.create(); f.start()
+        val endpoint = mock(LegacyGuidanceHostIngress::class.java)
+        val claim = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+        var pendingAtDetach = false
+        Mockito.`when`(endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE))
+            .thenAnswer {
+                pendingAtDetach = f.o.isCurrentPendingLaunch(claim.launchGeneration, f.driver.trip)
+                LegacyGuidanceHostIngress.DetachReport(true,
+                    LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+            }
+        set(owner, "composeEndpoint", endpoint)
+        set(f.a, "endpointPublicationSlot", endpoint)
+        call(owner, "retire")
+        assertTrue(pendingAtDetach)
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertNotNull(get(owner, "hostCleanupResult"))
         assertTrue(f.retired())
     }
 }

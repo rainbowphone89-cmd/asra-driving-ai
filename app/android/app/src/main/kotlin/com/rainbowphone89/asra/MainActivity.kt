@@ -483,6 +483,12 @@ class MainActivity : AppCompatActivity(),
         private var acceptedCount = 0
         private var finalHandlerCount = 0
         private var terminalTailSeen = false
+        // This is no-entry custody bookkeeping, never another P/C/epoch permission.
+        private var rawConsumed = false
+        private var assemblyAttempted = false
+        private var composeBinding: LegacyGuidanceFirstStartAssociation.Binding? = null
+        private var composeEndpoint: LegacyGuidanceHostIngress? = null
+        private var cleanupUnresolved = false
         private val hostCleanupOwnerStamp = Any()
         private var hostAcquisition = HostAcquisition.NOT_STARTED
         private var hostCleanupDebt: ExactHostCleanupDebt? = null
@@ -1064,24 +1070,227 @@ class MainActivity : AppCompatActivity(),
             return finalExactNoWidget(cap, p, k, c, b, e, a, o, w, trip, canvas)
         }
 
+        /** Local to the actual final visit; never stored on a driver, callback, or Activity. */
+        private class AcceptedContext(
+            val cap: CustodyRawCapsule,
+            val p: LegacyGuidancePreparedEvidence,
+            val key: LegacyGuidancePreparedEvidence.RawCaptureKey,
+            val claim: LegacyHostGeneration.LaunchClaim,
+            val binding: LegacyGuidancePreparedEvidence.ClaimBinding,
+            val early: LegacyGuidancePreparedEvidence.EarlyEvidence,
+            val a: MainActivity,
+            val o: ActiveGuidanceObservationState,
+            val w: KNNaviView,
+            val trip: com.kakaomobility.knsdk.trip.kntrip.KNTrip,
+            val canvas: FrameLayout,
+        )
+
+        private fun acceptedContext(): AcceptedContext? {
+            val cap = currentCap() ?: return null
+            val p = prepared ?: return null
+            val k = key ?: return null
+            val c = claim ?: return null
+            val b = binding ?: return null
+            val e = early ?: return null
+            val a = cap.activity ?: return null
+            val o = cap.observation ?: return null
+            val w = cap.view ?: return null
+            val trip = cap.trip ?: return null
+            if (!a::canvasHost.isInitialized) return null
+            return AcceptedContext(cap, p, k, c, b, e, a, o, w, trip, a.canvasHost)
+        }
+
+        private fun acceptedNoWidget(x: AcceptedContext, pair: OriginalPair,
+                                     scope: AcceptedLaunchScope): Boolean =
+            finalExactNoWidget(x.cap, x.p, x.key, x.claim, x.binding, x.early,
+                x.a, x.o, x.w, x.trip, x.canvas) &&
+                x.a.originalPairSlot === pair && x.a.acceptedProducerSlot === scope &&
+                scope.pair === pair && scope.active && scope.composing &&
+                pair.key === x.key && pair.root === root && pair.claim === x.claim &&
+                pair.mode == mode && pair.view.get() === x.w && pair.trip.get() === x.trip
+
+        /** Repeat exact H/O/L/V checks across every parent and guidance external seam. */
+        private fun acceptedSourceFresh(x: AcceptedContext, pair: OriginalPair,
+                                        scope: AcceptedLaunchScope,
+                                        physical: Boolean = true): Boolean {
+            fun core(): Boolean {
+                if (!acceptedNoWidget(x, pair, scope) || Thread.holdsLock(x.o)) return false
+                if (attachment.process.effectAtDelivery(attachment.generation, x.claim,
+                        root, x.a, x.o) != LegacyHostGeneration.Effect.CURRENT) return false
+                if (!acceptedNoWidget(x, pair, scope) || Thread.holdsLock(x.o)) return false
+                if (attachment.process.checkBoundTrip(attachment.generation, x.claim,
+                        root, x.a, x.o) { exact, number ->
+                        exact === x.o && x.o.isCurrentPendingLaunch(number, x.trip)
+                    } != LegacyHostGeneration.Result.Applied(true)) return false
+                return acceptedNoWidget(x, pair, scope)
+            }
+            if (!core()) return false
+            if (!physical) return true
+            if (x.w.parent !== x.canvas) return false
+            return core()
+        }
+
+        private fun acceptedSource(x: AcceptedContext, pair: OriginalPair,
+                                   scope: AcceptedLaunchScope,
+                                   elected: LegacyGuidancePreparedEvidence.AssemblyClaim):
+            LegacyGuidancePreparedEvidence.AssemblySource =
+            object : LegacyGuidancePreparedEvidence.AssemblySource {
+                private var expectedCapture: LegacyGuidancePreparedEvidence.PreparationView? = null
+                private var candidate: LegacyGuidancePreparedEvidence.FinalCandidate? = null
+                private var consumed = false
+
+                private fun expected(pv: LegacyGuidancePreparedEvidence.PreparationView,
+                                     bound: LegacyGuidancePreparedEvidence.ClaimBinding,
+                                     claim: LegacyGuidancePreparedEvidence.AssemblyClaim): Boolean =
+                    claim === elected && bound === x.binding && pv.claim === bound &&
+                        pv.ownership === ownership && pv.attempt === x.p.attempt &&
+                        pv.mode == mode && pv.rootMarker === x.p.rootMarker &&
+                        pv.lineageMarker === x.p.lineageMarker &&
+                        pv.hostMarker === x.p.hostMarker && pv.viewMarker === x.p.viewMarker &&
+                        pv.early === x.early && pv.rawCaptureKey === x.key &&
+                        x.p.assemblyStillCurrent(elected)
+
+                override fun capture(pv: LegacyGuidancePreparedEvidence.PreparationView,
+                                     bound: LegacyGuidancePreparedEvidence.ClaimBinding,
+                                     claim: LegacyGuidancePreparedEvidence.AssemblyClaim):
+                    LegacyGuidancePreparedEvidence.FinalCandidate? {
+                    if (expectedCapture != null || candidate != null || consumed ||
+                        !expected(pv, bound, claim) || !acceptedSourceFresh(x, pair, scope, physical = false))
+                        return null
+                    // The existing SDK source is selected exactly once, after P elected RUNNING.
+                    val guidance = KNSDK.sharedGuidance() ?: return null
+                    if (!acceptedSourceFresh(x, pair, scope) || !expected(pv, bound, claim))
+                        return null
+                    return LegacyGuidancePreparedEvidence.FinalCandidate(pv, mode, x.a, x.o,
+                        x.w, x.trip, guidance).also {
+                        expectedCapture = pv
+                        candidate = it
+                    }
+                }
+
+                override fun matches(value: LegacyGuidancePreparedEvidence.FinalCandidate): Boolean =
+                    !consumed && value === candidate &&
+                        value.preparation === expectedCapture &&
+                        expectedCapture?.let { expected(it, x.binding, elected) } == true &&
+                        value.mode == mode && value.originalHost === x.a &&
+                        value.originalOwner === x.o && value.rawView === x.w &&
+                        value.trip === x.trip && candidate?.guidance === value.guidance &&
+                        acceptedSourceFresh(x, pair, scope)
+
+                override fun consumeCapture(value: LegacyGuidancePreparedEvidence.FinalCandidate): Boolean {
+                    if (consumed || value !== candidate || value.preparation !== expectedCapture ||
+                        !acceptedSourceFresh(x, pair, scope)) return false
+                    val won = synchronized(lock) {
+                        if (retired || !finalVisiting || rawConsumed || capsule !== x.cap ||
+                            prepared !== x.p || key !== x.key || this@OriginalRootLaunchCustody.claim !== x.claim ||
+                            binding !== x.binding || early !== x.early ||
+                            x.a.originalPairSlot !== pair || x.a.acceptedProducerSlot !== scope ||
+                            !scope.active || !scope.composing ||
+                            x.cap.activity !== x.a || x.cap.observation !== x.o ||
+                            x.cap.view !== x.w || x.cap.trip !== x.trip) false
+                        else {
+                            rawConsumed = true
+                            capsule = null
+                            consumed = true
+                            true
+                        }
+                    }
+                    if (won) x.cap.clear() // Same-stack candidate is the sole bridge to HI.
+                    return won
+                }
+            }
+
+        /** Exact endpoint disposal precedes the original H/O no-entry debt. */
+        private fun disposeOwnEndpoint(endpoint: LegacyGuidanceHostIngress) {
+            val exact = synchronized(lock) { composeEndpoint === endpoint }
+            if (!exact) return
+            try {
+                val report = endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+                synchronized(lock) {
+                    if (report.detached) {
+                        if (composeEndpoint === endpoint) composeEndpoint = null
+                    } else cleanupUnresolved = true
+                }
+            } catch (failure: Throwable) {
+                synchronized(lock) { cleanupUnresolved = true }
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            } finally {
+                val a = activity.get()
+                if (a != null && a.onCustodyLane() && a.endpointPublicationSlot === endpoint)
+                    a.endpointPublicationSlot = null
+            }
+        }
+
         private fun acceptedFinalBody() {
-            synchronized(lock) {
-                if (!retired && finalVisiting && decision == RouteDecision.SUCCESS) acceptedCount++
+            val accepted = synchronized(lock) {
+                if (!retired && finalVisiting && decision == RouteDecision.SUCCESS) {
+                    acceptedCount++ // Diagnostic of the visit, independent of compose outcome.
+                    true
+                } else false
+            }
+            if (!accepted) return
+            val x = acceptedContext() ?: return
+            if (!onOriginalLane() || !finalExactNoWidget(x.cap, x.p, x.key, x.claim,
+                    x.binding, x.early, x.a, x.o, x.w, x.trip, x.canvas) ||
+                x.a.originalPairSlot != null || x.a.acceptedProducerSlot != null ||
+                x.a.endpointPublicationSlot != null) return
+
+            val pair = OriginalPair(x.key, root, x.claim, mode,
+                WeakReference(x.w), WeakReference(x.trip))
+            val scope = AcceptedLaunchScope(pair)
+            if (x.a.originalPairSlot != null || x.a.acceptedProducerSlot != null ||
+                x.a.endpointPublicationSlot != null) return
+            x.a.originalPairSlot = pair
+            try {
+                if (x.a.acceptedProducerSlot != null || x.a.endpointPublicationSlot != null) return
+                x.a.acceptedProducerSlot = scope
+                scope.active = true
+                val elected = (x.p.claimAssembly()
+                    as? LegacyGuidancePreparedEvidence.ClaimResult.Claimed)?.claim ?: return
+                synchronized(lock) { assemblyAttempted = true }
+                val source = acceptedSource(x, pair, scope, elected)
+                val port = LegacyGuidanceOriginalAPort(x.a, pair)
+                try {
+                    scope.composing = true
+                    when (val result = LegacyGuidanceHostIngress.compose(x.p, elected, source, port)) {
+                        LegacyGuidanceHostIngress.ComposeResult.Refused -> Unit
+                        LegacyGuidanceHostIngress.ComposeResult.FailedPreSeal -> Unit
+                        is LegacyGuidanceHostIngress.ComposeResult.SealedNeedsCleanup ->
+                            synchronized(lock) { composeBinding = result.binding }
+                        is LegacyGuidanceHostIngress.ComposeResult.Attached -> {
+                            synchronized(lock) {
+                                composeBinding = result.endpoint.weakIngress.binding
+                                composeEndpoint = result.endpoint
+                            }
+                            disposeOwnEndpoint(result.endpoint)
+                        }
+                    }
+                } finally { scope.composing = false }
+            } finally {
+                // No onward install owner exists in this dormant slice.
+                val endpoint = synchronized(lock) { composeEndpoint }
+                if (endpoint != null) disposeOwnEndpoint(endpoint)
+                scope.composing = false
+                scope.active = false
+                if (x.a.acceptedProducerSlot === scope) x.a.acceptedProducerSlot = null
+                if (x.a.originalPairSlot === pair) x.a.originalPairSlot = null
             }
         }
 
         fun retire() {
-            val detached: CustodyRawCapsule
+            val detached: CustodyRawCapsule?
             val p: LegacyGuidancePreparedEvidence?
             val gate: CustodyFinalArrivalGate?
+            val endpoint: LegacyGuidanceHostIngress?
             synchronized(lock) {
                 if (retired) return
                 retired = true
                 gate = finalGate
                 finalGate = null
-                detached = capsule ?: return
+                detached = capsule
                 capsule = null
                 p = prepared
+                endpoint = composeEndpoint
                 workerContinuation = null
                 val exactClaim = claim
                 if (exactClaim != null && hostCleanupDebt == null) {
@@ -1097,16 +1306,21 @@ class MainActivity : AppCompatActivity(),
                 routeCommand = null
                 finalCommand = null
             }
-            val a = detached.activity
+            val a = activity.get()
             try {
                 gate?.fail()
-                try { p?.retire() } catch (_: Throwable) { }
-                try { p?.let { ownership.disarm(it.attempt) } } catch (_: Throwable) { }
-                // A monitor-owning caller leaves exact H debt pending; no H entry occurs there.
+                if (endpoint != null) disposeOwnEndpoint(endpoint)
+                try { p?.retire() } catch (_: Throwable) { cleanupUnresolved = true }
+                try { p?.let { ownership.disarm(it.attempt) } }
+                catch (_: Throwable) { cleanupUnresolved = true }
+                // Raw consumption never cancels the exact original H/O debt.
                 drainExactHostCleanup()
                 if (a != null && a.onCustodyLane() && a.originalRootCustodySlot === this)
                     a.originalRootCustodySlot = null
-            } finally { detached.clear() }
+            } finally {
+                detached?.clear()
+                synchronized(lock) { composeEndpoint = null; composeBinding = null }
+            }
         }
 
         fun diagnostic(): List<Any> = synchronized(lock) {
