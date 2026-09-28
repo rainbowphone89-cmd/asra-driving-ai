@@ -1109,8 +1109,8 @@ class OriginalRootLaunchCustodyTest {
     }
 
     /** Count only delivery-stage parent reads; any third getter fails the test. */
-    private fun finalParentSeam(f: Fixture, atSecond: () -> Unit,
-                                allowedReads: Int = 2): IntArray {
+    private fun finalParentSeam(f: Fixture, allowedReads: Int = 2,
+                                atSecond: () -> Unit): IntArray {
         val reads = intArrayOf(0)
         Mockito.reset(f.w)
         Mockito.`when`(f.w.parent).thenAnswer {
@@ -1125,7 +1125,7 @@ class OriginalRootLaunchCustodyTest {
     @Test fun finalBaselineReadsParentOnlyTwiceAndAcceptsOnce() {
         val d = FakeDriver().apply { finalAuto = false }
         val f = Fixture(d); f.create(); f.start()
-        val reads = finalParentSeam(f, { }, allowedReads = 3)
+        val reads = finalParentSeam(f, allowedReads = 3) { }
         d.deliverArrival()
         // Two original final reads and one new accepted-source pre-read.
         assertEquals(3, reads[0])
