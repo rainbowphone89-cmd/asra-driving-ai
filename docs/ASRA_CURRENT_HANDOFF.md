@@ -1,5 +1,14 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-239 dormant Attached install/arm onward transfer, 2026-09-28
+
+**PASS bounded source/offline model/Android unit/Kotlin/debug.** [D239 provenance](PHASE_5_G6_D239_DORMANT_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_TRANSFER_IMPLEMENTATION_PROVENANCE.md) records private same-stack accepted-source captured guidance read1 → one WeakIngress proxy → invocation-local actual SDK SlotPort → separate install receipt/arm → immediate diagnostic/field-only one-way NO_ENTRY→ONWARD_ARMED_TRANSFERRED. Success locally retires old custody and closes scope while pair/endpoint/six proxy slots, C PREPARED unconsumed and H/O pending survive. Before marker the accepted invocation denies endpoint/C and sweeps all six exact slots using its local port, then performs D236 no-entry retirement. Pre-entry callback can detach/poison the interval. No C.enter/INIT/NEW/FREE/root settlement.
+
+Implementation `db708bf3ad05de54d30a89b1b537b6777ae6ad46`; only MainActivity.kt and owner test changed. Original 85 owner tests: 83 unchanged, two contract updates, six appended, final91. [run36387296412/job108815264480](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36387296412/job/108815264480) attempt1 exact SHA: model479/479, Android full unit/Kotlin/debug PASS; artifact quota FAIL, overall workflow FAILURE, no quota rerun. Earlier failed intermediate SHAs excluded. R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Product delegate install/arm/entry0.
+
+**Exactly one NEXT EXACT TASK: POST-D239 DORMANT ACCEPTED ATTACHED ENDPOINT / SAME-STACK SIX-SLOT INSTALL-ARM / ONWARD OWNERSHIP TRANSFER INDEPENDENT AUDIT ONLY.** Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-238 install/arm onward ownership design audit, 2026-09-28
 
 **Verdict A; smaller prerequisite blocker NO bounded.** [D238 design/evidence audit](PHASE_5_G6_D238_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_PREREQUISITE_DESIGN_AUDIT.md) freezes exact captured guidance (no reread) → one WeakIngress proxy → invocation-local SDK SlotPort → separate Slots.install/Installed(receipt) → Slots.arm → immediate exact evidence fence → one-way private cleanup disposition. Choose disposition-aware retire: successful transfer closes scope and custody producers/slot while preserving pair/endpoint, sealed unconsumed C and exact H/O pending state. P is already TRANSFERRED and need not be retained by the old owner. No new durable onward token or SlotPort/proxy field.

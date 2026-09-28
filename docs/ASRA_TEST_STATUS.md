@@ -1,5 +1,12 @@
 # ASRA TEST STATUS
 
+## D-239 accepted Attached install/arm owner integration — 2026-09-28
+
+**PASS bounded.** [D239 provenance](PHASE_5_G6_D239_DORMANT_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_TRANSFER_IMPLEMENTATION_PROVENANCE.md): owner @Test source count 85→91 (83 original bodies unchanged, two updated for onward success/Slots-first denied binding, six focused appended). Actual typed KNDriveGuidance six-property fixture tests one captured read, one proxy, one local SlotPort, install then arm, active/noncomposing scope, retained pair/endpoint/six slots/C/H, local-only retirement and duplicate/successor preservation. Refused foreign, actual post-write throw, arm reread foreign and pre-entry callback denial/sweep are deterministic; a post-arm marker veto is explicitly modeled with reflection, not claimed as a natural race. After-arm unexpected callback can poison C and leave inert physical proxy references. No C.enter/INIT/NEW/FREE.
+
+Final exact SHA `db708bf3ad05de54d30a89b1b537b6777ae6ad46`, [run36387296412/job108815264480](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36387296412/job/108815264480): model479/479, Android full unit/Kotlin/debug PASS; artifact upload quota FAIL/overall FAILURE. No quota-only rerun. R1–R5 CLOSED bounded. **NEXT EXACT TASK: POST-D239 DORMANT ACCEPTED ATTACHED ENDPOINT / SAME-STACK SIX-SLOT INSTALL-ARM / ONWARD OWNERSHIP TRANSFER INDEPENDENT AUDIT ONLY.** STOP.
+
+
 ## D-238 install/arm integration evidence design — 2026-09-28
 
 **Verdict A; smaller test/API prerequisite NO bounded.** [D238 audit](PHASE_5_G6_D238_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_PREREQUISITE_DESIGN_AUDIT.md) reuses Slots19, actual SDK SlotPort6, Proxy4 and HI14 source tests plus D236 owner integration15. Existing real-property adapter tests include exact one-proxy install/arm and write-then-throw cleanup; one similarly named in-memory test throws before its final fake write and is qualified. Concrete KNDriveGuidance owner integration can use fixture-local typed six-property backing answers through GuidanceFake, preserving read1. It has not yet been executed. Required new evidence is focused owner success transfer/local retirement, post-arm failure sweep, pre-entry callback poisoning and no-entry/duplicate/successor preservation.

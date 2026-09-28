@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-239 dormant six-slot install/arm onward ownership — 2026-09-28
+
+**PASS bounded implementation.** [D239 provenance](PHASE_5_G6_D239_DORMANT_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_TRANSFER_IMPLEMENTATION_PROVENANCE.md) implements one-way cleanup ownership after exact same-stack install/arm and immediate fence. Success closes accepted scope and old custody producers while preserving exact pair/endpoint, one six-slot proxy, sealed PREPARED unconsumed C and H/O pending. Before marker, including post-arm veto, local SlotPort performs bounded all-six cleanup under NO_ENTRY; denied/foreign/unknown state never becomes FREE. Exact pre-entry callbacks can detach and poison the retained interval. R1–R5 CLOSED bounded.
+
+Final `db708bf3ad05de54d30a89b1b537b6777ae6ad46`: [CI run36387296412/job108815264480](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36387296412/job/108815264480) model479/479, Android full unit/Kotlin/debug PASS; artifact quota FAIL and overall workflow FAILURE. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Product delegate install/arm/entry0, vendor INIT/NEW0, C FREE/root settlement0. **NEXT EXACT TASK: POST-D239 DORMANT ACCEPTED ATTACHED ENDPOINT / SAME-STACK SIX-SLOT INSTALL-ARM / ONWARD OWNERSHIP TRANSFER INDEPENDENT AUDIT ONLY.** STOP.
+
+
 ## D-238 install/arm onward ownership boundary — 2026-09-28
 
 **Verdict A; smaller prerequisite blocker NO bounded.** [D238 audit](PHASE_5_G6_D238_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_PREREQUISITE_DESIGN_AUDIT.md) separates Installed from armed, armed from entered, and cleanup ownership from permission. Keep exact pair/endpoint after one-way successful handoff, close lexical scope and locally retire old custody; preserve C sealed PREPARED/unconsumed and H/O pending. No new onward token or durable SlotPort. Before handoff, including post-arm evidence loss, exact slot sweep and D236 no-entry duties remain with the accepted invocation. Pre-entry exact callbacks can detach/poison C; no promise of indefinite armed survival or later cleanup recovery. Cleanup receipts/FREE are not inferred.
