@@ -1,5 +1,15 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-241 entry prerequisites, 2026-09-28
+
+**Verdict B for direct C.enter/vendor entry; smaller prerequisite YES; not a D239 defect.** [D241 design/evidence audit](PHASE_5_G6_D241_ARMED_ONWARD_ENDPOINT_EXACT_C_ENTER_VENDOR_ENTRY_FIRST_START_PREREQUISITE_DESIGN_AUDIT.md) finds exact armed candidate discovery possible, but HI has no armed/PREPARED freshness phase after scope closure and no supported later installed-proxy recovery. Original route options survive in O's private pending manifest, but no exact-pending snapshot API exists; old custody inputs are cleared. A new proxy is not the installed proxy.
+
+Pinned SDK1.12.8-hotfix02 AAR inspection proves canonical KNRoutePriority name reversal (enum, no toString override), so extra typed-enum custody is not inherently required; arbitrary strings remain invalid for future dispatch. NEW internally routes then later reads view-owned guidance/options; return is not START and mode alone does not prove initialized-view identity. Final non-native KNNaviView methods are Mockito-stubbable on current dependencies; no new vendor test seam is required by present evidence. No new execution.
+
+D240/D239 and R1–R5 CLOSED bounded preserved. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED. D241 source0/test0/Gradle0/test-build-run0/CI-rerun0/vendor0.
+
+**Exactly one NEXT EXACT TASK: DORMANT EXACT-PENDING REQUESTED ROUTE OPTIONS SNAPSHOT CORE + DETERMINISTIC TESTS ONLY.** Implement only the frozen internal O-local read-only PENDING + exact generation/trip identity query returning a copied requestedRouteOptions value, with deterministic tests. No H authority token, SDK decode, raw export, HI/entry/cleanup integration or C.enter/INIT/NEW. Full contract and17-case entry matrix are in D241. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-240 independent install/arm onward ownership audit, 2026-09-28
 
 **Verdict A; residual D239 source blocker NO bounded.** [D240 independent audit](PHASE_5_G6_D240_POST_D239_ACCEPTED_ATTACHED_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_INDEPENDENT_AUDIT.md) verifies exact two-file D239 delta, one captured guidance read → one proxy/local SDK SlotPort → install once/arm once → immediate epoch/C and field-only one-way cleanup marker → local custody retirement. Pair/endpoint/six proxy slots and PREPARED unconsumed C survive success; H retention is asserted, O pending retention source-proven. R1–R5 CLOSED bounded preserved.
