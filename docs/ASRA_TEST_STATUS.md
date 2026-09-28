@@ -1,5 +1,19 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-253 NEW deferred custody audit — 2026-09-29 KST
+
+**Verdict B; NEW remains BLOCKED; direct NEW blocker YES; smaller prerequisite YES.** [D253 audit](PHASE_5_G6_D253_EXACT_NEW_DESTINATION_INITIALIZED_VIEW_GUIDANCE_DEFERRED_OPTIONS_CUSTODY_PREREQUISITE_DESIGN_AUDIT.md) finds no authenticated initialized W→G receipt, no implemented exclusive same-W writer fence, and no supported exact deferred-continuation terminal receipt. INIT remains D252 READY bounded; combined implementation is not authorized and NEW is not silently dropped.
+
+Known legacy retarget sites are M4590 NEW and M4596 INIT; priority cycling supplies later arguments, both legacy avoid values are fixed0. Same-view priority replacement already demonstrates the authority race without assuming a new sharedGuidance identity. Current O checks, C once latch, pair/V, installed proxy and FIRST only gate app facts/effects; they cannot prevent an already-submitted SDK continuation using changed W state.
+
+Normal return, throw, START/history, route event, H/O bind, ended, cancel/release return, detach and timeout provide no proven exact release. Never-retarget-W is conditional containment only: initialization and SDK internal writer closure remain unproven, old-W fence must survive stale references, and abandonment is not native drain. INIT→NEW additionally cannot reuse a C realm already consumed by INIT.
+
+A narrow per-W logical owner/trusted writer adapter is conceptual only; no release-capable core is frozen. Exact pinned getter Kotlin access and complete SDK write/last-read paths remain UNPROVEN. One justified AAR fetch failed with Proxy CONNECT timeout; no new bytecode inspection succeeded. Official API reference does not settle getter/drain guarantees. Inherited D241 bytecode is explicitly distinguished from new evidence. Detailed 25-case matrix and mutable deferred-reader test strategy are recorded.
+
+Source/test/Gradle edits0; test/build/CI reruns/vendor0; C.enter/INIT/NEW implementation0; FIRST changes0; writer rollout0. D242/D245/D247/D250/D251 and R1–R5 remain CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; version0.5.21/code50 unchanged. Writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+Exactly one NEXT EXACT TASK: **PINNED KNNAVIVIEW NEW / EXACT INITIALIZATION AND DEFERRED READ-SET / WRITER-CLOSURE AND TERMINAL-FENCE EVIDENCE AUDIT ONLY**. Static pinned evidence only; resolve initialization/read-set writers/terminal rule or conservative non-reuse premises before selecting a core. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-252 mode-specific entry prerequisite audit — 2026-09-28
 
 **Verdict B; direct combined INIT/NEW implementation blocker YES; smaller prerequisite YES. INIT READY bounded for the supported exact null-configuration-argument recipe; NEW BLOCKED.** [D252 audit](PHASE_5_G6_D252_ARMED_PREPARED_ENDPOINT_EXACT_C_ENTER_VENDOR_INIT_NEW_SYNCHRONOUS_FIRST_START_PREREQUISITE_DESIGN_AUDIT.md) confirms NEW reads W guidance/options in a deferred SDK continuation. No exact initialized-view/deferred-state owner currently prevents legacy same-view retarget; momentary W.guidance===G, C once latch, V attachment and installed proxy do not close that premise. Do not silently drop NEW or start combined/INIT-only implementation.
