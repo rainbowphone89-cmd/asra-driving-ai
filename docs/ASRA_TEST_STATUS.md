@@ -1,5 +1,21 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-257 SDK writer-exclusion evidence — 2026-09-29 KST
+
+**Writer exclusion: C — NOT SUPPORTED on the examined pinned/public SDK surface. NEW remains BLOCKED; direct implementation blocker YES; smaller prerequisite YES. INIT remains D252 READY bounded.** [D257 audit](PHASE_5_G6_D257_EXACT_W_SDK_ROUTE_OPTION_ERROR_DIALOG_WRITER_EXCLUSION_CONTRACT_EVIDENCE_AUDIT.md) starts from `06b86616ad9639f6649d9027c33ec5cb902c3243`.
+
+Exact AAR bytes were freshly revalidated:31,732,161 bytes, SHA-256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f` MATCH; W/n2/e class hashes MATCH. D256 semantic findings were inherited, not broadly re-audited.
+
+W installs its internal bottom-menu delegate on attach. Another-route dispatch creates j2/s retaining W$g$a; its changed-option close callback writes same-W options before dismissal and reroutes. Error branches20011–20013→g,20414/20415→e,20413→c, generic fallback→o retain W listeners. Error button wrappers dismiss before invoking those writers. Old listeners are not revoked by a new NEW submission, and retry branches can create further n2/e work.
+
+Public useGuideCancel controls the cancel item; setCustomMenu appends items and does not replace defaults. Neither invalidates retained writers. Visibility/hide/raw View operations are presentation/input controls; internal/mangled delegate nulling is not a supported exclusion contract and attach reinstalls it. No supported all-error-dialog suppression/drain was established. Current ASRA construction sets useDarkMode=true and uses the relevant default SDK behavior. No exact issuance/lifetime contract can be honestly supplied.
+
+D256 callback multiplicity/no-later-invoke UNPROVEN, native/external closure OPEN/UNRESOLVED, terminal receipt NONE established, permanent never-retarget-W NOT SUPPORTED remain. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+Four docs-only changes; prior history preserved. Source/test/Gradle changes0; test/build/compile/CI/vendor executions0. Static inspection and official-document research only; no product workaround or implementation.
+
+Exactly one NEXT EXACT TASK: **EXACT ACTIVE-TRIP DESTINATION-CHANGE SUPPORTED-OPERATION ALTERNATIVE DESIGN / EVIDENCE ONLY**. Assess one bounded supported-operation alternative for the same destination-change intent under existing custody/shared-G/no-reuse constraints; no direct G.startWithTrip substitution, extra INIT or silent product-semantic change. No alternative approved here. Selected, NOT STARTED. STOP.
+
 ## Current authoritative handoff — D-256 pinned static bytecode evidence — 2026-09-29 KST
 
 **Verdict B; NEW remains BLOCKED; direct NEW implementation blocker YES; smaller prerequisite YES. INIT remains D252 READY bounded.** [D256 audit](PHASE_5_G6_D256_PINNED_KNNAVIVIEW_NEW_STATIC_BYTECODE_WRITER_CLOSURE_TERMINAL_FENCE_EVIDENCE_AUDIT.md) contains fresh exact-byte evidence from starting main `de984a5c586dbe9da926d2ea529a59a979928fc3`.
