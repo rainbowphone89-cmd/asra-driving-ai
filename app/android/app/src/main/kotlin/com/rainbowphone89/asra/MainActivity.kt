@@ -40,6 +40,7 @@ import com.kakaomobility.knsdk.common.objects.KNError
 import com.kakaomobility.knsdk.common.objects.KNPOI
 import com.kakaomobility.knsdk.map.knmaprenderer.objects.KNMapCameraUpdate
 import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance
+import com.kakaomobility.knsdk.guidance.knguidance.KNDriveGuidance
 import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_CitsGuideDelegate
 import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_GuideStateDelegate
 import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_LocationGuideDelegate
@@ -435,6 +436,14 @@ class MainActivity : AppCompatActivity(),
      * One immutable original root and one Pco-backed S. The only entry to the
      * accepted body is the handler of its own final S child.
      */
+    private interface AcceptedGuidanceAccess {
+        fun read(): KNDriveGuidance?
+    }
+
+    private object RealAcceptedGuidanceAccess : AcceptedGuidanceAccess {
+        override fun read(): KNDriveGuidance? = KNSDK.sharedGuidance()
+    }
+
     private class OriginalRootLaunchCustody private constructor(
         private val activity: WeakReference<MainActivity>,
         private val attachment: CustodyAttachmentRecord,
@@ -444,6 +453,7 @@ class MainActivity : AppCompatActivity(),
         private val root: AppWideFactoryAdmission.LegacyRoot,
         private val initial: AppWideFactoryAdmission.WorkStep,
         private val mode: LegacyGuidanceOwnership.Mode,
+        private val guidanceAccess: AcceptedGuidanceAccess,
         private var capsule: CustodyRawCapsule?,
     ) {
         private enum class RouteDecision { UNSET, SUCCESS, ERROR, EMPTY, STALE, INVALID, UNCERTAIN }
@@ -496,6 +506,7 @@ class MainActivity : AppCompatActivity(),
                 ownership: LegacyGuidanceOwnership, admission: AppWideFactoryAdmission,
                 driver: OriginalLaunchCustodyDriver, mode: LegacyGuidanceOwnership.Mode,
                 inputs: CustodyLaunchInputs,
+                guidanceAccess: AcceptedGuidanceAccess,
             ): OriginalRootLaunchCustody? {
                 if (!a.onCustodyLane() || a.originalRootCustodySlot != null ||
                     a.custodyAttachmentRecord !== record) return null
@@ -513,7 +524,7 @@ class MainActivity : AppCompatActivity(),
                     root, AppWideFactoryAdmission.StepStage.ORDINARY_WORKER) ?: return null
                 val settlement = LegacyTerminalSettlementAdapter(admission)
                 val owner = OriginalRootLaunchCustody(WeakReference(a), record, ownership,
-                    admission, settlement, root, initial, mode,
+                    admission, settlement, root, initial, mode, guidanceAccess,
                     CustodyRawCapsule(a, observation, view, driver, inputs.copyExact()))
                 a.originalRootCustodySlot = owner
                 try {
@@ -1121,7 +1132,8 @@ class MainActivity : AppCompatActivity(),
         inputs: CustodyLaunchInputs,
     ): OriginalRootLaunchCustody? {
         val record = custodyAttachmentRecord ?: return null
-        return OriginalRootLaunchCustody.create(this, record, ownership, admission, driver, mode, inputs)
+        return OriginalRootLaunchCustody.create(this, record, ownership, admission, driver, mode,
+            inputs, RealAcceptedGuidanceAccess)
     }
 
 

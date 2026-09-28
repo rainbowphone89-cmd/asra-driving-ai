@@ -2,6 +2,7 @@ package com.rainbowphone89.asra.action
 
 import android.widget.FrameLayout
 import com.kakaomobility.knsdk.common.objects.KNError
+import com.kakaomobility.knsdk.guidance.knguidance.KNDriveGuidance
 import com.kakaomobility.knsdk.trip.kntrip.KNTrip
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
@@ -12,6 +13,8 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
 import java.lang.reflect.Proxy
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Modifier
 
 /** Real dormant owner and Pco/S/P/H/L/V/O/C, with only SDK transport supplied by a fake. */
 @RunWith(RobolectricTestRunner::class)
@@ -29,6 +32,36 @@ class OriginalRootLaunchCustodyTest {
         return ctor.newInstance(*args)
     }
     private fun <T> mock(t: Class<T>): T = Mockito.mock(t)
+    private val accessType get() = type("AcceptedGuidanceAccess")
+    private val ownerType get() = type("OriginalRootLaunchCustody")
+    private fun boundaryRead(owner: Any): KNDriveGuidance? =
+        accessType.getDeclaredMethod("read").apply { isAccessible = true }
+            .invoke(requireNotNull(get(owner, "guidanceAccess"))) as KNDriveGuidance?
+
+    private class GuidanceFake(
+        var result: KNDriveGuidance? = null,
+        var failure: Throwable? = null,
+        var mutation: (() -> Unit)? = null,
+    ) {
+        var reads = 0
+            private set
+        fun proxy(access: Class<*>): Any = Proxy.newProxyInstance(access.classLoader,
+            arrayOf(access)) { self, method, args ->
+            when (method.name) {
+                "read" -> {
+                    require(args == null || args.isEmpty())
+                    reads++
+                    mutation?.invoke()
+                    failure?.let { throw it }
+                    result
+                }
+                "toString" -> "fixture-local accepted guidance access"
+                "hashCode" -> System.identityHashCode(self)
+                "equals" -> self === args?.singleOrNull()
+                else -> error("Unexpected access operation: ${method.name}")
+            }
+        }
+    }
     private fun <T : Any> value(t: T) = ActiveGuidanceRead.value(t)
 
     private inner class FakeDriver {
@@ -144,6 +177,19 @@ class OriginalRootLaunchCustodyTest {
                 LegacyGuidanceOwnership.Mode.INIT, inputs)
             owner = requireNotNull(result)
             return result
+        }
+        fun createWithGuidanceAccess(fake: Any): Any {
+            assertTrue(accessType.isInstance(fake))
+            val companion = ownerType.getDeclaredField("Companion").apply { isAccessible = true }.get(null)
+            val method = companion.javaClass.getDeclaredMethod("create",
+                MainActivity::class.java, type("CustodyAttachmentRecord"),
+                LegacyGuidanceOwnership::class.java, AppWideFactoryAdmission::class.java,
+                type("OriginalLaunchCustodyDriver"), LegacyGuidanceOwnership.Mode::class.java,
+                type("CustodyLaunchInputs"), accessType).apply { isAccessible = true }
+            owner = requireNotNull(method.invoke(companion, a,
+                requireNotNull(get(a, "custodyAttachmentRecord")), c, pco,
+                driver.instance, LegacyGuidanceOwnership.Mode.INIT, inputs, fake))
+            return requireNotNull(owner)
         }
         fun start() { call(requireNotNull(owner), "start") }
         fun state(): List<*> = call(requireNotNull(owner), "diagnostic") as List<*>
@@ -1169,4 +1215,134 @@ class OriginalRootLaunchCustodyTest {
         assertEquals(0, f.accepted())
         assertTrue(f.retired())
     }
+    @Test fun productionFactoryFixesRealAccessWithoutCallingGetter() {
+        val owner = Fixture().create()
+        val access = requireNotNull(get(owner, "guidanceAccess"))
+        assertSame(type("RealAcceptedGuidanceAccess").getDeclaredField("INSTANCE")
+            .apply { isAccessible = true }.get(null), access)
+    }
+
+    @Test fun outerFactoryKeepsExactFiveArgumentsAndHasNoSourceSelectionOverload() {
+        val methods = MainActivity::class.java.declaredMethods
+            .filter { it.name == "createDormantOriginalRootCustody" }
+        assertEquals(1, methods.size)
+        assertEquals(listOf(LegacyGuidanceOwnership::class.java,
+            AppWideFactoryAdmission::class.java, type("OriginalLaunchCustodyDriver"),
+            LegacyGuidanceOwnership.Mode::class.java, type("CustodyLaunchInputs")),
+            methods.single().parameterTypes.toList())
+    }
+
+    @Test fun coreCreateRequiresAccessAndStoresExactPrivateFake() {
+        val f = Fixture()
+        val fake = GuidanceFake()
+        val proxy = fake.proxy(accessType)
+        val owner = f.createWithGuidanceAccess(proxy)
+        assertSame(proxy, get(owner, "guidanceAccess"))
+        assertEquals(0, fake.reads)
+        val companion = ownerType.getDeclaredField("Companion").apply { isAccessible = true }.get(null)
+        val methods = companion.javaClass.declaredMethods.filter { it.name == "create" }
+        assertEquals(1, methods.size)
+        assertEquals(listOf(MainActivity::class.java, type("CustodyAttachmentRecord"),
+            LegacyGuidanceOwnership::class.java, AppWideFactoryAdmission::class.java,
+            type("OriginalLaunchCustodyDriver"), LegacyGuidanceOwnership.Mode::class.java,
+            type("CustodyLaunchInputs"), accessType), methods.single().parameterTypes.toList())
+    }
+
+    @Test fun exactConcreteGuidanceResultReturnsOnceByDeliberateFakeRead() {
+        val f = Fixture()
+        val exact = mock(KNDriveGuidance::class.java)
+        val fake = GuidanceFake(result = exact)
+        val owner = f.createWithGuidanceAccess(fake.proxy(accessType))
+        assertEquals(0, fake.reads)
+        assertSame(exact, boundaryRead(owner))
+        assertEquals(1, fake.reads)
+    }
+
+    @Test fun nullTransportResultReturnsOnce() {
+        val f = Fixture()
+        val fake = GuidanceFake()
+        val owner = f.createWithGuidanceAccess(fake.proxy(accessType))
+        assertEquals(0, fake.reads)
+        assertNull(boundaryRead(owner))
+        assertEquals(1, fake.reads)
+    }
+
+    @Test fun ordinaryTransportThrowPropagatesExactCause() {
+        val f = Fixture()
+        val exception = IllegalStateException("controlled accepted guidance")
+        val fake = GuidanceFake(failure = exception)
+        val owner = f.createWithGuidanceAccess(fake.proxy(accessType))
+        assertEquals(0, fake.reads)
+        val reflected = try {
+            boundaryRead(owner)
+            null
+        } catch (e: InvocationTargetException) { e }
+        assertNotNull(reflected)
+        assertSame(exception, reflected!!.cause)
+        assertEquals("controlled accepted guidance", reflected.cause!!.message)
+        assertEquals(1, fake.reads)
+    }
+
+    @Test fun createStartAndRetireDoNotReadBoundary() {
+        val f = Fixture()
+        val fake = GuidanceFake()
+        val owner = f.createWithGuidanceAccess(fake.proxy(accessType))
+        assertEquals(0, fake.reads)
+        f.start()
+        assertEquals(0, fake.reads)
+        call(owner, "retire")
+        assertEquals(0, fake.reads)
+    }
+
+    @Test fun fakeMutationIsSynchronousAndResultIdentitySurvives() {
+        val f = Fixture()
+        val exact = mock(KNDriveGuidance::class.java)
+        var witness = 0
+        val fake = GuidanceFake(result = exact, mutation = { witness++ })
+        val owner = f.createWithGuidanceAccess(fake.proxy(accessType))
+        assertEquals(0, witness)
+        assertEquals(0, fake.reads)
+        assertSame(exact, boundaryRead(owner))
+        assertEquals(1, witness)
+        assertEquals(1, fake.reads)
+    }
+
+    @Test fun accessDeclaresOnlyExactZeroArgumentConcreteRead() {
+        assertTrue(accessType.isInterface)
+        assertTrue(Modifier.isStatic(accessType.modifiers))
+        val operations = accessType.declaredMethods.filterNot { it.isSynthetic }
+        assertEquals(listOf("read"), operations.map { it.name })
+        assertEquals(0, operations.single().parameterCount)
+        assertSame(KNDriveGuidance::class.java, operations.single().returnType)
+    }
+
+    @Test fun realAccessAndOwnerHaveNoGuidanceResultOrMutableProviderField() {
+        val real = type("RealAcceptedGuidanceAccess")
+        assertEquals(listOf("INSTANCE"), real.declaredFields.filterNot { it.isSynthetic }
+            .map { it.name })
+        val field = ownerType.getDeclaredField("guidanceAccess")
+        assertTrue(Modifier.isPrivate(field.modifiers))
+        assertTrue(Modifier.isFinal(field.modifiers))
+        assertSame(accessType, field.type)
+        assertEquals(1, ownerType.declaredFields.count { it.type == accessType })
+        assertEquals(0, ownerType.declaredFields.count { it.type == KNDriveGuidance::class.java })
+        assertFalse(ownerType.declaredMethods.any {
+            it.name.startsWith("setGuidanceAccess") || it.name == "readGuidanceAccess"
+        })
+    }
+
+    @Test fun acceptedFinalRemainsDiagnosticAndNeverReadsFakeAccess() {
+        val f = Fixture()
+        val fake = GuidanceFake()
+        val owner = f.createWithGuidanceAccess(fake.proxy(accessType))
+        f.start()
+        assertEquals(1, f.accepted())
+        assertEquals(0, fake.reads)
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        call(owner, "retire")
+        assertEquals(0, fake.reads)
+    }
+
 }
