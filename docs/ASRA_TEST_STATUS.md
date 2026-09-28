@@ -1,5 +1,12 @@
 # ASRA TEST STATUS
 
+## D-234 private accepted-guidance boundary implementation — 2026-09-28
+
+**PASS bounded.** [D234 provenance](PHASE_5_G6_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_IMPLEMENTATION_PROVENANCE.md): exact implementation `e242266988ceb3ababf452090e55ebf546329fc3`; only MainActivity.kt +14/−2 and OriginalRootLaunchCustodyTest.kt +176/−0. Existing 59 test bodies preserved, eleven appended. Fixed private concrete `read(): KNDriveGuidance?` transport; outer factory always real singleton; private core fake via exact Companion reflection. Create/start/final/retire read0; no SDK getter called by unit tests and no pair/scope/compose.
+
+[run36378155849/job108788121055](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36378155849/job/108788121055), attempt1, exact checkout: model479/479, full Android unit/Kotlin compile and debug build PASS; artifact quota upload FAIL, overall workflow FAILURE. No rerun. R1–R5 CLOSED bounded. NEXT only POST-D234 PRIVATE ACCEPTED-GUIDANCE ACQUISITION BOUNDARY INDEPENDENT AUDIT ONLY; selected, not started. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO. STOP.
+
+
 ## D-233 post-D232 guidance-control evidence audit — 2026-09-28
 
 **D232 Stage A FAILED / REVERTED.** Exact qualification `b4ef9610af99bb05c2c9caac7b3141d9d4a09137`, [run36365784012/job108751789374](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36365784012/job/108751789374): model479/479 PASS, production/test Kotlin PASS, Android887/62 failed, debug/upload SKIPPED. Only dedicated test +40 and test-only Shadow +27 changed. Failed-file T71 is the existing generic Mockito.mock helper. Widespread fixture failures include MockitoException→IllegalArgumentException→InternalError and NoClassDefFoundError→ClassNotFoundException→NegativeArraySizeException; direct Shadow interception NOT PROVEN, not a production integration defect.

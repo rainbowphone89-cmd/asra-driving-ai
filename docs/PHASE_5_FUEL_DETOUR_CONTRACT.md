@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-234 private acquisition boundary implementation authority — 2026-09-28
+
+**PASS bounded.** [D234 provenance](PHASE_5_G6_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_IMPLEMENTATION_PROVENANCE.md) records exact implementation `e242266988ceb3ababf452090e55ebf546329fc3` from checked D233 main. MainActivity private exact `AcceptedGuidanceAccess.read(): KNDriveGuidance?`, stateless real `KNSDK.sharedGuidance()`, immutable owner reference and required core argument are installed. Five-argument outer factory fixes the real singleton. Existing 59 tests preserved, eleven private-fake transport/authority tests append. Production owner read0; acceptedFinalBody diagnostic only, pair/scope/compose0, retirement unchanged.
+
+Exact-head run36378155849/job108788121055: model479/479, Android full unit/Kotlin compile and debug build PASS; artifact quota upload FAIL, workflow FAILURE; no rerun. R1–R5 CLOSED bounded, D231 cleanup obligations deferred. **NEXT EXACT TASK: POST-D234 PRIVATE ACCEPTED-GUIDANCE ACQUISITION BOUNDARY INDEPENDENT AUDIT ONLY.** Selected, not started. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. STOP.
+
+
 ## D-233 private accepted-guidance acquisition design authority — 2026-09-28
 
 **Verdict A; complete test-only interception exhausted bounded after D232 Shadow qualification FAILED/REVERTED.** [D233 audit](PHASE_5_G6_D233_POST_D232_FAILED_GUIDANCE_CONTROL_PRIVATE_ACQUISITION_BOUNDARY_DESIGN_AUDIT.md) verifies rollback `a8e7ca00…` exactly equals D231 recovery's input tree. D232 changed tests only; run36365784012/job108751789374 had model479/479 and both Kotlin compiles PASS, Android887/62 failed, debug SKIPPED. Direct Shadow control remains unproven; D231's Shadow/full-retry NEXT is superseded.

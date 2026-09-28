@@ -1,5 +1,14 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-234 private accepted-guidance boundary implementation, 2026-09-28
+
+**PASS bounded.** [D234 provenance](PHASE_5_G6_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_IMPLEMENTATION_PROVENANCE.md) pins source/test implementation `e242266988ceb3ababf452090e55ebf546329fc3` from checked `e6893247ff0ab79686e57155f86a29a9d55bf39a`. Only MainActivity.kt +14/−2 and OriginalRootLaunchCustodyTest.kt +176/−0 changed. The old 59 test bodies and normal outer factory path remain; eleven deterministic boundary tests append. Private `AcceptedGuidanceAccess.read(): KNDriveGuidance?`, stateless real `KNSDK.sharedGuidance()` transport, required core-create argument and fixed owner field are wired. The unchanged five-argument outer factory supplies only the real singleton. Fake transport is fixture-local private Proxy through reflected core create. Owner read0 across create/start/final/retire; real SDK unit invocation0. No pair/scope/compose or product activation.
+
+Exact-head [run36378155849/job108788121055](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36378155849/job/108788121055), attempt1: model479/479, full Android unit/Kotlin compile and debug build PASS; artifact storage quota FAIL, overall workflow FAILURE. No quota rerun. R1–R5 CLOSED bounded and D231 later-cleanup obligations preserved. **Exactly one NEXT EXACT TASK: POST-D234 PRIVATE ACCEPTED-GUIDANCE ACQUISITION BOUNDARY INDEPENDENT AUDIT ONLY.** Selected, not started.
+
+Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Product caller0; real driver0; accepted pair/scope0; compose/endpoint/install/arm/entry0; INIT/NEW0; C FREE/root settlement0. STOP.
+
+
 ## Current authoritative handoff — D-233 private accepted-guidance boundary design, 2026-09-28
 
 **Verdict A; TEST-ONLY GUIDANCE INTERCEPTION EXHAUSTED bounded.** [D233 design/evidence audit](PHASE_5_G6_D233_POST_D232_FAILED_GUIDANCE_CONTROL_PRIVATE_ACQUISITION_BOUNDARY_DESIGN_AUDIT.md) replaces D231 recovery's unexecuted Shadow viability assumption with D232 Stage-A failure evidence. D232 qualification `b4ef9610…`, run36365784012/job108751789374: model479/479 and both Kotlin compiles PASS; Android887/62 failed; debug SKIPPED. Common fixture/class-loading failure family includes MockitoException/IllegalArgumentException/InternalError and NoClassDefFoundError→ClassNotFoundException→NegativeArraySizeException. Direct Shadow control NOT PROVEN. Stage A FAILED/REVERTED; production integration never started.
