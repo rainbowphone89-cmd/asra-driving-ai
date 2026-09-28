@@ -1,5 +1,21 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-256 pinned static bytecode evidence — 2026-09-29 KST
+
+**Verdict B; NEW remains BLOCKED; direct NEW implementation blocker YES; smaller prerequisite YES. INIT remains D252 READY bounded.** [D256 audit](PHASE_5_G6_D256_PINNED_KNNAVIVIEW_NEW_STATIC_BYTECODE_WRITER_CLOSURE_TERMINAL_FENCE_EVIDENCE_AUDIT.md) contains fresh exact-byte evidence from starting main `de984a5c586dbe9da926d2ea529a59a979928fc3`.
+
+The actual knsdk_ui-1.12.8-hotfix02.aar was rehashed before inspection: **31,732,161 bytes**, SHA-256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f`, MATCH. KNNaviView.class and n2/e.class independently MATCH D241 hashes. D255 acquisition PASS remains; no new successful download is asserted.
+
+getGuidance is JVM public final, not synthetic/bridge; Kotlin metadata declares public lateinit var guidance with public accessor. Normal external Kotlin `w.guidance` access is supported statically; unset getter throws. INIT writes G→trip→priority→avoid, but normal return proves historical assignment, not durable custody. NEW writes k0/l0, then submits routeWithPriority with n2/e capturing W/trip. Success reloads guidance→priority→avoid before startWithTrip; pc64 is only the last **direct argument-tuple** read of that invocation, not a proved transitive or whole-request terminal.
+
+The complete known in-AAR direct writer inventory includes constructor, setGuidance, INIT, NEW, synthetic option setters, and SDK error-dialog c/e/g/o actions. SDK W$g$a route-option result calls those setters. **Fencing app writers alone is insufficient:** retained SDK handlers can mutate same-W options. Native/external closure remains OPEN/UNRESOLVED. Route pool release precedes main-Handler delivery; retry/callback chain does not prove at-most-once/no-later-invoke. Supported exact terminal receipt NONE established. Permanent never-retarget-W **NOT SUPPORTED** for approval on this evidence.
+
+Static bytecode inspection YES; vendor/class execution NO. Source/test/Gradle changes0; test/build/compile/CI/vendor executions0. Four docs-only paths, prior history preserved. No implementation selected or performed.
+
+D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+Exactly one NEXT EXACT TASK: **EXACT-W SDK ROUTE-OPTION AND ERROR-DIALOG WRITER EXCLUSION CONTRACT EVIDENCE ONLY**. Establish supported exclusion of W$g$a and c/e/g/o option writes, including retained dialog/retry closures, across exact-W NEW deferred reads. No app fence/timeout/detach substitute; absent evidence keeps NEW BLOCKED. This is the one narrow SDK contract prerequisite, not another broad audit or implementation. Selected, NOT STARTED. STOP.
+
 ## Current authoritative handoff — D-255 pinned AAR acquisition / hash — 2026-09-29 KST
 
 **PASS — PINNED AAR ACQUISITION / SHA-256 VERIFIED only.** [D255 provenance](PHASE_5_G6_D255_EXACT_PINNED_KNSDK_UI_AAR_ACQUISITION_SHA256_PROVENANCE.md) records actual existing-cache bytes, measured31,732,161-byte size and independently computed SHA-256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f` (**MATCH**). Exact file: knsdk_ui-1.12.8-hotfix02.aar.
