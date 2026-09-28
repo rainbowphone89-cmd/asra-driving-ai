@@ -1,5 +1,12 @@
 # ASRA TEST STATUS
 
+## D-238 install/arm integration evidence design — 2026-09-28
+
+**Verdict A; smaller test/API prerequisite NO bounded.** [D238 audit](PHASE_5_G6_D238_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_PREREQUISITE_DESIGN_AUDIT.md) reuses Slots19, actual SDK SlotPort6, Proxy4 and HI14 source tests plus D236 owner integration15. Existing real-property adapter tests include exact one-proxy install/arm and write-then-throw cleanup; one similarly named in-memory test throws before its final fake write and is qualified. Concrete KNDriveGuidance owner integration can use fixture-local typed six-property backing answers through GuidanceFake, preserving read1. It has not yet been executed. Required new evidence is focused owner success transfer/local retirement, post-arm failure sweep, pre-entry callback poisoning and no-entry/duplicate/successor preservation.
+
+D236/D237/R1–R5 closure preserved. Inherited D236 exact CI run36381177466/job108797071378: model479/479, full unit/Kotlin/debug PASS, artifact quota FAIL/overall FAILURE; D238 source0/test0/Gradle0/CI rerun0. **NEXT EXACT TASK: DORMANT ACCEPTED ATTACHED ENDPOINT / SAME-STACK SIX-SLOT INSTALL-ARM / ONWARD OWNERSHIP TRANSFER + DETERMINISTIC TESTS ONLY.** Selected, not started. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; product activation0. STOP.
+
+
 ## D-237 independent integration evidence audit — 2026-09-28
 
 **Verdict A; residual D236 blocker NO bounded.** [D237 audit](PHASE_5_G6_D237_POST_D236_ACCEPTED_FINAL_PAIR_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_INDEPENDENT_AUDIT.md) directly compares all70→85 bodies: 66 exact, two same-name modified, two replaced, fifteen appended. Fixture fake migration preserves earlier R1–R5 assertions; #53 is two final reads plus one later accepted-source read. #60 outer identity test is unstarted; older started outer successors stop before final capture. Real SDK read0; no Shadow/static mock. All85 reviewed; positive HI disposal is separated from modeled false/throw/capsule-null/reserve-unknown handling. Fatal execution, exceptional endpoint discovery and combined unresolved-successor schedule are not claimed executed.

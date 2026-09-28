@@ -1,5 +1,16 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-238 install/arm onward ownership design audit, 2026-09-28
+
+**Verdict A; smaller prerequisite blocker NO bounded.** [D238 design/evidence audit](PHASE_5_G6_D238_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_PREREQUISITE_DESIGN_AUDIT.md) freezes exact captured guidance (no reread) → one WeakIngress proxy → invocation-local SDK SlotPort → separate Slots.install/Installed(receipt) → Slots.arm → immediate exact evidence fence → one-way private cleanup disposition. Choose disposition-aware retire: successful transfer closes scope and custody producers/slot while preserving pair/endpoint, sealed unconsumed C and exact H/O pending state. P is already TRANSFERRED and need not be retained by the old owner. No new durable onward token or SlotPort/proxy field.
+
+Important source qualifications: armFresh rejects an already-armed epoch, so post-arm uses its immediately preceding freshness evidence plus exact local/epoch/C veto checks, without a new raw seam. Exact pre-entry callbacks can detach and poison PREPARED C, not merely no-op; effects stay denied. Post-arm loss before the marker still belongs to the accepted owner and requires a synchronous Slots.cleanup sweep with the local port. CleanupReport shape is not a blocker; failed/unknown cleanup stays denied, never FREE. E retains its existing receipt internally; no extra owner receipt field. Full ownership/11-case cleanup and success matrices are in D238.
+
+D236/D237 and R1–R5 CLOSED bounded preserved. Existing Slots19/SDK-port6/Proxy4/HI14 test bodies and owner integration15 reviewed; these are source counts, no new execution. Plain KNDriveGuidance mock needs six typed stateful accessor answers; existing adapter tests support testability. Physical/lifecycle, voice/UI and production clean-baseline gates remain separate. Source0/test0/Gradle0/CI rerun0; docs only.
+
+**Exactly one NEXT EXACT TASK: DORMANT ACCEPTED ATTACHED ENDPOINT / SAME-STACK SIX-SLOT INSTALL-ARM / ONWARD OWNERSHIP TRANSFER + DETERMINISTIC TESTS ONLY.** Selected, not started; then independent audit before entry continuation. No C.enter/INIT/NEW design or implementation. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Product delegate install/arm/entry/INIT/NEW/C FREE/root settlement0. STOP.
+
+
 ## Current authoritative handoff — D-237 independent integration audit, 2026-09-28
 
 **Verdict A; concrete residual D236 integration blocker NO bounded.** [D237 independent audit](PHASE_5_G6_D237_POST_D236_ACCEPTED_FINAL_PAIR_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_INDEPENDENT_AUDIT.md) verifies exactly MainActivity.kt +253/−13 and OriginalRootLaunchCustodyTest.kt +375/−19, then four-doc closeout. Direct old70→final85 accounting: 66 exact bodies, two same-name modifications (#53/#60), two contract/name replacements (#66/#70), fifteen appended. Fixture fake migration preserves bounded custody/R1–R5 assertions while successful old paths now reach a null-capture tail. #60 outer factory identity test never starts; three older outer-factory successor tests do start but stop at routeAuto=false, so real accepted SDK read0 remains source-proven. Supported product caller source substitution NO.

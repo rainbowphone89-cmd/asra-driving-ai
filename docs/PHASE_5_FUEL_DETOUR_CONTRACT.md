@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-238 install/arm onward ownership boundary — 2026-09-28
+
+**Verdict A; smaller prerequisite blocker NO bounded.** [D238 audit](PHASE_5_G6_D238_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_PREREQUISITE_DESIGN_AUDIT.md) separates Installed from armed, armed from entered, and cleanup ownership from permission. Keep exact pair/endpoint after one-way successful handoff, close lexical scope and locally retire old custody; preserve C sealed PREPARED/unconsumed and H/O pending. No new onward token or durable SlotPort. Before handoff, including post-arm evidence loss, exact slot sweep and D236 no-entry duties remain with the accepted invocation. Pre-entry exact callbacks can detach/poison C; no promise of indefinite armed survival or later cleanup recovery. Cleanup receipts/FREE are not inferred.
+
+D236/D237/R1–R5 CLOSED bounded preserved. Physical lifecycle, voice/UI and C UNKNOWN_BASELINE remain activation gates. D238 source0/test0/Gradle0/CI rerun0. **NEXT EXACT TASK: DORMANT ACCEPTED ATTACHED ENDPOINT / SAME-STACK SIX-SLOT INSTALL-ARM / ONWARD OWNERSHIP TRANSFER + DETERMINISTIC TESTS ONLY.** Selected, not started; no C.enter/INIT/NEW continuation. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; once/no-reuse NOT ENFORCED. Product delegate install/arm/entry/INIT/NEW/C FREE/root settlement0. STOP.
+
+
 ## D-237 independent integration authority audit — 2026-09-28
 
 **Verdict A; concrete residual D236 integration blocker NO bounded.** [D237 audit](PHASE_5_G6_D237_POST_D236_ACCEPTED_FINAL_PAIR_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_INDEPENDENT_AUDIT.md) verifies sole admitted pair/scope issuer, exact fixed context, claim-before-capture/one read/same candidate/irrevocable transfer, HI post-transfer freshness, exact returned obligations, synchronous no-entry endpoint attempt and capsule-null retirement. Failed/throwing detach retains unresolved exact endpoint; binding debt persists; local lexical finally is source-proven for fatal paths. No cleanup receipt/FREE inferred. R1–R5 CLOSED bounded; no product source substitution, install/arm/entry or activation.
