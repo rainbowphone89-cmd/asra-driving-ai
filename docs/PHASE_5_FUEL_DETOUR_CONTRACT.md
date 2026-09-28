@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-255 pinned AAR acquisition / hash — 2026-09-29 KST
+
+**PASS — PINNED AAR ACQUISITION / SHA-256 VERIFIED only.** [D255 provenance](PHASE_5_G6_D255_EXACT_PINNED_KNSDK_UI_AAR_ACQUISITION_SHA256_PROVENANCE.md) records actual existing-cache bytes, measured31,732,161-byte size and independently computed SHA-256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f` (**MATCH**). Exact file: knsdk_ui-1.12.8-hotfix02.aar.
+
+Direct canonical-Maven download FAILED: curl28 / Proxy CONNECT timeout, http_code000, downloaded0, redirects0, output absent. Subsequent acquisition succeeded from /workspace/scratch/3a9ef85ff067/d155-static/knsdk_ui-1.12.8-hotfix02.aar. Cache bytes were hashed with Python, then an unchanged working copy was independently checked with sha256sum/wc. No mirror or APK substitute; original cache transfer history is not asserted. File identity is the measured match to the required pinned digest, not its filename or historical text. Reusable exact bytes preserved; location/identity recorded in D255.
+
+**INIT remains READY bounded; NEW remains BLOCKED.** Only acquisition is CLOSED. D254 getter/initialization/read-set/writer/terminal evidence remains unresolved; no semantic closure or implementation authorization. Bytecode analysis NO; source/test/Gradle changes0; test/build/CI/vendor executions0. Four docs-only changes; histories preserved.
+
+D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+Exactly one NEXT EXACT TASK: **PINNED KNNAVIVIEW NEW / EXACT INITIALIZATION + GETGUIDANCE ACCESS / DEFERRED READ-SET + COMPLETE WRITER-CLOSURE / TERMINAL-FENCE STATIC BYTECODE EVIDENCE AUDIT ONLY**. The exact artifact is now available, so select only D254's remaining static evidence slice. No broad custody re-audit or implementation. Selected, NOT STARTED. STOP.
+
 ## Current authoritative handoff — D-254 pinned SDK evidence audit — 2026-09-29 KST
 
 **Verdict B; NEW remains BLOCKED; direct NEW implementation blocker YES; smaller prerequisite YES.** [D254 audit](PHASE_5_G6_D254_PINNED_KNNAVIVIEW_NEW_INITIALIZATION_DEFERRED_READ_SET_WRITER_CLOSURE_TERMINAL_FENCE_EVIDENCE_AUDIT.md) records an incomplete pinned-evidence closure, not a completed bytecode proof. INIT remains D252 READY bounded; no implementation is selected.
