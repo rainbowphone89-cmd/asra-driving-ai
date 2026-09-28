@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-236 private accepted-final integration authority — 2026-09-28
+
+**PASS bounded.** [D236 provenance](PHASE_5_G6_D236_DORMANT_ACCEPTED_FINAL_EXACT_PAIR_LEXICAL_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_RETRY_IMPLEMENTATION_PROVENANCE.md) records D230 pair/scope/claimAssembly/source/consume/compose chronology with D234 private real/fake access and D231 cleanup lessons implemented in private dormant MainActivity only. Final `efb87a262a208ec8d41dd1bacab3885837ff5474`; old70 tests have four explicit body updates and fifteen additions (85 total). Positive Attached is synchronously detached on the accepted stack; false/throw disposition retains exact endpoint debt and returned binding identity. Raw transfer irrevocably clears old capsule; retire continues with capsule null, endpoint before H/O, and lexical finally. No install/arm/entry/C FREE/root settlement. R1–R5 CLOSED bounded.
+
+Inherited final run36381177466/job108797071378: model479/479, full Android unit/Kotlin/debug PASS; artifact quota FAIL, workflow FAILURE. Real SDK/native/product/GC and full six-slot cleanup receipt unproven. **NEXT EXACT TASK: POST-D236 DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION RETRY INDEPENDENT AUDIT ONLY.** Selected, not started. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. STOP.
+
+
 ## D-235 independent private boundary authority audit — 2026-09-28
 
 **Verdict A; concrete residual boundary blocker NO bounded.** [D235 audit](PHASE_5_G6_D235_POST_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_INDEPENDENT_AUDIT.md) confirms fixed private read():KNDriveGuidance? transport, stateless real implementation, immutable owner reference, required eight-argument core and unchanged five-argument real-only outer factory. Old59 preserved/new11 total70; owner read0; no accepted pair/scope/compose or activation. Three MainActivity SDK getter expressions comprise one uninvoked boundary method plus two unchanged older product paths.

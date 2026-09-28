@@ -1,5 +1,12 @@
 # ASRA TEST STATUS
 
+## D-236 accepted-final integration retry tests — 2026-09-28
+
+**PASS bounded.** [D236 provenance](PHASE_5_G6_D236_DORMANT_ACCEPTED_FINAL_EXACT_PAIR_LEXICAL_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_RETRY_IMPLEMENTATION_PROVENANCE.md): two-file private implementation `efb87a262a208ec8d41dd1bacab3885837ff5474`. Default Fixture.create now uses local fake access through exact private core create; fixed-real outer factory is separately inspected without start. 66 prior bodies exact, four updated (#53 final parent seam, #60 factory, #66 capture read, #70 null/lexical close), fifteen appended, total85. Positive exact candidate transfer/Attached/no-entry disposal; null/throw/reentry; occupied slots; preclaimed P; pre/post publication loss; modeled endpoint false/throw, binding debt, capsule-null retire, successor preservation and reserve unknown are covered. Real SDK getter unit invocation0; no Shadow/static mocking.
+
+Final [run36381177466/job108797071378](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36381177466/job/108797071378), attempt1: exact SHA checkout, model479/479, full Android unit and production/test Kotlin plus debug build PASS; artifact quota upload FAIL, workflow FAILURE. Earlier `57a3530e…` test Kotlin compile failure is not PASS evidence. No quota rerun. Test count85 is source count; compact Gradle log does not enumerate XML totals. R1–R5 CLOSED bounded. NEXT only POST-D236 DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION RETRY INDEPENDENT AUDIT ONLY; selected, not started. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO. STOP.
+
+
 ## D-235 independent private boundary evidence audit — 2026-09-28
 
 **Verdict A; residual boundary blocker NO bounded.** [D235 audit](PHASE_5_G6_D235_POST_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_INDEPENDENT_AUDIT.md) reads all70 bodies and directly verifies old59 byte preservation, eleven appended tests, exact two-file implementation delta and four-doc closeout. New assertions qualify real-object identity, exact signatures, private core-create fake injection, concrete result/null/throw/count/mutation, direct field graph and read0 dormancy. Real SDK execution and accepted-source exactly-once remain unproven. #66's explicit retire follows synchronous start retirement; broader all-path read0 is source-proven. #69 is direct-field evidence, not GC proof. Prior bounded assertion limits remain.

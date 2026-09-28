@@ -1,5 +1,14 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-236 accepted-final pair/scope/compose integration retry, 2026-09-28
+
+**PASS bounded source/offline tests/compile/build.** [D236 provenance](PHASE_5_G6_D236_DORMANT_ACCEPTED_FINAL_EXACT_PAIR_LEXICAL_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_RETRY_IMPLEMENTATION_PROVENANCE.md) pins final implementation `efb87a262a208ec8d41dd1bacab3885837ff5474` from checked `47217ce494bccdd15af6d3bc1938d04cdf88f9d5`. Only private dormant MainActivity.kt +253/−13 and OriginalRootLaunchCustodyTest.kt +375/−19 changed. Fixture default uses private core-create/fake guidance; outer-factory fixed-real identity stays separately tested without starting it. Old70: 66 exact bodies preserved, four updated (#53, #60, #66, #70); 15 appended, total85. D230 same-stack pair/scope→P.claimAssembly→source.capture one D234 guidance access read→same candidate consume→HI.compose integrates with truthful endpoint/binding obligation and capsule-null retirement. No install/arm/entry, no real SDK unit call.
+
+First intermediate `57a3530e…` failed test Kotlin compile due test helper argument order; final [run36381177466/job108797071378](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36381177466/job/108797071378), attempt1, checks out final SHA: model479/479, full Android unit/Kotlin compile/debug build PASS; APK artifact upload quota FAIL, overall workflow FAILURE. No quota-only rerun. R1–R5 CLOSED bounded. Failed/throwing detach retains exact endpoint debt without auto retry; typed binding obligation persists; nested finally closes lexical state; transferred capsule-null retire continues H/O/C and exact slot cleanup. Full cleanup receipt/GC/native SDK/device/product activation are not proven.
+
+**Exactly one NEXT EXACT TASK: POST-D236 DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION RETRY INDEPENDENT AUDIT ONLY.** Selected, not started. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Product caller/real driver/activated pair/scope/compose/endpoint/install/arm/entry0; INIT/NEW0; C FREE/root settlement0. STOP.
+
+
 ## Current authoritative handoff — D-235 independent private acquisition-boundary audit, 2026-09-28
 
 **Verdict A; concrete residual boundary blocker NO bounded.** [D235 audit](PHASE_5_G6_D235_POST_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_INDEPENDENT_AUDIT.md) independently verifies D233→D234 exactly MainActivity.kt +14/−2 and tests +176/−0; implementation→closeout four docs only. All old59 test bodies are byte-preserved; new11 make total70. Private read():KNDriveGuidance?, stateless real KNSDK transport, immutable owner access, required eight-argument core create and unchanged five-argument fixed-real outer factory match D233. Owner read0; supported product caller substitution NO; acceptedFinalBody/retire/R1–R5 behavioral bodies unchanged.
