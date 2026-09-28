@@ -3,6 +3,7 @@ package com.rainbowphone89.asra.action
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -554,5 +555,129 @@ class ActiveGuidanceSnapshotTest {
         bridge.progressEvent { forwarded += 1 }
         assertEquals(3, forwarded)
         assertEquals(0, state.observerMutationCalls)
+    }
+
+    private data class EqualLookingTrip(val id: Int)
+
+    private fun pendingOptions(
+        options: ActiveGuidanceRequestedRouteOptions =
+            ActiveGuidanceRequestedRouteOptions(
+                "NOT_A_CANONICAL_KN_PRIORITY", 37, ActiveGuidanceReadState.UNSUPPORTED,
+            ),
+        tripReference: Any = Any(),
+    ): Triple<ActiveGuidanceObservationState, Long, Any> {
+        val state = ActiveGuidanceObservationState("pending-options")
+        val generation = state.beginLaunch(goal, emptyList(), options)
+        assertTrue(state.bindPendingTrip(generation, tripReference))
+        return Triple(state, generation, tripReference)
+    }
+
+    @Test fun exactPendingSnapshotPreservesAllOriginalFieldsVerbatim() {
+        val options = ActiveGuidanceRequestedRouteOptions(
+            "NOT_A_CANONICAL_KN_PRIORITY", 37, ActiveGuidanceReadState.UNSUPPORTED,
+        )
+        val (state, generation, exactTrip) = pendingOptions(options)
+        val snapshot = state.exactPendingRequestedRouteOptions(generation, exactTrip)
+        assertEquals(options, snapshot)
+        assertEquals("NOT_A_CANONICAL_KN_PRIORITY", snapshot?.routePriority)
+        assertEquals(37, snapshot?.routeAvoidOptions)
+        assertEquals(ActiveGuidanceReadState.UNSUPPORTED, snapshot?.routeConfigurationArgumentState)
+        assertNotSame(options, snapshot)
+    }
+
+    @Test fun exactPendingReadsReturnDistinctEqualCopiesWithoutConsuming() {
+        val (state, generation, exactTrip) = pendingOptions()
+        val first = state.exactPendingRequestedRouteOptions(generation, exactTrip)
+        val second = state.exactPendingRequestedRouteOptions(generation, exactTrip)
+        assertEquals(first, second)
+        assertNotSame(first, second)
+        assertTrue(state.isCurrentPendingLaunch(generation, exactTrip))
+    }
+
+    @Test fun wrongGenerationIsDeniedWithoutInvalidatingExactPendingState() {
+        val (state, generation, exactTrip) = pendingOptions()
+        assertNull(state.exactPendingRequestedRouteOptions(generation + 1L, exactTrip))
+        assertTrue(state.isCurrentPendingLaunch(generation, exactTrip))
+        assertEquals(37, state.exactPendingRequestedRouteOptions(generation, exactTrip)?.routeAvoidOptions)
+    }
+
+    @Test fun valueEqualForeignTripIdentityIsDenied() {
+        val tripA = EqualLookingTrip(7)
+        val tripB = EqualLookingTrip(7)
+        assertEquals(tripA, tripB)
+        assertNotSame(tripA, tripB)
+        val (state, generation, _) = pendingOptions(tripReference = tripA)
+        assertNull(state.exactPendingRequestedRouteOptions(generation, tripB))
+        assertEquals(37, state.exactPendingRequestedRouteOptions(generation, tripA)?.routeAvoidOptions)
+    }
+
+    @Test fun unboundTripSnapshotDenialDoesNotAlterLaterBinding() {
+        val state = ActiveGuidanceObservationState("unbound-options")
+        val generation = state.beginLaunch(
+            goal, emptyList(), ActiveGuidanceRequestedRouteOptions("EXACT_PENDING_PRIORITY", 37),
+        )
+        val exactTrip = Any()
+        assertNull(state.exactPendingRequestedRouteOptions(generation, exactTrip))
+        assertTrue(state.bindPendingTrip(generation, exactTrip))
+        assertEquals("EXACT_PENDING_PRIORITY",
+            state.exactPendingRequestedRouteOptions(generation, exactTrip)?.routePriority)
+    }
+
+    @Test fun supersededLaunchCannotReviveOldPendingOptions() {
+        val (state, generationA, tripA) = pendingOptions()
+        assertEquals(37, state.exactPendingRequestedRouteOptions(generationA, tripA)?.routeAvoidOptions)
+        val generationB = state.beginLaunch(
+            goal, emptyList(), ActiveGuidanceRequestedRouteOptions("SECOND", 42),
+        )
+        assertNull(state.exactPendingRequestedRouteOptions(generationA, tripA))
+        assertNull(state.exactPendingRequestedRouteOptions(generationB, Any()))
+    }
+
+    @Test fun failedAndLifecycleLostPendingLaunchesDenyOldSnapshot() {
+        listOf<(ActiveGuidanceObservationState, Long) -> Unit>(
+            { state, generation -> assertTrue(state.failPendingLaunch(generation)) },
+            { state, _ -> state.onLifecycleDiscontinuity("ACTIVITY_PAUSE") },
+            { state, _ -> state.onSdkReinitialized() },
+        ).forEach { lose ->
+            val (state, generation, exactTrip) = pendingOptions()
+            assertEquals(37, state.exactPendingRequestedRouteOptions(generation, exactTrip)?.routeAvoidOptions)
+            lose(state, generation)
+            assertNull(state.exactPendingRequestedRouteOptions(generation, exactTrip))
+        }
+    }
+
+    @Test fun boundGuidanceDoesNotExposePendingOptions() {
+        val exactTrip = Any()
+        val (state, generation, _) = pendingOptions(
+            options = ActiveGuidanceRequestedRouteOptions("RECOMMEND", 0),
+            tripReference = exactTrip,
+        )
+        assertTrue(state.onGuidanceStarted(
+            exactTrip, value(goal), value(emptyList()), configuration(),
+        ))
+        assertNull(state.exactPendingRequestedRouteOptions(generation, exactTrip))
+    }
+
+    @Test fun repeatedReadsDoNotMutatePendingOrObserverDiagnostics() {
+        val (state, generation, exactTrip) = pendingOptions()
+        val before = state.observerMutationCalls
+        assertTrue(state.isCurrentPendingLaunch(generation, exactTrip))
+        repeat(3) {
+            assertEquals(37,
+                state.exactPendingRequestedRouteOptions(generation, exactTrip)?.routeAvoidOptions)
+        }
+        assertTrue(state.isCurrentPendingLaunch(generation, exactTrip))
+        assertEquals(before, state.observerMutationCalls)
+        assertTrue(state.failPendingLaunch(generation))
+    }
+
+    @Test fun detachedSnapshotSurvivesSupersessionWithoutOldAuthority() {
+        val (state, generation, exactTrip) = pendingOptions()
+        val saved = state.exactPendingRequestedRouteOptions(generation, exactTrip)!!
+        state.beginLaunch(goal, emptyList(), ActiveGuidanceRequestedRouteOptions("NEW", 1))
+        assertNull(state.exactPendingRequestedRouteOptions(generation, exactTrip))
+        assertEquals("NOT_A_CANONICAL_KN_PRIORITY", saved.routePriority)
+        assertEquals(37, saved.routeAvoidOptions)
+        assertEquals(ActiveGuidanceReadState.UNSUPPORTED, saved.routeConfigurationArgumentState)
     }
 }

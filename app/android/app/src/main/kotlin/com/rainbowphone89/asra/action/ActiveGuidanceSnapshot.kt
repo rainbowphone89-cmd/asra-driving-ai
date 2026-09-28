@@ -1740,6 +1740,23 @@ class ActiveGuidanceObservationState private constructor(
             binding.tripReference === tripReference
     }
 
+    /**
+     * Copies metadata only for this O's exact PENDING generation and trip identity.
+     * This synchronized read mutates nothing and grants no H or entry authority.
+     */
+    @Synchronized
+    internal fun exactPendingRequestedRouteOptions(
+        generation: Long,
+        tripReference: Any,
+    ): ActiveGuidanceRequestedRouteOptions? {
+        val pending = pendingLaunch ?: return null
+        if (continuity != Continuity.PENDING ||
+            pending.generation != generation ||
+            pending.tripReference !== tripReference
+        ) return null
+        return pending.manifest.requestedRouteOptions.copy()
+    }
+
     @Synchronized
     fun failPendingLaunch(generation: Long, reason: String = "LAUNCH_FAILED"): Boolean {
         invalidateLiveAuthority()
