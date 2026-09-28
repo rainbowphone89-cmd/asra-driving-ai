@@ -1357,4 +1357,89 @@ class OriginalRootLaunchCustodyTest {
         assertNotNull(get(owner, "hostCleanupResult"))
         assertTrue(f.retired())
     }
+
+    @Test fun consumedRawNeverReturnsToOwnerOnPrepublicationLoss() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val oldCap = requireNotNull(get(owner, "capsule"))
+        val p = get(owner, "prepared") as LegacyGuidancePreparedEvidence
+        val guidance = mock(KNGuidance::class.java)
+        var reads = 0
+        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer { reads++; guidance }
+        Mockito.reset(f.w)
+        var lost = false
+        Mockito.`when`(f.w.parent).thenAnswer {
+            if (!lost && get(owner, "rawConsumed") == true &&
+                get(f.a, "endpointPublicationSlot") == null) {
+                lost = true
+                f.process.markInactive(f.h) { }
+            }
+            f.canvas
+        }
+        d.deliverArrival()
+        assertEquals(1, f.accepted())
+        assertEquals(1, reads)
+        assertTrue(lost)
+        assertEquals(LegacyGuidancePreparedEvidence.Phase.TRANSFERRED, p.inspect().phase)
+        assertNull(get(owner, "capsule"))
+        assertNull(get(oldCap, "view"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertTrue(f.c.inspect().preparationDisarmed)
+    }
+
+    @Test fun postpublicationLossDropsEndpointWithoutResettingPairLatch() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val guidance = mock(KNGuidance::class.java)
+        var pair: Any? = null
+        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+            pair = requireNotNull(get(f.a, "originalPairSlot"))
+            guidance
+        }
+        Mockito.reset(f.w)
+        var lost = false
+        Mockito.`when`(f.w.parent).thenAnswer {
+            if (!lost && get(f.a, "endpointPublicationSlot") != null) {
+                lost = true
+                f.process.markInactive(f.h) { }
+            }
+            f.canvas
+        }
+        d.deliverArrival()
+        assertEquals(1, f.accepted())
+        assertTrue(lost)
+        assertEquals(true, get(pair!!, "publicationUsed"))
+        assertEquals(true, get(owner, "rawConsumed"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(owner, "capsule"))
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+    }
+
+    @Test fun oldAcceptedCleanupNeverClearsForeignSuccessorSlots() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val successorPair = make("OriginalPair", get(owner, "key"), get(owner, "root"),
+            get(owner, "claim"), get(owner, "mode"),
+            java.lang.ref.WeakReference(f.w), java.lang.ref.WeakReference(d.trip))
+        val successorScope = make("AcceptedLaunchScope", successorPair)
+        val successorEndpoint = mock(LegacyGuidanceHostIngress::class.java)
+        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+            set(f.a, "originalPairSlot", successorPair)
+            set(f.a, "acceptedProducerSlot", successorScope)
+            set(f.a, "endpointPublicationSlot", successorEndpoint)
+            mock(KNGuidance::class.java)
+        }
+        d.deliverArrival()
+        assertEquals(1, f.accepted())
+        assertSame(successorPair, get(f.a, "originalPairSlot"))
+        assertSame(successorScope, get(f.a, "acceptedProducerSlot"))
+        assertSame(successorEndpoint, get(f.a, "endpointPublicationSlot"))
+        assertEquals(false, get(successorPair, "publicationUsed"))
+        assertNull(get(owner, "capsule"))
+        assertTrue(f.retired())
+    }
 }

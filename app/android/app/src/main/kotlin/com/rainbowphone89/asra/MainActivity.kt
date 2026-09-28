@@ -60,6 +60,7 @@ import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.action.EmptyFuelReachabilityPolicyRegistry
 import com.rainbowphone89.asra.action.ActiveGuidanceLocationObservation
 import com.rainbowphone89.asra.action.AppWideFactoryAdmission
+import com.rainbowphone89.asra.action.LegacyGuidanceFirstStartAssociation
 import com.rainbowphone89.asra.action.LegacyGuidanceHostIngress
 import com.rainbowphone89.asra.action.LegacyGuidanceOwnership
 import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
@@ -488,6 +489,8 @@ class MainActivity : AppCompatActivity(),
         private var assemblyAttempted = false
         private var composeBinding: LegacyGuidanceFirstStartAssociation.Binding? = null
         private var composeEndpoint: LegacyGuidanceHostIngress? = null
+        private var issuedPair: OriginalPair? = null
+        private var issuedScope: AcceptedLaunchScope? = null
         private var cleanupUnresolved = false
         private val hostCleanupOwnerStamp = Any()
         private var hostAcquisition = HostAcquisition.NOT_STARTED
@@ -1240,6 +1243,7 @@ class MainActivity : AppCompatActivity(),
             val scope = AcceptedLaunchScope(pair)
             if (x.a.originalPairSlot != null || x.a.acceptedProducerSlot != null ||
                 x.a.endpointPublicationSlot != null) return
+            synchronized(lock) { issuedPair = pair; issuedScope = scope }
             x.a.originalPairSlot = pair
             try {
                 if (x.a.acceptedProducerSlot != null || x.a.endpointPublicationSlot != null) return
@@ -1274,6 +1278,10 @@ class MainActivity : AppCompatActivity(),
                 scope.active = false
                 if (x.a.acceptedProducerSlot === scope) x.a.acceptedProducerSlot = null
                 if (x.a.originalPairSlot === pair) x.a.originalPairSlot = null
+                synchronized(lock) {
+                    if (issuedScope === scope) issuedScope = null
+                    if (issuedPair === pair) issuedPair = null
+                }
             }
         }
 
@@ -1282,6 +1290,8 @@ class MainActivity : AppCompatActivity(),
             val p: LegacyGuidancePreparedEvidence?
             val gate: CustodyFinalArrivalGate?
             val endpoint: LegacyGuidanceHostIngress?
+            val pair: OriginalPair?
+            val scope: AcceptedLaunchScope?
             synchronized(lock) {
                 if (retired) return
                 retired = true
@@ -1291,6 +1301,8 @@ class MainActivity : AppCompatActivity(),
                 capsule = null
                 p = prepared
                 endpoint = composeEndpoint
+                pair = issuedPair
+                scope = issuedScope
                 workerContinuation = null
                 val exactClaim = claim
                 if (exactClaim != null && hostCleanupDebt == null) {
@@ -1310,16 +1322,31 @@ class MainActivity : AppCompatActivity(),
             try {
                 gate?.fail()
                 if (endpoint != null) disposeOwnEndpoint(endpoint)
+                if (scope != null) {
+                    scope.composing = false
+                    scope.active = false
+                }
+                if (a != null && a.onCustodyLane()) {
+                    if (a.acceptedProducerSlot === scope && scope != null)
+                        a.acceptedProducerSlot = null
+                    if (a.originalPairSlot === pair && pair != null)
+                        a.originalPairSlot = null
+                }
+                // Raw consumption never cancels the exact original H/O debt.
+                drainExactHostCleanup()
                 try { p?.retire() } catch (_: Throwable) { cleanupUnresolved = true }
                 try { p?.let { ownership.disarm(it.attempt) } }
                 catch (_: Throwable) { cleanupUnresolved = true }
-                // Raw consumption never cancels the exact original H/O debt.
-                drainExactHostCleanup()
                 if (a != null && a.onCustodyLane() && a.originalRootCustodySlot === this)
                     a.originalRootCustodySlot = null
             } finally {
                 detached?.clear()
-                synchronized(lock) { composeEndpoint = null; composeBinding = null }
+                synchronized(lock) {
+                    if (!cleanupUnresolved) composeEndpoint = null
+                    composeBinding = null
+                    if (issuedPair === pair) issuedPair = null
+                    if (issuedScope === scope) issuedScope = null
+                }
             }
         }
 
