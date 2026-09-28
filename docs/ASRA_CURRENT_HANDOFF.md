@@ -1,5 +1,16 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-235 independent private acquisition-boundary audit, 2026-09-28
+
+**Verdict A; concrete residual boundary blocker NO bounded.** [D235 audit](PHASE_5_G6_D235_POST_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_INDEPENDENT_AUDIT.md) independently verifies D233→D234 exactly MainActivity.kt +14/−2 and tests +176/−0; implementation→closeout four docs only. All old59 test bodies are byte-preserved; new11 make total70. Private read():KNDriveGuidance?, stateless real KNSDK transport, immutable owner access, required eight-argument core create and unchanged five-argument fixed-real outer factory match D233. Owner read0; supported product caller substitution NO; acceptedFinalBody/retire/R1–R5 behavioral bodies unchanged.
+
+Inherited implementation `e242266988ceb3ababf452090e55ebf546329fc3`, run36378155849/job108788121055 attempt1: exact checkout, model479/479, Android full unit/Kotlin compile/debug PASS; artifact quota FAIL, workflow FAILURE. No D235 execution or rerun. Fake transport assertions do not prove real SDK or accepted-source exactly-once; #66 explicit retire can be idempotent after start, and #69 proves only direct fields plus source analysis.
+
+**Exactly one NEXT EXACT TASK: DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION RETRY + DETERMINISTIC TESTS ONLY.** Use D230 chronology + D234 access + D231 recovery's three cleanup lessons; no failed D231 cherry-pick. Capsule-null retirement, truthful endpoint disposition, binding obligation and exceptional lexical cleanup remain future integration requirements. Selected, not started.
+
+R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Product caller/real driver/pair/scope/compose/endpoint/install/arm/entry/INIT/NEW/C FREE/root settlement remain0. D235 source0/test0/Gradle0/CI0; four docs only [skip ci]. STOP.
+
+
 ## Current authoritative handoff — D-234 private accepted-guidance boundary implementation, 2026-09-28
 
 **PASS bounded.** [D234 provenance](PHASE_5_G6_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_IMPLEMENTATION_PROVENANCE.md) pins source/test implementation `e242266988ceb3ababf452090e55ebf546329fc3` from checked `e6893247ff0ab79686e57155f86a29a9d55bf39a`. Only MainActivity.kt +14/−2 and OriginalRootLaunchCustodyTest.kt +176/−0 changed. The old 59 test bodies and normal outer factory path remain; eleven deterministic boundary tests append. Private `AcceptedGuidanceAccess.read(): KNDriveGuidance?`, stateless real `KNSDK.sharedGuidance()` transport, required core-create argument and fixed owner field are wired. The unchanged five-argument outer factory supplies only the real singleton. Fake transport is fixture-local private Proxy through reflected core create. Owner read0 across create/start/final/retire; real SDK unit invocation0. No pair/scope/compose or product activation.

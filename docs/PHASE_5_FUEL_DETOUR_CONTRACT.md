@@ -1,5 +1,12 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-235 independent private boundary authority audit — 2026-09-28
+
+**Verdict A; concrete residual boundary blocker NO bounded.** [D235 audit](PHASE_5_G6_D235_POST_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_INDEPENDENT_AUDIT.md) confirms fixed private read():KNDriveGuidance? transport, stateless real implementation, immutable owner reference, required eight-argument core and unchanged five-argument real-only outer factory. Old59 preserved/new11 total70; owner read0; no accepted pair/scope/compose or activation. Three MainActivity SDK getter expressions comprise one uninvoked boundary method plus two unchanged older product paths.
+
+Inherited D234 run36378155849/job108788121055 at `e242266988ceb3ababf452090e55ebf546329fc3`: model479/479, full unit/Kotlin/debug PASS; artifact quota FAIL, workflow FAILURE. D235 execution0. R1–R5 CLOSED bounded. **NEXT EXACT TASK: DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION RETRY + DETERMINISTIC TESTS ONLY.** Re-derive using D230 chronology, D234 access and D231 recovery's three cleanup lessons; no failed-source cherry-pick. Capsule-null retirement, endpoint disposition, returned binding and exceptional lexical cleanup remain future obligations. Selected, not started. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. STOP.
+
+
 ## D-234 private acquisition boundary implementation authority — 2026-09-28
 
 **PASS bounded.** [D234 provenance](PHASE_5_G6_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_IMPLEMENTATION_PROVENANCE.md) records exact implementation `e242266988ceb3ababf452090e55ebf546329fc3` from checked D233 main. MainActivity private exact `AcceptedGuidanceAccess.read(): KNDriveGuidance?`, stateless real `KNSDK.sharedGuidance()`, immutable owner reference and required core argument are installed. Five-argument outer factory fixes the real singleton. Existing 59 tests preserved, eleven private-fake transport/authority tests append. Production owner read0; acceptedFinalBody diagnostic only, pair/scope/compose0, retirement unchanged.

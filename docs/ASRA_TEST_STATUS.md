@@ -1,5 +1,12 @@
 # ASRA TEST STATUS
 
+## D-235 independent private boundary evidence audit — 2026-09-28
+
+**Verdict A; residual boundary blocker NO bounded.** [D235 audit](PHASE_5_G6_D235_POST_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_INDEPENDENT_AUDIT.md) reads all70 bodies and directly verifies old59 byte preservation, eleven appended tests, exact two-file implementation delta and four-doc closeout. New assertions qualify real-object identity, exact signatures, private core-create fake injection, concrete result/null/throw/count/mutation, direct field graph and read0 dormancy. Real SDK execution and accepted-source exactly-once remain unproven. #66's explicit retire follows synchronous start retirement; broader all-path read0 is source-proven. #69 is direct-field evidence, not GC proof. Prior bounded assertion limits remain.
+
+Inherited exact `e242266988ceb3ababf452090e55ebf546329fc3`, [run36378155849/job108788121055](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36378155849/job/108788121055): model479/479, Android full unit/Kotlin/debug PASS; artifact storage quota upload FAIL, overall FAILURE. No new execution, Android XML count claim or rerun. R1–R5 CLOSED bounded preserved. NEXT EXACT TASK: DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION RETRY + DETERMINISTIC TESTS ONLY. D230 + D234 + D231 cleanup lessons mandatory; selected, not started. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO. STOP.
+
+
 ## D-234 private accepted-guidance boundary implementation — 2026-09-28
 
 **PASS bounded.** [D234 provenance](PHASE_5_G6_D234_PRIVATE_ACCEPTED_GUIDANCE_ACQUISITION_BOUNDARY_IMPLEMENTATION_PROVENANCE.md): exact implementation `e242266988ceb3ababf452090e55ebf546329fc3`; only MainActivity.kt +14/−2 and OriginalRootLaunchCustodyTest.kt +176/−0. Existing 59 test bodies preserved, eleven appended. Fixed private concrete `read(): KNDriveGuidance?` transport; outer factory always real singleton; private core fake via exact Companion reflection. Create/start/final/retire read0; no SDK getter called by unit tests and no pair/scope/compose.
