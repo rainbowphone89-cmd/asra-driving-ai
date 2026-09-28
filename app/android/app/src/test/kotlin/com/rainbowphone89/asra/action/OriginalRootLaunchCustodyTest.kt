@@ -1521,6 +1521,28 @@ class OriginalRootLaunchCustodyTest {
         assertTrue(typed.values().all { it === proxy })
     }
 
+    @Test fun armedPreEntryCallbackAfterHandoffDeniesEffectsWithoutOldOwnerCleanup() {
+        val typed = TypedGuidance()
+        val f = Fixture(guidanceFake = GuidanceFake(result = typed.guidance))
+        val owner = f.create()
+        f.start()
+        val endpoint = get(f.a, "endpointPublicationSlot") as LegacyGuidanceHostIngress
+        val proxy = typed.state as LegacyGuidanceDelegateProxy
+        assertTrue(endpoint.weakIngress.binding.epoch.inspect().armed)
+        proxy.guidanceGuideStarted(typed.guidance)
+        assertTrue(endpoint.weakIngress.detached.get())
+        assertEquals(LegacyGuidanceDelegateEpoch.Start.UNCLAIMED,
+            endpoint.weakIngress.binding.epoch.inspect().start)
+        assertTrue(f.c.inspect().cleanupFailed)
+        assertFalse(f.c.inspect().reuseConsumed)
+        call(owner, "retire")
+        call(owner, "disposeOwnEndpoint", f.a)
+        assertEquals("ONWARD_NOT_OWNER", f.drain())
+        assertNull(get(f.a, "originalPairSlot")) // WeakIngress's own detach drops the pair.
+        assertTrue(typed.values().all { it === proxy })
+        assertTrue(f.h.inspect().claimPresent)
+    }
+
     @Test fun installPreflightForeignPreservesItAndUsesNoEntryRetirement() {
         val typed = TypedGuidance()
         val foreign = mock(KNGuidance_GuideStateDelegate::class.java)

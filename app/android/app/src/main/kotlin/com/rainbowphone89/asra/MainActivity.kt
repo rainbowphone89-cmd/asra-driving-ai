@@ -1203,7 +1203,7 @@ class MainActivity : AppCompatActivity(),
                     x.a.originalRootCustodySlot !== this || x.a.originalPairSlot !== pair ||
                     x.a.acceptedProducerSlot !== scope || x.a.endpointPublicationSlot !== endpoint ||
                     !scope.active || scope.composing || scope.pair !== pair ||
-                    pair.key !== x.key || pair.root !== root || pair.claim !== x.c ||
+                    pair.key !== x.k || pair.root !== root || pair.claim !== x.c ||
                     pair.mode != mode || pair.view.get() !== x.w || pair.trip.get() !== x.trip ||
                     !pair.publicationUsed || endpoint.weakIngress.binding !== exactBinding ||
                     endpoint.weakIngress.detached.get()) false
