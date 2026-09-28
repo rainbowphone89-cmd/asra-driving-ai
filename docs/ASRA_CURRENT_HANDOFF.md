@@ -1,5 +1,15 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-240 independent install/arm onward ownership audit, 2026-09-28
+
+**Verdict A; residual D239 source blocker NO bounded.** [D240 independent audit](PHASE_5_G6_D240_POST_D239_ACCEPTED_ATTACHED_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_INDEPENDENT_AUDIT.md) verifies exact two-file D239 delta, one captured guidance read → one proxy/local SDK SlotPort → install once/arm once → immediate epoch/C and field-only one-way cleanup marker → local custody retirement. Pair/endpoint/six proxy slots and PREPARED unconsumed C survive success; H retention is asserted, O pending retention source-proven. R1–R5 CLOSED bounded preserved.
+
+All91 owner bodies reviewed: **83 exact preserved + 2 contract/name replacements + 6 net-new; same-name modifications0**. Setter callback fixture writes before callback, so post-detach late-write execution remains OPEN. Post-arm veto is reflection-reconstructed marker denial/manual cleanup, not a natural race or actual outer-finally schedule. Post-handoff callback leaves inert detached proxy slots: physical/lifecycle cleanup remains OPEN, not a bounded D239 blocker.
+
+Inherited final `db708bf3ad05de54d30a89b1b537b6777ae6ad46`, [run36387296412/job108815264480](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36387296412/job/108815264480) attempt1 independently verified: exact checkout, model479/479, full Android unit/Kotlin/debug PASS; artifact quota FAIL, overall FAILURE. Intermediate SHAs excluded; no rerun. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED. No new C.enter/INIT/NEW/FREE/root settlement or activation.
+
+**Exactly one NEXT EXACT TASK: ARMED ONWARD ENDPOINT / EXACT C.ENTER + VENDOR ENTRY / FIRST-START PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY.** Design/evidence audit only; inspect entry ownership/freshness/once/vendor/first-start and clean/lifecycle/writer prerequisites before any implementation. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-239 dormant Attached install/arm onward transfer, 2026-09-28
 
 **PASS bounded source/offline model/Android unit/Kotlin/debug.** [D239 provenance](PHASE_5_G6_D239_DORMANT_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_TRANSFER_IMPLEMENTATION_PROVENANCE.md) records private same-stack accepted-source captured guidance read1 → one WeakIngress proxy → invocation-local actual SDK SlotPort → separate install receipt/arm → immediate diagnostic/field-only one-way NO_ENTRY→ONWARD_ARMED_TRANSFERRED. Success locally retires old custody and closes scope while pair/endpoint/six proxy slots, C PREPARED unconsumed and H/O pending survive. Before marker the accepted invocation denies endpoint/C and sweeps all six exact slots using its local port, then performs D236 no-entry retirement. Pre-entry callback can detach/poison the interval. No C.enter/INIT/NEW/FREE/root settlement.

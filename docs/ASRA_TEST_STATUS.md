@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D-240 independent source/test/CI audit — 2026-09-28
+
+**Verdict A; residual D239 source blocker NO bounded.** [D240 independent audit](PHASE_5_G6_D240_POST_D239_ACCEPTED_ATTACHED_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_INDEPENDENT_AUDIT.md) verifies exact two-file D239 delta, one captured guidance read → one proxy/local SDK SlotPort → install once/arm once → immediate epoch/C and field-only one-way cleanup marker → local custody retirement. Pair/endpoint/six proxy slots and PREPARED unconsumed C survive success; H retention is asserted, O pending retention source-proven. R1–R5 CLOSED bounded preserved.
+
+All91 owner bodies reviewed: **83 exact preserved + 2 contract/name replacements + 6 net-new; same-name modifications0**. Setter callback fixture writes before callback, so post-detach late-write execution remains OPEN. Post-arm veto is reflection-reconstructed marker denial/manual cleanup, not a natural race or actual outer-finally schedule. Post-handoff callback leaves inert detached proxy slots: physical/lifecycle cleanup remains OPEN, not a bounded D239 blocker.
+
+Inherited final `db708bf3ad05de54d30a89b1b537b6777ae6ad46`, [run36387296412/job108815264480](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36387296412/job/108815264480) attempt1 independently verified: exact checkout, model479/479, full Android unit/Kotlin/debug PASS; artifact quota FAIL, overall FAILURE. Intermediate SHAs excluded; no rerun. D240 source/test/Gradle changes0; execution/rerun0.
+
+**Exactly one NEXT EXACT TASK: ARMED ONWARD ENDPOINT / EXACT C.ENTER + VENDOR ENTRY / FIRST-START PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY.** Design/evidence audit only; inspect entry ownership/freshness/once/vendor/first-start and clean/lifecycle/writer prerequisites before any implementation. Selected, not started. STOP.
+
 ## D-239 accepted Attached install/arm owner integration — 2026-09-28
 
 **PASS bounded.** [D239 provenance](PHASE_5_G6_D239_DORMANT_ACCEPTED_ATTACHED_ENDPOINT_SAME_STACK_SIX_SLOT_INSTALL_ARM_ONWARD_OWNERSHIP_TRANSFER_IMPLEMENTATION_PROVENANCE.md): owner @Test source count 85→91 (83 original bodies unchanged, two updated for onward success/Slots-first denied binding, six focused appended). Actual typed KNDriveGuidance six-property fixture tests one captured read, one proxy, one local SlotPort, install then arm, active/noncomposing scope, retained pair/endpoint/six slots/C/H, local-only retirement and duplicate/successor preservation. Refused foreign, actual post-write throw, arm reread foreign and pre-entry callback denial/sweep are deterministic; a post-arm marker veto is explicitly modeled with reflection, not claimed as a natural race. After-arm unexpected callback can poison C and leave inert physical proxy references. No C.enter/INIT/NEW/FREE.
