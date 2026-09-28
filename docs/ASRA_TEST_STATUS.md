@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-250 dormant exact installed-proxy recovery implementation — 2026-09-28
+
+**SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD PASS bounded; overall workflow FAILURE due artifact storage quota.** [D250 provenance](PHASE_5_G6_D250_DORMANT_ARMED_PREPARED_ENDPOINT_EXACT_INSTALLED_PROXY_RECOVERY_SIX_SLOT_CLEANUP_CUSTODY_IMPLEMENTATION_PROVENANCE.md) pins final exact implementation `047dd74895133824e51893c5169665adddfba612`, run36433923385/job108966832359 attempt1: checkout exact, model479/479/fail0, Android full unit/Kotlin/debug PASS, artifact upload quota FAIL; no quota-only rerun. Initial implementation `238b00a42e9cea361e21667a8ea3cf20b74e0e4f` had one new test expectation failure; final test-only one-line correction establishes PASS.
+
+Five implementation files: HI/SDK SlotPort/M OriginalAPort and HI/SDK SlotPort tests. HI stays SDK-free; six getter identities must be unanimous `===`, exact binding/key/G and lane authenticated, D247 parked freshness bracketed around each getter. One invocation-local recovered port is consumed only after exact C.disarm succeeds, endpoint detach and E revoke, then unchanged Slots.cleanup. Partial failure clears zero slots and leaves exact C debt denied; CONSUMED winner preserved. No new proxy, durable port/G, raw getter, production C.enter, INIT/NEW, FIRST or FREE. Old primary tests Host34/SDK6 exact preserved; new17/6; final Host51/SDK12, Proxy4/Slots19 unchanged; total86 source @Test. Writer mediation OPEN; full same-ingress p2 historical limit bounded by current one-constructor source.
+
+R1–R5 CLOSED bounded; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO.
+
+Exactly one NEXT EXACT TASK: **POST-D250 DORMANT ARMED/PREPARED ENDPOINT / EXACT INSTALLED-PROXY RECOVERY / SIX-SLOT CLEANUP CUSTODY INDEPENDENT AUDIT ONLY**. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-249 exact installed-proxy recovery design — 2026-09-28
 
 **Verdict A bounded; direct dormant implementation blocker NO; smaller prerequisite NO.** [D249 design audit](PHASE_5_G6_D249_ARMED_PREPARED_ENDPOINT_EXACT_INSTALLED_PROXY_RECOVERY_SIX_SLOT_CLEANUP_CUSTODY_DESIGN_AUDIT.md) freezes unanimous six physical same-object reads, exact binding/key/domain authentication, live same-capsule D247 brackets around every getter, and named per-slot trusted OriginalAPort operations with SDK-free HI. Reconstruct only an invocation-local SDK SlotPort from original G and physically recovered proxy. No new proxy substitution or durable proxy/port retention.
