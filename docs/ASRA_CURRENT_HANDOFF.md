@@ -1,5 +1,11 @@
 # ASRA CURRENT HANDOFF
 
+## D-245 dormant exact-PREPARED ownership matcher implementation — 2026-09-28
+
+**SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD PASS bounded; overall workflow FAILURE due artifact storage quota.** [D245 provenance](PHASE_5_G6_D245_DORMANT_EXACT_PREPARED_OWNERSHIP_ATTEMPT_IDENTITY_MATCH_CORE_IMPLEMENTATION_PROVENANCE.md) records exact implementation `eb46482aaec3dc1ecd98f3a5638098719b69502c`, [CI run 36398661793](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36398661793) / job 108851013076: model 479/479, Android unit/Kotlin, debug PASS; artifact upload quota-only FAILURE, no rerun. One C-locked, read-only `matchesPreparedAttempt(attempt, identity)` added; old 46 tests exact-preserved, 15 appended, 61 total. Production callers0, HI PRE_ENTRY0, C.enter unchanged, consumed query unchanged, SDK0. True is momentary C-local evidence, not lease or entry authorization.
+
+R1–R5 CLOSED bounded retained; Fuel OFF, planning_dispatch=false, product C UNKNOWN_BASELINE, G6 ACTIVE / G6 EXEC OPEN, real-call authorization NO. Exactly one NEXT: **POST-D245 DORMANT EXACT-PREPARED OWNERSHIP ATTEMPT/IDENTITY MATCH CORE INDEPENDENT AUDIT ONLY**. STOP.
+
 ## Current authoritative handoff — D-244 parked raw freshness design — 2026-09-28
 
 **Verdict B for direct HI pre-entry boundary implementation; smaller prerequisite YES.** [D244 design audit](PHASE_5_G6_D244_ARMED_PREPARED_ENDPOINT_PRE_ENTRY_RAW_FRESHNESS_BOUNDARY_DESIGN_AUDIT.md) finds no C-owned locked read-only exact PREPARED Attempt/Identity predicate. Global PREPARED diagnostics can describe a successor after exact cleanup/reprepare; retained old Binding is not proof of current ownership. Other HI guards can already deny a stale endpoint; this is not a new D239/D242 defect or demonstrated product entry escape.
