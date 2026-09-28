@@ -1,5 +1,16 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-231 recovery/testability audit, 2026-09-28
+
+**D231 implementation FAILED / REVERTED. Verdict A, bounded static design:** [recovery audit](PHASE_5_G6_D231_FAILED_COMPOSE_ATTEMPT_SHAREDGUIDANCE_TESTABILITY_RECOVERY_AUDIT.md) freezes one test-only Robolectric4.13 instance Shadow of **KNBaseSDK.sharedGuidance(): KNDriveGuidance?**, not mockStatic(KNSDK). The pinned AAR confirms inherited instance dispatch and concrete return type. No production test hook or Gradle change. Actual compiled MainActivity opcode/constant-pool owner and the control failure's full recorded invocation remain unobserved; the audit explicitly records these evidence gaps. Shadow execution is not claimed.
+
+Input main `ba0c4afd43c45ff1d47939470ae4f58968c47f09` has zero file differences and the identical tree to D230 `d204b3f0…`. Failed final `7df9c315…` is non-authoritative: run36363474548/job108745126717, model479/479 and both Kotlin compiles PASS, Android896/7 failed, debug skipped. Independent failed-source cleanup defects and unresolved test causality are recorded; no integration PASS. D230 design and R1–R5 CLOSED bounded remain active.
+
+**Exactly one NEXT EXACT TASK: DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION RETRY + DETERMINISTIC TESTS ONLY.** Re-derive from preserved D230 source/test tree plus this audit; never wholesale cherry-pick failed D231. Use the frozen Shadow, correct exceptional cleanup, retain synchronous Attached disposal and transfer-aware retirement. No install/arm/entry/product wiring. Selected, not started.
+
+Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Recovery source0/test0/Gradle0/CI rerun0/SDK execution0; four docs only [skip ci]. STOP.
+
+
 ## Current authoritative handoff — D-230 accepted-final pair/scope/compose design audit, 2026-09-28
 
 **Verdict A; smaller concrete prerequisite blocker NO; dormant implementability YES bounded. D215 R1–R5 CLOSED bounded preserved.** [D230 design/evidence audit](PHASE_5_G6_D230_POST_R1_R5_ACCEPTED_FINAL_EXACT_PAIR_SCOPE_COMPOSE_DOWNSTREAM_PREREQUISITE_DESIGN_AUDIT.md) freezes the actual acceptedFinalBody as sole same-stack issuer, exact weak-raw pair, lexical active/composing scope, claimAssembly before external capture, and one existing sharedGuidance acquisition inside source.capture. Current acceptedCount remains diagnostic only.

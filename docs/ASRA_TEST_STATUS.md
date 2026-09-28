@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## D-231 recovery evidence audit — 2026-09-28
+
+**D231 implementation FAILED / REVERTED; no implementation PASS.** [Recovery audit](PHASE_5_G6_D231_FAILED_COMPOSE_ATTEMPT_SHAREDGUIDANCE_TESTABILITY_RECOVERY_AUDIT.md) verifies input rollback `ba0c4afd…` equals D230's entire tree, with 59 original custody tests and no D231 residue. Non-authoritative final attempt `7df9c315f222c118eb4b8e7494a7b40462248702`: [run36363474548/job108745126717](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36363474548/job/108745126717), exact checkout; model479/479 PASS; production/test Kotlin compile PASS; Android896 tests/7 failed; debug build/upload SKIPPED.
+
+Verdict A is static design evidence: pinned getter is inherited KNBaseSDK instance method returning KNDriveGuidance; freeze one test-only Robolectric Shadow. Null/throw/count/reentry are supported by that design, not executed here. The seven assertion paths, invalid static stubbing, independent failed-source cleanup defects and causal limits are documented. Actual caller class disassembly/full WrongTypeOfReturnValue invocation remain OPEN; no artifacts were available. No blanket claim that all six integration failures have only one cause.
+
+Source0/test0/Gradle0/CI rerun0/SDK execution0. D230 and R1–R5 CLOSED bounded preserved. NEXT only the documented D230-based composition retry with the frozen Shadow; selected, not started. G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO. STOP.
+
+
 ## Current authoritative handoff — D-230 accepted-final pair/scope/compose design audit, 2026-09-28
 
 **Verdict A; smaller concrete prerequisite blocker NO; dormant implementability YES bounded. D215 R1–R5 CLOSED bounded preserved.** [D230 design/evidence audit](PHASE_5_G6_D230_POST_R1_R5_ACCEPTED_FINAL_EXACT_PAIR_SCOPE_COMPOSE_DOWNSTREAM_PREREQUISITE_DESIGN_AUDIT.md) freezes the actual acceptedFinalBody as sole same-stack issuer, exact weak-raw pair, lexical active/composing scope, claimAssembly before external capture, and one existing sharedGuidance acquisition inside source.capture. Current acceptedCount remains diagnostic only.

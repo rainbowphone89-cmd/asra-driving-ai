@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-231 recovery authority — 2026-09-28
+
+**D231 attempted integration FAILED / REVERTED.** [Recovery audit](PHASE_5_G6_D231_FAILED_COMPOSE_ATTEMPT_SHAREDGUIDANCE_TESTABILITY_RECOVERY_AUDIT.md) confirms input `ba0c4afd…` is exactly D230's tree. Failed final `7df9c315…` and earlier attempts are non-authoritative. Verdict A freezes an existing-stack test-only instance Shadow of KNBaseSDK.sharedGuidance with concrete KNDriveGuidance return. No production hook/Gradle change; no Shadow execution or complete caller-bytecode evidence is claimed.
+
+D230 contract and R1–R5 CLOSED bounded remain active: actual accepted body sole issuer, exact pair, lexical scope, claim-before-getter, one capture, one-way transfer, Attached synchronous disposal and transfer-aware retirement. Failed-source cleanup defects require re-derivation from D230; no wholesale cherry-pick or PASS from compilation. No install/arm/C.enter/C FREE/root settlement.
+
+Exactly one NEXT EXACT TASK: **DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION RETRY + DETERMINISTIC TESTS ONLY**, using the frozen mechanism and recovery evidence qualifications. Selected, not started. Source0/test0/CI rerun0. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. STOP.
+
+
 ## Current authoritative handoff — D-230 accepted-final pair/scope/compose design audit, 2026-09-28
 
 **Verdict A; smaller concrete prerequisite blocker NO; dormant implementability YES bounded. D215 R1–R5 CLOSED bounded preserved.** [D230 design/evidence audit](PHASE_5_G6_D230_POST_R1_R5_ACCEPTED_FINAL_EXACT_PAIR_SCOPE_COMPOSE_DOWNSTREAM_PREREQUISITE_DESIGN_AUDIT.md) freezes the actual acceptedFinalBody as sole same-stack issuer, exact weak-raw pair, lexical active/composing scope, claimAssembly before external capture, and one existing sharedGuidance acquisition inside source.capture. Current acceptedCount remains diagnostic only.
