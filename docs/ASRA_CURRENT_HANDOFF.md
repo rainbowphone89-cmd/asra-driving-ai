@@ -1,5 +1,16 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-233 private accepted-guidance boundary design, 2026-09-28
+
+**Verdict A; TEST-ONLY GUIDANCE INTERCEPTION EXHAUSTED bounded.** [D233 design/evidence audit](PHASE_5_G6_D233_POST_D232_FAILED_GUIDANCE_CONTROL_PRIVATE_ACQUISITION_BOUNDARY_DESIGN_AUDIT.md) replaces D231 recovery's unexecuted Shadow viability assumption with D232 Stage-A failure evidence. D232 qualification `b4ef9610…`, run36365784012/job108751789374: model479/479 and both Kotlin compiles PASS; Android887/62 failed; debug SKIPPED. Common fixture/class-loading failure family includes MockitoException/IllegalArgumentException/InternalError and NoClassDefFoundError→ClassNotFoundException→NegativeArraySizeException. Direct Shadow control NOT PROVEN. Stage A FAILED/REVERTED; production integration never started.
+
+Input `a8e7ca001130b296c2979eeddcd14e98f0cab7f0` exactly equals D231 recovery's entire tree; no D232 source/test/provenance residue. Freeze private MainActivity sibling **AcceptedGuidanceAccess.read(): KNDriveGuidance?**, stateless **RealAcceptedGuidanceAccess** permanently calling KNSDK.sharedGuidance, fixed owner field and required private core-create argument. Existing outer factory signature stays unchanged and always supplies real access; tests use private core-create reflection with a fixture-local fake. No new authority/global mutable state/driver guidance.
+
+D230 chronology and R1–R5 CLOSED bounded preserved. D231's three cleanup lessons remain separate later-integration requirements. **Exactly one NEXT EXACT TASK: DORMANT PRIVATE ACCEPTED-GUIDANCE ACQUISITION BOUNDARY IMPLEMENTATION + DETERMINISTIC TESTS ONLY.** Declarations/minimal owner wiring and deterministic boundary tests only; full pair/scope/compose retry is superseded as immediate NEXT. Selected, not started.
+
+Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. D233 source0/test0/Gradle0/CI0/SDK execution0; four docs only [skip ci]. STOP.
+
+
 ## Current authoritative handoff — D-231 recovery/testability audit, 2026-09-28
 
 **D231 implementation FAILED / REVERTED. Verdict A, bounded static design:** [recovery audit](PHASE_5_G6_D231_FAILED_COMPOSE_ATTEMPT_SHAREDGUIDANCE_TESTABILITY_RECOVERY_AUDIT.md) freezes one test-only Robolectric4.13 instance Shadow of **KNBaseSDK.sharedGuidance(): KNDriveGuidance?**, not mockStatic(KNSDK). The pinned AAR confirms inherited instance dispatch and concrete return type. No production test hook or Gradle change. Actual compiled MainActivity opcode/constant-pool owner and the control failure's full recorded invocation remain unobserved; the audit explicitly records these evidence gaps. Shadow execution is not claimed.

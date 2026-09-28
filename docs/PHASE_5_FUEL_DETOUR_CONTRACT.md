@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-233 private accepted-guidance acquisition design authority — 2026-09-28
+
+**Verdict A; complete test-only interception exhausted bounded after D232 Shadow qualification FAILED/REVERTED.** [D233 audit](PHASE_5_G6_D233_POST_D232_FAILED_GUIDANCE_CONTROL_PRIVATE_ACQUISITION_BOUNDARY_DESIGN_AUDIT.md) verifies rollback `a8e7ca00…` exactly equals D231 recovery's input tree. D232 changed tests only; run36365784012/job108751789374 had model479/479 and both Kotlin compiles PASS, Android887/62 failed, debug SKIPPED. Direct Shadow control remains unproven; D231's Shadow/full-retry NEXT is superseded.
+
+Freeze MainActivity-private AcceptedGuidanceAccess.read():KNDriveGuidance?, stateless fixed KNSDK implementation, immutable owner reference, required private core-create injection and unchanged outer factory always supplying real access. Only private test reflection can supply fixture-local fake transport through that core boundary. No new root/key/claim/pair/scope authority, global registry, driver getter or async capture. Future AssemblySource.capture retains exactly-once permission.
+
+D230 chronology, R1–R5 CLOSED bounded and all three D231 exceptional-cleanup lessons remain. **NEXT EXACT TASK: DORMANT PRIVATE ACCEPTED-GUIDANCE ACQUISITION BOUNDARY IMPLEMENTATION + DETERMINISTIC TESTS ONLY.** Full compose integration is deferred. Selected, not started. Source0/test0/Gradle0/CI0; Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. STOP.
+
+
 ## D-231 recovery authority — 2026-09-28
 
 **D231 attempted integration FAILED / REVERTED.** [Recovery audit](PHASE_5_G6_D231_FAILED_COMPOSE_ATTEMPT_SHAREDGUIDANCE_TESTABILITY_RECOVERY_AUDIT.md) confirms input `ba0c4afd…` is exactly D230's tree. Failed final `7df9c315…` and earlier attempts are non-authoritative. Verdict A freezes an existing-stack test-only instance Shadow of KNBaseSDK.sharedGuidance with concrete KNDriveGuidance return. No production hook/Gradle change; no Shadow execution or complete caller-bytecode evidence is claimed.

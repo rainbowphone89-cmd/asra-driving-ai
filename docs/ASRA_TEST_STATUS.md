@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## D-233 post-D232 guidance-control evidence audit — 2026-09-28
+
+**D232 Stage A FAILED / REVERTED.** Exact qualification `b4ef9610af99bb05c2c9caac7b3141d9d4a09137`, [run36365784012/job108751789374](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36365784012/job/108751789374): model479/479 PASS, production/test Kotlin PASS, Android887/62 failed, debug/upload SKIPPED. Only dedicated test +40 and test-only Shadow +27 changed. Failed-file T71 is the existing generic Mockito.mock helper. Widespread fixture failures include MockitoException→IllegalArgumentException→InternalError and NoClassDefFoundError→ClassNotFoundException→NegativeArraySizeException; direct Shadow interception NOT PROVEN, not a production integration defect.
+
+[D233 audit](PHASE_5_G6_D233_POST_D232_FAILED_GUIDANCE_CONTROL_PRIVATE_ACQUISITION_BOUNDARY_DESIGN_AUDIT.md) verifies rollback input `a8e7ca00…` has files=[] against D231 recovery `29b8eec8…`; original59 tests restored and no Shadow/provenance residue. Verdict A closes the five reviewed complete test-only strategies bounded and freezes private AcceptedGuidanceAccess with exact KNDriveGuidance? return and fixed real outer-factory selection. Twelve future boundary checks are designed, not executed. Exactly-once accepted-source evidence remains future; D230/R1–R5 preserved.
+
+NEXT only private acquisition-boundary implementation + deterministic tests; no full composition retry yet. D233 source0/test0/Gradle0/CI0. G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO. STOP.
+
+
 ## D-231 recovery evidence audit — 2026-09-28
 
 **D231 implementation FAILED / REVERTED; no implementation PASS.** [Recovery audit](PHASE_5_G6_D231_FAILED_COMPOSE_ATTEMPT_SHAREDGUIDANCE_TESTABILITY_RECOVERY_AUDIT.md) verifies input rollback `ba0c4afd…` equals D230's entire tree, with 59 original custody tests and no D231 residue. Non-authoritative final attempt `7df9c315f222c118eb4b8e7494a7b40462248702`: [run36363474548/job108745126717](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36363474548/job/108745126717), exact checkout; model479/479 PASS; production/test Kotlin compile PASS; Android896 tests/7 failed; debug build/upload SKIPPED.
