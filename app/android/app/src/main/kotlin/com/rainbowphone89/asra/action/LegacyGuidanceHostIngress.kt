@@ -220,6 +220,66 @@ internal class LegacyGuidanceHostIngress private constructor(
                 if (published) this else null, evidence.rawCaptureKey) } catch (_: Exception) { false }
     }
 
+    /** Parked exact facts only; no external port operation or state transition. */
+    private fun preEntryCoreFacts(c: RawCapsule): Boolean {
+        val b = evidence.binding
+        val d = b.epoch.inspect()
+        val early = evidence.early
+        return capsule.get() === c && !weakIngress.detached.get() &&
+            !Thread.holdsLock(c.owner) &&
+            (try { c.port.isOnOriginalLane() } catch (_: Exception) { false }) &&
+            b.ownership.matchesPreparedAttempt(b.attempt, b.identity) &&
+            d.installComplete && d.armed && !d.revoked && !d.cleanupFailed &&
+            d.lossMask == 0 && d.start == LegacyGuidanceDelegateEpoch.Start.UNCLAIMED &&
+            d.presentation == LegacyGuidanceDelegateEpoch.Presentation.NOT_STARTED &&
+            early.process.effectAtDelivery(early.generation, evidence.claim.claim,
+                early.root, c.host, c.owner) == LegacyHostGeneration.Effect.CURRENT &&
+            early.holder.matchesCurrent(early.lineage) &&
+            early.viewIdentity.matchesCurrent(early.viewToken, early.generation, early.lineage) &&
+            capsule.get() === c && !weakIngress.detached.get()
+    }
+
+    /** The already-published original pair is checked between two complete private reads. */
+    private fun preEntryCoreCurrent(c: RawCapsule): Boolean =
+        preEntryCoreFacts(c) &&
+            (try { c.port.matchesLocal(c.host, c.owner, c.view, c.trip,
+                this, evidence.rawCaptureKey) } catch (_: Exception) { false }) &&
+            preEntryCoreFacts(c)
+
+    private fun preEntryPendingCurrent(c: RawCapsule): Boolean {
+        val early = evidence.early
+        return early.process.checkBoundTrip(early.generation, evidence.claim.claim,
+            early.root, c.host, c.owner) { exact, n ->
+            exact === c.owner && c.owner.isCurrentPendingLaunch(n, c.trip)
+        } == LegacyHostGeneration.Result.Applied(true)
+    }
+
+    /**
+     * Returned requested options are detached metadata only. Momentary raw freshness expires
+     * on return; future entry must revalidate in its own synchronous operation.
+     */
+    private fun preEntryRequestedRouteOptions(): ActiveGuidanceRequestedRouteOptions? {
+        val c = capsule.get() ?: return null
+        if (!preEntryCoreCurrent(c)) return null
+        val early = evidence.early
+        var options: ActiveGuidanceRequestedRouteOptions? = null
+        val captured = early.process.checkBoundTrip(early.generation, evidence.claim.claim,
+            early.root, c.host, c.owner) { exact, n ->
+            if (exact !== c.owner) false
+            else {
+                options = c.owner.exactPendingRequestedRouteOptions(n, c.trip)
+                options != null
+            }
+        }
+        if (captured != LegacyHostGeneration.Result.Applied(true) || options == null) return null
+        if (!preEntryCoreCurrent(c)) return null
+        val parent = try { c.port.parentMatches(c.view) } catch (_: Exception) { false }
+        if (!parent || !preEntryCoreCurrent(c)) return null
+        if (!preEntryPendingCurrent(c) || !preEntryCoreCurrent(c)) return null
+        // The final local port seam can itself reenter O; close it with a final exact H→O read.
+        return if (preEntryPendingCurrent(c)) options else null
+    }
+
     private fun full(c: RawCapsule, phase: Phase,
                      delivery: LegacyGuidanceDelegateEpoch.DeliveryClaim?,
                      end: LegacyGuidanceDelegateEpoch.EndClaim?): Boolean =

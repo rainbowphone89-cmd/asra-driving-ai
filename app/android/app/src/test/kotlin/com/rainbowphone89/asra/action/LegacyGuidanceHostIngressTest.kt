@@ -10,7 +10,10 @@ import org.junit.Assert.*
 import org.junit.Test
 
 /** Original-A fake. Its accepted producer and physical parent are explicit test-local facts. */
-internal class LegacyGuidanceFakeFixture {
+internal class LegacyGuidanceFakeFixture(
+    val requestedOptions: ActiveGuidanceRequestedRouteOptions =
+        ActiveGuidanceRequestedRouteOptions("RECOMMEND", 0),
+) {
     private fun <T> v(x: T) = ActiveGuidanceRead.value(x)
     private fun <T> nil() = ActiveGuidanceRead.sdkNull<T>()
     val goal = ActiveGuidancePoiObservation(v(100), v(200), v("goal"), v("G"),
@@ -36,6 +39,8 @@ internal class LegacyGuidanceFakeFixture {
     var sourceSlot = true
     var producer = true
     var parent = true
+    var localMatch = true
+    var onLocalMatch: () -> Unit = {}
     var onLane = true
     var published: I? = null
     var captureCount = 0
@@ -67,7 +72,7 @@ internal class LegacyGuidanceFakeFixture {
         prepared = (P.prepare(realm, C.Mode.INIT, early) as P.PrepareResult.Prepared).handle
         val launched = process.beginLaunch(h, root, host, o) { exact ->
             check(exact === o)
-            o.beginLaunch(goal, emptyList(), ActiveGuidanceRequestedRouteOptions("RECOMMEND", 0))
+            o.beginLaunch(goal, emptyList(), requestedOptions)
         } as H.Result.Applied
         claim = launched.value
         bound = (prepared.bindClaim(claim) as P.ClaimBindResult.Bound).binding
@@ -112,6 +117,11 @@ internal class LegacyGuidanceFakeFixture {
         assertTrue(realm.enter(prepared.attempt, e.weakIngress.binding.identity))
         producer = false
     }
+    fun armOnly(e: I) {
+        val receipt = install(e)
+        assertTrue(S.arm(e, slots, receipt))
+        producer = false
+    }
     fun start(e: I) {
         armAndEnter(e)
         e.weakIngress.guidanceGuideStarted(true, guidance)
@@ -131,10 +141,13 @@ internal class LegacyGuidanceFakeFixture {
     inner class FakePort : I.OriginalAPort {
         override fun isOnOriginalLane() = onLane
         override fun matchesLocal(host: Any, owner: ActiveGuidanceObservationState, view: Any, trip: Any,
-                                  endpoint: I?, key: P.RawCaptureKey) =
-            host === this@LegacyGuidanceFakeFixture.host && owner === o && view === this@LegacyGuidanceFakeFixture.view &&
+                                  endpoint: I?, key: P.RawCaptureKey): Boolean {
+            onLocalMatch()
+            return localMatch && host === this@LegacyGuidanceFakeFixture.host &&
+                owner === o && view === this@LegacyGuidanceFakeFixture.view &&
                 trip === this@LegacyGuidanceFakeFixture.trip && key === prepared.rawCaptureKey &&
                 published === endpoint
+        }
         override fun launchProducerCurrent(key: P.RawCaptureKey,
                                            root: AppWideFactoryAdmission.LegacyRoot, claim: H.LaunchClaim,
                                            trip: Any, mode: C.Mode): Boolean {
@@ -239,6 +252,12 @@ internal class LegacyGuidanceFakeFixture {
 }
 
 class LegacyGuidanceHostIngressTest {
+    private fun parkedOptions(endpoint: I): ActiveGuidanceRequestedRouteOptions? {
+        val method = I::class.java.getDeclaredMethod("preEntryRequestedRouteOptions")
+        method.isAccessible = true
+        return method.invoke(endpoint) as ActiveGuidanceRequestedRouteOptions?
+    }
+
     @Test fun actualPAssemblyTransfersOnlyConsumedSameCallCandidateAndOnePublication() {
         val f = LegacyGuidanceFakeFixture()
         val e = f.attached()
@@ -457,4 +476,234 @@ class LegacyGuidanceHostIngressTest {
         assertTrue(e.weakIngress.detached.get())
         assertFalse(f.o.liveEventProcessingForTest())
     }
+
+    @Test fun parkedExactBoundaryReturnsFreshMetadataWithoutProducerScope() {
+        val requested = ActiveGuidanceRequestedRouteOptions(
+            "PARKED_EXACT_PRIORITY", 37, ActiveGuidanceReadState.UNSUPPORTED)
+        val f = LegacyGuidanceFakeFixture(requested)
+        val e = f.attached()
+        f.armOnly(e)
+        val cBefore = f.realm.inspect()
+        val epochBefore = e.weakIngress.binding.epoch.inspect()
+        val hBefore = f.h.inspect()
+        val producerBefore = f.producerChecks
+        val parentBefore = f.parentReads
+        val first = requireNotNull(parkedOptions(e))
+        val second = requireNotNull(parkedOptions(e))
+        assertEquals(requested.routePriority, first.routePriority)
+        assertEquals(requested.routeAvoidOptions, first.routeAvoidOptions)
+        assertEquals(requested.routeConfigurationArgumentState, first.routeConfigurationArgumentState)
+        assertEquals(first, second)
+        assertNotSame(first, second)
+        assertEquals(producerBefore, f.producerChecks)
+        assertTrue(f.parentReads > parentBefore)
+        assertEquals(C.Phase.PREPARED, cBefore.phase)
+        assertFalse(cBefore.reuseConsumed)
+        assertTrue(epochBefore.installComplete)
+        assertTrue(epochBefore.armed)
+        assertFalse(epochBefore.revoked)
+        assertFalse(epochBefore.cleanupFailed)
+        assertEquals(0, epochBefore.lossMask)
+        assertEquals(E.Start.UNCLAIMED, epochBefore.start)
+        assertEquals(E.Presentation.NOT_STARTED, epochBefore.presentation)
+        assertTrue(f.o.isCurrentPendingLaunch(f.claim.launchGeneration, f.trip))
+        assertTrue(hBefore.claimPresent)
+        assertFalse(e.weakIngress.detached.get())
+        assertSame(e, f.published)
+        assertEquals(cBefore, f.realm.inspect())
+        assertEquals(epochBefore, e.weakIngress.binding.epoch.inspect())
+        assertEquals(hBefore, f.h.inspect())
+    }
+
+    @Test fun parkedBoundaryDeniesLocalPairMismatchWithoutDetach() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.localMatch = false
+        assertNull(parkedOptions(e))
+        assertSame(e, f.published)
+        assertFalse(e.weakIngress.detached.get())
+        assertTrue(e.weakIngress.binding.epoch.inspect().armed)
+        assertFalse(f.realm.inspect().reuseConsumed)
+    }
+
+    @Test fun parkedBoundaryDeniesPublicationReplacementWithoutRetarget() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        val foreign = LegacyGuidanceFakeFixture().attached()
+        f.published = foreign
+        assertNull(parkedOptions(e))
+        assertSame(foreign, f.published)
+        assertFalse(e.weakIngress.detached.get())
+    }
+
+    @Test fun parkedBoundaryDeniesFalseParentWithoutStartOrEntry() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        val before = f.parentReads
+        f.parent = false
+        assertNull(parkedOptions(e))
+        assertTrue(f.parentReads > before)
+        assertFalse(f.realm.inspect().reuseConsumed)
+        assertEquals(E.Start.UNCLAIMED, e.weakIngress.binding.epoch.inspect().start)
+    }
+
+    @Test fun parkedBoundaryDeniesThrowingParent() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.onParent = { throw IllegalStateException("parent failed") }
+        assertNull(parkedOptions(e))
+        assertEquals(C.Phase.PREPARED, f.realm.inspect().phase)
+        assertEquals(E.Start.UNCLAIMED, e.weakIngress.binding.epoch.inspect().start)
+    }
+
+    @Test fun parkedBoundaryRechecksCWhenParentDisarmsAfterMetadataCopy() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        f.onParent = { assertTrue(f.realm.disarm(f.prepared.attempt)) }
+        assertNull(parkedOptions(e))
+        assertTrue(f.realm.inspect().preparationDisarmed)
+        assertFalse(e.weakIngress.detached.get())
+        assertSame(e, f.published)
+    }
+
+    @Test fun parkedBoundaryDeniesLostHostClaim() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertEquals(H.Result.Applied(Unit), f.process.markInactive(f.h) { })
+        assertNull(parkedOptions(e))
+        assertFalse(f.realm.inspect().reuseConsumed)
+    }
+
+    @Test fun parkedBoundaryDeniesLostPendingTrip() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertTrue(f.o.failPendingLaunch(f.claim.launchGeneration))
+        assertNull(parkedOptions(e))
+        assertFalse(f.o.isCurrentPendingLaunch(f.claim.launchGeneration, f.trip))
+    }
+
+    @Test fun parkedBoundaryDeniesLineageReplacement() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertNotNull(f.holder.admitInit())
+        assertFalse(f.holder.matchesCurrent(f.lineage))
+        assertNull(parkedOptions(e))
+    }
+
+    @Test fun parkedBoundaryDeniesRetiredViewTokenWithSameRawView() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertEquals(LegacyViewAttachmentIdentity.RetireResult.RETIRED,
+            f.attachment.retireExact(f.token))
+        assertNull(parkedOptions(e))
+        assertSame(e, f.published)
+    }
+
+    @Test fun parkedBoundaryDeniesDetachedEndpointWithoutReacquisition() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertTrue(e.detach(I.DetachReason.EXPLICIT).detached)
+        assertNull(parkedOptions(e))
+        assertNull(f.published)
+        assertTrue(e.weakIngress.detached.get())
+    }
+
+    @Test fun parkedBoundaryDeniesRevokedEpochWithoutEntry() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertTrue(e.weakIngress.binding.epoch.revoke())
+        assertNull(parkedOptions(e))
+        assertFalse(f.realm.inspect().reuseConsumed)
+    }
+
+    @Test fun parkedBoundaryDeniesExactCDisarmWhileEpochArmed() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertTrue(f.realm.disarm(f.prepared.attempt))
+        assertTrue(e.weakIngress.binding.epoch.inspect().armed)
+        assertNull(parkedOptions(e))
+        assertFalse(e.weakIngress.detached.get())
+    }
+
+    @Test fun parkedBoundaryRejectsRetainedOldBindingWhenNewCPrepared() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        val old = e.weakIngress.binding
+        assertTrue(f.realm.disarm(old.attempt))
+        assertTrue(f.realm.cleanupSucceeded(old.attempt))
+        val i = old.identity
+        val newer = requireNotNull(f.realm.prepare(i.mode, i.root, i.lineage, i.host, i.view))
+        assertTrue(f.realm.seal(newer, i))
+        assertEquals(C.Phase.PREPARED, f.realm.inspect().phase)
+        assertFalse(f.realm.inspect().preparationDisarmed)
+        assertNull(parkedOptions(e))
+        assertFalse(f.realm.matchesPreparedAttempt(old.attempt, i))
+        assertTrue(f.realm.matchesPreparedAttempt(newer, i))
+        assertSame(e, f.published)
+    }
+
+    @Test fun parkedBoundaryRefusesInheritedObserverMonitorBeforeHostOrParent() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        val beforeH = f.h.inspect()
+        val parentBefore = f.parentReads
+        synchronized(f.o) { assertNull(parkedOptions(e)) }
+        assertEquals(beforeH, f.h.inspect())
+        assertEquals(parentBefore, f.parentReads)
+        assertFalse(e.weakIngress.detached.get())
+    }
+
+    @Test fun parkedBoundaryDiscardsMissingSnapshotInsideHPredicate() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        var once = false
+        f.onLocalMatch = {
+            if (!once) {
+                once = true
+                assertTrue(f.o.failPendingLaunch(f.claim.launchGeneration))
+            }
+        }
+        assertNull(parkedOptions(e))
+        assertTrue(once)
+        assertTrue(f.h.inspect().claimPresent)
+        assertFalse(e.weakIngress.detached.get())
+    }
+
+    @Test fun parkedBoundaryDiscardsCopyWhenParentInvalidatesPendingO() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        var parentReached = false
+        f.onParent = {
+            parentReached = true
+            assertTrue(f.o.failPendingLaunch(f.claim.launchGeneration))
+        }
+        assertNull(parkedOptions(e))
+        assertTrue(parentReached)
+        assertFalse(f.o.isCurrentPendingLaunch(f.claim.launchGeneration, f.trip))
+        assertFalse(e.weakIngress.detached.get())
+    }
+
+    @Test fun parkedBoundaryDoesNotDetachAConsumedWinner() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        assertTrue(f.realm.enter(f.prepared.attempt, e.weakIngress.binding.identity))
+        val beforeEpoch = e.weakIngress.binding.epoch.inspect()
+        val beforeDrop = f.dropCount
+        assertNull(parkedOptions(e))
+        assertEquals(C.Phase.CONSUMED, f.realm.inspect().phase)
+        assertEquals(beforeEpoch, e.weakIngress.binding.epoch.inspect())
+        assertEquals(beforeDrop, f.dropCount)
+        assertFalse(e.weakIngress.detached.get())
+        assertSame(e, f.published)
+    }
+
+    @Test fun parkedBoundaryRechecksAfterReentrantLocalMatch() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        var once = false
+        f.onLocalMatch = {
+            if (!once) {
+                once = true
+                assertTrue(f.realm.disarm(f.prepared.attempt))
+            }
+        }
+        assertNull(parkedOptions(e))
+        assertTrue(once)
+        assertFalse(e.weakIngress.detached.get())
+    }
+    @Test fun parkedBoundaryRejectsPendingLossAtFinalLocalSeam() {
+        val f = LegacyGuidanceFakeFixture(); val e = f.attached(); f.armOnly(e)
+        var localReads = 0
+        f.onLocalMatch = {
+            localReads++
+            if (localReads == 4) assertTrue(f.o.failPendingLaunch(f.claim.launchGeneration))
+        }
+        assertNull(parkedOptions(e))
+        assertEquals(4, localReads)
+        assertTrue(f.h.inspect().claimPresent)
+        assertFalse(e.weakIngress.detached.get())
+    }
+
 }
