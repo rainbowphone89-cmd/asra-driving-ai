@@ -1,5 +1,13 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-248 independent parked freshness audit — 2026-09-28
+
+**Verdict A; residual D247 blocker NO bounded.** [D248 audit](PHASE_5_G6_D248_POST_D247_ARMED_PREPARED_ENDPOINT_PRE_ENTRY_RAW_FRESHNESS_BOUNDARY_INDEPENDENT_AUDIT.md) verifies HI +60/−0/test +253/−4, fixture-only removed lines and four-doc closeout. Old14 bodies exact-preserved, modified0/removed0; new20 assertions read; final34 source @Test. Private metadata-only boundary, exact C/E/H→O/L/V, local/pair and parent brackets, no scope dependency, mutation/entry/cleanup0. Local match #4 is followed by a terminal H→O read that catches reentrant pending loss; no further core read is required for bounded observation. This does not imply atomic all-core validity at return or a lease; future entry must revalidate.
+
+Inherited implementation `2b270a0c2669183fea08becaee8e289c24e74d06`, run36404534577/job108869974446 attempt1 independently checked: exact checkout, model479/479/fail0, Android unit/Kotlin/debug PASS; artifact quota FAIL, overall FAILURE. No rerun. R1–R5 CLOSED bounded; Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO.
+
+Exactly one NEXT EXACT TASK: **ARMED/PREPARED ENDPOINT / EXACT INSTALLED-PROXY RECOVERY / SIX-SLOT CLEANUP CUSTODY DESIGN / EVIDENCE AUDIT ONLY**. D244 raw freshness prerequisite closed bounded. Next audit only; no proxy/cleanup/C.enter/INIT/NEW/FIRST implementation. Selected, not started. STOP.
+
 ## D-247 parked armed/PREPARED pre-entry freshness observation — 2026-09-28
 
 **SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD PASS bounded; overall workflow FAILURE due artifact storage quota.** [D247 implementation provenance](PHASE_5_G6_D247_DORMANT_ARMED_PREPARED_ENDPOINT_PRE_ENTRY_RAW_FRESHNESS_BOUNDARY_IMPLEMENTATION_PROVENANCE.md) pins `2b270a0c2669183fea08becaee8e289c24e74d06` and [run36404534577/job108869974446](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36404534577/job/108869974446): exact checkout, model479/479, Android unit/Kotlin/debug PASS, artifact upload quota-only FAILURE; no rerun. HI private parked checker returns only fresh copied D242 options metadata after exact C/E/H→O/L/V, original published pair and bracketed parent/local seams; final H→O check closes last local reentry. No production caller, raw export, producer scope, PRE_ENTRY enum, entry/vendor/FIRST, proxy recovery or cleanup. Old14 HI tests exact-preserved; new20, final34 source @Test.
