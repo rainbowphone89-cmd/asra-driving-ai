@@ -1,5 +1,13 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-242 exact-pending options snapshot core, 2026-09-28
+
+**PASS bounded SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD.** [D242 provenance](PHASE_5_G6_D242_DORMANT_EXACT_PENDING_REQUESTED_ROUTE_OPTIONS_SNAPSHOT_CORE_IMPLEMENTATION_PROVENANCE.md) pins implementation `d4f4cc079167b6e7e2c83e98493168a4e2f9456a`: O-local synchronized PENDING + exact generation + trip `===` query copies the three-field original requested options as SDK-free metadata, without H/entry authority, new state or wiring. Existing 24 @Test bodies preserved (instruction said 17, input source has 24); ten appended, final34. Exactly the two ActiveGuidanceSnapshot files changed.
+
+[Run36393601976/job108834722735](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36393601976/job/108834722735) attempt1 checked out the exact SHA: model479/479, Android full unit/Kotlin/debug PASS; artifact storage quota FAIL, overall workflow FAILURE. No quota rerun. D239–D241 and R1–R5 CLOSED bounded preserved. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED. C.enter/INIT/NEW/FIRST activation/C FREE/root settlement0.
+
+**Exactly one NEXT EXACT TASK: POST-D242 DORMANT EXACT-PENDING REQUESTED ROUTE OPTIONS SNAPSHOT CORE INDEPENDENT AUDIT ONLY.** Selected, not started. STOP.
+
 ## Current authoritative handoff — D-241 entry prerequisites, 2026-09-28
 
 **Verdict B for direct C.enter/vendor entry; smaller prerequisite YES; not a D239 defect.** [D241 design/evidence audit](PHASE_5_G6_D241_ARMED_ONWARD_ENDPOINT_EXACT_C_ENTER_VENDOR_ENTRY_FIRST_START_PREREQUISITE_DESIGN_AUDIT.md) finds exact armed candidate discovery possible, but HI has no armed/PREPARED freshness phase after scope closure and no supported later installed-proxy recovery. Original route options survive in O's private pending manifest, but no exact-pending snapshot API exists; old custody inputs are cleared. A new proxy is not the installed proxy.

@@ -1,5 +1,13 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-242 exact-pending requested-options snapshot prerequisite — 2026-09-28
+
+**PASS bounded SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD.** [D242 provenance](PHASE_5_G6_D242_DORMANT_EXACT_PENDING_REQUESTED_ROUTE_OPTIONS_SNAPSHOT_CORE_IMPLEMENTATION_PROVENANCE.md) pins `d4f4cc079167b6e7e2c83e98493168a4e2f9456a`. O now reads its current PENDING manifest only for exact generation and trip reference identity, returning fresh detached copies of priority String, avoid Int and configuration argument state. Noncanonical strings are copied verbatim; metadata grants no H/entry authority. Only O source and its test changed, existing24 preserved +10 appended, final34. No SDK type/decode, MainActivity/HI wiring, C.enter, INIT/NEW or activation.
+
+[Run36393601976/job108834722735](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36393601976/job/108834722735) exact implementation: model479/479 and Android unit/Kotlin/debug PASS; artifact quota upload FAIL, overall FAILURE, no quota rerun. D239–D241 and R1–R5 CLOSED bounded preserved; Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED.
+
+**Exactly one NEXT EXACT TASK: POST-D242 DORMANT EXACT-PENDING REQUESTED ROUTE OPTIONS SNAPSHOT CORE INDEPENDENT AUDIT ONLY.** Selected, not started. STOP.
+
 ## D-241 exact vendor recipe and entry ownership prerequisites — 2026-09-28
 
 **Verdict B for direct C.enter/vendor entry; smaller prerequisite YES; not a D239 defect.** [D241 design/evidence audit](PHASE_5_G6_D241_ARMED_ONWARD_ENDPOINT_EXACT_C_ENTER_VENDOR_ENTRY_FIRST_START_PREREQUISITE_DESIGN_AUDIT.md) finds exact armed candidate discovery possible, but HI has no armed/PREPARED freshness phase after scope closure and no supported later installed-proxy recovery. Original route options survive in O's private pending manifest, but no exact-pending snapshot API exists; old custody inputs are cleared. A new proxy is not the installed proxy.
