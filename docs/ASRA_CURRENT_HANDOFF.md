@@ -1,5 +1,15 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-249 exact installed-proxy recovery design — 2026-09-28
+
+**Verdict A bounded; direct dormant implementation blocker NO; smaller prerequisite NO.** [D249 design audit](PHASE_5_G6_D249_ARMED_PREPARED_ENDPOINT_EXACT_INSTALLED_PROXY_RECOVERY_SIX_SLOT_CLEANUP_CUSTODY_DESIGN_AUDIT.md) freezes unanimous six physical same-object reads, exact binding/key/domain authentication, live same-capsule D247 brackets around every getter, and named per-slot trusted OriginalAPort operations with SDK-free HI. Reconstruct only an invocation-local SDK SlotPort from original G and physically recovered proxy. No new proxy substitution or durable proxy/port retention.
+
+Current source has one production proxy construction (M1335) and three six-write groups (SDK proxy install/null cleanup, legacy M4561–4566). Same-key full replacement cannot be historically distinguished under arbitrary writers; current one-use issuance bounds the proof. Partial/null/foreign/throw/mid-loss recovery creates no port and clears no prefix. Failed D247 grants no cleanup-only raw reads. Before intentional detach/cleanup, existing exact C.disarm must win; false/CONSUMED means no winner detach or sweep. Complete owned recovery locals survive intentional detach for exact-own cleanup; unresolved debt remains denied, no FREE/root settlement. Writer mediation stays OPEN for activation.
+
+Source @Test counts recounted: SDK SlotPort6 / Proxy4 / Slots19 / HI34 (total63). Source0/test0/Gradle0/test/build0/CI rerun0 in D249. Inherited D247 model479/479 and Android unit/Kotlin/debug PASS; artifact quota FAIL, overall FAILURE (D248 evidence, no rerun). R1–R5 CLOSED bounded; parked freshness prerequisite CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO.
+
+Exactly one NEXT EXACT TASK: **DORMANT ARMED/PREPARED ENDPOINT / EXACT INSTALLED-PROXY RECOVERY / SIX-SLOT CLEANUP CUSTODY IMPLEMENTATION + DETERMINISTIC TESTS ONLY**. No C.enter/vendor INIT/NEW/FIRST, production activation, durable proxy retrofit or settlement bundled. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-248 independent parked freshness audit — 2026-09-28
 
 **Verdict A; residual D247 blocker NO bounded.** [D248 audit](PHASE_5_G6_D248_POST_D247_ARMED_PREPARED_ENDPOINT_PRE_ENTRY_RAW_FRESHNESS_BOUNDARY_INDEPENDENT_AUDIT.md) verifies HI +60/−0/test +253/−4, fixture-only removed lines and four-doc closeout. Old14 bodies exact-preserved, modified0/removed0; new20 assertions read; final34 source @Test. Private metadata-only boundary, exact C/E/H→O/L/V, local/pair and parent brackets, no scope dependency, mutation/entry/cleanup0. Local match #4 is followed by a terminal H→O read that catches reentrant pending loss; no further core read is required for bounded observation. This does not imply atomic all-core validity at return or a lease; future entry must revalidate.
