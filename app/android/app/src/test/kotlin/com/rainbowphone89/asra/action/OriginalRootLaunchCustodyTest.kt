@@ -1,21 +1,61 @@
 package com.rainbowphone89.asra.action
 
 import android.widget.FrameLayout
+import com.kakaomobility.knsdk.KNSDK
+import com.kakaomobility.knsdk.guidance.knguidance.KNDriveGuidance
 import com.kakaomobility.knsdk.common.objects.KNError
 import com.kakaomobility.knsdk.trip.kntrip.KNTrip
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.rainbowphone89.asra.MainActivity
 import org.junit.Assert.*
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.lang.reflect.Proxy
 
 /** Real dormant owner and Pco/S/P/H/L/V/O/C, with only SDK transport supplied by a fake. */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowAcceptedKNBaseSDK::class])
 class OriginalRootLaunchCustodyTest {
+    @Before fun resetGuidanceBefore() { ShadowAcceptedKNBaseSDK.reset() }
+    @After fun resetGuidanceAfter() { ShadowAcceptedKNBaseSDK.reset() }
+
+    @Test fun shadowReturnsExactGuidanceThroughRealApi() {
+        val exact = Mockito.mock(KNDriveGuidance::class.java)
+        ShadowAcceptedKNBaseSDK.action = { exact }
+        assertSame(exact, KNSDK.sharedGuidance())
+        assertEquals(1, ShadowAcceptedKNBaseSDK.readCount)
+    }
+
+    @Test fun shadowReturnsNullThroughRealApi() {
+        ShadowAcceptedKNBaseSDK.reset()
+        assertNull(KNSDK.sharedGuidance())
+        assertEquals(1, ShadowAcceptedKNBaseSDK.readCount)
+    }
+
+    @Test fun shadowThrowsControlledOrdinaryExceptionThroughRealApi() {
+        ShadowAcceptedKNBaseSDK.action = { throw IllegalStateException("controlled guidance getter") }
+        var caught: Throwable? = null
+        try { KNSDK.sharedGuidance() } catch (failure: Throwable) { caught = failure }
+        assertTrue(caught is IllegalStateException)
+        assertEquals("controlled guidance getter", caught?.message)
+        assertEquals(1, ShadowAcceptedKNBaseSDK.readCount)
+    }
+
+    @Test fun shadowMutatesSynchronouslyAndReturnsExactGuidance() {
+        val exact = Mockito.mock(KNDriveGuidance::class.java)
+        var mutation = 0
+        ShadowAcceptedKNBaseSDK.action = { mutation++; exact }
+        assertSame(exact, KNSDK.sharedGuidance())
+        assertEquals(1, mutation)
+        assertEquals(1, ShadowAcceptedKNBaseSDK.readCount)
+    }
+
     private fun field(x: Any, name: String) = x.javaClass.getDeclaredField(name).apply { isAccessible = true }
     private fun get(x: Any, name: String): Any? = field(x, name).get(x)
     private fun set(x: Any, name: String, value: Any?) { field(x, name).set(x, value) }
