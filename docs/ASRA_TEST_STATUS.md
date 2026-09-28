@@ -1,5 +1,11 @@
 # ASRA TEST STATUS
 
+## D-247 parked armed/PREPARED pre-entry freshness observation — 2026-09-28
+
+**SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD PASS bounded; overall workflow FAILURE due artifact storage quota.** [D247 implementation provenance](PHASE_5_G6_D247_DORMANT_ARMED_PREPARED_ENDPOINT_PRE_ENTRY_RAW_FRESHNESS_BOUNDARY_IMPLEMENTATION_PROVENANCE.md) pins `2b270a0c2669183fea08becaee8e289c24e74d06` and [run36404534577/job108869974446](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36404534577/job/108869974446): exact checkout, model479/479, Android unit/Kotlin/debug PASS, artifact upload quota-only FAILURE; no rerun. HI private parked checker returns only fresh copied D242 options metadata after exact C/E/H→O/L/V, original published pair and bracketed parent/local seams; final H→O check closes last local reentry. No production caller, raw export, producer scope, PRE_ENTRY enum, entry/vendor/FIRST, proxy recovery or cleanup. Old14 HI tests exact-preserved; new20, final34 source @Test.
+
+R1–R5 CLOSED bounded; Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO. Exactly one NEXT EXACT TASK: **POST-D247 DORMANT ARMED/PREPARED ENDPOINT PRE-ENTRY RAW FRESHNESS BOUNDARY INDEPENDENT AUDIT ONLY**. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-246 independent exact-PREPARED C audit — 2026-09-28
 
 **Verdict A; residual D245 blocker NO bounded.** [D246 independent audit](PHASE_5_G6_D246_POST_D245_EXACT_PREPARED_OWNERSHIP_ATTEMPT_IDENTITY_MATCH_CORE_INDEPENDENT_AUDIT.md) verifies exact C +12/−0/test +173/−0 and four-doc closeout. Old46 bodies exact-preserved, modified0/removed0, new15 read, final61 source @Test. Existing C lock, prepared/disarmed/sealed/matches/same predicate, marker-reference semantics, read-only observation and stale-true schedules satisfy D244. Remaining C source byte-identical; production callers0, SDK0, HI PRE_ENTRY0, vendor integration0.
