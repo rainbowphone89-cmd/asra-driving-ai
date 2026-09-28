@@ -1192,7 +1192,7 @@ class OriginalRootLaunchCustodyTest {
         var scope: Any? = null
         var getters = 0
         var sawPublished = false
-        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+        guidanceSdk.`when`<KNGuidance?> { KNSDK.sharedGuidance() }.thenAnswer {
             getters++
             assertEquals(LegacyGuidancePreparedEvidence.Phase.RUNNING, p.inspect().phase)
             pair = requireNotNull(get(f.a, "originalPairSlot"))
@@ -1282,7 +1282,7 @@ class OriginalRootLaunchCustodyTest {
             val d = FakeDriver().apply { finalAuto = false }
             val f = Fixture(d); val owner = f.create(); f.start()
             var reads = 0
-            guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+            guidanceSdk.`when`<KNGuidance?> { KNSDK.sharedGuidance() }.thenAnswer {
                 reads++
                 if (throwing) throw IllegalStateException("controlled getter")
                 null
@@ -1305,7 +1305,7 @@ class OriginalRootLaunchCustodyTest {
         val f = Fixture(d); val owner = f.create(); f.start()
         val other = mock(KNNaviView::class.java)
         var reads = 0
-        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+        guidanceSdk.`when`<KNGuidance?> { KNSDK.sharedGuidance() }.thenAnswer {
             reads++
             assertEquals(LegacyGuidancePreparedEvidence.Phase.RUNNING,
                 (get(owner, "prepared") as LegacyGuidancePreparedEvidence).inspect().phase)
@@ -1365,7 +1365,7 @@ class OriginalRootLaunchCustodyTest {
         val p = get(owner, "prepared") as LegacyGuidancePreparedEvidence
         val guidance = mock(KNGuidance::class.java)
         var reads = 0
-        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer { reads++; guidance }
+        guidanceSdk.`when`<KNGuidance?> { KNSDK.sharedGuidance() }.thenAnswer { reads++; guidance }
         Mockito.reset(f.w)
         var lost = false
         Mockito.`when`(f.w.parent).thenAnswer {
@@ -1394,7 +1394,7 @@ class OriginalRootLaunchCustodyTest {
         val f = Fixture(d); val owner = f.create(); f.start()
         val guidance = mock(KNGuidance::class.java)
         var pair: Any? = null
-        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+        guidanceSdk.`when`<KNGuidance?> { KNSDK.sharedGuidance() }.thenAnswer {
             pair = requireNotNull(get(f.a, "originalPairSlot"))
             guidance
         }
@@ -1427,7 +1427,7 @@ class OriginalRootLaunchCustodyTest {
             java.lang.ref.WeakReference(f.w), java.lang.ref.WeakReference(d.trip))
         val successorScope = make("AcceptedLaunchScope", successorPair)
         val successorEndpoint = mock(LegacyGuidanceHostIngress::class.java)
-        guidanceSdk.`when` { KNSDK.sharedGuidance() }.thenAnswer {
+        guidanceSdk.`when`<KNGuidance?> { KNSDK.sharedGuidance() }.thenAnswer {
             set(f.a, "originalPairSlot", successorPair)
             set(f.a, "acceptedProducerSlot", successorScope)
             set(f.a, "endpointPublicationSlot", successorEndpoint)
@@ -1441,5 +1441,36 @@ class OriginalRootLaunchCustodyTest {
         assertEquals(false, get(successorPair, "publicationUsed"))
         assertNull(get(owner, "capsule"))
         assertTrue(f.retired())
+    }
+
+    /** Models the post-reserve boundary; allocation-throw origin is source-proven only. */
+    @Test fun modeledReserveUnknownRetiresExactLocalDebtWithoutBindingRecovery() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val p = get(owner, "prepared") as LegacyGuidancePreparedEvidence
+        set(p, "phase", LegacyGuidancePreparedEvidence.Phase.TERMINAL)
+        set(p, "terminalOutcome", LegacyGuidancePreparedEvidence.TerminalOutcome.RESERVE_UNKNOWN)
+        val pair = make("OriginalPair", get(owner, "key"), get(owner, "root"),
+            get(owner, "claim"), get(owner, "mode"),
+            java.lang.ref.WeakReference(f.w), java.lang.ref.WeakReference(d.trip))
+        val scope = make("AcceptedLaunchScope", pair)
+        set(scope, "active", true)
+        set(scope, "composing", true)
+        set(owner, "issuedPair", pair)
+        set(owner, "issuedScope", scope)
+        set(f.a, "originalPairSlot", pair)
+        set(f.a, "acceptedProducerSlot", scope)
+        call(owner, "retire")
+        assertEquals(LegacyGuidancePreparedEvidence.TerminalOutcome.RESERVE_UNKNOWN,
+            p.inspect().terminalOutcome)
+        assertNull(get(owner, "composeBinding"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertEquals(false, get(scope, "active"))
+        assertEquals(false, get(scope, "composing"))
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertNotNull(get(owner, "hostCleanupResult"))
+        guidanceSdk.verifyNoInteractions()
     }
 }
