@@ -1219,6 +1219,8 @@ class OriginalRootLaunchCustodyTest {
         }
         d.deliverArrival()
         assertEquals(1, f.accepted())
+        assertEquals(true, get(owner, "assemblyAttempted"))
+        assertEquals(LegacyGuidancePreparedEvidence.Phase.TRANSFERRED, p.inspect().phase)
         assertEquals(1, getters)
         assertTrue(sawPublished)
         assertEquals(LegacyGuidancePreparedEvidence.Phase.TRANSFERRED, p.inspect().phase)
@@ -1287,6 +1289,9 @@ class OriginalRootLaunchCustodyTest {
                 if (throwing) throw IllegalStateException("controlled getter")
                 null
             }
+            assertEquals(0, reads)
+            assertEquals(LegacyGuidancePreparedEvidence.Phase.READY,
+                (get(owner, "prepared") as LegacyGuidancePreparedEvidence).inspect().phase)
             d.deliverArrival()
             assertEquals(1, f.accepted())
             assertEquals(1, reads)
@@ -1312,6 +1317,7 @@ class OriginalRootLaunchCustodyTest {
             set(f.a, "naviView", other)
             mock(KNGuidance::class.java)
         }
+        assertSame(f.w, get(f.a, "naviView"))
         d.deliverArrival()
         assertEquals(1, f.accepted())
         assertEquals(1, reads)
@@ -1433,6 +1439,7 @@ class OriginalRootLaunchCustodyTest {
             set(f.a, "endpointPublicationSlot", successorEndpoint)
             mock(KNGuidance::class.java)
         }
+        assertNull(get(f.a, "originalPairSlot"))
         d.deliverArrival()
         assertEquals(1, f.accepted())
         assertSame(successorPair, get(f.a, "originalPairSlot"))
