@@ -152,6 +152,18 @@ internal class LegacyGuidanceOwnership private constructor(cleanTestProcess: Boo
         }
     }
 
+    /** A momentary C-local observation only; no lease, reservation, or vendor entry permission. */
+    internal fun matchesPreparedAttempt(
+        attempt: Attempt,
+        identity: Identity,
+    ): Boolean = synchronized(lock) {
+        prepared(attempt) &&
+            !attempt.disarmed &&
+            attempt.sealedIdentity != null &&
+            matches(attempt, identity) &&
+            same(attempt.sealedIdentity!!, identity)
+    }
+
     /** Exact consumed identity, independent of START_OBSERVED or any host/lineage eligibility. */
     fun matchesConsumedAttempt(attempt: Attempt, identity: Identity): Boolean = synchronized(lock) {
         phase == Phase.CONSUMED && current === attempt && attempt.belongsTo(this) &&

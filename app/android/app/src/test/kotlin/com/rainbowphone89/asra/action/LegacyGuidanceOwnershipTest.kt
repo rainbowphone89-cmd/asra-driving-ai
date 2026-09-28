@@ -483,4 +483,177 @@ class LegacyGuidanceOwnershipTest {
         assertEquals(before, f.realm.inspect())
         assertFalse(f.realm.inspect().startObserved)
     }
+
+    @Test fun case47ExactSealedPreparedReadIsRepeatableAndNonmutating() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        val before = f.realm.inspect()
+        assertEquals(Ownership.Phase.PREPARED, before.phase)
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+        assertEquals(before, f.realm.inspect())
+    }
+
+    @Test fun case48PreparedMatchAcceptsDistinctWrapperWithExactMarkers() {
+        val f = Fixture()
+        val sealedIdentity = f.identity()
+        val attempt = f.prepare()
+        assertTrue(f.realm.seal(attempt, sealedIdentity))
+        val secondWrapper = f.identity()
+        assertNotSame(sealedIdentity, secondWrapper)
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, secondWrapper))
+    }
+
+    @Test fun case49UnsealedReadDoesNotPreventLaterSeal() {
+        val f = Fixture()
+        val attempt = f.prepare()
+        assertEquals(Ownership.Phase.PREPARED, f.realm.inspect().phase)
+        assertFalse(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+        assertTrue(f.realm.seal(attempt, f.identity()))
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+    }
+
+    @Test fun case50DisarmHostLossAndLineageLossDenyPreparedMatch() {
+        for (loss in listOf<(Fixture, Ownership.Attempt) -> Boolean>(
+            { f, a -> f.realm.disarm(a) },
+            { f, a -> f.realm.loseHost(a) },
+            { f, a -> f.realm.invalidateLineage(a) },
+        )) {
+            val f = Fixture()
+            val attempt = f.sealedAttempt()
+            assertTrue(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+            assertTrue(loss(f, attempt))
+            assertFalse(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+            assertFalse(f.realm.enter(attempt, f.identity()))
+        }
+    }
+
+    @Test fun case51FailedCleanupDeniesPreparedMatch() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        assertTrue(f.realm.disarm(attempt))
+        assertTrue(f.realm.cleanupFailed(attempt))
+        assertFalse(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+        assertEquals(Ownership.Phase.PREPARED, f.realm.inspect().phase)
+        assertFalse(f.realm.inspect().reuseConsumed)
+    }
+
+    @Test fun case52FreeRetiredAttemptIsDenied() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        val oldIdentity = f.identity()
+        assertTrue(f.realm.disarm(attempt))
+        assertTrue(f.realm.cleanupSucceeded(attempt))
+        assertEquals(Ownership.Phase.FREE, f.realm.inspect().phase)
+        assertFalse(f.realm.matchesPreparedAttempt(attempt, oldIdentity))
+    }
+
+    @Test fun case53OldAttemptCannotMatchNewPreparedOwner() {
+        val f = Fixture()
+        val old = f.sealedAttempt()
+        val oldIdentity = f.identity()
+        assertTrue(f.realm.disarm(old))
+        assertTrue(f.realm.cleanupSucceeded(old))
+        val newer = f.sealedAttempt()
+        val state = f.realm.inspect()
+        assertEquals(Ownership.Phase.PREPARED, state.phase)
+        assertFalse(state.preparationDisarmed)
+        assertFalse(f.realm.matchesPreparedAttempt(old, oldIdentity))
+        assertTrue(f.realm.matchesPreparedAttempt(newer, f.identity()))
+    }
+
+    @Test fun case54PreparedAndConsumedQueriesAreDistinct() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        val identity = f.identity()
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, identity))
+        assertFalse(f.realm.matchesConsumedAttempt(attempt, identity))
+        assertTrue(f.realm.enter(attempt, identity))
+        assertFalse(f.realm.matchesPreparedAttempt(attempt, identity))
+        assertTrue(f.realm.matchesConsumedAttempt(attempt, identity))
+        assertTrue(f.realm.inspect().reuseConsumed)
+    }
+
+    @Test fun case55ForeignRealmAttemptAndIdentityAreDenied() {
+        val a = Fixture()
+        val b = Fixture()
+        val aAttempt = a.sealedAttempt()
+        val bAttempt = b.sealedAttempt()
+        val beforeA = a.realm.inspect()
+        val beforeB = b.realm.inspect()
+        assertFalse(a.realm.matchesPreparedAttempt(bAttempt, b.identity()))
+        assertFalse(a.realm.matchesPreparedAttempt(aAttempt, b.identity()))
+        assertFalse(b.realm.matchesPreparedAttempt(aAttempt, a.identity()))
+        assertEquals(beforeA, a.realm.inspect())
+        assertEquals(beforeB, b.realm.inspect())
+    }
+
+    @Test fun case56UnknownProductionBaselineDeniesForeignTestAttempt() {
+        val production = Ownership.dormantProduction()
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        val before = production.inspect()
+        assertEquals(Ownership.Phase.UNKNOWN_BASELINE, before.phase)
+        assertFalse(production.matchesPreparedAttempt(attempt, f.identity()))
+        assertEquals(before, production.inspect())
+    }
+
+    @Test fun case57EveryWrongTupleDimensionIsDeniedWithoutMutation() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        val wrong = listOf(
+            f.identity(mode = Ownership.Mode.NEW_DESTINATION),
+            f.identity(root = f.realm.marker(Ownership.Role.ROOT)),
+            f.identity(claim = f.realm.marker(Ownership.Role.LAUNCH_CLAIM)),
+            f.identity(lineage = f.realm.marker(Ownership.Role.SDK_LINEAGE)),
+            f.identity(guidance = f.realm.marker(Ownership.Role.GUIDANCE)),
+            f.identity(trip = f.realm.marker(Ownership.Role.TRIP)),
+            f.identity(host = f.realm.marker(Ownership.Role.HOST_GENERATION)),
+            f.identity(view = f.realm.marker(Ownership.Role.VIEW_ATTACHMENT)),
+            f.identity(epoch = f.realm.marker(Ownership.Role.DELEGATE_EPOCH)),
+        )
+        val before = f.realm.inspect()
+        for (identity in wrong) assertFalse(f.realm.matchesPreparedAttempt(attempt, identity))
+        assertEquals(before, f.realm.inspect())
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+    }
+
+    @Test fun case58EqualLookingMarkerCannotImpersonateExactTuple() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        val impostor = f.realm.marker(Ownership.Role.TRIP)
+        assertEquals(f.trip, impostor)
+        assertNotSame(f.trip, impostor)
+        assertFalse(f.realm.matchesPreparedAttempt(attempt, f.identity(trip = impostor)))
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+    }
+
+    @Test fun case59RepeatedReadDoesNotReserveOrConsumeEntry() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        val identity = f.identity()
+        val before = f.realm.inspect()
+        repeat(5) { assertTrue(f.realm.matchesPreparedAttempt(attempt, identity)) }
+        assertEquals(before, f.realm.inspect())
+        assertTrue(f.realm.enter(attempt, identity))
+        assertFalse(f.realm.enter(attempt, identity))
+    }
+
+    @Test fun case60ReadThenDisarmMakesEarlierTrueStale() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+        assertTrue(f.realm.disarm(attempt))
+        assertFalse(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+    }
+
+    @Test fun case61ReadThenEnterDoesNotReserveAnotherState() {
+        val f = Fixture()
+        val attempt = f.sealedAttempt()
+        val identity = f.identity()
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, identity))
+        assertTrue(f.realm.enter(attempt, identity))
+        assertFalse(f.realm.matchesPreparedAttempt(attempt, identity))
+        assertTrue(f.realm.matchesConsumedAttempt(attempt, identity))
+    }
 }
