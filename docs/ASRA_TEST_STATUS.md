@@ -1,5 +1,16 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-230 accepted-final pair/scope/compose design audit, 2026-09-28
+
+**Verdict A; smaller concrete prerequisite blocker NO; dormant implementability YES bounded. D215 R1–R5 CLOSED bounded preserved.** [D230 design/evidence audit](PHASE_5_G6_D230_POST_R1_R5_ACCEPTED_FINAL_EXACT_PAIR_SCOPE_COMPOSE_DOWNSTREAM_PREREQUISITE_DESIGN_AUDIT.md) freezes the actual acceptedFinalBody as sole same-stack issuer, exact weak-raw pair, lexical active/composing scope, claimAssembly before external capture, and one existing sharedGuidance acquisition inside source.capture. Current acceptedCount remains diagnostic only.
+
+Independent slice boundary: compose Attached publishes an endpoint but performs no six-slot install/arm. The selected slice must detach every Attached endpoint on the accepted stack before scope exit because it has no authorized onward installer. Include irrevocable consumeCapture, exact returned-result cleanup ownership and transfer-aware retirement in the same private integration; today's unconditional C/H no-entry retirement and capsule-null early return cannot be reused blindly. No async scope, retained endpoint awaiting later install, retry/remint, cleanup-success inference, C FREE or root settlement.
+
+D230 is source0/test0/Gradle0/CI rerun0/SDK execution0; chronology, guidance decision, retirement/result/failure matrices and seven-stage retention graph are source/design evidence only. No new runtime pass is claimed. Product caller/real driver, pair/scope issuance, compose/endpoint/install/arm/entry remain zero.
+
+Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. Physical attachment/lifecycle and voice/UI writer migration remain product gates. **Exactly one NEXT EXACT TASK: DORMANT ACCEPTED-FINAL EXACT PAIR / LEXICAL SCOPE / ASSEMBLY-COMPOSE INTEGRATION + DETERMINISTIC TESTS ONLY.** Includes mandatory no-entry Attached disposal and transfer-aware retirement; no install/arm or product wiring. Selected, not started. STOP.
+
+
 ## Current authoritative handoff — D-229 independent final post-parent freshness audit, 2026-09-28
 
 **Verdict A; concrete residual R1 blocker NO bounded. D215 R1–R5 concrete defect series CLOSED bounded.** [D229 independent audit](PHASE_5_G6_D229_POST_D228_R1_FINAL_POST_PARENT_EXACT_FRESHNESS_REVALIDATION_INDEPENDENT_AUDIT.md) verifies the fixed original tuple, widget-free exact checks before/after the last parent seam, separate inherited-O guards and fresh post-parent H CURRENT/O-trip validation. D227→D228 is exactly MainActivity.kt +56/−10 and tests +111/−0; all 52 old bodies/fake remain, seven appended (59). R2/R3/R4/R5 bounded repairs are preserved; product caller/real driver remain absent.
