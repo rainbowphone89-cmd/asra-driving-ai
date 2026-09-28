@@ -1,5 +1,19 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-254 pinned SDK evidence audit — 2026-09-29 KST
+
+**Verdict B; NEW remains BLOCKED; direct NEW implementation blocker YES; smaller prerequisite YES.** [D254 audit](PHASE_5_G6_D254_PINNED_KNNAVIVIEW_NEW_INITIALIZATION_DEFERRED_READ_SET_WRITER_CLOSURE_TERMINAL_FENCE_EVIDENCE_AUDIT.md) records an incomplete pinned-evidence closure, not a completed bytecode proof. INIT remains D252 READY bounded; no implementation is selected.
+
+Exact knsdk_ui1.12.8-hotfix02 acquisition failed with curl28 / Proxy CONNECT timeout, zero bytes and no output artifact. Required SHA-256 685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f was **not independently verified in D254**. D241's hash and selected bytecode findings remain inherited records only. No alternative binary or post-authoritative historical/branch D254/D255 result was reused.
+
+Minimum known W read-set is guidance/priority/avoid. Known semantic writers: INIT stores G/trip/options; NEW stores options before route submission. Exact fields/accessors, getGuidance JVM flags/Kotlin metadata/external-module accessibility, full writer closure, all INIT return/throw postconditions, exact n2/e capture/load order and callback multiplicity remain UNRESOLVED. Current M callback/lifecycle forwarding is confirmed, but its SDK write effects and native boundaries remain OPEN. Reads before start in one callback are not a no-future-callback proof.
+
+No supported exact terminal receipt is established. App-only fencing and permanent never-retarget-W are not approved without SDK writer closure and initialized-tuple stability; different W sharing G/native state is not proven independent. No initialization receipt may be issued from normal return alone. D253 app-custody findings and consumed-C no-reuse constraint remain unchanged.
+
+Exactly four docs-only changes; source/test/Gradle changes0; test/build/CI/vendor executions0. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+Exactly one NEXT EXACT TASK: **EXACT PINNED KNSDK_UI 1.12.8-hotfix02 AAR ACQUISITION AND SHA-256 VERIFICATION ONLY**. This is the smallest immediate evidence prerequisite after acquisition failure: exact bytes, byte count and independently matching hash only. It does not itself close the missing SDK tuple-stability contract or authorize NEW. No broad custody re-audit, implementation or vendor contact. Selected, not started. STOP.
+
 ## Current authoritative handoff — D-253 NEW deferred custody audit — 2026-09-29 KST
 
 **Verdict B; NEW remains BLOCKED; direct NEW blocker YES; smaller prerequisite YES.** [D253 audit](PHASE_5_G6_D253_EXACT_NEW_DESTINATION_INITIALIZED_VIEW_GUIDANCE_DEFERRED_OPTIONS_CUSTODY_PREREQUISITE_DESIGN_AUDIT.md) finds no authenticated initialized W→G receipt, no implemented exclusive same-W writer fence, and no supported exact deferred-continuation terminal receipt. INIT remains D252 READY bounded; combined implementation is not authorized and NEW is not silently dropped.
