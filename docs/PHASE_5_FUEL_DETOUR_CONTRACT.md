@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-244 exact PREPARED ownership prerequisite — 2026-09-28
+
+**Verdict B for direct HI pre-entry boundary implementation; smaller prerequisite YES.** [D244 design audit](PHASE_5_G6_D244_ARMED_PREPARED_ENDPOINT_PRE_ENTRY_RAW_FRESHNESS_BOUNDARY_DESIGN_AUDIT.md) finds no C-owned locked read-only exact PREPARED Attempt/Identity predicate. Global PREPARED diagnostics can describe a successor after exact cleanup/reprepare; retained old Binding is not proof of current ownership. Other HI guards can already deny a stale endpoint; this is not a new D239/D242 defect or demonstrated product entry escape.
+
+Freeze minimal internal matchesPreparedAttempt(attempt,identity): existing C lock, exact current/realm/PREPARED, undisarmed, sealed, existing matches/same marker-identity semantics, mutation0. Identity wrapper need not be the same object; all eight markers must be exact. Future private HI parked checker remains blocked: same capsule/pair, exact C/E/H→O/L/V and bracketed parent; producer scope0; D242 copy inside deterministic H predicate; no raw export/durable freshness receipt. H predicate exception can retire its claim. Proxy recovery/physical cleanup remains downstream.
+
+D239/D240/D242/D243 and R1–R5 CLOSED bounded preserved. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED. Source0/test0/Gradle0/CI0/vendor0; existing HI14 are inherited support, no PRE_ENTRY execution.
+
+**Exactly one NEXT EXACT TASK: DORMANT EXACT-PREPARED OWNERSHIP ATTEMPT/IDENTITY MATCH CORE + DETERMINISTIC TESTS ONLY.** Only C query/core tests, no HI PRE_ENTRY/proxy recovery/C.enter/INIT/NEW integration. Selected, not started. STOP.
+
 ## D-243 accepted snapshot core and next raw freshness prerequisite — 2026-09-28
 
 **Verdict A; residual D242 blocker NO bounded.** [D243 independent audit](PHASE_5_G6_D243_POST_D242_EXACT_PENDING_REQUESTED_ROUTE_OPTIONS_SNAPSHOT_CORE_INDEPENDENT_AUDIT.md) verifies exact source +17/−0 and test +125/−0, then four-doc closeout. Existing24 test bodies exact preserved, modified0/removed0, new10, final34. One @Synchronized internal O-local PENDING/exact-generation/trip-identity query returns fresh copies of all three scalar/state fields. Noncanonical String/UNSUPPORTED preserved; no mutation, new state, H/entry authority, SDK decode or production caller. observerMutationCalls alone is not state-equivalence evidence; source proves no mutation.
