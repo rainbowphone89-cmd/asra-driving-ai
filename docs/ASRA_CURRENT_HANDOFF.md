@@ -1,5 +1,13 @@
 # ASRA CURRENT HANDOFF
 
+## Current authoritative handoff — D-246 independent exact-PREPARED C audit — 2026-09-28
+
+**Verdict A; residual D245 blocker NO bounded.** [D246 independent audit](PHASE_5_G6_D246_POST_D245_EXACT_PREPARED_OWNERSHIP_ATTEMPT_IDENTITY_MATCH_CORE_INDEPENDENT_AUDIT.md) verifies exact C +12/−0/test +173/−0 and four-doc closeout. Old46 bodies exact-preserved, modified0/removed0, new15 read, final61 source @Test. Existing C lock, prepared/disarmed/sealed/matches/same predicate, marker-reference semantics, read-only observation and stale-true schedules satisfy D244. Remaining C source byte-identical; production callers0, SDK0, HI PRE_ENTRY0, vendor integration0.
+
+Inherited D245 `eb46482aaec3dc1ecd98f3a5638098719b69502c`, run36398661793/job108851013076 attempt1 independently verified: exact checkout, model479/479/fail0, Android unit/Kotlin/debug PASS; artifact storage quota FAIL, overall workflow FAILURE. No rerun; 61 is source count, not separately logged class total. R1–R5 CLOSED bounded; Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO.
+
+D244's C prerequisite is closed; no new smaller prerequisite found. Exactly one NEXT EXACT TASK: **DORMANT ARMED/PREPARED ENDPOINT PRE-ENTRY RAW FRESHNESS BOUNDARY IMPLEMENTATION + DETERMINISTIC TESTS ONLY**. Only HI parked PREPARED eligibility and deterministic tests under D244's same-invocation/no-raw-export/no-producer-scope rules. No proxy recovery, six-slot physical cleanup, C.enter, INIT/NEW or FIRST bundled. Selected, not started. STOP.
+
 ## D-245 dormant exact-PREPARED ownership matcher implementation — 2026-09-28
 
 **SOURCE / OFFLINE TEST / CI UNIT+COMPILE+BUILD PASS bounded; overall workflow FAILURE due artifact storage quota.** [D245 provenance](PHASE_5_G6_D245_DORMANT_EXACT_PREPARED_OWNERSHIP_ATTEMPT_IDENTITY_MATCH_CORE_IMPLEMENTATION_PROVENANCE.md) records exact implementation `eb46482aaec3dc1ecd98f3a5638098719b69502c`, [CI run 36398661793](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36398661793) / job 108851013076: model 479/479, Android unit/Kotlin, debug PASS; artifact upload quota-only FAILURE, no rerun. One C-locked, read-only `matchesPreparedAttempt(attempt, identity)` added; old 46 tests exact-preserved, 15 appended, 61 total. Production callers0, HI PRE_ENTRY0, C.enter unchanged, consumed query unchanged, SDK0. True is momentary C-local evidence, not lease or entry authorization.
