@@ -1480,4 +1480,27 @@ class OriginalRootLaunchCustodyTest {
         assertNotNull(get(owner, "hostCleanupResult"))
         guidanceSdk.verifyNoInteractions()
     }
+
+    @Test fun testSideStaticGetterIsInterceptedWithoutRealSdk() {
+        val exact = mock(KNGuidance::class.java)
+        guidanceSdk.`when`<KNGuidance?> { KNSDK.sharedGuidance() }.thenReturn(exact)
+        assertSame(exact, KNSDK.sharedGuidance())
+        guidanceSdk.verify({ KNSDK.sharedGuidance() }, Mockito.times(1))
+    }
+
+    @Test fun fixedAcceptedSourceFreshnessCanBeProbedBeforeFinalArrival() {
+        val d = FakeDriver().apply { finalAuto = false }
+        val f = Fixture(d); val owner = f.create(); f.start()
+        val x = requireNotNull(call(owner, "acceptedContext"))
+        val pair = make("OriginalPair", get(owner, "key"), get(owner, "root"),
+            get(owner, "claim"), get(owner, "mode"),
+            java.lang.ref.WeakReference(f.w), java.lang.ref.WeakReference(d.trip))
+        val scope = make("AcceptedLaunchScope", pair)
+        set(f.a, "originalPairSlot", pair)
+        set(f.a, "acceptedProducerSlot", scope)
+        set(scope, "active", true)
+        set(scope, "composing", true)
+        assertTrue(call(owner, "acceptedNoWidget", x, pair, scope) as Boolean)
+        assertTrue(call(owner, "acceptedSourceFresh", x, pair, scope, false) as Boolean)
+    }
 }
