@@ -3,6 +3,12 @@ package com.rainbowphone89.asra.action
 import android.widget.FrameLayout
 import com.kakaomobility.knsdk.common.objects.KNError
 import com.kakaomobility.knsdk.guidance.knguidance.KNDriveGuidance
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_CitsGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_GuideStateDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_LocationGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_RouteGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_SafetyGuideDelegate
+import com.kakaomobility.knsdk.guidance.knguidance.KNGuidance_VoiceGuideDelegate
 import com.kakaomobility.knsdk.trip.kntrip.KNTrip
 import com.kakaomobility.knsdk.trip.kntrip.knroute.KNRoute
 import com.kakaomobility.knsdk.ui.view.KNNaviView
@@ -61,6 +67,48 @@ class OriginalRootLaunchCustodyTest {
                 else -> error("Unexpected access operation: ${method.name}")
             }
         }
+    }
+    /** Stateful six typed SDK properties, local to each accepted-owner test. */
+    private class TypedGuidance {
+        val guidance = Mockito.mock(KNDriveGuidance::class.java)
+        var state: KNGuidance_GuideStateDelegate? = null
+        var location: KNGuidance_LocationGuideDelegate? = null
+        var route: KNGuidance_RouteGuideDelegate? = null
+        var safety: KNGuidance_SafetyGuideDelegate? = null
+        var voice: KNGuidance_VoiceGuideDelegate? = null
+        var cits: KNGuidance_CitsGuideDelegate? = null
+        var onAccess: (() -> Unit)? = null
+        var onStateWrite: ((KNGuidance_GuideStateDelegate?) -> Unit)? = null
+        var stateRead: ((KNGuidance_GuideStateDelegate?) -> KNGuidance_GuideStateDelegate?)? = null
+        var ownWrites = 0
+        init {
+            Mockito.doAnswer { onAccess?.invoke(); stateRead?.invoke(state) ?: state }
+                .`when`(guidance).guideStateDelegate
+            Mockito.doAnswer { onAccess?.invoke(); state = it.getArgument(0);
+                if (state != null) ownWrites++; onStateWrite?.invoke(state); null }
+                .`when`(guidance).guideStateDelegate = Mockito.nullable(KNGuidance_GuideStateDelegate::class.java)
+            Mockito.doAnswer { onAccess?.invoke(); location }
+                .`when`(guidance).locationGuideDelegate
+            Mockito.doAnswer { onAccess?.invoke(); location = it.getArgument(0); null }
+                .`when`(guidance).locationGuideDelegate = Mockito.nullable(KNGuidance_LocationGuideDelegate::class.java)
+            Mockito.doAnswer { onAccess?.invoke(); route }
+                .`when`(guidance).routeGuideDelegate
+            Mockito.doAnswer { onAccess?.invoke(); route = it.getArgument(0); null }
+                .`when`(guidance).routeGuideDelegate = Mockito.nullable(KNGuidance_RouteGuideDelegate::class.java)
+            Mockito.doAnswer { onAccess?.invoke(); safety }
+                .`when`(guidance).safetyGuideDelegate
+            Mockito.doAnswer { onAccess?.invoke(); safety = it.getArgument(0); null }
+                .`when`(guidance).safetyGuideDelegate = Mockito.nullable(KNGuidance_SafetyGuideDelegate::class.java)
+            Mockito.doAnswer { onAccess?.invoke(); voice }
+                .`when`(guidance).voiceGuideDelegate
+            Mockito.doAnswer { onAccess?.invoke(); voice = it.getArgument(0); null }
+                .`when`(guidance).voiceGuideDelegate = Mockito.nullable(KNGuidance_VoiceGuideDelegate::class.java)
+            Mockito.doAnswer { onAccess?.invoke(); cits }
+                .`when`(guidance).citsGuideDelegate
+            Mockito.doAnswer { onAccess?.invoke(); cits = it.getArgument(0); null }
+                .`when`(guidance).citsGuideDelegate = Mockito.nullable(KNGuidance_CitsGuideDelegate::class.java)
+        }
+        fun values() = listOf(state, location, route, safety, voice, cits)
     }
     private fun <T : Any> value(t: T) = ActiveGuidanceRead.value(t)
 
@@ -1356,9 +1404,9 @@ class OriginalRootLaunchCustodyTest {
         requireNotNull(get(owner, "claim")), LegacyGuidanceOwnership.Mode.INIT,
         java.lang.ref.WeakReference(f.w), java.lang.ref.WeakReference(f.driver.trip))
 
-    @Test fun acceptedSourceClaimsBeforeOneReadTransfersAndDisposesAttached() {
-        val exact = mock(KNDriveGuidance::class.java)
-        val f = Fixture(guidanceFake = GuidanceFake(result = exact))
+    @Test fun acceptedSourceClaimsBeforeOneReadInstallsArmsAndTransfersAttached() {
+        val typed = TypedGuidance()
+        val f = Fixture(guidanceFake = GuidanceFake(result = typed.guidance))
         val owner = f.create()
         val cap = requireNotNull(get(owner, "capsule"))
         var phaseAtRead: LegacyGuidancePreparedEvidence.Phase? = null
@@ -1366,6 +1414,7 @@ class OriginalRootLaunchCustodyTest {
         var scopeAtRead: Any? = null
         var activeAtRead = false
         var composingAtRead = false
+        val slotWindows = mutableListOf<Pair<Boolean, Boolean>>()
         var endpoint: Any? = null
         f.guidanceFake.mutation = {
             phaseAtRead = (get(owner, "prepared") as LegacyGuidancePreparedEvidence).inspect().phase
@@ -1373,6 +1422,11 @@ class OriginalRootLaunchCustodyTest {
             scopeAtRead = get(f.a, "acceptedProducerSlot")
             activeAtRead = scopeAtRead?.let { get(it, "active") as Boolean } == true
             composingAtRead = scopeAtRead?.let { get(it, "composing") as Boolean } == true
+        }
+        typed.onAccess = {
+            val current = get(f.a, "acceptedProducerSlot")
+            slotWindows += Pair(current?.let { get(it, "active") as Boolean } == true,
+                current?.let { get(it, "composing") as Boolean } == true)
         }
         Mockito.reset(f.w)
         Mockito.`when`(f.w.parent).thenAnswer {
@@ -1405,17 +1459,141 @@ class OriginalRootLaunchCustodyTest {
         assertNull(get(cap, "trip"))
         assertEquals(true, get(pair, "publicationUsed"))
         val attached = requireNotNull(endpoint)
-        assertNull((get(attached, "capsule") as java.util.concurrent.atomic.AtomicReference<*>).get())
-        assertEquals(true, get(owner, "endpointDisposalAttempted"))
-        assertEquals(true, get(owner, "endpointDispositionConfirmed"))
+        assertNotNull((get(attached, "capsule") as java.util.concurrent.atomic.AtomicReference<*>).get())
+        assertEquals(false, get(owner, "endpointDisposalAttempted"))
+        assertEquals(false, get(owner, "endpointDispositionConfirmed"))
+        assertEquals("ONWARD_ARMED_TRANSFERRED", (get(owner, "cleanupDisposition") as Enum<*>).name)
+        assertNull(get(owner, "composeEndpoint"))
+        assertNull(get(owner, "hostCleanupDebt"))
+        assertFalse(get(owner, "cleanupUnresolved") as Boolean)
+        assertTrue(slotWindows.isNotEmpty())
+        assertTrue(slotWindows.all { it.first && !it.second })
+        assertEquals(6, typed.values().filterNotNull().size)
+        val proxy = requireNotNull(typed.state)
+        assertTrue(proxy is LegacyGuidanceDelegateProxy)
+        assertTrue(typed.values().all { it === proxy })
+        assertEquals(1, typed.ownWrites)
+        val binding = (attached as LegacyGuidanceHostIngress).weakIngress.binding
+        assertSame(binding, (proxy as LegacyGuidanceDelegateProxy).binding)
+        assertSame(attached.weakIngress.proxyKey, proxy.proxyKey)
+        val epoch = binding.epoch.inspect()
+        assertTrue(epoch.installComplete)
+        assertTrue(epoch.armed)
+        assertFalse(epoch.revoked)
+        assertFalse(epoch.cleanupFailed)
+        assertEquals(LegacyGuidanceDelegateEpoch.Start.UNCLAIMED, epoch.start)
+        assertNull(binding.epoch.claimFirstStart())
         assertEquals(false, get(scope, "active"))
         assertEquals(false, get(scope, "composing"))
-        assertNull(get(f.a, "originalPairSlot"))
+        assertSame(pair, get(f.a, "originalPairSlot"))
         assertNull(get(f.a, "acceptedProducerSlot"))
-        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertSame(attached, get(f.a, "endpointPublicationSlot"))
         assertNull(get(f.a, "originalRootCustodySlot"))
         assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+        assertFalse(f.c.inspect().preparationDisarmed)
+        assertFalse(f.c.inspect().reuseConsumed)
+        assertFalse(f.c.inspect().cleanupFailed)
+        assertTrue(f.h.inspect().claimPresent)
+        assertEquals("ONWARD_NOT_OWNER", f.drain())
+        call(owner, "retire")
+        call(owner, "disposeOwnEndpoint", f.a)
+        assertEquals("ONWARD_NOT_OWNER", f.drain())
+        assertSame(pair, get(f.a, "originalPairSlot"))
+        assertSame(attached, get(f.a, "endpointPublicationSlot"))
+        assertTrue(typed.values().all { it === proxy })
+        assertTrue(f.h.inspect().claimPresent)
+        assertFalse(f.c.inspect().preparationDisarmed)
+        assertEquals(1, f.guidanceFake.reads)
+        assertEquals(0, ownerType.declaredFields.count {
+            LegacyGuidanceDelegateSlots.SlotPort::class.java.isAssignableFrom(it.type) ||
+                it.type == LegacyGuidanceDelegateProxy::class.java ||
+                it.type == LegacyGuidanceDelegateEpoch.InstallReceipt::class.java
+        })
+        val successorPair = ownPair(f, owner)
+        val successorEndpoint = mock(LegacyGuidanceHostIngress::class.java)
+        set(f.a, "originalPairSlot", successorPair)
+        set(f.a, "endpointPublicationSlot", successorEndpoint)
+        call(owner, "retire")
+        call(owner, "disposeOwnEndpoint", f.a)
+        assertEquals("ONWARD_NOT_OWNER", f.drain())
+        assertSame(successorPair, get(f.a, "originalPairSlot"))
+        assertSame(successorEndpoint, get(f.a, "endpointPublicationSlot"))
+        assertTrue(typed.values().all { it === proxy })
+    }
+
+    @Test fun installPreflightForeignPreservesItAndUsesNoEntryRetirement() {
+        val typed = TypedGuidance()
+        val foreign = mock(KNGuidance_GuideStateDelegate::class.java)
+        typed.state = foreign
+        val f = Fixture(guidanceFake = GuidanceFake(result = typed.guidance))
+        val owner = f.create()
+        f.start()
+        assertSame(foreign, typed.state)
+        assertEquals(0, typed.ownWrites)
+        assertEquals("NO_ENTRY", (get(owner, "cleanupDisposition") as Enum<*>).name)
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertNull(get(f.a, "originalPairSlot"))
         assertTrue(f.c.inspect().preparationDisarmed)
+        assertFalse(f.h.inspect().claimPresent)
+        assertEquals(1, f.guidanceFake.reads)
+    }
+
+    @Test fun actualSetterWritesThenThrowsAndOuterSweepClearsOwnSixSlots() {
+        val typed = TypedGuidance()
+        typed.onStateWrite = { if (it != null) throw IllegalStateException("post-write") }
+        val f = Fixture(guidanceFake = GuidanceFake(result = typed.guidance))
+        val owner = f.create()
+        f.start()
+        assertEquals(1, typed.ownWrites)
+        assertTrue(typed.values().all { it == null })
+        assertEquals("NO_ENTRY", (get(owner, "cleanupDisposition") as Enum<*>).name)
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertFalse(f.h.inspect().claimPresent)
+        assertEquals(1, f.guidanceFake.reads)
+    }
+
+    @Test fun armRereadForeignDeniesMarkerAndPreservesForeignSlot() {
+        val typed = TypedGuidance()
+        val foreign = mock(KNGuidance_GuideStateDelegate::class.java)
+        val f = Fixture(guidanceFake = GuidanceFake(result = typed.guidance))
+        var endpoint: LegacyGuidanceHostIngress? = null
+        Mockito.reset(f.w)
+        Mockito.`when`(f.w.parent).thenAnswer {
+            endpoint = get(f.a, "endpointPublicationSlot") as? LegacyGuidanceHostIngress ?: endpoint
+            f.canvas
+        }
+        typed.stateRead = { own ->
+            if (endpoint?.weakIngress?.binding?.epoch?.inspect()?.installComplete == true) {
+                typed.state = foreign
+                foreign
+            } else own
+        }
+        val owner = f.create()
+        f.start()
+        assertEquals(1, typed.ownWrites)
+        // The transient foreign observation is sticky; cleanup does not clear the foreign identity.
+        assertSame(foreign, typed.state)
+        assertEquals("NO_ENTRY", (get(owner, "cleanupDisposition") as Enum<*>).name)
+        assertTrue(requireNotNull(endpoint).weakIngress.binding.epoch.inspect().revoked)
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertFalse(f.h.inspect().claimPresent)
+    }
+
+    @Test fun exactPreEntryCallbackDuringSetterPoisonsAndSweepsLateWrite() {
+        val typed = TypedGuidance()
+        typed.onStateWrite = { it?.guidanceGuideStarted(typed.guidance) }
+        val f = Fixture(guidanceFake = GuidanceFake(result = typed.guidance))
+        val owner = f.create()
+        f.start()
+        assertEquals(1, typed.ownWrites)
+        assertTrue(typed.values().all { it == null })
+        assertEquals("NO_ENTRY", (get(owner, "cleanupDisposition") as Enum<*>).name)
+        assertTrue(f.c.inspect().cleanupFailed)
+        assertFalse(f.c.inspect().reuseConsumed)
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertFalse(f.h.inspect().claimPresent)
     }
 
     @Test fun occupiedPairScopeOrEndpointDeniesOwnIssueWithoutClearingForeign() {

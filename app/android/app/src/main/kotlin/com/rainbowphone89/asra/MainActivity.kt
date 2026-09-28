@@ -62,6 +62,10 @@ import com.rainbowphone89.asra.action.EmptyFuelReachabilityPolicyRegistry
 import com.rainbowphone89.asra.action.ActiveGuidanceLocationObservation
 import com.rainbowphone89.asra.action.AppWideFactoryAdmission
 import com.rainbowphone89.asra.action.LegacyGuidanceHostIngress
+import com.rainbowphone89.asra.action.LegacyGuidanceDelegateEpoch
+import com.rainbowphone89.asra.action.LegacyGuidanceDelegateProxy
+import com.rainbowphone89.asra.action.LegacyGuidanceDelegateSlots
+import com.rainbowphone89.asra.action.LegacyGuidanceSdkSlotPort
 import com.rainbowphone89.asra.action.LegacyGuidanceFirstStartAssociation
 import com.rainbowphone89.asra.action.LegacyGuidanceOwnership
 import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
@@ -462,8 +466,9 @@ class MainActivity : AppCompatActivity(),
         private enum class HostDrainResult {
             PENDING_MONITOR, AWAITING_RESULT, NO_CLAIM, ALREADY_ATTEMPTED,
             EXACT_PENDING_CLEARED, NOT_CLEARED, REFUSED_STALE, REFUSED_OTHER,
-            BLOCKED_UNAVAILABLE, FAILED_UNKNOWN,
+            BLOCKED_UNAVAILABLE, FAILED_UNKNOWN, ONWARD_NOT_OWNER,
         }
+        private enum class CleanupDisposition { NO_ENTRY, ONWARD_ARMED_TRANSFERRED }
         /** SDK-free, exact one-claim debt. Original host/observation remain in existing weak records. */
         private class ExactHostCleanupDebt(
             val ownerStamp: Any,
@@ -507,6 +512,7 @@ class MainActivity : AppCompatActivity(),
         private var endpointDisposalAttempted = false
         private var endpointDispositionConfirmed = false
         private var cleanupUnresolved = false
+        private var cleanupDisposition = CleanupDisposition.NO_ENTRY
 
         companion object {
             fun create(
@@ -679,6 +685,8 @@ class MainActivity : AppCompatActivity(),
         /** Diagnostic only. A caller may explicitly drain this SAME retired owner outside O. */
         private fun drainExactHostCleanup(): HostDrainResult {
             val debt = synchronized(lock) {
+                if (cleanupDisposition == CleanupDisposition.ONWARD_ARMED_TRANSFERRED)
+                    return HostDrainResult.ONWARD_NOT_OWNER
                 if (!retired) return HostDrainResult.NO_CLAIM
                 if (hostCleanupAttempting || hostCleanupResult != null)
                     return HostDrainResult.ALREADY_ATTEMPTED
@@ -1135,7 +1143,7 @@ class MainActivity : AppCompatActivity(),
         /** A failed detach leaves the exact endpoint obligation for explicit future resolution. */
         private fun disposeOwnEndpoint(a: MainActivity?) {
             val candidate = synchronized(lock) {
-                if (endpointDisposalAttempted) null
+                if (cleanupDisposition != CleanupDisposition.NO_ENTRY || endpointDisposalAttempted) null
                 else composeEndpoint ?: a?.let { original ->
                     val pair = original.originalPairSlot
                     val found = original.endpointPublicationSlot
@@ -1146,7 +1154,7 @@ class MainActivity : AppCompatActivity(),
             // Read the endpoint's returned binding outside the owner lock.
             val returnedBinding = candidate.weakIngress?.binding
             val endpoint = synchronized(lock) {
-                if (endpointDisposalAttempted) null
+                if (cleanupDisposition != CleanupDisposition.NO_ENTRY || endpointDisposalAttempted) null
                 else {
                     composeEndpoint = candidate
                     if (composeBinding == null) composeBinding = returnedBinding
@@ -1168,6 +1176,42 @@ class MainActivity : AppCompatActivity(),
             } catch (failure: Throwable) {
                 synchronized(lock) { cleanupUnresolved = true }
                 if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            }
+        }
+
+        /** The arm call has just completed its final slot and producer freshness checks. */
+        private fun publishOnwardAfterArm(
+            x: AcceptedContext, pair: OriginalPair, scope: AcceptedLaunchScope,
+            endpoint: LegacyGuidanceHostIngress,
+            exactBinding: LegacyGuidanceFirstStartAssociation.Binding,
+        ): Boolean {
+            val epoch = exactBinding.epoch.inspect()
+            val c = exactBinding.ownership.inspect()
+            if (!epoch.installComplete || !epoch.armed || epoch.revoked || epoch.cleanupFailed ||
+                epoch.lossMask != 0 || epoch.start != LegacyGuidanceDelegateEpoch.Start.UNCLAIMED ||
+                epoch.presentation != LegacyGuidanceDelegateEpoch.Presentation.NOT_STARTED ||
+                c.phase != LegacyGuidanceOwnership.Phase.PREPARED || c.reuseConsumed ||
+                c.preparationDisarmed || c.cleanupFailed || c.hostLost || c.lineageInvalid ||
+                endpoint.weakIngress.detached.get()) return false
+            // No SDK, parent, H/O, C/P or endpoint call occurs in this final field-only decision.
+            return synchronized(lock) {
+                if (retired || !finalVisiting || cleanupDisposition != CleanupDisposition.NO_ENTRY ||
+                    !rawConsumed || capsule != null || composeEndpoint !== endpoint ||
+                    composeBinding !== exactBinding || endpointDisposalAttempted ||
+                    endpointDispositionConfirmed || cleanupUnresolved || hostCleanupDebt != null ||
+                    hostCleanupAttempting || hostCleanupResult != null ||
+                    x.a.originalRootCustodySlot !== this || x.a.originalPairSlot !== pair ||
+                    x.a.acceptedProducerSlot !== scope || x.a.endpointPublicationSlot !== endpoint ||
+                    !scope.active || scope.composing || scope.pair !== pair ||
+                    pair.key !== x.key || pair.root !== root || pair.claim !== x.c ||
+                    pair.mode != mode || pair.view.get() !== x.w || pair.trip.get() !== x.trip ||
+                    !pair.publicationUsed || endpoint.weakIngress.binding !== exactBinding ||
+                    endpoint.weakIngress.detached.get()) false
+                else {
+                    cleanupDisposition = CleanupDisposition.ONWARD_ARMED_TRANSFERRED
+                    composeEndpoint = null // A's exact endpoint slot now owns this strong reference.
+                    true
+                }
             }
         }
 
@@ -1200,6 +1244,8 @@ class MainActivity : AppCompatActivity(),
             a.originalPairSlot = pair
             a.acceptedProducerSlot = scope
             scope.active = true
+            var slotPort: LegacyGuidanceSdkSlotPort? = null
+            var slotEndpoint: LegacyGuidanceHostIngress? = null
             try {
                 val elected = p.claimAssembly()
                     as? LegacyGuidancePreparedEvidence.ClaimResult.Claimed ?: return
@@ -1261,18 +1307,46 @@ class MainActivity : AppCompatActivity(),
                         return won
                     }
                 }
-                scope.composing = true
                 try {
-                    val result = LegacyGuidanceHostIngress.compose(
-                        p, assembly, source, LegacyGuidanceOriginalAPort(a, pair))
+                    val result = try {
+                        scope.composing = true
+                        LegacyGuidanceHostIngress.compose(
+                            p, assembly, source, LegacyGuidanceOriginalAPort(a, pair))
+                    } finally { scope.composing = false }
                     // Adopt exact returned obligations before any next external seam.
                     when (result) {
                         is LegacyGuidanceHostIngress.ComposeResult.Attached -> {
+                            val endpoint = result.endpoint
+                            val exactBinding = endpoint.weakIngress.binding
                             synchronized(lock) {
-                                composeEndpoint = result.endpoint
-                                composeBinding = result.endpoint.weakIngress.binding
+                                composeEndpoint = endpoint
+                                composeBinding = exactBinding
                             }
-                            disposeOwnEndpoint(a)
+                            val guidance = captured?.guidance as? KNDriveGuidance
+                            if (guidance != null && captured?.guidance === guidance && consumed &&
+                                synchronized(lock) {
+                                    cleanupDisposition == CleanupDisposition.NO_ENTRY && !retired &&
+                                        finalVisiting && rawConsumed && capsule == null &&
+                                        composeEndpoint === endpoint && composeBinding === exactBinding
+                                } && a.originalPairSlot === pair && a.acceptedProducerSlot === scope &&
+                                a.endpointPublicationSlot === endpoint && scope.active &&
+                                !scope.composing && scope.pair === pair && pair.publicationUsed &&
+                                !endpoint.weakIngress.detached.get()) {
+                                val proxy = LegacyGuidanceDelegateProxy(endpoint.weakIngress)
+                                val actualPort = LegacyGuidanceSdkSlotPort(guidance, proxy)
+                                if (actualPort.binding === exactBinding &&
+                                    actualPort.proxyKey === endpoint.weakIngress.proxyKey &&
+                                    actualPort.matchesOriginal(guidance)) {
+                                    slotPort = actualPort
+                                    slotEndpoint = endpoint
+                                    val installed = LegacyGuidanceDelegateSlots.install(endpoint, actualPort)
+                                    if (installed is LegacyGuidanceDelegateSlots.InstallResult.Installed &&
+                                        LegacyGuidanceDelegateSlots.arm(endpoint, actualPort,
+                                            installed.receipt)) {
+                                        publishOnwardAfterArm(x, pair, scope, endpoint, exactBinding)
+                                    }
+                                }
+                            }
                         }
                         is LegacyGuidanceHostIngress.ComposeResult.SealedNeedsCleanup ->
                             synchronized(lock) {
@@ -1283,21 +1357,41 @@ class MainActivity : AppCompatActivity(),
                         LegacyGuidanceHostIngress.ComposeResult.Refused -> Unit
                     }
                 } catch (failure: Throwable) {
-                    synchronized(lock) { cleanupUnresolved = true }
+                    synchronized(lock) {
+                        if (cleanupDisposition == CleanupDisposition.NO_ENTRY) cleanupUnresolved = true
+                    }
                     if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
-                } finally {
-                    // Even a fatal disposal must close the local composing window.
-                    scope.composing = false
                 }
             } finally {
                 try {
-                    // If an endpoint was published before a result could be returned, adopt it.
-                    disposeOwnEndpoint(a)
+                    if (synchronized(lock) { cleanupDisposition == CleanupDisposition.NO_ENTRY }) {
+                        // Deny the endpoint and C first; then sweep all six actual SDK fields.
+                        val failedPort = slotPort
+                        val failedEndpoint = slotEndpoint
+                        if (failedPort != null && failedEndpoint != null) {
+                            try {
+                                disposeOwnEndpoint(a)
+                            } finally {
+                                try { ownership.disarm(p.attempt) }
+                                catch (_: Exception) { synchronized(lock) { cleanupUnresolved = true } }
+                                try {
+                                    val report = LegacyGuidanceDelegateSlots.cleanup(
+                                        failedEndpoint.weakIngress.binding, failedPort)
+                                    if (!report.allClean) synchronized(lock) { cleanupUnresolved = true }
+                                } catch (_: Exception) {
+                                    synchronized(lock) { cleanupUnresolved = true }
+                                }
+                            }
+                        }
+                        // Also discovers an endpoint published before compose could return.
+                        disposeOwnEndpoint(a)
+                    }
                 } finally {
                     scope.composing = false
                     scope.active = false
                     if (a.acceptedProducerSlot === scope) a.acceptedProducerSlot = null
-                    if (a.originalPairSlot === pair) a.originalPairSlot = null
+                    if (synchronized(lock) { cleanupDisposition == CleanupDisposition.NO_ENTRY } &&
+                        a.originalPairSlot === pair) a.originalPairSlot = null
                 }
             }
         }
@@ -1306,23 +1400,27 @@ class MainActivity : AppCompatActivity(),
             val detached: CustodyRawCapsule?
             val p: LegacyGuidancePreparedEvidence?
             val gate: CustodyFinalArrivalGate?
+            val onward: Boolean
             synchronized(lock) {
                 if (retired) return
                 retired = true
+                onward = cleanupDisposition == CleanupDisposition.ONWARD_ARMED_TRANSFERRED
                 gate = finalGate
                 finalGate = null
                 detached = capsule
                 capsule = null
                 p = prepared
                 workerContinuation = null
-                val exactClaim = claim
-                if (exactClaim != null && hostCleanupDebt == null) {
-                    hostCleanupDebt = ExactHostCleanupDebt(hostCleanupOwnerStamp,
-                        attachment.process, attachment.generation, root, exactClaim,
-                        exactClaim.ownerIdentity)
-                    hostAcquisition = HostAcquisition.EXACT_RESULT
-                } else if (exactClaim == null && hostAcquisition == HostAcquisition.NOT_STARTED) {
-                    hostAcquisition = HostAcquisition.CLOSED_NO_CLAIM
+                if (!onward) {
+                    val exactClaim = claim
+                    if (exactClaim != null && hostCleanupDebt == null) {
+                        hostCleanupDebt = ExactHostCleanupDebt(hostCleanupOwnerStamp,
+                            attachment.process, attachment.generation, root, exactClaim,
+                            exactClaim.ownerIdentity)
+                        hostAcquisition = HostAcquisition.EXACT_RESULT
+                    } else if (exactClaim == null && hostAcquisition == HostAcquisition.NOT_STARTED) {
+                        hostAcquisition = HostAcquisition.CLOSED_NO_CLAIM
+                    }
                 }
                 factoryReply = null
                 routeReply = null
@@ -1330,6 +1428,17 @@ class MainActivity : AppCompatActivity(),
                 finalCommand = null
             }
             val a = detached?.activity ?: activity.get()
+            if (onward) {
+                try {
+                    gate?.fail()
+                    if (a != null && a.onCustodyLane() && a.originalRootCustodySlot === this)
+                        a.originalRootCustodySlot = null
+                } finally {
+                    detached?.clear()
+                    synchronized(lock) { composeEndpoint = null }
+                }
+                return
+            }
             try {
                 // An owned possibly-live endpoint is disposed before original H/O no-entry cleanup.
                 disposeOwnEndpoint(a)
