@@ -1,5 +1,14 @@
 # ASRA TEST STATUS
 
+## D-237 independent integration evidence audit — 2026-09-28
+
+**Verdict A; residual D236 blocker NO bounded.** [D237 audit](PHASE_5_G6_D237_POST_D236_ACCEPTED_FINAL_PAIR_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_INDEPENDENT_AUDIT.md) directly compares all70→85 bodies: 66 exact, two same-name modified, two replaced, fifteen appended. Fixture fake migration preserves earlier R1–R5 assertions; #53 is two final reads plus one later accepted-source read. #60 outer identity test is unstarted; older started outer successors stop before final capture. Real SDK read0; no Shadow/static mock. All85 reviewed; positive HI disposal is separated from modeled false/throw/capsule-null/reserve-unknown handling. Fatal execution, exceptional endpoint discovery and combined unresolved-successor schedule are not claimed executed.
+
+Inherited exact implementation `efb87a262a208ec8d41dd1bacab3885837ff5474`, run36381177466/job108797071378 attempt1: model479/479, full Android unit/Kotlin/debug PASS; artifact quota FAIL, workflow FAILURE. Source count85 is not an XML total. Intermediate57a3530e excluded; D237 tests/CI reruns0. R1–R5 CLOSED bounded.
+
+**Exactly one NEXT EXACT TASK: POST-D236 ACCEPTED ATTACHED ENDPOINT / SAME-STACK SIX-SLOT INSTALL-ARM / ONWARD OWNERSHIP PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY.** Selected, not started; no C.enter/INIT/NEW continuation authorized. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. STOP.
+
+
 ## D-236 accepted-final integration retry tests — 2026-09-28
 
 **PASS bounded.** [D236 provenance](PHASE_5_G6_D236_DORMANT_ACCEPTED_FINAL_EXACT_PAIR_LEXICAL_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_RETRY_IMPLEMENTATION_PROVENANCE.md): two-file private implementation `efb87a262a208ec8d41dd1bacab3885837ff5474`. Default Fixture.create now uses local fake access through exact private core create; fixed-real outer factory is separately inspected without start. 66 prior bodies exact, four updated (#53 final parent seam, #60 factory, #66 capture read, #70 null/lexical close), fifteen appended, total85. Positive exact candidate transfer/Attached/no-entry disposal; null/throw/reentry; occupied slots; preclaimed P; pre/post publication loss; modeled endpoint false/throw, binding debt, capsule-null retire, successor preservation and reserve unknown are covered. Real SDK getter unit invocation0; no Shadow/static mocking.

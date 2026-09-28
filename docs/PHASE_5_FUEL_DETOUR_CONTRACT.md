@@ -1,5 +1,14 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D-237 independent integration authority audit — 2026-09-28
+
+**Verdict A; concrete residual D236 integration blocker NO bounded.** [D237 audit](PHASE_5_G6_D237_POST_D236_ACCEPTED_FINAL_PAIR_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_INDEPENDENT_AUDIT.md) verifies sole admitted pair/scope issuer, exact fixed context, claim-before-capture/one read/same candidate/irrevocable transfer, HI post-transfer freshness, exact returned obligations, synchronous no-entry endpoint attempt and capsule-null retirement. Failed/throwing detach retains unresolved exact endpoint; binding debt persists; local lexical finally is source-proven for fatal paths. No cleanup receipt/FREE inferred. R1–R5 CLOSED bounded; no product source substitution, install/arm/entry or activation.
+
+Exact two-file implementation `efb87a262a208ec8d41dd1bacab3885837ff5474`; old70→85 with 66 exact/two modified/two replaced/fifteen added. Inherited run36381177466/job108797071378 unit/Kotlin/debug PASS, artifact quota FAIL, overall FAILURE. D237 source0/test0/Gradle0/CI rerun0. Native/device/GC/atomic lease/full cleanup proof remains open.
+
+**Exactly one NEXT EXACT TASK: POST-D236 ACCEPTED ATTACHED ENDPOINT / SAME-STACK SIX-SLOT INSTALL-ARM / ONWARD OWNERSHIP PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY.** Selected, not started; no C.enter/INIT/NEW continuation authorized. Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED. STOP.
+
+
 ## D-236 private accepted-final integration authority — 2026-09-28
 
 **PASS bounded.** [D236 provenance](PHASE_5_G6_D236_DORMANT_ACCEPTED_FINAL_EXACT_PAIR_LEXICAL_SCOPE_ASSEMBLY_COMPOSE_INTEGRATION_RETRY_IMPLEMENTATION_PROVENANCE.md) records D230 pair/scope/claimAssembly/source/consume/compose chronology with D234 private real/fake access and D231 cleanup lessons implemented in private dormant MainActivity only. Final `efb87a262a208ec8d41dd1bacab3885837ff5474`; old70 tests have four explicit body updates and fifteen additions (85 total). Positive Attached is synchronously detached on the accepted stack; false/throw disposition retains exact endpoint debt and returned binding identity. Raw transfer irrevocably clears old capsule; retire continues with capsule null, endpoint before H/O, and lexical finally. No install/arm/entry/C FREE/root settlement. R1–R5 CLOSED bounded.
