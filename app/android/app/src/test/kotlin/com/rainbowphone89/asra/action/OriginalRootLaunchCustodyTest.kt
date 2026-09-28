@@ -143,7 +143,9 @@ class OriginalRootLaunchCustodyTest {
         fun deliverArrival() { call(requireNotNull(arrival), "run") }
     }
 
-    private inner class Fixture(val driver: FakeDriver = FakeDriver()) {
+    private inner class Fixture(val driver: FakeDriver = FakeDriver(),
+                                val guidanceFake: GuidanceFake = GuidanceFake()) {
+        val guidanceProxy = guidanceFake.proxy(accessType)
         val a = Mockito.mock(MainActivity::class.java, Mockito.CALLS_REAL_METHODS)
         val o = ActiveGuidanceObservationState("D214")
         val w = mock(KNNaviView::class.java)
@@ -172,7 +174,8 @@ class OriginalRootLaunchCustodyTest {
             assertTrue(call(a, "beginDormantCustodyAttachment", w, process, h, holder, l, v) as Boolean)
             assertTrue(call(a, "finishDormantCustodyAttachment") as Boolean)
         }
-        fun create(): Any {
+        fun create(): Any = createWithGuidanceAccess(guidanceProxy)
+        fun createViaOuterFactory(): Any {
             val result = call(a, "createDormantOriginalRootCustody", c, pco, driver.instance,
                 LegacyGuidanceOwnership.Mode.INIT, inputs)
             owner = requireNotNull(result)
@@ -1106,12 +1109,13 @@ class OriginalRootLaunchCustodyTest {
     }
 
     /** Count only delivery-stage parent reads; any third getter fails the test. */
-    private fun finalParentSeam(f: Fixture, atSecond: () -> Unit): IntArray {
+    private fun finalParentSeam(f: Fixture, atSecond: () -> Unit,
+                                allowedReads: Int = 2): IntArray {
         val reads = intArrayOf(0)
         Mockito.reset(f.w)
         Mockito.`when`(f.w.parent).thenAnswer {
             reads[0]++
-            if (reads[0] > 2) throw AssertionError("parent read after final seam")
+            if (reads[0] > allowedReads) throw AssertionError("unexpected parent read")
             if (reads[0] == 2) atSecond()
             f.canvas
         }
@@ -1121,13 +1125,15 @@ class OriginalRootLaunchCustodyTest {
     @Test fun finalBaselineReadsParentOnlyTwiceAndAcceptsOnce() {
         val d = FakeDriver().apply { finalAuto = false }
         val f = Fixture(d); f.create(); f.start()
-        val reads = finalParentSeam(f) { }
+        val reads = finalParentSeam(f, { }, allowedReads = 3)
         d.deliverArrival()
-        assertEquals(2, reads[0])
+        // Two original final reads and one new accepted-source pre-read.
+        assertEquals(3, reads[0])
+        assertEquals(1, f.guidanceFake.reads)
         assertEquals(1, f.accepted())
         assertEquals(1, f.entered())
         d.deliverArrival()
-        assertEquals(2, reads[0])
+        assertEquals(3, reads[0])
         assertEquals(1, f.accepted())
     }
 
@@ -1216,7 +1222,7 @@ class OriginalRootLaunchCustodyTest {
         assertTrue(f.retired())
     }
     @Test fun productionFactoryFixesRealAccessWithoutCallingGetter() {
-        val owner = Fixture().create()
+        val owner = Fixture().createViaOuterFactory()
         val access = requireNotNull(get(owner, "guidanceAccess"))
         assertSame(type("RealAcceptedGuidanceAccess").getDeclaredField("INSTANCE")
             .apply { isAccessible = true }.get(null), access)
@@ -1283,15 +1289,14 @@ class OriginalRootLaunchCustodyTest {
         assertEquals(1, fake.reads)
     }
 
-    @Test fun createStartAndRetireDoNotReadBoundary() {
+    @Test fun createReadZeroAcceptedCaptureOnceAndRetireNoAdditionalRead() {
         val f = Fixture()
-        val fake = GuidanceFake()
-        val owner = f.createWithGuidanceAccess(fake.proxy(accessType))
-        assertEquals(0, fake.reads)
+        val owner = f.create()
+        assertEquals(0, f.guidanceFake.reads)
         f.start()
-        assertEquals(0, fake.reads)
+        assertEquals(1, f.guidanceFake.reads)
         call(owner, "retire")
-        assertEquals(0, fake.reads)
+        assertEquals(1, f.guidanceFake.reads)
     }
 
     @Test fun fakeMutationIsSynchronousAndResultIdentitySurvives() {
@@ -1331,18 +1336,369 @@ class OriginalRootLaunchCustodyTest {
         })
     }
 
-    @Test fun acceptedFinalRemainsDiagnosticAndNeverReadsFakeAccess() {
+    @Test fun acceptedFinalIsDiagnosticAndNullCaptureClosesLexicalAttempt() {
         val f = Fixture()
-        val fake = GuidanceFake()
-        val owner = f.createWithGuidanceAccess(fake.proxy(accessType))
+        val owner = f.create()
         f.start()
         assertEquals(1, f.accepted())
-        assertEquals(0, fake.reads)
+        assertEquals(1, f.guidanceFake.reads)
         assertNull(get(f.a, "originalPairSlot"))
         assertNull(get(f.a, "acceptedProducerSlot"))
         assertNull(get(f.a, "endpointPublicationSlot"))
+        assertEquals(LegacyGuidancePreparedEvidence.TerminalOutcome.PRE_SEAL,
+            (get(owner, "prepared") as LegacyGuidancePreparedEvidence).inspect().terminalOutcome)
         call(owner, "retire")
-        assertEquals(0, fake.reads)
+        assertEquals(1, f.guidanceFake.reads)
+    }
+
+    private fun ownPair(f: Fixture, owner: Any): Any = make("OriginalPair",
+        requireNotNull(get(owner, "key")), requireNotNull(get(owner, "root")),
+        requireNotNull(get(owner, "claim")), LegacyGuidanceOwnership.Mode.INIT,
+        java.lang.ref.WeakReference(f.w), java.lang.ref.WeakReference(f.driver.trip))
+
+    @Test fun acceptedSourceClaimsBeforeOneReadTransfersAndDisposesAttached() {
+        val exact = mock(KNDriveGuidance::class.java)
+        val f = Fixture(guidanceFake = GuidanceFake(result = exact))
+        val owner = f.create()
+        val cap = requireNotNull(get(owner, "capsule"))
+        var phaseAtRead: LegacyGuidancePreparedEvidence.Phase? = null
+        var pairAtRead: Any? = null
+        var scopeAtRead: Any? = null
+        var activeAtRead = false
+        var composingAtRead = false
+        var endpoint: Any? = null
+        f.guidanceFake.mutation = {
+            phaseAtRead = (get(owner, "prepared") as LegacyGuidancePreparedEvidence).inspect().phase
+            pairAtRead = get(f.a, "originalPairSlot")
+            scopeAtRead = get(f.a, "acceptedProducerSlot")
+            activeAtRead = scopeAtRead?.let { get(it, "active") as Boolean } == true
+            composingAtRead = scopeAtRead?.let { get(it, "composing") as Boolean } == true
+        }
+        Mockito.reset(f.w)
+        Mockito.`when`(f.w.parent).thenAnswer {
+            get(f.a, "endpointPublicationSlot")?.let { endpoint = it }
+            f.canvas
+        }
+        f.start()
+        val pair = requireNotNull(pairAtRead)
+        val scope = requireNotNull(scopeAtRead)
+        assertEquals(LegacyGuidancePreparedEvidence.Phase.RUNNING, phaseAtRead)
+        assertTrue(activeAtRead)
+        assertTrue(composingAtRead)
+        assertSame(pair, get(scope, "pair"))
+        assertSame(get(owner, "key"), get(pair, "key"))
+        assertSame(get(owner, "root"), get(pair, "root"))
+        assertSame(get(owner, "claim"), get(pair, "claim"))
+        assertEquals(LegacyGuidanceOwnership.Mode.INIT, get(pair, "mode"))
+        assertSame(f.w, (get(pair, "view") as java.lang.ref.WeakReference<*>).get())
+        assertSame(f.driver.trip, (get(pair, "trip") as java.lang.ref.WeakReference<*>).get())
+        assertEquals(1, f.accepted())
+        assertEquals(1, f.guidanceFake.reads)
+        assertEquals(LegacyGuidancePreparedEvidence.Phase.TRANSFERRED,
+            (get(owner, "prepared") as LegacyGuidancePreparedEvidence).inspect().phase)
+        assertEquals(true, get(owner, "rawConsumed"))
+        assertNull(get(owner, "capsule"))
+        assertNull(get(cap, "activity"))
+        assertNull(get(cap, "observation"))
+        assertNull(get(cap, "view"))
+        assertNull(get(cap, "driver"))
+        assertNull(get(cap, "trip"))
+        assertEquals(true, get(pair, "publicationUsed"))
+        val attached = requireNotNull(endpoint)
+        assertNull((get(attached, "capsule") as java.util.concurrent.atomic.AtomicReference<*>).get())
+        assertEquals(true, get(owner, "endpointDisposalAttempted"))
+        assertEquals(true, get(owner, "endpointDispositionConfirmed"))
+        assertEquals(false, get(scope, "active"))
+        assertEquals(false, get(scope, "composing"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertNull(get(f.a, "originalRootCustodySlot"))
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+        assertTrue(f.c.inspect().preparationDisarmed)
+    }
+
+    @Test fun occupiedPairScopeOrEndpointDeniesOwnIssueWithoutClearingForeign() {
+        for (slot in listOf("originalPairSlot", "acceptedProducerSlot", "endpointPublicationSlot")) {
+            val f = Fixture()
+            val owner = f.create()
+            val foreign: Any = when (slot) {
+                "originalPairSlot" -> Fixture().let { ownPair(it, it.create()) }
+                "acceptedProducerSlot" -> Fixture().let { make("AcceptedLaunchScope", ownPair(it, it.create())) }
+                else -> mock(LegacyGuidanceHostIngress::class.java)
+            }
+            set(f.a, slot, foreign)
+            f.start()
+            assertEquals(1, f.accepted())
+            assertEquals(0, f.guidanceFake.reads)
+            assertSame(foreign, get(f.a, slot))
+            assertNull(get(owner, "composeBinding"))
+            assertFalse(get(owner, "rawConsumed") as Boolean)
+        }
+    }
+
+    @Test fun preclaimedPreparedRefusesWithoutGetterOrSecondElection() {
+        val f = Fixture()
+        val owner = f.create()
+        val p = get(owner, "prepared") as LegacyGuidancePreparedEvidence
+        assertTrue(p.claimAssembly() is LegacyGuidancePreparedEvidence.ClaimResult.Claimed)
+        f.start()
+        assertEquals(1, f.accepted())
+        assertEquals(0, f.guidanceFake.reads)
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertFalse(get(owner, "assemblyAttempted") as Boolean)
+    }
+
+    @Test fun guidanceThrowClosesPairAndScopeWithNoRawTransfer() {
+        val f = Fixture(guidanceFake = GuidanceFake(failure = IllegalStateException("controlled")))
+        val owner = f.create()
+        var scope: Any? = null
+        f.guidanceFake.mutation = { scope = get(f.a, "acceptedProducerSlot") }
+        f.start()
+        assertEquals(1, f.accepted())
+        assertEquals(1, f.guidanceFake.reads)
+        assertEquals(false, get(requireNotNull(scope), "active"))
+        assertEquals(false, get(requireNotNull(scope), "composing"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertFalse(get(owner, "rawConsumed") as Boolean)
+        assertNull(get(owner, "capsule"))
+        assertTrue(f.c.inspect().preparationDisarmed)
+    }
+
+    @Test fun synchronousGuidanceMutationIsRejectedAfterExactlyOneRead() {
+        val exact = mock(KNDriveGuidance::class.java)
+        val f = Fixture(guidanceFake = GuidanceFake(result = exact))
+        val owner = f.create()
+        var changed = false
+        f.guidanceFake.mutation = {
+            val c = get(owner, "claim") as LegacyHostGeneration.LaunchClaim
+            changed = f.o.failPendingLaunch(c.launchGeneration)
+        }
+        f.start()
+        assertTrue(changed)
+        assertEquals(1, f.guidanceFake.reads)
+        assertEquals(1, f.accepted())
+        assertFalse(get(owner, "rawConsumed") as Boolean)
+        assertNull(get(owner, "composeBinding"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+    }
+
+    @Test fun consumedRawNeverRestoresAfterPrePublicationHostLoss() {
+        val f = Fixture(guidanceFake = GuidanceFake(result = mock(KNDriveGuidance::class.java)))
+        val owner = f.create()
+        val cap = requireNotNull(get(owner, "capsule"))
+        var lost = false
+        Mockito.reset(f.w)
+        Mockito.`when`(f.w.parent).thenAnswer {
+            if (!lost && get(owner, "rawConsumed") == true &&
+                get(f.a, "endpointPublicationSlot") == null) {
+                f.process.markInactive(f.h) { }
+                lost = true
+            }
+            f.canvas
+        }
+        f.start()
+        assertTrue(lost)
+        assertEquals(1, f.guidanceFake.reads)
+        assertEquals(true, get(owner, "rawConsumed"))
+        assertNull(get(owner, "capsule"))
+        assertNull(get(cap, "activity"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertTrue(f.c.inspect().preparationDisarmed)
+    }
+
+    @Test fun postPublicationHostLossRetainsOneWayPairLatchAndDisposesEndpoint() {
+        val f = Fixture(guidanceFake = GuidanceFake(result = mock(KNDriveGuidance::class.java)))
+        val owner = f.create()
+        var pair: Any? = null
+        var endpoint: Any? = null
+        Mockito.reset(f.w)
+        Mockito.`when`(f.w.parent).thenAnswer {
+            val published = get(f.a, "endpointPublicationSlot")
+            if (published != null && endpoint == null) {
+                endpoint = published
+                pair = get(f.a, "originalPairSlot")
+                f.process.markInactive(f.h) { }
+            }
+            f.canvas
+        }
+        f.start()
+        assertNotNull(endpoint)
+        assertEquals(true, get(requireNotNull(pair), "publicationUsed"))
+        assertEquals(true, get(owner, "rawConsumed"))
+        assertNull(get(owner, "capsule"))
+        assertNull((get(requireNotNull(endpoint), "capsule")
+            as java.util.concurrent.atomic.AtomicReference<*>).get())
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "endpointPublicationSlot"))
+        assertEquals(1, f.guidanceFake.reads)
+    }
+
+    @Test fun failedEndpointDetachKeepsExactUnresolvedIdentityWithoutRetry() {
+        val f = Fixture()
+        val owner = f.create()
+        val pair = ownPair(f, owner)
+        val scope = make("AcceptedLaunchScope", pair)
+        set(scope, "active", true)
+        set(scope, "composing", true)
+        set(f.a, "originalPairSlot", pair)
+        set(f.a, "acceptedProducerSlot", scope)
+        val endpoint = mock(LegacyGuidanceHostIngress::class.java)
+        Mockito.`when`(endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE))
+            .thenReturn(LegacyGuidanceHostIngress.DetachReport(false,
+                LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE))
+        set(owner, "composeEndpoint", endpoint)
+        set(f.a, "endpointPublicationSlot", endpoint)
+        call(owner, "retire")
+        assertEquals(true, get(owner, "endpointDisposalAttempted"))
+        assertEquals(false, get(owner, "endpointDispositionConfirmed"))
+        assertEquals(true, get(owner, "cleanupUnresolved"))
+        assertSame(endpoint, get(owner, "composeEndpoint"))
+        assertSame(endpoint, get(f.a, "endpointPublicationSlot"))
+        assertEquals(false, get(scope, "active"))
+        assertEquals(false, get(scope, "composing"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "originalPairSlot"))
+        Mockito.verify(endpoint, Mockito.times(1))
+            .detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+        call(owner, "retire")
+        Mockito.verify(endpoint, Mockito.times(1))
+            .detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+    }
+
+    @Test fun throwingEndpointDetachStillClosesLocalLexicalState() {
+        val f = Fixture()
+        val owner = f.create()
+        val pair = ownPair(f, owner)
+        val scope = make("AcceptedLaunchScope", pair)
+        set(scope, "active", true)
+        set(scope, "composing", true)
+        set(f.a, "originalPairSlot", pair)
+        set(f.a, "acceptedProducerSlot", scope)
+        val endpoint = mock(LegacyGuidanceHostIngress::class.java)
+        Mockito.`when`(endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE))
+            .thenThrow(IllegalStateException("detach"))
+        set(owner, "composeEndpoint", endpoint)
+        set(f.a, "endpointPublicationSlot", endpoint)
+        call(owner, "retire")
+        assertEquals(true, get(owner, "cleanupUnresolved"))
+        assertSame(endpoint, get(owner, "composeEndpoint"))
+        assertSame(endpoint, get(f.a, "endpointPublicationSlot"))
+        assertEquals(false, get(scope, "active"))
+        assertEquals(false, get(scope, "composing"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertTrue(f.retired())
+    }
+
+    @Test fun unattemptedEndpointDisposesBeforeHostDebtDrain() {
+        val f = Fixture()
+        val owner = f.create()
+        val endpoint = mock(LegacyGuidanceHostIngress::class.java)
+        var hostClaimStillPresentAtDetach = false
+        Mockito.`when`(endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE))
+            .thenAnswer {
+                hostClaimStillPresentAtDetach = f.h.inspect().claimPresent
+                LegacyGuidanceHostIngress.DetachReport(true,
+                    LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+            }
+        set(owner, "composeEndpoint", endpoint)
+        call(owner, "retire")
+        assertTrue(hostClaimStillPresentAtDetach)
+        assertEquals(true, get(owner, "endpointDispositionConfirmed"))
+        assertFalse(f.h.inspect().claimPresent)
+        Mockito.verify(endpoint, Mockito.times(1))
+            .detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+    }
+
+    @Test fun consumedCapsuleNullRetirementStillClosesHostAndOwnSlot() {
+        val f = Fixture()
+        val owner = f.create()
+        val cap = requireNotNull(get(owner, "capsule"))
+        set(owner, "rawConsumed", true)
+        set(owner, "capsule", null)
+        call(owner, "retire")
+        assertTrue(f.retired())
+        assertNull(get(f.a, "originalRootCustodySlot"))
+        assertFalse(f.h.inspect().claimPresent)
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertNull(get(owner, "capsule"))
+        // The modeled transfer's original raw object must be cleared by its transfer caller.
+        call(cap, "clear")
+        assertNull(get(cap, "activity"))
+    }
+
+    @Test fun returnedExactBindingObligationPersistsThroughRetirement() {
+        val f = Fixture(guidanceFake = GuidanceFake(result = mock(KNDriveGuidance::class.java)))
+        val owner = f.create()
+        f.start()
+        val binding = requireNotNull(get(owner, "composeBinding"))
+            as LegacyGuidanceFirstStartAssociation.Binding
+        assertSame(binding, get(owner, "composeBinding"))
+        assertEquals(true, get(owner, "endpointDispositionConfirmed"))
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertNull(get(f.a, "endpointPublicationSlot"))
+    }
+
+    @Test fun staleOldCleanupPreservesForeignPairScopeAndEndpoint() {
+        val f = Fixture()
+        val owner = f.create()
+        val foreign = Fixture()
+        val foreignPair = ownPair(foreign, foreign.create())
+        val foreignScope = make("AcceptedLaunchScope", foreignPair)
+        val foreignEndpoint = mock(LegacyGuidanceHostIngress::class.java)
+        set(f.a, "originalPairSlot", foreignPair)
+        set(f.a, "acceptedProducerSlot", foreignScope)
+        set(f.a, "endpointPublicationSlot", foreignEndpoint)
+        call(owner, "retire")
+        assertSame(foreignPair, get(f.a, "originalPairSlot"))
+        assertSame(foreignScope, get(f.a, "acceptedProducerSlot"))
+        assertSame(foreignEndpoint, get(f.a, "endpointPublicationSlot"))
+        assertEquals(false, get(foreignPair, "publicationUsed"))
+    }
+
+    @Test fun laterDiagnosticVisitCannotReissuePairOrReadGuidance() {
+        val f = Fixture(guidanceFake = GuidanceFake(result = mock(KNDriveGuidance::class.java)))
+        val owner = f.create()
+        f.start()
+        assertEquals(1, f.accepted())
+        assertEquals(1, f.guidanceFake.reads)
+        val binding = get(owner, "composeBinding")
+        call(owner, "acceptedFinalBody")
+        call(owner, "acceptedFinalBody")
+        assertEquals(1, f.accepted())
+        assertEquals(1, f.guidanceFake.reads)
+        assertSame(binding, get(owner, "composeBinding"))
+        assertNull(get(f.a, "originalPairSlot"))
+        assertNull(get(f.a, "acceptedProducerSlot"))
+    }
+
+    @Test fun modeledReserveUnknownNeverFabricatesBindingOrFreesRealm() {
+        val f = Fixture()
+        val owner = f.create()
+        val p = get(owner, "prepared") as LegacyGuidancePreparedEvidence
+        val phase = p.javaClass.getDeclaredField("phase").apply { isAccessible = true }
+        val outcome = p.javaClass.getDeclaredField("terminalOutcome").apply { isAccessible = true }
+        phase.set(p, LegacyGuidancePreparedEvidence.Phase.TERMINAL)
+        outcome.set(p, LegacyGuidancePreparedEvidence.TerminalOutcome.RESERVE_UNKNOWN)
+        call(owner, "retire")
+        assertEquals(LegacyGuidancePreparedEvidence.TerminalOutcome.RESERVE_UNKNOWN,
+            p.inspect().terminalOutcome)
+        assertNull(get(owner, "composeBinding"))
+        assertNull(get(owner, "composeEndpoint"))
+        assertNull(get(f.a, "originalRootCustodySlot"))
+        assertTrue(f.c.inspect().preparationDisarmed)
+        assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
     }
 
 }
