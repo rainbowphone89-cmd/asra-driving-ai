@@ -1543,6 +1543,53 @@ class OriginalRootLaunchCustodyTest {
         assertTrue(f.h.inspect().claimPresent)
     }
 
+    @Test fun modeledArmedPreMarkerEndpointReplacementVetoesAndSweepsLocally() {
+        val typed = TypedGuidance()
+        val f = Fixture(guidanceFake = GuidanceFake(result = typed.guidance))
+        val owner = f.create()
+        val cap = requireNotNull(get(owner, "capsule"))
+        f.start()
+        val endpoint = get(f.a, "endpointPublicationSlot") as LegacyGuidanceHostIngress
+        val pair = requireNotNull(get(f.a, "originalPairSlot"))
+        val binding = endpoint.weakIngress.binding
+        val proxy = typed.state as LegacyGuidanceDelegateProxy
+        assertTrue(binding.epoch.inspect().armed)
+
+        // No external seam exists after arm's return. Reconstruct only the private
+        // pre-marker owner fields to exercise the field-only veto deterministically.
+        val scope = make("AcceptedLaunchScope", pair)
+        set(scope, "active", true)
+        set(f.a, "acceptedProducerSlot", scope)
+        set(f.a, "originalRootCustodySlot", owner)
+        set(owner, "retired", false)
+        set(owner, "finalVisiting", true)
+        set(owner, "composeEndpoint", endpoint)
+        set(owner, "cleanupDisposition", field(owner, "cleanupDisposition").type.enumConstants
+            .first { (it as Enum<*>).name == "NO_ENTRY" })
+        val contextClass = ownerType.declaredClasses.first { it.simpleName == "AcceptedContext" }
+        val ctor = contextClass.declaredConstructors.single().apply { isAccessible = true }
+        val context = ctor.newInstance(cap, get(owner, "prepared"), get(owner, "key"),
+            get(owner, "claim"), get(owner, "binding"), get(owner, "early"),
+            f.a, f.o, f.w, f.driver.trip, f.canvas)
+        val successor = mock(LegacyGuidanceHostIngress::class.java)
+        set(f.a, "endpointPublicationSlot", successor)
+        assertEquals(false, call(owner, "publishOnwardAfterArm", context, pair, scope,
+            endpoint, binding))
+        assertEquals("NO_ENTRY", (get(owner, "cleanupDisposition") as Enum<*>).name)
+        assertSame(successor, get(f.a, "endpointPublicationSlot"))
+
+        set(f.a, "endpointPublicationSlot", endpoint)
+        endpoint.detach(LegacyGuidanceHostIngress.DetachReason.PRE_ENTRY_FAILURE)
+        f.c.disarm(binding.attempt)
+        val report = LegacyGuidanceDelegateSlots.cleanup(binding,
+            LegacyGuidanceSdkSlotPort(typed.guidance, proxy))
+        assertEquals(6, report.outcomes.size)
+        assertTrue(typed.values().all { it == null })
+        call(owner, "retire")
+        assertFalse(f.h.inspect().claimPresent)
+        assertTrue(f.c.inspect().preparationDisarmed)
+    }
+
     @Test fun installPreflightForeignPreservesItAndUsesNoEntryRetirement() {
         val typed = TypedGuidance()
         val foreign = mock(KNGuidance_GuideStateDelegate::class.java)
@@ -1837,14 +1884,17 @@ class OriginalRootLaunchCustodyTest {
         assertNull(get(cap, "activity"))
     }
 
-    @Test fun returnedExactBindingObligationPersistsThroughRetirement() {
+    @Test fun returnedExactBindingAfterInstallRefusalPersistsAsDeniedObligation() {
         val f = Fixture(guidanceFake = GuidanceFake(result = mock(KNDriveGuidance::class.java)))
         val owner = f.create()
         f.start()
         val binding = requireNotNull(get(owner, "composeBinding"))
             as LegacyGuidanceFirstStartAssociation.Binding
         assertSame(binding, get(owner, "composeBinding"))
-        assertEquals(true, get(owner, "endpointDispositionConfirmed"))
+        // Slots denied the endpoint first. A later false detach is no disposal receipt.
+        assertEquals(true, get(owner, "endpointDisposalAttempted"))
+        assertEquals(false, get(owner, "endpointDispositionConfirmed"))
+        assertEquals(true, get(owner, "cleanupUnresolved"))
         assertEquals(LegacyGuidanceOwnership.Phase.PREPARED, f.c.inspect().phase)
         assertTrue(f.c.inspect().preparationDisarmed)
         assertNull(get(f.a, "endpointPublicationSlot"))
