@@ -1,5 +1,25 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-262 process transition / persisted intent contract — 2026-09-29 KST
+
+**Product-controlled transition B / CONDITIONAL. Persisted intent DESIGNABLE. Reconstructed trip TECHNICALLY VALID WITH MAJOR DELTA. Complete stale persisted/external ingress closure BLOCKED; app-visible admission rules designable. New-session architecture CONDITIONAL. PRODUCT SEMANTIC APPROVAL REQUIRED YES. NEW BLOCKED; INIT D252 READY bounded. Direct blocker YES; smaller prerequisite YES.** [D262 design](PHASE_5_G6_D262_EXACT_PRODUCT_CONTROLLED_PROCESS_TRANSITION_PERSISTED_DESTINATION_INTENT_CONTRACT_DESIGN.md) starts from `eff9948c5f63d4cacb35db90885db40aaf93c116`.
+
+Single evaluated candidate: current-process self-termination plus previously registered OS-held AlarmManager/PendingIntent reentry. It is not an approved API sequence. Actual death capability exists; deterministic fresh relaunch and P6-before-P7 ordering are NOT ESTABLISHED. Delay/alarm delivery/launch marker cannot certify death; version-sensitive launch eligibility and OS-registration/durable-commit gaps remain. No restart mechanism implemented or authorized.
+
+P0–P11 logical ordering/failure rules are specified; P12 W/G/proxy, P13 fresh C, P14 INIT and P15 FIRST remain downstream handoffs. Default-deny app ingress must precede initialization because SDK unfinished-trip restoration may arrive during init; P9 validates coverage, not first gate installation. Transitive startup/native effects remain unclosed.
+
+SDK-free ledger atomically binds immutable intent, latest generation, active pointer/tombstone, transition and adoption metadata. COMMITTED ≠ ADOPTED ≠ CONSUMED/RETIRED. Durable revision/CAS checks govern adoption; cancel/supersede invalidates stale work. Crash-after-adopt or missing FIRST does not permit automatic replay. No automatic restart loop; retry budgets require explicit policy, with no invented thresholds.
+
+Intent preserves destination identity/name/coordinates/system, exact priority/avoid mapping, mode and ordered waypoint occurrences. Raw KNTrip/G/W/route/callback/C/H/O/V/proxy/context persistence NO. Strict Tnew object preservation is impossible; reconstructed trip is a changed MAJOR-DELTA contract. Origin policy remains UNAPPROVED/BLOCKING; no fresh-location or SDK-default choice silently adopted.
+
+SDK unfinished-trip ingress is rejected for current navigation authority without authenticated request/generation association, even when values match. Other external/saved events are hints/prerequisites only. processEpoch is generated once per actual process and separates object realms; PID/UUID alone proves neither prior death nor cancellation of external effects. Fresh process does not issue production C FREE.
+
+Source/test/Gradle/Manifest changes=0; test/build/compile/CI/vendor/native/device executions=0. No new bytecode analysis. Four docs-only changes with [skip ci]; history preserved. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+**Exactly one NEXT EXACT TASK: EXACT OS-HELD ALARMMANAGER/PENDINGINTENT REENTRY / POST-DEATH P6-TO-P7 ORDERING AND BACKGROUND-LAUNCH SUPPORT EVIDENCE ONLY**
+
+Resolve only the selected mechanism's missing bounded post-death reentry support premise, with an exact positive contract or bounded negative result. Do not repeat fixed-delay reasoning, broaden into alternatives, implement, or begin downstream C/FIRST/product decisions. Remaining ingress/product constraints stay blocking. Selected, NOT STARTED. STOP.
+
 ## Current authoritative handoff — D-261 SDK session/process boundary — 2026-09-29 KST
 
 **Boundary B / CONDITIONAL. New-session destination change CONDITIONAL. Semantic delta MAJOR DELTA. NEW current path remains BLOCKED; INIT remains D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.** [D261 audit](PHASE_5_G6_D261_EXACT_SDK_SESSION_PROCESS_BOUNDARY_OLD_WORK_EFFECT_EXCLUSION_SUPPORTED_NEW_SESSION_REENTRY_FEASIBILITY_EVIDENCE_AUDIT.md) starts from `fdc87ad7df85da2c05e9262434bced2d24eabae0`.
