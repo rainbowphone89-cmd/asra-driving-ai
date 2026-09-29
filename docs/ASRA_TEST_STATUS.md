@@ -1,5 +1,27 @@
 # ASRA TEST STATUS
 
+## Current authoritative handoff — D-261 SDK session/process boundary — 2026-09-29 KST
+
+**Boundary B / CONDITIONAL. New-session destination change CONDITIONAL. Semantic delta MAJOR DELTA. NEW current path remains BLOCKED; INIT remains D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.** [D261 audit](PHASE_5_G6_D261_EXACT_SDK_SESSION_PROCESS_BOUNDARY_OLD_WORK_EFFECT_EXCLUSION_SUPPORTED_NEW_SESSION_REENTRY_FEASIBILITY_EVIDENCE_AUDIT.md) starts from `fdc87ad7df85da2c05e9262434bced2d24eabae0`.
+
+Only deep candidate: actual death of the Android process hosting old navigation work → ordinary fresh-process launch. In-process heap/thread/Handler/coroutine/private-native work is excluded by actual process death; full external/persisted old-effect exclusion remains CONDITIONAL. Activity recreation, W detach/recreate, nominal Application/service reset, task relaunch without death and same-process KNSDKRelease/reinitialize are not approved exclusion boundaries.
+
+Current app manifest uses .KNApplication/.MainActivity in the default process, with no app service/provider/receiver or android:process. Exact AAR declares no component/process; merged transitive/native/remote topology remains OPEN. SDK is process-local singleton/shared managers plus persistent/external resources. Release performs real partial cleanup but discards async cleanup Jobs and exposes no all-work join.
+
+Positive external seams: OS location and speech/TTS, phone/battery broadcasts, location-settings PendingIntent plumbing, and pinned initialization's conditional unfinished-trip disk load → new KNTrip → new Handler → current SDK delegate callback. No app unfinished-trip handler found in inspected startup sources; no unconditional auto-start claimed. Fresh heap does not mean clean disk or absent old-data ingress.
+
+Ordinary install/initialize/sharedGuidance/fresh-W/trip-options-delegate INIT lifecycle is supported bounded. Current app startup reaches map-ready/navigation-not-started, not exact request resume. Persisted destination identity/name/coordinates, priority/avoid, mode, ordered relevant waypoints and request id/generation need a durable contract. Raw KNTrip/G/W/callback/C/H/O/V identities cannot cross the boundary. Reconstructed trip changes exact Tnew identity and may change route/ETA; interruption/relaunch is MAJOR DELTA, with no product approval.
+
+No termination/relaunch mechanism, dedicated-process architecture, persistence code or C/FIRST integration designed. D259 same-G and D260 independent in-process fresh-G candidates remain REJECTED. Old C memory death does not issue fresh production C FREE.
+
+Pinned AAR revalidated: 31,732,161 bytes; SHA-256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f` MATCH; existing exact bytes, no new acquisition claim. Source/test/Gradle changes=0; test/build/compile/CI/vendor/native/device executions=0. Four docs-only changes with [skip ci]; histories retained.
+
+D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+**Exactly one NEXT EXACT TASK: EXACT PRODUCT-CONTROLLED NAVIGATION PROCESS/SESSION TRANSITION AND PERSISTED DESTINATION-INTENT CONTRACT DESIGN ONLY**
+
+One design-only prerequisite for the selected boundary: supported transition plus durable intent and stale external/persisted-ingress admission obligations, with explicit reconstructed-trip semantic decision. No self-kill/secondary-process support assumed; unresolved native/transitive evidence remains blocking. No implementation or downstream C/FIRST work. Selected, NOT STARTED. STOP.
+
 ## Current authoritative handoff — D-260 independent guidance identity — 2026-09-29 KST
 
 **Independent guidance C / NOT SUPPORTED. Fresh-G acquisition as an independent navigation session NOT SUPPORTED. Old-G effect isolation C / NOT SUPPORTED. Destination-change architecture REQUIRES NEW ARCHITECTURE PREREQUISITE. NEW remains BLOCKED; INIT remains D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.** [D260 audit](PHASE_5_G6_D260_EXACT_INDEPENDENT_GUIDANCE_IDENTITY_FRESH_G_OLD_WORK_EFFECT_ISOLATION_CONTRACT_EVIDENCE_AUDIT.md) starts from `62747d4ae6a3cbbaa553459042671c2a9efd6995`.
