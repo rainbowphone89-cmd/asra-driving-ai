@@ -1,5 +1,23 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-260 independent guidance identity — 2026-09-29 KST
+
+**Independent guidance C / NOT SUPPORTED. Fresh-G acquisition as an independent navigation session NOT SUPPORTED. Old-G effect isolation C / NOT SUPPORTED. Destination-change architecture REQUIRES NEW ARCHITECTURE PREREQUISITE. NEW remains BLOCKED; INIT remains D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.** [D260 audit](PHASE_5_G6_D260_EXACT_INDEPENDENT_GUIDANCE_IDENTITY_FRESH_G_OLD_WORK_EFFECT_ISOLATION_CONTRACT_EVIDENCE_AUDIT.md) starts from `62747d4ae6a3cbbaa553459042671c2a9efd6995`.
+
+Pinned AAR revalidated before static inspection: 31,732,161 bytes; SHA-256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f` MATCH. Existing exact artifact reused; no new acquisition claimed.
+
+Public SDK model is one SDK-owned shared drive guidance. Pinned sharedGuidance returns manager.a while Initialized, allocating KNDriveGuidance only for an empty cache. A distinct Java allocation after a successfully replaced manager is possible, but no supported independent navigation-session lifecycle/isolation follows. Public constructor visibility is not a supported independent factory.
+
+Trip/state/delegates are instance fields; GPS, playback, request pool, dispatcher and connection resources are shared. Wold.getGuidance keeps Gold if not retargeted, but retained c/e/o rollback reaches W.d → dynamic sharedGuidance → current trip and can mutate Tnew under its branch conditions. The complete direct lookup scan found29 sites in24 methods; reads are distinguished from mutations. No supported retired-G inertness or safe isolated-acquisition issuance exists. Native isolation/post-release end-to-end behavior remain OPEN/UNRESOLVED.
+
+D259 C / NOT SUPPORTED and D258 same-G candidate REJECTED remain closed against reuse. No process/service/app restart or teardown/relaunch architecture was designed. Production C issuance, exact six-proxy ownership, HI/FIRST/V/H/O/lifecycle constraints remain downstream.
+
+Source/test/Gradle changes=0; test/build/compile/CI/vendor/native/device executions=0. Static/public evidence only; four docs-only changes with [skip ci]; history retained. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+**Exactly one NEXT EXACT TASK: EXACT SDK SESSION/PROCESS BOUNDARY / OLD-WORK EFFECT EXCLUSION AND SUPPORTED NEW-SESSION REENTRY FEASIBILITY EVIDENCE ONLY**
+
+Determine only the supported boundary's old-work exclusion and new-session reentry feasibility/identity limits while preserving exact requested intent. Do not assume restart is a solution or begin restart design, implementation, broad alternatives or downstream ownership work. Selected, NOT STARTED. STOP.
+
 ## Current authoritative handoff — D-259 shared-G old-work exclusion — 2026-09-29 KST
 
 **Contract verdict C / NOT SUPPORTED. D258 stop → fresh-W → same-G INIT candidate REJECTED for technical approval. NEW remains BLOCKED; INIT remains D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.** [D259 audit](PHASE_5_G6_D259_EXACT_SHARED_G_OLD_WORK_EXCLUSION_ACROSS_STOP_FRESH_W_INIT_SUPPORTED_CONTRACT_EVIDENCE_AUDIT.md) starts from `1e03844a27ffeef9bdeb66df273dbf9f0b56f669`.
