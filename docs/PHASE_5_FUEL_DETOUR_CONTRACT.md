@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D268 authoritative prefix — post-D267 INIT-only independent audit (2026-09-29)
+
+- Start authority: `d28c6edb68cbc88afc479d377a20b5ed3bdc527f`. [D268 audit](PHASE_5_G6_D268_POST_D267_DORMANT_INIT_ONLY_ENTRY_INDEPENDENT_AUDIT.md). Exact D267 base `3e144d5c4b31f64013e2506bed8416051836627b`→head: one commit, source3/test2/docs4, unexpected diff NO, Gradle/Manifest/workflow0.
+- **Verdict B — REPAIR REQUIRED. D268-F1:** typed INIT wrapper discards both post-vendor C.observe Booleans. D252 §7 requires a distinct fail-closed invariant diagnostic on false. No ordinary supported exact-tuple false-observe schedule was found; this is an explicit defensive contract omission, not demonstrated duplicate vendor entry or build failure.
+- Other reviewed mechanics PASS bounded: production enterInit callers0; exact same-c W/G/trip and pending O options; canonical typed priority/SDK_NULL admission; preparation before recovery and final facts; C.enter→immediate fixed INIT expression with external gap seams0; false-enter winner preserved; no post-enter rollback/retry. FIRST source chain retained. New tests are10 HI fake-plan +3 typed adapter tests, not one end-to-end typed INIT/Proxy/FIRST test; original51 HI test bodies unchanged, weakening NO.
+- Existing CI independently verified: run36523847378/job109262388090/head `d28c6edb68cbc88afc479d377a20b5ed3bdc527f`: **ANDROID UNIT / COMPILE / BUILD PASS bounded**. Upload FAILED due artifact storage quota; overall workflow FAILURE. No rerun or new test/build/vendor/device execution in D268.
+- INIT D252 READY bounded design; D267 dormant implementation requires F1 repair. NEW BLOCKED; D267 NEW C.enter0/vendor0, added direct G.startWithTrip0. D266 vendor clarification DEFERRED BY USER / NOT SENT; D264 candidate STILL UNRESOLVED; D265 vendor premise UNRESOLVED.
+- D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+- Four docs only; historical content preserved; source/test/Gradle/Manifest/workflow/backend/contracts implementation changes0; [skip ci].
+- Exactly one NEXT EXACT TASK: **D267 INIT RETURN/THROW C.OBSERVE(FALSE) FAIL-CLOSED INVARIANT DIAGNOSTIC REPAIR ONLY**. Repair NOT STARTED. STOP.
+
+
 ## D267 authoritative prefix — dormant INIT-only entry implementation (2026-09-29)
 
 - Start authority: `3e144d5c4b31f64013e2506bed8416051836627b`; [D267](PHASE_5_G6_D267_DORMANT_INIT_ONLY_C_ENTER_VENDOR_ENTRY_FIRST_START_IMPLEMENTATION_PROVENANCE.md). Baseline `047dd74895133824e51893c5169665adddfba612`→start source/test/Gradle/Manifest diff=0.
