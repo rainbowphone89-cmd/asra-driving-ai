@@ -1,5 +1,24 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-258 supported-operation alternative — 2026-09-29 KST
+
+**Candidate verdict E / UNRESOLVED. NEW current path remains BLOCKED; INIT remains D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.** [D258 audit](PHASE_5_G6_D258_ACTIVE_TRIP_DESTINATION_CHANGE_SUPPORTED_OPERATION_ALTERNATIVE_DESIGN_EVIDENCE_AUDIT.md) starts from `e3d6c8ce9e6eb7b99d203c9f06c210cf2214baee`.
+
+Frozen intent: exact newly requested destination, exact request-produced trip and exact requested options; no old-launch revival, duplicate operation, authority bypass, consumed-C reuse or silent behavior change. Public operation screening rejected old-trip reroute/changeRoute and cancel→INIT as sufficient new-trip switches.
+
+Only deep candidate: public shared-drive-guidance stop → fresh physical KNNaviView → exact new-trip/options INIT once a valid stopped/isolated baseline could be established. Individual operations are public; complete active transition is not approved. Semantic class is conditional BOUNDED SEMANTIC DELTA (end/voice interruption, possible gap and view restart), not established equivalence or final B approval.
+
+Pinned AAR freshly rehashed:31,732,161 bytes, SHA-256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f` MATCH; inspection JAR byte-equal. stop submits coroutine work and returns no join handle. INIT only issues internal start in G.Init; active route/safety branches are not guaranteed destination replacement. Its concrete internal start lambda captures G/trip/options rather than reloading W options.
+
+Fresh W separates fields but not shared G: old n2/e/dialog/retry/Handler work may still start/reroute that G. Stop return, observed Init, detach and new delegates are not terminal/isolation receipts. Current C core has no production fresh-clean issuance path; consumed C stays consumed. Six proxy/HI/FIRST compatibility remains conditional on exact identity and issuance, not newly CLOSED.
+
+D257 writer exclusion C/NOT SUPPORTED and D256 terminal/native/multiplicity limits remain. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+Four docs-only changes with history preserved. Source/test/Gradle changes0; test/build/compile/CI/vendor executions0. No alternative implementation, semantic approval or product wiring.
+
+Exactly one NEXT EXACT TASK: **EXACT SHARED-G OLD-WORK EXCLUSION ACROSS STOP → FRESH-W INIT / SUPPORTED CONTRACT EVIDENCE ONLY**. Establish exact supported no-later-effect boundary for old W/route/dialog/retry/Handler/actor work on the same G; no state/return/queue marker substitute. Narrow evidence only; no repeated W audit, implementation or Kakao contact. Other constraints are downstream limitations, not additional next tasks. Selected, NOT STARTED. STOP.
+
+
 ## Current authoritative handoff — D-257 SDK writer-exclusion evidence — 2026-09-29 KST
 
 **Writer exclusion: C — NOT SUPPORTED on the examined pinned/public SDK surface. NEW remains BLOCKED; direct implementation blocker YES; smaller prerequisite YES. INIT remains D252 READY bounded.** [D257 audit](PHASE_5_G6_D257_EXACT_W_SDK_ROUTE_OPTION_ERROR_DIALOG_WRITER_EXCLUSION_CONTRACT_EVIDENCE_AUDIT.md) starts from `06b86616ad9639f6649d9027c33ec5cb902c3243`.
