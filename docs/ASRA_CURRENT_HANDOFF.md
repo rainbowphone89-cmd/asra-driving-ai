@@ -1,5 +1,16 @@
 # ASRA CURRENT HANDOFF
 
+## D271 authoritative prefix — production clean C issuance design (2026-09-29)
+
+- Start authority: `ce9425a3f4e7cfab6364480a927ce2a6e3037a8c`; [D271 audit](PHASE_5_G6_D271_PRODUCTION_CLEAN_C_BASELINE_ISSUANCE_PREREQUISITE_DESIGN_EVIDENCE_AUDIT.md). **Verdict A — DORMANT ISSUER DESIGN READY.** Dormant implementation READY; production startup activation BLOCKED. Atomic issuance + full product start/delegate/callback mediation required YES.
+- Freeze internal companion `issueProductionCleanBaselineAtStartup(): BaselineIssueResult` (ISSUED/REFUSED), canonical realm only, private one-shot UNKNOWN→FREE under C lock; first decision spent even on refusal. No reset, new production realm, token/Boolean evidence, late retry or cleanup substitute. Future sole site: KNApplication immediately after super.onCreate, before KNSDK.install; source-bounded fresh app-ownership fact only, not SDK idle/drain.
+- Current inventory: raw Activity delegate setters6; legacy INIT1/NEW1; dormant guarded INIT1 separately; direct startWithTrip/startWithoutTrip0/0; enterInit product callers0; C accessor and isolated-clean factory product callers0. MainActivity contains dormant C type references, not canonical product issuance. Existing raw launch/owner mutations and callbacks remain outside full mediation.
+- Sixteen future SDK-free obligations specified, not run. Dormant next slice keeps KNApplication/MainActivity issuer callers0 and production UNKNOWN. Source/test/Gradle/Manifest/workflow changes0; test/build/CI/vendor/device executions0; four docs only, history preserved, [skip ci].
+- D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 dormant implementation/repair + D270 PASS bounded. NEW BLOCKED; D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded.
+- Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. Strict one-escape policy remains insufficient for final V1.
+- Exactly one NEXT EXACT TASK: **GPT-6 Sol / Medium — DORMANT PRODUCTION CLEAN C ONE-SHOT UNKNOWN→FREE ISSUER CORE + DETERMINISTIC TESTS ONLY**. Follow-up NOT STARTED. STOP.
+
+
 ## D270 authoritative prefix — D269 observation repair independent audit (2026-09-29)
 
 - Start authority: `3f9bfad4e0bf9757a951c76f61feecee36fab6fc`; [D270 audit](PHASE_5_G6_D270_POST_D269_INIT_OBSERVATION_FAIL_CLOSED_REPAIR_INDEPENDENT_AUDIT.md). Exact D269 base `a3216e7dfed2dc5538f456aaa7341b5899e0276a`→head ahead1/behind0, source2/test1/docs4, unexpected diff NO.
