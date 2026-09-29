@@ -1,5 +1,23 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-259 shared-G old-work exclusion — 2026-09-29 KST
+
+**Contract verdict C / NOT SUPPORTED. D258 stop → fresh-W → same-G INIT candidate REJECTED for technical approval. NEW remains BLOCKED; INIT remains D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.** [D259 audit](PHASE_5_G6_D259_EXACT_SHARED_G_OLD_WORK_EXCLUSION_ACROSS_STOP_FRESH_W_INIT_SUPPORTED_CONTRACT_EVIDENCE_AUDIT.md) starts from `1e03844a27ffeef9bdeb66df273dbf9f0b56f669`.
+
+Pinned AAR revalidated before static inspection: 31,732,161 bytes; SHA-256 `685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f` MATCH. Existing exact bytes reused; no new download success claimed.
+
+Public stop returns Unit after coroutine submission; a per-submission actor's internal Deferred is not returned to the app and does not join other producers. G.Init is written before route/trip/GPS/sound cleanup finishes. Stop return, body completion, Init observation and all-old-work exclusion are distinct events.
+
+Local trip-result guards exist, but old n2/e has no pre-start stale guard; start's same-trip equality is a duplicate shortcut and a different Told can replace Tnew. Retained option/error/retry closures can affect same G after restart. Request-pool release, Handler posting, actor completion and network cancellation checks do not form a transitive stop-linked receipt. No supported full-family boundary covers A–F; no exact safe restart point or covering generation/token was established. KNSDKRelease is not a proven same-G in-process join/restart contract.
+
+This rejects technical approval of the selected composition, not the individual public APIs. No implementation or new alternative exploration. Existing bounded INIT evidence is unchanged. Source/test/Gradle changes=0; test/build/compile/CI/vendor/native/device executions=0. Static evidence/document research only; four docs-only changes, [skip ci], existing history retained.
+
+D242/D245/D247/D250/D251 CLOSED bounded; R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+**Exactly one NEXT EXACT TASK: EXACT INDEPENDENT GUIDANCE IDENTITY / SUPPORTED FRESH-G AND OLD-WORK EFFECT ISOLATION CONTRACT EVIDENCE ONLY**
+
+Determine public support for an independently identified G and isolation from old-G work, including shared/native-resource limits; do not presume fresh-G support. Narrow architecture evidence prerequisite only, not broad alternatives, release/process-restart design or implementation. Selected, NOT STARTED. STOP.
+
 ## Current authoritative handoff — D-258 supported-operation alternative — 2026-09-29 KST
 
 **Candidate verdict E / UNRESOLVED. NEW current path remains BLOCKED; INIT remains D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.** [D258 audit](PHASE_5_G6_D258_ACTIVE_TRIP_DESTINATION_CHANGE_SUPPORTED_OPERATION_ALTERNATIVE_DESIGN_EVIDENCE_AUDIT.md) starts from `e3d6c8ce9e6eb7b99d203c9f06c210cf2214baee`.
