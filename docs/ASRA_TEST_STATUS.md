@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D278 implementation prefix — dormant original host custody (2026-09-30 KST)
+
+- Start main `4ad97111c5a4d72779019b932180970de6ada399`; previous D277 diff ahead1/behind0 docs4 only. [D278 provenance](PHASE_5_G6_D278_DORMANT_PER_ACTIVITY_ORIGINAL_HOST_CUSTODY_CORE_PROVENANCE.md).
+- One new SDK/Android-free `LegacyActivityHostCustody` and one deterministic test file only. Trusted attachOriginal uses supplied ProcessContext.hostOwner once; fixed generation/context, weak original host/O, one pending opaque resume invocation. Start/pause/stop use H.markInactive; destroy H.invalidate only; no release. Exact owner callback authentication; stale/foreign/duplicate resume completion denied. No duplicated H state or C/Pco/L/V/vendor method.
+- Existing cores, MainActivity and KNApplication untouched. Product context/custody/H/issuer/enterInit callers0; raw delegates6, raw INIT/NEW1/1, direct guidance starts0/0. Production C UNKNOWN and writer mediation OPEN.
+- Nineteen grouped fake JVM `@Test` cases map D277's 22 future obligations. Local focused/H/context/full unit/compile/assemble NOT RUN (gradle/kotlinc absent). Implementation commit intentionally triggers existing CI; exact run/head and separate upload outcome require later read-only closeout. Vendor/native/device0.
+- D275/D272/D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 + D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER/NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; production activation NO. Strict one-escape insufficient for final V1.
+- Exactly one NEXT EXACT TASK: **GPT-6 Astra / Medium — POST-D278 DORMANT PER-ACTIVITY ORIGINAL HOST CUSTODY CORE INDEPENDENT AUDIT ONLY**. Follow-up NOT STARTED. STOP.
+
+
 ## D277 authoritative prefix — original Activity H custody/lifecycle design (2026-09-30 KST)
 
 - **Verdict A — DESIGN READY bounded. H lifecycle placement ready YES; production activation NO.** Start `dcf40c9683b9be5ba790e40e9794f5cebb203c8d`; prior D276 compare ahead1/behind0 docs4 only, source/test/Gradle/Manifest/workflow0. [D277 design, lifecycle matrix and future tests](PHASE_5_G6_D277_PER_ACTIVITY_ORIGINAL_HOST_GENERATION_LIFECYCLE_PLACEMENT_DESIGN_EVIDENCE_AUDIT.md).
