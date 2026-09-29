@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D278 exact-head CI closeout — dormant original host custody (2026-09-30 KST)
+
+- Initial implementation head `0450667afcb851b12ed2ab5e6abf3421afe27583`, [run 36601177411 / job 109518657694](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36601177411/job/109518657694), attempt1: model contracts SUCCESS; compileDebugKotlin and compileDebugUnitTestKotlin executed; unfiltered Android unit FAILED at `LegacyActivityHostCustodyTest.twoCustodiesShareOneProcessOwnerButNotGenerationOrOwner` line76. Expected B clears0 was incorrect because B's own first resume already clears O_B once. Assemble skipped; overall FAILURE. This is a focused test expectation error, no production source defect identified by this run.
+- Corrective test-only commit `ea391f626de5a33cbb90e13b97643fe4417a1d98` changes that one expectation to 1 (and explains why), production source/docs unchanged. [Run 36601638425 / job 109520225776](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36601638425/job/109520225776), attempt1, exact head `ea391f626de5a33cbb90e13b97643fe4417a1d98`: model interpreter contracts SUCCESS; unfiltered `:app:testDebugUnitTest` SUCCESS (`BUILD SUCCESSFUL in 2m 7s`), compileDebugKotlin and compileDebugUnitTestKotlin executed/success. Nineteen focused `@Test` methods are included in the unfiltered suite; console does not enumerate individual XML outcomes and no separate focused/H/context run was performed.
+- `:app:assembleDebug` SUCCESS (`BUILD SUCCESSFUL in 29s`). Upload debug APK FAILED (`Artifact storage quota has been hit`); workflow/job overall FAILURE due upload only. Android unit/compile/assemble **PASS bounded**, artifact publication FAILED. No rerun of either exact SHA, no vendor/native/device/emulator execution. Local tests/build NOT RUN.
+- D278 dormant source closure only; product ProcessContext/ActivityHostCustody/H lifecycle/issuer/enterInit caller0, raw delegates6, INIT/NEW1/1, direct starts0/0. Existing core/MainActivity/KNApplication changes0. C UNKNOWN_BASELINE, writer mediation OPEN, production activation NO.
+- D275/D272/D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 + D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER/NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; once/no-reuse NOT ENFORCED; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO. Strict one-escape insufficient for final V1.
+- Exactly one NEXT EXACT TASK: **GPT-6 Astra / Medium — POST-D278 DORMANT PER-ACTIVITY ORIGINAL HOST CUSTODY CORE INDEPENDENT AUDIT ONLY**. Follow-up NOT STARTED. This closeout changes docs4 only with [skip ci]. STOP.
+
+
 ## D278 implementation prefix — dormant original host custody (2026-09-30 KST)
 
 - Start main `4ad97111c5a4d72779019b932180970de6ada399`; previous D277 diff ahead1/behind0 docs4 only. [D278 provenance](PHASE_5_G6_D278_DORMANT_PER_ACTIVITY_ORIGINAL_HOST_CUSTODY_CORE_PROVENANCE.md).
