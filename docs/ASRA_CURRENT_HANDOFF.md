@@ -1,5 +1,15 @@
 # ASRA CURRENT HANDOFF
 
+## D275 authoritative prefix — dormant canonical guidance process context (2026-09-30 KST)
+
+- Start authority `b5e56c24263e2da9ef951374b4f4e855fb52aeaf`; precondition compare ahead1/behind0 and exactly docs4. [D275 provenance](PHASE_5_G6_D275_DORMANT_CANONICAL_GUIDANCE_PROCESS_CONTEXT_CORE_PROVENANCE.md).
+- One SDK/Android-free internal private-constructor `LegacyGuidanceProcessContext` stores fixed canonical C/Pco and one H.ProcessOwner/L holder. Same lazy production accessor returns identical context; isolated test factory creates distinct UNKNOWN C/Pco/H/L without issuer. Context adds no operational admission, latest request, V, raw SDK/Activity or per-request state.
+- New source1/test1 (seven focused deterministic tests covering T1–T16); existing cores, KNApplication and MainActivity unchanged. Product context/issuer/enterInit callers0; raw delegates6, INIT1/NEW1, direct starts0/0. Local tests/compile/build NOT RUN because Android Gradle/toolchain unavailable; existing CI evidence to be reported at exact implementation head.
+- D272 and D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 + D270 PASS bounded; NEW BLOCKED. D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded.
+- Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; strict one-escape insufficient for final V1.
+- Exactly one NEXT EXACT TASK: **GPT-6 Astra / Medium — POST-D275 DORMANT CANONICAL GUIDANCE PROCESS CONTEXT CORE INDEPENDENT AUDIT ONLY**. Follow-up NOT STARTED. No product/startup activation. STOP.
+
+
 ## D274 authoritative prefix — pre-beginLaunch admission / canonical custody / atomic mediation design (2026-09-30 KST)
 
 - Start authority `0c2eb892ea0301a41b40711db8d7756acd05dc3f`; [D274 audit](PHASE_5_G6_D274_PRODUCTION_PRE_BEGINLAUNCH_CANONICAL_C_ADMISSION_WRITER_MEDIATION_DESIGN_EVIDENCE_AUDIT.md). **Verdict A — DESIGN READY bounded.** Admission/writer-mediation placement design ready; production activation **NO**, implemented writer mediation still **OPEN**. Interrupted SHA-only response was not completion.
