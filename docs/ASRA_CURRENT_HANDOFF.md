@@ -1,5 +1,13 @@
 # ASRA CURRENT HANDOFF
 
+## D282 authoritative prefix — dormant original-A SDK-init presentation interval custody (2026-09-30 KST)
+
+- **D282 dormant core implemented; production activation NO.** Starting main `a5d65b97b196c66a806acc10555f7e7463732e84`; D280 comparison ahead 1/behind 0 with exactly four docs. Implementation `d6964ea8dbce06bbae331ffd33cd0b144d0982f8` adds only `LegacySdkInitPresentationCustody.kt` and its nine-test JVM suite. [D282 provenance](PHASE_5_G6_D282_DORMANT_ORIGINAL_A_SDK_INIT_PRESENTATION_INTERVAL_CUSTODY_CORE_PROVENANCE.md).
+- Fixed original F custody, weak host/O, monitor and single current opaque Attempt. Fresh begin supersedes; exact repeated matches do not consume; old/foreign retire cannot clear a newer attempt; local invalidation allows later begin. No process result authority, once-delivery receipt, vendor/Android dependency or product caller. Unchanged P/S process success remains current after local presentation invalidation in deterministic test.
+- Android Foundation implementation-head run [36614424085](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36614424085), job `109563681581`: model 479/479 PASS; full `:app:testDebugUnitTest` PASS; compile PASS; assemble PASS. Artifact upload quota FAILED, so overall workflow FAILURE; no rerun. No separately filtered focused command or vendor/device execution.
+- Preserved: D278/D275/D272/D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 + D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF, `planning_dispatch=false`, C UNKNOWN_BASELINE, once/no-reuse NOT ENFORCED, writer mediation OPEN, G6-ACTIVE/G6-EXEC OPEN, real-call authorization NO, production activation NO, explicit active reinit NOT AUTHORIZED, strict one-escape insufficient for final V1.
+- **Exactly one next task, NOT STARTED:** GPT-6 Astra / Medium — POST-D282 DORMANT ORIGINAL-A SDK-INIT PRESENTATION INTERVAL CUSTODY CORE INDEPENDENT AUDIT ONLY.
+
 ## D281 authoritative prefix — canonical L initialization placement (2026-09-30 KST)
 
 - **Verdict A — DESIGN READY bounded. L placement ready YES; production activation NO; explicit active reinit authorization NO.** Start `d7cc83c4b0b035b5ee5d08cdf00fef5bafa98999`; D280 compare ahead1/behind0 docs4 only. [D281 complete placement, 38-question index and dormant successor contract](PHASE_5_G6_D281_CANONICAL_PROCESS_SDK_LINEAGE_ORIGINAL_A_INIT_REINIT_PLACEMENT_DESIGN_EVIDENCE_AUDIT.md).
