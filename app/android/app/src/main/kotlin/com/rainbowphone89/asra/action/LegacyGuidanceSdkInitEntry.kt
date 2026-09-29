@@ -28,13 +28,15 @@ internal class LegacyGuidanceSdkInitEntry private constructor(
         try {
             view.initWithGuidance(guidance, trip, priority, avoid)
         } catch (_: Exception) {
-            binding.ownership.observe(binding.attempt, binding.identity,
+            val observed = binding.ownership.observe(binding.attempt, binding.identity,
                 LegacyGuidanceOwnership.Event.AMBIGUOUS_THROW)
-            return LegacyGuidanceHostIngress.InitEntryResult.THREW_AMBIGUOUS
+            return if (observed) LegacyGuidanceHostIngress.InitEntryResult.THREW_AMBIGUOUS
+                else LegacyGuidanceHostIngress.InitEntryResult.INVARIANT_OBSERVATION_REJECTED
         }
-        binding.ownership.observe(binding.attempt, binding.identity,
+        val observed = binding.ownership.observe(binding.attempt, binding.identity,
             LegacyGuidanceOwnership.Event.NORMAL_RETURN)
-        return LegacyGuidanceHostIngress.InitEntryResult.RETURNED
+        return if (observed) LegacyGuidanceHostIngress.InitEntryResult.RETURNED
+            else LegacyGuidanceHostIngress.InitEntryResult.INVARIANT_OBSERVATION_REJECTED
     }
 
     companion object {

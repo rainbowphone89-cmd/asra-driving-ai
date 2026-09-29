@@ -79,4 +79,64 @@ class LegacyGuidanceSdkInitEntryTest {
         assertFalse(f.realm.inspect().reuseConsumed)
         Mockito.verifyNoInteractions(w)
     }
+    @Test fun rejectedNormalReturnObservationReportsInvariantWithoutRetryOrCleanup() {
+        val options = ActiveGuidanceRequestedRouteOptions("KNRoutePriority_Recommand", 7)
+        val f = LegacyGuidanceFakeFixture(options)
+        val e = f.attached()
+        f.armOnly(e)
+        val w = Mockito.mock(KNNaviView::class.java)
+        val g = Mockito.mock(KNGuidance::class.java)
+        val t = Mockito.mock(KNTrip::class.java)
+        val priority = KNRoutePriority.valueOf(options.routePriority)
+        Mockito.doAnswer {
+            assertEquals(LegacyGuidanceOwnership.Phase.CONSUMED, f.realm.inspect().phase)
+            // Test-only synthetic corruption after successful enter; no production corruption seam.
+            f.prepared.attempt.sealedIdentity = null
+            null
+        }.`when`(w).initWithGuidance(g, t, priority, 7)
+        val plan = requireNotNull(LegacyGuidanceSdkInitEntry.prepare(
+            w, g, t, options, e.weakIngress.binding))
+
+        assertEquals(LegacyGuidanceHostIngress.InitEntryResult.INVARIANT_OBSERVATION_REJECTED,
+            plan.enterAndInvoke())
+        assertFalse(f.realm.inspect().normalReturn)
+        assertEquals(LegacyGuidanceOwnership.Phase.CONSUMED, f.realm.inspect().phase)
+        assertTrue(f.realm.inspect().reuseConsumed)
+        assertFalse(f.realm.inspect().preparationDisarmed)
+        assertEquals(0, f.slots.clears)
+        assertFalse(e.weakIngress.binding.epoch.inspect().revoked)
+        assertEquals(LegacyGuidanceHostIngress.InitEntryResult.ENTER_REFUSED, plan.enterAndInvoke())
+        Mockito.verify(w, Mockito.times(1)).initWithGuidance(g, t, priority, 7)
+    }
+
+    @Test fun rejectedThrowObservationReportsSameInvariantWithoutRetryOrCleanup() {
+        val options = ActiveGuidanceRequestedRouteOptions("KNRoutePriority_Time", 3)
+        val f = LegacyGuidanceFakeFixture(options)
+        val e = f.attached()
+        f.armOnly(e)
+        val w = Mockito.mock(KNNaviView::class.java)
+        val g = Mockito.mock(KNGuidance::class.java)
+        val t = Mockito.mock(KNTrip::class.java)
+        val priority = KNRoutePriority.valueOf(options.routePriority)
+        Mockito.doAnswer {
+            assertEquals(LegacyGuidanceOwnership.Phase.CONSUMED, f.realm.inspect().phase)
+            // The vendor has been invoked; rejection is only a diagnostic, never a rollback.
+            f.prepared.attempt.sealedIdentity = null
+            throw IllegalStateException("synthetic vendor throw")
+        }.`when`(w).initWithGuidance(g, t, priority, 3)
+        val plan = requireNotNull(LegacyGuidanceSdkInitEntry.prepare(
+            w, g, t, options, e.weakIngress.binding))
+
+        assertEquals(LegacyGuidanceHostIngress.InitEntryResult.INVARIANT_OBSERVATION_REJECTED,
+            plan.enterAndInvoke())
+        assertFalse(f.realm.inspect().ambiguousThrow)
+        assertEquals(LegacyGuidanceOwnership.Phase.CONSUMED, f.realm.inspect().phase)
+        assertTrue(f.realm.inspect().reuseConsumed)
+        assertFalse(f.realm.inspect().preparationDisarmed)
+        assertEquals(0, f.slots.clears)
+        assertFalse(e.weakIngress.binding.epoch.inspect().revoked)
+        assertEquals(LegacyGuidanceHostIngress.InitEntryResult.ENTER_REFUSED, plan.enterAndInvoke())
+        Mockito.verify(w, Mockito.times(1)).initWithGuidance(g, t, priority, 3)
+    }
+
 }

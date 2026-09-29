@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D269 authoritative prefix — INIT post-vendor observation fail-closed repair (2026-09-29)
+
+- Start authority: `a3216e7dfed2dc5538f456aaa7341b5899e0276a`; [D269 provenance](PHASE_5_G6_D269_INIT_POST_VENDOR_OBSERVATION_FAIL_CLOSED_REPAIR_PROVENANCE.md). D268-F1 only: both post-vendor C.observe Booleans now control a distinct `INVARIANT_OBSERVATION_REJECTED` result on false. True retains RETURNED / THREW_AMBIGUOUS. C.enter→fixed vendor INIT expression and false-enter vendor0 unchanged; no rollback, retry, cleanup, disarm, remint, FIRST, NEW or product wiring.
+- Original three typed adapter tests retained; two synthetic mocked-vendor observation-rejection tests added (normal/throw). They assert CONSUMED/reuseConsumed retention, no cleanup/revocation, repeat ENTER_REFUSED, vendor invocation once. This is defensive test-only corruption, not a proven ordinary false-observe production schedule.
+- Local test/compile/build NOT RUN; exact-head CI result to be inspected after normal source/test commit, with upload quota outcome separated. No vendor/native/device/emulator execution. Two source files, one test file, four docs; Gradle/Manifest/workflow/backend/contracts changes0; history preserved.
+- INIT D252 READY bounded; dormant D267 INIT now has D268-F1 repair, pending independent audit. NEW BLOCKED. D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded.
+- Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+- Exactly one NEXT EXACT TASK: **POST-D269 INIT POST-VENDOR C.OBSERVE(FALSE) FAIL-CLOSED REPAIR INDEPENDENT AUDIT ONLY**. Follow-up NOT STARTED. STOP.
+
+
 ## D268 authoritative prefix — post-D267 INIT-only independent audit (2026-09-29)
 
 - Start authority: `d28c6edb68cbc88afc479d377a20b5ed3bdc527f`. [D268 audit](PHASE_5_G6_D268_POST_D267_DORMANT_INIT_ONLY_ENTRY_INDEPENDENT_AUDIT.md). Exact D267 base `3e144d5c4b31f64013e2506bed8416051836627b`→head: one commit, source3/test2/docs4, unexpected diff NO, Gradle/Manifest/workflow0.

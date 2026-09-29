@@ -32,7 +32,7 @@ internal class LegacyGuidanceHostIngress private constructor(
     }
 
     /** Diagnostic only: no retry, cleanup, or active-navigation authority. */
-    enum class InitEntryResult { PRE_ENTRY_DENIED, ENTER_REFUSED, RETURNED, THREW_AMBIGUOUS }
+    enum class InitEntryResult { PRE_ENTRY_DENIED, ENTER_REFUSED, RETURNED, THREW_AMBIGUOUS, INVARIANT_OBSERVATION_REJECTED }
 
     /** Invocation-local typed INIT recipe. Production implements this with a fixed vendor expression. */
     interface InitPlan {
