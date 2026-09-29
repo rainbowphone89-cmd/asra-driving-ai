@@ -203,10 +203,11 @@ class LegacyGuidanceOwnershipTest {
         assertNull(b.realm.prepare(b.mode, a.root, b.lineage, b.host, b.view))
     }
 
-    @Test fun case22NoResetSurfaceOrProductionCleanIssuer() {
+    @Test fun case22NoResetSurfaceAndProductionRemainsUnknownWithoutActivation() {
         val names = Ownership::class.java.declaredMethods.map { it.name.lowercase() }
         for (forbidden in listOf("reset", "clearpoison", "setfree", "forcefree", "releasereuse",
-                                 "newsession", "rearm", "recover", "unconsume", "processdied")) {
+                                 "newsession", "rearm", "recover", "unconsume", "processdied",
+                                 "newproductionrealm", "reopenbaseline")) {
             assertFalse(names.any { it == forbidden })
         }
         assertEquals(Ownership.Phase.UNKNOWN_BASELINE, Ownership.dormantProduction().inspect().phase)
@@ -655,5 +656,184 @@ class LegacyGuidanceOwnershipTest {
         assertTrue(f.realm.enter(attempt, identity))
         assertFalse(f.realm.matchesPreparedAttempt(attempt, identity))
         assertTrue(f.realm.matchesConsumedAttempt(attempt, identity))
+    }
+
+    @Test fun case62UnknownBootstrapIssuesFreeWithoutAttemptOrHistory() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        val realm = bootstrap.ownership
+        assertEquals(Ownership.Phase.UNKNOWN_BASELINE, realm.inspect().phase)
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        assertEquals(Ownership.Diagnostic(Ownership.Phase.FREE, false, false, false, false,
+            false, false, false, null, false, false), realm.inspect())
+    }
+
+    @Test fun case63SecondIssuanceRefusedWithFreeFactsPreserved() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        val before = bootstrap.ownership.inspect()
+        assertEquals(Ownership.BaselineIssueResult.REFUSED, bootstrap.issueAtStartup())
+        assertEquals(before, bootstrap.ownership.inspect())
+    }
+
+    @Test fun case64PreparedRefusesWithoutChangingExactOwner() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        val f = Fixture(bootstrap.ownership)
+        val attempt = f.sealedAttempt()
+        val before = f.realm.inspect()
+        assertEquals(Ownership.BaselineIssueResult.REFUSED, bootstrap.issueAtStartup())
+        assertEquals(before, f.realm.inspect())
+        assertTrue(f.realm.matchesPreparedAttempt(attempt, f.identity()))
+    }
+
+    @Test fun case65ConsumedRefusesAndRetainsOneShotConsumption() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        val f = Fixture(bootstrap.ownership)
+        val attempt = f.entered()
+        val before = f.realm.inspect()
+        assertEquals(Ownership.BaselineIssueResult.REFUSED, bootstrap.issueAtStartup())
+        assertEquals(before, f.realm.inspect())
+        assertTrue(f.realm.matchesConsumedAttempt(attempt, f.identity()))
+        assertTrue(f.realm.inspect().reuseConsumed)
+    }
+
+    @Test fun case66DisarmedPreparedRefusesWithoutClearingCleanupDebt() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        val f = Fixture(bootstrap.ownership)
+        val attempt = f.sealedAttempt()
+        assertTrue(f.realm.disarm(attempt))
+        val before = f.realm.inspect()
+        assertEquals(Ownership.BaselineIssueResult.REFUSED, bootstrap.issueAtStartup())
+        assertEquals(before, f.realm.inspect())
+        assertTrue(f.realm.inspect().preparationDisarmed)
+        assertFalse(f.realm.enter(attempt, f.identity()))
+    }
+
+    @Test fun case67NoEntryCleanupReturnsFreeWithoutBootstrapReissuance() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        val f = Fixture(bootstrap.ownership)
+        val old = f.sealedAttempt()
+        assertTrue(f.realm.disarm(old))
+        assertTrue(f.realm.cleanupSucceeded(old))
+        val before = f.realm.inspect()
+        assertEquals(Ownership.Phase.FREE, before.phase)
+        assertEquals(Ownership.BaselineIssueResult.REFUSED, bootstrap.issueAtStartup())
+        assertEquals(before, f.realm.inspect())
+        assertFalse(f.realm.enter(old, f.identity()))
+    }
+
+    @Test fun case68LifecycleShapedEventsNeverReopenBootstrap() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        val f = Fixture(bootstrap.ownership)
+        val attempt = f.entered()
+        for (event in listOf(Ownership.Event.GUIDANCE_ENDED, Ownership.Event.CANCEL_RETURN,
+                            Ownership.Event.SDK_RELEASE_RETURN)) {
+            assertTrue(f.observe(attempt, event))
+        }
+        assertTrue(f.realm.loseHost(attempt))
+        assertTrue(f.realm.invalidateLineage(attempt))
+        val before = f.realm.inspect()
+        assertEquals(Ownership.BaselineIssueResult.REFUSED, bootstrap.issueAtStartup())
+        assertEquals(before, f.realm.inspect())
+    }
+
+    @Test fun case69DistinctSimulatedProcessesIssueIndependently() {
+        val a = Ownership.isolatedUnknownBootstrapForTest()
+        val b = Ownership.isolatedUnknownBootstrapForTest()
+        assertNotSame(a.ownership, b.ownership)
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, a.issueAtStartup())
+        assertEquals(Ownership.Phase.UNKNOWN_BASELINE, b.ownership.inspect().phase)
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, b.issueAtStartup())
+        assertEquals(Ownership.Phase.FREE, a.ownership.inspect().phase)
+        assertEquals(Ownership.Phase.FREE, b.ownership.inspect().phase)
+    }
+
+    @Test fun case70IssuerHasNoForeignTargetAndForeignAuthorityIsRefused() {
+        val issue = Ownership.IsolatedUnknownBootstrapFixture::class.java.declaredMethods
+            .filter { it.name == "issueAtStartup" }
+        assertEquals(1, issue.size)
+        assertEquals(0, issue.single().parameterCount)
+        val a = Ownership.isolatedUnknownBootstrapForTest()
+        val b = Ownership.isolatedUnknownBootstrapForTest()
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, a.issueAtStartup())
+        assertEquals(Ownership.Phase.UNKNOWN_BASELINE, b.ownership.inspect().phase)
+        val f = Fixture(a.ownership)
+        val foreign = Fixture(b.ownership)
+        assertNull(f.realm.prepare(f.mode, foreign.root, f.lineage, f.host, f.view))
+        val attempt = f.sealedAttempt()
+        assertFalse(b.ownership.enter(attempt, f.identity()))
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, b.issueAtStartup())
+    }
+
+    @Test fun case71ExistingCleanTestRealmHasNoBootstrapIssuance() {
+        val clean = Ownership.isolatedCleanTestRealm()
+        val before = clean.inspect()
+        assertEquals(Ownership.Phase.FREE, before.phase)
+        assertFalse(before.reuseConsumed)
+        assertFalse(Ownership::class.java.declaredMethods.any { it.name == "issueAtStartup" })
+        assertEquals(before, clean.inspect())
+    }
+
+    @Test fun case72NoResetOrArbitraryProductionRealmSurface() {
+        val methods = Ownership::class.java.declaredMethods.map { it.name.lowercase() }
+        val companionMethods = Ownership.Companion::class.java.declaredMethods.map { it.name.lowercase() }
+        for (forbidden in listOf("reset", "clearpoison", "setfree", "forcefree", "rearm",
+                                 "unconsume", "newproductionrealm", "processdied", "reopenbaseline")) {
+            assertFalse(methods.any { it == forbidden })
+            assertFalse(companionMethods.any { it == forbidden })
+        }
+        val issuer = Ownership.Companion::class.java.declaredMethods
+            .single { it.name.startsWith("issueProductionCleanBaselineAtStartup") }
+        assertEquals(0, issuer.parameterCount)
+        assertFalse(Ownership::class.java.declaredMethods.any { it.name == "issueClean" })
+    }
+
+    @Test fun case73CanonicalProductionAccessorRemainsUnknownWithoutIssuerCall() {
+        val production = Ownership.dormantProduction()
+        assertSame(production, Ownership.dormantProduction())
+        assertEquals(Ownership.Phase.UNKNOWN_BASELINE, production.inspect().phase)
+        assertEquals(Ownership.Quiescence.BLOCKED, production.quiescenceForDiagnostics())
+    }
+
+    @Test fun case74TwoThreadDuplicateBootstrapHasExactlyOneWinner() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        val (left, right) = race({ bootstrap.issueAtStartup() }, { bootstrap.issueAtStartup() })
+        assertEquals(1, listOf(left, right).count { it == Ownership.BaselineIssueResult.ISSUED })
+        assertEquals(1, listOf(left, right).count { it == Ownership.BaselineIssueResult.REFUSED })
+        assertEquals(Ownership.Phase.FREE, bootstrap.ownership.inspect().phase)
+    }
+
+    @Test fun case75RepeatedSpentRefusalsPreserveAllFacts() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        val f = Fixture(bootstrap.ownership)
+        val attempt = f.entered()
+        assertTrue(f.observe(attempt, Ownership.Event.AMBIGUOUS_THROW))
+        val before = f.realm.inspect()
+        repeat(3) { assertEquals(Ownership.BaselineIssueResult.REFUSED, bootstrap.issueAtStartup()) }
+        assertEquals(before, f.realm.inspect())
+    }
+
+    @Test fun case76AccessorAndInspectBeforeIssueDoNotContaminate() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        val realm = bootstrap.ownership
+        assertSame(realm, bootstrap.ownership)
+        assertEquals(Ownership.Phase.UNKNOWN_BASELINE, realm.inspect().phase)
+        assertEquals(Ownership.Phase.UNKNOWN_BASELINE, realm.inspect().phase)
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        assertEquals(Ownership.Phase.FREE, realm.inspect().phase)
+    }
+
+    @Test fun case77RejectedUnknownPrepareDoesNotSpendBootstrapDecision() {
+        val bootstrap = Ownership.isolatedUnknownBootstrapForTest()
+        val f = Fixture(bootstrap.ownership)
+        assertNull(f.realm.prepare(f.mode, f.root, f.lineage, f.host, f.view))
+        assertEquals(Ownership.Phase.UNKNOWN_BASELINE, f.realm.inspect().phase)
+        assertEquals(Ownership.BaselineIssueResult.ISSUED, bootstrap.issueAtStartup())
+        assertEquals(Ownership.Phase.FREE, f.realm.inspect().phase)
     }
 }

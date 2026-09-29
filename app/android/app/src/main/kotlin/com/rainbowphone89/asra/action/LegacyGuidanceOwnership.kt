@@ -12,6 +12,7 @@ package com.rainbowphone89.asra.action
  */
 internal class LegacyGuidanceOwnership private constructor(cleanTestProcess: Boolean) {
     enum class Phase { UNKNOWN_BASELINE, FREE, PREPARED, CONSUMED }
+    enum class BaselineIssueResult { ISSUED, REFUSED }
     enum class Mode { INIT, NEW_DESTINATION }
     enum class Role { ROOT, LAUNCH_CLAIM, SDK_LINEAGE, GUIDANCE, TRIP, HOST_GENERATION, VIEW_ATTACHMENT, DELEGATE_EPOCH }
     enum class Route { SUCCESS, ERROR, EMPTY }
@@ -89,6 +90,7 @@ internal class LegacyGuidanceOwnership private constructor(cleanTestProcess: Boo
 
     private val lock = Any()
     private var phase = if (cleanTestProcess) Phase.FREE else Phase.UNKNOWN_BASELINE
+    private var bootstrapDecisionSpent = cleanTestProcess
     private var current: Attempt? = null
     private var reuseConsumed = false
     private var startObserved = false
@@ -98,6 +100,33 @@ internal class LegacyGuidanceOwnership private constructor(cleanTestProcess: Boo
     private var normalReturn = false
     private var guidanceEnded = false
     private var lastRoute: Route? = null
+
+    /**
+     * One startup decision for this realm. A refused first decision spends the bootstrap latch,
+     * while preserving every ownership fact. This private routine is not a receiver API.
+     */
+    private fun issueCleanBaselineAtStartupOnce(): BaselineIssueResult = synchronized(lock) {
+        if (bootstrapDecisionSpent) {
+            BaselineIssueResult.REFUSED
+        } else {
+            bootstrapDecisionSpent = true
+            if (phase != Phase.UNKNOWN_BASELINE || current != null || reuseConsumed ||
+                startObserved || hostLost || lineageInvalid || ambiguousThrow ||
+                normalReturn || guidanceEnded || lastRoute != null
+            ) {
+                BaselineIssueResult.REFUSED
+            } else {
+                phase = Phase.FREE
+                BaselineIssueResult.ISSUED
+            }
+        }
+    }
+
+    /** Test-only simulated process; can issue its own fixed UNKNOWN realm, never a supplied target. */
+    internal class IsolatedUnknownBootstrapFixture internal constructor() {
+        val ownership = LegacyGuidanceOwnership(cleanTestProcess = false)
+        fun issueAtStartup(): BaselineIssueResult = ownership.issueCleanBaselineAtStartupOnce()
+    }
 
     /** Allocates a marker with no external payload. This is never proof of a clean baseline. */
     fun marker(role: Role): Marker = Marker.create(this, role)
@@ -264,6 +293,17 @@ internal class LegacyGuidanceOwnership private constructor(cleanTestProcess: Boo
 
         /** The raw production app cannot claim a clean guidance baseline. */
         fun dormantProduction(): LegacyGuidanceOwnership = dormant
+
+        /**
+         * Dormant trusted startup seam. Resolves only the canonical production singleton.
+         * No product caller is connected in this slice; accessor lookup alone never issues.
+         */
+        internal fun issueProductionCleanBaselineAtStartup(): BaselineIssueResult =
+            dormant.issueCleanBaselineAtStartupOnce()
+
+        /** Distinct UNKNOWN simulated process for tests; no foreign target input. */
+        internal fun isolatedUnknownBootstrapForTest(): IsolatedUnknownBootstrapFixture =
+            IsolatedUnknownBootstrapFixture()
 
         /** Isolated simulated process for deterministic fake tests ONLY; never a production reset. */
         internal fun isolatedCleanTestRealm(): LegacyGuidanceOwnership =

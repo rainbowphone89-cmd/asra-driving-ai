@@ -1,5 +1,15 @@
 # ASRA TEST STATUS
 
+## D272 authoritative prefix — dormant production clean C one-shot issuer core (2026-09-29)
+
+- Start authority: `9d6b5d0b2e62e5a4485bfd37ac523283111b9d9b`; [D272 provenance](PHASE_5_G6_D272_DORMANT_PRODUCTION_CLEAN_C_ONE_SHOT_ISSUER_CORE_PROVENANCE.md). Dormant issuer core implemented with internal zero-argument canonical companion, private locked one-shot routine and ISSUED/REFUSED; first decision spends latch even on refusal. Success UNKNOWN→FREE only; no reset, arbitrary target or SDK effects.
+- Isolated UNKNOWN fixture uses same private routine; 16 SDK-free deterministic cases added (62–77), original cases01–61 retained, case22 name updated without assertion removal. Two-thread race expects one ISSUED and one REFUSED. Local Android toolchain unavailable; local test/compile/assemble NOT RUN. Exact-head CI outcome to be verified separately.
+- Product issuer callers0; KNApplication/MainActivity unchanged. Canonical runtime C UNKNOWN_BASELINE. Raw Activity delegate setters6, legacy INIT1/NEW1, direct startWithTrip/startWithoutTrip0/0, enterInit product callers0. Product activation and writer mediation still BLOCKED/OPEN; INIT/FIRST/NEW unchanged.
+- D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 + D270 PASS bounded; NEW BLOCKED. D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded.
+- Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. Real vendor/native/device execution0.
+- Exactly one NEXT EXACT TASK: **GPT-6 Astra / Medium — POST-D272 DORMANT PRODUCTION CLEAN C ONE-SHOT UNKNOWN→FREE ISSUER CORE INDEPENDENT AUDIT ONLY**. Follow-up NOT STARTED. STOP.
+
+
 ## D271 authoritative prefix — production clean C issuance design (2026-09-29)
 
 - Start authority: `ce9425a3f4e7cfab6364480a927ce2a6e3037a8c`; [D271 audit](PHASE_5_G6_D271_PRODUCTION_CLEAN_C_BASELINE_ISSUANCE_PREREQUISITE_DESIGN_EVIDENCE_AUDIT.md). **Verdict A — DORMANT ISSUER DESIGN READY.** Dormant implementation READY; production startup activation BLOCKED. Atomic issuance + full product start/delegate/callback mediation required YES.
