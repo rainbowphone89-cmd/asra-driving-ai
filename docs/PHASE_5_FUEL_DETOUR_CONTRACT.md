@@ -1,5 +1,20 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D264 authoritative prefix — dedicated navigation-process boundary evidence (2026-09-29)
+
+- Start authority: `f05976a13855f8184df5677a0333f43575533285`. Evidence: [D264](PHASE_5_G6_D264_EXACT_DEDICATED_NAVIGATION_PROCESS_TERMINATION_RECREATE_BOUNDARY_EVIDENCE_AUDIT.md).
+- Overall **D / UNRESOLVED**. Only deep candidate: SDK-free default-process controller Activity + dedicated `:nav` NavigationActivity owning all KNSDK/KNNaviView work. No implementation approved.
+- Android process separation is supported; complete boundary CONDITIONAL. Exact retained remote Binder host-death observation SUPPORTED bounded. Component-start recreation SUPPORTED bounded; exclusive P6 → receipt → P7 ordering and automatic controller foreground restoration remain UNRESOLVED.
+- KNSDK secondary-process initialization and same-root safety UNRESOLVED. Current KNApplication installs unconditionally in every app process; ordinary SharedPreferences does not support multiprocess use. Only-nav install remains an unapproved premise, not an implemented gate.
+- Old private/local work isolation SUPPORTED bounded after actual nav-process death; persistent/external stale ingress remains OPEN. Raw SDK objects prohibited across IPC; distinct controller/nav epochs supplement, never replace, death evidence.
+- D263 AlarmManager/PendingIntent candidate remains REJECTED. D262 persisted intent DESIGNABLE; reconstructed trip TECHNICALLY VALID WITH MAJOR DELTA; origin policy UNAPPROVED/BLOCKING; PRODUCT SEMANTIC APPROVAL REQUIRED YES.
+- NEW BLOCKED; INIT D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.
+- D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+- Source/test/Gradle/Manifest changes=0. Test/build/compile/CI/vendor/native/device/emulator executions=0. Bounded static evidence inspection only; no runtime transition experiment or Kakao contact.
+- Exactly one NEXT EXACT TASK: **EXACT PINNED KNSDK_UI 1.12.8-hotfix02 / NAVIGATION-ONLY SECONDARY-PROCESS SUPPORT CONTRACT ACQUISITION ONLY**.
+- Acquire authoritative version-applicable public or actually user-supplied vendor evidence for only-nav SDK ownership and sequential replacement using the same app-private root; if unavailable, record BLOCKED. No inquiry authorized. Android ordering/foreground constraints remain open. Follow-up NOT STARTED. STOP.
+
+
 ## Current authoritative handoff — D-263 AlarmManager/PendingIntent reentry evidence — 2026-09-29 KST
 
 **C / NOT SUPPORTED for required post-death fresh-process reentry. D262 selected AlarmManager/PendingIntent transition candidate REJECTED. NEW BLOCKED; INIT D252 READY bounded. Direct blocker YES; smaller prerequisite YES.** [D263 audit](PHASE_5_G6_D263_EXACT_OS_HELD_ALARMMANAGER_PENDINGINTENT_POST_DEATH_REENTRY_EVIDENCE_AUDIT.md) starts from `dbe21eddc71ec3964be027d6bb101393ab2ef204`.
