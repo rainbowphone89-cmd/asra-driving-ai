@@ -1,5 +1,15 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D267 authoritative prefix — dormant INIT-only entry implementation (2026-09-29)
+
+- Start authority: `3e144d5c4b31f64013e2506bed8416051836627b`; [D267](PHASE_5_G6_D267_DORMANT_INIT_ONLY_C_ENTER_VENDOR_ENTRY_FIRST_START_IMPLEMENTATION_PROVENANCE.md). Baseline `047dd74895133824e51893c5169665adddfba612`→start source/test/Gradle/Manifest diff=0.
+- Dormant INIT-only fixed typed entry added: exact c.W/G/trip and O pending requested options; canonical priority and SDK_NULL config argument only; D250 six-slot physical recovery then final D247 facts; C.enter immediately followed by exact W.initWithGuidance. C false vendor0; normal return/ordinary throw recorded separately; synchronous and later FIRST retain existing chain. No product wiring or actual vendor/device execution.
+- NEW remains BLOCKED (NEW C.enter=0, vendor call=0). INIT READY bounded, dormant implementation subject to independent audit. D266 vendor clarification **DEFERRED BY USER / NOT SENT**; D264 candidate STILL UNRESOLVED and D265 premise UNRESOLVED.
+- Local Gradle tests/compile/build NOT RUN (no checkout/Android toolchain in Work); exact-head CI result tracked separately after normal source/test commit. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded.
+- Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+- Exactly one NEXT EXACT TASK: **POST-D267 DORMANT INIT-ONLY C.ENTER / VENDOR ENTRY / SYNCHRONOUS FIRST INDEPENDENT AUDIT ONLY**. Follow-up NOT STARTED. STOP.
+
+
 ## D266 authoritative prefix — vendor clarification drafts (2026-09-29)
 
 - Start authority: `c3de2dd2efaf374e02be289a08175fb9876f5eab`. Drafts and interpretation rules: [D266](PHASE_5_G6_D266_KNSDK_NAVIGATION_ONLY_SECONDARY_PROCESS_VENDOR_CLARIFICATION_DRAFT.md).

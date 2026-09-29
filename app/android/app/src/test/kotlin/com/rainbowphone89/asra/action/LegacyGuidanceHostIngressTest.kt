@@ -13,6 +13,7 @@ import org.junit.Test
 internal class LegacyGuidanceFakeFixture(
     val requestedOptions: ActiveGuidanceRequestedRouteOptions =
         ActiveGuidanceRequestedRouteOptions("RECOMMEND", 0),
+    val entryMode: C.Mode = C.Mode.INIT,
 ) {
     private fun <T> v(x: T) = ActiveGuidanceRead.value(x)
     private fun <T> nil() = ActiveGuidanceRead.sdkNull<T>()
@@ -53,6 +54,11 @@ internal class LegacyGuidanceFakeFixture(
     var producerChecks = 0
     var recoveryReads = 0
     var recoveryPortCreates = 0
+    var initPrepares = 0
+    var initCalls = 0
+    var onBeforeEnter: () -> Unit = {}
+    var onInit: () -> Unit = {}
+    var onInitConsumed = false
     var onRecoveryRead: (E.Slot) -> Unit = {}
     var onRecoveryPortCreate: () -> Unit = {}
     var failRecoveryAt: E.Slot? = null
@@ -74,7 +80,7 @@ internal class LegacyGuidanceFakeFixture(
         val begun = attachment.beginAttachment(h, lineage) as LegacyViewAttachmentIdentity.BeginResult.Begun
         token = (attachment.commitAttached(begun.attempt) as LegacyViewAttachmentIdentity.CommitResult.Attached).token
         early = P.EarlyEvidence(root, process, h, holder, lineage, attachment, token)
-        prepared = (P.prepare(realm, C.Mode.INIT, early) as P.PrepareResult.Prepared).handle
+        prepared = (P.prepare(realm, entryMode, early) as P.PrepareResult.Prepared).handle
         val launched = process.beginLaunch(h, root, host, o) { exact ->
             check(exact === o)
             o.beginLaunch(goal, emptyList(), requestedOptions)
@@ -91,13 +97,13 @@ internal class LegacyGuidanceFakeFixture(
             if (!sourceSlot || !producer || expected.rawCaptureKey !== prepared.rawCaptureKey ||
                 claim !== bound || !prepared.assemblyStillCurrent(assemblyClaim)) return null
             selectionCount++
-            return P.FinalCandidate(expected, C.Mode.INIT, host, o, view, trip, guidance)
+            return P.FinalCandidate(expected, entryMode, host, o, view, trip, guidance)
         }
         override fun matches(candidate: P.FinalCandidate): Boolean =
             sourceSlot && producer && candidate.originalHost === host &&
                 candidate.originalOwner === o && candidate.rawView === view &&
                 candidate.trip === trip && candidate.guidance === guidance &&
-                candidate.preparation.claim === bound && candidate.mode == C.Mode.INIT
+                candidate.preparation.claim === bound && candidate.mode == entryMode
         override fun consumeCapture(candidate: P.FinalCandidate): Boolean {
             consumeCount++
             onSourceConsume()
@@ -138,7 +144,7 @@ internal class LegacyGuidanceFakeFixture(
         tripReadState = ActiveGuidanceReadState.VALUE, tripLocalReference = trip,
         goal = v(goal), vias = v(emptyList()), passedVias = v(emptyList()),
         routePresent = false, routeLocalReference = null, routeKeyPresent = false,
-        configuration = ActiveGuidanceConfigurationObservation(nil(), nil(), v("RECOMMEND"), v(0)),
+        configuration = ActiveGuidanceConfigurationObservation(nil(), nil(), v(requestedOptions.routePriority), v(requestedOptions.routeAvoidOptions)),
         remainDist = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.READ_ERROR),
         remainTime = ActiveGuidanceRemainingObservation(ActiveGuidanceReadState.UNSUPPORTED))
     fun loc() = ActiveGuidanceLocationObservation(true, true, true, v(10.25), v(20.75), true)
@@ -162,6 +168,43 @@ internal class LegacyGuidanceFakeFixture(
                 candidate === slots.physicalProxy && slots.binding === exactBinding &&
                 slots.proxyKey === exactProxyKey) slots else null
         }
+        override fun prepareExactInit(view: Any, guidance: Any, trip: Any,
+                                      options: ActiveGuidanceRequestedRouteOptions,
+                                      binding: LegacyGuidanceFirstStartAssociation.Binding): I.InitPlan? {
+            initPrepares++
+            if (entryMode != C.Mode.INIT || view !== this@LegacyGuidanceFakeFixture.view ||
+                guidance !== this@LegacyGuidanceFakeFixture.guidance ||
+                trip !== this@LegacyGuidanceFakeFixture.trip ||
+                options.routeConfigurationArgumentState != ActiveGuidanceReadState.SDK_NULL ||
+                options.routePriority !in setOf("KNRoutePriority_Recommand", "KNRoutePriority_Time",
+                    "KNRoutePriority_Distance", "KNRoutePriority_HighWay",
+                    "KNRoutePriority_WideWay", "KNRoutePriority_Preferred")) return null
+            val exactBinding = binding
+            return object : I.InitPlan {
+                override val viewIdentity = view
+                override val guidanceIdentity = guidance
+                override val tripIdentity = trip
+                override val requestedOptions = options
+                override val binding = exactBinding
+                override fun enterAndInvoke(): I.InitEntryResult {
+                    onBeforeEnter()
+                    if (!binding.ownership.enter(binding.attempt, binding.identity))
+                        return I.InitEntryResult.ENTER_REFUSED
+                    try {
+                        initCalls++
+                        onInitConsumed = realm.inspect().phase == C.Phase.CONSUMED
+                        onInit()
+                    } catch (_: Exception) {
+                        binding.ownership.observe(binding.attempt, binding.identity,
+                            C.Event.AMBIGUOUS_THROW)
+                        return I.InitEntryResult.THREW_AMBIGUOUS
+                    }
+                    binding.ownership.observe(binding.attempt, binding.identity,
+                        C.Event.NORMAL_RETURN)
+                    return I.InitEntryResult.RETURNED
+                }
+            }
+        }
         override fun matchesLocal(host: Any, owner: ActiveGuidanceObservationState, view: Any, trip: Any,
                                   endpoint: I?, key: P.RawCaptureKey): Boolean {
             onLocalMatch()
@@ -177,7 +220,7 @@ internal class LegacyGuidanceFakeFixture(
             onProducerCheck()
             return producer && key === prepared.rawCaptureKey && root === this@LegacyGuidanceFakeFixture.root &&
                 claim === this@LegacyGuidanceFakeFixture.claim &&
-                trip === this@LegacyGuidanceFakeFixture.trip && mode == C.Mode.INIT
+                trip === this@LegacyGuidanceFakeFixture.trip && mode == entryMode
         }
         override fun parentMatches(view: Any): Boolean {
             parentReads++
@@ -969,4 +1012,155 @@ class LegacyGuidanceHostIngressTest {
         assertTrue(I.WeakIngress::class.java.declaredFields.none {
             it.type.name.contains("LegacyGuidanceDelegateProxy") })
     }
+}
+
+/** D267 dormant entry exercises the existing fake FIRST chain without running vendor code. */
+class LegacyGuidanceInitEntryTest {
+    private fun ready(options: ActiveGuidanceRequestedRouteOptions =
+        ActiveGuidanceRequestedRouteOptions("KNRoutePriority_Recommand", 7),
+        mode: C.Mode = C.Mode.INIT): Pair<LegacyGuidanceFakeFixture, I> {
+        val f = LegacyGuidanceFakeFixture(options, mode)
+        val e = f.attached()
+        f.armOnly(e)
+        return f to e
+    }
+
+    @Test fun exactInitEntersOnceAndNormalReturnDoesNotClaimStart() {
+        val (f, e) = ready()
+        assertEquals(I.InitEntryResult.RETURNED, e.enterInit())
+        assertEquals(1, f.initCalls)
+        assertTrue(f.onInitConsumed)
+        assertEquals(C.Phase.CONSUMED, f.realm.inspect().phase)
+        assertTrue(f.realm.inspect().normalReturn)
+        assertFalse(f.realm.inspect().startObserved)
+        assertEquals(I.InitEntryResult.PRE_ENTRY_DENIED, e.enterInit())
+        assertEquals(1, f.initCalls)
+        assertEquals(0, f.slots.clears)
+    }
+
+    @Test fun everyCanonicalNameAdmitsExactRecipe() {
+        for (name in listOf("KNRoutePriority_Recommand", "KNRoutePriority_Time",
+            "KNRoutePriority_Distance", "KNRoutePriority_HighWay",
+            "KNRoutePriority_WideWay", "KNRoutePriority_Preferred")) {
+            val (f, e) = ready(ActiveGuidanceRequestedRouteOptions(name, 13))
+            assertEquals(name, I.InitEntryResult.RETURNED, e.enterInit())
+            assertEquals(1, f.initCalls)
+        }
+    }
+
+    @Test fun unknownNamesAndConfigurationStatesDenyWithoutVendor() {
+        for (name in listOf("RECOMMEND", "knroutepriority_time", " KNRoutePriority_Time",
+            "KNRoutePriority_Time ")) {
+            val (f, e) = ready(ActiveGuidanceRequestedRouteOptions(name, 0))
+            assertEquals(I.InitEntryResult.PRE_ENTRY_DENIED, e.enterInit())
+            assertEquals(0, f.initCalls)
+            assertFalse(f.realm.inspect().reuseConsumed)
+        }
+        for (state in listOf(ActiveGuidanceReadState.VALUE,
+            ActiveGuidanceReadState.READ_ERROR, ActiveGuidanceReadState.UNSUPPORTED)) {
+            val (f, e) = ready(ActiveGuidanceRequestedRouteOptions(
+                "KNRoutePriority_Recommand", 0, state))
+            assertEquals(I.InitEntryResult.PRE_ENTRY_DENIED, e.enterInit())
+            assertEquals(0, f.initCalls)
+            assertFalse(f.realm.inspect().reuseConsumed)
+        }
+    }
+
+    @Test fun staleAndNonUnanimousSlotsDenyBeforeEnter() {
+        val stale = ready()
+        stale.first.parent = false
+        assertEquals(I.InitEntryResult.PRE_ENTRY_DENIED, stale.second.enterInit())
+        assertEquals(0, stale.first.initCalls)
+        val slots = ready()
+        slots.first.slots.foreign(E.Slot.VOICE)
+        assertEquals(I.InitEntryResult.PRE_ENTRY_DENIED, slots.second.enterInit())
+        assertEquals(0, slots.first.initCalls)
+        assertFalse(slots.first.realm.inspect().reuseConsumed)
+    }
+
+    @Test fun enterRefusalPreservesConsumedOrDisarmedWinnerWithoutVendor() {
+        val (f, e) = ready()
+        f.onBeforeEnter = { f.realm.disarm(f.prepared.attempt) }
+        assertEquals(I.InitEntryResult.ENTER_REFUSED, e.enterInit())
+        assertEquals(0, f.initCalls)
+        assertTrue(f.realm.inspect().preparationDisarmed)
+        assertEquals(0, f.slots.clears)
+    }
+
+    @Test fun synchronousStartAndLaterDuplicateUseExistingHistory() {
+        val (f, e) = ready()
+        f.onInit = { e.weakIngress.guidanceGuideStarted(true, f.guidance) }
+        assertEquals(I.InitEntryResult.RETURNED, e.enterInit())
+        assertTrue(f.realm.inspect().startObserved)
+        assertEquals(E.Start.COMMITTED, e.weakIngress.binding.epoch.inspect().start)
+        val reads = f.readStartCount
+        e.weakIngress.guidanceGuideStarted(true, f.guidance)
+        assertEquals(reads, f.readStartCount)
+        assertEquals(1, f.initCalls)
+    }
+
+    @Test fun throwBeforeAndAfterSynchronousStartNeverRollsBackOrRetries() {
+        val before = ready()
+        before.first.onInit = { throw IllegalStateException("before START") }
+        assertEquals(I.InitEntryResult.THREW_AMBIGUOUS, before.second.enterInit())
+        assertTrue(before.first.realm.inspect().ambiguousThrow)
+        assertFalse(before.first.realm.inspect().startObserved)
+        before.second.weakIngress.guidanceGuideStarted(true, before.first.guidance)
+        assertTrue(before.first.realm.inspect().startObserved)
+        assertEquals(1, before.first.initCalls)
+
+        val after = ready()
+        after.first.onInit = {
+            after.second.weakIngress.guidanceGuideStarted(true, after.first.guidance)
+            throw IllegalStateException("after START")
+        }
+        assertEquals(I.InitEntryResult.THREW_AMBIGUOUS, after.second.enterInit())
+        assertTrue(after.first.realm.inspect().ambiguousThrow)
+        assertTrue(after.first.realm.inspect().startObserved)
+        assertEquals(E.Start.COMMITTED, after.second.weakIngress.binding.epoch.inspect().start)
+        assertEquals(1, after.first.initCalls)
+        assertEquals(0, after.first.slots.clears)
+    }
+
+    @Test fun laterStartAfterReturnAndBlockedNewMode() {
+        val (f, e) = ready()
+        assertEquals(I.InitEntryResult.RETURNED, e.enterInit())
+        e.weakIngress.guidanceGuideStarted(true, f.guidance)
+        assertTrue(f.realm.inspect().startObserved)
+        val (newFixture, newEndpoint) = ready(mode = C.Mode.NEW_DESTINATION)
+        assertEquals(I.InitEntryResult.PRE_ENTRY_DENIED, newEndpoint.enterInit())
+        assertEquals(0, newFixture.initCalls)
+        assertFalse(newFixture.realm.inspect().reuseConsumed)
+    }
+    @Test fun firstFreshnessLossAndPostEntryHostLossNeverReopenC() {
+        val (f, e) = ready()
+        f.onInit = {
+            f.onReadStart = { f.parent = false }
+            e.weakIngress.guidanceGuideStarted(true, f.guidance)
+        }
+        assertEquals(I.InitEntryResult.RETURNED, e.enterInit())
+        assertFalse(f.realm.inspect().startObserved)
+        assertEquals(C.Phase.CONSUMED, f.realm.inspect().phase)
+        assertEquals(1, f.initCalls)
+        assertEquals(I.InitEntryResult.PRE_ENTRY_DENIED, e.enterInit())
+
+        val later = ready()
+        assertEquals(I.InitEntryResult.RETURNED, later.second.enterInit())
+        later.second.detach(I.DetachReason.HOST)
+        assertEquals(C.Phase.CONSUMED, later.first.realm.inspect().phase)
+        assertTrue(later.first.realm.inspect().hostLost)
+        later.second.weakIngress.guidanceGuideStarted(true, later.first.guidance)
+        assertFalse(later.first.realm.inspect().startObserved)
+    }
+
+    @Test fun reentrantStartInsideVendorCallbackClaimsOneHistory() {
+        val (f, e) = ready()
+        f.onReadStart = { e.weakIngress.guidanceGuideStarted(true, f.guidance) }
+        f.onInit = { e.weakIngress.guidanceGuideStarted(true, f.guidance) }
+        assertEquals(I.InitEntryResult.RETURNED, e.enterInit())
+        assertEquals(1, f.readStartCount)
+        assertEquals(E.Start.COMMITTED, e.weakIngress.binding.epoch.inspect().start)
+        assertEquals(1, f.initCalls)
+    }
+
 }

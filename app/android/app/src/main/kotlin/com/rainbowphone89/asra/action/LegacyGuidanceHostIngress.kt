@@ -31,6 +31,19 @@ internal class LegacyGuidanceHostIngress private constructor(
         object Failed : InstalledDelegateRecoveryRead()
     }
 
+    /** Diagnostic only: no retry, cleanup, or active-navigation authority. */
+    enum class InitEntryResult { PRE_ENTRY_DENIED, ENTER_REFUSED, RETURNED, THREW_AMBIGUOUS }
+
+    /** Invocation-local typed INIT recipe. Production implements this with a fixed vendor expression. */
+    interface InitPlan {
+        val viewIdentity: Any
+        val guidanceIdentity: Any
+        val tripIdentity: Any
+        val requestedOptions: ActiveGuidanceRequestedRouteOptions
+        val binding: LegacyGuidanceFirstStartAssociation.Binding
+        fun enterAndInvoke(): InitEntryResult
+    }
+
     /** Only original-A field operations and explicitly named, synchronous effects. */
     interface OriginalAPort {
         fun isOnOriginalLane(): Boolean
@@ -39,6 +52,9 @@ internal class LegacyGuidanceHostIngress private constructor(
         fun makeExactRecoveredCleanupPort(originalGuidance: Any, candidate: Any,
             exactBinding: LegacyGuidanceFirstStartAssociation.Binding,
             exactProxyKey: ProxyKey): LegacyGuidanceDelegateSlots.SlotPort?
+        fun prepareExactInit(view: Any, guidance: Any, trip: Any,
+            options: ActiveGuidanceRequestedRouteOptions,
+            binding: LegacyGuidanceFirstStartAssociation.Binding): InitPlan?
         fun matchesLocal(host: Any, owner: ActiveGuidanceObservationState, view: Any, trip: Any,
                          endpoint: LegacyGuidanceHostIngress?, key: LegacyGuidancePreparedEvidence.RawCaptureKey): Boolean
         fun launchProducerCurrent(key: LegacyGuidancePreparedEvidence.RawCaptureKey,
@@ -346,6 +362,37 @@ internal class LegacyGuidanceHostIngress private constructor(
         val report = LegacyGuidanceDelegateSlots.cleanup(b, recovered)
         if (!report.allClean) b.ownership.cleanupFailed(b.attempt)
         return report
+    }
+
+    /**
+     * Dormant INIT-only entry. All external preparation and six physical reads precede the
+     * fixed typed plan's enter-and-call operation. A failed enter preserves its winner.
+     */
+    fun enterInit(): InitEntryResult {
+        val c = capsule.get() ?: return InitEntryResult.PRE_ENTRY_DENIED
+        fun deny(): InitEntryResult {
+            denyPreEntryAndCleanupRecoveredSlots()
+            return InitEntryResult.PRE_ENTRY_DENIED
+        }
+        if (evidence.mode != LegacyGuidanceOwnership.Mode.INIT ||
+            !preEntryCoreCurrent(c) || !preEntryPendingCurrent(c)) return deny()
+        val options = preEntryRequestedRouteOptions() ?: return deny()
+        if (options.routeConfigurationArgumentState != ActiveGuidanceReadState.SDK_NULL)
+            return deny()
+        val binding = evidence.binding
+        val plan = try {
+            c.port.prepareExactInit(c.view, c.guidance, c.trip, options, binding)
+        } catch (_: Exception) { null } ?: return deny()
+        val ready = try {
+            plan.viewIdentity === c.view && plan.guidanceIdentity === c.guidance &&
+                plan.tripIdentity === c.trip && plan.requestedOptions === options &&
+                plan.binding === binding &&
+                recoverExactInstalledCleanupPort(c) != null &&
+                preEntryRecoveryFresh(c) && preEntryCoreCurrent(c) &&
+                preEntryPendingCurrent(c) && preEntryCoreCurrent(c)
+        } catch (_: Exception) { false }
+        if (!ready) return deny()
+        return plan.enterAndInvoke()
     }
 
     private fun full(c: RawCapsule, phase: Phase,

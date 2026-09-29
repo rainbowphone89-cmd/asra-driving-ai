@@ -65,6 +65,7 @@ import com.rainbowphone89.asra.action.LegacyGuidanceHostIngress
 import com.rainbowphone89.asra.action.LegacyGuidanceDelegateEpoch
 import com.rainbowphone89.asra.action.LegacyGuidanceDelegateProxy
 import com.rainbowphone89.asra.action.LegacyGuidanceDelegateSlots
+import com.rainbowphone89.asra.action.LegacyGuidanceSdkInitEntry
 import com.rainbowphone89.asra.action.LegacyGuidanceSdkSlotPort
 import com.rainbowphone89.asra.action.LegacyGuidanceSdkRecovery
 import com.rainbowphone89.asra.action.LegacyGuidanceFirstStartAssociation
@@ -4848,6 +4849,12 @@ class MainActivity : AppCompatActivity(),
             exactProxyKey: LegacyGuidanceHostIngress.ProxyKey):
             LegacyGuidanceDelegateSlots.SlotPort? =
             LegacyGuidanceSdkRecovery.makePort(originalGuidance, candidate, exactBinding, exactProxyKey)
+
+        override fun prepareExactInit(view: Any, guidance: Any, trip: Any,
+                                      options: ActiveGuidanceRequestedRouteOptions,
+                                      binding: LegacyGuidanceFirstStartAssociation.Binding):
+            LegacyGuidanceHostIngress.InitPlan? =
+            LegacyGuidanceSdkInitEntry.prepare(view, guidance, trip, options, binding)
 
         override fun matchesLocal(host: Any, owner: ActiveGuidanceObservationState,
                                   view: Any, trip: Any, endpoint: LegacyGuidanceHostIngress?,
