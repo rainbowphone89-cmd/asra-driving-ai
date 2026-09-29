@@ -1,5 +1,19 @@
 # ASRA TEST STATUS
 
+## D265 authoritative prefix — pinned secondary-process vendor contract (2026-09-29)
+
+- Start authority: `40e0c850a83fbe2fb71a229e79913003e2bab863`. Evidence: [D265](PHASE_5_G6_D265_EXACT_PINNED_KNSDK_UI_NAVIGATION_ONLY_SECONDARY_PROCESS_SUPPORT_CONTRACT_ACQUISITION.md).
+- **D / AUTHORITATIVE CONTRACT UNAVAILABLE**. D264 candidate **STILL UNRESOLVED**; no explicit support or prohibition for the exact navigation-only secondary-process topology acquired.
+- Secondary install, View/map, navigation-only ownership, SDK-free controller, sequential nav replacement and same-root sequential reuse all UNRESOLVED. Simultaneous multiprocess vendor support separately UNRESOLVED and is not required by this candidate.
+- Official UI reference index labels 1.12.8-hotfix02. Ordinary app-restart evidence exists, but does not close the exact secondary-process/root handover. Public coverage/version limits and all14 questions recorded in D265. No user-supplied vendor statement; contact=0.
+- D264 Android constraints stay open; D263 alarm candidate REJECTED. D262 persisted intent DESIGNABLE; reconstructed trip MAJOR DELTA; origin UNAPPROVED/BLOCKING; PRODUCT SEMANTIC APPROVAL REQUIRED YES.
+- NEW BLOCKED; INIT D252 READY bounded. Direct implementation blocker YES; smaller prerequisite YES.
+- D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+- Source/test/Gradle/Manifest changes=0; test/build/compile/CI/vendor/native/device/emulator executions=0; bytecode analysis NO. Four docs-only changes, historical text retained; [skip ci].
+- Exactly one NEXT EXACT TASK: **EXACT KNSDK_UI 1.12.8-hotfix02 / NAVIGATION-ONLY SECONDARY-PROCESS AND SEQUENTIAL SAME-ROOT REPLACEMENT / VENDOR-CLARIFICATION DRAFT ONLY — NO SEND**.
+- Bounded clarification draft is selected but NOT STARTED. No inquiry sent or drafted in D265; no further research/implementation begun. STOP.
+
+
 ## D264 authoritative prefix — dedicated navigation-process boundary evidence (2026-09-29)
 
 - Start authority: `f05976a13855f8184df5677a0333f43575533285`. Evidence: [D264](PHASE_5_G6_D264_EXACT_DEDICATED_NAVIGATION_PROCESS_TERMINATION_RECREATE_BOUNDARY_EVIDENCE_AUDIT.md).
