@@ -1,5 +1,16 @@
 # ASRA TEST STATUS
 
+## D270 authoritative prefix — D269 observation repair independent audit (2026-09-29)
+
+- Start authority: `3f9bfad4e0bf9757a951c76f61feecee36fab6fc`; [D270 audit](PHASE_5_G6_D270_POST_D269_INIT_OBSERVATION_FAIL_CLOSED_REPAIR_INDEPENDENT_AUDIT.md). Exact D269 base `a3216e7dfed2dc5538f456aaa7341b5899e0276a`→head ahead1/behind0, source2/test1/docs4, unexpected diff NO.
+- **Verdict A — PASS bounded; D268-F1 CLOSED bounded.** Both post-vendor observe=false paths yield `INVARIANT_OBSERVATION_REJECTED`; true retains RETURNED/THREW_AMBIGUOUS. C remains CONSUMED; retry/rollback/remint/post-enter cleanup0, vendor max1, successful enter→vendor external seams0. FIRST/NEW/product wiring unchanged; enterInit production callers0.
+- Original3 typed tests byte-for-byte preserved; new2 synthetic false-observe cases reviewed, test-only sealedIdentity=null after enter, production corruption hooks0. cleanupFailed=false is source-derived, not explicitly asserted. Enum inventory finds no exhaustive/serialization/UI mapping omission. Existing unfiltered CI unit PASS; no separate individual XML case report claimed.
+- Existing run36575125448/job109428655146/head `3f9bfad4e0bf9757a951c76f61feecee36fab6fc` independently verified: **ANDROID UNIT / COMPILE / BUILD PASS bounded**; artifact upload FAILURE due quota; overall workflow FAILURE. D270 test/build/CI rerun/vendor/device executions0.
+- INIT D252 READY bounded + D267 dormant implementation + D269 repair + D270 audit PASS bounded; not production activation. NEW BLOCKED. D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded.
+- Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. Four docs only; history preserved; source/test/Gradle/Manifest/workflow/backend/contracts changes0; [skip ci].
+- Earliest prerequisite: production C has no established clean issuance and prepare requires FREE. Exactly one NEXT EXACT TASK: **PRODUCTION CLEAN C BASELINE / ISSUANCE PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY**. Follow-up NOT STARTED. STOP.
+
+
 ## D269 authoritative prefix — INIT post-vendor observation fail-closed repair (2026-09-29)
 
 - Start authority: `a3216e7dfed2dc5538f456aaa7341b5899e0276a`; [D269 provenance](PHASE_5_G6_D269_INIT_POST_VENDOR_OBSERVATION_FAIL_CLOSED_REPAIR_PROVENANCE.md). D268-F1 only: both post-vendor C.observe Booleans now control a distinct `INVARIANT_OBSERVATION_REJECTED` result on false. True retains RETURNED / THREW_AMBIGUOUS. C.enter→fixed vendor INIT expression and false-enter vendor0 unchanged; no rollback, retry, cleanup, disarm, remint, FIRST, NEW or product wiring.
