@@ -1,5 +1,21 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## Current authoritative handoff — D-263 AlarmManager/PendingIntent reentry evidence — 2026-09-29 KST
+
+**C / NOT SUPPORTED for required post-death fresh-process reentry. D262 selected AlarmManager/PendingIntent transition candidate REJECTED. NEW BLOCKED; INIT D252 READY bounded. Direct blocker YES; smaller prerequisite YES.** [D263 audit](PHASE_5_G6_D263_EXACT_OS_HELD_ALARMMANAGER_PENDINGINTENT_POST_DEATH_REENTRY_EVIDENCE_AUDIT.md) starts from `dbe21eddc71ec3964be027d6bb101393ab2ef204`.
+
+OS-held alarm/token survival after ordinary process death SUPPORTED bounded. Fresh process creation CONDITIONAL; background visible Activity launch CONDITIONAL, with exact cross-version AlarmManager sender privilege path UNRESOLVED. P6-before-P7 is NOT SUPPORTED: time-based delivery may reach the still-live old process; rejecting it by processEpoch can consume the only non-repeating trigger without supported later fresh delivery. A retained reusable token is not a retained alarm; ONE_SHOT is a separate token-send limit. No fixed delay or exact timestamp repairs the composition.
+
+Current configuration freshly verified: minSdk26 / targetSdk36 / compileSdk36; app Manifest has neither SCHEDULE_EXACT_ALARM nor USE_EXACT_ALARM. API26–36 matrix recorded. Exact timing is not an authority correctness requirement; exact-alarm permission is not the smallest prerequisite. Creator and system sender roles, API29/34/35/36 BAL changes, force-stop/stopped-state cancellation, reboot loss and token identity are separated in the audit. No unconditional system-sender exemption assumed.
+
+D262 persisted-intent contract DESIGNABLE and reconstructed trip TECHNICALLY VALID WITH MAJOR DELTA remain unchanged. PRODUCT SEMANTIC APPROVAL REQUIRED YES; origin UNAPPROVED/BLOCKING; complete SDK/external stale-effect closure BLOCKED. Broader new-session architecture is not approved. No C/FIRST/INIT/NEW or process-management implementation is authorized.
+
+Source/test/Gradle/Manifest changes=0; test/build/compile/CI/vendor/native/device/emulator executions=0; bytecode analysis NO; actual alarm/kill/background-launch operations=0. Four docs-only changes with [skip ci]; history preserved. D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+
+**Exactly one NEXT EXACT TASK: EXACT DEDICATED NAVIGATION PROCESS / SUPPORTED TERMINATION-RECREATE BOUNDARY EVIDENCE ONLY**
+
+Examine only supported actual termination-before-recreation with a surviving controller, bounded foreground reentry and the pinned SDK secondary-process support premise. This is one boundary feasibility prerequisite, not approval or a broad alternatives audit. No implementation, persisted-intent redesign or downstream C/FIRST work. Selected, NOT STARTED. STOP.
+
 ## Current authoritative handoff — D-262 process transition / persisted intent contract — 2026-09-29 KST
 
 **Product-controlled transition B / CONDITIONAL. Persisted intent DESIGNABLE. Reconstructed trip TECHNICALLY VALID WITH MAJOR DELTA. Complete stale persisted/external ingress closure BLOCKED; app-visible admission rules designable. New-session architecture CONDITIONAL. PRODUCT SEMANTIC APPROVAL REQUIRED YES. NEW BLOCKED; INIT D252 READY bounded. Direct blocker YES; smaller prerequisite YES.** [D262 design](PHASE_5_G6_D262_EXACT_PRODUCT_CONTROLLED_PROCESS_TRANSITION_PERSISTED_DESTINATION_INTENT_CONTRACT_DESIGN.md) starts from `eff9948c5f63d4cacb35db90885db40aaf93c116`.
