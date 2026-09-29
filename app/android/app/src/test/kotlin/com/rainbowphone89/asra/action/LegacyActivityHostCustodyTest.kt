@@ -73,7 +73,8 @@ class LegacyActivityHostCustodyTest {
         assertEquals(LegacyActivityHostCustody.ResumeCompletion.Activated, b.resume())
         assertEquals(LegacyHostGeneration.Result.Applied(Unit), a.custody.destroy(a.clear()))
         assertEquals(LegacyHostGeneration.State.ATTACHED_ACTIVE, b.generation.inspect().state)
-        assertEquals(0, b.owner.clears)
+        // B's own resume clear occurred once; destroying A never adds a B clear.
+        assertEquals(1, b.owner.clears)
     }
 
     @Test fun freshGenerationCannotBeginBeforeResume() {
