@@ -1,5 +1,16 @@
 # ASRA TEST STATUS
 
+## D276 authoritative prefix — independent dormant process-context audit (2026-09-30 KST)
+
+- **Verdict A — PASS bounded. D275 CLOSED bounded.** Start `9668663d235fe3ee775f8656079b4504c0e3a95c`. Independent implementation compare ahead1/behind0 source1/test1/docs4; closeout compare ahead1/behind0 docs4 only. Unexpected diff NO. [Full D276 evidence and T1–T16 matrix](PHASE_5_G6_D276_POST_D275_DORMANT_CANONICAL_GUIDANCE_PROCESS_CONTEXT_INDEPENDENT_AUDIT.md).
+- Four immutable C/Pco/H/L references only; canonical C/Pco and stable lazy H/L preserved. Production C stays UNKNOWN; valid-marker prepare refuses. Isolated factory has no issuance/production target; foreign-owner separation supported by new representative tests plus unchanged core tests/source. Reflection outer-only, marker-only C, pending-L and post-use isolation limits are explicitly distinguished from source/inherited support.
+- Fresh 46-main/42-test inventory: context/isolated factory product callers0, global issuer actual invocations0, enterInit product callers0. Raw Activity delegates6, legacy INIT1/NEW1, direct starts0/0; no production wiring.
+- Existing CI run36595076096/job109497765252 head `96e5021215b1c1d0c8a20030aeb6882b700d87e5`: model/Android unit and Kotlin compile/assemble SUCCESS bounded; artifact quota upload FAILURE; overall FAILURE. No individual seven-test XML or separate focused run claimed. No rerun.
+- D275 dormant process context CLOSED bounded; D272 issuer core CLOSED bounded; D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 + D270 PASS bounded; NEW BLOCKED. D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; production activation NO. Strict one-escape remains insufficient for final V1.
+- This audit: docs4 only, historical content preserved; source/test/Gradle/Manifest/workflow changes0; test/build/CI/vendor/native/device executions0.
+- Exactly one NEXT EXACT TASK: **GPT-6 Astra / Medium — PER-ACTIVITY ORIGINAL HOST GENERATION / CANONICAL PROCESS-CONTEXT CUSTODY AND LIFECYCLE PLACEMENT PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY**. Narrow original per-Activity H custody/placement design only; not combined L/V/product/issuer rollout. Follow-up NOT STARTED. STOP.
+
+
 ## D275 exact-head CI closeout — dormant process context (2026-09-30 KST)
 
 - Implementation commit `96e5021215b1c1d0c8a20030aeb6882b700d87e5`; [Android Foundation run 36595076096 / job 109497765252](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36595076096/job/109497765252), attempt1. Run/job head and checkout are the implementation SHA.
