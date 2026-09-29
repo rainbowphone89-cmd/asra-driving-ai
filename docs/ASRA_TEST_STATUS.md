@@ -1,5 +1,18 @@
 # ASRA TEST STATUS
 
+## D266 authoritative prefix — vendor clarification drafts (2026-09-29)
+
+- Start authority: `c3de2dd2efaf374e02be289a08175fb9876f5eab`. Drafts and interpretation rules: [D266](PHASE_5_G6_D266_KNSDK_NAVIGATION_ONLY_SECONDARY_PROCESS_VENDOR_CLARIFICATION_DRAFT.md).
+- **DRAFT ONLY — NOT SENT. VENDOR CLARIFICATION REQUIRED.** Korean short support-ticket and technical-detail drafts complete; same9 questions, all required topics covered. No vendor answer received and no interpretation-matrix row selected.
+- D265 **D / AUTHORITATIVE CONTRACT UNAVAILABLE** inherited. Exact unresolved premise: pinned navigation-only secondary-process SDK ownership plus sequential same-root replacement/recovery, with SDK-free default controller.
+- D264 candidate STILL UNRESOLVED; Android constraints remain open; D263 alarm candidate REJECTED. NEW BLOCKED; INIT D252 READY bounded; D262 persisted intent DESIGNABLE; MAJOR DELTA/origin UNAPPROVED-BLOCKING retained; PRODUCT SEMANTIC APPROVAL REQUIRED YES.
+- Direct implementation blocker YES; smaller prerequisite YES. Draft creation supplies no support, product approval or implementation authorization.
+- Vendor contact/send=0. Drafts include no secrets or reverse-engineering details. Source/test/Gradle/Manifest changes=0; test/build/compile/CI/vendor/native/device/emulator executions=0. No public-search/SDK audit repeated. Four docs only; history preserved; [skip ci].
+- D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+- Exactly one NEXT EXACT TASK: **EXACT USER REVIEW / EXPLICIT AUTHORIZATION FOR KAKAO MOBILITY VENDOR CLARIFICATION SEND ONLY**.
+- Concrete drafts await user review and explicit send authorization; no send authorization exists in the D266 request. Follow-up NOT STARTED. STOP.
+
+
 ## D265 authoritative prefix — pinned secondary-process vendor contract (2026-09-29)
 
 - Start authority: `40e0c850a83fbe2fb71a229e79913003e2bab863`. Evidence: [D265](PHASE_5_G6_D265_EXACT_PINNED_KNSDK_UI_NAVIGATION_ONLY_SECONDARY_PROCESS_SUPPORT_CONTRACT_ACQUISITION.md).
