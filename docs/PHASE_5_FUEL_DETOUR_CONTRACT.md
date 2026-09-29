@@ -1,5 +1,17 @@
 # PHASE 5 — FUEL-G6 Active-Trip Detour Evidence Contract
 
+## D273 authoritative prefix — D272 clean C issuer independent audit (2026-09-30 KST)
+
+- Start authority `2095f77596d8e6c08c021839d2c1298724906875`; [D273 audit](PHASE_5_G6_D273_POST_D272_DORMANT_PRODUCTION_CLEAN_C_ISSUER_INDEPENDENT_AUDIT.md). **Verdict A — PASS bounded; D272 dormant issuer core CLOSED bounded.** Both compares independently match: base→implementation ahead1/behind0 source1/test1/docs4; implementation→closeout ahead1/behind0 docs4 only; unexpected diff NO.
+- Canonical internal zero-argument issuer, private existing-lock routine, correct UNKNOWN/clean latch initialization, first-decision spent before all predicates, success phase-only ownership mutation and immutable refusal facts verified. Cleanup→FREE never reopens bootstrap; CONSUMED remains consumed. Fixture owns only its fixed isolated realm; internal visibility is a trusted-module boundary, not a security guarantee.
+- Original cases01–61 preserved; case22 rename + two forbidden names only, weakening NO. New cases62–77 meet bounded matrix with explicit source supplements: case71 does not directly invoke clean-realm issuance; case70 UNKNOWN foreign-entry rejection alone is not a phase-independent foreign-token proof. Existing exact-realm tests/source complete that evidence. Same-fixture two-thread barrier race verifies one ISSUED/one REFUSED without sleep.
+- Repository source/test inventory: issuer product invocation0/test invocation0; isolated fixtures product0; C accessor actual product integration0; enterInit product0. KNApplication/MainActivity unchanged; raw delegates6, legacy INIT1/NEW1, direct startWithTrip/startWithoutTrip0/0. Production C UNKNOWN_BASELINE; activation BLOCKED; INIT/FIRST/NEW unchanged.
+- Existing run36588510546/job109475141928/head `e688cd2abb6e7c4071ba25427c6e61d948e8aadf`: **ANDROID UNIT / COMPILE / BUILD PASS bounded**; artifact upload FAILURE due quota; overall workflow FAILURE. No individual focused/XML result claimed. D273 test/build/CI/rerun/vendor/device executions0.
+- D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 + D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded.
+- Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; product once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO. Strict one-escape policy still insufficient for final V1.
+- Exactly one NEXT EXACT TASK: **GPT-6 Astra / Medium — PRODUCTION PRE-BEGINLAUNCH GUIDANCE ADMISSION / CANONICAL C CUSTODY / ATOMIC WRITER-MEDIATION PREREQUISITE DESIGN / EVIDENCE AUDIT ONLY**. Earliest boundary is before current M4486/4489 live-owner mutations; full six-delegate/callback mediation remains an atomic activation prerequisite. Follow-up NOT STARTED. Four docs only; history preserved; [skip ci]. STOP.
+
+
 ## D272 exact-head CI closeout — dormant clean C issuer (2026-09-29)
 
 - Implementation commit `e688cd2abb6e7c4071ba25427c6e61d948e8aadf`; exact-head [Android Foundation run 36588510546 / job 109475141928](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/36588510546/job/109475141928), attempt1. Model interpreter contracts SUCCESS; Android `:app:testDebugUnitTest` SUCCESS; `compileDebugKotlin` and `compileDebugUnitTestKotlin` executed successfully; `:app:assembleDebug` SUCCESS. No individual focused invocation or individual test XML report is claimed.
