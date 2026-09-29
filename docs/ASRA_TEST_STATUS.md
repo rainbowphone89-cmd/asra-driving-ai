@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## D277 authoritative prefix — original Activity H custody/lifecycle design (2026-09-30 KST)
+
+- **Verdict A — DESIGN READY bounded. H lifecycle placement ready YES; production activation NO.** Start `dcf40c9683b9be5ba790e40e9794f5cebb203c8d`; prior D276 compare ahead1/behind0 docs4 only, source/test/Gradle/Manifest/workflow0. [D277 design, lifecycle matrix and future tests](PHASE_5_G6_D277_PER_ACTIVITY_ORIGINAL_HOST_GENERATION_LIFECYCLE_PLACEMENT_DESIGN_EVIDENCE_AUDIT.md).
+- Exact O already exists at MainActivity171. Select canonical ProcessContext acquisition + one hostOwner.attach(exact Activity, exact O) immediately after super.onCreate1524, before1525 setup. Same Activity keeps same H; B shares process owners but has distinct O/H.
+- Replace all five direct O lifecycle calls with exact H-mediated clear: start/resume/pause/stop markInactive; destroy invalidate only, no automatic release. H ineligibility/claim retirement precedes O clear; same bridge interval, H→O lock order. Clear failure stays sticky; later clear/resume cannot repair it.
+- Resume activation only after exact O clear, super, applicable SDK/map resume and bridge completion all succeed. Current ignored map runCatching is not success evidence. One original resume invocation token prevents late/reentrant completion after another event; no duplicate H-ready state machine. No old claim revival; H alone proves no C/L/V readiness.
+- Current product context/H lifecycle/issuer/enterInit callers0; raw delegates6, legacy INIT1/NEW1, direct starts0/0. No process registry or new strong Activity/O retention is designed. L/V placement and atomic product migration remain outside this slice.
+- D275/D272/D268-F1 CLOSED bounded; INIT D252 READY bounded + D267/D269 + D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER/NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; D242/D245/D247/D250/D251 and R1–R5 CLOSED bounded. Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation OPEN; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; production activation NO. Strict one-escape insufficient for final V1.
+- D277 docs4 only; historical text preserved; source/test/Gradle/Manifest/workflow changes0; test/build/CI/vendor/native/device executions0. Future deterministic tests are a plan, not executed evidence.
+- Exactly one NEXT EXACT TASK: **GPT-6 Sol / Medium — DORMANT PER-ACTIVITY ORIGINAL HOST CUSTODY / CANONICAL PROCESS-CONTEXT H BINDING CORE + DETERMINISTIC TESTS ONLY**. Only the fixed original custody facade and bounded resume-completion identity in D277 §8–9; no MainActivity/KNApplication/L/V/product wiring. Follow-up NOT STARTED. STOP.
+
+
 ## D276 authoritative prefix — independent dormant process-context audit (2026-09-30 KST)
 
 - **Verdict A — PASS bounded. D275 CLOSED bounded.** Start `9668663d235fe3ee775f8656079b4504c0e3a95c`. Independent implementation compare ahead1/behind0 source1/test1/docs4; closeout compare ahead1/behind0 docs4 only. Unexpected diff NO. [Full D276 evidence and T1–T16 matrix](PHASE_5_G6_D276_POST_D275_DORMANT_CANONICAL_GUIDANCE_PROCESS_CONTEXT_INDEPENDENT_AUDIT.md).
