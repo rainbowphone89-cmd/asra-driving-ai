@@ -1,5 +1,18 @@
 # ASRA TEST STATUS
 
+## D299 authoritative physical lifecycle custody / late-init boundary — 2026-10-01
+- Starting main: 70248016d4e1d7d2c5fecfaba9bd8e2aa4d46042; exact D298 parent→start docs4 gate PASS.
+- Verdict: **D — EVIDENCE INSUFFICIENT**; authoritative pinned1.12.8-hotfix02 late-first-init foreground/active/map catch-up cadence is not established; implementation NOT selected.
+- D298 logical F/H–R/V placement remains frozen: temporary V/t/record/raw retain, destroy permanent H loss then V invalidation outside callback, lifecycle G action0.
+- Exact SDK forwarding requires canonical holder/current captured L plus original-A bundle/F/H/event custody; sdkInitialized and latest-A/L substitution are not authority.
+- Separate inactive physical-map predicate authenticates exact record/V/t/H/L/raw/canvas/turn; normal publishedCustodyAttachmentFresh stays H CURRENT; pending/debt/ambiguity/residue refuse.
+- Private outer negative turn identity suppresses stale next SDK/getter/map effects; F token alone is insufficient; one own bridge end per entered synchronous stack scope, successor preserved.
+- Late delivery uses fresh H CURRENT/r/exact accepted L, no F token or markActive; D293 terminal r/G unchanged; post-D293 map requires new independently eligible r; map failure preserves healthy attachment/L.
+- F/H/R/V/G/L/bridge/D293/D296 API changes required NO for bounded safety composition; product caller0; source/test/config/policy/workflow changes0; all new execution0.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; prior closures/states preserved; Fuel OFF, planning_dispatch=false, C UNKNOWN_BASELINE, real-call/production activation NO.
+- NEXT EXACT TASK: D300 pinned KNSDK_UI1.12.8-hotfix02 same-original-A late-first-init SDK/map catch-up cadence — AUTHORITATIVE EVIDENCE ACQUISITION ONLY; successor NOT STARTED; STOP.
+- Audit: [D299 physical lifecycle custody and late-init boundary](PHASE_5_G6_D299_ORIGINAL_A_PRE_ACTIVATION_SDK_MAP_PHYSICAL_LIFECYCLE_FORWARDING_CUSTODY_LATE_INIT_CATCH_UP_BOUNDARY_DESIGN_EVIDENCE_AUDIT.md).
+
 ## D298 authoritative prefix — lifecycle loss and exact resume boundary (2026-10-01)
 
 - **B — SMALLER PREREQUISITE REQUIRED; production activation NO.** GPT-6.1 Sol / High; [D298 actual-source placement, event/failure matrices and Q1–Q40](docs/PHASE_5_G6_D298_POST_D296_ORIGINAL_A_LIFECYCLE_F_H_R_V_LOSS_PLACEMENT_EXACT_RESUME_COMPLETION_BOUNDARY_DESIGN_EVIDENCE_AUDIT.md). Starting main 7f51c2e1cd4d0b9e9f86a18d6acb14f0ed66cf5a; D297 parent compare exactly ahead1/behind0/commit1/docs4 +256/+13/+13/+13, deletions0.
