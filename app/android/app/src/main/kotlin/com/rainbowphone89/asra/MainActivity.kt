@@ -75,6 +75,7 @@ import com.rainbowphone89.asra.action.LegacyHostGeneration
 import com.rainbowphone89.asra.action.LegacySdkLineageHolder
 import com.rainbowphone89.asra.action.LegacyViewAttachmentIdentity
 import com.rainbowphone89.asra.action.LegacyActivityHostCustody
+import com.rainbowphone89.asra.action.LegacyGuidanceProcessContext
 import com.rainbowphone89.asra.action.LegacySdkInitPresentationCustody
 import com.rainbowphone89.asra.action.LegacyViewMutationExclusion
 import com.rainbowphone89.asra.action.LegacyTerminalSettlementAdapter
