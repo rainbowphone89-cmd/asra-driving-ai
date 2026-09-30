@@ -386,6 +386,217 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
+    private enum class OldRetirementKind { NO_ENTRY, ONWARD_VIEW }
+    private enum class OldRetirementReason {
+        GENUINE_EMPTY, EXISTING_BARRIER, EXISTING_PENDING, WRONG_LANE,
+        LOST_ORIGINAL, RAW_RECORD_MISMATCH, MISSING_OWNER, FOREIGN_SUBSTITUTION,
+        MISSING_ENDPOINT_PROVENANCE, ACTIVE_INSTALLER, HOST_DEBT,
+        ENDPOINT_UNRESOLVED, DROP_UNCONFIRMED, SDK_SLOT_DEBT, LOCAL_CLEANUP,
+        EXACT_VIEW_RETIRED,
+    }
+    private enum class OldDropOutcome { NOT_CALLED, EXACT_DROPPED, REFUSED }
+
+    /** Fixed provenance, never a lease. Raw originals are weak; no callback/SDK port/R/G cache. */
+    private class OldCustodyRetirementTicket(
+        val activity: WeakReference<MainActivity>,
+        val record: CustodyAttachmentRecord,
+        val root: OriginalRootLaunchCustody?,
+        val pair: OriginalPair?,
+        val scope: AcceptedLaunchScope?,
+        val endpoint: LegacyGuidanceHostIngress?,
+        val binding: LegacyGuidanceFirstStartAssociation.Binding?,
+        val kind: OldRetirementKind,
+    )
+
+    /** One exact unresolved obligation, not a registry, queue or resettable install permit. */
+    private class OldCustodyRetirementBarrier(val ticket: OldCustodyRetirementTicket) {
+        var reason = OldRetirementReason.LOCAL_CLEANUP
+        var drop = OldDropOutcome.NOT_CALLED
+        var completionAttempted = false
+        var boundedCompletionConfirmed = false
+        var localDenialConfirmed = false
+    }
+    private var oldCustodyRetirementBarrier: OldCustodyRetirementBarrier? = null
+
+    private sealed class OldCustodyRetirementResult {
+        class Captured(val ticket: OldCustodyRetirementTicket) : OldCustodyRetirementResult()
+        class DeniedPendingCleanup(val ticket: OldCustodyRetirementTicket) : OldCustodyRetirementResult()
+        /** Only the selected bounded obligations completed; never whole SDK/H/physical cleanliness. */
+        class RetiredExact(val ticket: OldCustodyRetirementTicket) : OldCustodyRetirementResult()
+        /** GENUINE_EMPTY means no old obligation; all other denial is not continuation permission. */
+        class AlreadyDenied(val reason: OldRetirementReason) : OldCustodyRetirementResult()
+        class Unresolved(val reason: OldRetirementReason) : OldCustodyRetirementResult()
+        class ForeignOrRefused(val reason: OldRetirementReason) : OldCustodyRetirementResult()
+    }
+
+    /** Raw/parent/SDK-free capture. The original-A caller supplies its fixed F and V. */
+    private fun captureDormantOldCustodyRetirement(
+        custody: LegacyActivityHostCustody, identity: LegacyViewAttachmentIdentity,
+    ): OldCustodyRetirementResult {
+        val debt = oldCustodyRetirementBarrier
+        if (debt != null) return OldCustodyRetirementResult.Unresolved(debt.reason)
+        if (!onCustodyLane()) return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.WRONG_LANE)
+        if (pendingCustodyAttachment != null)
+            return OldCustodyRetirementResult.Unresolved(OldRetirementReason.EXISTING_PENDING)
+        val record = custodyAttachmentRecord
+        val owner = originalRootCustodySlot
+        val pair = originalPairSlot
+        val scope = acceptedProducerSlot
+        val endpoint = endpointPublicationSlot
+        if (record == null) {
+            return if (naviView == null && owner == null && pair == null && scope == null &&
+                endpoint == null && identity.currentToken() == null && custodyHostCurrent(custody, activeGuidanceObservation))
+                OldCustodyRetirementResult.AlreadyDenied(OldRetirementReason.GENUINE_EMPTY)
+            else OldCustodyRetirementResult.Unresolved(OldRetirementReason.RAW_RECORD_MISMATCH)
+        }
+        val raw = record.view.get()
+            ?: return OldCustodyRetirementResult.Unresolved(OldRetirementReason.LOST_ORIGINAL)
+        if (raw !== naviView || record.identity !== identity || !::canvasHost.isInitialized ||
+            !publishedCustodyAttachmentFresh(custody, raw, canvasHost))
+            return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.RAW_RECORD_MISMATCH)
+        if (owner != null && !owner.ownsRetirementRecord(this, record))
+            return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.FOREIGN_SUBSTITUTION)
+        if (pair != null && (pair.attachment !== record || pair.view.get() !== raw ||
+            pair.trip.get() == null || pair.claim.hostGeneration !== record.generation ||
+            pair.claim.root !== pair.root || (owner != null && !owner.ownsRetirementPair(pair))))
+            return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.FOREIGN_SUBSTITUTION)
+        if (scope != null && (scope.pair !== pair || scope.active || scope.composing))
+            return OldCustodyRetirementResult.Unresolved(OldRetirementReason.ACTIVE_INSTALLER)
+        if (owner?.retirementInstallerActive() == true)
+            return OldCustodyRetirementResult.Unresolved(OldRetirementReason.ACTIVE_INSTALLER)
+        val kind = if (owner != null && !owner.retirementTransferred()) OldRetirementKind.NO_ENTRY
+            else OldRetirementKind.ONWARD_VIEW
+        if (kind == OldRetirementKind.NO_ENTRY) {
+            if (owner!!.retirementEntered())
+                return OldCustodyRetirementResult.Unresolved(OldRetirementReason.LOCAL_CLEANUP)
+            if (endpoint != null && (pair == null || pair.publishedEndpoint?.get() !== endpoint ||
+                !owner!!.ownsRetirementEndpoint(endpoint)))
+                return OldCustodyRetirementResult.Unresolved(OldRetirementReason.MISSING_ENDPOINT_PROVENANCE)
+        } else if (pair == null || endpoint == null || pair.publishedEndpoint?.get() !== endpoint) {
+            return OldCustodyRetirementResult.Unresolved(OldRetirementReason.MISSING_ENDPOINT_PROVENANCE)
+        }
+        val binding = endpoint?.weakIngress?.binding
+        if (binding != null && (endpoint!!.weakIngress.proxyKey.binding !== binding ||
+            binding.identity !== binding.attempt.sealedIdentity || binding.identity.mode != pair?.mode ||
+            !binding.attempt.belongsTo(binding.ownership)))
+            return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.FOREIGN_SUBSTITUTION)
+        if (kind == OldRetirementKind.ONWARD_VIEW && binding != null) {
+            val epoch = binding.epoch.inspect()
+            if (!epoch.installComplete || !epoch.armed)
+                return OldCustodyRetirementResult.Unresolved(OldRetirementReason.MISSING_OWNER)
+        }
+        return OldCustodyRetirementResult.Captured(OldCustodyRetirementTicket(
+            WeakReference(this), record, owner, pair, scope, endpoint, binding, kind))
+    }
+
+    /** Publish debt first, then local irreversible denial. No endpoint/port/H/widget seam. */
+    private fun denyDormantOldCustodyRetirement(
+        ticket: OldCustodyRetirementTicket,
+    ): OldCustodyRetirementResult {
+        oldCustodyRetirementBarrier?.let { return OldCustodyRetirementResult.Unresolved(it.reason) }
+        if (!oldRetirementFieldsMatch(ticket, null, false))
+            return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.FOREIGN_SUBSTITUTION)
+        val barrier = OldCustodyRetirementBarrier(ticket)
+        oldCustodyRetirementBarrier = barrier
+        if (ticket.kind == OldRetirementKind.NO_ENTRY) {
+            val owner = ticket.root ?: return oldRetirementUnresolved(barrier, OldRetirementReason.MISSING_OWNER)
+            owner.denyRetirementForProof()
+            if (!owner.denyPreparedForProof()) return oldRetirementUnresolved(barrier, OldRetirementReason.LOCAL_CLEANUP)
+        } else {
+            ticket.binding?.epoch?.lose(LegacyGuidanceDelegateEpoch.Loss.VIEW)
+        }
+        barrier.localDenialConfirmed = true
+        return OldCustodyRetirementResult.DeniedPendingCleanup(ticket)
+    }
+
+    /**
+     * The optional new frame is invocation-local only. A future outer adapter owns its R/G/p
+     * freshness checks; this helper never starts/aborts V or performs physical work.
+     */
+    private fun completeDormantOldCustodyRetirement(
+        ticket: OldCustodyRetirementTicket, expectedPending: PendingCustodyAttachment?,
+    ): OldCustodyRetirementResult {
+        val barrier = oldCustodyRetirementBarrier
+            ?: return OldCustodyRetirementResult.AlreadyDenied(OldRetirementReason.LOCAL_CLEANUP)
+        if (barrier.ticket !== ticket)
+            return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.FOREIGN_SUBSTITUTION)
+        if (!barrier.localDenialConfirmed) return OldCustodyRetirementResult.Unresolved(barrier.reason)
+        if (ticket.activity.get() == null || ticket.record.activity.get() == null ||
+            ticket.record.observation.get() == null || ticket.record.view.get() == null)
+            return oldRetirementUnresolved(barrier, OldRetirementReason.LOST_ORIGINAL)
+        if (barrier.ticket === ticket && ticket.endpoint != null && endpointPublicationSlot == null)
+            return oldRetirementUnresolved(barrier, OldRetirementReason.DROP_UNCONFIRMED)
+        if (!oldRetirementFieldsMatch(ticket, expectedPending, false))
+            return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.FOREIGN_SUBSTITUTION)
+        if (barrier.completionAttempted) return OldCustodyRetirementResult.Unresolved(barrier.reason)
+        barrier.completionAttempted = true
+        try {
+            if (ticket.kind == OldRetirementKind.NO_ENTRY) {
+                val owner = ticket.root ?: return oldRetirementUnresolved(barrier, OldRetirementReason.MISSING_OWNER)
+                owner.completeRetirementForProof()
+                owner.retirementUnresolvedReason()?.let { return oldRetirementUnresolved(barrier, it) }
+            } else {
+                val endpoint = ticket.endpoint
+                    ?: return oldRetirementUnresolved(barrier, OldRetirementReason.MISSING_ENDPOINT_PROVENANCE)
+                val report = endpoint.detach(LegacyGuidanceHostIngress.DetachReason.VIEW)
+                if (!report.detached) return oldRetirementUnresolved(barrier, OldRetirementReason.ENDPOINT_UNRESOLVED)
+                if (!endpoint.weakIngress.detached.get() || ticket.binding!!.epoch.inspect().lossMask and
+                    (1 shl LegacyGuidanceDelegateEpoch.Loss.VIEW.ordinal) == 0)
+                    return oldRetirementUnresolved(barrier, OldRetirementReason.ENDPOINT_UNRESOLVED)
+            }
+            if (!oldRetirementFieldsMatch(ticket, expectedPending, true))
+                return oldRetirementUnresolved(barrier, if (endpointPublicationSlot === ticket.endpoint &&
+                    ticket.endpoint != null) OldRetirementReason.DROP_UNCONFIRMED else OldRetirementReason.FOREIGN_SUBSTITUTION)
+            if (ticket.endpoint != null && barrier.drop != OldDropOutcome.EXACT_DROPPED)
+                return oldRetirementUnresolved(barrier, OldRetirementReason.DROP_UNCONFIRMED)
+            barrier.boundedCompletionConfirmed = true
+            if (!clearExactOldRetirementBarrier(barrier))
+                return OldCustodyRetirementResult.ForeignOrRefused(OldRetirementReason.FOREIGN_SUBSTITUTION)
+            return OldCustodyRetirementResult.RetiredExact(ticket)
+        } catch (failure: Throwable) {
+            oldRetirementUnresolved(barrier, OldRetirementReason.ENDPOINT_UNRESOLVED)
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            return OldCustodyRetirementResult.Unresolved(barrier.reason)
+        }
+    }
+
+    private fun oldRetirementUnresolved(
+        barrier: OldCustodyRetirementBarrier, reason: OldRetirementReason,
+    ): OldCustodyRetirementResult {
+        if (oldCustodyRetirementBarrier === barrier) barrier.reason = reason
+        return OldCustodyRetirementResult.Unresolved(reason)
+    }
+
+    private fun clearExactOldRetirementBarrier(barrier: OldCustodyRetirementBarrier): Boolean {
+        if (oldCustodyRetirementBarrier !== barrier || !barrier.boundedCompletionConfirmed) return false
+        oldCustodyRetirementBarrier = null
+        return true
+    }
+
+    /** Exact original fields or their selected absence; foreign successors are never mutated. */
+    private fun oldRetirementFieldsMatch(
+        ticket: OldCustodyRetirementTicket, expectedPending: PendingCustodyAttachment?, completed: Boolean,
+    ): Boolean {
+        val record = ticket.record
+        val raw = record.view.get() ?: return false
+        val observation = record.observation.get() ?: return false
+        if (!onCustodyLane() || ticket.activity.get() !== this || record.activity.get() !== this ||
+            activeGuidanceObservation !== observation || Thread.holdsLock(observation) ||
+            pendingCustodyAttachment !== expectedPending ||
+            (custodyAttachmentRecord != null && custodyAttachmentRecord !== record) ||
+            (naviView != null && naviView !== raw)) return false
+        val currentToken = record.identity.currentToken()
+        if (currentToken != null && currentToken !== record.token) return false
+        if (expectedPending != null && (custodyAttachmentRecord != null || naviView != null ||
+            expectedPending.activity.get() !== this || expectedPending.observation.get() !== observation ||
+            expectedPending.identity !== record.identity || expectedPending.generation !== record.generation ||
+            expectedPending.lineage !== record.lineage)) return false
+        if (completed) return originalRootCustodySlot == null && originalPairSlot == null &&
+            acceptedProducerSlot == null && endpointPublicationSlot == null
+        return originalRootCustodySlot === ticket.root && originalPairSlot === ticket.pair &&
+            acceptedProducerSlot === ticket.scope && endpointPublicationSlot === ticket.endpoint
+    }
+
     private class CustodyLaunchInputs(
         val goal: ActiveGuidancePoiObservation,
         val stops: List<ActiveGuidancePoiObservation>,
@@ -578,6 +789,65 @@ class MainActivity : AppCompatActivity(),
         private var endpointDispositionConfirmed = false
         private var cleanupUnresolved = false
         private var cleanupDisposition = CleanupDisposition.NO_ENTRY
+        // Facts issued by the rightful lexical installer, never reconstructed from SDK getters.
+        private var sdkSlotCleanupRequired = false
+        private var sdkSlotCleanupConfirmed = false
+        private var retirementExternalAttempted = false
+        private var retirementExternalFinished = false
+        private var retirementGate: CustodyFinalArrivalGate? = null
+
+        fun ownsRetirementRecord(a: MainActivity, record: CustodyAttachmentRecord): Boolean =
+            synchronized(lock) { activity.get() === a && attachment === record }
+        fun ownsRetirementPair(pair: OriginalPair): Boolean = synchronized(lock) {
+            pair.attachment === attachment && pair.key === key && pair.root === root &&
+                pair.claim === claim && pair.mode == mode
+        }
+        fun ownsRetirementEndpoint(endpoint: LegacyGuidanceHostIngress): Boolean {
+            val exactBinding = endpoint.weakIngress.binding
+            return ownsRetirementBinding(exactBinding) && synchronized(lock) {
+                composeEndpoint === endpoint && composeBinding === exactBinding
+            }
+        }
+        fun ownsRetirementBinding(b: LegacyGuidanceFirstStartAssociation.Binding): Boolean = synchronized(lock) {
+            val p = prepared
+            val c = binding
+            p != null && c != null && b.ownership === ownership && b.attempt === p.attempt &&
+                b.identity.mode == mode && b.identity.root === p.rootMarker &&
+                b.identity.claim === c.claimMarker && c.claim === claim &&
+                b.identity.lineage === p.lineageMarker && b.identity.host === p.hostMarker &&
+                b.identity.view === p.viewMarker
+        }
+        fun retirementTransferred(): Boolean = synchronized(lock) {
+            cleanupDisposition == CleanupDisposition.ONWARD_ARMED_TRANSFERRED
+        }
+        fun retirementInstallerActive(): Boolean = synchronized(lock) { finalVisiting }
+        fun retirementEntered(): Boolean = ownership.inspect().let {
+            it.phase == LegacyGuidanceOwnership.Phase.CONSUMED || it.reuseConsumed
+        }
+
+        /** Snapshot only; no core/external call runs under the owner lock. */
+        fun retirementUnresolvedReason(): OldRetirementReason? {
+            val local = synchronized(lock) {
+                when {
+                    finalVisiting -> OldRetirementReason.ACTIVE_INSTALLER
+                    cleanupUnresolved || (endpointDisposalAttempted && !endpointDispositionConfirmed) ->
+                        OldRetirementReason.ENDPOINT_UNRESOLVED
+                    !retirementExternalFinished -> OldRetirementReason.LOCAL_CLEANUP
+                    hostCleanupAttempting || hostAcquisition == HostAcquisition.ACQUIRING -> OldRetirementReason.HOST_DEBT
+                    hostCleanupDebt != null && hostCleanupResult != HostDrainResult.EXACT_PENDING_CLEARED -> OldRetirementReason.HOST_DEBT
+                    hostCleanupDebt == null && hostAcquisition != HostAcquisition.CLOSED_NO_CLAIM -> OldRetirementReason.HOST_DEBT
+                    sdkSlotCleanupRequired && !sdkSlotCleanupConfirmed -> OldRetirementReason.SDK_SLOT_DEBT
+                    composeEndpoint != null || composeBinding != null && !endpointDispositionConfirmed -> OldRetirementReason.ENDPOINT_UNRESOLVED
+                    else -> null
+                }
+            }
+            if (local != null) return local
+            val p = prepared ?: return null
+            val c = ownership.inspect()
+            return if (!p.inspect().retired || c.phase != LegacyGuidanceOwnership.Phase.PREPARED ||
+                !c.preparationDisarmed || c.reuseConsumed || c.cleanupFailed)
+                OldRetirementReason.LOCAL_CLEANUP else null
+        }
 
         companion object {
             fun create(
@@ -781,6 +1051,7 @@ class MainActivity : AppCompatActivity(),
                 }
                 return HostDrainResult.BLOCKED_UNAVAILABLE
             }
+            if (!exactA.onCustodyLane()) return HostDrainResult.BLOCKED_UNAVAILABLE
             val won = synchronized(lock) {
                 if (hostCleanupDebt !== debt || hostCleanupAttempting || hostCleanupResult != null) false
                 else { hostCleanupAttempting = true; true }
@@ -790,6 +1061,7 @@ class MainActivity : AppCompatActivity(),
             var refusal: LegacyHostGeneration.Refusal? = null
             try {
                 // Only invocation locals capture exact raw A/O; the fixed callback is never stored.
+                if (Thread.holdsLock(exactO)) return HostDrainResult.PENDING_MONITOR
                 when (val result = debt.process.fail(debt.generation, debt.claim, debt.root,
                     exactA, exactO) { original, number ->
                     original === exactO && exactO.failPendingLaunch(number)
@@ -1303,7 +1575,7 @@ class MainActivity : AppCompatActivity(),
                 !finalExactNoWidget(cap, p, k, c, b, e, a, o, w, trip, x.canvas) ||
                 a.originalPairSlot != null || a.acceptedProducerSlot != null ||
                 a.endpointPublicationSlot != null) return
-            val pair = OriginalPair(k, root, c, mode, WeakReference(w), WeakReference(trip))
+            val pair = OriginalPair(attachment, k, root, c, mode, WeakReference(w), WeakReference(trip))
             val scope = AcceptedLaunchScope(pair)
             // The entire publication is field-only and immediately precedes P.claimAssembly.
             a.originalPairSlot = pair
@@ -1404,6 +1676,7 @@ class MainActivity : AppCompatActivity(),
                                     actualPort.matchesOriginal(guidance)) {
                                     slotPort = actualPort
                                     slotEndpoint = endpoint
+                                    synchronized(lock) { sdkSlotCleanupRequired = true }
                                     val installed = LegacyGuidanceDelegateSlots.install(endpoint, actualPort)
                                     if (installed is LegacyGuidanceDelegateSlots.InstallResult.Installed &&
                                         LegacyGuidanceDelegateSlots.arm(endpoint, actualPort,
@@ -1442,7 +1715,10 @@ class MainActivity : AppCompatActivity(),
                                 try {
                                     val report = LegacyGuidanceDelegateSlots.cleanup(
                                         failedEndpoint.weakIngress.binding, failedPort)
-                                    if (!report.allClean) synchronized(lock) { cleanupUnresolved = true }
+                                    synchronized(lock) {
+                                        sdkSlotCleanupConfirmed = report.allClean
+                                        if (!report.allClean) cleanupUnresolved = true
+                                    }
                                 } catch (_: Exception) {
                                     synchronized(lock) { cleanupUnresolved = true }
                                 }
@@ -1461,17 +1737,25 @@ class MainActivity : AppCompatActivity(),
             }
         }
 
-        fun retire() {
+        private class LocalRetirement(
+            val detached: CustodyRawCapsule?,
+            val prepared: LegacyGuidancePreparedEvidence?,
+            val gate: CustodyFinalArrivalGate?,
+            val onward: Boolean,
+        )
+
+        private fun denyRetirementLocally(): LocalRetirement? {
             val detached: CustodyRawCapsule?
             val p: LegacyGuidancePreparedEvidence?
             val gate: CustodyFinalArrivalGate?
             val onward: Boolean
             synchronized(lock) {
-                if (retired) return
+                if (retired) return null
                 retired = true
                 onward = cleanupDisposition == CleanupDisposition.ONWARD_ARMED_TRANSFERRED
                 gate = finalGate
                 finalGate = null
+                retirementGate = gate
                 detached = capsule
                 capsule = null
                 p = prepared
@@ -1492,45 +1776,113 @@ class MainActivity : AppCompatActivity(),
                 routeCommand = null
                 finalCommand = null
             }
-            val a = detached?.activity ?: activity.get()
-            if (onward) {
-                try {
-                    gate?.fail()
-                    if (a != null && a.onCustodyLane() && a.originalRootCustodySlot === this)
-                        a.originalRootCustodySlot = null
-                } finally {
-                    detached?.clear()
-                    synchronized(lock) { composeEndpoint = null }
+            return LocalRetirement(detached, p, gate, onward)
+        }
+
+        /** Clears captured raw references locally; only existing exact core/gate obligations remain. */
+        fun denyRetirementForProof() {
+            denyRetirementLocally()?.detached?.clear()
+        }
+
+        fun denyPreparedForProof(): Boolean {
+            val p = synchronized(lock) { prepared }
+            p?.retire()
+            if (p != null && !ownership.disarm(p.attempt) &&
+                (!p.attempt.disarmed || retirementEntered())) return false
+            val b = synchronized(lock) { composeBinding }
+            b?.epoch?.revoke()
+            return true
+        }
+
+        fun completeRetirementForProof() {
+            val work = synchronized(lock) {
+                if (!retired || retirementExternalAttempted) null
+                else LocalRetirement(null, prepared, retirementGate,
+                    cleanupDisposition == CleanupDisposition.ONWARD_ARMED_TRANSFERRED)
+            } ?: return
+            completeRetirement(work)
+        }
+
+        /** Legacy callers retain Unit/no-retry behavior; a duplicate never certifies old debt. */
+        fun retire() {
+            val work = denyRetirementLocally() ?: return
+            val a = work.detached?.activity ?: activity.get()
+            // Legacy NO_ENTRY denial must not orphan debt when its visible root slot disappears.
+            val barrier = if (!work.onward && a != null && a.onCustodyLane() &&
+                a.originalRootCustodySlot === this && a.custodyAttachmentRecord === attachment &&
+                a.oldCustodyRetirementBarrier == null) {
+                val pair = a.originalPairSlot
+                val endpoint = synchronized(lock) { composeEndpoint } ?: a.endpointPublicationSlot
+                val ticket = OldCustodyRetirementTicket(WeakReference(a), attachment, this, pair,
+                    a.acceptedProducerSlot, endpoint, endpoint?.weakIngress?.binding, OldRetirementKind.NO_ENTRY)
+                OldCustodyRetirementBarrier(ticket).also { a.oldCustodyRetirementBarrier = it }
+            } else null
+            try { completeRetirement(work) }
+            finally {
+                if (barrier != null && a != null) {
+                    val reason = retirementUnresolvedReason()
+                    if (reason == null && a.oldRetirementFieldsMatch(barrier.ticket, null, true) &&
+                        (barrier.ticket.endpoint == null || barrier.drop == OldDropOutcome.EXACT_DROPPED)) {
+                        barrier.boundedCompletionConfirmed = true
+                        a.clearExactOldRetirementBarrier(barrier)
+                    } else a.oldRetirementUnresolved(barrier, reason ?: OldRetirementReason.DROP_UNCONFIRMED)
                 }
-                return
             }
+        }
+
+        private fun completeRetirement(work: LocalRetirement) {
+            synchronized(lock) {
+                if (retirementExternalAttempted) return
+                retirementExternalAttempted = true
+                retirementGate = null
+            }
+            val detached = work.detached
+            val p = work.prepared
+            val gate = work.gate
+            val onward = work.onward
             try {
-                // An owned possibly-live endpoint is disposed before original H/O no-entry cleanup.
-                disposeOwnEndpoint(a)
-            } finally {
+                val a = detached?.activity ?: activity.get()
+                if (onward) {
+                    try {
+                        gate?.fail()
+                        if (a != null && a.onCustodyLane() && a.originalRootCustodySlot === this)
+                            a.originalRootCustodySlot = null
+                    } finally {
+                        detached?.clear()
+                        synchronized(lock) { composeEndpoint = null }
+                    }
+                    return
+                }
                 try {
-                    gate?.fail()
-                    try { p?.retire() } catch (_: Throwable) { }
-                    try { p?.let { ownership.disarm(it.attempt) } } catch (_: Throwable) { }
-                    drainExactHostCleanup()
+                    // An owned possibly-live endpoint is disposed before original H/O no-entry cleanup.
+                    disposeOwnEndpoint(a)
                 } finally {
                     try {
-                        if (a != null && a.onCustodyLane()) {
-                            val pair = a.originalPairSlot
-                            if (pair != null && pair.key === key && pair.root === root &&
-                                pair.claim === claim) {
-                                val scope = a.acceptedProducerSlot
-                                if (scope?.pair === pair) {
-                                    scope.composing = false
-                                    scope.active = false
-                                    a.acceptedProducerSlot = null
+                        gate?.fail()
+                        try { p?.retire() } catch (_: Throwable) { }
+                        try { p?.let { ownership.disarm(it.attempt) } } catch (_: Throwable) { }
+                        drainExactHostCleanup()
+                    } finally {
+                        try {
+                            if (a != null && a.onCustodyLane()) {
+                                val pair = a.originalPairSlot
+                                if (pair != null && pair.key === key && pair.root === root &&
+                                    pair.claim === claim) {
+                                    val scope = a.acceptedProducerSlot
+                                    if (scope?.pair === pair) {
+                                        scope.composing = false
+                                        scope.active = false
+                                        a.acceptedProducerSlot = null
+                                    }
+                                    a.originalPairSlot = null
                                 }
-                                a.originalPairSlot = null
+                                if (a.originalRootCustodySlot === this) a.originalRootCustodySlot = null
                             }
-                            if (a.originalRootCustodySlot === this) a.originalRootCustodySlot = null
-                        }
-                    } finally { detached?.clear() }
+                        } finally { detached?.clear() }
+                    }
                 }
+            } finally {
+                synchronized(lock) { retirementExternalFinished = true }
             }
         }
 
@@ -1553,6 +1905,7 @@ class MainActivity : AppCompatActivity(),
 
     // Dormant original-A ingress state. Existing launch/callback/lifecycle paths do not touch it.
     private class OriginalPair(
+        val attachment: CustodyAttachmentRecord,
         val key: LegacyGuidancePreparedEvidence.RawCaptureKey,
         val root: AppWideFactoryAdmission.LegacyRoot,
         val claim: LegacyHostGeneration.LaunchClaim,
@@ -1562,9 +1915,15 @@ class MainActivity : AppCompatActivity(),
     ) {
         var publicationUsed: Boolean = false
             private set
-        fun markPublished(): Boolean {
+        var publishedEndpoint: WeakReference<LegacyGuidanceHostIngress>? = null
+            private set
+
+        /** Construction/publication provenance only: not V/H liveness or SDK cleanup authority. */
+        fun markPublished(endpoint: LegacyGuidanceHostIngress): Boolean {
             if (publicationUsed) return false
+            val exact = WeakReference(endpoint)
             publicationUsed = true
+            publishedEndpoint = exact
             return true
         }
     }
@@ -4945,20 +5304,28 @@ class MainActivity : AppCompatActivity(),
                                   key: LegacyGuidancePreparedEvidence.RawCaptureKey): Boolean {
             if (!isOnOriginalLane() || original.originalPairSlot !== pair || key !== pair.key ||
                 original.endpointPublicationSlot != null) return false
+            val owner = original.originalRootCustodySlot ?: return false
+            if (!owner.ownsRetirementPair(pair) || !owner.ownsRetirementBinding(endpoint.weakIngress.binding)) return false
             val scope = original.acceptedProducerSlot
             if (scope == null || scope.pair !== pair || !scope.active || !scope.composing ||
                 pair.view.get() !== original.naviView || pair.trip.get() == null ||
-                !pair.markPublished()) return false
+                !pair.markPublished(endpoint)) return false
             original.endpointPublicationSlot = endpoint
             return true
         }
 
         override fun dropExact(endpoint: LegacyGuidanceHostIngress): Boolean {
-            if (!isOnOriginalLane() || original.endpointPublicationSlot !== endpoint) return false
+            val barrier = original.oldCustodyRetirementBarrier
+            val exactDebt = barrier?.ticket?.pair === pair && barrier?.ticket?.endpoint === endpoint
+            if (!isOnOriginalLane() || original.endpointPublicationSlot !== endpoint) {
+                if (exactDebt) barrier!!.drop = OldDropOutcome.REFUSED
+                return false
+            }
             original.endpointPublicationSlot = null
             if (original.originalPairSlot === pair) original.originalPairSlot = null
             if (original.acceptedProducerSlot?.pair === pair) original.acceptedProducerSlot = null
             pendingWillRevision = null
+            if (exactDebt) barrier!!.drop = OldDropOutcome.EXACT_DROPPED
             return true
         }
 

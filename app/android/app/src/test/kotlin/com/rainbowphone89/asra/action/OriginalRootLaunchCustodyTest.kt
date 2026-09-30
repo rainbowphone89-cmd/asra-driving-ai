@@ -1405,6 +1405,7 @@ class OriginalRootLaunchCustodyTest {
     }
 
     private fun ownPair(f: Fixture, owner: Any): Any = make("OriginalPair",
+        requireNotNull(get(owner, "attachment")),
         requireNotNull(get(owner, "key")), requireNotNull(get(owner, "root")),
         requireNotNull(get(owner, "claim")), LegacyGuidanceOwnership.Mode.INIT,
         java.lang.ref.WeakReference(f.w), java.lang.ref.WeakReference(f.driver.trip))
