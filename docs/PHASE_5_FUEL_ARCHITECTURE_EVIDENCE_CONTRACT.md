@@ -1,5 +1,16 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D293 authoritative prefix — dormant physical adapter implementation (2026-09-30)
+
+- **IMPLEMENTATION / UNIT / COMPILE / BUILD PASS bounded; production activation NO; live wiring NO; D294 NOT STARTED.** GPT-6.1 Sol / Medium; [provenance and actual T01–T30 mapping](PHASE_5_G6_D293_DORMANT_PHYSICAL_VIEW_INSTALL_ADAPTER_EXACT_RETIREMENT_EXTERNAL_SEAM_IMPLEMENTATION_PROVENANCE.md). Starting main bbbb2d3ed8cef2f1654097c5936c40970e6baac2; implementation b4c9a4a92f7780834bee80a7dfc325e62bc71b29.
+- Exact source delta MainActivity +204/-0 private dormant block, new focused test +851/-0 (30 source @Test methods). Existing D290/D287/closed cores/all existing tests/assertions/live remainder/config/policies unchanged; product caller0.
+- Caller transfers accepted exact r; adapter acquires g once. Genuine-empty checked begin or capture→deny→begin/exact pending→conditional old raw clear→complete same-ticket RetiredExact→constructor→bind→config→params→remove→add→unchanged finish. Every external seam is revalidated; bookkeeping→exact R retirement→exact acquired G release in nested finally.
+- Attachment-only healthy replacement intentionally refused; begin-failure exact old-token denial precedes conditional own field clear; complete(null) never licenses install. Foreign/successor preserved, no retry/reset/registry/restore/extra physical removal. Unauthorized residue permitted; no second physical-residue barrier within mediated dormant domain.
+- Exact-head Android Foundation run36704033515/job109849920345/headb4c9a4a92f7780834bee80a7dfc325e62bc71b29: backend479/0; full unfiltered Android unit/source+test Kotlin compile/debug assemble PASS. APK upload quota FAILURE, artifact0, overall FAILURE solely upload; no rerun. No separate filtered/XML/count claim or vendor/device execution.
+- Private invocation-local four-effect transport only; D287 owns parent/commit/publication. Map/UI/log/placeholder/same-raw rebind/lifecycle/SDK-init/live wiring excluded. Mock/core-return stimuli do not prove real vendor/physical-device/all-live-writer behavior.
+- Preserved v1.6 development ACTIVE; runtime GPT-6.1 DOCUMENTED ONLY / NOT ACTIVE; D290 after D291/D287 after D288 and prior bounded closures; INIT D252 READY bounded +D267/D269 +D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer mediation/G6-ACTIVE/G6-EXEC OPEN; real-call/production NO; active reinit NOT AUTHORIZED; strict one-escape insufficient for final V1.
+- **NEXT EXACT TASK — GPT-6.1 Sol / High — POST-D293 DORMANT PHYSICAL VIEW-INSTALL ADAPTER EXACT RETIREMENT + EXTERNAL-SEAM INDEPENDENT IMPLEMENTATION / TEST / CI AUDIT ONLY. NOT STARTED. STOP.**
+
 ## D292 authoritative prefix — dormant physical adapter readiness reconciliation (2026-09-30)
 
 - **A — IMPLEMENTATION READY bounded; dormant fresh physical adapter ready YES for genuine-empty or same-ticket D290 RetiredExact only; production activation ready NO.** D292 DESIGN / EVIDENCE AUDIT ONLY, GPT-6.1 Sol / High; [audit](PHASE_5_G6_D292_POST_D290_D289_DORMANT_PHYSICAL_VIEW_INSTALL_ADAPTER_IMPLEMENTATION_READINESS_RECONCILIATION_DESIGN_EVIDENCE_AUDIT.md).
