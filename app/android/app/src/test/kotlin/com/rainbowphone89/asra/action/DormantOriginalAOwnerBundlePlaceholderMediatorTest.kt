@@ -282,7 +282,7 @@ class DormantOriginalAOwnerBundlePlaceholderMediatorTest {
             val order = Mockito.inOrder(presentation, guard)
             order.verify(presentation).retireExact(r)
             order.verify(guard).releaseExact(release.arguments[0] as LegacyViewMutationExclusion.Permit)
-            assertEquals(1, Mockito.mockingDetails(guard).invocations.count { it.method.name.substringBefore(' "releaseExact" })) == "releaseExact" })
+            assertEquals(1, Mockito.mockingDetails(guard).invocations.count { it.method.name.substringBefore('$') == "releaseExact" })
         }
         fun clearHistory() { Mockito.clearInvocations(a, presentation, guard, v) }
     }
@@ -478,7 +478,7 @@ class DormantOriginalAOwnerBundlePlaceholderMediatorTest {
         noNavigation(f); f.terminal()
         assertEquals(LegacyHostGeneration.Effect.INACTIVE,
             f.process.effectAtDelivery(f.h, null, null, f.a, f.o))
-        assertEquals(0, Mockito.mockingDetails(f.v).invocations.count { it.method.name.substringBefore(' "beginAttachment" })) == "beginAttachment" })
+        assertEquals(0, Mockito.mockingDetails(f.v).invocations.count { it.method.name.substringBefore('$') == "beginAttachment" })
         assertNull(f.holder.currentLineage())
         assertFalse(f.h.inspect().clearingCompleted)
     }
@@ -545,8 +545,8 @@ class DormantOriginalAOwnerBundlePlaceholderMediatorTest {
         f.clearHistory(); val p = Physical(f)
         assertEquals("REFUSED", display(f, p)); assertTrue(p.history.isEmpty())
         assertTrue(f.guard.owns(occupied)); assertFalse(f.presentation.matches(f.r, f.custody, f.a, f.o))
-        assertEquals(1, Mockito.mockingDetails(f.guard).invocations.count { it.method.name.substringBefore(' "tryAcquire" })) == "tryAcquire" })
-        assertEquals(0, Mockito.mockingDetails(f.guard).invocations.count { it.method.name.substringBefore(' "releaseExact" })) == "releaseExact" })
+        assertEquals(1, Mockito.mockingDetails(f.guard).invocations.count { it.method.name.substringBefore('$') == "tryAcquire" })
+        assertEquals(0, Mockito.mockingDetails(f.guard).invocations.count { it.method.name.substringBefore('$') == "releaseExact" })
         assertTrue(f.guard.releaseExact(occupied))
     }
 
@@ -564,7 +564,7 @@ class DormantOriginalAOwnerBundlePlaceholderMediatorTest {
         assertEquals(listOf("prepare"), p.history); assertEquals(0, p.parentReads)
         assertFalse(f.guard.owns(p.permit!!))
         assertFalse(f.presentation.matches(f.r, f.custody, f.a, f.o))
-        assertEquals(1, Mockito.mockingDetails(f.guard).invocations.count { it.method.name.substringBefore(' "releaseExact" })) == "releaseExact" })
+        assertEquals(1, Mockito.mockingDetails(f.guard).invocations.count { it.method.name.substringBefore('$') == "releaseExact" })
     }
 
     @Test fun attachmentOnlyAndAmbiguousRawRecordRefuseAndPreserveAllOriginals() {
@@ -791,7 +791,7 @@ class DormantOriginalAOwnerBundlePlaceholderMediatorTest {
         catch (expected: IllegalStateException) { assertEquals("retire failure", expected.message) }
         assertEquals(listOf("prepare", "remove", "add"), p.history)
         assertNull(get(f.guard, "current"))
-        assertEquals(1, Mockito.mockingDetails(f.guard).invocations.count { it.method.name.substringBefore(' "releaseExact" })) == "releaseExact" })
+        assertEquals(1, Mockito.mockingDetails(f.guard).invocations.count { it.method.name.substringBefore('$') == "releaseExact" })
     }
 
     @Test fun bookkeepingThrowStillAttemptsExactRThenGAndLeavesSelectedDebt() {
@@ -805,7 +805,7 @@ class DormantOriginalAOwnerBundlePlaceholderMediatorTest {
         val order = Mockito.inOrder(f.v, f.presentation, f.guard)
         order.verify(f.v, Mockito.times(2)).retireExact(t)
         order.verify(f.presentation).retireExact(f.r)
-        val releases = Mockito.mockingDetails(f.guard).invocations.filter { it.method.name.substringBefore(' "releaseExact" }) == "releaseExact" }
+        val releases = Mockito.mockingDetails(f.guard).invocations.filter { it.method.name.substringBefore('$') == "releaseExact" }
         assertEquals(1, releases.size)
         order.verify(f.guard).releaseExact(releases.single().arguments[0] as LegacyViewMutationExclusion.Permit)
         assertFalse(f.guard.owns(releases.single().arguments[0] as LegacyViewMutationExclusion.Permit))
