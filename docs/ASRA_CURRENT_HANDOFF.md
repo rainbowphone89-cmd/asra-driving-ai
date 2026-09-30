@@ -1,5 +1,14 @@
 # ASRA CURRENT HANDOFF
 
+## D285 authoritative prefix — dormant per-Activity view mutation exclusion (2026-09-30 KST)
+
+- **D285 implementation PASS bounded for dormant G; production activation NO.** Starting main `396d77265fa622b6af4b8f154fb83282c15430e9`; D284 compare ahead1/behind0 docs4 only. [D285 provenance](PHASE_5_G6_D285_DORMANT_PER_ACTIVITY_VIEW_MUTATION_EXCLUSION_CORE_PROVENANCE.md).
+- Implementation `4457fc370a1ce6d1e537e0f03b353725db72f226` adds one SDK/Android-free `LegacyViewMutationExclusion` source and one 11-test deterministic JVM fake suite; existing cores, MainActivity and KNApplication unchanged. Private monitor+nullable current issuer-only Permit; exact acquire/owns/release; busy nested/stale/foreign cleanup refusal. H/L/R/V loss never releases G; future outer acquired invocation owns finally release.
+- Android Foundation run `36666343647` / job `109731719785` at exact implementation head: backend and full Android unit SUCCESS, Kotlin source/unit compile SUCCESS, assembleDebug SUCCESS. APK artifact upload FAILED (GitHub storage quota); artifact absent; workflow overall FAILURE. No quota rerun; no local toolchain run; vendor/device0.
+- Guard product caller0; V/F/R/X/L/P/S product callers0; begin/finish dormant helper callers0. Raw KNNaviView→naviView→remove/add and placeholder defect remain. View placement future contract D284 remains bounded; live activation, writer mediation and exact pair integration OPEN.
+- Preserved: D282 CLOSED after D283; D278 CLOSED after D280; D275/D272/D268-F1/D242/D245/D247/D250/D251/R1–R5 CLOSED bounded; INIT D252 READY bounded+D267/D269+D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER/NOT SENT; D264/D265 UNRESOLVED. Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; G6-ACTIVE/EXEC OPEN; real-call/production NO; active reinit NOT AUTHORIZED; strict one-escape insufficient.
+- **NEXT EXACT TASK (one, not started): GPT-6 Astra / Medium — POST-D285 DORMANT PER-ACTIVITY VIEW MUTATION-EXCLUSION CORE INDEPENDENT AUDIT ONLY.**
+
 ## D284 authoritative prefix — exact view installation placement (2026-09-30 KST)
 
 - **Verdict A — DESIGN READY bounded. View placement ready YES; production activation ready NO.** Start `95c736ff60cf9ad828a78fbcaac6262ae9be72ed`; D283 compare ahead1/behind0, docs4 only, unexpected diff NO. [D284 exact sequence,48-question index and one dormant successor contract](PHASE_5_G6_D284_PER_ACTIVITY_EXACT_VIEW_ATTACHMENT_H_L_PRESENTATION_PHYSICAL_INSTALL_PLACEMENT_DESIGN_EVIDENCE_AUDIT.md).
