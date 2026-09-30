@@ -597,6 +597,210 @@ class MainActivity : AppCompatActivity(),
             acceptedProducerSlot === ticket.scope && endpointPublicationSlot === ticket.endpoint
     }
 
+    /** Four synchronous effects only; never stored by the Activity or used as authority. */
+    private interface DormantPhysicalViewTransport {
+        fun construct(activity: MainActivity): KNNaviView
+        fun configure(view: KNNaviView)
+        fun remove(canvas: FrameLayout)
+        fun add(canvas: FrameLayout, view: KNNaviView, params: FrameLayout.LayoutParams)
+    }
+
+    private class NativeDormantPhysicalViewTransport : DormantPhysicalViewTransport {
+        override fun construct(activity: MainActivity): KNNaviView = KNNaviView(activity)
+        override fun configure(view: KNNaviView) { view.useDarkMode = true }
+        override fun remove(canvas: FrameLayout) { canvas.removeAllViews() }
+        override fun add(canvas: FrameLayout, view: KNNaviView, params: FrameLayout.LayoutParams) {
+            canvas.addView(view, params)
+        }
+    }
+
+    private enum class DormantPhysicalViewResult { NOT_ACCEPTED, REFUSED, ATTACHED }
+
+    /**
+     * D293 dormant original-A attachment slice. Product caller0. Authenticated entry transfers
+     * only this exact r's terminal responsibility; this invocation acquires its own g. The
+     * caller supplies its trusted fixed per-A cores. No latest resolver, reuse or live wiring.
+     */
+    private fun installDormantPhysicalView(
+        custody: LegacyActivityHostCustody,
+        presentation: LegacySdkInitPresentationCustody,
+        presentationAttempt: LegacySdkInitPresentationCustody.Attempt,
+        guard: LegacyViewMutationExclusion,
+        lineage: LegacySdkLineageHolder.Lineage,
+        identity: LegacyViewAttachmentIdentity,
+        transport: DormantPhysicalViewTransport,
+    ): DormantPhysicalViewResult {
+        val observation = activeGuidanceObservation
+        if (!onCustodyLane() || Thread.holdsLock(observation) ||
+            !presentation.matches(presentationAttempt, custody, this, observation))
+            return DormantPhysicalViewResult.NOT_ACCEPTED
+
+        // Accepted r from here on. Every early refusal is inside the same terminal finally.
+        val context = custody.context
+        val process = context.hostOwner
+        val generation = custody.generation
+        val holder = context.lineageHolder
+        var acquired: LegacyViewMutationExclusion.Permit? = null
+        var ownedPending: PendingCustodyAttachment? = null
+        var beginInvoked = false
+        var published = false
+
+        fun fixedPending(frame: PendingCustodyAttachment): Boolean =
+            frame.activity.get() === this && frame.observation.get() === observation &&
+                frame.custody === custody && frame.presentation === presentation &&
+                frame.presentationAttempt === presentationAttempt && frame.guard === guard &&
+                frame.permit === acquired && frame.process === process &&
+                frame.generation === generation && frame.holder === holder &&
+                frame.lineage === lineage && frame.identity === identity
+
+        fun outerFresh(canvas: FrameLayout): Boolean {
+            val permit = acquired ?: return false
+            if (!onCustodyLane() || activeGuidanceObservation !== observation ||
+                custody.context !== context || context.hostOwner !== process ||
+                custody.generation !== generation || context.lineageHolder !== holder ||
+                !::canvasHost.isInitialized || canvasHost !== canvas ||
+                !presentation.matches(presentationAttempt, custody, this, observation) ||
+                !guard.owns(permit) || !holder.matchesCurrent(lineage)) return false
+            return custodyHostCurrent(custody, observation)
+        }
+
+        fun oldSlotsAbsent(): Boolean = originalRootCustodySlot == null &&
+            originalPairSlot == null && acceptedProducerSlot == null && endpointPublicationSlot == null
+
+        fun pendingFresh(frame: PendingCustodyAttachment, canvas: FrameLayout,
+                         view: KNNaviView? = null): Boolean {
+            if (!fixedPending(frame) || !outerFresh(canvas) ||
+                oldCustodyRetirementBarrier != null || !oldSlotsAbsent() ||
+                custodyAttachmentRecord != null || naviView != null) return false
+            return if (view == null) frame.view == null && pendingCustodyAttachmentFresh(frame, custody)
+            else attachmentFresh(frame, custody, view, canvas)
+        }
+
+        fun denialOnlyExit(ticket: OldCustodyRetirementTicket, oldRaw: KNNaviView,
+                           canvas: FrameLayout) {
+            val permit = acquired ?: return
+            val barrier = oldCustodyRetirementBarrier ?: return
+            val record = ticket.record
+            if (barrier.ticket !== ticket || !barrier.localDenialConfirmed || !guard.owns(permit) ||
+                !oldRetirementFieldsMatch(ticket, null, false) ||
+                custodyAttachmentRecord !== record || naviView !== oldRaw ||
+                !identity.matchesCurrent(record.token, record.generation, record.lineage)) return
+            if (identity.retireExact(record.token) != LegacyViewAttachmentIdentity.RetireResult.RETIRED)
+                return
+            // Local exact denial before field clearing, without an external seam or restoration.
+            if (custodyAttachmentRecord === record) custodyAttachmentRecord = null
+            if (naviView === oldRaw) naviView = null
+            if (outerFresh(canvas) && pendingCustodyAttachment == null &&
+                oldCustodyRetirementBarrier === barrier &&
+                oldRetirementFieldsMatch(ticket, null, false))
+                completeDormantOldCustodyRetirement(ticket, null)
+            // Always a refusal, even if the selected old completion returned RetiredExact.
+        }
+
+        try {
+            if (pendingCustodyAttachment != null || oldCustodyRetirementBarrier != null ||
+                !::canvasHost.isInitialized || !holder.matchesCurrent(lineage) ||
+                !custodyHostCurrent(custody, observation)) return DormantPhysicalViewResult.REFUSED
+            val canvas = canvasHost
+            acquired = guard.tryAcquire() ?: return DormantPhysicalViewResult.REFUSED
+            if (!outerFresh(canvas) || pendingCustodyAttachment != null ||
+                oldCustodyRetirementBarrier != null) return DormantPhysicalViewResult.REFUSED
+
+            val captured = captureDormantOldCustodyRetirement(custody, identity)
+            val ticket: OldCustodyRetirementTicket?
+            val oldRaw: KNNaviView?
+            when (captured) {
+                is OldCustodyRetirementResult.Captured -> {
+                    ticket = captured.ticket
+                    oldRaw = ticket.record.view.get() ?: return DormantPhysicalViewResult.REFUSED
+                    if (!outerFresh(canvas) || !oldRetirementFieldsMatch(ticket, null, false))
+                        return DormantPhysicalViewResult.REFUSED
+                    val denied = denyDormantOldCustodyRetirement(ticket)
+                    val barrier = oldCustodyRetirementBarrier
+                    if (denied !is OldCustodyRetirementResult.DeniedPendingCleanup ||
+                        denied.ticket !== ticket || barrier == null || barrier.ticket !== ticket ||
+                        !barrier.localDenialConfirmed) return DormantPhysicalViewResult.REFUSED
+                    if (!outerFresh(canvas) || !oldRetirementFieldsMatch(ticket, null, false))
+                        return DormantPhysicalViewResult.REFUSED
+                }
+                is OldCustodyRetirementResult.AlreadyDenied -> {
+                    if (captured.reason != OldRetirementReason.GENUINE_EMPTY ||
+                        !outerFresh(canvas) || !oldSlotsAbsent() || oldCustodyRetirementBarrier != null ||
+                        pendingCustodyAttachment != null || custodyAttachmentRecord != null ||
+                        naviView != null || identity.currentToken() != null)
+                        return DormantPhysicalViewResult.REFUSED
+                    ticket = null
+                    oldRaw = null
+                }
+                else -> return DormantPhysicalViewResult.REFUSED
+            }
+
+            beginInvoked = true
+            if (!beginDormantCustodyAttachment(custody, presentation, presentationAttempt,
+                    guard, requireNotNull(acquired), lineage, identity)) {
+                if (ticket != null) denialOnlyExit(ticket, requireNotNull(oldRaw), canvas)
+                return DormantPhysicalViewResult.REFUSED
+            }
+            // Boolean begin is followed immediately by exact field capture, never an external seam.
+            val frame = pendingCustodyAttachment ?: return DormantPhysicalViewResult.REFUSED
+            if (!fixedPending(frame)) return DormantPhysicalViewResult.REFUSED
+            ownedPending = frame
+            if (frame.view != null || custodyAttachmentRecord != null ||
+                !outerFresh(canvas) || !pendingCustodyAttachmentFresh(frame, custody))
+                return DormantPhysicalViewResult.REFUSED
+            if (ticket != null) {
+                if (naviView !== oldRaw) return DormantPhysicalViewResult.REFUSED
+                naviView = null
+                val barrier = oldCustodyRetirementBarrier
+                if (barrier == null || barrier.ticket !== ticket || !barrier.localDenialConfirmed ||
+                    !outerFresh(canvas) || !pendingCustodyAttachmentFresh(frame, custody) ||
+                    !oldRetirementFieldsMatch(ticket, frame, false))
+                    return DormantPhysicalViewResult.REFUSED
+                val completed = completeDormantOldCustodyRetirement(ticket, frame)
+                if (completed !is OldCustodyRetirementResult.RetiredExact || completed.ticket !== ticket)
+                    return DormantPhysicalViewResult.REFUSED
+            }
+            if (!pendingFresh(frame, canvas)) return DormantPhysicalViewResult.REFUSED
+            val view = transport.construct(this)
+            if (!pendingFresh(frame, canvas)) return DormantPhysicalViewResult.REFUSED
+            if (!bindDormantCustodyAttachmentView(frame, view) || !pendingFresh(frame, canvas, view))
+                return DormantPhysicalViewResult.REFUSED
+            transport.configure(view)
+            if (!pendingFresh(frame, canvas, view)) return DormantPhysicalViewResult.REFUSED
+            val params = FrameLayout.LayoutParams(-1, -1)
+            if (!pendingFresh(frame, canvas, view)) return DormantPhysicalViewResult.REFUSED
+            transport.remove(canvas)
+            if (!pendingFresh(frame, canvas, view)) return DormantPhysicalViewResult.REFUSED
+            transport.add(canvas, view, params)
+            if (!pendingFresh(frame, canvas, view)) return DormantPhysicalViewResult.REFUSED
+            if (!finishDormantCustodyAttachment()) return DormantPhysicalViewResult.REFUSED
+            // Finish owns the only parent proof and returned-token rollback. No postcommit effect.
+            published = true
+            val record = custodyAttachmentRecord ?: return DormantPhysicalViewResult.REFUSED
+            return if (record.identity === identity && record.lineage === lineage &&
+                record.generation === generation && record.view.get() === view &&
+                pendingCustodyAttachment == null && oldCustodyRetirementBarrier == null &&
+                oldSlotsAbsent() && outerFresh(canvas) &&
+                publishedCustodyAttachmentFresh(custody, view, canvas))
+                DormantPhysicalViewResult.ATTACHED else DormantPhysicalViewResult.REFUSED
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            return DormantPhysicalViewResult.REFUSED
+        } finally {
+            try {
+                if (!published) {
+                    // Also covers an unexpected ordinary begin failure after exact frame publication.
+                    val frame = ownedPending ?: if (beginInvoked)
+                        pendingCustodyAttachment?.takeIf { fixedPending(it) } else null
+                    if (frame != null) cleanupDormantCustodyAttachment(frame, null, null)
+                }
+            } finally {
+                try { presentation.retireExact(presentationAttempt) }
+                finally { acquired?.let { guard.releaseExact(it) } }
+            }
+        }
+    }
+
     private class CustodyLaunchInputs(
         val goal: ActiveGuidancePoiObservation,
         val stops: List<ActiveGuidancePoiObservation>,
