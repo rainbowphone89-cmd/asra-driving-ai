@@ -1,5 +1,17 @@
 # ASRA TEST STATUS
 
+## D296 authoritative prefix — dormant owner bundle / placeholder-loss implementation (2026-09-30)
+
+- **IMPLEMENTATION PASS bounded; production activation NO.** [D296 provenance](PHASE_5_G6_D296_DORMANT_FIXED_ORIGINAL_A_F_R_V_G_OWNER_BUNDLE_PLACEHOLDER_LOSS_MEDIATOR_IMPLEMENTATION_PROVENANCE.md); GPT-6.1 Sol / Medium. Start ec7f765cb10d6a0676014526b6f234f5f29fc21f; final implementation 6bf141d487829f7952b813f161e4deabd6a6ccd4.
+- Private immutable original-A weak A/O + X/F/R/V/G bundle, once-publication slot/factory and private mediator; factory caller0, live bundle construction0, mediator caller0, native port live construction0. Same-A replacement refused; new A distinct cores.
+- PRE_RESUME_EMPTY strict fresh-INACTIVE/empty/original/R/G only; no H activation/L issuance or later revival. Runtime canonical CURRENT; D290 genuine-empty or exact supported old retirement before placeholder; TextView issues no V token.
+- Actual D290 capture→deny→exact t retirement→own conditional raw/record clear→same-ticket complete(null)→absence. Attachment-only/pending/debt/ambiguity refuse physical0; no steal/repair/reset; successors preserved.
+- Prepare→params→remove→add→one parent proof with full seam freshness and exact captured canvas. Failure may leave empty canvas/residue; no retry/restore/extra remove. Terminal selected bookkeeping→exact R→own G in nested finally.
+- Source scope MainActivity +215/-0; NEW focused test +850/-0 with25 source @Test declarations. Existing D293/D290/D287/core/tests/live paths/config/policy byte-identical; all49 main-source inventory fresh. No live migration.
+- Final CI run 36734206877, job 109951490844, head 6bf141d487829f7952b813f161e4deabd6a6ccd4: backend479/0, full unfiltered unit/source+test compile/debug assemble PASS; overall FAILURE solely upload storage quota; artifact0. No filtered/XML per-class count claim or quota-only rerun; earlier corrective CI failures recorded.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; D293/D290/D287/prior closures preserved; INIT D252 READY bounded; D267/D269/D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; global writer mediation/G6-ACTIVE/G6-EXEC OPEN; real-call/activation NO; active reinit NOT AUTHORIZED; strict one-escape insufficient for final V1.
+- **Exactly one NEXT EXACT TASK: D297 — GPT-6.1 Sol / High — POST-D296 DORMANT FIXED ORIGINAL-A F/R/V/G OWNER BUNDLE + PLACEHOLDER-LOSS MEDIATOR INDEPENDENT IMPLEMENTATION / TEST / CI AUDIT ONLY — NOT STARTED.** STOP; no audit, callback/lifecycle integration, atomic live migration or activation started.
+
 ## D295 authoritative prefix — all-canvas-writer placement / placeholder-loss design (2026-09-30)
 
 - **A — IMPLEMENTATION READY bounded; D293 CLOSED bounded after D294; production activation NO.** GPT-6.1 Sol / High; [D295 source inventory, placement contract, matrices and Q1–Q30]( PHASE_5_G6_D295_POST_D293_ORIGINAL_A_ALL_CANVAS_WRITER_FIXED_F_R_V_G_PLACEMENT_PLACEHOLDER_LOSS_OWNERSHIP_DESIGN_EVIDENCE_AUDIT.md). Starting main 65b6456d5a550e3e3c6d30b9036c095cb9382f87; design/evidence only.
