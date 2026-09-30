@@ -1,5 +1,16 @@
 # ASRA TEST STATUS
 
+## D292 authoritative prefix — dormant physical adapter readiness reconciliation (2026-09-30)
+
+- **A — IMPLEMENTATION READY bounded; dormant fresh physical adapter ready YES for genuine-empty or same-ticket D290 RetiredExact only; production activation ready NO.** D292 DESIGN / EVIDENCE AUDIT ONLY, GPT-6.1 Sol / High; [audit](PHASE_5_G6_D292_POST_D290_D289_DORMANT_PHYSICAL_VIEW_INSTALL_ADAPTER_IMPLEMENTATION_READINESS_RECONCILIATION_DESIGN_EVIDENCE_AUDIT.md).
+- D290/D287 remain CLOSED bounded after D291/D288. Attachment-only is reachable after D287 finish and intentionally refused (MISSING_ENDPOINT_PROVENANCE); no capture bypass, helper repair or all-view replacement claim.
+- Frozen captured path: caller-transferred exact r → adapter-acquired g → capture → deny → begin/exact pending → conditional old raw clear → complete(ticket,pending) → same-ticket RetiredExact/freshness → constructor → bind → config → remove → add → unchanged finish. Genuine-empty goes directly to checked begin without a fabricated receipt.
+- Begin-failure denial-only exit requires exact old-token retirement before conditional own record/raw clear; selected complete(ticket,null) cannot grant installation. All external seams have fixed original-tuple/pending/R/G/H/L/canvas checks; bookkeeping → accepted exact r retirement → acquired exact g release once.
+- Physical-residue barrier required NO within the serialized mediated dormant domain; finish failure leaves unauthorized residue with exact logical rollback. Map resume/UI/log, same-raw rebind, placeholder, lifecycle, SDK-init and live wiring excluded; global writer mediation/G6-ACTIVE/G6-EXEC remain OPEN.
+- Private invocation-local synchronous four-effect transport; real D287 owns parent/commit/publication. Planned actual-adapter deterministic obligations T01–T30; no present integration/device claim. Source/test changes0; test/build/CI/vendor/device execution0; product caller0.
+- Preserved: development v1.6 ACTIVE; runtime GPT-6.1 DOCUMENTED ONLY / NOT ACTIVE; INIT D252 READY bounded +D267/D269 +D270 PASS bounded; NEW BLOCKED; D266 DEFERRED BY USER / NOT SENT; D264 STILL UNRESOLVED; D265 UNRESOLVED; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; real-call/production activation NO; active reinit NOT AUTHORIZED; prior bounded closures unchanged; strict one-escape insufficient for final V1.
+- **NEXT EXACT TASK — GPT-6.1 Sol / Medium — DORMANT PHYSICAL VIEW-INSTALL ADAPTER EXACT RETIREMENT + EXTERNAL-SEAM IMPLEMENTATION + DETERMINISTIC ROBOLECTRIC TESTS ONLY. Product caller0. NOT STARTED. STOP.**
+
 ## D291 authoritative prefix — independent audit of D290 exact retirement proof / debt barrier (2026-09-30 UTC)
 
 - **Verdict A — PASS bounded; concrete source/test defect NO; D290 private prerequisite CLOSED bounded after D291.** [Independent source/test/CI audit, actual35 four-column mapping and all66 questions](PHASE_5_G6_D291_POST_D290_DORMANT_PRIVATE_EXACT_OLD_CUSTODY_RETIREMENT_PROOF_TWO_PHASE_RESULT_UNRESOLVED_DEBT_BARRIER_INDEPENDENT_AUDIT.md).
