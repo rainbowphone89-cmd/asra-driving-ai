@@ -1,5 +1,17 @@
 # ASRA CURRENT HANDOFF
 
+## D291 authoritative prefix — independent audit of D290 exact retirement proof / debt barrier (2026-09-30 UTC)
+
+- **Verdict A — PASS bounded; concrete source/test defect NO; D290 private prerequisite CLOSED bounded after D291.** [Independent source/test/CI audit, actual35 four-column mapping and all66 questions](PHASE_5_G6_D291_POST_D290_DORMANT_PRIVATE_EXACT_OLD_CUSTODY_RETIREMENT_PROOF_TWO_PHASE_RESULT_UNRESOLVED_DEBT_BARRIER_INDEPENDENT_AUDIT.md).
+- Starting remote main 750771df9b6ac54a74878bc72ce2647723d16a0b; final D290 implementation 31edae97bef2832fe31d8ef116467bcc0ccf1412. Exact three-stage deltas reconciled; unexpected diff NO; source/test changes0 in D291.
+- Pair construction/weak one-shot endpoint provenance, two-phase result, barrier-before-external and exact confirmed drop/postcondition clear satisfy D289 §10 bounded. RetiredExact is selected completion only; sticky H/SDK/endpoint/weak/foreign debt does not become empty or retry permission.
+- Corrective publication -2 lines restore the exact historical guarded decision; private compose freshness/authority remain. Root91/OriginalAPort14 assertions unchanged; focused35 limits explicitly mapped, including mock/structural/expectedPending limitations.
+- Initial CI 36684279505/job109786427509/head007a3a7f: backend479/0; Android1118 completed/15 failed (14 obsolete reflection constructors +1 reconstructed root fixture). Final CI 36684957183/job109788566427/head31edae97: backend479/0, full unit/compile/assemble PASS bounded; upload quota FAILURE, artifacts empty, overall FAILURE. No rerun/vendor/device work.
+- Physical adapter implementation ready NO; production activation ready NO. Helper/product caller0; D287/live source and closed cores unchanged. MASTER/PHASE v1.6 development ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; all earlier preserved states retained.
+- **NEXT EXACT TASK: GPT-6.1 Sol / High — POST-D290 / D289 DORMANT PHYSICAL VIEW-INSTALL ADAPTER EXACT RETIREMENT + EXTERNAL-SEAM IMPLEMENTATION-READINESS RECONCILIATION DESIGN / EVIDENCE AUDIT ONLY. NOT STARTED.**
+- Docs-only [skip ci] closeout; successor not started. STOP.
+
+
 ## D290 authoritative prefix — dormant exact retirement proof / two-phase result / debt barrier (2026-09-30 KST)
 
 - **IMPLEMENTATION / CI UNIT+COMPILE+BUILD PASS bounded; independent audit NOT STARTED; production activation NO.** [D290 provenance, exact ownership/result semantics, actual35 tests and limits](PHASE_5_G6_D290_DORMANT_PRIVATE_EXACT_OLD_CUSTODY_RETIREMENT_PROOF_TWO_PHASE_RESULT_UNRESOLVED_DEBT_BARRIER_PROVENANCE.md). Starting main `26721dea996e92ca05bc78c93274149a282cb0df`; final implementation `31edae97bef2832fe31d8ef116467bcc0ccf1412`.
