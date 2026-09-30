@@ -801,6 +801,220 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
+    /** D296 fixed original-A composition. No raw, interval, canvas or transport cache. */
+    private class OriginalAViewOwnerBundle(
+        val activity: WeakReference<MainActivity>,
+        val observation: WeakReference<ActiveGuidanceObservationState>,
+        val context: LegacyGuidanceProcessContext,
+        val custody: LegacyActivityHostCustody,
+        val presentation: LegacySdkInitPresentationCustody,
+        val identity: LegacyViewAttachmentIdentity,
+        val guard: LegacyViewMutationExclusion,
+    )
+    private var originalAViewOwnerBundleSlot: OriginalAViewOwnerBundle? = null
+
+    /** Product caller0. Future canonical placement is after super.onCreate, before shell. */
+    private fun publishDormantOriginalAViewOwner(
+        context: LegacyGuidanceProcessContext,
+        originalActivity: MainActivity,
+        observation: ActiveGuidanceObservationState,
+    ): OriginalAViewOwnerBundle? {
+        if (!onCustodyLane() || originalActivity !== this ||
+            activeGuidanceObservation !== observation || Thread.holdsLock(observation) ||
+            originalAViewOwnerBundleSlot != null) return null
+        // Trusted original placement may supply dormantProduction(); tests supply isolated X.
+        val custody = LegacyActivityHostCustody.attachOriginal(context, this, observation)
+        val bundle = OriginalAViewOwnerBundle(WeakReference(this), WeakReference(observation),
+            context, custody, LegacySdkInitPresentationCustody.bindOriginal(custody, this, observation),
+            LegacyViewAttachmentIdentity(), LegacyViewMutationExclusion())
+        originalAViewOwnerBundleSlot = bundle
+        return bundle
+    }
+
+    /** Private bootstrap entry is for synchronous pre-submit placement, never SDK delivery. */
+    private enum class DormantPlaceholderMode { PRE_RESUME_EMPTY, CURRENT }
+    private enum class DormantPlaceholderResult { NOT_ACCEPTED, REFUSED, DISPLAYED }
+
+    /** Three local synchronous effects only; caller supplies an invocation-local instance. */
+    private interface DormantPlaceholderEffectPort {
+        fun prepare(activity: MainActivity, message: String): TextView
+        fun remove(canvas: FrameLayout)
+        fun add(canvas: FrameLayout, view: TextView, params: FrameLayout.LayoutParams)
+    }
+
+    private class NativeDormantPlaceholderEffectPort : DormantPlaceholderEffectPort {
+        override fun prepare(activity: MainActivity, message: String): TextView =
+            TextView(activity).apply {
+                text = message
+                setTextColor(Color.rgb(130, 145, 156))
+                textSize = 18f
+                gravity = Gravity.CENTER
+            }
+        override fun remove(canvas: FrameLayout) { canvas.removeAllViews() }
+        override fun add(canvas: FrameLayout, view: TextView, params: FrameLayout.LayoutParams) {
+            canvas.addView(view, params)
+        }
+    }
+
+    /** Pure selected denial only; loss cannot authorize external completion or physical work. */
+    private fun denySelectedDormantPlaceholderOld(
+        ticket: OldCustodyRetirementTicket, oldRaw: KNNaviView,
+        identity: LegacyViewAttachmentIdentity, guard: LegacyViewMutationExclusion,
+        permit: LegacyViewMutationExclusion.Permit,
+    ) {
+        val barrier = oldCustodyRetirementBarrier ?: return
+        val record = ticket.record
+        if (barrier.ticket !== ticket || !barrier.localDenialConfirmed || !guard.owns(permit) ||
+            pendingCustodyAttachment != null || !oldRetirementFieldsMatch(ticket, null, false) ||
+            custodyAttachmentRecord !== record || naviView !== oldRaw ||
+            record.identity !== identity ||
+            !identity.matchesCurrent(record.token, record.generation, record.lineage)) return
+        if (identity.retireExact(record.token) != LegacyViewAttachmentIdentity.RetireResult.RETIRED)
+            return
+        // No external seam from successful exact t denial through conditional own-field clears.
+        if (custodyAttachmentRecord === record) custodyAttachmentRecord = null
+        if (naviView === oldRaw) naviView = null
+    }
+
+    /**
+     * D296 dormant placeholder slice. Product caller0; never R.begin, V.begin/commit or SDK work.
+     * Authenticated entry transfers exact r terminal ownership; acquire only this bundle's G.
+     * Hidden/direct V producers are outside the private sole-D287 paired-frame placement bound.
+     */
+    private fun showDormantOriginalAPlaceholder(
+        bundle: OriginalAViewOwnerBundle,
+        presentationAttempt: LegacySdkInitPresentationCustody.Attempt,
+        message: String, mode: DormantPlaceholderMode, port: DormantPlaceholderEffectPort,
+    ): DormantPlaceholderResult {
+        val observation = activeGuidanceObservation
+        fun originalEntry(): Boolean =
+            onCustodyLane() && !Thread.holdsLock(observation) &&
+                originalAViewOwnerBundleSlot === bundle && bundle.activity.get() === this &&
+                bundle.observation.get() === observation && activeGuidanceObservation === observation &&
+                bundle.custody.context === bundle.context &&
+                bundle.presentation.matches(presentationAttempt, bundle.custody, this, observation)
+        if (!originalEntry()) return DormantPlaceholderResult.NOT_ACCEPTED
+
+        val context = bundle.context
+        val custody = bundle.custody
+        val presentation = bundle.presentation
+        val identity = bundle.identity
+        val guard = bundle.guard
+        val generation = custody.generation
+        val process = context.hostOwner
+        val holder = context.lineageHolder
+        var acquired: LegacyViewMutationExclusion.Permit? = null
+        var selectedTicket: OldCustodyRetirementTicket? = null
+        var selectedRaw: KNNaviView? = null
+        var selectedLineage: LegacySdkLineageHolder.Lineage? = null
+
+        fun fixedLocal(): Boolean {
+            val permit = acquired ?: return false
+            return originalEntry() && bundle.context === context && bundle.custody === custody &&
+                bundle.presentation === presentation && bundle.identity === identity &&
+                bundle.guard === guard && custody.generation === generation &&
+                context.hostOwner === process && context.lineageHolder === holder &&
+                guard.owns(permit) && (selectedLineage?.let { holder.matchesCurrent(it) } ?: true)
+        }
+        fun outerFresh(canvas: FrameLayout): Boolean {
+            if (!fixedLocal() || !::canvasHost.isInitialized || canvasHost !== canvas) return false
+            // INACTIVE alone does not authenticate A/O: fixedLocal supplies exact trusted binding.
+            if (Thread.holdsLock(observation)) return false
+            val effect = process.effectAtDelivery(generation, null, null, this, observation)
+            val expected = if (mode == DormantPlaceholderMode.PRE_RESUME_EMPTY)
+                LegacyHostGeneration.Effect.INACTIVE else LegacyHostGeneration.Effect.CURRENT
+            return effect == expected && fixedLocal() &&
+                ::canvasHost.isInitialized && canvasHost === canvas
+        }
+        fun oldSlotsAbsent(): Boolean = originalRootCustodySlot == null &&
+            originalPairSlot == null && acceptedProducerSlot == null && endpointPublicationSlot == null
+        fun emptyLocal(): Boolean = pendingCustodyAttachment == null &&
+            oldCustodyRetirementBarrier == null && custodyAttachmentRecord == null &&
+            naviView == null && identity.currentToken() == null && oldSlotsAbsent()
+        fun physicalFresh(canvas: FrameLayout): Boolean =
+            emptyLocal() && outerFresh(canvas) && emptyLocal()
+
+        try {
+            if (!::canvasHost.isInitialized) return DormantPlaceholderResult.REFUSED
+            val canvas = canvasHost
+            acquired = guard.tryAcquire() ?: return DormantPlaceholderResult.REFUSED
+            if (!outerFresh(canvas) || pendingCustodyAttachment != null ||
+                oldCustodyRetirementBarrier != null) return DormantPlaceholderResult.REFUSED
+            if (mode == DormantPlaceholderMode.PRE_RESUME_EMPTY) {
+                // No D290 GENUINE_EMPTY fabrication and no H activation or L issuance.
+                if (!physicalFresh(canvas)) return DormantPlaceholderResult.REFUSED
+            } else {
+                when (val captured = captureDormantOldCustodyRetirement(custody, identity)) {
+                    is OldCustodyRetirementResult.AlreadyDenied -> {
+                        if (captured.reason != OldRetirementReason.GENUINE_EMPTY ||
+                            !physicalFresh(canvas)) return DormantPlaceholderResult.REFUSED
+                    }
+                    is OldCustodyRetirementResult.Captured -> {
+                        val ticket = captured.ticket
+                        val record = ticket.record
+                        val raw = record.view.get() ?: return DormantPlaceholderResult.REFUSED
+                        selectedTicket = ticket
+                        selectedRaw = raw
+                        selectedLineage = record.lineage
+                        if (!outerFresh(canvas) || record.identity !== identity ||
+                            record.generation !== generation || record.holder !== holder ||
+                            !oldRetirementFieldsMatch(ticket, null, false))
+                            return DormantPlaceholderResult.REFUSED
+                        val denied = denyDormantOldCustodyRetirement(ticket)
+                        val barrier = oldCustodyRetirementBarrier
+                        if (denied !is OldCustodyRetirementResult.DeniedPendingCleanup ||
+                            denied.ticket !== ticket || barrier == null || barrier.ticket !== ticket ||
+                            !barrier.localDenialConfirmed || !outerFresh(canvas) ||
+                            !oldRetirementFieldsMatch(ticket, null, false) ||
+                            custodyAttachmentRecord !== record || naviView !== raw ||
+                            !identity.matchesCurrent(record.token, record.generation, record.lineage) ||
+                            !holder.matchesCurrent(record.lineage))
+                            return DormantPlaceholderResult.REFUSED
+                        if (identity.retireExact(record.token) != LegacyViewAttachmentIdentity.RetireResult.RETIRED)
+                            return DormantPlaceholderResult.REFUSED
+                        if (custodyAttachmentRecord === record) custodyAttachmentRecord = null
+                        if (naviView === raw) naviView = null
+                        if (!outerFresh(canvas) || pendingCustodyAttachment != null ||
+                            oldCustodyRetirementBarrier !== barrier ||
+                            !oldRetirementFieldsMatch(ticket, null, false))
+                            return DormantPlaceholderResult.REFUSED
+                        val completed = completeDormantOldCustodyRetirement(ticket, null)
+                        if (completed !is OldCustodyRetirementResult.RetiredExact ||
+                            completed.ticket !== ticket || !physicalFresh(canvas))
+                            return DormantPlaceholderResult.REFUSED
+                    }
+                    else -> return DormantPlaceholderResult.REFUSED
+                }
+            }
+            if (!physicalFresh(canvas)) return DormantPlaceholderResult.REFUSED
+            val view = port.prepare(this, message)
+            if (!physicalFresh(canvas)) return DormantPlaceholderResult.REFUSED
+            val params = FrameLayout.LayoutParams(-1, -1)
+            if (!physicalFresh(canvas)) return DormantPlaceholderResult.REFUSED
+            port.remove(canvas)
+            if (!physicalFresh(canvas)) return DormantPlaceholderResult.REFUSED
+            port.add(canvas, view, params)
+            if (!physicalFresh(canvas)) return DormantPlaceholderResult.REFUSED
+            if (view.parent !== canvas) return DormantPlaceholderResult.REFUSED
+            if (!physicalFresh(canvas)) return DormantPlaceholderResult.REFUSED
+            return DormantPlaceholderResult.DISPLAYED
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            return DormantPlaceholderResult.REFUSED
+        } finally {
+            try {
+                val ticket = selectedTicket
+                val raw = selectedRaw
+                val permit = acquired
+                if (ticket != null && raw != null && permit != null)
+                    denySelectedDormantPlaceholderOld(ticket, raw, identity, guard, permit)
+            } finally {
+                try { presentation.retireExact(presentationAttempt) }
+                finally { acquired?.let { guard.releaseExact(it) } }
+            }
+        }
+    }
+
     private class CustodyLaunchInputs(
         val goal: ActiveGuidancePoiObservation,
         val stops: List<ActiveGuidancePoiObservation>,
