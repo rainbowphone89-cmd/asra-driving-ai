@@ -1,5 +1,14 @@
 # ASRA CURRENT HANDOFF
 
+## User-directed model policy v1.6 — effective after D285 (2026-09-30 KST)
+
+- MASTER and PHASE MODEL EXECUTION PLAN **v1.5→v1.6**. [GPT-6.1 Sol development/runtime migration plan](ASRA_GPT_6_1_SOL_DEVELOPMENT_AND_RUNTIME_MIGRATION_PLAN.md) records dated official evidence separately from ASRA internal policy.
+- New default implementation: **GPT-6.1 Sol / Medium**. New default routine design/evidence and post-implementation independent audit: **GPT-6.1 Sol / High**. Astra Medium handles materially justified critical architecture escalation; Astra High handles sparing critical/final audits. GPT-6 Sol is legacy fallback/in-flight compatibility only; Luna remains low-risk repetitive assistance.
+- Planned text/reasoning router: **LOCAL/CODE→GPT-6 Luna→GPT-6.1 Sol→GPT-6 Astra**; GPT-6 Sol is an evaluated rollback candidate. Runtime is **DOCUMENTED ONLY / NOT ACTIVE**; activation NOT performed. Phase7 representative safety/action/tool/quality/cost/latency evaluation, staged promotion and rollback gate required. Voice/realtime remains separate Phase3/6 work.
+- Source/test/runtime/config changes0; tests/build/CI/API/provider execution0. Production activation remains NO. Existing D285 implementation, evidence and every historical selector below are preserved; this is a user policy migration, not D286 or an independent audit.
+- This prefix supersedes **only the model/reasoning selector** of D285's unstarted successor. Exact task scope remains unchanged.
+- **NEXT EXACT TASK (one, not started): GPT-6.1 Sol / High — POST-D285 DORMANT PER-ACTIVITY VIEW MUTATION-EXCLUSION CORE INDEPENDENT AUDIT ONLY.**
+
 ## D285 authoritative prefix — dormant per-Activity view mutation exclusion (2026-09-30 KST)
 
 - **D285 implementation PASS bounded for dormant G; production activation NO.** Starting main `396d77265fa622b6af4b8f154fb83282c15430e9`; D284 compare ahead1/behind0 docs4 only. [D285 provenance](PHASE_5_G6_D285_DORMANT_PER_ACTIVITY_VIEW_MUTATION_EXCLUSION_CORE_PROVENANCE.md).

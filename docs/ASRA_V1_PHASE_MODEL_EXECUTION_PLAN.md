@@ -1,38 +1,46 @@
 # ASRA V1 — PHASE & MODEL EXECUTION PLAN
 
-Version: 1.5
+Version: 1.6
 Platforms: Android + iOS (Android-first implementation sequence)
 
 ## MODEL POLICY
-GPT-6 Astra Medium: architecture, official-document synthesis, cross-platform design, critical blockers and next-slice audits.
-GPT-6 Astra High: sparingly for Phase 0 audit, Phase 7 cost/router audit, critical blocker and V1 final audit.
-GPT-6 Sol Medium: primary implementation, tests, debugging, native bridges, CI/CD, refactoring and repository work.
-GPT-6 Luna: low-risk, focused, repeatable/high-volume assistance such as mechanical log triage, bulk formatting or routine classification; do not use it as the unreviewed authority for safety-critical architecture or execution policy.
+Effective for new work after D285 under the user-directed v1.6 decision. Historical model choices and completed/in-flight task provenance remain valid.
 
-Principle: **Astra designs. Sol implements. Luna assists low-risk repetitive work.**
+| Task class | Model / reasoning | Role |
+| --- | --- | --- |
+| Kotlin implementation, deterministic tests, debugging, narrow repairs, native bridges, CI/CD, refactoring, repository work and ordinary bounded implementation slices | GPT-6.1 Sol / Medium | Primary implementation |
+| Routine design/evidence audits, post-implementation independent audits, bounded cross-file contract review, implementation planning and evidence synthesis without critical architectural dispute | GPT-6.1 Sol / High | Primary ordinary design/audit |
+| Multi-subsystem architecture, contradictory contracts, authority/ownership disputes, production activation design, critical safety boundaries, difficult official-document synthesis affecting irreversible architecture, or unresolved critical ambiguity from a Sol audit | GPT-6 Astra / Medium | Materially justified architecture escalation |
+| Critical blockers, Phase 7 final router audit, justified atomic production enablement final audit, V1 final audit and release-candidate safety/architecture review | GPT-6 Astra / High | Sparing critical/final audit |
+| Unavailable GPT-6.1 Sol, evidence of regression requiring fallback, or an already-started task under the old policy | GPT-6 Sol / prior justified setting | Legacy development fallback / in-flight-task compatibility only |
+| Low-risk repetitive/high-volume work, mechanical log triage, bulk formatting and routine classification | GPT-6 Luna / task-appropriate setting | Assistance; never final critical architecture/safety authority |
 
-Phase shorthand below means GPT-6 Astra / GPT-6 Sol / GPT-6 Luna unless an older model is explicitly named. GPT-5.6 Luna/Terra/Sol are legacy migration/fallback evaluation candidates only, not the default implementation or runtime baseline.
+Principle: **GPT-6.1 Sol handles most design, audit and implementation. GPT-6 Astra adjudicates critical architecture and final gates. GPT-6 Luna assists low-risk repetitive work.**
+
+Astra is not the default for ordinary implementation or independent audits. Escalation must identify the material unresolved architecture/safety question. GPT-6 Sol is not a new-task default unless GPT-6.1 Sol is unavailable or regression evidence requires fallback. GPT-5.6 Luna/Terra/Sol remain legacy migration/fallback evaluation candidates. No historical task is invalidated or silently rewritten.
+
+Development policy and planned runtime policy are distinct. Official evidence, dated prices, Phase 7 promotion/rollback gates and the model-selector-only supersession of the unstarted post-D285 audit are recorded in [GPT-6.1 Sol development and runtime migration plan](ASRA_GPT_6_1_SOL_DEVELOPMENT_AND_RUNTIME_MIGRATION_PLAN.md).
 
 ## PHASE 0
-Astra Medium → Astra High independent audit once.
+Historical Phase 0 model provenance remains valid. Newly authorized ordinary review uses GPT-6.1 Sol High; critical architecture escalates to Astra Medium, with Astra High used sparingly for a justified critical/final audit.
 Verify Kakao Maps/Mobility Android+iOS, in-app navigation, SDK UI/custom options, Flutter vs React Native vs Native, bridges, place/address search, routing/rerouting, waypoints, multi-destination ETA, background GPS/audio, commercial terms, pricing/quotas, OpenAI Voice/API, runtime model roles, Windows Android build, Codemagic/TestFlight, privacy/location, variable cost.
 Outputs: PHASE_0_FEASIBILITY_REPORT.md, PHASE_0_ARCHITECTURE_DECISION.md.
 STOP after Phase 0.
 
 ## PHASE 1
-Sol Medium; Astra only for design blockers.
+GPT-6.1 Sol Medium implementation + GPT-6.1 Sol High ordinary design. Astra only for materially justified blocker/architecture escalation.
 Build repository structure, Android+iOS apps, map, permissions, GPS, minimal Voice-First UI, logging, CI.
 Android-track gate: physical Android map/current-location PASS.
 iOS gate is deferred until the iOS catch-up track. Dual-platform Phase1 closure still requires physical iPhone map/current-location PASS.
 
 ## PHASE 2
-Astra Medium design + Sol Medium implementation.
+GPT-6.1 Sol High ordinary design + GPT-6.1 Sol Medium implementation. Astra only for critical architecture escalation.
 Place/address → candidate → coordinate → route → render → navigation → rerouting.
 Android-track gate: real Android navigation PASS.
 iOS Phase2 parity is deferred to the iOS catch-up track; final dual-platform closure requires both.
 
 ## PHASE 3
-Astra Medium design + Sol Medium implementation.
+GPT-6.1 Sol High ordinary design + GPT-6.1 Sol Medium implementation. Astra only for critical architecture escalation.
 Microphone, speech input, conversational TTS, interruption, barge-in, audio session, latency, navigation-audio priority.
 
 Voice foundation requirements:
@@ -46,7 +54,7 @@ Android-track gate: voice command works on Android with physical-device evidence
 iOS audio/session parity is deferred to the iOS catch-up track.
 
 ## PHASE 4
-Astra Medium design + Sol Medium implementation.
+GPT-6.1 Sol High ordinary design + GPT-6.1 Sol Medium implementation. Astra only for critical architecture escalation.
 Natural language → safe Action Schema. Test standard Korean, slang, profanity, dialect, hesitation, addresses, incomplete place names, contextual phrases.
 Never execute free-form model output directly.
 
@@ -55,14 +63,14 @@ original interpretation → user rejection/correction → corrected structured i
 Corrections may inform session/user retrieval, but never bypass Action Schema validation.
 
 ## PHASE 5
-Astra Medium design + Sol Medium implementation.
+GPT-6.1 Sol High ordinary design + GPT-6.1 Sol Medium implementation. Astra only for critical architecture escalation.
 Toilet: location → candidates → driving ETA → fastest → navigate.
 Fuel: remaining range → reachable stations → price if available + detour → recommend → navigate.
 Android-track gate: real Android scenarios PASS.
 iOS scenario parity is deferred to the iOS catch-up track.
 
 ## PHASE 6
-Astra Medium design + Sol Medium implementation.
+GPT-6.1 Sol High ordinary design + GPT-6.1 Sol Medium implementation. Astra only for critical architecture escalation.
 General AI conversation, current news, market info, web-backed answers, short driving-friendly speech, navigation interruption/resume.
 
 Add conversational adaptation:
@@ -75,8 +83,10 @@ Add conversational adaptation:
 Phase 6 does not directly retrain foundation-model weights online.
 
 ## PHASE 7
-Astra Medium + Astra High audit once + Sol Medium implementation.
-Default runtime router baseline: **LOCAL/CODE → GPT-6 Luna → GPT-6 Sol → GPT-6 Astra**. GPT-5.6 Luna/Terra/Sol may remain only as explicitly evaluated migration/fallback candidates; there is no default GPT-6 Terra tier. Validate accuracy, Action Schema/tool correctness, latency, total cost, retry/escalation behavior and safety regressions on representative ASRA workloads before production routing/fallback activation. Maintain cost ledger, budget guardrails and driver/day/month cost.
+GPT-6.1 Sol High analysis/evaluation design + GPT-6.1 Sol Medium implementation + Astra High one critical/final router audit.
+Planned runtime router baseline: **LOCAL/CODE → GPT-6 Luna → GPT-6.1 Sol → GPT-6 Astra**. GPT-6 Sol is a legacy fallback/rollback evaluation candidate; GPT-5.6 candidates retain their historical status. This documentation does not change active runtime code/config or authorize model/provider/navigation calls.
+
+Phase 7 must close the [GPT-6.1 Sol runtime migration gate](ASRA_GPT_6_1_SOL_DEVELOPMENT_AND_RUNTIME_MIGRATION_PLAN.md): fixed representative Korean navigation/action/conversation workloads, candidate/reference comparison, Action Schema/tool safety, clarification, latency p50/p95, token/cache costs, retry/fallback/Astra escalation and documented failure taxonomy. Progress only from documented-only to offline, optional non-action shadow, staged candidate, then production after the gate; establish rollback readiness before production. No material safety regression or validation bypass is acceptable. Data-derived quality/cost/latency thresholds and approved budgets are required; do not invent numerical superiority thresholds. Maintain cost ledger and per interaction/session/driver-day/month costs. Voice/realtime selection remains Phase 3/6.
 
 Build the ASRA Learning/Data Flywheel:
 - correction-event schema and provenance;
@@ -91,7 +101,7 @@ Build the ASRA Learning/Data Flywheel:
 Fine-tuning is optional and must never be the only learning mechanism.
 
 ## PHASE 8
-Astra Medium analysis + Sol Medium fixes.
+GPT-6.1 Sol High analysis + GPT-6.1 Sol Medium fixes. Astra only for critical blocker escalation.
 Android-first: complete Android real-driving QA first on Windows → physical Android device, including at least 100 real voice-command scenarios.
 
 QA must include:
@@ -106,7 +116,7 @@ QA must include:
 Then run the iOS catch-up/parity track through GitHub → Codemagic → TestFlight → iPhone, including corresponding iOS real-driving QA before Phase9.
 
 ## PHASE 9
-Astra Medium/High audit once + Sol Medium fixes.
+Astra Medium/High final audit once, as materially justified + GPT-6.1 Sol Medium fixes.
 Freeze scope, crash/recovery, privacy, cost guardrails, telemetry, Android/iOS parity, documentation and HANDOFF.
 
 V1 freeze also audits:

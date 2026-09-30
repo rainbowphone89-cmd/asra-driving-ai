@@ -1,6 +1,6 @@
 # ASRA V1 — MASTER DEVELOPMENT PLAN
 
-Version: 1.5
+Version: 1.6
 Status: OFFICIAL DEVELOPMENT BASELINE
 Local Source of Truth: D:\ASRA
 Platforms: Android + iOS
@@ -87,20 +87,29 @@ ASRA has two cooperating behavior layers:
 A conversational correction must never directly rewrite or bypass the Action Schema safety boundary.
 
 ## RUNTIME MODELS
-Default V1 text/reasoning runtime baseline:
+**PLANNED V1 text/reasoning runtime baseline — DOCUMENTED ONLY / NOT ACTIVE.** The user-directed v1.6 policy does not change the current ASRA product runtime, model API code/config, availability or activation status.
 
-1. **LOCAL/CODE** — deterministic validation, arithmetic, schemas, safety gates, transformations, state machines and other operations that do not require foundation-model judgment.
-2. **GPT-6 Luna** (`gpt-6-luna`) — default low-cost/high-volume cloud model for simple intent/parameter extraction, short classification, routine conversational routing and other focused repeatable tasks.
-3. **GPT-6 Sol** (`gpt-6-sol`) — primary cloud reasoning model for multi-condition place/navigation reasoning, difficult tool selection, current-information/news/web-backed answers and complex explanations.
-4. **GPT-6 Astra** (`gpt-6-astra`) — escalation for the hardest reasoning/planning/research cases when Sol is insufficient or policy explicitly requires Astra.
+1. **LOCAL/CODE** — deterministic validation, arithmetic, schemas, safety gates, transformations and state machines.
+2. **GPT-6 Luna** (`gpt-6-luna`) — planned low-cost tier for focused intent/parameter extraction, classification and routine conversational routing.
+3. **GPT-6.1 Sol** (`gpt-6.1-sol`) — planned primary reasoning candidate for multi-condition place/navigation reasoning, difficult tool selection, current-information/news/web-backed answers and complex explanations, subject to the Phase 7 gate below.
+4. **GPT-6 Astra** (`gpt-6-astra`) — escalation for the hardest reasoning/planning/research cases or an explicitly justified policy requirement.
 
-Default router direction: **LOCAL/CODE → GPT-6 Luna → GPT-6 Sol → GPT-6 Astra**.
+Planned router direction: **LOCAL/CODE → GPT-6 Luna → GPT-6.1 Sol → GPT-6 Astra**.
 
-GPT-5.6 Luna/Terra/Sol are **legacy migration/fallback evaluation candidates only** after this policy revision; they are not default new-runtime routes. Any fallback or rollback must be justified by representative ASRA evaluation evidence for accuracy, latency, total cost, retry/escalation behavior, tool correctness and safety regressions. Do not invent a GPT-6 Terra tier: the current official GPT-6 family is Astra / Sol / Luna.
+GPT-6 Sol (`gpt-6-sol`) becomes a **legacy fallback / rollback evaluation candidate**; its historical uses remain valid. GPT-5.6 Luna/Terra/Sol retain their legacy candidate status. Every fallback still requires representative quality, safety, latency, cost and tool/action evidence. No additional runtime tier is introduced.
 
-Voice/realtime model selection is a separate Phase 3/6 concern. Choosing Luna/Sol/Astra for text/reasoning does not by itself select ASRA's realtime/TTS voice model.
+Voice/realtime model selection remains a separate Phase 3/6 concern; selecting a text/reasoning model does not choose realtime/TTS voice. Reverify API availability, endpoint/tool compatibility, pricing, limits and behavior before production enablement.
 
-Verify current API availability, pricing, rate limits and model behavior again before production enablement.
+## GPT-6.1 SOL RUNTIME MIGRATION GATE
+Phase 7 owns migration/evaluation and promotion. Current stage is **Stage 0: DOCUMENTED ONLY**. [Full decision, official evidence and migration contract](ASRA_GPT_6_1_SOL_DEVELOPMENT_AND_RUNTIME_MIGRATION_PLAN.md).
+
+Evaluate a fixed representative ASRA dataset covering Korean navigation, ambiguous/colloquial/slang inputs, place/address reasoning, waypoint/route changes, toilet/fuel and multi-condition scenarios, Action Schema generation, tool selection, web-backed current information, clarification, safety refusal, malformed/incomplete inputs and retry/escalation. Measure action/schema/tool correctness, dangerous wrong-action regressions, destination/parameter accuracy, clarification, latency p50/p95, tokens/cache use, cost per interaction/session/active driver day/month, retry/Astra escalation/fallback rates and error/hallucination taxonomy.
+
+Progression: documented-only → offline evaluation without navigation effects → optional shadow/non-action validation without duplicate real effects → staged primary candidate → production primary only after Phase 7 approval → maintained rollback readiness. Rollback capability must already be proven before production promotion. Compare GPT-6.1 Sol with available GPT-6 Sol and difficult-case Astra references; a reference is not an automatic default.
+
+Promotion requires **NO MATERIAL SAFETY REGRESSION**, no validation bypass, acceptable exact tool/action behavior and documented quality/cost/latency tradeoffs. Establish numeric acceptance thresholds from baseline data; none is invented here. Reject/roll back unsafe action/tool/schema regressions, materially worse malformed calls, unstable retries, unacceptable driving latency, unjustified budget overrun, significant telemetry regressions or unstable required availability/limits. Rollback always preserves Action Schema validation.
+
+Evaluate/use Responses API for future GPT-6.1 Sol tool calling; compatibility and rollout must be explicitly approved within Phase 7. This does not silently switch any existing production API. Evaluate prompt caching for stable system/contracts without promising a hit rate or saving. Dated official facts and activation-time reverification are in the linked plan.
 
 
 ## LEARNING & DATA FLYWHEEL — PRODUCT ASSET
@@ -192,7 +201,7 @@ Learning may change what ASRA proposes or how it interprets language, but it may
 Learned behavior still passes the same structured validation/safety/tool-execution boundary.
 
 ## COST TELEMETRY
-Track request/session/platform/model/tokens/voice/search/map usage/latency/success/retry/cost.
+Track request/session/platform/model/tokens/voice/search/map usage/latency/success/retry/cost, including uncached input, cached input, output, cache hit ratio, reasoning effort, fallback and Astra escalation; account for applicable cache-write/tool charges separately.
 Calculate cost per navigation session and active driver/day/month.
 
 ## DEVELOPMENT ENVIRONMENT
