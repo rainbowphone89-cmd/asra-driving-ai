@@ -1568,6 +1568,8 @@ class OriginalRootLaunchCustodyTest {
         set(f.a, "acceptedProducerSlot", scope)
         set(f.a, "originalRootCustodySlot", owner)
         set(owner, "retired", false)
+        set(owner, "retirementExternalAttempted", false)
+        set(owner, "retirementExternalFinished", false)
         set(owner, "finalVisiting", true)
         set(owner, "composeEndpoint", endpoint)
         set(owner, "cleanupDisposition", field(owner, "cleanupDisposition").type.enumConstants

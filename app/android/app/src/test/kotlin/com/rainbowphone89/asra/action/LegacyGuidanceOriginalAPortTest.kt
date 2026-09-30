@@ -114,7 +114,9 @@ class LegacyGuidanceOriginalAPortTest {
             claim = launched.value
             bound = (prepared.bindClaim(claim) as LegacyGuidancePreparedEvidence.ClaimBindResult.Bound).binding
             assertTrue(owner.bindPendingTrip(claim.launchGeneration, trip))
-            pair = construct("OriginalPair", prepared.rawCaptureKey, root, claim,
+            val attachment = construct("CustodyAttachmentRecord", WeakReference(a), WeakReference(owner),
+                WeakReference(w), process, h, holder, lineage, viewIdentity, token)
+            pair = construct("OriginalPair", attachment, prepared.rawCaptureKey, root, claim,
                 LegacyGuidanceOwnership.Mode.INIT, WeakReference(w), WeakReference(trip))
             scope = construct("AcceptedLaunchScope", pair)
             set(scope, "active", true)

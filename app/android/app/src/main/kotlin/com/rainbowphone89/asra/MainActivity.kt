@@ -5304,8 +5304,6 @@ class MainActivity : AppCompatActivity(),
                                   key: LegacyGuidancePreparedEvidence.RawCaptureKey): Boolean {
             if (!isOnOriginalLane() || original.originalPairSlot !== pair || key !== pair.key ||
                 original.endpointPublicationSlot != null) return false
-            val owner = original.originalRootCustodySlot ?: return false
-            if (!owner.ownsRetirementPair(pair) || !owner.ownsRetirementBinding(endpoint.weakIngress.binding)) return false
             val scope = original.acceptedProducerSlot
             if (scope == null || scope.pair !== pair || !scope.active || !scope.composing ||
                 pair.view.get() !== original.naviView || pair.trip.get() == null ||
