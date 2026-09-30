@@ -74,6 +74,9 @@ import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
 import com.rainbowphone89.asra.action.LegacyHostGeneration
 import com.rainbowphone89.asra.action.LegacySdkLineageHolder
 import com.rainbowphone89.asra.action.LegacyViewAttachmentIdentity
+import com.rainbowphone89.asra.action.LegacyActivityHostCustody
+import com.rainbowphone89.asra.action.LegacySdkInitPresentationCustody
+import com.rainbowphone89.asra.action.LegacyViewMutationExclusion
 import com.rainbowphone89.asra.action.LegacyTerminalSettlementAdapter
 import com.rainbowphone89.asra.action.ActiveGuidanceConfigurationObservation
 import com.rainbowphone89.asra.action.ActiveGuidanceObservationState
@@ -211,14 +214,28 @@ class MainActivity : AppCompatActivity(),
     private class PendingCustodyAttachment(
         val activity: WeakReference<MainActivity>,
         val observation: WeakReference<ActiveGuidanceObservationState>,
-        val view: WeakReference<KNNaviView>,
+        val custody: LegacyActivityHostCustody,
+        val presentation: LegacySdkInitPresentationCustody,
+        val presentationAttempt: LegacySdkInitPresentationCustody.Attempt,
+        val guard: LegacyViewMutationExclusion,
+        val permit: LegacyViewMutationExclusion.Permit,
         val process: LegacyHostGeneration.ProcessOwner,
         val generation: LegacyHostGeneration,
         val holder: LegacySdkLineageHolder,
         val lineage: LegacySdkLineageHolder.Lineage,
         val identity: LegacyViewAttachmentIdentity,
         val attempt: LegacyViewAttachmentIdentity.Attempt,
-    )
+    ) {
+        // Null means never bound. A cleared WeakReference still consumes the one bind.
+        var view: WeakReference<KNNaviView>? = null
+            private set
+
+        fun bindOnce(raw: KNNaviView): Boolean {
+            if (view != null) return false
+            view = WeakReference(raw)
+            return true
+        }
+    }
 
     private class CustodyAttachmentRecord(
         val activity: WeakReference<MainActivity>,
@@ -235,73 +252,128 @@ class MainActivity : AppCompatActivity(),
     private fun onCustodyLane(): Boolean =
         Looper.getMainLooper() != null && Looper.myLooper() === Looper.getMainLooper()
 
-    /** Called only by a future trusted physical-attachment owner; currently no caller. */
+    /** Starts before construction. The trusted original-A caller owns R/G through outer finally. */
     private fun beginDormantCustodyAttachment(
-        view: KNNaviView, process: LegacyHostGeneration.ProcessOwner,
-        generation: LegacyHostGeneration, holder: LegacySdkLineageHolder,
+        custody: LegacyActivityHostCustody,
+        presentation: LegacySdkInitPresentationCustody,
+        presentationAttempt: LegacySdkInitPresentationCustody.Attempt,
+        guard: LegacyViewMutationExclusion, permit: LegacyViewMutationExclusion.Permit,
         lineage: LegacySdkLineageHolder.Lineage, identity: LegacyViewAttachmentIdentity,
     ): Boolean {
+        val observation = activeGuidanceObservation
         if (!onCustodyLane() || pendingCustodyAttachment != null ||
-            !holder.matchesCurrent(lineage)) return false
-        val begun = identity.beginAttachment(generation, lineage)
+            !presentation.matches(presentationAttempt, custody, this, observation) ||
+            !guard.owns(permit) || !custody.context.lineageHolder.matchesCurrent(lineage) ||
+            !custodyHostCurrent(custody, observation)) return false
+        val context = custody.context
+        val begun = identity.beginAttachment(custody.generation, lineage)
             as? LegacyViewAttachmentIdentity.BeginResult.Begun ?: return false
         pendingCustodyAttachment = PendingCustodyAttachment(
-            WeakReference(this), WeakReference(activeGuidanceObservation), WeakReference(view),
-            process, generation, holder, lineage, identity, begun.attempt)
+            WeakReference(this), WeakReference(observation), custody, presentation,
+            presentationAttempt, guard, permit, context.hostOwner, custody.generation,
+            context.lineageHolder, lineage, identity, begun.attempt)
         custodyAttachmentRecord = null
         return true
     }
 
-    /**
-     * Exact attachment snapshot. The parent getter is deliberately outside this function so
-     * callers can check this same transaction before and after each external seam.
-     */
-    private fun attachmentFresh(
-        pending: PendingCustodyAttachment, observation: ActiveGuidanceObservationState,
-        view: KNNaviView, canvas: FrameLayout,
-        token: LegacyViewAttachmentIdentity.Token? = null,
+    /** No external seam or O acquisition separates the inherited-O gate from H entry. */
+    private fun custodyHostCurrent(
+        custody: LegacyActivityHostCustody, observation: ActiveGuidanceObservationState,
     ): Boolean {
-        if (pendingCustodyAttachment !== pending || pending.activity.get() !== this ||
-            pending.observation.get() !== observation || pending.view.get() !== view ||
-            activeGuidanceObservation !== observation || naviView !== view ||
-            !::canvasHost.isInitialized || canvasHost !== canvas ||
-            !pending.holder.matchesCurrent(pending.lineage)) return false
-        val identityCurrent = if (token == null)
-            pending.identity.matchesPending(pending.attempt, pending.generation, pending.lineage)
-        else pending.identity.matchesCurrent(token, pending.generation, pending.lineage)
-        if (!identityCurrent || Thread.holdsLock(observation)) return false
-        // No external seam follows the inherited-O check before this read-only H entry.
-        return pending.process.effectAtDelivery(
-            pending.generation, null, null, this, observation) == LegacyHostGeneration.Effect.CURRENT
+        if (Thread.holdsLock(observation)) return false
+        return custody.context.hostOwner.effectAtDelivery(
+            custody.generation, null, null, this, observation) == LegacyHostGeneration.Effect.CURRENT
     }
 
-    /** The future adapter must physically install and publish that SAME view before this call. */
+    /** Constructor-stage snapshot; there is deliberately no raw field or parent requirement. */
+    private fun pendingCustodyAttachmentFresh(
+        pending: PendingCustodyAttachment, custody: LegacyActivityHostCustody,
+    ): Boolean {
+        val observation = pending.observation.get() ?: return false
+        if (pendingCustodyAttachment !== pending || pending.activity.get() !== this ||
+            activeGuidanceObservation !== observation || pending.custody !== custody ||
+            pending.process !== custody.context.hostOwner || pending.generation !== custody.generation ||
+            pending.holder !== custody.context.lineageHolder || custodyAttachmentRecord != null ||
+            !onCustodyLane() ||
+            !pending.presentation.matches(pending.presentationAttempt, custody, this, observation) ||
+            !pending.guard.owns(pending.permit) || !pending.holder.matchesCurrent(pending.lineage) ||
+            !pending.identity.matchesPending(pending.attempt, pending.generation, pending.lineage))
+            return false
+        return custodyHostCurrent(custody, observation)
+    }
+
+    private fun bindDormantCustodyAttachmentView(
+        pending: PendingCustodyAttachment, view: KNNaviView,
+    ): Boolean {
+        if (pending.view != null || !pendingCustodyAttachmentFresh(pending, pending.custody)) return false
+        return pending.bindOnce(view)
+    }
+
+    /** Brackets future physical seams without treating naviView as prepublication authority. */
+    private fun attachmentFresh(
+        pending: PendingCustodyAttachment, custody: LegacyActivityHostCustody,
+        view: KNNaviView, canvas: FrameLayout,
+    ): Boolean = pending.view?.get() === view && ::canvasHost.isInitialized &&
+        canvasHost === canvas && pendingCustodyAttachmentFresh(pending, custody)
+
+    /** Long-lived attachment checks no longer depend on the completed presentation interval/G. */
+    private fun publishedCustodyAttachmentFresh(
+        custody: LegacyActivityHostCustody, view: KNNaviView, canvas: FrameLayout,
+    ): Boolean {
+        val record = custodyAttachmentRecord ?: return false
+        val observation = record.observation.get() ?: return false
+        if (record.activity.get() !== this || activeGuidanceObservation !== observation ||
+            record.view.get() !== view || naviView !== view || pendingCustodyAttachment != null ||
+            !::canvasHost.isInitialized || canvasHost !== canvas || !onCustodyLane() ||
+            record.process !== custody.context.hostOwner || record.generation !== custody.generation ||
+            record.holder !== custody.context.lineageHolder ||
+            !record.holder.matchesCurrent(record.lineage) ||
+            !record.identity.matchesCurrent(record.token, record.generation, record.lineage)) return false
+        return custodyHostCurrent(custody, observation)
+    }
+
+    /** Exact logical rollback only; caller retains all physical cleanup and R/G responsibilities. */
+    private fun cleanupDormantCustodyAttachment(
+        pending: PendingCustodyAttachment, token: LegacyViewAttachmentIdentity.Token?,
+        assignedView: KNNaviView?,
+    ) {
+        try {
+            if (token != null) pending.identity.retireExact(token)
+            else if (pending.identity.matchesPending(pending.attempt, pending.generation, pending.lineage))
+                pending.identity.abort(pending.attempt)
+        } finally {
+            if (pendingCustodyAttachment === pending) {
+                if (assignedView != null && naviView === assignedView && custodyAttachmentRecord == null)
+                    naviView = null
+                pendingCustodyAttachment = null
+            }
+        }
+    }
+
+    /** Caller has installed the bound local view; one parent proof precedes contiguous publication. */
     private fun finishDormantCustodyAttachment(): Boolean {
         if (!onCustodyLane()) return false
         val pending = pendingCustodyAttachment ?: return false
         var returnedToken: LegacyViewAttachmentIdentity.Token? = null
+        var assignedView: KNNaviView? = null
         var published = false
         try {
-            val observation = pending.observation.get() ?: return false
-            val view = pending.view.get() ?: return false
+            val view = pending.view?.get() ?: return false
             if (!::canvasHost.isInitialized) return false
             val canvas = canvasHost
-            if (!attachmentFresh(pending, observation, view, canvas)) return false
+            if (!attachmentFresh(pending, pending.custody, view, canvas)) return false
             if (view.parent !== canvas) return false
-            if (!attachmentFresh(pending, observation, view, canvas)) return false
+            if (!attachmentFresh(pending, pending.custody, view, canvas)) return false
 
+            // No Android getter, callback, log, post or yield from field assignment to record publish.
+            assignedView = view
+            naviView = view
             val committed = pending.identity.commitAttached(pending.attempt)
                 as? LegacyViewAttachmentIdentity.CommitResult.Attached ?: return false
             returnedToken = committed.token
             val record = CustodyAttachmentRecord(
-                pending.activity, pending.observation, pending.view, pending.process,
+                pending.activity, pending.observation, requireNotNull(pending.view), pending.process,
                 pending.generation, pending.holder, pending.lineage, pending.identity, committed.token)
-            if (!attachmentFresh(pending, observation, view, canvas, committed.token)) return false
-            if (view.parent !== canvas) return false
-            if (!attachmentFresh(pending, observation, view, canvas, committed.token)) return false
-
-            // Main-lane publication transfers exact token ownership to this record.
-            if (pendingCustodyAttachment !== pending) return false
             pendingCustodyAttachment = null
             custodyAttachmentRecord = record
             published = true
@@ -310,16 +382,7 @@ class MainActivity : AppCompatActivity(),
             if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
             return false
         } finally {
-            try {
-                if (!published) {
-                    val exact = returnedToken
-                    if (exact != null) pending.identity.retireExact(exact)
-                    else pending.identity.abort(pending.attempt)
-                }
-            } finally {
-                if (!published && pendingCustodyAttachment === pending)
-                    pendingCustodyAttachment = null
-            }
+            if (!published) cleanupDormantCustodyAttachment(pending, returnedToken, assignedView)
         }
     }
 

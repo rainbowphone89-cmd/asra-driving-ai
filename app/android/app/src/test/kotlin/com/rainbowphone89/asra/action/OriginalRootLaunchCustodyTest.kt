@@ -198,9 +198,15 @@ class OriginalRootLaunchCustodyTest {
         val o = ActiveGuidanceObservationState("D214")
         val w = mock(KNNaviView::class.java)
         val canvas = mock(FrameLayout::class.java)
-        val process = LegacyHostGeneration.ProcessOwner()
-        val h = process.attach(a, o)
-        val holder = LegacySdkLineageHolder()
+        val context = LegacyGuidanceProcessContext.isolatedForTest()
+        val custody = LegacyActivityHostCustody.attachOriginal(context, a, o)
+        val process = context.hostOwner
+        val h = custody.generation
+        val holder = context.lineageHolder
+        val presentation = LegacySdkInitPresentationCustody.bindOriginal(custody, a, o)
+        val guard = LegacyViewMutationExclusion()
+        var r = presentation.begin()!!
+        var g = guard.tryAcquire()!!
         val l = requireNotNull(holder.completeSuccess(requireNotNull(holder.admitInit())))
         val v = LegacyViewAttachmentIdentity()
         val c = LegacyGuidanceOwnership.isolatedCleanTestRealm()
@@ -219,8 +225,12 @@ class OriginalRootLaunchCustodyTest {
                 value("LINK"), value("DEST"), ActiveGuidanceTargetExtensionState.SDK_NULL)
             inputs = make("CustodyLaunchInputs", goal, emptyList<ActiveGuidancePoiObservation>(),
                 ActiveGuidanceRequestedRouteOptions("R", 0))
-            assertTrue(call(a, "beginDormantCustodyAttachment", w, process, h, holder, l, v) as Boolean)
+            assertTrue(call(a, "beginDormantCustodyAttachment", custody, presentation, r, guard, g, l, v) as Boolean)
+            val pending = requireNotNull(get(a, "pendingCustodyAttachment"))
+            assertTrue(call(a, "bindDormantCustodyAttachmentView", pending, w) as Boolean)
             assertTrue(call(a, "finishDormantCustodyAttachment") as Boolean)
+            assertTrue(presentation.retireExact(r))
+            assertTrue(guard.releaseExact(g))
         }
         fun create(): Any = createWithGuidanceAccess(guidanceProxy)
         fun createViaOuterFactory(): Any {
@@ -329,7 +339,7 @@ class OriginalRootLaunchCustodyTest {
     @Test fun newTokenForSameViewCannotReviveOldOwner() {
         val d = FakeDriver().apply { factoryAuto = false }
         val f = Fixture(d); f.create(); f.start()
-        assertTrue(call(f.a, "beginDormantCustodyAttachment", f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        beginReplacement(f)
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
         d.deliverFactory()
         assertEquals(0, f.accepted())
@@ -444,8 +454,7 @@ class OriginalRootLaunchCustodyTest {
         val f = Fixture(d); val old = f.create(); f.start()
         val oldRecord = requireNotNull(get(f.a, "custodyAttachmentRecord"))
         val oldToken = get(oldRecord, "token") as LegacyViewAttachmentIdentity.Token
-        assertTrue(call(f.a, "beginDormantCustodyAttachment",
-            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        beginReplacement(f)
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
         assertEquals(LegacyViewAttachmentIdentity.RetireResult.REFUSED, f.v.retireExact(oldToken))
         val next = call(f.a, "createDormantOriginalRootCustody",
@@ -541,8 +550,7 @@ class OriginalRootLaunchCustodyTest {
         val f = Fixture(FakeDriver().apply { factoryAuto = false }); val old = f.create()
         synchronized(f.o) { call(old, "retire") }
         assertNotNull(f.debt())
-        assertTrue(call(f.a, "beginDormantCustodyAttachment",
-            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        beginReplacement(f)
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
         val successorToken = get(requireNotNull(get(f.a, "custodyAttachmentRecord")), "token")
             as LegacyViewAttachmentIdentity.Token
@@ -694,8 +702,7 @@ class OriginalRootLaunchCustodyTest {
         synchronized(f.o) { d.deliverFactory() }
         assertTrue(f.retired())
         assertNotNull(f.debt())
-        assertTrue(call(f.a, "beginDormantCustodyAttachment",
-            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        beginReplacement(f)
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
         val successorToken = get(requireNotNull(get(f.a, "custodyAttachmentRecord")), "token")
             as LegacyViewAttachmentIdentity.Token
@@ -718,9 +725,16 @@ class OriginalRootLaunchCustodyTest {
     }
 
     private fun beginReplacement(f: Fixture): Any {
+        // Test-owned outer delivery ends before the later independent interval.
+        if (f.guard.owns(f.g)) assertTrue(f.guard.releaseExact(f.g))
+        f.presentation.retireExact(f.r)
+        f.r = f.presentation.begin()!!
+        f.g = f.guard.tryAcquire()!!
         assertTrue(call(f.a, "beginDormantCustodyAttachment",
-            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
-        return requireNotNull(get(f.a, "pendingCustodyAttachment"))
+            f.custody, f.presentation, f.r, f.guard, f.g, f.l, f.v) as Boolean)
+        val pending = requireNotNull(get(f.a, "pendingCustodyAttachment"))
+        assertTrue(call(f.a, "bindDormantCustodyAttachmentView", pending, f.w) as Boolean)
+        return pending
     }
 
     @Test fun firstParentThrowAbortsExactAttemptAndAllowsNextAttachment() {
@@ -738,22 +752,21 @@ class OriginalRootLaunchCustodyTest {
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
     }
 
-    @Test fun secondParentThrowRetiresReturnedExactToken() {
+    @Test fun removedSecondParentSeamCannotThrowAfterCommit() {
         val f = Fixture(); beginReplacement(f)
         var reads = 0
         Mockito.`when`(f.w.parent).thenAnswer {
-            if (++reads == 2) throw IllegalStateException("second parent")
+            if (++reads == 2) throw IllegalStateException("forbidden postcommit parent")
+            assertNull(f.v.currentToken())
             f.canvas
         }
-        assertFalse(call(f.a, "finishDormantCustodyAttachment") as Boolean)
-        assertEquals(2, reads)
-        assertNull(f.v.currentToken())
-        assertNull(get(f.a, "pendingCustodyAttachment"))
-        assertNull(get(f.a, "custodyAttachmentRecord"))
-        Mockito.reset(f.w)
-        Mockito.`when`(f.w.parent).thenReturn(f.canvas)
-        beginReplacement(f)
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        assertEquals(1, reads)
+        assertNotNull(f.v.currentToken())
+        assertNull(get(f.a, "pendingCustodyAttachment"))
+        assertNotNull(get(f.a, "custodyAttachmentRecord"))
+        assertTrue(f.guard.owns(f.g))
+        assertTrue(f.presentation.matches(f.r, f.custody, f.a, f.o))
     }
 
     @Test fun weakViewAndObservationLossAbortOnlyTheirPendingAttempt() {
@@ -802,18 +815,20 @@ class OriginalRootLaunchCustodyTest {
         }
     }
 
-    @Test fun hostLossAtSecondParentRetiresReturnedToken() {
+    @Test fun removedSecondParentSeamCannotIntroducePostcommitHostLoss() {
         val f = Fixture(); beginReplacement(f)
         var reads = 0
         Mockito.`when`(f.w.parent).thenAnswer {
             if (++reads == 2) f.process.markInactive(f.h) { }
             f.canvas
         }
-        assertFalse(call(f.a, "finishDormantCustodyAttachment") as Boolean)
-        assertEquals(2, reads)
-        assertNull(f.v.currentToken())
+        assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        assertEquals(1, reads)
+        assertNotNull(f.v.currentToken())
         assertNull(get(f.a, "pendingCustodyAttachment"))
-        assertNull(get(f.a, "custodyAttachmentRecord"))
+        assertNotNull(get(f.a, "custodyAttachmentRecord"))
+        assertEquals(LegacyHostGeneration.Effect.CURRENT,
+            f.process.effectAtDelivery(f.h, null, null, f.a, f.o))
     }
 
     @Test fun inheritedOriginalMonitorDeniesAttachmentAndAbortsAttempt() {
@@ -831,44 +846,35 @@ class OriginalRootLaunchCustodyTest {
     @Test fun staleFirstParentCleanupPreservesNewPendingAttempt() {
         val f = Fixture(); val old = beginReplacement(f)
         val oldAttempt = get(old, "attempt") as LegacyViewAttachmentIdentity.Attempt
-        var successor: Any? = null
-        Mockito.`when`(f.w.parent).thenAnswer {
-            assertEquals(LegacyViewAttachmentIdentity.AbortResult.ABORTED, f.v.abort(oldAttempt))
-            set(f.a, "pendingCustodyAttachment", null)
-            successor = beginReplacement(f)
-            f.canvas
-        }
+        Mockito.`when`(f.w.parent).thenThrow(IllegalStateException("old parent failure"))
         assertFalse(call(f.a, "finishDormantCustodyAttachment") as Boolean)
-        val next = requireNotNull(successor)
+        assertFalse(f.v.matchesPending(oldAttempt, f.h, f.l))
+        Mockito.reset(f.w)
+        Mockito.`when`(f.w.parent).thenReturn(f.canvas)
+        val next = beginReplacement(f)
+        call(f.a, "cleanupDormantCustodyAttachment", old, null, f.w)
         assertSame(next, get(f.a, "pendingCustodyAttachment"))
         assertTrue(f.v.matchesPending(
             get(next, "attempt") as LegacyViewAttachmentIdentity.Attempt, f.h, f.l))
         assertNull(get(f.a, "custodyAttachmentRecord"))
+        assertSame(f.w, get(f.a, "naviView"))
     }
 
-    @Test fun staleSecondParentCleanupPreservesNewTokenAndRecord() {
-        val f = Fixture(); beginReplacement(f)
-        var reads = 0
-        var successor: Any? = null
-        Mockito.`when`(f.w.parent).thenAnswer {
-            if (++reads == 2) {
-                set(f.a, "pendingCustodyAttachment", null)
-                beginReplacement(f)
-                assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
-                successor = get(f.a, "custodyAttachmentRecord")
-            }
-            f.canvas
-        }
-        assertFalse(call(f.a, "finishDormantCustodyAttachment") as Boolean)
-        assertEquals(4, reads)
-        val next = requireNotNull(successor)
+    @Test fun staleReturnedTokenCleanupPreservesNewTokenAndRecord() {
+        val f = Fixture(); val old = beginReplacement(f)
+        assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        val oldToken = requireNotNull(f.v.currentToken())
+        beginReplacement(f)
+        assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
+        val next = requireNotNull(get(f.a, "custodyAttachmentRecord"))
+        val token = get(next, "token") as LegacyViewAttachmentIdentity.Token
+        call(f.a, "cleanupDormantCustodyAttachment", old, oldToken, f.w)
         assertSame(next, get(f.a, "custodyAttachmentRecord"))
         assertNull(get(f.a, "pendingCustodyAttachment"))
-        val token = get(next, "token") as LegacyViewAttachmentIdentity.Token
+        assertSame(f.w, get(f.a, "naviView"))
         assertSame(token, f.v.currentToken())
         assertTrue(f.v.matchesCurrent(token, f.h, f.l))
     }
-
 
     @Test fun exactAttemptConsumedDuringHostSnapshotReachesCommitRefusal() {
         val f = Fixture(); val pending = beginReplacement(f)
@@ -1001,8 +1007,7 @@ class OriginalRootLaunchCustodyTest {
         synchronized(f.o) { call(old, "retire") }
         assertEquals("AWAITING_RESULT", f.drain())
         assertEquals(true, call(old, "offerReturnedHostClaim", exact))
-        assertTrue(call(f.a, "beginDormantCustodyAttachment",
-            f.w, f.process, f.h, f.holder, f.l, f.v) as Boolean)
+        beginReplacement(f)
         assertTrue(call(f.a, "finishDormantCustodyAttachment") as Boolean)
         val successorToken = get(requireNotNull(get(f.a, "custodyAttachmentRecord")), "token")
             as LegacyViewAttachmentIdentity.Token
