@@ -1,5 +1,18 @@
 # ASRA TEST STATUS
 
+## D301 vendor clarification draft only — 2026-10-01
+- Starting main: 3cc397da85493be26851ce0ac15b7c50c31df2d2; exact D300 parent→start docs4 gate PASS.
+- Result: **DRAFT COMPLETE / DRAFT ONLY — NOT SENT; VENDOR CLARIFICATION REQUIRED**. D300 verdict D — AUTHORITATIVE CONTRACT STILL UNAVAILABLE preserved.
+- Korean concise and English technical drafts are equivalent alternatives for one same-original-A already-resumed-before-first-init-success scenario; exact dependency1.12.8-hotfix02 explicit.
+- Eight primary questions per language cover all nine mandatory semantics: foreground, active, order/count, auto catch-up/manual replay, duplicates, view/map order, pre-callback pause/stop/destroy and exact-version applicability.
+- Vendor-facing texts omit internal architecture/repository/reverse-engineering/secrets and propose no preferred sequence; no recipient/account/channel or browser submission preparation.
+- Response record: nine rows NOT RECEIVED; future interpretation matrix created, no row selected; no vendor contract or cadence inferred.
+- D266 byte-equivalent unchanged and separately DEFERRED BY USER / NOT SENT; its secondary-process topic is not merged or reactivated.
+- D299 safety/D298 logical contracts and prior closures preserved; Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; Fuel OFF, planning_dispatch=false, C UNKNOWN_BASELINE; real-call/production activation NO.
+- Source/test/config/policy/workflow changes0; tests/build/CI/SDK/vendor/device/emulator/AWS/provider/secret reads0; new public search/artifact acquisition/rehash/analysis0; vendor contact NO.
+- NEXT EXACT TASK: D302 — USER REVIEW / EXPLICIT AUTHORIZATION FOR D301 KAKAO MOBILITY LATE-FIRST-INIT LIFECYCLE CLARIFICATION SEND ONLY; NOT STARTED; explicit user send authorization required; NO SEND; STOP.
+- Draft: [D301 same-original-A late-first-init clarification](PHASE_5_G6_D301_PINNED_KNSDK_UI_1_12_8_HOTFIX02_SAME_ORIGINAL_A_LATE_FIRST_INIT_LIFECYCLE_CATCH_UP_VENDOR_CLARIFICATION_DRAFT_NO_SEND.md).
+
 ## D300 authoritative evidence acquisition — 2026-10-01
 - Starting main: 9274605a23d43efbbc51726b283f26ef2619c956; exact D299 parent→start docs4 gate PASS.
 - Verdict: **D — AUTHORITATIVE CONTRACT STILL UNAVAILABLE**; same-original-A late-first-init foreground/active/count/order/view/map cadence remains NOT ESTABLISHED; production activation NO.
