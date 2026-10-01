@@ -1,5 +1,19 @@
 # ASRA CURRENT HANDOFF
 
+## D300 authoritative evidence acquisition — 2026-10-01
+- Starting main: 9274605a23d43efbbc51726b283f26ef2619c956; exact D299 parent→start docs4 gate PASS.
+- Verdict: **D — AUTHORITATIVE CONTRACT STILL UNAVAILABLE**; same-original-A late-first-init foreground/active/count/order/view/map cadence remains NOT ESTABLISHED; production activation NO.
+- Exact AAR cache freshly verified: 31,732,161 bytes, SHA-256 685b39530506e18a26679dc0263ea3b31682179906ea3ede8bb6968b26ea457f; classes.jar SHA-256 c3392ca5b7d0c5bdec284818c43f612fa5d70e95fe590429fb49fffbd916e2e6; four required class hashes MATCH.
+- Official reference family v1.12.8-hotfix02 verified; generic lifecycle roles and initialize-before-use do not establish target replay. Older official tutorial/sample1.9.4 is context only; exact Android sample/source/Javadoc not acquired.
+- Canonical Maven directory/POM/module/sources/Javadoc requests failed at proxy transport before HTTP response; existence UNKNOWN, not proven absent.
+- Exact static evidence: init registers x1/a; pause→resume callback updates map listeners; no direct named lifecycle replay in decoded init/completion/callback paths; transitive/external/async equivalent catch-up UNKNOWN.
+- Foreground has w-gated downstream suppression; active invokes sound resume with repeated state-dependent effects. IMPLEMENTATION-ONLY EVIDENCE; no duplicate-safe replay policy inferred.
+- D299 safety and D298 logical contracts frozen; D293 terminal ownership/new independently eligible post-delivery r unchanged; closed-core API change NO; healthy map/L preserved.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; prior closures/global blockers unchanged; Fuel OFF, planning_dispatch=false, C UNKNOWN_BASELINE, real-call authorization NO.
+- Vendor contact NO; D266 DEFERRED BY USER / NOT SENT; SDK/device/vendor execution0, test/build/CI/AWS/provider/secret reads0; source/test/config/policy/workflow changes0.
+- NEXT EXACT TASK: D301 — EXACT PINNED KNSDK_UI 1.12.8-HOTFIX02 SAME-ORIGINAL-A LATE-FIRST-INIT LIFECYCLE CATCH-UP VENDOR CLARIFICATION DRAFT ONLY — NO SEND; successor NOT STARTED; STOP.
+- Audit: [D300 exact pinned lifecycle catch-up acquisition](PHASE_5_G6_D300_PINNED_KNSDK_UI_1_12_8_HOTFIX02_SAME_ORIGINAL_A_LATE_FIRST_INIT_FOREGROUND_ACTIVE_MAP_CATCH_UP_CADENCE_AUTHORITATIVE_EVIDENCE_ACQUISITION.md).
+
 ## D299 authoritative physical lifecycle custody / late-init boundary — 2026-10-01
 - Starting main: 70248016d4e1d7d2c5fecfaba9bd8e2aa4d46042; exact D298 parent→start docs4 gate PASS.
 - Verdict: **D — EVIDENCE INSUFFICIENT**; authoritative pinned1.12.8-hotfix02 late-first-init foreground/active/map catch-up cadence is not established; implementation NOT selected.
