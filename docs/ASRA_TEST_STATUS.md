@@ -1,5 +1,25 @@
 # ASRA TEST STATUS
 
+## D307 latest closeout — dormant provenance/lease implementation PASS bounded (2026-10-01)
+
+- Starting main: df60f2254c63dd3b12b4a355a95628a3e784133c; implementation: e8ead532819f2ae14d49d190012daaebe1f5c381 (sole parent=start).
+- Pure Android/SDK-free owner: exact PRISTINE → LEASED → SPENT; exact pre-spend release only; SPENT absorbing; no reset/persistence/Activity graph.
+- One private process-static lazy owner; exact per-A owner/lease/bundle/D304-scope wrapper and slot; authenticated dormant issuance/retrieval/spend/permanent-loss release.
+- Spend/release revoke retained scope and clear only exact own slot; stale A cannot affect successor B; B allowed only after exact pre-spend A release.
+- Holder NONE/history never derives pristine. Scope survives genuine lifecycle/delay while unspent; no provenance callback hook or owner-lock external edge.
+- Implementation delta only new owner + private MainActivity additions + new focused tests; entire prior MainActivity recoverable byte-for-byte.
+- 37 source @Test declarations mapped in provenance; existing tests unchanged. No standalone/per-class executed-count claim.
+- Existing CI run36815321103 attempt1/job110219009754 exact implementation head SUCCESS: full unfiltered Android unit, main/test Kotlin compile, debug assemble; backend479/479.
+- Artifact ASRA-debug-v0.5.21 ID11140898834 uploaded, 48,933,980 bytes. No corrective commit/rerun; no real SDK/device/vendor execution.
+- Live issuance/spend/release/lifecycle bootstrap/P.ensure caller0; raw init/lifecycle/canvas/writers remain unchanged and unmigrated.
+- KNApplication/X/L/P/S/F/H/R/V/G, D304/D293/D296, existing tests/config/policy/workflow unchanged; strict TextView residue remains a downstream blocker.
+- D304 CLOSED bounded after D305; D306 A/D303 A-only authoritative. Independent D308 audit not started; production activation NO.
+- D301 DRAFT ONLY / NOT SENT (response NOT RECEIVED; matrix NO ROW SELECTED); D266 separately DEFERRED BY USER / NOT SENT; both unchanged.
+- Vendor cadence UNKNOWN; synthetic replay UNAPPROVED; vendor contact0; Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE.
+- Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; NEW BLOCKED; writer/G6-ACTIVE/G6-EXEC OPEN; real-call NO; active reinit NOT AUTHORIZED.
+- Full preserved states, test mapping, lock/retention/canonical-placement limitations and CI evidence: [D307 provenance](PHASE_5_G6_D307_DORMANT_SOURCE_OWNED_NO_VENDOR_ENTRY_PROCESS_PROVENANCE_EXACT_ORIGINAL_A_LEASE_REVOCATION_IMPLEMENTATION_PROVENANCE.md).
+- Exactly one NEXT EXACT TASK: **D308 — GPT-6.1 Sol / High — POST-D307 DORMANT SOURCE-OWNED NO-VENDOR-ENTRY PROCESS PROVENANCE + EXACT ORIGINAL-A LEASE / REVOCATION — INDEPENDENT IMPLEMENTATION / TEST / CI AUDIT ONLY.** STOP after D307; no live migration authorization.
+
 ## D306 source-owned bootstrap provenance / revocation design — 2026-10-01
 - **A — IMPLEMENTATION READY bounded; production activation NO.** Starting main 4d46910b5a38cd1de43c95444bca10257b936d5e; exact D305 parent→start ahead1/behind0/commit1/docs4 +309/+15/+15/+15, deletion0 gate PASS.
 - Selected Model B: one separate process-owned PRISTINE/LEASED(exact token)/SPENT negative domain, one exact original-A lease + actual D304 revocable scope. No SDK-ready/current-L/history ledger or closed X/L/F/H/R/V/G edit.
