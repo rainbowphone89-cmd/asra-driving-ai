@@ -1,5 +1,20 @@
 # ASRA CURRENT HANDOFF
 
+## D305 independent D304 audit — 2026-10-01
+- **A — PASS bounded; concrete source/test defect NO; regression weakening NO; D304 CLOSED bounded after D305. Production activation NO.** Starting current main bac57b1327acc7e28c004035c0150c3311da8efb; D304 start 4b8168cf6dbe2beaef2496228c07b1af02db3f1e, implementation 5ccd3088f15366d61514d219a44c3502d7449729; both exact ancestry/delta gates PASS.
+- Actual 416-line private block removal restores prior MainActivity blob cac5de5b8f50677a743da2a354fabad6345715a0; source1 +416/test1 +713 only; D293/D296/closed cores/live lifecycle/existing tests/config/policy/workflow byte-equivalent.
+- Negative-only per-A exact turn; authenticated slot/weak A/O/lane/no-O/F-X entry; invalid ASRA mutation0; own terminal/abandon preserve successor. Captured L once, destroy read0; no latest adoption.
+- Explicit exact revocable no-entry scope required beyond NONE/null; confirmed failure indistinguishable by holder alone. Production issuer/construction0; source-owned provenance/revocation integration OPEN; PENDING/UNCERTAIN refuse.
+- Private inactive-H target and strict absence independently checked; healthy attachment-only allowed; root/pair/producer/endpoint veto-only; parent/count/child/getter/effect postchecks; pending/debt/residue refuse and retain owners.
+- Actual start/resume/pause/stop/destroy ordering, R-before-F, temporary V retention/destroy V loss, G operations0, truthful synchronous bridge ownership and all-success exact F completion PASS bounded. Ordinary fresh teardown failure can continue; reentry denies old next work.
+- All40 actual test bodies independently mapped with stimulus/assertion/limit; 39 behavioral/direct-core +1 structural; source-only subbranches/gaps explicit. No per-class executed count or fake vendor proof claimed.
+- Fresh existing CI run36804009507/job110184282607/attempt1/head5ccd3088f15366d61514d219a44c3502d7449729 SUCCESS; backend479/479/0, unfiltered unit, main/test compile, assemble/upload SUCCESS. Artifact1 ID11135819990 ASRA-debug-v0.5.21 48,930,755 bytes, exact digest, expired=false at audit.
+- Product caller0/native effect port0/production bootstrap issuer0; synthetic/init-notifier/recreate/new Activity/live integration0. Real vendor/framework/device/global multi-Activity/unmediated-writer safety not established; no-entry production placement remains OPEN.
+- D303 A-only/D302 NO SEND authoritative; D301 unchanged DRAFT ONLY/NOT SENT, D266 separate unchanged DEFERRED BY USER/NOT SENT; D300 cadence UNKNOWN/synthetic UNAPPROVED; v1.6 ACTIVE/runtime DOCUMENTED ONLY; Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/NEW BLOCKED; writer/G6 gates OPEN/real-call NO.
+- D305 docs4 only [skip ci]; historical bodies preserved; source/test/config/policy/workflow delta0; new test/build/CI/vendor/device/AWS/provider/secret/contact/research/AAR execution0.
+- **NEXT EXACT TASK: D306 — GPT-6.1 Sol / High — POST-D305 SOURCE-OWNED NoVendorEntryBootstrap PROVENANCE / REVOCATION PLACEMENT — DESIGN / EVIDENCE AUDIT ONLY.** D306 NOT STARTED; STOP.
+- Audit: [D305 independent source, all40 body mappings and exact CI evidence](PHASE_5_G6_D305_POST_D304_DORMANT_ORIGINAL_A_GENUINE_LIFECYCLE_PHYSICAL_SDK_MAP_FORWARDING_NEGATIVE_TURN_SUPPRESSION_INDEPENDENT_IMPLEMENTATION_TEST_CI_AUDIT.md).
+
 ## D304 dormant genuine lifecycle forwarding — 2026-10-01
 - **IMPLEMENTATION / UNIT / MAIN+TEST COMPILE / DEBUG BUILD / EXISTING CI PASS bounded; production activation NO.** Starting main 4b8168cf6dbe2beaef2496228c07b1af02db3f1e; implementation 5ccd3088f15366d61514d219a44c3502d7449729; source/test2 only +416/+713, deletions0.
 - Private per-A opaque negative turn; accepted start/resume/pause/stop/destroy supersede predecessor; exact own terminal clear and stale abandonment preserve R2. Invalid original/lane/O entry mutates custody0.
