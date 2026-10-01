@@ -1,5 +1,20 @@
 # ASRA TEST STATUS
 
+## D303 vendor-independent fallback audit — 2026-10-01
+- **A — VENDOR-INDEPENDENT FALLBACK DESIGN READY bounded; selected policy A-only; production activation NO.** Starting main d1e1cb983553f850982810fc014b27a6ad5b6f73; exact D302 docs4 +102/+13/+13/+13 start gate PASS.
+- Preserve exact committed canonical process L; no synthetic foreground/active replay, immediate success-driven view/D293/raw-map readiness or forced recreation. Wait for a genuine future resume with L current at entry; real pause/start/resume forward only their actual event.
+- Indefinite map delay is explicit if no qualifying future event; no immediate-map/final-V1 UX promise. Current map-dependent searches remain gated; independent location/basic voice require their own eligibility.
+- Fresh all49 Kotlin/three XML inventory: Manifest MainActivity only; NavigationActivity/recreate/startActivity0; custom saved-state/ViewModel0; Activity owns substantial voice/fuel/search/navigation/pending-work state.
+- B arbitrary recreation unsafe with current restoration; B2 conditionally designable but needs first-success once/empty-state request custody and adds more than A; C needs new class/Manifest/view/delegate/back-stack migration; D synthetic replay UNAPPROVED.
+- D281 canonical Current(exact L) means vendor initialize0 even after Activity Boolean resets. Process survives ordinary Activity replacement only conditionally; new process loses old L; no saved ready flag or active reinit.
+- Genuine resume: original negative turn/R loss/F prepare → super → exact-L SDK forwarding + proved map absence/retained target → own bridge end → exact F completion/H CURRENT; separate fresh D293 r then independently eligible postcommit map r. D293/D296/closed APIs unchanged.
+- D299 genuine-event physical SDK/map forwarding + inactive retained target + negative suppression + bridge balance subset implementation-ready YES bounded; unresolved synthetic late-first-init catch-up excluded from selected policy/successor; live integration NO.
+- D302 NO SEND authoritative; D301 unchanged DRAFT COMPLETE / DRAFT ONLY — NOT SENT, response NOT RECEIVED, matrix NO ROW SELECTED; D300 verdict D/vendor cadence UNKNOWN; D266 unchanged separate DEFERRED BY USER / NOT SENT.
+- D299/D298 safety and prior closures preserved; v1.6 ACTIVE/runtime GPT-6.1 DOCUMENTED ONLY/NOT ACTIVE; Fuel OFF, planning_dispatch=false, C UNKNOWN_BASELINE, NEW BLOCKED; writer/G6-ACTIVE/G6-EXEC OPEN; real-call/activation NO.
+- Source/test/config/policy/workflow changes0; new tests/build/CI/SDK/vendor/device/AWS/provider/secret execution0; vendor contact0. Read-only official developer.android.com evidence only; no Kakao search/AAR work.
+- **NEXT EXACT TASK: D304 — GPT-6.1 Sol / Medium — DORMANT ORIGINAL-A GENUINE-LIFECYCLE PHYSICAL SDK/MAP FORWARDING + NEGATIVE TURN SUPPRESSION — IMPLEMENTATION / DETERMINISTIC TESTS ONLY.** Product caller0, live wiring/recreate/synthetic/init-notifier0, D293/D296/closed-core modification0; D304 NOT STARTED; STOP.
+- Audit: [D303 selected policy, candidate/state/timeline/dependency matrices and Q1–Q40](PHASE_5_G6_D303_SAME_ORIGINAL_A_LATE_FIRST_INIT_VENDOR_INDEPENDENT_NO_SYNTHETIC_CATCH_UP_GENUINE_ANDROID_LIFECYCLE_REENTRY_FALLBACK_DESIGN_EVIDENCE_AUDIT.md).
+
 ## D302 user review decision — NO SEND / deferred — 2026-10-01
 - Starting main: 20cbb49e0588ba21846db06f35cb0246de7b5588; exact remote main matched before changes.
 - User reviewed D301 and explicitly chose NO SEND; D301 SEND AUTHORIZATION NO; vendor contact DEFERRED BY USER.
