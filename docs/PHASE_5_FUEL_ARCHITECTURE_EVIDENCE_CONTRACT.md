@@ -1,5 +1,28 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D310 atomic original-A live migration dependency / placement audit — 2026-10-01
+
+- **B — SMALLER DORMANT PREREQUISITE REQUIRED. Group1 boundary frozen; actual native D304/framework and Android canonical init adapters absent/unverified. No live cutover or activation.**
+- Starting main `849f65eaf6c33ee767d7b5aa446fde96e21c8e1d`; preceding D309 ahead1/behind0/commit1/docs4 +223/+22/+22/+22/deletion0/[skip ci]/sole parent verified.
+- D309 Policy A authoritative; D307 CLOSED bounded after D308; D304 CLOSED bounded after D305; D306 A/D303 A-only remain authoritative.
+- Fresh all53 main files match starting tree; MainActivity blob `4ad861799e73c7ccc0dcc47994a8d4c9a6358f6c`; raw init triggers3/vendor expression1; raw map resume2/pause1; raw placeholder calls7; canvas families4/effect sites8.
+- sdkInitialized exactly24: Group1 authority retirements7 at2805/2819/2837/2851/3668/3706/3749; other17 stay false/display (B15/C2),14 have later Group3 feature obligations. False branches include local UI/voice state, not mutation0.
+- Group1 later atomic unit: adjacent post-super X/bundle/conditional lease, empty panel-status shell, one D304 native lifecycle plus after-return release, all3 init routes/fresh resume-tail unified, spend/ensure/open/port settlement and raw lifecycle/vendor/Boolean-success/attach/placeholder reachability retirement.
+- Group2 preserves17 false/display remnants under fresh-process/no-active-guidance bounds; Group3 defers D293, postcommit/readiness/feature consumers and optional result UI; Group4 requires native lifecycle + Android init adapters and independent audits before cutover.
+- Bundle failure: framework-only exactly once/no alternate/raw fallback. Lease refusal: current-L path distinct from SPENT/pending/no-L/foreign-busy/invalid original; no holder-NONE bootstrap reconstruction.
+- Full unspent scope keeps fixed canvas childCount0 and exact logical absence across genuine events/delays. All7 raw placeholder edges retire together; D296 CLOSED/dormant/caller0; private dead methods allowed only with reachability proof.
+- Legal super shape: private owning MainActivity event dispatcher contains actual super.onX; per-invocation port calls owner member once, no nested-object super, duplicate/fake receipt or durable port field.
+- Native port mappings/real bridge entered-failed balance/getter identity/resource cleanup remain implementation/audit evidence. D304 port/core change not required.
+- First init trigger: onResume tail AFTER full D304 helper/terminal return; ACTIVATED schedules evaluation only. Evaluator independently rechecks original/main/no-O/H/permission/key/args; no lifecycle permit passed.
+- R.begin request before final spend/ensure; separate display r if used. Exact evaluator finally retires r on refusal/Current/Blocked and after Admitted invocation transport, including WAITING with no Activity delivery channel.
+- Spend success→next prebuilt P.ensure; open returns→fixed refs/trivial port-only closure→vendor expression. No R/H/O/UI/getter/log/post/prep gap. Try contains vendor expression only; recordReturned/recordThrown outside presentation catch.
+- Completion closure captures CompletionPort only; Group1 has no async OR inline Activity success/error delivery, O success notification0, Boolean true write0, attach0. Current vendor0/no O replay; process L survives A death.
+- D293 later Group3 requires real exact-L resume at entry/full return/new r; SDK request r never reused. Postcommit presenter absent; D304 fake RESUME cannot substitute. Immediate map-resume necessity not proved; no Group1 map-ready claim.
+- Destroy release only after D304 fully returns, not destroyCleanup/bridge/H clear/before super/turn-null alone. B after success uses own exact-L lifecycle/no reinit; B pending/no-L may refuse activation. Failure/no-future-event liveness limits preserved.
+- New cutover requires genuinely cold process with all routes migrated; APK install/recreation/hot enable alone not evidence. No runtime raw rollback/reset. Status priority presentation-only; truthful panel required, no new status core.
+- Source/test/config/policy/workflow delta0; unit/build/CI/APK/device/vendor/AWS-provider-secret/contact/research0. Preserved Development v1.6 ACTIVE/runtime DOCUMENTED ONLY; Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/once-no-reuse NOT ENFORCED; NEW BLOCKED; writer/G6-ACTIVE/G6-EXEC OPEN; real-call NO/activation NO/reinit NOT AUTHORIZED; D301 NOT SENT/D266 separate deferred/cadence UNKNOWN/synthetic UNAPPROVED.
+- Exactly one NEXT EXACT TASK: **D311 — GPT-6.1 Sol / Medium — DORMANT ORIGINAL-A NATIVE GENUINE-LIFECYCLE EFFECT ADAPTER / EXACT OWNER FRAMEWORK-SUPER SEAM — IMPLEMENTATION / DETERMINISTIC TESTS ONLY.** Scope D310§6/§15; product caller0/no live init/attach/cutover/core semantic change; later independent audit required. NOT STARTED; STOP.
+
 ## D309 navigation canvas / bootstrap status ownership audit — 2026-10-01
 
 - **A — CANVAS / STATUS CONTRACT READY bounded. POLICY A — NAVIGATION-CANVAS EXCLUSIVE; all status/error text in existing non-canvas panel UI. Design only; production activation NO.**
