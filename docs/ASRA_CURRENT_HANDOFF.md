@@ -1,5 +1,27 @@
 # ASRA CURRENT HANDOFF
 
+## D309 navigation canvas / bootstrap status ownership audit — 2026-10-01
+
+- **A — CANVAS / STATUS CONTRACT READY bounded. POLICY A — NAVIGATION-CANVAS EXCLUSIVE; all status/error text in existing non-canvas panel UI. Design only; production activation NO.**
+- Starting main `408532aebf077f340bc4f6cf04d000c7fb74a17b`; preceding D308 ahead1/behind0/commit1/docs4 +285/+22/+22/+22, deletion0, [skip ci], sole parent and tree verified.
+- D307 CLOSED bounded after D308; D304 CLOSED bounded after D305; D306 A and D303 A-only remain authoritative.
+- Fresh current MainActivity blob `4ad861799e73c7ccc0dcc47994a8d4c9a6358f6c`; all53 main files match starting tree; four canvas writer families/eight sites, two raw/live and two dormant.
+- Current initial canvas child is TextView from shell2885; root.addView(canvasHost) and canvas background are not canvas-child writers.
+- Seven placeholder calls reconfirmed. All seven semantic facts exist in statusView/locationView; no unique canvas-only fact. Generic location/TTS writes can overwrite panel text; future rightful bootstrap status priority is required, not current persistence evidence.
+- Entire valid unspent lease interval after canvas creation: fixed canvas childCount0 plus exact raw/record/t/pending/barrier/root/pair/producer/endpoint absence; every no-SDK resume still re-proves all D304 checks.
+- Permission/key delays preserve the same unspent scope across repeated genuine resumes; no placeholder child, per-resume lease mint, spend-on-denial or H activation shortcut.
+- A selected; A2 unnecessary larger overlay; B extra post-spend writer/debt without missing information benefit; C unnecessary exact pre-resume writer transaction; D/E rejected by strict physical absence.
+- Future shell: returned super→canonical X→once exact F/R/V/G bundle→adjacent D307 lease/scope→remaining setup→root/empty canvas→root mount→panel/status/location→panel mount→return→setContentView.
+- First canonical navigation-child writer: D293 under exact L/H/F/R/r/V/same G after required genuine lifecycle eligibility; one canonical writer family. No synthetic late-first-init attach/replay.
+- D295 reconciled: mediation required if a canvas writer remains; retiring placeholder reachability is not bypassing G. D296 CLOSED/dormant preserved, canonical caller0; D293/D304/D307 and closed cores require no change for this policy.
+- Navigation G does not authorize non-canvas text. Exact original/main/no-O and synchronous rightful interval apply; delayed result status needs exact R/r/H/L-or-failure-result/supersession/post-seam freshness. Status/location are presentation, never readiness/provenance authority.
+- No UI in spend→ensure or open→vendor gaps. Auth/attach errors stay outside canvas, preserve exact L/healthy map, do not restore bootstrap or claim cleanup; immediate async notifier is not promised.
+- Current raw placeholder, raw attach, all three raw init triggers, Boolean lifecycle and callbacks remain reachable/unchanged; writer mediation, G6-ACTIVE and G6-EXEC OPEN.
+- D301 DRAFT ONLY / NOT SENT; response NOT RECEIVED / NO ROW SELECTED; D300 cadence UNKNOWN / synthetic replay UNAPPROVED; D266 separate DEFERRED BY USER / NOT SENT; no contact.
+- Development v1.6 ACTIVE; runtime DOCUMENTED ONLY / NOT ACTIVE; D299 safety/D298 logical frozen; INIT D252 READY bounded; D267/D269/D270 PASS bounded; NEW BLOCKED; D264/D265 unresolved; Fuel OFF; planning_dispatch=false; C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; real-call NO; active reinit NOT AUTHORIZED.
+- Source/test/config/policy/workflow delta0; unit/build/CI/APK/device/vendor/AWS-provider-secret/contact/research0. Source-level design only; no rendered/device/vendor/live-safety or liveness evidence. Full seven-call, candidate, 23-row timeline, writer matrix and Q1–Q50 in D309 audit.
+- Exactly one NEXT EXACT TASK: **D310 — GPT-6.1 Sol / High — ATOMIC ORIGINAL-A LIVE MIGRATION BOUNDARY: POST-SUPER BUNDLE/LEASE + EMPTY NAVIGATION CANVAS + GENUINE LIFECYCLE ADAPTER + RAW FIRST-INIT RETIREMENT — DEPENDENCY / PLACEMENT DESIGN AUDIT ONLY.** No partial live issuer before all three init routes exclusively migrate; no new pointless helper. Successor NOT STARTED; STOP.
+
 ## D308 independent D307 audit — 2026-10-01
 
 - **A — PASS bounded; concrete source/test defect NO; regression weakening NO; D307 CLOSED bounded after D308. Production activation NO.**
