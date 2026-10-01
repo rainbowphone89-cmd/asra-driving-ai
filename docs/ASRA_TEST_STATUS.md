@@ -1,5 +1,27 @@
 # ASRA TEST STATUS
 
+## D314 — independent D313 canonical SDK-init transport audit — 2026-10-01
+
+- **A — PASS bounded. Concrete production defect NO; material test obligation weakening NO; regression weakening NO. D313 CLOSED bounded after D314. Production activation NO.**
+- Starting current main b7635c985f4454d03245e3f4b8b96d753e3562fa. Exact a7a5b867→33feeeee→1a5bdd9a→b7635c98 single-parent/tree chain and every expected delta independently verified.
+- Final implementation source1 MainActivity +177/-0, NEW focused test1 +610/-0. Removing additions restores prior Main blob exactly; removing two SDK28 fixture lines restores entire initial test, all40 bodies unchanged.
+- Actual args/native preparation/original-main-no-O/H CURRENT/R-r/provenance pristine-SPENT/stale wrapper/exact spend→one ensure independently verified. Current/Blocked vendor0, no replay/restore/retry.
+- Admitted final PRE_ENTRY gate→close/open once. Normal exclusive close returns CLOSED; private CLOSED_NO_ENTRY is diagnostic-only, not holder-NONE/accepted-close/retry authority. Refused/custody-interference limits explicitly recorded.
+- Open→fixed Invocation/CompletionPort extraction→trivial port-only callback→native expression; no H/O/R/permission/UI/query/post gap. Actual literal mapping compiles; vendor-only lexical try and outside-catch recordReturned verified.
+- Actual S handles inline/async/duplicate/contradiction/throw schedules process-only. A-loss/B independent Current and exact r finally/successor protection verified. Fault tests retain PENDING or committed L as applicable, not fabricated cleanup.
+- All40 actual bodies independently read/mapped; all75 dispositions and Q1–Q50 recorded in [D314 audit](PHASE_5_G6_D314_POST_D313_DORMANT_ORIGINAL_A_ANDROID_CANONICAL_SDK_INIT_ADMISSION_INVOCATION_PROCESS_ONLY_COMPLETION_TRANSPORT_ADAPTER_INDEPENDENT_IMPLEMENTATION_TEST_CI_AUDIT.md).
+- Fresh53-file main inventory product caller0. Activity/O success/Boolean write/D293/attach/canvas/placeholder/active-reinit effects0 from D313; raw live3 triggers/lifecycle/Boolean-success/UI/attach/seven placeholders remain unchanged.
+- Existing initial run36853169124/job110339342782/attempt1/head33feeeee FAILURE retained: backend479/0failed, main/test compile PASS, Android1311/40failed, assemble/upload skipped/artifact0. Failure cause inference bounded; no missing method invented.
+- Correction +2 only Config import/class SDK28. Shared permission fixture runtime changed; min26/compile-target36 and every assertion/core/dependency/workflow/existing test unchanged. No full device SDK matrix claim.
+- Existing final run36853712247/job110341105314/attempt1/exact head1a5bdd9ad27add7a9c5641ad8251779af81f3a2d SUCCESS: backend479/479/0; unfiltered Android unit/main+test compile/assemble/upload PASS. No final per-class count; no rerun.
+- Artifact11157740448/ASRA-debug-v0.5.21/48,942,432bytes/sha256:666c53eba691b82a4510dad96bd1bc7d5a07fb3d65e5b3c555654e8df16ff565; expires2026-10-08T11:14:25Z/nonexpired at retrieval. Metadata only.
+- D314 documentation only: source/test/config/policy/workflow edits0; new tests/build/CI rerun/APK download/device/vendor/AWS/provider/secret/contact0. D313 provenance and protected D312/D311/D310/D309/D308/D307/D304/D301/D266 unchanged.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE. D311 CLOSED after D312; D310 atomic/D309 Policy A; D307/D304 closures; D306 A/D303 A-only/D302 NO SEND authoritative.
+- D300 verdict D/cadence UNKNOWN/synthetic UNAPPROVED; D301 DRAFT ONLY / NOT SENT/NOT RECEIVED/NO ROW SELECTED; D266 separate DEFERRED BY USER / NOT SENT. Frozen D299/D298 and D296/D293/D290/D287 bounded closures/INIT D252/D267/D269/D270 preserved.
+- NEW BLOCKED; D264 STILL UNRESOLVED/D265 UNRESOLVED; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; writer/G6-ACTIVE/G6-EXEC OPEN; real-call NO; production activation NO; active reinit NOT AUTHORIZED.
+- **NEXT EXACT TASK: D315 — GPT-6.1 Sol / High — POST-D314 ATOMIC GROUP1 LIVE CUTOVER READINESS / D311 + D313 ACTUAL ADAPTER COMPOSITION / FINAL DEPENDENCY RECONCILIATION — DESIGN / EVIDENCE AUDIT ONLY. NOT STARTED.**
+- D315 reconciles actual D311+D313 composition with frozen D310 atomic post-super/empty-shell/lifecycle/raw-init retirement/onResume-tail/destroy-release/Group2-3/cold-process/test-rollback boundaries; design/evidence only, no live cutover.
+
 ## D313 — dormant Android canonical SDK-init adapter — PASS bounded (2026-10-01)
 
 - Starting main: a7a5b867509f573c64d3e39cd9288e75eedaea1d. Implementation33feeeee7aa694c626ef581848b2779e98e77f05; focused test runtime correction1a5bdd9ad27add7a9c5641ad8251779af81f3a2d. Source1 +177/-0; NEW test1 +610/-0, 40 source bodies; existing tests/cores/config/Gradle/workflow unchanged.
