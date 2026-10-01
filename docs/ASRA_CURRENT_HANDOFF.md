@@ -1,5 +1,28 @@
 # ASRA CURRENT HANDOFF
 
+## D315 — post-D314 atomic Group1 live cutover readiness — 2026-10-01
+
+**A — ATOMIC GROUP1 LIVE CUTOVER IMPLEMENTATION READY bounded.**
+Starting main: 6fbbe72c0cdc42c35aa9a5ca335c3d55f76438d1; exact D314 docs4 gate verified.
+D311 CLOSED bounded after D312; D313 CLOSED bounded after D314; no new dormant/core prerequisite.
+Actual final adapters compose with D296/D307/D304 and D309 Policy A; closed audits not restarted.
+Current raw init3/lifecycle4/placeholder7/attach1 remain live; Boolean24 occurrences unchanged in D315.
+Freeze post-super X→once bundle→immediate conditional lease, then ordinary setup; onCreate init0.
+Freeze empty navigation canvas throughout unspent interval; sibling panel status only.
+Freeze five D304/D311 event routes and exclusive framework-only null-bundle fallback.
+Guarded owner resource extraction/complement preserves STOP/DESTROY attempts without duplicate super.
+RESUME ACTIVATED after full return schedules a brand-new independently gated D313 entry.
+Locate/permission migrate to the same entry; raw helper/attach/placeholder families DELETE (R1).
+Boolean true-write0 after future cutover; Group2 false consumers stay fail closed; D293/D296 caller0.
+DESTROY release only after full normal D304 return and fresh exact captured-wrapper predicates.
+Cold fully cutover process required for future live evidence; runtime raw rollback NO.
+D303 A-only; cadence UNKNOWN/synthetic replay UNAPPROVED; D301/D266 remain NOT SENT.
+D315 docs4 only [skip ci]; source/test/config/policy/workflow0; unit/build/CI/APK/device/vendor0.
+Development v1.6 ACTIVE; runtime DOCUMENTED ONLY / NOT ACTIVE; production activation NO.
+Evidence: [D315 design audit](PHASE_5_G6_D315_POST_D314_ATOMIC_GROUP1_LIVE_CUTOVER_READINESS_D311_D313_ACTUAL_ADAPTER_COMPOSITION_FINAL_DEPENDENCY_RECONCILIATION_DESIGN_EVIDENCE_AUDIT.md).
+**NEXT EXACT TASK: D316 — GPT-6.1 Sol / Medium — ATOMIC ORIGINAL-A GROUP1 LIVE CUTOVER: POST-SUPER BUNDLE/CONDITIONAL LEASE + POLICY-A EMPTY NAVIGATION CANVAS + D304/D311 GENUINE LIFECYCLE LIVE WIRING + D313 CANONICAL INIT TRIGGER MIGRATION + RAW LIFECYCLE / FIRST-INIT / BOOLEAN-SUCCESS / ATTACH / PLACEHOLDER REACHABILITY RETIREMENT — IMPLEMENTATION / DETERMINISTIC INTEGRATION TESTS ONLY.**
+D316 NOT STARTED; independent post-D316 audit required before any device/live gate.
+
 ## D314 — independent D313 canonical SDK-init transport audit — 2026-10-01
 
 - **A — PASS bounded. Concrete production defect NO; material test obligation weakening NO; regression weakening NO. D313 CLOSED bounded after D314. Production activation NO.**
