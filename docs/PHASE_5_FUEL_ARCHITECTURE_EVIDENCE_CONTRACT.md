@@ -1,5 +1,24 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D306 source-owned bootstrap provenance / revocation design — 2026-10-01
+- **A — IMPLEMENTATION READY bounded; production activation NO.** Starting main 4d46910b5a38cd1de43c95444bca10257b936d5e; exact D305 parent→start ahead1/behind0/commit1/docs4 +309/+15/+15/+15, deletion0 gate PASS.
+- Selected Model B: one separate process-owned PRISTINE/LEASED(exact token)/SPENT negative domain, one exact original-A lease + actual D304 revocable scope. No SDK-ready/current-L/history ledger or closed X/L/F/H/R/V/G edit.
+- Future stable private MainActivity process-static pure owner; no Activity/bundle/O/SDK/view/L/callback/registry retention, no KNApplication change required. One private per-A nullable lease/scope wrapper slot; no latest-A/token reconstruction.
+- Frozen successful super→canonical X→D296 once bundle→adjacent exact lease/scope before external setup/shell/first writer. No scope before bundle; refusal gives no bootstrap/raw init/H activation.
+- Same scope may survive genuine start/resume/pause/stop and permission/key delay while unspent. Full genuine no-SDK resume with strict map absence→F completion/H CURRENT→full return→independent fresh ordinary init entry.
+- Permission/key/prep/H/original failure before attempted ensure: spend0/admission0/vendor0. Final fresh gates→actual captured scope revoke/null own slot→exact lease spend→owner lock returns→immediately one P.ensure, no external gap.
+- After Admitted/open/vendor is too late. Current vendor0/no new success; Admitted conditional one open/expression; Blocked/PENDING/UNCERTAIN vendor0. closeNoEntry/failure/success/callback never restore SPENT; callback provenance mutation0.
+- Pre-spend rightful A permanent F/H loss and returned lifecycle terminal→fresh exact scope revoke/null own slot→exact release; only then B reissue if still pristine. Stale A cannot spend/release B; post-spend release no effect; unknown release fail-closed busy.
+- SPENT absorbs until actual process death; persistence/reset/retryBootstrap/clearSpent NO. Owner lock contains local identity work only, no nested H/O/L/P/S/R/V/G/Android/SDK/external edge.
+- Fresh52-file current-main inventory: three raw init helper calls onCreate2792/locate3749/permission3785→one vendor expression3685; Boolean false179/true3705 is not provenance. All raw bypasses still present, unchanged.
+- Before live issuer, all init routes must migrate atomically to the canonical revoking path; raw onCreate init retires and first init before H CURRENT NO. Product issuer/wiring0; current code is not certified live.
+- D304 empty-canvas-only absence preserved: current TextView placeholder is residue. Future canvas absence/all-writer gate remains OPEN; no placeholder exception/removal authorization. Post-spend no-L lifecycle loss/B can block H and retry liveness; no fabricated recovery.
+- D304 CLOSED after D305/D303 A-only/D302 NO SEND preserved; D301 unchanged DRAFT ONLY/NOT SENT, D266 separate unchanged DEFERRED BY USER/NOT SENT; D300 verdict D/cadence UNKNOWN/synthetic UNAPPROVED; all prior frozen closures/global blockers preserved.
+- v1.6 ACTIVE/runtime GPT-6.1 DOCUMENTED ONLY/NOT ACTIVE; Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/NEW BLOCKED; writer/G6-ACTIVE/G6-EXEC OPEN; once/no-reuse NOT ENFORCED; real-call/activation NO; active reinit NOT AUTHORIZED.
+- D306 docs4 only [skip ci], historical bodies preserved; source/test/config/policy/workflow delta0; new unit/build/CI/vendor/device/AWS/provider/secret/research/AAR/contact execution0.
+- **NEXT EXACT TASK: D307 — GPT-6.1 Sol / Medium — DORMANT SOURCE-OWNED NO-VENDOR-ENTRY PROCESS PROVENANCE + EXACT ORIGINAL-A LEASE / REVOCATION — IMPLEMENTATION / DETERMINISTIC TESTS ONLY.** One pure owner + smallest private lease/scope adapter; product caller0; live onCreate/raw migration/lifecycle/vendor/P.ensure product call/Application/closed-core edits0. D307 NOT STARTED; STOP.
+- Audit: [D306 exact provenance, entry/state/order matrices and Q1–Q50](PHASE_5_G6_D306_POST_D305_SOURCE_OWNED_NO_VENDOR_ENTRY_BOOTSTRAP_PROVENANCE_REVOCATION_PLACEMENT_DESIGN_EVIDENCE_AUDIT.md).
+
 ## D305 independent D304 audit — 2026-10-01
 - **A — PASS bounded; concrete source/test defect NO; regression weakening NO; D304 CLOSED bounded after D305. Production activation NO.** Starting current main bac57b1327acc7e28c004035c0150c3311da8efb; D304 start 4b8168cf6dbe2beaef2496228c07b1af02db3f1e, implementation 5ccd3088f15366d61514d219a44c3502d7449729; both exact ancestry/delta gates PASS.
 - Actual 416-line private block removal restores prior MainActivity blob cac5de5b8f50677a743da2a354fabad6345715a0; source1 +416/test1 +713 only; D293/D296/closed cores/live lifecycle/existing tests/config/policy/workflow byte-equivalent.
