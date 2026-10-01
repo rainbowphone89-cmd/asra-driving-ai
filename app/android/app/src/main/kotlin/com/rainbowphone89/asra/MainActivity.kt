@@ -78,6 +78,7 @@ import com.rainbowphone89.asra.action.LegacyViewAttachmentIdentity
 import com.rainbowphone89.asra.action.LegacyActivityHostCustody
 import com.rainbowphone89.asra.action.LegacyGuidanceProcessContext
 import com.rainbowphone89.asra.action.LegacySdkInitPresentationCustody
+import com.rainbowphone89.asra.action.LegacySdkInitMediationSupport
 import com.rainbowphone89.asra.action.LegacyViewMutationExclusion
 import com.rainbowphone89.asra.action.LegacyTerminalSettlementAdapter
 import com.rainbowphone89.asra.action.ActiveGuidanceConfigurationObservation
@@ -6185,6 +6186,182 @@ class MainActivity : AppCompatActivity(),
         statusView.text = "위치 확인 필요"
         locationView.text = message
         Log.w(TAG, "Location request did not complete")
+    }
+
+    /** D313 immutable prepared vendor values only; no host, request, authority or callback. */
+    private class DormantCanonicalSdkInitArguments(
+        val appKey: String, val clientVersion: String, val csId: String?,
+        val appUserId: String, val language: KNLanguageType,
+    )
+
+    private enum class DormantCanonicalSdkInitResult {
+        NOT_ACCEPTED, PRECHECK_REFUSED, PRESENTATION_REFUSED, PROVENANCE_REFUSED,
+        CURRENT, BLOCKED, CLOSED_NO_ENTRY, OPEN_REFUSED, VENDOR_THROWN, VENDOR_RETURNED,
+    }
+
+    /** Invocation-local external expression only; production has no pre-entry external work. */
+    private interface DormantCanonicalSdkInitTransport {
+        fun invoke(arguments: DormantCanonicalSdkInitArguments, completion: (KNError?) -> Unit)
+    }
+
+    private class NativeDormantCanonicalSdkInitTransport : DormantCanonicalSdkInitTransport {
+        override fun invoke(arguments: DormantCanonicalSdkInitArguments, completion: (KNError?) -> Unit) {
+            KNSDK.initializeWithAppKey(
+                aAppKey = arguments.appKey,
+                aClientVersion = arguments.clientVersion,
+                aCsId = arguments.csId,
+                aAppUserId = arguments.appUserId,
+                aLangType = arguments.language,
+                aCompletion = completion,
+            )
+        }
+    }
+
+    /** Explicit callback object retains only this process-only port, never its evaluator. */
+    private class DormantCanonicalSdkInitCompletion(
+        private val port: LegacySdkInitMediationSupport.CompletionPort,
+    ) : (KNError?) -> Unit {
+        override fun invoke(error: KNError?) {
+            if (error == null) port.success() else port.failure()
+        }
+    }
+
+    private fun createDormantCanonicalSdkInitCompletion(
+        port: LegacySdkInitMediationSupport.CompletionPort,
+    ): (KNError?) -> Unit = DormantCanonicalSdkInitCompletion(port)
+
+    /** Actual Android/config preparation; absent permission/key creates no request interval. */
+    private fun prepareDormantCanonicalSdkInitArguments(): DormantCanonicalSdkInitArguments? {
+        if (!hasFineLocationPermission()) return null
+        val key = BuildConfig.KAKAO_NATIVE_APP_KEY.trim()
+        if (key.isEmpty()) return null
+        return DormantCanonicalSdkInitArguments(key, BuildConfig.VERSION_NAME, null,
+            BuildConfig.KAKAO_USER_KEY, KNLanguageType.KNLanguageType_KOREAN)
+    }
+
+    private fun dormantCanonicalSdkInitOriginal(
+        context: LegacyGuidanceProcessContext, bundle: OriginalAViewOwnerBundle,
+        observation: ActiveGuidanceObservationState,
+    ): Boolean = genuineLifecycleOriginal(bundle) && bundle.context === context &&
+        bundle.custody.context === context && activeGuidanceObservation === observation
+
+    /** Actual main/no-inherited-O gate returns before the fresh host-only H check. */
+    private fun dormantCanonicalSdkInitHostCurrent(
+        context: LegacyGuidanceProcessContext, bundle: OriginalAViewOwnerBundle,
+        observation: ActiveGuidanceObservationState,
+    ): Boolean {
+        if (!dormantCanonicalSdkInitOriginal(context, bundle, observation) ||
+            Thread.holdsLock(observation)) return false
+        return context.hostOwner.effectAtDelivery(bundle.custody.generation, null, null,
+            this, observation) == LegacyHostGeneration.Effect.CURRENT
+    }
+
+    /**
+     * Prepared private invocation, product live caller0. Native caller fixes P to X.lineageHolder;
+     * deterministic fixtures supply the same actual support (optionally a real-method spy).
+     * Permission getters precede fresh local gates. No support/transport/arguments are retained.
+     */
+    private fun evaluateDormantOriginalACanonicalSdkInit(
+        context: LegacyGuidanceProcessContext,
+        owner: LegacySdkNoVendorEntryProvenance,
+        bundle: OriginalAViewOwnerBundle,
+        arguments: DormantCanonicalSdkInitArguments,
+        support: LegacySdkInitMediationSupport,
+        transport: DormantCanonicalSdkInitTransport,
+    ): DormantCanonicalSdkInitResult {
+        val observation = activeGuidanceObservation
+        if (!dormantCanonicalSdkInitOriginal(context, bundle, observation))
+            return DormantCanonicalSdkInitResult.NOT_ACCEPTED
+        if (!dormantCanonicalSdkInitHostCurrent(context, bundle, observation) ||
+            arguments.appKey.isBlank() || !hasFineLocationPermission() ||
+            !dormantCanonicalSdkInitHostCurrent(context, bundle, observation))
+            return DormantCanonicalSdkInitResult.PRECHECK_REFUSED
+        val presentation = bundle.presentation
+        val custody = bundle.custody
+        val r = presentation.begin() ?: return DormantCanonicalSdkInitResult.PRESENTATION_REFUSED
+        try {
+            fun requestFresh(): Boolean = arguments.appKey.isNotEmpty() &&
+                hasFineLocationPermission() &&
+                dormantCanonicalSdkInitHostCurrent(context, bundle, observation) &&
+                presentation.matches(r, custody, this, observation) &&
+                dormantCanonicalSdkInitHostCurrent(context, bundle, observation)
+
+            if (!requestFresh()) return DormantCanonicalSdkInitResult.PRESENTATION_REFUSED
+            val wrapper = originalANoVendorEntryBootstrapLeaseSlot
+            if (wrapper != null) {
+                if (!matchesDormantOriginalANoVendorEntryBootstrap(context, owner, bundle, wrapper))
+                    return DormantCanonicalSdkInitResult.PROVENANCE_REFUSED
+            } else if (!owner.isSpent()) return DormantCanonicalSdkInitResult.PROVENANCE_REFUSED
+
+            // All preparation/classification/R/permission/H work has returned before this segment.
+            if (!requestFresh()) return DormantCanonicalSdkInitResult.PRESENTATION_REFUSED
+            val decision = if (wrapper != null) {
+                if (!spendDormantOriginalANoVendorEntryBootstrap(context, owner, bundle, wrapper))
+                    return DormantCanonicalSdkInitResult.PROVENANCE_REFUSED
+                support.ensure() // NEXT operation after successful spend; no getter/core/effect gap.
+            } else {
+                support.ensure() // Absorbing SPENT, with the same fresh request/original/H gates.
+            }
+            return when (decision) {
+                is LegacySdkInitMediationSupport.EnsureResult.Current ->
+                    DormantCanonicalSdkInitResult.CURRENT
+                LegacySdkInitMediationSupport.EnsureResult.Blocked ->
+                    DormantCanonicalSdkInitResult.BLOCKED
+                is LegacySdkInitMediationSupport.EnsureResult.Admitted -> {
+                    val admission = decision.admission
+                    // No expression entered and no callback created/escaped while PRE_ENTRY.
+                    val mayOpen = try {
+                        requestFresh()
+                    } catch (failure: Throwable) {
+                        if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                        admission.closeNoEntry() // Ordinary final preparation failed before entry/escape.
+                        throw failure
+                    }
+                    if (!mayOpen) {
+                        admission.closeNoEntry()
+                        DormantCanonicalSdkInitResult.CLOSED_NO_ENTRY
+                    } else {
+                        val opened = admission.openInvocation()
+                        if (opened !is LegacySdkInitMediationSupport.OpenResult.Opened)
+                            DormantCanonicalSdkInitResult.OPEN_REFUSED
+                        else {
+                            val invocation = opened.invocation
+                            val completion = createDormantCanonicalSdkInitCompletion(invocation.completionPort)
+                            // This try classifies ONLY the trusted external expression/binding call.
+                            try {
+                                transport.invoke(arguments, completion)
+                            } catch (failure: Throwable) {
+                                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                                invocation.recordThrown()
+                                return DormantCanonicalSdkInitResult.VENDOR_THROWN
+                            }
+                            // Outside the vendor catch: local report failure is never vendor-thrown.
+                            invocation.recordReturned()
+                            DormantCanonicalSdkInitResult.VENDOR_RETURNED
+                        }
+                    }
+                }
+            }
+        } finally {
+            presentation.retireExact(r) // All accepted-r exits; stale cleanup preserves a successor.
+        }
+    }
+
+    /** Dormant Android entry only. No lifecycle/UI/raw trigger calls this preparation/evaluator. */
+    private fun initializeDormantOriginalACanonicalSdk(
+        context: LegacyGuidanceProcessContext, bundle: OriginalAViewOwnerBundle,
+    ): DormantCanonicalSdkInitResult {
+        val observation = activeGuidanceObservation
+        if (!dormantCanonicalSdkInitOriginal(context, bundle, observation))
+            return DormantCanonicalSdkInitResult.NOT_ACCEPTED
+        if (!dormantCanonicalSdkInitHostCurrent(context, bundle, observation))
+            return DormantCanonicalSdkInitResult.PRECHECK_REFUSED
+        val arguments = prepareDormantCanonicalSdkInitArguments()
+            ?: return DormantCanonicalSdkInitResult.PRECHECK_REFUSED
+        val support = LegacySdkInitMediationSupport(context.lineageHolder)
+        val transport = NativeDormantCanonicalSdkInitTransport()
+        val owner = noVendorEntryProcessProvenance
+        return evaluateDormantOriginalACanonicalSdkInit(context, owner, bundle, arguments, support, transport)
     }
 
     /** D307 dormant per-original-A composition. The process owner never retains this graph. */
