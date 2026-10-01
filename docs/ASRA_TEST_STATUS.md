@@ -1,5 +1,26 @@
 # ASRA TEST STATUS
 
+## D312 independent post-D311 native lifecycle / exact owner framework-super audit — 2026-10-01
+
+- **A — PASS bounded. Concrete production defect NO; material test obligation weakening NO; regression weakening NO. D311 CLOSED bounded after D312. Production activation NO.**
+- Starting current main 6fc653a7f9917b4e7a5ad04cda884c4f61a98f27; exact five-SHA single-parent/tree chain and all commit deltas independently verified.
+- D311 final implementation: MainActivity +131/-0; NEW focused test +461/-0. Removing the131-line addition reconstructs prior exact blob; existing source/tests/config/policy/workflow preserved.
+- Private exact-owner dispatcher contains all5 literal super mappings and compiles. Invocation-local port has exactly six fields; fixed-event/once latch consumes attempt before effect; no durable port/live caller.
+- Direct captured bridge/O entry increments depth first; normal/ordinary entered-failure/exhaustion own one end. Wrong/duplicate begin effect0; end latch prevents duplicate/retry. Fatal escape has no recovery promise.
+- Four native SDK mappings are exact source/compile evidence; adapter sdkInitialized/H/L reads0. D304 still owns authority, target freshness and activation.
+- Passed raw/canvas parent/count/index and pinned KNComponentMapView→KNMapView getters/effects preserve identity; getter once/no refetch/latest/cache.
+- Correction1 +19/-15 is valid bounded typed-getter/injected-nonnull-stage/source-compile isolation; actual map execution/renderer health not established. Correction2 +2/-0 pins only audio method to SDK28, assertions unchanged.
+- Both failed histories freshly read: run36835668336/unit1271/3failed and run36836281835/unit1271/2failed; backend/compile pass, assemble/upload skipped, artifact0; all attempt1.
+- Existing final run36836722378/job110285798135/attempt1/head8d4a4d677c27d8005014fbd7cc3f8820424c092b SUCCESS; backend479/479/0; main+test compile/unfiltered unit/assemble/upload pass.
+- Artifact11149966058/ASRA-debug-v0.5.21/48,936,704 bytes/digest+expiry exact/nonexpired; metadata only, download0.21 is source test declaration count, not per-body executed evidence.
+- All21 actual test bodies independently mapped; real D304/core/native-port composition, external effects only. Location/destroy partial setup and D307 release false until full D304 return covered bounded.
+- D304/D307/D293/D296/closed cores/live raw lifecycle/init/attach/seven placeholders/Boolean sites byte-preserved; product caller0; canonical init/cutover/postcommit presenter/readiness still missing.
+- D312 docs4-only [skip ci]; historical bodies preserved; source/test/config/policy/workflow delta0; new tests/build/CI rerun/APK/device/vendor/AWS/provider/secret/contact0.
+- D310/D309 authoritative; D307/D304 CLOSED bounded; D306 A/D303 A-only/D302 NO SEND; D301 DRAFT ONLY/NOT SENT; D300 verdict D/cadence UNKNOWN/synthetic UNAPPROVED; D266 separate DEFERRED BY USER/NOT SENT.
+- Development v1.6 ACTIVE/runtime DOCUMENTED ONLY; Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/once-no-reuse NOT ENFORCED; NEW BLOCKED/D264-D265 unresolved; writer/G6-ACTIVE/G6-EXEC OPEN; real-call NO/activation NO/reinit NOT AUTHORIZED.
+- Full independent60-obligation/Q1–Q50/21-body/CI evidence: [D312 audit](PHASE_5_G6_D312_POST_D311_DORMANT_ORIGINAL_A_NATIVE_GENUINE_LIFECYCLE_EFFECT_ADAPTER_EXACT_OWNER_FRAMEWORK_SUPER_SEAM_INDEPENDENT_IMPLEMENTATION_TEST_CI_AUDIT.md).
+- Exactly one NEXT EXACT TASK: **D313 — GPT-6.1 Sol / Medium — DORMANT ORIGINAL-A ANDROID CANONICAL SDK-INIT ADMISSION / INVOCATION / PROCESS-ONLY COMPLETION TRANSPORT ADAPTER — IMPLEMENTATION / DETERMINISTIC TESTS ONLY.** Dormant fixed-original/process-only; no live migration/tail caller/result delivery/attach/canvas/Boolean write/activation. NOT STARTED; STOP.
+
 ## D311 dormant native genuine-lifecycle adapter / owner super seam — 2026-10-01
 
 - **PASS bounded — unfiltered unit/main+test compile/debug assemble/CI+APK upload SUCCESS. Product caller0; production activation NO.**
