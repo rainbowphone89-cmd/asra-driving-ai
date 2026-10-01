@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.lang.ref.WeakReference
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Modifier
@@ -18,6 +19,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 /** Actual evaluator/cores. Core spies observe or inject exact boundary faults, never mirror reducers. */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
 class DormantCanonicalSdkInitAdapterTest {
     private fun type(n: String) = Class.forName("com.rainbowphone89.asra.MainActivity$" + n)
     private fun field(x: Any, n: String) = x.javaClass.getDeclaredField(n).apply { isAccessible = true }
