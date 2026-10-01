@@ -1,5 +1,23 @@
 # ASRA CURRENT HANDOFF
 
+## D313 — dormant Android canonical SDK-init adapter — PASS bounded (2026-10-01)
+
+- Starting main: a7a5b867509f573c64d3e39cd9288e75eedaea1d. Implementation33feeeee7aa694c626ef581848b2779e98e77f05; focused test runtime correction1a5bdd9ad27add7a9c5641ad8251779af81f3a2d. Source1 +177/-0; NEW test1 +610/-0, 40 source bodies; existing tests/cores/config/Gradle/workflow unchanged.
+- Private immutable5-value arguments; actual permission/trimmed key before R/spend; exact original/main/no-O/H CURRENT/R gates; source-owned pristine wrapper or independent SPENT; exact D307 spend→one ensure; Current/Blocked vendor0; Admitted fresh PRE_ENTRY close/open once.
+- Open→fixed invocation extraction→CompletionPort-only callback→literal native initialize expression. Lexical vendor-only try; recordThrown once on ordinary external throw; recordReturned once outside catch on normal return. Inline/async settlement process-only; exact r finally preserves successor.
+- Dormant product live caller0. Activity delivery/O success/Boolean write/D293 attach/canvas/placeholder/active reinit0. Existing raw live code and D304/D307/D311 bodies byte-preserved. Real SDK init/lifecycle/map/device execution0.
+- Initial CI run36853169124/job110339342782/head33feeeee: FAILURE, main/test compile PASS, unit1311/40 failed, assemble/upload skipped/artifacts0. Failed fixture history retained.
+- Correction only new test Config import + class-local SDK28 (+2/-0), all40 assertion bodies unchanged. No ignore/filter/old-test repair or regression weakening.
+- Final CI run36853712247/job110341105314/attempt1/head1a5bdd9ad27add7a9c5641ad8251779af81f3a2d SUCCESS: backend479/0failed, unfiltered Android unit, main/test compile, assembleDebug and artifact upload PASS. No final aggregate/per-class executed count invented; no rerun.
+- Artifact ASRA-debug-v0.5.21/11157740448, 48,942,432bytes, sha256:666c53eba691b82a4510dad96bd1bc7d5a07fb3d65e5b3c555654e8df16ff565; metadata only, APK execution0.
+- Full evidence and40-body mapping: [D313 provenance](PHASE_5_G6_D313_DORMANT_ORIGINAL_A_ANDROID_CANONICAL_SDK_INIT_ADMISSION_INVOCATION_PROCESS_ONLY_COMPLETION_TRANSPORT_ADAPTER_IMPLEMENTATION_PROVENANCE.md). Exact source/test readback and all other existing blobs verified unchanged.
+- D313 implementation/test/CI PASS bounded, not independently CLOSED. D311 CLOSED after D312; D310 atomic/D309 Policy A and D307/D304 closures authoritative; D306 A/D303 A-only/D302 NO SEND preserved.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; D300 verdict D/cadence UNKNOWN; synthetic replay UNAPPROVED; D299/D298 frozen; D296/D293/D290/D287 bounded closures and INIT D252/D267/D269/D270 bounded states preserved.
+- D301 DRAFT ONLY / NOT SENT, response NOT RECEIVED, matrix NO ROW SELECTED. D266 separate DEFERRED BY USER / NOT SENT; vendor contact0; D264 STILL UNRESOLVED/D265 UNRESOLVED.
+- NEW BLOCKED; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED; global writer mediation/G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; production activation NO; active reinit NOT AUTHORIZED.
+- **NEXT EXACT TASK: D314 — GPT-6.1 Sol / High — POST-D313 DORMANT ORIGINAL-A ANDROID CANONICAL SDK-INIT ADMISSION / INVOCATION / PROCESS-ONLY COMPLETION TRANSPORT ADAPTER — INDEPENDENT IMPLEMENTATION / TEST / CI AUDIT ONLY. NOT STARTED.**
+- D314 independently audits exact source/test/CI histories, arguments/gates/custody/provenance/spend→ensure/close-open/native ordering/closure/outcomes/terminal/caller0/regressions/artifact/evidence limits. No live migration authorized.
+
 ## D312 independent post-D311 native lifecycle / exact owner framework-super audit — 2026-10-01
 
 - **A — PASS bounded. Concrete production defect NO; material test obligation weakening NO; regression weakening NO. D311 CLOSED bounded after D312. Production activation NO.**
