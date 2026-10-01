@@ -1079,6 +1079,137 @@ class MainActivity : AppCompatActivity(),
         fun mapPause(map: Any)
     }
 
+    /**
+     * D311 owner-only effect seam. No eligibility decision; D304 owns the real event transaction.
+     * Literal super access stays in the owning subclass, never in a nested/anonymous adapter.
+     */
+    private fun invokeDormantOriginalFrameworkLifecycle(event: GenuineLifecycleEvent) {
+        when (event) {
+            GenuineLifecycleEvent.START -> super.onStart()
+            GenuineLifecycleEvent.RESUME -> super.onResume()
+            GenuineLifecycleEvent.PAUSE -> super.onPause()
+            GenuineLifecycleEvent.STOP -> super.onStop()
+            GenuineLifecycleEvent.DESTROY -> super.onDestroy()
+        }
+    }
+
+    /** Invocation-local external effects only; deterministic fixtures may replace these effects. */
+    private interface NativeGenuineLifecycleEffects {
+        fun begin(reason: String)
+        fun end()
+        fun framework(event: GenuineLifecycleEvent)
+        fun foreground()
+        fun active()
+        fun resign()
+        fun background()
+        fun locationStop()
+        fun destroyCleanup()
+        fun parent(raw: KNNaviView): android.view.ViewParent?
+        fun childCount(canvas: FrameLayout): Int
+        fun childAt(canvas: FrameLayout, index: Int): android.view.View?
+        fun mapComponent(raw: KNNaviView): Any?
+        fun mapView(component: Any): Any?
+        fun mapResume(map: Any)
+        fun mapPause(map: Any)
+    }
+
+    /**
+     * One fixed original/event invocation. Negative attempt latches are not lifecycle authority.
+     * The trusted begin binding enters the exact bridge whose first statement increments depth.
+     */
+    private class NativeGenuineLifecycleEffectPort(
+        private val event: GenuineLifecycleEvent,
+        private val effects: NativeGenuineLifecycleEffects,
+    ) : GenuineLifecycleEffectPort {
+        private var frameworkAttempted = false
+        private var beginAttempted = false
+        private var entered = false
+        private var endAttempted = false
+
+        override fun framework(event: GenuineLifecycleEvent) {
+            check(event == this.event) { "Wrong framework event" }
+            check(!frameworkAttempted) { "Framework already attempted" }
+            frameworkAttempted = true
+            effects.framework(event)
+        }
+
+        override fun begin(reason: String): GenuineBridgeEntry {
+            if (reason != event.reason || beginAttempted)
+                return GenuineBridgeEntry(false, IllegalStateException("Bridge entry refused"))
+            beginAttempted = true
+            // No pre-entry external work in the production binding. Ordinary delegate failure
+            // is after the depth increment; fatal escape has no transactional recovery promise.
+            entered = true
+            return try {
+                effects.begin(reason)
+                GenuineBridgeEntry(true, null)
+            } catch (failure: Throwable) {
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                GenuineBridgeEntry(true, failure)
+            }
+        }
+
+        override fun end() {
+            if (!entered || endAttempted) return
+            endAttempted = true
+            effects.end()
+        }
+
+        override fun foreground() = effects.foreground()
+        override fun active() = effects.active()
+        override fun resign() = effects.resign()
+        override fun background() = effects.background()
+        override fun locationStop() = effects.locationStop()
+        override fun destroyCleanup() = effects.destroyCleanup()
+        override fun parent(raw: KNNaviView) = effects.parent(raw)
+        override fun childCount(canvas: FrameLayout) = effects.childCount(canvas)
+        override fun childAt(canvas: FrameLayout, index: Int) = effects.childAt(canvas, index)
+        override fun mapComponent(raw: KNNaviView) = effects.mapComponent(raw)
+        override fun mapView(component: Any) = effects.mapView(component)
+        override fun mapResume(map: Any) = effects.mapResume(map)
+        override fun mapPause(map: Any) = effects.mapPause(map)
+    }
+
+    /** Construction only, product caller0. Captures this original and its exact bridge once. */
+    private fun createDormantNativeGenuineLifecyclePort(
+        event: GenuineLifecycleEvent,
+    ): GenuineLifecycleEffectPort {
+        val original = this
+        val bridge = activeGuidanceCallbackBridge
+        return NativeGenuineLifecycleEffectPort(event, object : NativeGenuineLifecycleEffects {
+            override fun begin(reason: String) = bridge.beginExternalEvent(reason)
+            override fun end() = bridge.endExternalEvent()
+            override fun framework(event: GenuineLifecycleEvent) =
+                original.invokeDormantOriginalFrameworkLifecycle(event)
+            override fun foreground() = KNSDK.handleWillEnterForeground()
+            override fun active() = KNSDK.handleDidBecomeActive()
+            override fun resign() = KNSDK.handleWillResignActive()
+            override fun background() = KNSDK.handleDidEnterBackground()
+            override fun parent(raw: KNNaviView) = raw.parent
+            override fun childCount(canvas: FrameLayout) = canvas.childCount
+            override fun childAt(canvas: FrameLayout, index: Int) = canvas.getChildAt(index)
+            override fun mapComponent(raw: KNNaviView) = raw.mapComponent
+            override fun mapView(component: Any) =
+                (component as com.kakaomobility.knsdk.ui.component.KNComponentMapView).mapView
+            override fun mapResume(map: Any) =
+                (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).onResume()
+            override fun mapPause(map: Any) =
+                (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).onPause()
+            override fun locationStop() {
+                if (original::locationController.isInitialized) original.locationController.stop()
+            }
+            override fun destroyCleanup() {
+                original.speechRecognizer?.cancel()
+                original.speechRecognizer?.destroy()
+                original.speechRecognizer = null
+                original.textToSpeech?.stop()
+                original.abandonAsraTtsAudioFocus()
+                original.textToSpeech?.shutdown()
+                original.textToSpeech = null
+            }
+        })
+    }
+
     private fun genuineLifecycleOriginal(bundle: OriginalAViewOwnerBundle): Boolean {
         val observation = activeGuidanceObservation
         return onCustodyLane() && !Thread.holdsLock(observation) &&
