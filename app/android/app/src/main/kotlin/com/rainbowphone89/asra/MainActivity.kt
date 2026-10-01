@@ -1016,6 +1016,422 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
+    // D304 dormant genuine-event subset. No live caller, native SDK effect or framework wiring.
+    private class GenuineLifecycleTurn
+    private var genuineLifecycleTurnSlot: GenuineLifecycleTurn? = null
+
+    private enum class GenuineLifecycleEvent(val reason: String) {
+        START("FOREGROUND_ENTER"), RESUME("ACTIVITY_RESUME"), PAUSE("ACTIVITY_PAUSE"),
+        STOP("BACKGROUND_ENTER"), DESTROY("ACTIVITY_DESTROY"),
+    }
+    private enum class GenuineLifecycleDisposition {
+        NOT_ACCEPTED, REFUSED, STALE, ENTERED_FAILED, COMPLETED, ACTIVATED,
+    }
+    private enum class GenuineLifecycleEffect {
+        NOT_SELECTED, GENUINELY_NON_APPLICABLE, REFUSED, STALE, ENTERED_FAILED, COMPLETED,
+    }
+    private class GenuineLifecycleResult(
+        val disposition: GenuineLifecycleDisposition,
+        val sdk: GenuineLifecycleEffect, val map: GenuineLifecycleEffect,
+        val failures: List<Throwable>, val enteredEffects: List<String>,
+    )
+
+    /**
+     * Explicit trusted no-vendor-entry premise, NOT inferred from null/NONE. A future bootstrap
+     * control-flow owner may supply this exact private scope only while it proves no vendor init
+     * has ever been entered in that context. It must revoke BEFORE any admission/possible entry;
+     * it cannot be created for a retry, recovered Activity or unknown history. No issuer/caller
+     * exists in D304. This caller-owned negative scope is not a holder history/ready ledger.
+     */
+    private class NoVendorEntryBootstrap(private val bundle: OriginalAViewOwnerBundle) {
+        private val original = Any()
+        private var remaining: Any? = original
+        fun matches(expected: OriginalAViewOwnerBundle): Boolean =
+            bundle === expected && remaining === original
+        fun revoke() { remaining = null }
+    }
+
+    /** The adapter itself must truthfully know entry; a thrown Unit is not an entered fact. */
+    private class GenuineBridgeEntry(val entered: Boolean, val failure: Throwable?)
+
+    /**
+     * Synchronous stack-disciplined effects only. Returned component/map MUST come from the
+     * supplied raw/component getter; they are effect values, never authority/target selectors.
+     * No actual super invocation or native SDK port is constructed by this dormant slice.
+     */
+    private interface GenuineLifecycleEffectPort {
+        fun begin(reason: String): GenuineBridgeEntry
+        fun end()
+        fun framework(event: GenuineLifecycleEvent)
+        fun foreground()
+        fun active()
+        fun resign()
+        fun background()
+        fun locationStop()
+        fun destroyCleanup()
+        fun parent(raw: KNNaviView): android.view.ViewParent?
+        fun childCount(canvas: FrameLayout): Int
+        fun childAt(canvas: FrameLayout, index: Int): android.view.View?
+        fun mapComponent(raw: KNNaviView): Any?
+        fun mapView(component: Any): Any?
+        fun mapResume(map: Any)
+        fun mapPause(map: Any)
+    }
+
+    private fun genuineLifecycleOriginal(bundle: OriginalAViewOwnerBundle): Boolean {
+        val observation = activeGuidanceObservation
+        return onCustodyLane() && !Thread.holdsLock(observation) &&
+            originalAViewOwnerBundleSlot === bundle && bundle.activity.get() === this &&
+            bundle.observation.get() === observation && bundle.custody.context === bundle.context
+        // Exact slot is the once-published trusted D296 factory product, not a reconstructed tuple.
+    }
+
+    /** Negative identity only; even an accepted event that later refuses supersedes its predecessor. */
+    private fun issueDormantGenuineLifecycleTurn(
+        bundle: OriginalAViewOwnerBundle,
+    ): GenuineLifecycleTurn? {
+        if (!genuineLifecycleOriginal(bundle)) return null
+        return GenuineLifecycleTurn().also { genuineLifecycleTurnSlot = it }
+    }
+
+    private fun clearDormantGenuineLifecycleTurn(turn: GenuineLifecycleTurn) {
+        if (genuineLifecycleTurnSlot === turn) genuineLifecycleTurnSlot = null
+    }
+
+    /** Local-only target snapshot; no root/endpoint, pending/G permit or retained port. */
+    private class GenuineLifecycleMapTarget(
+        val record: CustodyAttachmentRecord, val raw: KNNaviView,
+        val canvas: FrameLayout, val token: LegacyViewAttachmentIdentity.Token,
+        val lineage: LegacySdkLineageHolder.Lineage,
+    )
+
+    /**
+     * Actual private orchestration, product caller0. Fixed original tuple and L selected only at
+     * entry. All external seams return before any H entry; all H callbacks mutate exact O only.
+     * Private sole-D287 V producers/serialized mediated canvas writers remain trusted premises.
+     */
+    private fun forwardDormantOriginalAGenuineLifecycle(
+        bundle: OriginalAViewOwnerBundle, event: GenuineLifecycleEvent,
+        bootstrap: NoVendorEntryBootstrap?, port: GenuineLifecycleEffectPort,
+    ): GenuineLifecycleResult {
+        val failures = mutableListOf<Throwable>()
+        val enteredEffects = mutableListOf<String>()
+        fun attempt(name: String, effect: () -> Unit): Boolean {
+            enteredEffects.add(name)
+            return try { effect(); true } catch (failure: Throwable) {
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                failures.add(failure); false
+            }
+        }
+        val turn = issueDormantGenuineLifecycleTurn(bundle)
+        if (turn == null) {
+            attempt("framework") { port.framework(event) }
+            return GenuineLifecycleResult(GenuineLifecycleDisposition.NOT_ACCEPTED,
+                GenuineLifecycleEffect.NOT_SELECTED, GenuineLifecycleEffect.NOT_SELECTED,
+                failures.toList(), enteredEffects.toList())
+        }
+        val observation = activeGuidanceObservation
+        val context = bundle.context
+        val custody = bundle.custody
+        val generation = custody.generation
+        val presentation = bundle.presentation
+        val identity = bundle.identity
+        val guard = bundle.guard
+        val process = context.hostOwner
+        val holder = context.lineageHolder
+        val lineage = if (event == GenuineLifecycleEvent.DESTROY) null else holder.currentLineage()
+        val canvas = if (::canvasHost.isInitialized) canvasHost else null
+        val selectedRecord = custodyAttachmentRecord
+        val selectedRaw = naviView
+        var prepared: LegacyActivityHostCustody.ResumeInvocation? = null
+        var bridgeEntered = false
+        var frameworkAttempted = false
+        var frameworkSucceeded = false
+        var endSucceeded = false
+        var lossReturned = false
+        var clearApplied = false
+        var refused = false
+        var stale = false
+        var activated = false
+        var sdk = GenuineLifecycleEffect.NOT_SELECTED
+        var map = GenuineLifecycleEffect.NOT_SELECTED
+        var mapTarget: GenuineLifecycleMapTarget? = null
+        var absenceProved = false
+
+        fun original(): Boolean = genuineLifecycleOriginal(bundle) &&
+            activeGuidanceObservation === observation && bundle.context === context &&
+            bundle.custody === custody && custody.context === context &&
+            custody.generation === generation && bundle.presentation === presentation &&
+            bundle.identity === identity && bundle.guard === guard &&
+            context.hostOwner === process && context.lineageHolder === holder
+        fun current(): Boolean {
+            val fresh = original() && genuineLifecycleTurnSlot === turn
+            if (!fresh) stale = true
+            return fresh
+        }
+        fun physicalHost(positive: Boolean): Boolean {
+            if (!current() || !lossReturned || (positive && !clearApplied)) return false
+            // Immediate no-O before both local H acquisitions, with no external/O seam.
+            if (Thread.holdsLock(observation)) return false
+            val diagnostic = generation.inspect()
+            if (diagnostic.released || diagnostic.state != LegacyHostGeneration.State.ATTACHED_INACTIVE)
+                return false
+            if (Thread.holdsLock(observation)) return false
+            val effect = process.effectAtDelivery(generation, null, null, this, observation)
+            return effect == LegacyHostGeneration.Effect.HOST_STALE_CLEARED ||
+                (!positive && effect == LegacyHostGeneration.Effect.CLEANUP_UNKNOWN)
+        }
+        fun noEntry(): Boolean {
+            if (lineage != null || bootstrap == null || !bootstrap.matches(bundle)) return false
+            val state = holder.inspect()
+            return state.requestPhase == LegacySdkLineageHolder.RequestPhase.NONE &&
+                !state.lineageAvailable
+        }
+        fun sdkEvidence(positive: Boolean): Boolean = physicalHost(positive) &&
+            (lineage?.let { holder.matchesCurrent(it) } ?: noEntry())
+        fun fixedCanvas(): Boolean = canvas != null && ::canvasHost.isInitialized && canvasHost === canvas
+        fun emptyLocal(): Boolean = fixedCanvas() && naviView == null &&
+            custodyAttachmentRecord == null && selectedRaw == null && selectedRecord == null &&
+            identity.currentToken() == null && pendingCustodyAttachment == null &&
+            oldCustodyRetirementBarrier == null && originalRootCustodySlot == null &&
+            originalPairSlot == null && acceptedProducerSlot == null && endpointPublicationSlot == null
+        fun absenceFresh(positive: Boolean): Boolean = sdkEvidence(positive) && emptyLocal()
+        fun targetFresh(target: GenuineLifecycleMapTarget, positive: Boolean): Boolean {
+            val record = target.record
+            if (!physicalHost(positive) || !fixedCanvas() || canvas !== target.canvas ||
+                custodyAttachmentRecord !== record || selectedRecord !== record ||
+                naviView !== target.raw || selectedRaw !== target.raw ||
+                record.activity.get() !== this || record.observation.get() !== observation ||
+                record.view.get() !== target.raw || record.process !== process ||
+                record.generation !== generation || record.holder !== holder ||
+                record.identity !== identity || record.token !== target.token ||
+                record.lineage !== target.lineage || lineage !== target.lineage ||
+                !holder.matchesCurrent(target.lineage) ||
+                !identity.matchesCurrent(target.token, generation, target.lineage) ||
+                pendingCustodyAttachment != null || oldCustodyRetirementBarrier != null) return false
+            // Existing slots can veto, never grant permission. Healthy attachment-only is allowed.
+            val root = originalRootCustodySlot
+            val pair = originalPairSlot
+            val producer = acceptedProducerSlot
+            val endpoint = endpointPublicationSlot
+            if (root != null && (!root.ownsRetirementRecord(this, record) ||
+                    root.retirementInstallerActive())) return false
+            if (pair != null && (pair.attachment !== record || pair.view.get() !== target.raw ||
+                    pair.trip.get() == null || pair.claim.hostGeneration !== generation ||
+                    pair.claim.root !== pair.root || (root != null && !root.ownsRetirementPair(pair))))
+                return false
+            if (producer != null && (pair == null || producer.pair !== pair ||
+                    producer.active || producer.composing)) return false
+            if (endpoint != null && (pair == null || pair.publishedEndpoint?.get() !== endpoint ||
+                    (root != null && !root.ownsRetirementEndpoint(endpoint)))) return false
+            return current()
+        }
+        fun refuseMap(): GenuineLifecycleEffect {
+            refused = true
+            return if (stale) GenuineLifecycleEffect.STALE else GenuineLifecycleEffect.REFUSED
+        }
+        fun mapForward(positive: Boolean): GenuineLifecycleEffect {
+            if (!fixedCanvas()) return refuseMap()
+            if (selectedRecord == null || selectedRaw == null) {
+                if (!absenceFresh(positive)) return refuseMap()
+                var count = -1
+                val succeeded = attempt("childCount") { count = port.childCount(requireNotNull(canvas)) }
+                val fresh = absenceFresh(positive)
+                if (!succeeded) return GenuineLifecycleEffect.ENTERED_FAILED
+                if (!fresh || count != 0) return refuseMap()
+                absenceProved = true
+                return GenuineLifecycleEffect.GENUINELY_NON_APPLICABLE
+            }
+            val target = GenuineLifecycleMapTarget(selectedRecord, selectedRaw,
+                requireNotNull(canvas), selectedRecord.token, selectedRecord.lineage)
+            mapTarget = target
+            if (!targetFresh(target, positive)) return refuseMap()
+            var parent: android.view.ViewParent? = null
+            val parentSucceeded = attempt("parent") { parent = port.parent(target.raw) }
+            val parentFresh = targetFresh(target, positive)
+            if (!parentSucceeded) return GenuineLifecycleEffect.ENTERED_FAILED
+            if (!parentFresh || parent !== target.canvas) return refuseMap()
+            var count = -1
+            val childCountSucceeded = attempt("childCount") { count = port.childCount(target.canvas) }
+            val childCountFresh = targetFresh(target, positive)
+            if (!childCountSucceeded) return GenuineLifecycleEffect.ENTERED_FAILED
+            if (!childCountFresh || count != 1) return refuseMap()
+            var child: android.view.View? = null
+            val childAtSucceeded = attempt("childAt") { child = port.childAt(target.canvas, 0) }
+            val childAtFresh = targetFresh(target, positive)
+            if (!childAtSucceeded) return GenuineLifecycleEffect.ENTERED_FAILED
+            if (!childAtFresh || child !== target.raw) return refuseMap()
+            var component: Any? = null
+            val mapComponentSucceeded = attempt("mapComponent") { component = port.mapComponent(target.raw) }
+            val mapComponentFresh = targetFresh(target, positive)
+            if (!mapComponentSucceeded) return GenuineLifecycleEffect.ENTERED_FAILED
+            if (!mapComponentFresh || component == null) return refuseMap()
+            var physicalMap: Any? = null
+            val mapViewSucceeded = attempt("mapView") { physicalMap = port.mapView(requireNotNull(component)) }
+            val mapViewFresh = targetFresh(target, positive)
+            if (!mapViewSucceeded) return GenuineLifecycleEffect.ENTERED_FAILED
+            if (!mapViewFresh || physicalMap == null) return refuseMap()
+            val succeeded = attempt(if (positive) "mapResume" else "mapPause") {
+                if (positive) port.mapResume(requireNotNull(physicalMap))
+                else port.mapPause(requireNotNull(physicalMap))
+            }
+            val fresh = targetFresh(target, positive)
+            return when {
+                !succeeded -> GenuineLifecycleEffect.ENTERED_FAILED
+                !fresh -> refuseMap()
+                else -> GenuineLifecycleEffect.COMPLETED
+            }
+        }
+        fun sdkForward(positive: Boolean): GenuineLifecycleEffect {
+            if (!sdkEvidence(positive)) {
+                refused = true
+                return if (stale) GenuineLifecycleEffect.STALE else GenuineLifecycleEffect.REFUSED
+            }
+            if (lineage == null) return GenuineLifecycleEffect.GENUINELY_NON_APPLICABLE
+            val succeeded = attempt("sdk" + event.name) {
+                when (event) {
+                    GenuineLifecycleEvent.START -> port.foreground()
+                    GenuineLifecycleEvent.RESUME -> port.active()
+                    GenuineLifecycleEvent.PAUSE -> port.resign()
+                    GenuineLifecycleEvent.STOP -> port.background()
+                    GenuineLifecycleEvent.DESTROY -> error("Destroy selects no SDK effect")
+                }
+            }
+            val fresh = sdkEvidence(positive)
+            return when {
+                !succeeded -> GenuineLifecycleEffect.ENTERED_FAILED
+                !fresh -> { refused = true
+                    if (stale) GenuineLifecycleEffect.STALE else GenuineLifecycleEffect.REFUSED }
+                else -> GenuineLifecycleEffect.COMPLETED
+            }
+        }
+        fun framework() {
+            if (frameworkAttempted) return
+            frameworkAttempted = true
+            frameworkSucceeded = attempt("framework") { port.framework(event) }
+            current()
+        }
+
+        try {
+            var beginFailure: Throwable? = null
+            try {
+                enteredEffects.add("bridgeBegin")
+                val entry = port.begin(event.reason)
+                bridgeEntered = entry.entered
+                beginFailure = entry.failure
+                if (!entry.entered && beginFailure == null)
+                    beginFailure = IllegalStateException("Bridge did not enter")
+            } catch (failure: Throwable) {
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                beginFailure = failure // No entered-after-failure inference from an ordinary throw.
+            }
+            beginFailure?.let { failures.add(it) }
+            if (current()) {
+                // R before F, outside the short H->O callback. Already-empty false is normal.
+                attempt("presentationLoss") { presentation.invalidateOriginalInterval() }
+                if (current()) {
+                    val clear: (Any) -> Unit = { exact ->
+                        check(exact === observation)
+                        beginFailure?.let { throw IllegalStateException("Bridge entry failed", it) }
+                        observation.onLifecycleDiscontinuity(event.reason)
+                    }
+                    // current() includes actual lane/no-O, immediately before contiguous F entry.
+                    when (event) {
+                        GenuineLifecycleEvent.RESUME -> {
+                            when (val outcome = custody.prepareResume(clear)) {
+                                is LegacyActivityHostCustody.ResumePreparation.Prepared -> {
+                                    prepared = outcome.invocation; clearApplied = true
+                                }
+                                else -> refused = true
+                            }
+                        }
+                        else -> {
+                            val outcome = when (event) {
+                                GenuineLifecycleEvent.START -> custody.clearForStart(clear)
+                                GenuineLifecycleEvent.PAUSE -> custody.clearForPause(clear)
+                                GenuineLifecycleEvent.STOP -> custody.clearForStop(clear)
+                                GenuineLifecycleEvent.DESTROY -> custody.destroy(clear)
+                                GenuineLifecycleEvent.RESUME -> error("Handled above")
+                            }
+                            clearApplied = outcome is LegacyHostGeneration.Result.Applied
+                            if (!clearApplied) refused = true
+                        }
+                    }
+                    lossReturned = true
+                    if (event == GenuineLifecycleEvent.DESTROY && current())
+                        attempt("viewLoss") { identity.invalidateOwnerInterval() }
+                }
+            }
+            when (event) {
+                GenuineLifecycleEvent.START, GenuineLifecycleEvent.RESUME -> {
+                    framework()
+                    if (frameworkSucceeded && failures.isEmpty() && clearApplied && current()) {
+                        sdk = sdkForward(true)
+                        if (event == GenuineLifecycleEvent.RESUME &&
+                            (sdk == GenuineLifecycleEffect.COMPLETED ||
+                                sdk == GenuineLifecycleEffect.GENUINELY_NON_APPLICABLE))
+                            map = mapForward(true)
+                    } else refused = true
+                }
+                GenuineLifecycleEvent.PAUSE -> {
+                    if (beginFailure == null && physicalHost(false)) map = mapForward(false)
+                    else refused = true
+                    // Ordinary map failure does not erase independently fresh exact-L teardown.
+                    if (beginFailure == null && current()) sdk = sdkForward(false)
+                }
+                GenuineLifecycleEvent.STOP -> {
+                    if (beginFailure == null && physicalHost(false))
+                        attempt("locationStop") { port.locationStop() }
+                    else refused = true
+                    if (beginFailure == null && current()) sdk = sdkForward(false)
+                }
+                GenuineLifecycleEvent.DESTROY -> {
+                    if (current() && lossReturned)
+                        attempt("destroyCleanup") { port.destroyCleanup() }
+                }
+            }
+        } finally {
+            try { framework() }
+            finally {
+                try {
+                    if (bridgeEntered) endSucceeded = attempt("bridgeEnd") { port.end() }
+                    current()
+                    // Synchronous nested scopes must have ended before this own end returns.
+                    if (event == GenuineLifecycleEvent.RESUME && failures.isEmpty() &&
+                        frameworkSucceeded && endSucceeded && prepared != null &&
+                        (sdk == GenuineLifecycleEffect.COMPLETED ||
+                            sdk == GenuineLifecycleEffect.GENUINELY_NON_APPLICABLE) &&
+                        (map == GenuineLifecycleEffect.COMPLETED ||
+                            map == GenuineLifecycleEffect.GENUINELY_NON_APPLICABLE) &&
+                        current() && sdkEvidence(true) &&
+                        (mapTarget?.let { targetFresh(it, true) } ?:
+                            (absenceProved && absenceFresh(true)))) {
+                        // No external seam after this local check. Exact core consumes the token.
+                        when (custody.completeResume(requireNotNull(prepared))) {
+                            LegacyActivityHostCustody.ResumeCompletion.Activated -> activated = true
+                            LegacyActivityHostCustody.ResumeCompletion.Stale -> stale = true
+                            is LegacyActivityHostCustody.ResumeCompletion.Refused -> refused = true
+                        }
+                    }
+                } finally {
+                    try {
+                        val token = prepared
+                        if (!activated && token != null && original()) custody.abandonResume(token)
+                    } finally { clearDormantGenuineLifecycleTurn(turn) }
+                }
+            }
+        }
+        val disposition = when {
+            stale -> GenuineLifecycleDisposition.STALE
+            failures.isNotEmpty() -> GenuineLifecycleDisposition.ENTERED_FAILED
+            activated -> GenuineLifecycleDisposition.ACTIVATED
+            refused || event == GenuineLifecycleEvent.RESUME -> GenuineLifecycleDisposition.REFUSED
+            else -> GenuineLifecycleDisposition.COMPLETED
+        }
+        return GenuineLifecycleResult(disposition, sdk, map, failures.toList(), enteredEffects.toList())
+    }
+
+
     private class CustodyLaunchInputs(
         val goal: ActiveGuidancePoiObservation,
         val stops: List<ActiveGuidancePoiObservation>,
