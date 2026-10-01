@@ -73,6 +73,7 @@ import com.rainbowphone89.asra.action.LegacyGuidanceOwnership
 import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
 import com.rainbowphone89.asra.action.LegacyHostGeneration
 import com.rainbowphone89.asra.action.LegacySdkLineageHolder
+import com.rainbowphone89.asra.action.LegacySdkNoVendorEntryProvenance
 import com.rainbowphone89.asra.action.LegacyViewAttachmentIdentity
 import com.rainbowphone89.asra.action.LegacyActivityHostCustody
 import com.rainbowphone89.asra.action.LegacyGuidanceProcessContext
@@ -6055,12 +6056,111 @@ class MainActivity : AppCompatActivity(),
         Log.w(TAG, "Location request did not complete")
     }
 
+    /** D307 dormant per-original-A composition. The process owner never retains this graph. */
+    private class OriginalANoVendorEntryBootstrapLease(
+        val owner: LegacySdkNoVendorEntryProvenance,
+        val lease: LegacySdkNoVendorEntryProvenance.Lease,
+        val bundle: OriginalAViewOwnerBundle,
+        val scope: NoVendorEntryBootstrap,
+    )
+    private var originalANoVendorEntryBootstrapLeaseSlot: OriginalANoVendorEntryBootstrapLease? = null
+
+    /**
+     * Product caller0. Trusted future post-super placement supplies canonical X and the stable
+     * companion owner; deterministic tests supply isolated X/owner. Never issue after raw history.
+     */
+    private fun issueDormantOriginalANoVendorEntryBootstrap(
+        context: LegacyGuidanceProcessContext,
+        owner: LegacySdkNoVendorEntryProvenance,
+        bundle: OriginalAViewOwnerBundle,
+    ): OriginalANoVendorEntryBootstrapLease? {
+        if (!genuineLifecycleOriginal(bundle) || bundle.context !== context ||
+            originalANoVendorEntryBootstrapLeaseSlot != null) return null
+        // Issuance belongs to fresh bundle publication, not a later resumed/lost H interval.
+        val host = bundle.custody.generation.inspect()
+        if (host.released || host.state != LegacyHostGeneration.State.ATTACHED_INACTIVE ||
+            host.clearingCompleted) return null
+        val lease = owner.grant() ?: return null
+        // Allocation escape remains fail-closed/leased; no replacement owner or reset fallback.
+        val scope = NoVendorEntryBootstrap(bundle)
+        val wrapper = OriginalANoVendorEntryBootstrapLease(owner, lease, bundle, scope)
+        originalANoVendorEntryBootstrapLeaseSlot = wrapper
+        return wrapper
+    }
+
+    private fun matchesDormantOriginalANoVendorEntryBootstrap(
+        context: LegacyGuidanceProcessContext,
+        owner: LegacySdkNoVendorEntryProvenance,
+        bundle: OriginalAViewOwnerBundle,
+        wrapper: OriginalANoVendorEntryBootstrapLease,
+    ): Boolean = genuineLifecycleOriginal(bundle) && bundle.context === context &&
+        originalANoVendorEntryBootstrapLeaseSlot === wrapper && wrapper.bundle === bundle &&
+        wrapper.owner === owner && wrapper.scope.matches(bundle) && owner.owns(wrapper.lease)
+
+    /** Same unspent scope across genuine events/delays; this method never mints another scope. */
+    private fun scopeDormantOriginalANoVendorEntryBootstrap(
+        context: LegacyGuidanceProcessContext,
+        owner: LegacySdkNoVendorEntryProvenance,
+        bundle: OriginalAViewOwnerBundle,
+        wrapper: OriginalANoVendorEntryBootstrapLease,
+    ): NoVendorEntryBootstrap? {
+        if (!matchesDormantOriginalANoVendorEntryBootstrap(context, owner, bundle, wrapper)) return null
+        val host = bundle.custody.generation.inspect()
+        return if (host.released || host.state == LegacyHostGeneration.State.INVALIDATED) null
+            else wrapper.scope
+    }
+
+    /**
+     * Product caller0; ends BEFORE ensure. Caller must finish permission/key/argument prechecks.
+     * Fresh H CURRENT is rechecked here; no init, UI, callback or external seam in the local segment.
+     */
+    private fun spendDormantOriginalANoVendorEntryBootstrap(
+        context: LegacyGuidanceProcessContext,
+        owner: LegacySdkNoVendorEntryProvenance,
+        bundle: OriginalAViewOwnerBundle,
+        wrapper: OriginalANoVendorEntryBootstrapLease,
+    ): Boolean {
+        if (!matchesDormantOriginalANoVendorEntryBootstrap(context, owner, bundle, wrapper)) return false
+        val observation = activeGuidanceObservation
+        if (Thread.holdsLock(observation)) return false
+        if (context.hostOwner.effectAtDelivery(bundle.custody.generation, null, null, this, observation)
+            != LegacyHostGeneration.Effect.CURRENT) return false
+        if (!matchesDormantOriginalANoVendorEntryBootstrap(context, owner, bundle, wrapper)) return false
+        wrapper.scope.revoke()
+        if (originalANoVendorEntryBootstrapLeaseSlot !== wrapper) return false
+        originalANoVendorEntryBootstrapLeaseSlot = null
+        return owner.spend(wrapper.lease) // Owner lock returns before any future ordinary ensure.
+    }
+
+    /**
+     * Product caller0. Only after returned original permanent F/H loss and lifecycle terminal work.
+     * This is not H.release, a cleanup receipt, holder inference, temporary loss or post-spend reset.
+     */
+    private fun releaseDormantOriginalANoVendorEntryBootstrapAfterPermanentLoss(
+        context: LegacyGuidanceProcessContext,
+        owner: LegacySdkNoVendorEntryProvenance,
+        bundle: OriginalAViewOwnerBundle,
+        wrapper: OriginalANoVendorEntryBootstrapLease,
+    ): Boolean {
+        if (!matchesDormantOriginalANoVendorEntryBootstrap(context, owner, bundle, wrapper) ||
+            genuineLifecycleTurnSlot != null) return false
+        val host = bundle.custody.generation.inspect()
+        if (host.released || host.state != LegacyHostGeneration.State.INVALIDATED) return false
+        if (!matchesDormantOriginalANoVendorEntryBootstrap(context, owner, bundle, wrapper)) return false
+        wrapper.scope.revoke()
+        if (originalANoVendorEntryBootstrapLeaseSlot !== wrapper) return false
+        originalANoVendorEntryBootstrapLeaseSlot = null
+        return owner.release(wrapper.lease)
+    }
+
     private fun nanosToMillis(nanos: Long): Long =
         (nanos / 1_000_000L).coerceAtLeast(0L)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        /** Dormant stable process storage only; no live issuer uses it and no reset exists. */
+        private val noVendorEntryProcessProvenance by lazy { LegacySdkNoVendorEntryProvenance() }
         private const val TAG = "ASRA.Lifecycle"
         private const val LOCATION_PERMISSION_REQUEST = 1001
         private const val MICROPHONE_PERMISSION_REQUEST = 1002
