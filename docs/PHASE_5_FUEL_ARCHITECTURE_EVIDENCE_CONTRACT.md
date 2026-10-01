@@ -1,5 +1,27 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D308 independent D307 audit — 2026-10-01
+
+- **A — PASS bounded; concrete source/test defect NO; regression weakening NO; D307 CLOSED bounded after D308. Production activation NO.**
+- Starting current main 13f5926c1b11cba91933a932e9167713794e622e; exact D307 start→implementation→closeout sole-parent gates and source3/docs4 deltas PASS.
+- Independently read actual pure owner/private adapters/D304-F-H composition/all37 test bodies; all64 audit dispositions and Q1–Q50 recorded.
+- Pure graph-free PRISTINE/LEASED(exact)/SPENT owner; grant busy refusal/exact spend/exact pre-spend release; SPENT absorbing/no reset/persistence.
+- Stable private process lazy storage, four-field per-A wrapper/one slot; original main/no-O/exact bundle authentication; same scope survives unspent lifecycle/delay.
+- Spend fresh H CURRENT→captured scope revoke→exact own-slot clear→spend; stale/foreign operations preserve successor; holder results cannot restore bootstrap.
+- Release requires exact unreleased INVALIDATED H/turn-null/recheck→revoke/own-clear/exact release. Temporary/released/post-spend loss cannot restore.
+- Direct returned F.destroy CAN satisfy release gates; H/turn-null do NOT prove complete framework/bridge terminal return. D306 trusted private after-terminal placement remains mandatory, current live release caller0.
+- Normal D304 active turn veto tested; nested successor can clear latest slot while old stack unwinds. Null is not a whole-stack receipt; release in callbacks/before required terminal return remains forbidden.
+- Entire previous MainActivity blob restored by removing only D307 additions; KNApplication/closed cores/D304/D293/D296/live raw paths/old tests/config/workflow unchanged.
+- Fresh53-file main inventory: production owner getter/issuance/retrieval/spend/release/lifecycle bootstrap/P.ensure/vendor product caller0. Raw init3→one vendor expression remains reachable.
+- Existing run36815321103 attempt1/job110219009754 exact head e8ead532819f2ae14d49d190012daaebe1f5c381 SUCCESS; backend479/479/0, unfiltered unit/main+test compile/assemble/upload PASS.
+- Artifact ASRA-debug-v0.5.21 ID11140898834 48,933,980 bytes/digest verified/expired=false; expires2026-10-08T04:32:06Z. Retrieval only; no APK download/execution.
+- 37 source @Test bodies independently mapped; no per-class executed-count claim. New unit/build/CI rerun/device/vendor/AWS/provider/secret/contact/research0.
+- Earliest unresolved dependency: shell TextView child blocks strict D304 childCount0 absence and H completion. Canvas/status ownership is not fully frozen; design audit precedes live bootstrap/lifecycle/init migration.
+- D306 A/D303 A-only/D302 NO SEND/D304 closure preserved; D301 DRAFT ONLY/NOT SENT and D266 separate DEFERRED BY USER/NOT SENT unchanged; cadence UNKNOWN/synthetic UNAPPROVED.
+- Development v1.6 ACTIVE/runtime DOCUMENTED ONLY; Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/NEW BLOCKED; once/no-reuse NOT ENFORCED; writer/G6 gates OPEN/real-call NO/active reinit NOT AUTHORIZED.
+- [D308 independent audit](PHASE_5_G6_D308_POST_D307_DORMANT_SOURCE_OWNED_NO_VENDOR_ENTRY_PROCESS_PROVENANCE_EXACT_ORIGINAL_A_LEASE_REVOCATION_INDEPENDENT_IMPLEMENTATION_TEST_CI_AUDIT.md) contains release placement decision, all64/all37/Q50, CI and preserved-state limits.
+- **Exactly one NEXT EXACT TASK: D309 — GPT-6.1 Sol / High — PRE-FIRST-RESUME NAVIGATION CANVAS / BOOTSTRAP STATUS OWNERSHIP — STRICT EMPTY-CANVAS COMPATIBILITY WITH D304 — DESIGN / EVIDENCE AUDIT ONLY.** D309 NOT STARTED; STOP.
+
 ## D307 latest closeout — dormant provenance/lease implementation PASS bounded (2026-10-01)
 
 - Starting main: df60f2254c63dd3b12b4a355a95628a3e784133c; implementation: e8ead532819f2ae14d49d190012daaebe1f5c381 (sole parent=start).
