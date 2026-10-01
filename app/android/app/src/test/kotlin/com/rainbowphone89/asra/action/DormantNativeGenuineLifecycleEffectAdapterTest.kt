@@ -9,7 +9,6 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import com.kakaomobility.knsdk.ui.view.KNNaviView
 import com.kakaomobility.knsdk.ui.component.KNComponentMapView
-import com.kakaomobility.knsdk.map.knmapview.KNMapView
 import com.rainbowphone89.asra.MainActivity
 import com.rainbowphone89.asra.location.DeviceLocationController
 import org.junit.Assert.*
@@ -272,32 +271,37 @@ class DormantNativeGenuineLifecycleEffectAdapterTest {
         Mockito.verifyNoInteractions(f.w)
     }
 
-    @Test fun typedNativeMapStagesReadEachGetterOnceAndCallOnlySuppliedMockMap() {
+    @Test fun typedNativeGettersAndInjectedMapStagesPreserveExactIdentityAndCounts() {
         val f = Fixture(); val p = f.native()
         val raw = Mockito.mock(KNNaviView::class.java)
         val component = Mockito.mock(KNComponentMapView::class.java)
-        val map = Mockito.mock(KNMapView::class.java)
         Mockito.`when`(raw.mapComponent).thenReturn(component)
-        Mockito.`when`(component.mapView).thenReturn(map)
         set(f.a, "naviView", f.w)
         assertSame(component, call(p, "mapComponent", raw))
-        assertSame(map, call(p, "mapView", component))
-        call(p, "mapResume", map); call(p, "mapPause", map)
+        // Default mocked getter is null. Do not load/render a real vendor map to create a stage.
+        assertNull(call(p, "mapView", component))
         Mockito.verify(raw, Mockito.times(1)).mapComponent
         Mockito.verify(component, Mockito.times(1)).mapView
-        Mockito.verify(map, Mockito.times(1)).onResume()
-        Mockito.verify(map, Mockito.times(1)).onPause()
         Mockito.verifyNoInteractions(f.w)
+        val e = Effects(f); val injected = e.port("RESUME")
+        assertSame(e.component, call(injected, "mapComponent", f.w))
+        assertSame(e.map, call(injected, "mapView", e.component))
+        call(injected, "mapResume", e.map); call(injected, "mapPause", e.map)
+        assertEquals(listOf("mapComponent", "mapView", "mapResume", "mapPause"), e.trace)
+        for (n in e.trace) assertEquals(1, e.count(n))
     }
 
     @Test fun nativeMapOrdinaryThrowIsNotSwallowedOrRetried() {
-        val f = Fixture(); val p = f.native()
-        val map = Mockito.mock(KNMapView::class.java)
+        val f = Fixture(); f.attach(); val e = Effects(f); e.retained = true
         val failure = IllegalStateException("mock map")
-        Mockito.doThrow(failure).`when`(map).onResume()
-        assertSame(failure, expectFailure { call(p, "mapResume", map) })
-        Mockito.verify(map, Mockito.times(1)).onResume()
-        Mockito.verify(map, Mockito.never()).onPause()
+        e.throws["mapResume"] = failure
+        val result = f.run("RESUME", e)
+        assertSame(failure, failures(result).single())
+        assertEquals("ENTERED_FAILED", name(get(result, "map")))
+        assertEquals("ENTERED_FAILED", name(get(result, "disposition")))
+        assertEquals(1, e.count("mapResume")); assertEquals(0, e.count("mapPause"))
+        assertEquals(1, e.count("framework")); assertEquals(1, e.count("end"))
+        assertEquals(0, f.depth())
     }
 
     @Test fun nativeLocationUninitializedAndInitializedStopHaveNoCreationOrRetry() {
@@ -331,7 +335,7 @@ class DormantNativeGenuineLifecycleEffectAdapterTest {
 
     @Test fun nativeDestroyOwnedAudioRequestHandlesAbsentManagerAndExactPresentManager() {
         val f = Fixture(); val p = f.native("DESTROY")
-        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).build()
+        val request = Mockito.mock(AudioFocusRequest::class.java)
         set(f.a, "asraTtsFocusRequest", request)
         call(p, "destroyCleanup"); assertNull(get(f.a, "asraTtsFocusRequest"))
         val manager = Mockito.mock(AudioManager::class.java)
