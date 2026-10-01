@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
@@ -333,6 +334,7 @@ class DormantNativeGenuineLifecycleEffectAdapterTest {
         assertNull(get(f.a, "audioManager"))
     }
 
+    @Config(sdk = [28])
     @Test fun nativeDestroyOwnedAudioRequestHandlesAbsentManagerAndExactPresentManager() {
         val f = Fixture(); val p = f.native("DESTROY")
         val request = Mockito.mock(AudioFocusRequest::class.java)
