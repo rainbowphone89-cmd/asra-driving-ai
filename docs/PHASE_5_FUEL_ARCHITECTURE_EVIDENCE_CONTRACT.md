@@ -1,5 +1,25 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D311 dormant native genuine-lifecycle adapter / owner super seam — 2026-10-01
+
+- **PASS bounded — unfiltered unit/main+test compile/debug assemble/CI+APK upload SUCCESS. Product caller0; production activation NO.**
+- Starting main `170c8b0e72b5d98486624508442e60a124d951e6`; preceding D310 exact docs4 +404/+23/+23/+23/deletion0/ahead1/behind0/commit1/[skip ci] verified.
+- Implementation `7953c1835a807c9a210a73eb6456a96c4f5c38c8`; test-only corrections `774c037ab0a8fdd4c1f1ff966386d3c1d6306a56` and `8d4a4d677c27d8005014fbd7cc3f8820424c092b`.
+- Final implementation delta: MainActivity +131/-0; NEW DormantNativeGenuineLifecycleEffectAdapterTest +461/-0,21 source test bodies, not executed-count evidence. All other433 blobs unchanged.
+- Private owner member contains all5 literal super mappings; nested adapter calls that member. No nested super/reflection/latest resolver/public API.
+- One private invocation-local fixed-event native port/effect binding; factory construction only, live caller0/no retained or static port.
+- Wrong-event/duplicate framework refuse effect0; attempt latch before real effect; ordinary throw transported/no retry.
+- Exact bridge/reason; normal and ordinary entered-failed entered=true; wrong/duplicate pre-entry false; actual counter-exhausted interval still owns one end. End latch before effect/foreign or duplicate end0.
+- Native SDK exact foreground/active/resign/background mappings compile; no sdkInitialized/H/L gates in adapter, D304 remains authority.
+- Exact supplied raw/canvas parent/count/index and typed KNComponentMapView→KNMapView getters once; no latest lookup/refetch/cache. Native map effects compile; tests use injected stages, no real rendering/lifecycle.
+- Location isInitialized guard; nullable speech/TTS/focus partial cleanup; ordinary failure remains failure and D304 protects framework/end. No D307 release inside port.
+- D304/D307/D293/D296 and all existing live lifecycle/raw init/permission/shell/placeholder/attach/Boolean bodies byte-preserved. P.ensure/D293 live0; no cutover/init evaluator/postcommit presenter.
+- Final run36836722378/job110285798135/head8d4a4d677c27d8005014fbd7cc3f8820424c092b SUCCESS; artifact11149966058/48,936,704 bytes/nonexpired. Both earlier failed runs preserved, no rerun; tests corrected for vendor-map mock loading and per-audio-method SDK28 only. No workflow/Gradle/config/assertion weakening.
+- Source/test exact remote readback PASS; separate docs4-only [skip ci] closeout/historical bodies preserved. Compile/test evidence does not prove vendor cadence/device physical health/full live migration/V1 liveness.
+- D310/D309 authoritative; D307/D304 CLOSED bounded; D306 A/D303 A-only/D302 NO SEND; D301 DRAFT ONLY/NOT SENT; D300 cadence UNKNOWN/synthetic UNAPPROVED; D266 separate DEFERRED BY USER/NOT SENT.
+- Development v1.6 ACTIVE/runtime DOCUMENTED ONLY; Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/once-no-reuse NOT ENFORCED; NEW BLOCKED/D264-D265 unresolved; writer/G6-ACTIVE/G6-EXEC OPEN; real-call NO/activation NO/reinit NOT AUTHORIZED.
+- Exactly one NEXT EXACT TASK: **D312 — GPT-6.1 Sol / High — POST-D311 DORMANT ORIGINAL-A NATIVE GENUINE-LIFECYCLE EFFECT ADAPTER / EXACT OWNER FRAMEWORK-SUPER SEAM — INDEPENDENT IMPLEMENTATION / TEST / CI AUDIT ONLY.** NOT STARTED; STOP.
+
 ## D310 atomic original-A live migration dependency / placement audit — 2026-10-01
 
 - **B — SMALLER DORMANT PREREQUISITE REQUIRED. Group1 boundary frozen; actual native D304/framework and Android canonical init adapters absent/unverified. No live cutover or activation.**
