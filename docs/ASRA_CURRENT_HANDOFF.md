@@ -1,5 +1,22 @@
 # ASRA CURRENT HANDOFF
 
+## D304 dormant genuine lifecycle forwarding — 2026-10-01
+- **IMPLEMENTATION / UNIT / MAIN+TEST COMPILE / DEBUG BUILD / EXISTING CI PASS bounded; production activation NO.** Starting main 4b8168cf6dbe2beaef2496228c07b1af02db3f1e; implementation 5ccd3088f15366d61514d219a44c3502d7449729; source/test2 only +416/+713, deletions0.
+- Private per-A opaque negative turn; accepted start/resume/pause/stop/destroy supersede predecessor; exact own terminal clear and stale abandonment preserve R2. Invalid original/lane/O entry mutates custody0.
+- Entry selects canonical exact L once; every SDK seam rechecks same L. Null/NONE alone refuses; private exact revocable trusted no-vendor-entry scope has issuer/product construction0, never a holder history/ready ledger.
+- Separate H-inactive physical target proves original bundle/F/H/record/V/t/L/raw/canvas/turn, parent and fully accounted child before separately checked component/map getters/effect. Normal published CURRENT predicate unchanged.
+- Empty canvas plus all logical slots absent is genuine absence; no placeholder exception. Pending/debt/raw-only/record-only/stale-token/substitution/residue refuse without steal/abort/broad field/debt cleanup.
+- Genuine start foreground, resume active/map then exact F completion, pause map/resign, stop location/background, destroy permanent H then V and cleanup. R loss before F; temporary V retain; lifecycle G acquire/wait/release/reset0.
+- Every getter/effect postchecked even on ordinary throw; reentry denies next old SDK/map/activation. Ordinary fresh map-pause failure still permits independently exact-L resign; ordered first/later failures preserved.
+- Bridge only truthful own-entry facts and synchronous nested stack; framework once and entered own end once even after failure/staleness; no async overlap/ticket/reset. Failed begin conservative H poison; failed end never activates.
+- New mediator/issuer/map helper/port live product caller/construction0; no native SDK port, actual super, synthetic catch-up, init-success integration/notifier, D293-D296 invocation, recreate/new Activity or live wiring.
+- Removing private block restores entire prior MainActivity blob; D293/D296/closed cores/all existing tests/assertions/live lifecycle/config/policy/workflow byte-equivalent; regression weakening0.
+- Actual CI run36804009507/job110184282607/attempt1/head5ccd3088f15366d61514d219a44c3502d7449729 SUCCESS: backend479/479/0, unfiltered Android unit, main/test Kotlin compile, debug assemble and upload SUCCESS; corrective/rerun0. Local focused Gradle unavailable; no per-class XML/count claim.
+- Artifact1: ASRA-debug-v0.5.21 ID11135819990,48,930,755 bytes; no archive download/device execution. Deterministic fake evidence does not prove vendor cadence/health/device timing; future bootstrap provenance/live integration remain OPEN.
+- D303 A-only/D302 NO SEND authoritative; D301 DRAFT ONLY/NOT SENT; D266 separate DEFERRED BY USER/NOT SENT; D300 cadence UNKNOWN, synthetic UNAPPROVED; v1.6 ACTIVE/runtime DOCUMENTED ONLY; Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/NEW BLOCKED; writer/G6 gates OPEN, real-call/activation NO.
+- **NEXT EXACT TASK: D305 — GPT-6.1 Sol / High — POST-D304 DORMANT ORIGINAL-A GENUINE-LIFECYCLE PHYSICAL SDK/MAP FORWARDING + NEGATIVE TURN SUPPRESSION — INDEPENDENT IMPLEMENTATION / TEST / CI AUDIT ONLY.** D305 NOT STARTED; STOP.
+- Provenance: [D304 source, actual test mappings, CI evidence and limits](PHASE_5_G6_D304_DORMANT_ORIGINAL_A_GENUINE_LIFECYCLE_PHYSICAL_SDK_MAP_FORWARDING_NEGATIVE_TURN_SUPPRESSION_IMPLEMENTATION_PROVENANCE.md).
+
 ## D303 vendor-independent fallback audit — 2026-10-01
 - **A — VENDOR-INDEPENDENT FALLBACK DESIGN READY bounded; selected policy A-only; production activation NO.** Starting main d1e1cb983553f850982810fc014b27a6ad5b6f73; exact D302 docs4 +102/+13/+13/+13 start gate PASS.
 - Preserve exact committed canonical process L; no synthetic foreground/active replay, immediate success-driven view/D293/raw-map readiness or forced recreation. Wait for a genuine future resume with L current at entry; real pause/start/resume forward only their actual event.
