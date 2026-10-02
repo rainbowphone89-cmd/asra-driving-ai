@@ -25,6 +25,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowActivity
 import java.io.File
 import java.lang.ref.WeakReference
 import java.lang.reflect.InvocationTargetException
@@ -35,10 +36,10 @@ import java.lang.reflect.Proxy
 @Config(sdk = [28], application = Application::class)
 class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
     /** External Android window mount only; no MainActivity/SDK/core method is shadowed. */
-    @Implements(AppCompatActivity::class)
-    class WindowMount {
+    @Implements(AppCompatActivity::class, looseSignatures = true)
+    class WindowMount : ShadowActivity() {
         @Implementation
-        fun setContentView(view: View) { require(view is FrameLayout) }
+        fun setContentView(view: Any) { require(view is FrameLayout) }
     }
     private fun type(n: String) = Class.forName("com.rainbowphone89.asra.MainActivity$" + n)
     private fun field(x: Any, n: String) = x.javaClass.getDeclaredField(n).apply { isAccessible = true }
