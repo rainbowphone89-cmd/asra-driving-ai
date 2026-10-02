@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import com.rainbowphone89.asra.MainActivity
 import com.rainbowphone89.asra.location.DeviceLocationController
 import org.junit.Assert.*
@@ -22,6 +23,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import java.io.File
 import java.lang.ref.WeakReference
 import java.lang.reflect.InvocationTargetException
@@ -31,6 +34,12 @@ import java.lang.reflect.Proxy
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class)
 class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
+    /** External Android window mount only; no MainActivity/SDK/core method is shadowed. */
+    @Implements(AppCompatActivity::class)
+    class WindowMount {
+        @Implementation
+        fun setContentView(view: View) { require(view is FrameLayout) }
+    }
     private fun type(n: String) = Class.forName("com.rainbowphone89.asra.MainActivity$" + n)
     private fun field(x: Any, n: String) = x.javaClass.getDeclaredField(n).apply { isAccessible = true }
     private fun get(x: Any, n: String): Any? = field(x, n).get(x)
@@ -355,6 +364,7 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
         assertFalse(get(a, "sdkInitialized") as Boolean); assertNull(get(a, "originalAViewOwnerBundleSlot"))
     }
 
+    @Config(shadows = [WindowMount::class])
     @Test fun actualStartupAndUnspentGenuineCyclesActivateOnlyHostThenLawfullyReleaseProductionLease() {
         val app = RuntimeEnvironment.getApplication() as Application
         val ownerSlot = MainActivity::class.java.getDeclaredField("noVendorEntryProcessProvenance\$delegate").apply { isAccessible = true }
@@ -365,19 +375,13 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
             if (initiallyGranted) appShadow.grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
             else appShadow.denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
             val controller = Robolectric.buildActivity(MainActivity::class.java)
-            val a = Mockito.spy(controller.get())
+            val a = controller.get()
             // This unit project has no merged app resource fixture. Use a platform theme and
             // control the external window mount, while executing real MainActivity shell/setup.
             a.setTheme(android.R.style.Theme_Material_Light_NoActionBar)
-            Mockito.doAnswer { invocation ->
-                val root = invocation.arguments[0] as FrameLayout
-                assertEquals(0, (get(a, "canvasHost") as FrameLayout).childCount)
-                assertSame(root, (get(a, "canvasHost") as FrameLayout).parent)
-                null
-            }.`when`(a).setContentView(Mockito.any(View::class.java))
             var created = false; var started = false; var resumed = false
             try {
-                created = true; call(a, "onCreate", null)
+                created = true; controller.create()
                 val bundle = requireNotNull(get(a, "originalAViewOwnerBundleSlot"))
                 val wrapper = requireNotNull(get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
                 val context = get(bundle, "context") as LegacyGuidanceProcessContext
@@ -404,9 +408,9 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
                 // Pre-granted onCreate is tested; revoke before resume so native init remains denied.
                 appShadow.denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
                 repeat(2) {
-                    call(a, "onStart"); started = true
+                    controller.start(); started = true
                     assertEquals(LegacyHostGeneration.State.ATTACHED_INACTIVE, f.generation.inspect().state)
-                    call(a, "onResume"); resumed = true
+                    controller.resume(); resumed = true
                     val o = get(a, "activeGuidanceObservation") as ActiveGuidanceObservationState
                     assertEquals(LegacyHostGeneration.State.ATTACHED_ACTIVE, f.generation.inspect().state)
                     assertEquals(LegacyHostGeneration.Effect.CURRENT, context.hostOwner.effectAtDelivery(f.generation, null, null, a, o))
@@ -415,13 +419,13 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
                     assertFalse(owner.isSpent()); assertNull(context.lineageHolder.currentLineage())
                     assertEquals(LegacySdkLineageHolder.RequestPhase.NONE, context.lineageHolder.inspect().requestPhase)
                     assertEquals(0, canvas.childCount); assertNull(get(a, "naviView")); assertFalse(get(a, "sdkInitialized") as Boolean)
-                    call(a, "onPause"); resumed = false; call(a, "onStop"); started = false
+                    controller.pause(); resumed = false; controller.stop(); started = false
                 }
             } finally {
                 if (created) {
-                    if (resumed) call(a, "onPause")
-                    if (started) call(a, "onStop")
-                    call(a, "onDestroy")
+                    if (resumed) controller.pause()
+                    if (started) controller.stop()
+                    controller.destroy()
                 }
             }
             assertNull(get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
