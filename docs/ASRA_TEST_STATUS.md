@@ -1,5 +1,29 @@
 # ASRA TEST STATUS
 
+## D316-C1 — atomic original-A Group1 live cutover PASS bounded — 2026-10-02
+
+**PASS bounded; D317 independent audit pending / NOT STARTED; production activation NO.**
+
+- Starting main: c2b8deedad264b4a2a0f3e67f64a9a28cfe321e8; D316-R1 sole-test migration authorization preserved.
+- First COMPLETE attempted production cutover: 2bfaf800b8c656cf680ee7eadd7ad59bb5391da9. Final tested head: dbc3db3267f82b4ce360ddb238784c2df08df54c.
+- Seven sole-parent implementation/correction commits; production remains first-commit MainActivity blob. No intentionally partial/mixed-authority production state.
+- Only MainActivity production edit, exactly one D311 resource regression method migration plus its SDK28 fixture annotation, one new integration file /24 source test bodies.
+- Independent captured S/T/F/M teardown, exact primary/distinct suppressed order, successor-safe clears, fatal immediate escape; no physical disposal receipt.
+- Post-super stable X→bundle→adjacent conditional exact lease; empty live canvas; five D304/D311 routes; full-return RESUME-tail fresh D313.
+- Locate/location grant canonical triggers; truthful permission panel; raw init/success/attach/placeholder/lifecycle/map families deleted; sdkInitialized=true writes0.
+- D293/D296 product callers0; Group2 stays false/fail-closed; no map readiness, hot history migration, raw fallback, provenance reset or global test hook.
+- STOP/DESTROY missing-label resource complement only after full normal D304 return; entered-failed no retry; DESTROY exact captured release after full return.
+- Final CI36951410236/attempt1/job110664959359 exact final tested head SUCCESS: backend479/0failed; main/test compile, unfiltered Android unit, assembleDebug, artifact upload PASS.
+- Six earlier failed runs retained; new-test Android fixture uses instance-local external AppCompat UI delegate; actual MainActivity callbacks/cores run and exact lease is lawfully released; no singleton reset.
+- Artifact11204228314 /ASRA-debug-v0.5.21 /48942401bytes; sha256:e9a660fc6bb766213a99d59874f7a284d22672127d7df849f2ceadd695c6cbfb; expires2026-10-09T01:36:10Z.
+- Focused regressions are included in unfiltered CI; no separate filtered run, final aggregate/per-class count, local Gradle PASS, artifact/device execution or positive native vendor execution claimed.
+- Cold-process limit: future device evidence requires a genuinely new process with fully cutover build; no synthetic lifecycle replay; vendor cadence remains UNKNOWN.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; Fuel OFF; planning_dispatch=false; real-call NO; active reinit NOT AUTHORIZED.
+- D301 unchanged DRAFT ONLY / NOT SENT / NOT RECEIVED / NO ROW SELECTED; D266 unchanged separately DEFERRED BY USER / NOT SENT; no vendor contact.
+- Historical D316 BLOCKED, D316-R1, D315/D314/D313/D312/D311 documents and all closed prerequisite states preserved.
+- Provenance: [D316-C1](PHASE_5_G6_D316_C1_RESUMED_ATOMIC_ORIGINAL_A_GROUP1_LIVE_CUTOVER_AFTER_RESOURCE_REGRESSION_RECONCILIATION_IMPLEMENTATION_PROVENANCE.md).
+- Exactly one NEXT EXACT TASK: **D317 — GPT-6.1 Sol / High — POST-D316-C1 ATOMIC ORIGINAL-A GROUP1 LIVE CUTOVER — INDEPENDENT IMPLEMENTATION / RESOURCE-REGRESSION-MIGRATION / DETERMINISTIC INTEGRATION TEST / CI / REACHABILITY AUDIT ONLY.** NOT STARTED.
+
 ## D316-R1 — resource regression reconciled; D316 continuation READY bounded — 2026-10-02
 
 **A — RECONCILED / D316 RESUME READY bounded; Candidate A narrow prospective resource supersession.**
