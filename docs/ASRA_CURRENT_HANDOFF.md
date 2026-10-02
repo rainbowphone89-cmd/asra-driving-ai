@@ -1,5 +1,30 @@
 # ASRA CURRENT HANDOFF
 
+## D317 — independent Group1 audit A / PASS bounded — 2026-10-03
+
+**D316-C1 CLOSED bounded after D317. Production activation NO; real-call authorization NO.**
+
+- Independent verdict A: concrete production defect NO within frozen domain; mixed-authority reachable path NO; regression weakening NO; D316-R1 expectation migration valid YES.
+- Starting current main `89b8c49876e529de8651dfcddac099251343f57d`; exact nine-SHA/eight-descendant single-parent ancestry/messages/trees/diffs verified.
+- Complete production cutover already in `2bfaf800b8c656cf680ee7eadd7ad59bb5391da9`; MainActivity sole production delta +203/-161; first/final Main blob exact; all six later corrections production0.
+- Exactly one authorized old D311 resource body/name migrated (+17/-4 with method-only SDK28); all other old D311 bytes unchanged. Captured S/T/F/M, independent continuation, exact-primary/suppressed identity/order and successor protection verified.
+- Five canonical D311/D304 live routes; full-return ACTIVATED RESUME tail and independent locate/grant D313 triggers; destroy full-return/complement/captured-wrapper release order verified; no entered-label retry.
+- onCreate init/vendor0; canvas child0/status sibling; raw init/attach/placeholder/success/lifecycle/map competing paths retired. Canonical init1/lifecycle4; Boolean17 = false declaration1 + feature14 + display2, true writes0.
+- Group2 navigation/search/guidance remain false-gated; D293/D296 product callers0, no postcommit presenter. Exact process L / H activation are not map readiness.
+- All24 integration bodies independently read/mapped. 24 is source declaration count, not separately reported CI executions.
+- Six failed CI histories preserved with bounded hypotheses; all seven distinct heads/runs attempt1, no rerun. Final run `36951410236` / job `110664959359` / head `dbc3db3267f82b4ce360ddb238784c2df08df54c` SUCCESS.
+- Backend479/479/0; Android main/test compile PASS, unfiltered unit/build/upload PASS. Final Android aggregate/per-class count unprinted; no final1335-pass claim.
+- Artifact `ASRA-debug-v0.5.21`, ID11204228314, 48,942,401 bytes, digest `sha256:e9a660fc6bb766213a99d59874f7a284d22672127d7df849f2ceadd695c6cbfb`, actual expired=false; metadata only.
+- Real Activity/stable owner fixture uses instance-local AppCompat delegate, no reset. Successful cleanup lawful; arbitrary pause/stop/fatal failure restoration and native decor/device/vendor behavior remain unproven.
+- No raw fallback/hot conversion/provenance reset; cold-process/device evidence remains future-only. UI stream network error does not overturn verified GitHub completion.
+- D317 source/test/config/Manifest/Gradle/policy/workflow0; new tests/build/CI/device/vendor/artifact download/research/contact/AWS/provider/secret0.
+- D301 draft NOT SENT / response NOT RECEIVED / matrix NO ROW SELECTED; D266 separately DEFERRED BY USER / NOT SENT; D300 vendor cadence UNKNOWN; synthetic replay UNAPPROVED.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; existing frozen/open/unresolved gates preserved.
+- Audit: [D317 independent implementation/resource/test/CI/reachability audit](PHASE_5_G6_D317_POST_D316_C1_ATOMIC_ORIGINAL_A_GROUP1_LIVE_CUTOVER_INDEPENDENT_IMPLEMENTATION_RESOURCE_REGRESSION_MIGRATION_INTEGRATION_TEST_CI_REACHABILITY_AUDIT.md).
+
+**NEXT EXACT TASK — D318 — GPT-6.1 Sol / High — POST-GROUP1 EXACT-L GENUINE-RESUME → D293 PHYSICAL ATTACHMENT ELIGIBILITY / POSTCOMMIT MAP PRESENTATION / READINESS AUTHORITY — FINAL GROUP3 DEPENDENCY / PLACEMENT DESIGN AUDIT ONLY**
+Status: NOT STARTED. Design/evidence only; no implementation/map attachment/readiness activation authorized. STOP.
+
 ## D316-C1 — atomic original-A Group1 live cutover PASS bounded — 2026-10-02
 
 **PASS bounded; D317 independent audit pending / NOT STARTED; production activation NO.**
