@@ -221,6 +221,13 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
             wrapper = requireNotNull(call(a, "issueDormantOriginalANoVendorEntryBootstrap", context, owner, bundle))
             scope = requireNotNull(call(a, "scopeDormantOriginalANoVendorEntryBootstrap", context, owner, bundle, wrapper))
         }
+        fun spendAfterNoSdkResume() {
+            lease()
+            assertEquals("ACTIVATED", name(get(run("RESUME"), "disposition")))
+            assertTrue(call(a, "spendDormantOriginalANoVendorEntryBootstrap", context, owner, bundle, wrapper) as Boolean)
+            assertTrue(owner.isSpent()); assertNull(get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
+            trace.clear()
+        }
         fun run(kind: String, selected: Any = bundle, hook: ((String) -> Unit)? = null): Any {
             val e = event(kind)
             val effects = Proxy.newProxyInstance(type("NativeGenuineLifecycleEffects").classLoader,
@@ -287,7 +294,8 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
     }
 
     @Test fun enteredFailedLocationDoesNotRetryAndCurrentLineageBUsesOnlyMatchingExternalSdkEffect() {
-        val m = Model(); val lineage = requireNotNull(m.context.lineageHolder.completeSuccess(requireNotNull(m.context.lineageHolder.admitInit())))
+        val m = Model(); m.spendAfterNoSdkResume()
+        val lineage = requireNotNull(m.context.lineageHolder.completeSuccess(requireNotNull(m.context.lineageHolder.admitInit())))
         val location = Mockito.mock(DeviceLocationController::class.java); set(m.a, "locationController", location)
         val failure = IllegalStateException("stop"); Mockito.doThrow(failure).`when`(location).stop()
         val result = m.run("STOP"); m.complement("STOP", result)
@@ -299,13 +307,14 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
     }
 
     @Test fun pendingNoLineageBHasNoBootstrapAndCannotActivateOrEnterVendor() {
-        val a = Model(); a.lease()
+        val a = Model(); a.spendAfterNoSdkResume()
         assertNotNull(a.context.lineageHolder.admitInit())
         val b = Model(a.context, a.owner); val result = b.run("RESUME")
         assertNotEquals("ACTIVATED", name(get(result, "disposition")))
         assertFalse(b.trace.any { it in listOf("active", "foreground", "resign", "background") })
         assertNull(b.wrapper); assertEquals("PRECHECK_REFUSED", name(call(b.a, "initializeDormantOriginalACanonicalSdk", b.context, b.bundle)))
-        b.balanced(); assertTrue(a.owner.owns(get(requireNotNull(a.wrapper), "lease") as LegacySdkNoVendorEntryProvenance.Lease))
+        b.balanced(); assertTrue(a.owner.isSpent())
+        assertNull(get(a.a, "originalANoVendorEntryBootstrapLeaseSlot"))
     }
 
     @Test fun foreignBusyLeaseAndMissingCanvasRefuseWithoutReplacementOrFalseAbsence() {
@@ -368,7 +377,7 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
             }.`when`(a).setContentView(Mockito.any(View::class.java))
             var created = false; var started = false; var resumed = false
             try {
-                created = true; a.onCreate(null)
+                created = true; call(a, "onCreate", null)
                 val bundle = requireNotNull(get(a, "originalAViewOwnerBundleSlot"))
                 val wrapper = requireNotNull(get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
                 val context = get(bundle, "context") as LegacyGuidanceProcessContext
@@ -395,9 +404,9 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
                 // Pre-granted onCreate is tested; revoke before resume so native init remains denied.
                 appShadow.denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
                 repeat(2) {
-                    a.onStart(); started = true
+                    call(a, "onStart"); started = true
                     assertEquals(LegacyHostGeneration.State.ATTACHED_INACTIVE, f.generation.inspect().state)
-                    a.onResume(); resumed = true
+                    call(a, "onResume"); resumed = true
                     val o = get(a, "activeGuidanceObservation") as ActiveGuidanceObservationState
                     assertEquals(LegacyHostGeneration.State.ATTACHED_ACTIVE, f.generation.inspect().state)
                     assertEquals(LegacyHostGeneration.Effect.CURRENT, context.hostOwner.effectAtDelivery(f.generation, null, null, a, o))
@@ -406,13 +415,13 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
                     assertFalse(owner.isSpent()); assertNull(context.lineageHolder.currentLineage())
                     assertEquals(LegacySdkLineageHolder.RequestPhase.NONE, context.lineageHolder.inspect().requestPhase)
                     assertEquals(0, canvas.childCount); assertNull(get(a, "naviView")); assertFalse(get(a, "sdkInitialized") as Boolean)
-                    a.onPause(); resumed = false; a.onStop(); started = false
+                    call(a, "onPause"); resumed = false; call(a, "onStop"); started = false
                 }
             } finally {
                 if (created) {
-                    if (resumed) a.onPause()
-                    if (started) a.onStop()
-                    a.onDestroy()
+                    if (resumed) call(a, "onPause")
+                    if (started) call(a, "onStop")
+                    call(a, "onDestroy")
                 }
             }
             assertNull(get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
