@@ -1196,18 +1196,8 @@ class MainActivity : AppCompatActivity(),
                 (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).onResume()
             override fun mapPause(map: Any) =
                 (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).onPause()
-            override fun locationStop() {
-                if (original::locationController.isInitialized) original.locationController.stop()
-            }
-            override fun destroyCleanup() {
-                original.speechRecognizer?.cancel()
-                original.speechRecognizer?.destroy()
-                original.speechRecognizer = null
-                original.textToSpeech?.stop()
-                original.abandonAsraTtsAudioFocus()
-                original.textToSpeech?.shutdown()
-                original.textToSpeech = null
-            }
+            override fun locationStop() = original.stopOriginalAOwnedLocation()
+            override fun destroyCleanup() = original.destroyOriginalAOwnedResources()
         })
     }
 
@@ -2910,8 +2900,115 @@ class MainActivity : AppCompatActivity(),
     private var currentVoiceRevision: VoiceRevision? = null
 
 
+    /** Resource-only effects: no lifecycle, SDK, host, provenance or framework authority. */
+    private fun stopOriginalAOwnedLocation() {
+        if (::locationController.isInitialized) {
+            val captured = locationController
+            captured.stop()
+        }
+    }
+
+    private fun destroyOriginalAOwnedResources() {
+        val speech = speechRecognizer
+        val tts = textToSpeech
+        val focus = asraTtsFocusRequest
+        val manager = if (::audioManager.isInitialized) audioManager else null
+        var primary: Throwable? = null
+        fun attempt(effect: () -> Unit) {
+            try {
+                effect()
+            } catch (failure: Throwable) {
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                val first = primary
+                if (first == null) primary = failure
+                else if (failure !== first && first.suppressed.none { it === failure })
+                    first.addSuppressed(failure)
+            }
+        }
+        if (speech != null) {
+            attempt { speech.cancel() }
+            attempt { speech.destroy() }
+            if (speechRecognizer === speech) speechRecognizer = null
+        }
+        if (tts != null) attempt { tts.stop() }
+        if (focus != null) {
+            if (manager != null) attempt { manager.abandonAudioFocusRequest(focus) }
+            if (asraTtsFocusRequest === focus) asraTtsFocusRequest = null
+        }
+        if (tts != null) {
+            attempt { tts.shutdown() }
+            if (textToSpeech === tts) textToSpeech = null
+        }
+        primary?.let { throw it }
+    }
+
+    private fun reportOriginalAResourceFailure(effect: () -> Unit) {
+        try {
+            effect()
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            Log.w(TAG, "Original-A resource attempt failed", failure)
+        }
+    }
+
+    /** Exclusive pre-D304 fallback; ordinary resource failure cannot suppress framework. */
+    private fun invokeOriginalAFrameworkResourceFallback(event: GenuineLifecycleEvent) {
+        try {
+            when (event) {
+                GenuineLifecycleEvent.STOP -> reportOriginalAResourceFailure { stopOriginalAOwnedLocation() }
+                GenuineLifecycleEvent.DESTROY -> reportOriginalAResourceFailure { destroyOriginalAOwnedResources() }
+                else -> Unit
+            }
+        } finally {
+            invokeDormantOriginalFrameworkLifecycle(event)
+        }
+    }
+
+    /** Labels account for attempts only. Called solely after normal D304 return. */
+    private fun completeOriginalAOwnerResourceEffect(
+        event: GenuineLifecycleEvent, result: GenuineLifecycleResult,
+    ) {
+        when (event) {
+            GenuineLifecycleEvent.STOP -> if ("locationStop" !in result.enteredEffects)
+                reportOriginalAResourceFailure { stopOriginalAOwnedLocation() }
+            GenuineLifecycleEvent.DESTROY -> if ("destroyCleanup" !in result.enteredEffects)
+                reportOriginalAResourceFailure { destroyOriginalAOwnedResources() }
+            else -> Unit
+        }
+    }
+
+    /** Retrieve the captured exact wrapper's scope; never mint, reconstruct or retry. */
+    private fun existingOriginalABootstrapScope(
+        bundle: OriginalAViewOwnerBundle, wrapper: OriginalANoVendorEntryBootstrapLease?,
+    ): NoVendorEntryBootstrap? {
+        if (wrapper == null) return null
+        return try {
+            scopeDormantOriginalANoVendorEntryBootstrap(
+                bundle.context, noVendorEntryProcessProvenance, bundle, wrapper,
+            )
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            null
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try {
+            val context = LegacyGuidanceProcessContext.dormantProduction()
+            val bundle = publishDormantOriginalAViewOwner(context, this, activeGuidanceObservation)
+            if (bundle != null) {
+                try {
+                    issueDormantOriginalANoVendorEntryBootstrap(context, noVendorEntryProcessProvenance, bundle)
+                } catch (failure: Throwable) {
+                    if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                    Log.w(TAG, "Original-A adjacent bootstrap issue failed", failure)
+                }
+            }
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            Log.w(TAG, "Original-A bundle publication failed", failure)
+        }
         Log.i(TAG, "Application created")
         locationController = DeviceLocationController(
             context = this,
@@ -2921,89 +3018,115 @@ class MainActivity : AppCompatActivity(),
         audioManager = getSystemService(AudioManager::class.java)
         setContentView(createDrivingShell())
         initializeTextToSpeech()
-        if (hasFineLocationPermission()) {
-            initializeKakaoNavigationSdk()
-        } else {
+        if (!hasFineLocationPermission()) {
             statusView.text = "KAKAO SDK · 정확한 위치 권한 필요"
-            showCanvasPlaceholder("KAKAO SDK\n위치 권한 대기")
         }
     }
 
     override fun onStart() {
-        activeGuidanceCallbackBridge.beginExternalEvent("FOREGROUND_ENTER")
-        try {
-            activeGuidanceObservation.onLifecycleDiscontinuity("FOREGROUND_ENTER")
-            super.onStart()
-            if (sdkInitialized) {
-                KNSDK.handleWillEnterForeground()
-            }
-        } finally {
-            activeGuidanceCallbackBridge.endExternalEvent()
+        val bundle = originalAViewOwnerBundleSlot
+        if (bundle == null) {
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.START)
+            return
         }
+        val wrapper = originalANoVendorEntryBootstrapLeaseSlot
+        val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
+        val port = try {
+            createDormantNativeGenuineLifecyclePort(GenuineLifecycleEvent.START)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            Log.w(TAG, "Original-A START port construction failed", failure)
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.START)
+            return
+        }
+        forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.START, bootstrap, port)
         Log.i(TAG, "Application started")
     }
 
     override fun onResume() {
-        activeGuidanceCallbackBridge.beginExternalEvent("ACTIVITY_RESUME")
-        try {
-            activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_RESUME")
-            super.onResume()
-            if (sdkInitialized) {
-                KNSDK.handleDidBecomeActive()
-                naviView?.let { view ->
-                    runCatching { view.mapComponent.mapView.onResume() }
-                }
-            }
-        } finally {
-            activeGuidanceCallbackBridge.endExternalEvent()
+        val bundle = originalAViewOwnerBundleSlot
+        if (bundle == null) {
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.RESUME)
+            return
+        }
+        val wrapper = originalANoVendorEntryBootstrapLeaseSlot
+        val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
+        val port = try {
+            createDormantNativeGenuineLifecyclePort(GenuineLifecycleEvent.RESUME)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            Log.w(TAG, "Original-A RESUME port construction failed", failure)
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.RESUME)
+            return
+        }
+        val result = forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.RESUME, bootstrap, port)
+        if (result.disposition == GenuineLifecycleDisposition.ACTIVATED) {
+            initializeDormantOriginalACanonicalSdk(bundle.context, bundle)
         }
     }
 
     override fun onPause() {
-        activeGuidanceCallbackBridge.beginExternalEvent("ACTIVITY_PAUSE")
-        try {
-            activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_PAUSE")
-            naviView?.let { view ->
-                runCatching { view.mapComponent.mapView.onPause() }
-            }
-            if (sdkInitialized) {
-                KNSDK.handleWillResignActive()
-            }
-            super.onPause()
-        } finally {
-            activeGuidanceCallbackBridge.endExternalEvent()
+        val bundle = originalAViewOwnerBundleSlot
+        if (bundle == null) {
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.PAUSE)
+            return
         }
+        val wrapper = originalANoVendorEntryBootstrapLeaseSlot
+        val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
+        val port = try {
+            createDormantNativeGenuineLifecyclePort(GenuineLifecycleEvent.PAUSE)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            Log.w(TAG, "Original-A PAUSE port construction failed", failure)
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.PAUSE)
+            return
+        }
+        forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.PAUSE, bootstrap, port)
     }
 
     override fun onStop() {
-        activeGuidanceCallbackBridge.beginExternalEvent("BACKGROUND_ENTER")
-        try {
-            activeGuidanceObservation.onLifecycleDiscontinuity("BACKGROUND_ENTER")
-            locationController.stop()
-            if (sdkInitialized) {
-                KNSDK.handleDidEnterBackground()
-            }
-            Log.i(TAG, "Application stopped")
-            super.onStop()
-        } finally {
-            activeGuidanceCallbackBridge.endExternalEvent()
+        val bundle = originalAViewOwnerBundleSlot
+        if (bundle == null) {
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.STOP)
+            return
         }
+        val wrapper = originalANoVendorEntryBootstrapLeaseSlot
+        val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
+        val port = try {
+            createDormantNativeGenuineLifecyclePort(GenuineLifecycleEvent.STOP)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            Log.w(TAG, "Original-A STOP port construction failed", failure)
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.STOP)
+            return
+        }
+        val result = forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.STOP, bootstrap, port)
+        completeOriginalAOwnerResourceEffect(GenuineLifecycleEvent.STOP, result)
+        Log.i(TAG, "Application stopped")
     }
 
     override fun onDestroy() {
-        activeGuidanceCallbackBridge.beginExternalEvent("ACTIVITY_DESTROY")
-        try {
-            activeGuidanceObservation.onLifecycleDiscontinuity("ACTIVITY_DESTROY")
-            speechRecognizer?.cancel()
-            speechRecognizer?.destroy()
-            speechRecognizer = null
-            textToSpeech?.stop()
-            abandonAsraTtsAudioFocus()
-            textToSpeech?.shutdown()
-            textToSpeech = null
-            super.onDestroy()
-        } finally {
-            activeGuidanceCallbackBridge.endExternalEvent()
+        val bundle = originalAViewOwnerBundleSlot
+        val wrapper = originalANoVendorEntryBootstrapLeaseSlot
+        if (bundle == null) {
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.DESTROY)
+            return
+        }
+        val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
+        val port = try {
+            createDormantNativeGenuineLifecyclePort(GenuineLifecycleEvent.DESTROY)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            Log.w(TAG, "Original-A DESTROY port construction failed", failure)
+            invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.DESTROY)
+            return
+        }
+        val result = forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.DESTROY, bootstrap, port)
+        completeOriginalAOwnerResourceEffect(GenuineLifecycleEvent.DESTROY, result)
+        if (wrapper != null) {
+            releaseDormantOriginalANoVendorEntryBootstrapAfterPermanentLoss(
+                bundle.context, noVendorEntryProcessProvenance, bundle, wrapper,
+            )
         }
     }
 
@@ -3014,7 +3137,6 @@ class MainActivity : AppCompatActivity(),
             setBackgroundColor(Color.rgb(8, 11, 15))
         }
         root.addView(canvasHost, FrameLayout.LayoutParams(-1, -1))
-        showCanvasPlaceholder("KAKAO SDK 초기화 준비")
 
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -3796,91 +3918,10 @@ class MainActivity : AppCompatActivity(),
 
         return lines.joinToString("\n")
     }
-    private fun initializeKakaoNavigationSdk() {
-        if (sdkInitialized) return
-
-        if (!hasFineLocationPermission()) {
-            statusView.text = "KAKAO SDK · 정확한 위치 권한 필요"
-            showCanvasPlaceholder("KAKAO SDK\n위치 권한 대기")
-            return
-        }
-
-        val appKey = BuildConfig.KAKAO_NATIVE_APP_KEY.trim()
-        if (appKey.isEmpty()) {
-            statusView.text = "KAKAO SDK · 네이티브 앱 키 설정 필요"
-            showCanvasPlaceholder("KAKAO SDK\n네이티브 앱 키 설정 필요")
-            return
-        }
-
-        statusView.text = "KAKAO SDK 인증 중"
-        showCanvasPlaceholder("KAKAO SDK\n인증 중")
-
-        KNSDK.initializeWithAppKey(
-            aAppKey = appKey,
-            aClientVersion = BuildConfig.VERSION_NAME,
-            aCsId = null,
-            aAppUserId = BuildConfig.KAKAO_USER_KEY,
-            aLangType = KNLanguageType.KNLanguageType_KOREAN,
-            aCompletion = { error ->
-            runOnUiThread {
-                if (error != null) {
-                    val code = error.code.toString()
-                    val message = error.msg ?: error.toString()
-                    Log.w(TAG, "KNSDK initialization failed code=$code message=$message")
-                    statusView.text = "KAKAO SDK 인증 실패 · $code"
-                    locationView.text = if (code == "C302") {
-                        "C302 · 위치 권한 상태를 확인한 뒤 다시 시도해 주세요.\n$message"
-                    } else {
-                        "오류: $message"
-                    }
-                    showCanvasPlaceholder("KAKAO SDK\n인증 실패\n$code")
-                } else {
-                    sdkInitialized = true
-                    activeGuidanceObservation.onSdkReinitialized()
-                    attachNavigationViewSafely()
-                }
-            }
-        })
-    }
-
-    private fun attachNavigationViewSafely() {
-        try {
-            val view = KNNaviView(this).apply {
-                useDarkMode = true
-            }
-            naviView = view
-            canvasHost.removeAllViews()
-            canvasHost.addView(view, FrameLayout.LayoutParams(-1, -1))
-            runCatching { view.mapComponent.mapView.onResume() }
-            statusView.text = "KAKAO 지도 준비됨 · 길안내 미시작"
-            updateInteractionState()
-            Log.i(TAG, "KNSDK initialized and KNNaviView attached")
-        } catch (error: Throwable) {
-            val type = error::class.java.simpleName
-            val message = error.message ?: "메시지 없음"
-            Log.e(TAG, "KNNaviView attach failed: $type: $message", error)
-            statusView.text = "KAKAO 지도 생성 실패 · $type"
-            locationView.text = message
-            showCanvasPlaceholder("KAKAO 지도 생성 실패\n$type")
-        }
-    }
-
-    private fun showCanvasPlaceholder(message: String) {
-        val placeholder = TextView(this).apply {
-            text = message
-            setTextColor(Color.rgb(130, 145, 156))
-            textSize = 18f
-            gravity = Gravity.CENTER
-        }
-        canvasHost.removeAllViews()
-        canvasHost.addView(placeholder, FrameLayout.LayoutParams(-1, -1))
-    }
-
     private fun ensurePermissionAndLocate() {
         if (hasFineLocationPermission()) {
-            if (!sdkInitialized) {
-                initializeKakaoNavigationSdk()
-            }
+            val bundle = originalAViewOwnerBundleSlot
+            if (bundle != null) initializeDormantOriginalACanonicalSdk(bundle.context, bundle)
 
             if (sdkInitialized && !guidanceActive) {
                 lastLocation?.let(::recenterMapToCurrentLocation)
@@ -3891,7 +3932,7 @@ class MainActivity : AppCompatActivity(),
             } else {
                 "현재 위치 탐색 중 · GPS/Wi-Fi"
             }
-            locationController.requestCurrentLocation()
+            if (::locationController.isInitialized) locationController.requestCurrentLocation()
         } else {
             requestPermissions(
                 arrayOf(
@@ -3914,9 +3955,10 @@ class MainActivity : AppCompatActivity(),
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == LOCATION_PERMISSION_REQUEST) {
             if (hasFineLocationPermission()) {
-                statusView.text = "KAKAO SDK 인증 중 · 위치 권한 승인됨"
-                initializeKakaoNavigationSdk()
-                locationController.requestCurrentLocation()
+                if (::statusView.isInitialized) statusView.text = "위치 권한 승인됨 · 현재 위치 확인 중"
+                val bundle = originalAViewOwnerBundleSlot
+                if (bundle != null) initializeDormantOriginalACanonicalSdk(bundle.context, bundle)
+                if (::locationController.isInitialized) locationController.requestCurrentLocation()
             } else {
                 showError("카카오 내비 지도 사용에는 정확한 위치 권한이 필요합니다.")
             }

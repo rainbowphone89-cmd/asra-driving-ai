@@ -347,16 +347,28 @@ class DormantNativeGenuineLifecycleEffectAdapterTest {
         assertNull(get(f.a, "asraTtsFocusRequest"))
     }
 
-    @Test fun cleanupThrowSurfacesWithoutFabricatingCompletion() {
+    @Test fun cleanupThrowContinuesIndependentTeardownWithoutFabricatingCompletion() {
         val f = Fixture(); val p = f.native("DESTROY")
         val speech = Mockito.mock(SpeechRecognizer::class.java)
+        val tts = Mockito.mock(TextToSpeech::class.java)
+        val manager = Mockito.mock(AudioManager::class.java)
+        val request = Mockito.mock(AudioFocusRequest::class.java)
         val failure = IllegalStateException("cancel")
-        set(f.a, "speechRecognizer", speech)
+        set(f.a, "speechRecognizer", speech); set(f.a, "textToSpeech", tts)
+        set(f.a, "audioManager", manager); set(f.a, "asraTtsFocusRequest", request)
         Mockito.doThrow(failure).`when`(speech).cancel()
         assertSame(failure, expectFailure { call(p, "destroyCleanup") })
-        assertSame(speech, get(f.a, "speechRecognizer"))
+        val order = Mockito.inOrder(speech, tts, manager)
+        order.verify(speech).cancel(); order.verify(speech).destroy()
+        order.verify(tts).stop(); order.verify(manager).abandonAudioFocusRequest(request)
+        order.verify(tts).shutdown(); order.verifyNoMoreInteractions()
         Mockito.verify(speech, Mockito.times(1)).cancel()
-        Mockito.verify(speech, Mockito.never()).destroy()
+        Mockito.verify(speech, Mockito.times(1)).destroy()
+        Mockito.verify(tts, Mockito.times(1)).stop()
+        Mockito.verify(manager, Mockito.times(1)).abandonAudioFocusRequest(request)
+        Mockito.verify(tts, Mockito.times(1)).shutdown()
+        assertNull(get(f.a, "speechRecognizer")); assertNull(get(f.a, "textToSpeech"))
+        assertNull(get(f.a, "asraTtsFocusRequest")); assertEquals(0, failure.suppressed.size)
     }
 
     @Test fun actualNativeCleanupFailuresStillReachD304ProtectedFrameworkAndEnd() {
