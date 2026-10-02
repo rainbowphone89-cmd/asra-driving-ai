@@ -347,6 +347,7 @@ class DormantNativeGenuineLifecycleEffectAdapterTest {
         assertNull(get(f.a, "asraTtsFocusRequest"))
     }
 
+    @Config(sdk = [28])
     @Test fun cleanupThrowContinuesIndependentTeardownWithoutFabricatingCompletion() {
         val f = Fixture(); val p = f.native("DESTROY")
         val speech = Mockito.mock(SpeechRecognizer::class.java)

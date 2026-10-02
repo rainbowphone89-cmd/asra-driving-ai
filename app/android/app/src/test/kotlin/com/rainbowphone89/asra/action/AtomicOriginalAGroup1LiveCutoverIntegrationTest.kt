@@ -7,6 +7,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -355,9 +356,19 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
             if (initiallyGranted) appShadow.grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
             else appShadow.denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
             val controller = Robolectric.buildActivity(MainActivity::class.java)
-            val a = controller.get(); var created = false; var started = false; var resumed = false
+            val a = Mockito.spy(controller.get())
+            // This unit project has no merged app resource fixture. Use a platform theme and
+            // control the external window mount, while executing real MainActivity shell/setup.
+            a.setTheme(android.R.style.Theme_Material_Light_NoActionBar)
+            Mockito.doAnswer { invocation ->
+                val root = invocation.arguments[0] as FrameLayout
+                assertEquals(0, (get(a, "canvasHost") as FrameLayout).childCount)
+                assertSame(root, (get(a, "canvasHost") as FrameLayout).parent)
+                null
+            }.`when`(a).setContentView(Mockito.any(View::class.java))
+            var created = false; var started = false; var resumed = false
             try {
-                controller.create(); created = true
+                created = true; a.onCreate(null)
                 val bundle = requireNotNull(get(a, "originalAViewOwnerBundleSlot"))
                 val wrapper = requireNotNull(get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
                 val context = get(bundle, "context") as LegacyGuidanceProcessContext
@@ -384,9 +395,9 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
                 // Pre-granted onCreate is tested; revoke before resume so native init remains denied.
                 appShadow.denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
                 repeat(2) {
-                    controller.start(); started = true
+                    a.onStart(); started = true
                     assertEquals(LegacyHostGeneration.State.ATTACHED_INACTIVE, f.generation.inspect().state)
-                    controller.resume(); resumed = true
+                    a.onResume(); resumed = true
                     val o = get(a, "activeGuidanceObservation") as ActiveGuidanceObservationState
                     assertEquals(LegacyHostGeneration.State.ATTACHED_ACTIVE, f.generation.inspect().state)
                     assertEquals(LegacyHostGeneration.Effect.CURRENT, context.hostOwner.effectAtDelivery(f.generation, null, null, a, o))
@@ -395,13 +406,13 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
                     assertFalse(owner.isSpent()); assertNull(context.lineageHolder.currentLineage())
                     assertEquals(LegacySdkLineageHolder.RequestPhase.NONE, context.lineageHolder.inspect().requestPhase)
                     assertEquals(0, canvas.childCount); assertNull(get(a, "naviView")); assertFalse(get(a, "sdkInitialized") as Boolean)
-                    controller.pause(); resumed = false; controller.stop(); started = false
+                    a.onPause(); resumed = false; a.onStop(); started = false
                 }
             } finally {
                 if (created) {
-                    if (resumed) controller.pause()
-                    if (started) controller.stop()
-                    controller.destroy()
+                    if (resumed) a.onPause()
+                    if (started) a.onStop()
+                    a.onDestroy()
                 }
             }
             assertNull(get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
