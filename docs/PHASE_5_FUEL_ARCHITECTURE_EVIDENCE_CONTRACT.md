@@ -1,5 +1,31 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D318 — Group3 placement contract A / READY bounded — 2026-10-03
+
+**D318: A — GROUP3 PLACEMENT CONTRACT READY bounded. DESIGN / EVIDENCE ONLY. D319 NOT STARTED.**
+
+- Starting main: `e1ef61667b29df1a820e2cdba8a446b270d50a68`; D316-C1 remains CLOSED bounded after D317; actual Group1 is live, Group3 is not live.
+- Current source: D293 product callers0; D296 product callers0; canvas live-child writers0; sdkInitialized17 sites (declaration1/read16), false with no true writer; Group2 fail-closed.
+- Late inline/async first-init success never attaches in that same resumed interval. First eligibility is a FUTURE genuine Android RESUME entered with exact current L and full normal D304 `ACTIVATED / sdk COMPLETED / map GENUINELY_NON_APPLICABLE`.
+- L1: capture exact L immediately before D304 after port/bundle preparation; fixed identity throughout; no latest substitution or D304 result extension. Existing explicit invalidation capability remains acknowledged; active reinit not authorized.
+- New outer r_attach; only D293 owns G; actual acceptance transfers r custody, NOT_ACCEPTED remains outer-owned. D293 ATTACHED proves bounded publication, not navigation readiness; strict empty first target only, healthy retained target skips replacement, residue/debt refuses without auto-recovery.
+- T1: shared existing opaque GenuineLifecycleTurn slot; fresh post-return physical turn, no F token reuse. Future authenticated early genuine-entry hook revokes common turn, invalidates R and clears exact receipt before port/framework gaps, including fallback branches that can leave H CURRENT.
+- M1: immediate independent postcommit map presentation only after D293 ATTACHED and r_attach/G terminals; fresh r_map; exact record/t/L/raw/canvas, parent===canvas/count1/child0===raw; one component, one mapView, one mapResume with pre/post evidence at every seam. No fake RESUME, SDK/F/H/init effects or G held across map.
+- Map failure preserves healthy attachment and process L; no SDK-failure rewrite, placeholder, retirement or same-event retry.
+- R2: exact immutable weak per-original receipt plus dynamic H/L/V/record/physical proof. Receipt alone has no positive authority; publish only after successful presentation and exact terminals; short fresh r_query brackets reentrant physical getters without minting a turn.
+- All authenticated genuine entries clear prior receipt. PAUSE/STOP/DESTROY fail readiness; later retained-target genuine RESUME requires full `ACTIVATED / sdk COMPLETED / map COMPLETED`, exact preselected target and verification-only reissue, with second mapResume0.
+- All17 Boolean sites classified by process/map/guidance/UI role; future selective migration preserves each consumer's own action/provider/route/trip/session/launch evidence. D319 changes no existing Boolean site and does not enable Group2.
+- Closed D293/D296/D304/D311/D313 and F/H/R/V/G/L/X/P/S bodies/contracts need no changes. Missing private dormant helper YES; exact receipt YES; independent audit required before any live Group3 wiring.
+- D301 DRAFT ONLY / NOT SENT, response NOT RECEIVED, matrix NO ROW SELECTED; D266 separate DEFERRED BY USER / NOT SENT. D300 D/cadence UNKNOWN and synthetic replay UNAPPROVED preserved; vendor clarification not a critical-path prerequisite and no SDK support inferred.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE. Prior bounded closures/readiness remain as recorded. NEW BLOCKED; D264 STILL UNRESOLVED; D265 UNRESOLVED; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED.
+- Global writer mediation OPEN (Group1 raw competitors retired, Group3 writer not live); G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; production activation NO; active reinit NOT AUTHORIZED.
+- D318 docs4 only [skip ci]; source/test/config/policy/workflow edits0; unit/build/CI/APK/device/vendor/AWS/provider/secret execution0; external research0; vendor contact0.
+- Audit: [D318 placement/evidence audit](PHASE_5_G6_D318_POST_GROUP1_EXACT_L_GENUINE_RESUME_D293_PHYSICAL_ATTACHMENT_ELIGIBILITY_POSTCOMMIT_MAP_PRESENTATION_READINESS_AUTHORITY_FINAL_GROUP3_DEPENDENCY_PLACEMENT_DESIGN_AUDIT.md).
+
+**NEXT EXACT TASK — D319 — GPT-6.1 Sol / Medium — DORMANT ORIGINAL-A EXACT-L POST-RESUME D293 ATTACHMENT ENTRY / POSTCOMMIT MAP PRESENTATION / EXACT READINESS RECEIPT — IMPLEMENTATION / DETERMINISTIC TESTS ONLY**
+
+Status: **NOT STARTED**. Private dormant helper and deterministic tests only; product callers0, live hook insertion0, Group2 migration0. STOP.
+
 ## D317 — independent Group1 audit A / PASS bounded — 2026-10-03
 
 **D316-C1 CLOSED bounded after D317. Production activation NO; real-call authorization NO.**
