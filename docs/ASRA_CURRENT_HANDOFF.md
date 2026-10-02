@@ -1,5 +1,23 @@
 # ASRA CURRENT HANDOFF
 
+## D316 — atomic Group1 cutover BLOCKED before implementation — 2026-10-02
+
+**BLOCKED: protected D311 resource regression conflicts with required independent teardown.**
+Starting main: 43c530ccf86e34d785063fa72e0ddda0c5f9a9f0; exact D315 docs4 gate PASS.
+D311 test cleanupThrowSurfacesWithoutFabricatingCompletion requires cancel failure→destroy0/reference retained.
+D316 shared resource helper requires remaining destroy/clear attempts after that ordinary failure.
+Old-test edits are allowed only for an actual compile defect; this is a runtime expectation conflict.
+No source/test change, partial cutover, implementation commit, unit/build/CI/device/vendor execution.
+D315 source-composition readiness A and D311/D313 bounded closures remain preserved.
+Current raw init3/lifecycle4/placeholder7/attach1 and Boolean24 remain unchanged; migration NOT performed.
+D293/D296 product caller0; no new authority/test hook/reset/raw fallback.
+Docs4 [skip ci] only; historical bodies/protected source/tests/docs preserved.
+D301 DRAFT ONLY / NOT SENT; D266 separately DEFERRED BY USER / NOT SENT.
+Development v1.6 ACTIVE; runtime DOCUMENTED ONLY / NOT ACTIVE; production activation NO.
+Evidence: [D316 blocked provenance](PHASE_5_G6_D316_ATOMIC_ORIGINAL_A_GROUP1_LIVE_CUTOVER_POST_SUPER_BUNDLE_CONDITIONAL_LEASE_EMPTY_CANVAS_GENUINE_LIFECYCLE_CANONICAL_INIT_RAW_AUTHORITY_RETIREMENT_IMPLEMENTATION_PROVENANCE.md).
+**NEXT EXACT TASK: D316-R1 — GPT-6.1 Sol / High — D316 OWNER-RESOURCE INDEPENDENT-TEARDOWN / D311 PROTECTED REGRESSION EXPECTATION RECONCILIATION — DESIGN / EVIDENCE AUDIT ONLY.**
+D317 NOT STARTED; reconcile the one protected resource-test expectation before D316 continuation.
+
 ## D315 — post-D314 atomic Group1 live cutover readiness — 2026-10-01
 
 **A — ATOMIC GROUP1 LIVE CUTOVER IMPLEMENTATION READY bounded.**
