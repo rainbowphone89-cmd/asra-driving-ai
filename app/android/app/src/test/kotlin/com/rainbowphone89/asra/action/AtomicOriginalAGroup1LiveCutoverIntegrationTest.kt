@@ -27,6 +27,9 @@ import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowActivity
 import java.io.File
+import java.io.FileDescriptor
+import java.io.FileOutputStream
+import java.io.PrintStream
 import java.lang.ref.WeakReference
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy
@@ -381,6 +384,7 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
             // control the external window mount, while executing real MainActivity shell/setup.
             a.setTheme(android.R.style.Theme_Material_Light_NoActionBar)
             var created = false; var started = false; var resumed = false
+            var primary: Throwable? = null
             try {
                 created = true; controller.create()
                 val bundle = requireNotNull(get(a, "originalAViewOwnerBundleSlot"))
@@ -422,11 +426,23 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
                     assertEquals(0, canvas.childCount); assertNull(get(a, "naviView")); assertFalse(get(a, "sdkInitialized") as Boolean)
                     controller.pause(); resumed = false; controller.stop(); started = false
                 }
+            } catch (failure: Throwable) {
+                primary = failure
+                failure.printStackTrace(PrintStream(FileOutputStream(FileDescriptor.err), true))
+                throw failure
             } finally {
-                if (created) {
-                    if (resumed) controller.pause()
-                    if (started) controller.stop()
-                    controller.destroy()
+                try {
+                    if (created) {
+                        if (resumed) controller.pause()
+                        if (started) controller.stop()
+                        // A partial performCreate can prevent controller.destroy from dispatching.
+                        // The actual source callback owns resource/finally/release even in that case.
+                        call(a, "onDestroy")
+                    }
+                } catch (terminal: Throwable) {
+                    val first = primary
+                    if (first == null) throw terminal
+                    if (terminal !== first) first.addSuppressed(terminal)
                 }
             }
             assertNull(get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
