@@ -12,6 +12,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import com.rainbowphone89.asra.MainActivity
 import com.rainbowphone89.asra.location.DeviceLocationController
 import org.junit.Assert.*
@@ -368,7 +369,6 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
         assertFalse(get(a, "sdkInitialized") as Boolean); assertNull(get(a, "originalAViewOwnerBundleSlot"))
     }
 
-    @Config(shadows = [WindowMount::class])
     @Test fun actualStartupAndUnspentGenuineCyclesActivateOnlyHostThenLawfullyReleaseProductionLease() {
         val app = RuntimeEnvironment.getApplication() as Application
         val ownerSlot = MainActivity::class.java.getDeclaredField("noVendorEntryProcessProvenance\$delegate").apply { isAccessible = true }
@@ -380,8 +380,11 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
             else appShadow.denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
             val controller = Robolectric.buildActivity(MainActivity::class.java)
             val a = controller.get()
-            // This unit project has no merged app resource fixture. Use a platform theme and
-            // control the external window mount, while executing real MainActivity shell/setup.
+            // This unit project has no merged AppCompat drawable fixture. Substitute only
+            // its external UI delegate; actual Activity/framework/source callbacks still run.
+            val uiDelegate = Mockito.mock(AppCompatDelegate::class.java)
+            AppCompatActivity::class.java.getDeclaredField("mDelegate").apply { isAccessible = true }
+                .set(a, uiDelegate)
             a.setTheme(android.R.style.Theme_Material_Light_NoActionBar)
             var created = false; var started = false; var resumed = false
             var primary: Throwable? = null
