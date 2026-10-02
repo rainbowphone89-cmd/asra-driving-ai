@@ -1,5 +1,27 @@
 # ASRA CURRENT HANDOFF
 
+## D316-R1 — resource regression reconciled; D316 continuation READY bounded — 2026-10-02
+
+**A — RECONCILED / D316 RESUME READY bounded; Candidate A narrow prospective resource supersession.**
+Starting main: 91a369efe71fc402cded5ff14e93a9269dc1e0ac; exact D316 BLOCKED docs4 gate PASS.
+Historical D311 CLOSED bounded after D312 remains truthful and immutable; future resource short-circuit semantics superseded only.
+Freeze captured S/T/F/M, independent teardown after ordinary failures, identity-conditional clears and successor preservation.
+First ordinary failure remains exact primary; later distinct failures suppressed in attempt order; VMError/ThreadDeath escape immediately.
+D304 destroyCleanup remains one entered effect; entered-failed label means no retry; normally returned missing label allows helper once.
+Bundle-null uses the same helper with protected framework once; D307 release remains independent after full normal D304 return/fresh predicates.
+Future old-test exception ONLY: cleanupThrowSurfacesWithoutFabricatingCompletion → cleanupThrowContinuesIndependentTeardownWithoutFabricatingCompletion.
+Replacement preserves exact failure and requires cancel1/destroy1/own clear/later independent attempts/no retry/no fabricated success receipt.
+New successor/multi-failure/resource-composition tests go in AtomicOriginalAGroup1LiveCutoverIntegrationTest.kt; all other old bodies unchanged.
+LocationStop conflict NO; D311 port state/framework/bridge/SDK/map and D304/D307/D313/closed cores unchanged.
+D315 atomic Group1 scope remains authoritative; D316-C1 is continuation, not restart; implementation PASS NOT ESTABLISHED.
+Source/test/config/policy/workflow changes0; unit/build/CI/device/vendor/contact/research/AWS execution0.
+D301 DRAFT ONLY / NOT SENT; D266 separately DEFERRED BY USER / NOT SENT; D300 cadence UNKNOWN; synthetic replay UNAPPROVED.
+Development v1.6 ACTIVE; runtime DOCUMENTED ONLY / NOT ACTIVE; Fuel OFF; planning_dispatch=false; production activation/real-call NO.
+Evidence: [D316-R1 reconciliation audit](PHASE_5_G6_D316_R1_OWNER_RESOURCE_INDEPENDENT_TEARDOWN_D311_PROTECTED_REGRESSION_EXPECTATION_RECONCILIATION_DESIGN_EVIDENCE_AUDIT.md).
+**NEXT EXACT TASK: D316-C1 — GPT-6.1 Sol / Medium — RESUME D316 ATOMIC ORIGINAL-A GROUP1 LIVE CUTOVER AFTER D316-R1 RESOURCE-REGRESSION RECONCILIATION — IMPLEMENTATION / DETERMINISTIC INTEGRATION TESTS ONLY.**
+D316-C1 NOT STARTED; D317 NOT STARTED. Historical bodies preserved; docs4 [skip ci] only.
+
+
 ## D316 — atomic Group1 cutover BLOCKED before implementation — 2026-10-02
 
 **BLOCKED: protected D311 resource regression conflicts with required independent teardown.**
