@@ -1,5 +1,28 @@
 # ASRA TEST STATUS
 
+## D319-C1 — implementation/test/CI PASS bounded — 2026-10-03
+
+**D319-C1 PASS bounded. D318 L1/M1/T1/R2 and D319-R1 retained. Dormant only; independent D320 NOT STARTED; production activation NO.**
+
+- Starting main `8535ac79d98c3cc9970fdbeb8e5c7b777926e1d5` matched; D302 stale task not resumed.
+- Implementation `8e754762b603856d0de7f8414cb78d0a62777bcb`, sole parent starting main, tree `542d7f61651b1e0a360ae4c7623f5efdcc8ce9c2`; non-force fast-forward and exact three-file remote readbacks PASS.
+- MainActivity-only private contiguous block +278/-0; new focused test +512/-0 /35 actual bodies; one authorized existing reachability body +39/-1. No other old-test/config/core/workflow/policy change.
+- L1 exact pre-D304 L/canvas/retained witness; authenticated dormant early loss; common T1/R supersession; strict ACT/COMPLETED/NA first attach gate; fresh r_attach; unchanged D293 direct composition and invocation-local lazy transport; outer G0.
+- ATTACHED alone readiness NO. New r_map/exact parent/count1/child0/component/map/one mapResume; receipt only after exact r/T1 terminals. Retained ACT/COMPLETED/COMPLETED verifies/reissues with extra mapResume0. Query new r_query/no T1 issuance/no map effects; successor/ABA suppression.
+- Exact immutable receipt: bundle/record plus weak A/O/raw/canvas; no port/map/component/callback/r/G/turn cache. Dynamic exact checks required; returned readiness is snapshot, not action lease.
+- D319-R1 migration strengthens declaration/internal/live separation: D293 declaration1/dormant direct call1/lexical2/product0; selected private entrypoint declaration/name1/source caller0; product->D319->D293 path0. Inverse replacement restores entire prior existing test exactly.
+- Removing the new block restores entire MainActivity exactly: all8 lifecycle/permission/location routes and closed D293/D304/D311/D313 unchanged; D296 caller0, live canvas writer0, sdkInitialized17/true writes0, Group2 fail-closed.
+- Local focused59/relevant611/full unfiltered1370 tests PASS, failures/errors/skips0; main/unit Kotlin compile and assembleDebug PASS. All initial proxy/JRE/CA/Robolectric/Mockito environment failures and unstable draft run preserved in new provenance; final published sources stable.
+- CI [37101374647](https://github.com/rainbowphone89-cmd/asra-driving-ai/actions/runs/37101374647) /job111141402493/attempt1/head `8e754762b603856d0de7f8414cb78d0a62777bcb` SUCCESS: backend479, full Android unit, Kotlin compile, APK build/upload. Artifact11265942315/nonexpired; download/device0; rerun0.
+- Historical D319 BLOCKED and D319-R1/D318/D317 evidence unchanged. New provenance plus additive three-status prefixes only in [skip ci] docs closeout.
+- Development v1.6 ACTIVE; runtime GPT-6.1 DOCUMENTED ONLY/NOT ACTIVE; prior closures preserved; NEW BLOCKED/D264/D265 unresolved/Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/once-no-reuse NOT ENFORCED/global mediation and G6 OPEN.
+- D301/D266 NOT SENT; vendor response NOT RECEIVED/matrix NO ROW SELECTED; cadence UNKNOWN/synthetic replay UNAPPROVED/real-call NO/production activation NO/active reinit NOT AUTHORIZED. Vendor contact0/AWS-provider-secret0/native vendor effects0.
+- Evidence: [D319-C1 provenance](PHASE_5_G6_D319_C1_RESUMED_DORMANT_ORIGINAL_A_EXACT_L_POST_RESUME_D293_ATTACHMENT_POSTCOMMIT_MAP_READINESS_AFTER_REACHABILITY_RECONCILIATION_IMPLEMENTATION_PROVENANCE.md).
+
+**NEXT EXACT TASK — D320 — GPT-6.1 Sol / High — POST-D319-C1 DORMANT ORIGINAL-A EXACT-L POST-RESUME D293 ATTACHMENT ENTRY / POSTCOMMIT MAP PRESENTATION / EXACT READINESS RECEIPT — INDEPENDENT IMPLEMENTATION / REACHABILITY-EXPECTATION-MIGRATION / DETERMINISTIC TEST / CI AUDIT ONLY**
+
+Status: **NOT STARTED**. Exactly one next task; independent audit only. No live wiring or activation. STOP.
+
 ## D319-R1 — A / RECONCILED / D319 RESUME READY bounded — 2026-10-03
 
 **D319-R1 verdict A. Candidate A selected: precise prospective reachability expectation migration. D319 implementation NOT STARTED / not PASS; D319-C1 NOT STARTED. Production activation NO.**
