@@ -1,5 +1,33 @@
 # ASRA CURRENT HANDOFF
 
+## D322 — atomic live Group3 source cutover implementation/test/CI PASS bounded — 2026-10-03
+
+**D322 PASS bounded. Canonical physical source reachability connected; C0 ZERO consumer migration. Independent D323 NOT STARTED; production activation NO.**
+
+- Starting maine2bf5766e275af12b77fcdd9500e63f4430b109e; exact D321 parent/tree/message/docs4 +406/-0 start gate verified.
+- First/final implementationb2cb1aa002955c2be29a237ce8f4045d3ac57cd6, sole parent=starting main, treede72da9e1c373a0f37618fbf9623a7a13dffaed5; no corrective commit/rerun. First commit includes every atomic source/test change, no skip-ci.
+- Exact implementation3 files: MainActivity+12/-1 (five callbacks only), named Group1 incoming-edge test subsection+14/-2, new AtomicOriginalAGroup3LiveCutoverIntegrationTest+271/-0/@Test9.
+- All5 bundle→null fallback/return→loss→wrapper/bootstrap/port placements live. Loss return ignored/false grants nothing; ordinary constructor fallback sees prior receipt/T1/R loss first.
+- DESTROY wrapper moved once after loss; normal-return D304→complement→captured exact D307 release unchanged. STOP complement/log/event/framework ownership preserved.
+- RESUME port→L1 selection→actual full D304→conditional D319→unchanged ACTIVATED D313. External gaps0; no latest selection, outer duplicate gates, query/result UI authority/retry/raw fallback.
+- Bootstrap null-L inline/async success attach0; independent exact-L genuine RESUME required. First ACT/COMPLETED/NA branch connected; retained ACT/COMPLETED/COMPLETED has D304 map1/D319 extra0/D2930/fresh receipt.
+- Live D319 private declaration1/onResume caller1/name2; D293 declaration1/internal1/lexical2/direct product-root0/canonical transitive path1 onResume→D319→D293. D2960; canonical canvas writer single D293 family.
+- Native effects invocation-local/field-free; D293 native transport factory lazy. No private D319/D293/D304/D311/D313/D307 or closed core edit; no new SDK/view expression.
+- Exactly one authorized old body migrated: AtomicOriginalAGroup1LiveCutoverIntegrationTest.compiledRawFamiliesAbsentAndCanonicalRoutesAreTheOnlyProductEdges. Stronger exact caller/remainder/root/private/all-main proof, no count-only widening.
+- Exact source inverse restores entire starting MainActivity; exact two-hunk test inverse restores entire old file; all other old tests/D31935 unchanged. Regression weakening NO bounded.
+- C0 sdkInitialized17=false declaration1/read16 byte-unchanged; true0/query product0/consumer migration0/Group2 fail-closed/new ready UI claim0.
+- LOCAL focused3classes68/relevant23classes620/full56classes1379 PASS; failure/error/skip0/stable source hashes. Executed main/test compile and assemble PASS; no failed local run.
+- CI37107895092/job111159901004/attempt1/exact implementation head SUCCESS; backend479/pass479/fail0; executed Kotlin compile/unfiltered Android unit/assemble/upload PASS. Android CI count not printed; local1379 not promoted.
+- Artifact11268682314/ASRA-debug-v0.5.21/48950020bytes/nonexpired/exact run-head verified; zip digest sha256:f0d471b3f9c7e4d5cbe50ed3fc06c30fbaca2c07f2ab46b7c3d5f79ee6439aaf. Download/device0.
+- All9 actual new test names map to successful local XML. Actual safe no-L callbacks/source bridge + preserved fake-effect positives; real native positive vendor unit execution0; constructor failure modeled/structural only.
+- Docs closeout4 only [skip ci]; historical D321/D320/D319-C1/R1/BLOCKED/D318/D317/closed prerequisites/D301/D266 and all other config/policy/workflow blobs preserved.
+- v1.6 ACTIVE/runtime NOT ACTIVE/Fuel OFF/global OPEN/cadence UNKNOWN/synthetic replay UNAPPROVED/active reinit NOT AUTHORIZED/real-call NO/production NO preserved.
+- Evidence: [D322 implementation provenance](PHASE_5_G6_D322_ATOMIC_LIVE_GROUP3_CUTOVER_FIVE_EVENT_EARLY_LOSS_EXACT_L_PRE_D304_RESUME_SELECTION_POST_D304_D319_LIVE_ENTRY_CANONICAL_D293_MAP_REACHABILITY_IMPLEMENTATION_PROVENANCE.md).
+
+**NEXT EXACT TASK — D323 — GPT-6.1 Sol / High — POST-D322 ATOMIC LIVE GROUP3 CUTOVER — INDEPENDENT IMPLEMENTATION / FIVE-EVENT LOSS / EXACT-L RESUME ORDER / CANONICAL D293 MAP REACHABILITY / PROTECTED TEST MIGRATION / DETERMINISTIC INTEGRATION TEST / CI AUDIT ONLY**
+
+Status: **NOT STARTED**. D323 required before any device/live evidence; later first device evidence uses genuinely new process + fully cutover build, no hot reset/migration. D323 not started. STOP.
+
 ## D321 — final atomic live Group3 wiring design A / READY bounded — 2026-10-03
 
 **A — ATOMIC LIVE GROUP3 WIRING READY bounded. Missing dormant/core prerequisite NO. C0 — ZERO consumer migration. Design only; D322 NOT STARTED; production activation NO.**
