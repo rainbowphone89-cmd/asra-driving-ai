@@ -1,5 +1,30 @@
 # ASRA CURRENT HANDOFF
 
+## D320 — independent audit A / PASS bounded — 2026-10-03
+
+**D319-C1 CLOSED bounded after D320. Concrete implementation defect NO; regression weakening NO; receipt exact-equivalent sufficient YES. Dormant only; production activation NO.**
+
+- Starting main9fcd5fe2b0702de3817ad353f153dfbb8f5b9ba3; exact8535ac79→8e754762→9fcd5fe2 sole-parent/tree/message chain and expected implementation3/docs4 deltas independently verified.
+- MainActivity private+278 block removal restores entire prior source; protected old-test inverse restores entire prior file. Only named reachability body migrated; all other old bodies/closed sources unchanged.
+- Fresh53-file main inventory: D293 declaration1/dormant direct1/lexical2/product0; selected private D319 declaration/name1/caller0; product→D319→D293 path0. Stronger placement/private/reflection/root checks, not count-only widening.
+- Actual L1 fixed canonical selection/retained witness/no latest upgrade, ACT/COMPLETED/NA first gate, ACT/COMPLETED/COMPLETED retained gate, authenticated loss/common T1/R supersession and strict empty verified.
+- r_attach custody/outer G0/lazy construct-stage factory/unchanged D293/reentrant finish-parent suppression verified. ATTACHED readiness NO; new independent r_map/exact membership/component1/map1/resume1.
+- Receipt fixed bundle/record plus weak A/O/raw/canvas; immutable associations encode F/X/process/H/holder/L/V/t exactly. No retained map/port/callback/r/G/turn/result; dynamic proof mandatory.
+- Receipt after map/R/own-T1 terminals, exact-before-clear ABA protection, successor preservation, retained verifier extra map0 and query fresh r/no T1/map/G verified from actual source/schedules.
+- All35 actual test bodies independently mapped with limits; real isolated cores/D304/D293, external effects modeled only. All35 names match preserved successful local XML.
+- Existing local logs/XML independently read/hashed: focused59/relevant611/full55classes1370 tests PASS, failures/errors/skips0, stable published source hashes. Earlier failures preserved; no new execution.
+- Fresh existing CI37101374647/job111141402493/attempt1/head8e754762b603856d0de7f8414cb78d0a62777bcb SUCCESS; backend479/479/0; executed Kotlin compile, unfiltered unit/build/upload PASS. CI Android count unprinted; local1370 not promoted.
+- Artifact11265942315/ASRA-debug-v0.5.21/48949363bytes/exact digest/head/dates/nonexpired verified; download/device0/rerun0.
+- All8 live routes and sdkInitialized17/true0 unchanged; D296 caller0/live canvas writer0/Group2 fail-closed; five early hooks/L1/live D319/readiness consumers not wired.
+- D320 docs4 only [skip ci]; source/test/config/Manifest/Gradle/workflow/policy0; new unit/build/CI/vendor/device/APK/artifact download/AWS/provider/secret/research/contact0.
+- Historical D319-C1/D319-R1/D319 BLOCKED/D318/D317/closed prerequisites/D301/D266 preserved. Cadence UNKNOWN/synthetic replay UNAPPROVED/active reinit NOT AUTHORIZED/real-call NO/production activation NO.
+- Development v1.6 ACTIVE; runtime DOCUMENTED ONLY/NOT ACTIVE; NEW/D264/D265 and global mediation/G6 OPEN states preserved; Fuel OFF/planning_dispatch=false/C UNKNOWN_BASELINE/once-no-reuse NOT ENFORCED.
+- Evidence: [D320 independent audit](PHASE_5_G6_D320_POST_D319_C1_DORMANT_ORIGINAL_A_EXACT_L_POST_RESUME_D293_ATTACHMENT_POSTCOMMIT_MAP_READINESS_INDEPENDENT_IMPLEMENTATION_REACHABILITY_MIGRATION_TEST_CI_AUDIT.md).
+
+**NEXT EXACT TASK — D321 — GPT-6.1 Sol / High — POST-D320 DORMANT GROUP3 → LIVE GROUP3 FIVE-EVENT EARLY LOSS HOOK / EXACT-L RESUME SELECTION / D319 POST-RESUME ENTRY WIRING / READINESS CONSUMER MIGRATION BOUNDARY — FINAL ATOMIC LIVE-WIRING DESIGN / EVIDENCE AUDIT ONLY**
+
+Status: **NOT STARTED**. Exactly one next dependency; freeze atomic wiring/consumer/test-migration boundaries first. D321 not started. STOP.
+
 ## D319-C1 — implementation/test/CI PASS bounded — 2026-10-03
 
 **D319-C1 PASS bounded. D318 L1/M1/T1/R2 and D319-R1 retained. Dormant only; independent D320 NOT STARTED; production activation NO.**
