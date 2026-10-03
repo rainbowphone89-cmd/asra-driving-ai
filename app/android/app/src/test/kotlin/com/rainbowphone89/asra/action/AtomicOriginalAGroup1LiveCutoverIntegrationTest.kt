@@ -488,7 +488,17 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
         assertTrue(java.lang.reflect.Modifier.isPrivate(entryMethod.modifiers))
         assertFalse(java.lang.reflect.Modifier.isStatic(entryMethod.modifiers))
         assertTrue(entryMethod.parameterCount >= 2)
-        assertEquals(1, count(s, entry)); assertEquals(1, count(s, entry + "("))
+        assertEquals(2, count(s, entry)); assertEquals(2, count(s, entry + "("))
+        val resumeBody = body(s, "override fun onResume()")
+        assertEquals(1, count(resumeBody, entry)); assertEquals(1, count(resumeBody, entry + "("))
+        assertFalse(resumeBody.contains(installer))
+        assertTrue(resumeBody.contains("val selection = selectDormantGroup3Resume(bundle)"))
+        assertTrue(resumeBody.contains("val result = forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.RESUME, bootstrap, port)"))
+        assertTrue(Regex("if \\(selection != null\\) \\{\\s*" + entry +
+            "\\(\\s*selection, result, NativeGroup3MapEffects\\(\\), \\{ NativeDormantPhysicalViewTransport\\(\\) \\},\\s*\\)").containsMatchIn(resumeBody))
+        val withoutResume = s.replace(resumeBody, "")
+        assertEquals(1, count(withoutResume, entry)); assertEquals(1, count(withoutResume, entry + "("))
+        assertTrue(withoutResume.contains("private fun " + entry + "("))
         val entryBody = body(s, "private fun " + entry + "(")
         assertEquals(1, count(entryBody, installer + "("))
         assertEquals(1, count(entryBody, installer))
@@ -502,7 +512,9 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
             "ensurePermissionAndLocate", "onRequestPermissionsResult", "initializeDormantOriginalACanonicalSdk")) {
             val declaration = if (root.startsWith("on")) "override fun " else "private fun "
             val rootBody = body(s, declaration + root + "(")
-            assertFalse(rootBody.contains(installer)); assertFalse(rootBody.contains(entry))
+            assertFalse(rootBody.contains(installer))
+            if (root == "onResume") assertEquals(1, count(rootBody, entry + "("))
+            else assertFalse(rootBody.contains(entry))
         }
         val suffix = "app/android/app/src/main"
         val main = generateSequence(File(System.getProperty("user.dir"))) { it.parentFile }

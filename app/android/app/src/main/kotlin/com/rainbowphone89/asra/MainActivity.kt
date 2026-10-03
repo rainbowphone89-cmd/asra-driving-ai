@@ -3307,6 +3307,7 @@ class MainActivity : AppCompatActivity(),
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.START)
             return
         }
+        loseDormantGroup3GenuineEntry(bundle)
         val wrapper = originalANoVendorEntryBootstrapLeaseSlot
         val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
         val port = try {
@@ -3327,6 +3328,7 @@ class MainActivity : AppCompatActivity(),
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.RESUME)
             return
         }
+        loseDormantGroup3GenuineEntry(bundle)
         val wrapper = originalANoVendorEntryBootstrapLeaseSlot
         val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
         val port = try {
@@ -3337,7 +3339,13 @@ class MainActivity : AppCompatActivity(),
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.RESUME)
             return
         }
+        val selection = selectDormantGroup3Resume(bundle)
         val result = forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.RESUME, bootstrap, port)
+        if (selection != null) {
+            runDormantOriginalAGroup3PostResume(
+                selection, result, NativeGroup3MapEffects(), { NativeDormantPhysicalViewTransport() },
+            )
+        }
         if (result.disposition == GenuineLifecycleDisposition.ACTIVATED) {
             initializeDormantOriginalACanonicalSdk(bundle.context, bundle)
         }
@@ -3349,6 +3357,7 @@ class MainActivity : AppCompatActivity(),
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.PAUSE)
             return
         }
+        loseDormantGroup3GenuineEntry(bundle)
         val wrapper = originalANoVendorEntryBootstrapLeaseSlot
         val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
         val port = try {
@@ -3368,6 +3377,7 @@ class MainActivity : AppCompatActivity(),
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.STOP)
             return
         }
+        loseDormantGroup3GenuineEntry(bundle)
         val wrapper = originalANoVendorEntryBootstrapLeaseSlot
         val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
         val port = try {
@@ -3385,11 +3395,12 @@ class MainActivity : AppCompatActivity(),
 
     override fun onDestroy() {
         val bundle = originalAViewOwnerBundleSlot
-        val wrapper = originalANoVendorEntryBootstrapLeaseSlot
         if (bundle == null) {
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.DESTROY)
             return
         }
+        loseDormantGroup3GenuineEntry(bundle)
+        val wrapper = originalANoVendorEntryBootstrapLeaseSlot
         val bootstrap = existingOriginalABootstrapScope(bundle, wrapper)
         val port = try {
             createDormantNativeGenuineLifecyclePort(GenuineLifecycleEvent.DESTROY)
