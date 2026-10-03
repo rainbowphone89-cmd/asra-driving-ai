@@ -1,5 +1,25 @@
 # ASRA TEST STATUS
 
+## D326-R2-R1-C1 — D / PACKAGE_FORMAT_UNRESOLVED — 2026-10-04
+
+**Exactly one verdict D — PACKAGE_FORMAT_UNRESOLVED. Actual package query exit0 / lines353 / header1 / versionName1 / versionCode1 / current-user row3. The exact-one-row guard stopped extraction before version values, installed/stopped/notLaunched tokens and current-user recheck.**
+
+- Starting main: ff397580b36fa33c37b68afc4bfefe3cfece663b.
+- ADB: device count1 / state=device / physical non-emulator YES / exact expected SHA-256 match YES; initial CURRENT_USER=0.
+- Device SHA-256 only: 8f1553cd479fa55c0a8be6b776dee77ea88e70942f558671c7886dda46c21eb6. Raw serial/dump/user-state row recorded NO.
+- Installed token count / stopped token count / notLaunched token count: NOT EMITTED / UNKNOWN; not zero.
+- Installed versionName/code and installed/stopped/notLaunched booleans: NOT EMITTED / UNKNOWN. Match counts do not establish version values.
+- One inline helper / one user-side output only; no rerun, no second helper, no source/test/script/config/workflow change.
+- Prior R1 C stopped-state unresolved and D326-R2 historical INCONCLUSIVE_CUSTODY preserved; prior PID NONE is not fresh C1 evidence.
+- D325 APK PASS preserved; D326-R1-B2-R2 ADB custody CLOSED bounded; historical official-driver provenance unresolved.
+- Fresh stopped boolean/PID absence/Activity0/full cold-boundary conjunction NOT ESTABLISHED. Physical Group3 PASS NO.
+- C1 ASRA launch0 / force-stop0 / APK install/update0 / P1/P2/P2R1/P3/P4 all0 / Home-return0 / map observation0 / C0 interaction0.
+- D324 timing/retry/same-process/same-Activity/privacy/fail-closed authoritative; D322 CLOSED after D323; D321 C0 authoritative.
+- sdkInitialized17/true0; query product0; Group2 fail-closed; D296 caller0; Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; production activation NO.
+- Evidence: [D326-R2-R1-C1 package extraction](PHASE_5_G6_D326_R2_R1_C1_CURRENT_USER_PACKAGE_STOPPED_STATE_EXTRACTION_PREREQUISITE_EVIDENCE.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R1-C2 — GPT-6.1 Sol / High — CURRENT-USER ROW COUNT3 / ASRA PACKAGE SECTION BOUNDING / EXACT-FORMAT STOPPED-STATE EXTRACTION REPAIR — SANITIZED READ-ONLY EVIDENCE ONLY.
+- Next scope: bound the exact ASRA package/current-user state row; exact-one guards and sanitized counts only; no blind first/last row selection, no raw dump/user row, no physical jump. NOT STARTED here. STOP.
+
 ## D326-R2-R1 — C / STOPPED STATE UNRESOLVED — 2026-10-04
 
 **Exactly one verdict C — STOPPED STATE UNRESOLVED. CURRENT_USER=0 confirmed; actual helper returned STOPPED_STATE_UNRESOLVED before installed-version/stopped/PID/Activity fields. Historical D326-R2 remains INCONCLUSIVE_CUSTODY; physical Group3 PASS NO; production activation NO.**
