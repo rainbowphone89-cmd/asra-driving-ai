@@ -474,7 +474,45 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
         assertFalse(s.contains("sdkInitialized = true")); assertEquals(1, count(s, "KNSDK.initializeWithAppKey("))
         for (n in listOf("handleWillEnterForeground", "handleDidBecomeActive", "handleWillResignActive", "handleDidEnterBackground"))
             assertEquals(1, count(s, "KNSDK.$n("))
-        assertEquals(1, count(s, "KNNaviView(")); assertEquals(1, count(s, "installDormantPhysicalView("))
+        assertEquals(1, count(s, "KNNaviView(")); assertEquals(2, count(s, "installDormantPhysicalView("))
+        val installer = "installDormantPhysicalView"
+        val entry = "runDormantOriginalAGroup3PostResume"
+        assertEquals(2, count(s, installer))
+        assertEquals(1, Regex("(?m)^    private fun " + installer + "\\(").findAll(s).count())
+        val installMethod = MainActivity::class.java.declaredMethods.single { it.name == installer }
+        assertTrue(java.lang.reflect.Modifier.isPrivate(installMethod.modifiers))
+        assertFalse(java.lang.reflect.Modifier.isStatic(installMethod.modifiers))
+        assertEquals(7, installMethod.parameterCount)
+        assertEquals(1, Regex("(?m)^    private fun " + entry + "\\(").findAll(s).count())
+        val entryMethod = MainActivity::class.java.declaredMethods.single { it.name == entry }
+        assertTrue(java.lang.reflect.Modifier.isPrivate(entryMethod.modifiers))
+        assertFalse(java.lang.reflect.Modifier.isStatic(entryMethod.modifiers))
+        assertTrue(entryMethod.parameterCount >= 2)
+        assertEquals(1, count(s, entry)); assertEquals(1, count(s, entry + "("))
+        val entryBody = body(s, "private fun " + entry + "(")
+        assertEquals(1, count(entryBody, installer + "("))
+        assertEquals(1, count(entryBody, installer))
+        assertFalse(entryBody.contains("fun " + installer))
+        assertTrue(entryBody.contains("val attached = " + installer + "("))
+        assertFalse(entryBody.contains("forwardDormantOriginalAGenuineLifecycle("))
+        val remainder = s.replace(entryBody, "")
+        assertEquals(1, count(remainder, installer)); assertEquals(1, count(remainder, installer + "("))
+        assertTrue(remainder.contains("private fun " + installer + "("))
+        for (root in listOf("onCreate", "onStart", "onResume", "onPause", "onStop", "onDestroy",
+            "ensurePermissionAndLocate", "onRequestPermissionsResult", "initializeDormantOriginalACanonicalSdk")) {
+            val declaration = if (root.startsWith("on")) "override fun " else "private fun "
+            val rootBody = body(s, declaration + root + "(")
+            assertFalse(rootBody.contains(installer)); assertFalse(rootBody.contains(entry))
+        }
+        val suffix = "app/android/app/src/main"
+        val main = generateSequence(File(System.getProperty("user.dir"))) { it.parentFile }
+            .map { File(it, suffix) }.first { it.isDirectory }
+        for (file in main.walkTopDown().filter { it.isFile && it.extension in listOf("kt", "java", "xml") }) {
+            if (file.name != "MainActivity.kt") {
+                val other = file.readText()
+                assertFalse(file.path, other.contains(installer)); assertFalse(file.path, other.contains(entry))
+            }
+        }
         assertEquals(1, count(s, "showDormantOriginalAPlaceholder("))
         for ((method, kind) in listOf("onStart" to "START", "onResume" to "RESUME", "onPause" to "PAUSE", "onStop" to "STOP", "onDestroy" to "DESTROY")) {
             val b = body(s, "override fun $method()")

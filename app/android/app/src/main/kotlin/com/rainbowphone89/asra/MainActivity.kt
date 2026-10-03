@@ -1228,6 +1228,284 @@ class MainActivity : AppCompatActivity(),
         val lineage: LegacySdkLineageHolder.Lineage,
     )
 
+    // D319-C1 private outer composition; no product incoming edge.
+    private class Group3ResumeSelection(
+        val bundle: OriginalAViewOwnerBundle,
+        val lineage: LegacySdkLineageHolder.Lineage?,
+        val retained: GenuineLifecycleMapTarget?,
+        val canvas: FrameLayout?,
+    )
+
+    private class Group3ReadinessReceipt(
+        val bundle: OriginalAViewOwnerBundle,
+        val record: CustodyAttachmentRecord,
+        val activity: WeakReference<MainActivity>,
+        val observation: WeakReference<ActiveGuidanceObservationState>,
+        val raw: WeakReference<KNNaviView>,
+        val canvas: WeakReference<FrameLayout>,
+    )
+    private var group3ReadinessReceiptSlot: Group3ReadinessReceipt? = null
+
+    private enum class Group3Outcome { REFUSED, STALE, ENTERED_FAILED, PRESENTED, VERIFIED }
+    private class Group3Result(val outcome: Group3Outcome, val failure: Throwable? = null)
+    private class Group3Lost : IllegalStateException()
+
+    /** Getter/effect values only; never retained by a receipt or bundle. */
+    private interface Group3MapEffects {
+        fun parent(raw: KNNaviView): android.view.ViewParent?
+        fun childCount(canvas: FrameLayout): Int
+        fun childAt(canvas: FrameLayout): android.view.View?
+        fun mapComponent(raw: KNNaviView): Any?
+        fun mapView(component: Any): Any?
+        fun mapResume(map: Any)
+    }
+    private class NativeGroup3MapEffects : Group3MapEffects {
+        override fun parent(raw: KNNaviView) = raw.parent
+        override fun childCount(canvas: FrameLayout) = canvas.childCount
+        override fun childAt(canvas: FrameLayout) = canvas.getChildAt(0)
+        override fun mapComponent(raw: KNNaviView) = raw.mapComponent
+        override fun mapView(component: Any) =
+            (component as com.kakaomobility.knsdk.ui.component.KNComponentMapView).mapView
+        override fun mapResume(map: Any) =
+            (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).onResume()
+    }
+
+    /** Future genuine entry placement is before preparation; this helper has no live caller. */
+    private fun loseDormantGroup3GenuineEntry(bundle: OriginalAViewOwnerBundle): Boolean {
+        if (!genuineLifecycleOriginal(bundle)) return false
+        genuineLifecycleTurnSlot = null
+        bundle.presentation.invalidateOriginalInterval()
+        val receipt = group3ReadinessReceiptSlot
+        if (receipt != null && receipt.bundle === bundle && receipt.activity.get() === this &&
+            receipt.observation.get() === activeGuidanceObservation &&
+            group3ReadinessReceiptSlot === receipt) group3ReadinessReceiptSlot = null
+        return true
+    }
+
+    /** Local-only L1/witness capture, immediately before the trusted actual D304 call. */
+    private fun selectDormantGroup3Resume(bundle: OriginalAViewOwnerBundle): Group3ResumeSelection? {
+        if (!genuineLifecycleOriginal(bundle)) return null
+        val lineage = bundle.context.lineageHolder.currentLineage()
+        val record = custodyAttachmentRecord
+        val raw = naviView
+        val canvas = if (::canvasHost.isInitialized) canvasHost else null
+        val target = if (record != null && raw != null && canvas != null && lineage != null &&
+            record.lineage === lineage && record.view.get() === raw &&
+            record.identity === bundle.identity && record.generation === bundle.custody.generation &&
+            record.process === bundle.context.hostOwner && record.holder === bundle.context.lineageHolder &&
+            record.activity.get() === this && record.observation.get() === activeGuidanceObservation &&
+            bundle.identity.matchesCurrent(record.token, record.generation, lineage))
+            GenuineLifecycleMapTarget(record, raw, canvas, record.token, lineage) else null
+        return Group3ResumeSelection(bundle, lineage, target, canvas)
+    }
+
+    private fun group3Base(bundle: OriginalAViewOwnerBundle,
+                           lineage: LegacySdkLineageHolder.Lineage): Boolean =
+        genuineLifecycleOriginal(bundle) && bundle.context.lineageHolder.matchesCurrent(lineage) &&
+            custodyHostCurrent(bundle.custody, activeGuidanceObservation)
+
+    private fun group3OldSlotsAbsent(): Boolean = originalRootCustodySlot == null &&
+        originalPairSlot == null && acceptedProducerSlot == null && endpointPublicationSlot == null &&
+        pendingCustodyAttachment == null && oldCustodyRetirementBarrier == null
+
+    private fun group3Empty(bundle: OriginalAViewOwnerBundle,
+                            lineage: LegacySdkLineageHolder.Lineage, canvas: FrameLayout): Boolean =
+        group3Base(bundle, lineage) && ::canvasHost.isInitialized && canvasHost === canvas &&
+            group3OldSlotsAbsent() && custodyAttachmentRecord == null && naviView == null &&
+            bundle.identity.currentToken() == null
+
+    private fun group3TargetCurrent(bundle: OriginalAViewOwnerBundle,
+                                    target: GenuineLifecycleMapTarget): Boolean {
+        val record = target.record
+        return group3Base(bundle, target.lineage) && ::canvasHost.isInitialized &&
+            canvasHost === target.canvas && pendingCustodyAttachment == null && oldCustodyRetirementBarrier == null &&
+            custodyAttachmentRecord === record && naviView === target.raw &&
+            record.activity.get() === this && record.observation.get() === activeGuidanceObservation &&
+            record.view.get() === target.raw && record.process === bundle.context.hostOwner &&
+            record.generation === bundle.custody.generation &&
+            record.holder === bundle.context.lineageHolder && record.lineage === target.lineage &&
+            record.identity === bundle.identity && record.token === target.token &&
+            bundle.identity.matchesCurrent(target.token, record.generation, target.lineage) &&
+            group3RetainedSlotsConsistent(record, target.raw)
+    }
+
+    private fun group3RetainedSlotsConsistent(record: CustodyAttachmentRecord, raw: KNNaviView): Boolean {
+        val root = originalRootCustodySlot
+        val pair = originalPairSlot
+        val producer = acceptedProducerSlot
+        val endpoint = endpointPublicationSlot
+        if (root != null && (!root.ownsRetirementRecord(this, record) || root.retirementInstallerActive())) return false
+        if (pair != null && (pair.attachment !== record || pair.view.get() !== raw || pair.trip.get() == null ||
+            pair.claim.hostGeneration !== record.generation || pair.claim.root !== pair.root ||
+            (root != null && !root.ownsRetirementPair(pair)))) return false
+        if (producer != null && (pair == null || producer.pair !== pair || producer.active || producer.composing)) return false
+        if (endpoint != null && (pair == null || pair.publishedEndpoint?.get() !== endpoint ||
+            (root != null && !root.ownsRetirementEndpoint(endpoint)))) return false
+        return true
+    }
+
+    private fun group3Membership(target: GenuineLifecycleMapTarget, effects: Group3MapEffects,
+                                 fresh: () -> Boolean): Boolean {
+        if (!fresh()) return false
+        val parent = effects.parent(target.raw)
+        if (!fresh() || parent !== target.canvas) return false
+        val count = effects.childCount(target.canvas)
+        if (!fresh() || count != 1) return false
+        val child = effects.childAt(target.canvas)
+        return fresh() && child === target.raw
+    }
+
+    /** Required selection/result are synchronous scheduling provenance, never a durable lease. */
+    private fun runDormantOriginalAGroup3PostResume(
+        selection: Group3ResumeSelection, result: GenuineLifecycleResult,
+        effects: Group3MapEffects, factory: () -> DormantPhysicalViewTransport,
+    ): Group3Result {
+        val bundle = selection.bundle
+        val lineage = selection.lineage ?: return Group3Result(Group3Outcome.REFUSED)
+        if (!group3Base(bundle, lineage) || result.disposition != GenuineLifecycleDisposition.ACTIVATED ||
+            result.sdk != GenuineLifecycleEffect.COMPLETED ||
+            (result.map != GenuineLifecycleEffect.GENUINELY_NON_APPLICABLE &&
+                result.map != GenuineLifecycleEffect.COMPLETED)) return Group3Result(Group3Outcome.REFUSED)
+        val retained = selection.retained
+        if ((retained == null) != (result.map == GenuineLifecycleEffect.GENUINELY_NON_APPLICABLE))
+            return Group3Result(Group3Outcome.REFUSED)
+        val turn = issueDormantGenuineLifecycleTurn(bundle) ?: return Group3Result(Group3Outcome.REFUSED)
+        bundle.presentation.invalidateOriginalInterval()
+        val previous = group3ReadinessReceiptSlot
+        if (previous?.bundle === bundle && group3ReadinessReceiptSlot === previous)
+            group3ReadinessReceiptSlot = null
+        var outerAttempt: LegacySdkInitPresentationCustody.Attempt? = null
+        var transferred = false
+        fun turnFresh(): Boolean = group3Base(bundle, lineage) && genuineLifecycleTurnSlot === turn
+        try {
+            if (retained != null) {
+                if (!group3TargetCurrent(bundle, retained)) return Group3Result(Group3Outcome.REFUSED)
+                return presentDormantGroup3Target(bundle, retained, turn, effects, false)
+            }
+            val canvas = selection.canvas ?: return Group3Result(Group3Outcome.REFUSED)
+            if (!::canvasHost.isInitialized || canvasHost !== canvas) return Group3Result(Group3Outcome.REFUSED)
+            val attempt = bundle.presentation.begin() ?: return Group3Result(Group3Outcome.REFUSED)
+            outerAttempt = attempt
+            fun attachFresh(): Boolean = turnFresh() && canvasHost === canvas &&
+                bundle.presentation.matches(attempt, bundle.custody, this, activeGuidanceObservation)
+            if (!attachFresh() || !group3Empty(bundle, lineage, canvas))
+                return Group3Result(Group3Outcome.REFUSED)
+            val count = effects.childCount(canvas)
+            if (!attachFresh() || !group3Empty(bundle, lineage, canvas) || count != 0)
+                return Group3Result(Group3Outcome.REFUSED)
+            var native: DormantPhysicalViewTransport? = null
+            val gated = object : DormantPhysicalViewTransport {
+                fun checkFresh() { if (!attachFresh()) throw Group3Lost() }
+                override fun construct(activity: MainActivity): KNNaviView {
+                    checkFresh()
+                    val port = factory()
+                    checkFresh()
+                    native = port
+                    val raw = port.construct(activity)
+                    checkFresh()
+                    return raw
+                }
+                override fun configure(view: KNNaviView) {
+                    checkFresh(); requireNotNull(native).configure(view); checkFresh()
+                }
+                override fun remove(canvas: FrameLayout) {
+                    checkFresh(); requireNotNull(native).remove(canvas); checkFresh()
+                }
+                override fun add(canvas: FrameLayout, view: KNNaviView, params: FrameLayout.LayoutParams) {
+                    checkFresh(); requireNotNull(native).add(canvas, view, params); checkFresh()
+                }
+            }
+            if (!attachFresh() || !group3Empty(bundle, lineage, canvas))
+                return Group3Result(Group3Outcome.REFUSED)
+            // The exact contiguous entry gates above establish D293 acceptance before transfer.
+            transferred = true
+            val attached = installDormantPhysicalView(bundle.custody, bundle.presentation, attempt,
+                bundle.guard, lineage, bundle.identity, gated)
+            if (attached == DormantPhysicalViewResult.NOT_ACCEPTED) transferred = false
+            if (attached != DormantPhysicalViewResult.ATTACHED) return Group3Result(Group3Outcome.REFUSED)
+            if (!turnFresh()) return Group3Result(Group3Outcome.STALE)
+            val record = custodyAttachmentRecord ?: return Group3Result(Group3Outcome.REFUSED)
+            val raw = naviView ?: return Group3Result(Group3Outcome.REFUSED)
+            val target = GenuineLifecycleMapTarget(record, raw, canvas, record.token, lineage)
+            return presentDormantGroup3Target(bundle, target, turn, effects, true)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            return Group3Result(if (turnFresh()) Group3Outcome.ENTERED_FAILED else Group3Outcome.STALE, failure)
+        } finally {
+            try { if (!transferred) outerAttempt?.let { bundle.presentation.retireExact(it) } }
+            finally { clearDormantGenuineLifecycleTurn(turn) }
+        }
+    }
+
+    private fun presentDormantGroup3Target(
+        bundle: OriginalAViewOwnerBundle, target: GenuineLifecycleMapTarget,
+        turn: GenuineLifecycleTurn, effects: Group3MapEffects, resume: Boolean,
+    ): Group3Result {
+        val attempt = bundle.presentation.begin() ?: return Group3Result(Group3Outcome.REFUSED)
+        var candidate: Group3ReadinessReceipt? = null
+        var retired = false
+        fun fresh(): Boolean = genuineLifecycleTurnSlot === turn && group3TargetCurrent(bundle, target) &&
+            bundle.presentation.matches(attempt, bundle.custody, this, activeGuidanceObservation)
+        try {
+            if (!group3Membership(target, effects, ::fresh))
+                return Group3Result(if (fresh()) Group3Outcome.REFUSED else Group3Outcome.STALE)
+            if (resume) {
+                if (!fresh()) return Group3Result(Group3Outcome.STALE)
+                val component = effects.mapComponent(target.raw)
+                if (!fresh()) return Group3Result(Group3Outcome.STALE)
+                if (component == null) return Group3Result(Group3Outcome.REFUSED)
+                val map = effects.mapView(component)
+                if (!fresh()) return Group3Result(Group3Outcome.STALE)
+                if (map == null) return Group3Result(Group3Outcome.REFUSED)
+                effects.mapResume(map)
+                if (!fresh()) return Group3Result(Group3Outcome.STALE)
+            }
+            if (!fresh()) return Group3Result(Group3Outcome.STALE)
+            candidate = Group3ReadinessReceipt(bundle, target.record, WeakReference(this),
+                WeakReference(activeGuidanceObservation), WeakReference(target.raw), WeakReference(target.canvas))
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            return Group3Result(if (fresh()) Group3Outcome.ENTERED_FAILED else Group3Outcome.STALE, failure)
+        } finally {
+            retired = bundle.presentation.retireExact(attempt)
+        }
+        // No external seam between terminal checks, exact own turn clear and receipt publication.
+        if (!retired || genuineLifecycleTurnSlot !== turn || !group3TargetCurrent(bundle, target))
+            return Group3Result(Group3Outcome.STALE)
+        clearDormantGenuineLifecycleTurn(turn)
+        if (genuineLifecycleTurnSlot != null || !group3TargetCurrent(bundle, target))
+            return Group3Result(Group3Outcome.STALE)
+        group3ReadinessReceiptSlot = requireNotNull(candidate)
+        return Group3Result(if (resume) Group3Outcome.PRESENTED else Group3Outcome.VERIFIED)
+    }
+
+    /** Private snapshot only. Query never issues a turn or map effect or returns an action lease. */
+    private fun queryDormantGroup3Readiness(bundle: OriginalAViewOwnerBundle,
+                                           effects: Group3MapEffects): Boolean {
+        val receipt = group3ReadinessReceiptSlot ?: return false
+        if (receipt.bundle !== bundle || receipt.activity.get() !== this ||
+            receipt.observation.get() !== activeGuidanceObservation || genuineLifecycleTurnSlot != null)
+            return false
+        val raw = receipt.raw.get() ?: return false
+        val canvas = receipt.canvas.get() ?: return false
+        val record = receipt.record
+        val target = GenuineLifecycleMapTarget(record, raw, canvas, record.token, record.lineage)
+        if (!group3TargetCurrent(bundle, target)) return false
+        val attempt = bundle.presentation.begin() ?: return false
+        var positive = false
+        var retired = false
+        fun fresh(): Boolean = group3ReadinessReceiptSlot === receipt && genuineLifecycleTurnSlot == null &&
+            group3TargetCurrent(bundle, target) &&
+            bundle.presentation.matches(attempt, bundle.custody, this, activeGuidanceObservation)
+        try { positive = group3Membership(target, effects, ::fresh) }
+        catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+        } finally { retired = bundle.presentation.retireExact(attempt) }
+        return positive && retired && group3ReadinessReceiptSlot === receipt &&
+            genuineLifecycleTurnSlot == null && group3TargetCurrent(bundle, target)
+    }
+
+
     /**
      * Actual private orchestration, product caller0. Fixed original tuple and L selected only at
      * entry. All external seams return before any H entry; all H callbacks mutate exact O only.
