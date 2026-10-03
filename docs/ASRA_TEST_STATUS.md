@@ -1,5 +1,24 @@
 # ASRA TEST STATUS
 
+## D326 — INCONCLUSIVE_CUSTODY at read-only ADB preflight — 2026-10-03
+
+**D326 physical PASS=NO. Exact classification INCONCLUSIVE_CUSTODY; stop before install/cold launch. D325 APK provenance PASS preserved.**
+
+- Starting main b5207f999a346e84d57952f5c81cd80d364a1b4c; exact parent d1563d6/tree580a25b/message gate matched before task and blocked closeout.
+- Fresh user APK preflight PASS: SHA256 **10F7B6068AAF65AAD392144B769513EF93DDE31129DA23B5C2A456643412A27A**, 71770374-byte gate passed. Same D325 signer F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239; no APK substitution/rebuild.
+- Read-only ADB devices precheck: host daemon started tcp5037; **DEVICE_COUNT=0** then exception INCONCLUSIVE_CUSTODY. No device-state/PID/ActivityRecord custody established; connection cause UNKNOWN.
+- Install/update/transfer/force-stop/app launch/device/native-map/Home-return0 in instructed protocol. P1/P2/P2R1/P3/C0 physical observations NOT MEASURED; no runtime defect inferred; no favorable run manufactured.
+- Terminal device force-stop NOT PERFORMED: no D326 launch/G0 and no available device established. Usual force-stop boundary remains for a future separately scoped launched sample; no fabricated completion.
+- No developer-setting/device repair or retry inside D326. Source/test/script/config/workflow delta0; tests/build/CI0; APK/secret commit0; production activation NO.
+- C:\ASRA authoritative / D: retired; D325 PASS, D324 plan, D322 CLOSED after D323, D321 C0, sdkInitialized17/true0, query0, Group2 fail-closed, D296 caller0 preserved; cadence UNKNOWN; synthetic UNAPPROVED; active reinit NOT AUTHORIZED; Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call/production NO.
+- Evidence: [D326 preflight blocker](PHASE_5_G6_D326_POST_D325_LIVE_GROUP3_COLD_PROCESS_PHYSICAL_ANDROID_P1_P2_P3_C0_EXECUTION_EVIDENCE.md). Docs4 [skip ci] additive closeout only; historical docs preserved.
+
+### Exactly one NEXT EXACT TASK
+
+D326-R1 — GPT-6.1 Sol / High — POST-D326 INCONCLUSIVE_CUSTODY — EXISTING PHYSICAL ANDROID / READ-ONLY ADB OBSERVABILITY PREREQUISITE RECONCILIATION — EVIDENCE ONLY / NO INSTALL / NO APP EXECUTION / NO DEVELOPER-SETTING CHANGE
+
+D326-R1 **NOT STARTED**. Observation-prerequisite evidence only; no install/app execution/developer-setting change. D327 NOT SELECTED because physical PASS=NO. STOP.
+
 ## D325 — final-main local-key Android APK provenance PASS bounded — 2026-10-03
 
 **D325 PASS bounded. BUILD EVIDENCE ONLY; install0/device0/vendor physical0. Physical Group3 NOT TESTED; production activation NO.**
