@@ -1,5 +1,32 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D321 — final atomic live Group3 wiring design A / READY bounded — 2026-10-03
+
+**A — ATOMIC LIVE GROUP3 WIRING READY bounded. Missing dormant/core prerequisite NO. C0 — ZERO consumer migration. Design only; D322 NOT STARTED; production activation NO.**
+
+- Starting main4aba471842bb61bb3bad2fb949988d6079970f6f and exact sole parent9fcd5fe2/tree6926a9da/message/docs4 +367/-0 gate independently verified.
+- All53 main/55 test files exact starting-tree blobs; actual callbacks/private helpers/35 D319 bodies and all-test conflict search read; closed audits preserved.
+- Future five START/RESUME/PAUSE/STOP/DESTROY hooks: captured bundle→null fallback/return→authenticated loss→wrapper/bootstrap/native port; receipt/T1/R denial precedes every preparation/fallback gap.
+- Loss false grants nothing/clears nothing; continue canonical Group1 handling. DESTROY wrapper capture moves after loss, still once before D304; complement/release unchanged.
+- Future RESUME: successful port→exact L1 selection→actual full D304 return→conditional D319→unchanged ACTIVATED D313 tail. No external adjacency gap/latest selection/outer gate duplication.
+- Bootstrap null-L inline/async success attach0; only independent future exact-L ACT/COMPLETED/NA may first attach. Retained ACT/COMPLETED/COMPLETED has D304 mapResume1/D319 extra0/D2930/fresh receipt.
+- Native effects field-free/invocation-local; native D293 transport factory lazy at construct seam; closed D319/D293/D304/D311/D313 bodies unchanged in future cutover.
+- Future D319 private declaration1/onResume caller1; D293 declaration1/internal1/lexical2/direct-root0/canonical transitive path1 onResume→D319→D293. D2960; no second canvas writer.
+- Exactly one existing test conflict: AtomicOriginalAGroup1LiveCutoverIntegrationTest.compiledRawFamiliesAbsentAndCanonicalRoutesAreTheOnlyProductEdges incoming-D319 subsection only.
+- Stronger future canonical-path/private/remainder/all-main checks, not count1→2 widening. All five Group1 checks/all other old bodies unchanged; postSuper order strengthened in NEW AtomicOriginalAGroup3LiveCutoverIntegrationTest.kt.
+- C0 after actual17-site/neighboring-seam audit: declaration1 false/read16 unchanged; P1/M8/G5/U2 migrated0; true0; query product0; Group2 fail-closed; new ready UI claim0.
+- Mandatory18-row current/future,16-schedule RESUME,17-site consumer and exact test-migration tables; Q1–Q50/T01–T25 frozen; new @Test count not predeclared.
+- Positive unit proof split: actual safe no-L callbacks/source bridge + existing D304/D319/D293 fake-effect positives; real vendor effects0. Native constructor ordinary-failure evidence is structural + modeled interruption, not injected native execution.
+- Future source scope MainActivity five callbacks only; source inverse/old-test inverse required; all5 loss/selection/entry/order/reachability/test migration one atomic cutover.
+- D321 docs4 only [skip ci]; source/test/Manifest/Gradle/config/workflow/policy0; new unit/build/CI/APK/device/vendor/provider/secret/contact/research0.
+- Later device evidence requires implementation+independent audit, genuinely new process and fully cutover build; hot history migration/reset/synthetic replay/active reinit unauthorized.
+- D319-C1 CLOSED after D320; D319-R1/D318 and all closed prerequisites/historical documents preserved; v1.6 ACTIVE/runtime NOT ACTIVE/Fuel OFF/global OPEN/real-call NO/production NO unchanged.
+- Evidence: [D321 final atomic wiring design audit](PHASE_5_G6_D321_POST_D320_DORMANT_TO_LIVE_GROUP3_FIVE_EVENT_EARLY_LOSS_EXACT_L_RESUME_D319_POST_RESUME_WIRING_READINESS_CONSUMER_MIGRATION_BOUNDARY_FINAL_ATOMIC_LIVE_WIRING_DESIGN_AUDIT.md).
+
+**NEXT EXACT TASK — D322 — GPT-6.1 Sol / Medium — ATOMIC LIVE GROUP3 CUTOVER: FIVE-EVENT EARLY GROUP3 LOSS + EXACT-L PRE-D304 RESUME SELECTION + POST-D304 D319 LIVE ENTRY + D319-BEFORE-D313 ORDER + CANONICAL D293/MAP PRODUCT REACHABILITY + EXACT PROTECTED REACHABILITY EXPECTATION MIGRATION — IMPLEMENTATION / DETERMINISTIC INTEGRATION TESTS ONLY**
+
+Status: **NOT STARTED**. C0: sdkInitialized17 unchanged/true0/query0/Group2 migration0/new ready claim0; production activation NO. Independent D323 audit required before device evidence, not a second NEXT TASK. D322/D323 not started. STOP.
+
 ## D320 — independent audit A / PASS bounded — 2026-10-03
 
 **D319-C1 CLOSED bounded after D320. Concrete implementation defect NO; regression weakening NO; receipt exact-equivalent sufficient YES. Dormant only; production activation NO.**
