@@ -1,5 +1,27 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D319 — BLOCKED before dormant implementation — protected reachability expectation — 2026-10-03
+
+**D319 BLOCKED. Implementation/test/CI NOT STARTED. D318 L1/M1/T1/R2 remains authoritative. Production activation NO.**
+
+- Starting main: `7f0dbe9c8708affdc6094a3024505a0c4e28d9f6`; parent/tree/message/docs4 +613/-0 gate PASS.
+- Fresh protected `AtomicOriginalAGroup1LiveCutoverIntegrationTest.compiledRawFamiliesAbsentAndCanonicalRoutesAreTheOnlyProductEdges`, line477, asserts whole-source `installDormantPhysicalView(` count1.
+- Current count1 is the D293 declaration only. One permitted ordinary D319 dormant internal call makes count2, despite product caller0; the historical assertion does not distinguish dormant versus live reachability.
+- This is a static pre-edit contract/assertion conflict, not an executed unit/CI failure or a concrete closed-core defect.
+- D319 requires unchanged existing test bodies and no assertion weakening. No call-format/indirection evasion, test skip/count lowering or silent old-test migration.
+- New L1 selection, early loss hook, r_attach/map/receipt/query/retained verifier and focused test remain absent. Source/test changes0; no implementation/corrective SHA; unit/compile/build/CI/artifact/device/vendor0.
+- All five live overrides and all17 sdkInitialized sites unchanged; false/true0; D293/D296 product caller0; live canvas writer0; Group2 fail-closed.
+- D318/D317/D316-C1 and frozen D293/D304/D311/D313/cores preserved. D316-R1's resource-only test exception does not authorize this different reachability body.
+- D301 DRAFT ONLY / NOT SENT, response NOT RECEIVED, matrix NO ROW SELECTED; D266 separate DEFERRED BY USER / NOT SENT; D300 D/cadence UNKNOWN; synthetic replay UNAPPROVED.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; prior bounded closures preserved; NEW BLOCKED; D264/D265 unresolved; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED.
+- Global writer mediation OPEN; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; production activation NO; active reinit NOT AUTHORIZED.
+- No new vendor contact/research/AWS/provider/secret/device execution. Docs4-only blocked provenance [skip ci]; historical bodies preserved.
+- Evidence: [D319 blocked provenance](PHASE_5_G6_D319_DORMANT_ORIGINAL_A_EXACT_L_POST_RESUME_D293_ATTACHMENT_ENTRY_POSTCOMMIT_MAP_PRESENTATION_EXACT_READINESS_RECEIPT_IMPLEMENTATION_PROVENANCE.md).
+
+**NEXT EXACT TASK — D319-R1 — GPT-6.1 Sol / High — D318 DORMANT D293 INTERNAL CALL / PROTECTED GROUP1 REACHABILITY REGRESSION EXPECTATION RECONCILIATION — DESIGN / EVIDENCE AUDIT ONLY**
+
+Status: **NOT STARTED**. Reconcile the exact protected reachability expectation before continuing D319; design/evidence only, no implementation/test/CI. D320 NOT STARTED. STOP.
+
 ## D318 — Group3 placement contract A / READY bounded — 2026-10-03
 
 **D318: A — GROUP3 PLACEMENT CONTRACT READY bounded. DESIGN / EVIDENCE ONLY. D319 NOT STARTED.**
