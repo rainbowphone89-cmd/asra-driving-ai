@@ -1,5 +1,28 @@
 # ASRA TEST STATUS
 
+## D326-R2-R1-C3 — A / COLD_BOUNDARY_CONJUNCTION_CLOSED bounded — 2026-10-04
+
+**Exactly one verdict A — COLD_BOUNDARY_CONJUNCTION_CLOSED bounded. Fresh stopped BEFORE=true -> strict PID NONE -> structurally guarded Activity0/resumed0 -> stopped AFTER=true -> same current user0. Prospective stopped-package cold-boundary prerequisite CLOSED; physical Group3 PASS NO.**
+
+- Starting main: 63d48b97b105a99eb76831607aa18beedc792a3b; existing C3 gate retained; actual output classified before documentation.
+- Device count1 / state=device / physical non-emulator YES / exact expected SHA-256 match YES; installed version0.5.21/code50; installed BEFORE/AFTER=true.
+- Device SHA-256 only: 8f1553cd479fa55c0a8be6b776dee77ea88e70942f558671c7886dda46c21eb6; raw serial/PID/Activity token/full dumps recorded NO.
+- Package BEFORE query exit0/resultOK / stopped=true; PID exit1 / stdoutEMPTY YES / stderrEMPTY YES / count0 / stateNONE.
+- Activity query exit0 / FORMAT_GUARD=PASS / current-user ASRA ActivityRecord0 / resumed-reference0.
+- Package AFTER query exit0/resultOK / stopped=true; current-user query/recheck exit0 and user0; RESULT=COLD_BOUNDARY_CONJUNCTION_READY.
+- Auxiliary notLaunched BEFORE/AFTER=true; not a required true gate. Expected version AFTER guard passed, values not separately printed.
+- No-launch continuity YES under retained user affirmation and qualifying helper protocol; no changed launch fact reported; not an independent continuous monitor.
+- Exactly two explicitly authorized in-memory validation repairs; one helper/one actual execution; no new ADB command or tracked script.
+- Prospective rule: this exact installed sample may use observed stopped=true + PID0 + guarded Activity0/resumed0 + stopped=true + stable user/no-intervening-action as cold boundary; historical D324/D326-R2 not rewritten.
+- Historical C1 D, C2 A, R1 C and D326-R2 INCONCLUSIVE_CUSTODY preserved; prior historical PID NONE not borrowed.
+- C3 ASRA launch0 / force-stop0 / APK install-update0 / P1/P2/P2R1/P3/P4 all0 / Home-return0 / map interaction0 / C0 interaction0.
+- D325 APK PASS preserved; ADB closure CLOSED bounded; historical official-driver provenance unresolved; installed bytes/signer not independently re-verified in C3.
+- D324 timing/retry/same-process/same-Activity/privacy/fail-closed preserved; D322 CLOSED after D323; D321 C0 authoritative.
+- sdkInitialized17/true0; query product0; Group2 fail-closed; D296 caller0; Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO; production activation NO.
+- Evidence: [D326-R2-R1-C3 conjunction closure](PHASE_5_G6_D326_R2_R1_C3_STOPPED_PACKAGE_PID_ACTIVITY_COLD_BOUNDARY_CONJUNCTION_CLOSURE_EVIDENCE.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R2 — GPT-6.1 Sol / High — RESUME LIVE GROUP3 PHYSICAL ANDROID EXECUTION FROM VERIFIED STOPPED-PACKAGE COLD BOUNDARY / NO REINSTALL / IMMEDIATE PRE-G0 BOUNDARY RECHECK / NORMAL ICON G0 / P1 SAME-RESUME EXCLUSION / P2 FUTURE-GENUINE-RESUME FIRST ATTACH / P3 RETAINED MAP HEALTH / C0 FAIL-CLOSED — PHYSICAL EVIDENCE EXECUTION ONLY.
+- Next must reuse installed D325 sample with no reinstall; fresh immediate pre-G0 device/user/stopped/PID/Activity recheck; D324 icon/P1/P2/conditional P2R1/P3/C0 limits. NOT STARTED here. STOP.
+
 ## D326-R2-R1-C2 — A / STOPPED_TRUE_EXTRACTED — 2026-10-04
 
 **Exactly one verdict A — STOPPED_TRUE_EXTRACTED. Exact ASRA package-section extraction succeeded: installed version0.5.21/code50, installed=true, stopped=true, auxiliary notLaunched=true; initial and rechecked user0. This establishes the observed current-user stopped boolean only.**
