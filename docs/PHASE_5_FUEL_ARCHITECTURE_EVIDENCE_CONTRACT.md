@@ -1,5 +1,24 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D326-R1-B2 — D / OFFICIAL DRIVER INSTALL BLOCKED — 2026-10-03
+
+**Exactly one verdict D — OFFICIAL DRIVER INSTALL BLOCKED. Exact compatible official LG Windows USB installer NOT ESTABLISHED; installation NOT STARTED; ADB repair NOT PASS; D326 physical PASS NO.**
+
+- Starting main d9636dfefe4d241e509bbad1ea454406c9e27ba6 matched; mandatory newest handoff/D326/D326-R1/D325/D324 inputs read at that ref. Latest explicit B2 user facts prospectively supersede the old unstarted B1 selection; no B1 rerun or implementation-audit restart.
+- User-supplied facts: physical LG VELVET; WPD/VELVET/LGE visible; USB Composite OK; NON-OK0; debugging/developer options ON; MTP/Android Auto; adb count0 despite server restart; present/historical ADB interface absent; LG platform components but no confirmed ADB driver package; new RSA prompt NO. These are supplied facts, not new Work measurement.
+- Android OEM authority links LGE to LG; current US VELVET model page displays No Downloads Available; other accessible LG routes did not establish an exact package/version/compatibility/signature. No claim of worldwide driver unavailability or ASRA/D322 defect.
+- LG's FOTA/Update Center/Bridge termination notice is separate from USB-driver availability. No standalone USB requirement for Bridge established; Bridge install0.
+- Local Windows Computer Use NO. Selected installer/download origin/version/Authenticode status/publisher NOT ESTABLISHED; Work/user installer0; reboot0; post-install PnP/ADB NOT RUN. Latest prior count0/state unestablished retained; no new RSA approval or developer-setting reset.
+- APK install/transfer/ASRA launch/force-stop/P1–P4/source/test/Gradle/Manifest/workflow/script/config/build/test/CI/vendor contact0. D325 exact APK hash 10F7B6068AAF65AAD392144B769513EF93DDE31129DA23B5C2A456643412A27A and signer F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239 preserved.
+- C:\ASRA authoritative / D: retired; D325 PASS; D324 plan; D322 CLOSED after D323; D321 C0; sdkInitialized17/true0; query product0; Group2 fail-closed; D296 caller0; cadence UNKNOWN; synthetic UNAPPROVED; active reinit NOT AUTHORIZED; Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call/production NO.
+- Evidence: [D326-R1-B2 official-driver blocker](PHASE_5_G6_D326_R1_B2_LG_VELVET_WINDOWS_OEM_ADB_DRIVER_USB_INTERFACE_BINDING_PREREQUISITE_EVIDENCE.md). Docs4 [skip ci], additive closeout only; historical bodies unchanged.
+
+### Exactly one NEXT EXACT TASK
+
+D326-R1-B2-R1 — GPT-6.1 Sol / High — LG VELVET EXACT MODEL / WINDOWS VERSION AND ARCHITECTURE / OFFICIAL LG USB DRIVER PACKAGE AVAILABILITY AND AUTHENTICODE PROVENANCE PREREQUISITE — USER-SIDE OFFICIAL SUPPORT EVIDENCE ONLY / NO INSTALL / NO NEW ADB AUTHORIZATION / NO APK ACTION
+
+D326-R1-B2-R1 **NOT STARTED**. Exact model/Windows applicability and user-side official download/signature evidence only; no installation/new RSA approval/APK action. D326-R2 and D327 NOT SELECTED. STOP.
+
 ## D326-R1 — B / NO_ADB_DEVICE_VISIBLE — 2026-10-03
 
 **Exact verdict B — NO_ADB_DEVICE_VISIBLE. Existing ADB observation prerequisite unresolved; D326 physical PASS NO. No install/app execution.**
