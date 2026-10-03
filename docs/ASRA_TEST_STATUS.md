@@ -1,5 +1,26 @@
 # ASRA TEST STATUS
 
+## D326-R1-B2-R2 — A / READ-ONLY ADB CUSTODY PREREQUISITE CLOSED bounded — 2026-10-04
+
+**Exactly one verdict A — READ-ONLY ADB CUSTODY PREREQUISITE CLOSED bounded. One intended physical non-emulator device, state=device and successful read-only shell confirmed. Group3 physical PASS remains NO; D326-R2 NOT STARTED.**
+
+- Starting main1bd0a8b635ec394b8ea1aaa46c40ed241d445b2a matched; mandatory newest handoff/B2/R1/D326/D325/D324 inputs read at that exact ref. No implementation audit restarted.
+- Historical D326/R1 count0 and B2 D—OFFICIAL DRIVER INSTALL BLOCKED preserved. User-side Windows remediation/reboot occurred after B2 outside Work; no retroactive official-driver installation or signature verification claim.
+- Actual sanitized confirmation: DEVICE_COUNT=1 / DEVICE_STATE=device / READ_ONLY_SHELL=AVAILABLE / RESULT=READ_ONLY_CUSTODY_READY. LGE / LM-G900N / Android12 / SDK31. Intended physical phone attested by user, non-emulator helper guard passed.
+- Serial SHA256 only: 8f1553cd479fa55c0a8be6b776dee77ea88e70942f558671c7886dda46c21eb6. Raw serial NOT requested/received/copied/stored/published by Work; no full adb/dumpsys/private identifier archival.
+- Exact driver package/version/official installer/Authenticode signer remain NOT ESTABLISHED; observation prerequisite alone prospectively superseded. Read-only getprop does not prove PID/original Activity/cold G0/permission/map attach/retained health/C0 observation.
+- One in-memory Windows-compatible SHA256.Create helper; tracked script edit0. Local Windows Computer Use NO; user performed confirmation. No new trust approval requested in R2.
+- APK install/transfer/ASRA launch/force-stop/P1–P4/Home-return/source/test/script/config/workflow/Gradle/Manifest/build/unit/CI/vendor contact0; production activation NO.
+- D325 exact APK10F7B6068AAF65AAD392144B769513EF93DDE31129DA23B5C2A456643412A27A / signerF2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239 preserved. C:\ASRA authoritative / D: retired; D324 future timing/retry/custody/privacy/fail-closed unchanged.
+- Preserve D325 PASS, D322 CLOSED after D323, D321 C0, sdkInitialized17/true0, query product0, Group2 fail-closed, D296 caller0, G6-ACTIVE/G6-EXEC OPEN, real-call NO; cadence UNKNOWN; synthetic UNAPPROVED; active reinit NOT AUTHORIZED; Fuel OFF; planning_dispatch=false.
+- Evidence: [D326-R1-B2-R2 prerequisite closure](PHASE_5_G6_D326_R1_B2_R2_ADB_OBSERVABILITY_RECOVERY_READ_ONLY_CUSTODY_PREREQUISITE_CLOSURE.md). Docs4 [skip ci] additive closeout only; historical bodies unchanged.
+
+### Exactly one NEXT EXACT TASK
+
+D326-R2 — GPT-6.1 Sol / High — RESUME LIVE GROUP3 COLD-PROCESS PHYSICAL ANDROID EXECUTION — VERIFIED D325 APK / ESTABLISHED READ-ONLY ADB CUSTODY / SIGNED UPDATE / PERMISSION PRECONDITION / FINAL FORCE-STOP / P1 SAME-RESUME EXCLUSION / P2 FUTURE-GENUINE-RESUME FIRST ATTACH / P3 RETAINED MAP HEALTH / C0 FAIL-CLOSED — PHYSICAL EVIDENCE EXECUTION ONLY
+
+D326-R2 **NOT STARTED**. Use only the above exact D325 APK/signer; signed update/permission/final force-stop and all D324 P1–P4, finite retry, same-process/original Activity, privacy/fail-closed rules preserved for the separately scoped physical task. D327 NOT SELECTED. STOP.
+
 ## D326-R1-B2 — D / OFFICIAL DRIVER INSTALL BLOCKED — 2026-10-03
 
 **Exactly one verdict D — OFFICIAL DRIVER INSTALL BLOCKED. Exact compatible official LG Windows USB installer NOT ESTABLISHED; installation NOT STARTED; ADB repair NOT PASS; D326 physical PASS NO.**
