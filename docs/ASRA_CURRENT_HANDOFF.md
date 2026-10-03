@@ -1,5 +1,27 @@
 # ASRA CURRENT HANDOFF
 
+## D326-R2-R1-C2 — A / STOPPED_TRUE_EXTRACTED — 2026-10-04
+
+**Exactly one verdict A — STOPPED_TRUE_EXTRACTED. Exact ASRA package-section extraction succeeded: installed version0.5.21/code50, installed=true, stopped=true, auxiliary notLaunched=true; initial and rechecked user0. This establishes the observed current-user stopped boolean only.**
+
+- Starting main: 8076c169826ba88d43b0ef99f83de920af7b3b36.
+- Device count1 / state=device / physical non-emulator YES / exact expected hash match YES.
+- Device SHA-256 only: 8f1553cd479fa55c0a8be6b776dee77ea88e70942f558671c7886dda46c21eb6; raw serial/full dump/raw User row recorded NO.
+- Package query exit0 / lines354; global exact Package header1 / global User0 rows3 / exact header-index count1.
+- Header index50 / indent2 / valid boundary YES / exclusive end119 / section lines69; indentation-bounded exact ASRA block only.
+- Section header1 / versionName1 / versionCode1 / User0 row1 / installed token1 / stopped token1 / notLaunched token1.
+- Current-user recheck exit0 / user0; RESULT=PACKAGE_SECTION_STOPPED_STATE_EXTRACTED. notLaunched is auxiliary only.
+- Historical C1 D / lines353 / global User0 rows3 preserved; C1 unprinted values remain UNKNOWN. No first/last global row choice or historical reinterpretation.
+- One read-only inline helper / one actual output; fresh PID/Activity measurements NOT performed; complete cold-boundary conjunction NOT ESTABLISHED.
+- Historical R1 C and D326-R2 INCONCLUSIVE_CUSTODY preserved. Physical Group3 PASS remains NO; production activation NO.
+- C2 ASRA launch0 / force-stop0 / APK install-update0 / P1/P2/P2R1/P3/P4 all0 / Home-return0 / map interaction0 / C0 interaction0.
+- D325 APK PASS preserved; installed-version observation does not independently re-hash installed APK or re-verify signer; ADB closure CLOSED bounded; historical driver provenance unresolved.
+- D324 timing/retry/same-process/same-Activity/privacy/fail-closed preserved; D322 CLOSED after D323; D321 C0 authoritative.
+- sdkInitialized17/true0; query product0; Group2 fail-closed; D296 caller0; Fuel OFF; planning_dispatch=false; G6-ACTIVE OPEN; G6-EXEC OPEN; real-call authorization NO.
+- Evidence: [D326-R2-R1-C2 exact package-section extraction](PHASE_5_G6_D326_R2_R1_C2_EXACT_ASRA_PACKAGE_SECTION_STOPPED_STATE_EXTRACTION_REPAIR_EVIDENCE.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R1-C3 — GPT-6.1 Sol / High — VERIFIED PACKAGE_STOPPED=TRUE / FRESH PID NONE / FRESH ACTIVE-ASRA-ACTIVITY ZERO / IMMEDIATE STOPPED RECHECK / COLD-BOUNDARY CONJUNCTION CLOSURE — SANITIZED READ-ONLY EVIDENCE ONLY.
+- C3 is designated only, NOT STARTED; no launch, force-stop or physical execution here. STOP.
+
 ## D326-R2-R1-C1 — D / PACKAGE_FORMAT_UNRESOLVED — 2026-10-04
 
 **Exactly one verdict D — PACKAGE_FORMAT_UNRESOLVED. Actual package query exit0 / lines353 / header1 / versionName1 / versionCode1 / current-user row3. The exact-one-row guard stopped extraction before version values, installed/stopped/notLaunched tokens and current-user recheck.**
