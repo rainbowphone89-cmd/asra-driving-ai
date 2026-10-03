@@ -1,5 +1,24 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D326-R1 — B / NO_ADB_DEVICE_VISIBLE — 2026-10-03
+
+**Exact verdict B — NO_ADB_DEVICE_VISIBLE. Existing ADB observation prerequisite unresolved; D326 physical PASS NO. No install/app execution.**
+
+- Starting main fc6fdbd07cdfb57f5a3f8d8d588fc4a2530427ee; sole parentb5207f9/tree72c5f7/message and prior docs4+153/-0 gate verified.
+- Previous D326 DEVICE_COUNT=0 preserved. User confirms old-check phone USB connection YES; new authorization prompt NO; USB debugging already enabled, no new R1 setting change reported.
+- Actual revised in-memory read-only check: **DEVICE_COUNT=0 / RESULT=NO_ADB_DEVICE_VISIBLE**. No DEVICE_STATE, physical device identity, serial hash, model/OS/SDK, getprop or pidof result. Cause UNKNOWN; no cable/driver/debugging diagnosis inferred.
+- Original copied helper's exit0 closed PowerShell; no branch output preserved. In-memory return wrapper fixed window behavior only; tracked source/script edit0. The returned count0 output is decisive.
+- ADB_READY verdict A NO; read-only shell NOT EXECUTED; ASRA PID NOT MEASURED. Install/transfer/launch/P1–P4/APK mutation/source/test/build/CI0 within instructed protocol; raw serial/private identifier/secret disclosure0.
+- D325 eligible APK SHA256 **10F7B6068AAF65AAD392144B769513EF93DDE31129DA23B5C2A456643412A27A** and expected signer F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239 unchanged; no replacement APK/rebuild.
+- Preserve C:\ASRA / D: retired; D325 PASS, D324 plan, D322 CLOSED after D323, D321 C0, sdkInitialized17/true0, query0, Group2 fail-closed, D296 caller0; cadence UNKNOWN; synthetic UNAPPROVED; active reinit NOT AUTHORIZED; Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; real-call/production NO.
+- Evidence: [D326-R1 reconciliation](PHASE_5_G6_D326_R1_POST_D326_INCONCLUSIVE_CUSTODY_EXISTING_PHYSICAL_ANDROID_READ_ONLY_ADB_OBSERVABILITY_RECONCILIATION.md). Docs4 [skip ci] additive blocked closeout only; historical bodies unchanged.
+
+### Exactly one NEXT EXACT TASK
+
+D326-R1-B1 — GPT-6.1 Sol / High — POST-D326-R1 NO_ADB_DEVICE_VISIBLE — PHYSICAL USB TRANSPORT / WINDOWS READ-ONLY DEVICE ENUMERATION PREREQUISITE EVIDENCE — NO DRIVER INSTALL / NO DEVELOPER-SETTING CHANGE / NO NEW ADB AUTHORIZATION / NO APK ACTION
+
+D326-R1-B1 **NOT STARTED**. Read-only USB/Windows enumeration evidence only; no driver/settings/auth/APK action. D326-R2 NOT SELECTED because A not met; D327 NOT SELECTED because physical PASS NO. STOP.
+
 ## D326 — INCONCLUSIVE_CUSTODY at read-only ADB preflight — 2026-10-03
 
 **D326 physical PASS=NO. Exact classification INCONCLUSIVE_CUSTODY; stop before install/cold launch. D325 APK provenance PASS preserved.**
