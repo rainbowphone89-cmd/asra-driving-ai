@@ -1,5 +1,30 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D319-R1 — A / RECONCILED / D319 RESUME READY bounded — 2026-10-03
+
+**D319-R1 verdict A. Candidate A selected: precise prospective reachability expectation migration. D319 implementation NOT STARTED / not PASS; D319-C1 NOT STARTED. Production activation NO.**
+
+- Starting main: `dbd18a1045f2ce7a45e57650efa4b4805b617361`; exact parent/tree/message/docs4 +280/-0 gate PASS.
+- Known D319 blocker is real: protected Group1 body T477 requires D293 whole-source lexical1/declaration-only; D318 permits one new private dormant internal edge.
+- Current fresh source remains D293 declaration1/internal0/product0/lexical1; all53 main-source identities checked; historical D317-audited MainActivity bytes equal current.
+- Prospective source target: D293 declaration1 + exact visible dormant direct call1 = lexical2; product/live caller0 transitively. Count2 alone is rejected.
+- Selected stable single private MainActivity entrypoint: `runDormantOriginalAGroup3PostResume`; future declaration1/name occurrence1/source callers0, required selection/result inputs, no zero-arg overload.
+- Only that entrypoint body contains the D293 call. Authenticate exact private declarations/source body placement, exclude target names from eight live routes and canonical init, reject any alternate alias/reflection/format evasion or copied D293 logic.
+- D319-C1 ONLY may migrate one existing body: `AtomicOriginalAGroup1LiveCutoverIntegrationTest.compiledRawFamiliesAbsentAndCanonicalRoutesAreTheOnlyProductEdges`. Keep name/annotation/signature; replace only D293 count1 statement plus strictly necessary body-local source/reflection checks.
+- Stronger checks freeze declaration1/lexical2/exact entry body call1/private entry declaration1/name1/callers0/transitive product0. Inverse replacement must restore the entire prior test file byte-for-byte.
+- KNNaviView constructor1, D296 declaration-only1, raw/Boolean/vendor/lifecycle assertions, five override assertions and D313 trigger4 stay unchanged. Other old-test edit authority0; no imports/class/global helper changes.
+- Classification: REGRESSION EXPECTATION MIGRATION only with complete stronger proof; weakening NO. Any other protected conflict causes STOP, no broadened permission.
+- D318 L1/M1/T1/R2 unchanged; closed D293/D304/D311/D313/cores unchanged. Original D319 new focused file and A–AF/full validation/CI obligations remain.
+- D319 blocked provenance/D318/D317/D316-C1 and all source/tests preserved in this task. Source/test/config/Manifest/Gradle/workflow/policy edits0; unit/build/CI/APK/device/vendor/research/contact/AWS/provider/secret0.
+- Development v1.6 ACTIVE; GPT-6.1 runtime DOCUMENTED ONLY / NOT ACTIVE; prior bounded closures preserved; NEW BLOCKED; D264/D265 unresolved; Fuel OFF; planning_dispatch=false; production C UNKNOWN_BASELINE; once/no-reuse NOT ENFORCED.
+- D301 DRAFT ONLY / NOT SENT, response NOT RECEIVED, matrix NO ROW SELECTED; D266 separate DEFERRED BY USER / NOT SENT; D300 D/cadence UNKNOWN; synthetic replay UNAPPROVED.
+- Global writer mediation OPEN: Group1 raw competitors retired, Group3 physical writer product caller0; G6-ACTIVE/G6-EXEC OPEN; real-call authorization NO; production activation NO; active reinit NOT AUTHORIZED.
+- Audit: [D319-R1 reconciliation](PHASE_5_G6_D319_R1_D318_DORMANT_D293_INTERNAL_CALL_PROTECTED_GROUP1_REACHABILITY_REGRESSION_EXPECTATION_RECONCILIATION_DESIGN_EVIDENCE_AUDIT.md). Docs4-only [skip ci]; historical bodies preserved.
+
+**NEXT EXACT TASK — D319-C1 — GPT-6.1 Sol / Medium — RESUME D319 DORMANT ORIGINAL-A EXACT-L POST-RESUME D293 ATTACHMENT ENTRY / POSTCOMMIT MAP PRESENTATION / EXACT READINESS RECEIPT AFTER D319-R1 REACHABILITY-EXPECTATION RECONCILIATION — IMPLEMENTATION / DETERMINISTIC TESTS ONLY**
+
+Status: **NOT STARTED**. Continue from final verified D319-R1 closeout SHA with only this named test-body exception; no restart from D318. STOP.
+
 ## D319 — BLOCKED before dormant implementation — protected reachability expectation — 2026-10-03
 
 **D319 BLOCKED. Implementation/test/CI NOT STARTED. D318 L1/M1/T1/R2 remains authoritative. Production activation NO.**
