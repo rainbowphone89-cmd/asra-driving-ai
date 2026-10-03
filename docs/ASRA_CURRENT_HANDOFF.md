@@ -1,5 +1,36 @@
 # ASRA CURRENT HANDOFF
 
+## D324 — cold-process physical Android evidence / local-key APK custody plan A — 2026-10-03
+
+**A — COLD-PROCESS PHYSICAL EVIDENCE PLAN READY bounded. D322 CLOSED after D323 preserved. New local-key APK required BEFORE install. Physical execution0; C0/production NO.**
+
+- Starting main400c4e0e94579b74208cb8b2271795c774f55ce9; exact parentf922/tree786b/message/docs4+367/-0 gate verified.
+- All116 Android/build-script/workflow blobs equal D322 implementationb2cb1aa; MainActivity blob55199ce03e2cf78199c924f6c824aef2468126bc. Final docs main is valid source base.
+- CI artifact11268682314 is NOT positive physical eligible: no Native key workflow injection/default empty/D313 key guard; CI SUCCESS cannot attest key/signer.
+- Historical local v0.5.21 head4416cf is NOT eligible: actual old MainActivity lacks D322 entry/loss/selection; same version is not source identity.
+- Require new final verified D324-main local-key APK; official D:\ASRA only, unchanged scripts/build-android-kakao-debug.ps1; no second project copy.
+- Required ASRA_KAKAO_NATIVE_APP_KEY non-empty and existing user-key/default; REST/model/Fuel credentials not needed and those actions forbidden.
+- Package com.rainbowphone89.asra/version0.5.21/code50; expected signer SHA256F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239; mismatch STOP before install.
+- D325 provenance must bind remote/local HEAD/clean source/D322 ancestry/BuildConfig key presence/build/signature/package/version/APK bytes-hash/fresh idsig if produced, without key output.
+- Existing builder checks signature validity; separate certificate/manifest/idsig checks required. No APK provenance PASS or build claimed in D324.
+- Future signed update, no uninstall/data clear; precise/fine permission granted in system settings BEFORE final Force stop→normal icon cold launch. Install alone is not cold proof.
+- P1 uninterrupted foreground5s: mapless/disabled C0; inline/async init cannot retroactively attach. Wait does not prove L; cadence UNKNOWN.
+- P2 Home→background2s→icon return→observe5s; visible map after genuine exact-L event is bounded positive only with source/process/original/lifecycle custody.
+- If first return clean/no-map, extra attach-seeking cycle maximum1; still no-map STOP BLOCKED_INIT_OR_ENVIRONMENT/INCONCLUSIVE_NO_PHYSICAL_ATTACH.
+- After positive, P3 retained pair exactly1; max total Home/return3. One healthy visible surface/no faults; UI cannot prove mapResume count or receipt.
+- Process restart/Activity recreation/permission contamination/custody ambiguity→INCONCLUSIVE/STOP; no unlimited retry or hidden reset.
+- P4 four app search/waypoint/route-option/guidance controls stay disabled/no new ready claim; do not press. Query/Voice/G6 controls not invoked; unrelated search/route/Fuel/model/provider actions0.
+- PASS_PHYSICAL_GROUP3_BOUNDED requires all custody/P1/first/retained/C0/no-action conditions. Exact early/runtime/duplicate/C0 FAIL classes and BLOCKED/INCONCLUSIVE frozen.
+- Failure/terminal stop: force-stop/no use; no automatic git revert/uninstall/data clear/older APK reinstall. Any repair/rollback decision separately scoped.
+- Capture sanitized build/hash/signature/setup/temporal recording/P1-first-retained-disabled screenshots; minimize exact location; no key-bearing dumps in docs/logs.
+- D324 docs4 only [skip ci]; source/test/script/config/workflow0/build0/download0/install0/device0/vendor0/provider0/AWS0/secret-read0.
+- Frozen v1.6/runtime NOT ACTIVE/D322 closure/C0/cadence UNKNOWN/synthetic UNAPPROVED/Fuel OFF/global OPEN/real-call NO/production NO remain.
+- Evidence: [D324 design audit](PHASE_5_G6_D324_POST_D323_LIVE_GROUP3_COLD_PROCESS_PHYSICAL_ANDROID_EVIDENCE_GATE_DEVICE_TEST_PLAN_EXPECTED_OBSERVATIONS_FAIL_CLOSED_ROLLBACK_DESIGN_AUDIT.md).
+
+**NEXT EXACT TASK — D325 — GPT-6.1 Sol / Medium — POST-D324 LIVE GROUP3 FINAL-MAIN LOCAL-KEY ANDROID APK PROVENANCE — SECRET-SAFE WINDOWS BUILD / SOURCE CUSTODY / PACKAGE-VERSION / SIGNATURE-LINEAGE / APK-HASH — BUILD EVIDENCE ONLY — NO INSTALL / NO DEVICE EXECUTION**
+
+Status: **NOT STARTED**. D325 builds/proves new final-main local-key APK only in D:\ASRA, then stops before install/device. Separate physical task only after provenance PASS. STOP.
+
 ## D323 — independent atomic live Group3 implementation / reachability / test / CI audit A — 2026-10-03
 
 **A — PASS bounded. D322 CLOSED bounded after D323. Concrete defect NO; mixed/partial cutover NO; regression weakening NO. C0 authoritative; production activation NO.**
