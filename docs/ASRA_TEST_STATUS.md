@@ -1,5 +1,33 @@
 # ASRA TEST STATUS
 
+## D323 — independent atomic live Group3 implementation / reachability / test / CI audit A — 2026-10-03
+
+**A — PASS bounded. D322 CLOSED bounded after D323. Concrete defect NO; mixed/partial cutover NO; regression weakening NO. C0 authoritative; production activation NO.**
+
+- Starting main f92259e6dc94c45c0d9d32db50ee667dd8c296cc; exact sole parents/trees/messages e2bf→b2cb→f922 independently verified.
+- First/only implementation b2cb1aa002955c2be29a237ce8f4045d3ac57cd6 already contains all5 loss hooks/L1/D304→D319→D313/protected migration/new9; corrective0.
+- Exact implementation3 files MainActivity+12/-1/protected Group1+14/-2/new9+271/-0; prior docs4+251/-0; all other448 starting blobs exact.
+- Independent allowed-operation source inverse restores entire original MainActivity; exactly five callbacks changed; closed helpers/cores and onCreate/permission/location consumers unchanged.
+- All5 null fallback→loss→wrapper/bootstrap/port placements exact; ignored loss false grants/mutates nothing. Ordinary port failure occurs after loss and excludes selection/D304/D319/D313.
+- DESTROY wrapper moved once after loss; full-return complement/exact captured D307 release preserved; no finally release; STOP complement/log intact.
+- Exact RESUME successful-port→L1→full D304→D319→unchanged actual D304-ACT D313; external gaps0/latest upgrade0/result authority0.
+- Bootstrap no-L inline/async same-event attach0; future independent genuine exact-L required. First ACT/COMPLETED/NA source branch connected; retained D304map1/D319extra0/D2930/fresh receipt.
+- D319 privateDECL1/onResume1/name2; D293 DECL1/internal1/lexical2/direct product-root0/canonical transitive path1; D2960/query0.
+- Canonical canvas live child writer single D293 family; lazy native transport/invocation-local field-free effects; no additional SDK/view expression.
+- Exact one historical Group1 body migration strengthens incoming/remainder/root/internal/all-main proof; independent two-hunk inverse restores entire old file. D31935/all other old bodies unchanged.
+- All9 actual new bodies mapped; structural7/private modeled loss1/actual safe no-L callbacks1. Lawful release/no singleton reset; positive native vendor execution0.
+- C0 exact17 SDK sites=false DECL1/read16/true0; consumer bytes/migration0; query product0/Group2 fail-closed/new ready UI0; no synthetic/reinit/raw fallback.
+- Retained LOCAL focused3/68/relevant23/620/full56/1379 logs/XML/source hashes verified; failure/error/skip0. No new unit/build execution.
+- Fresh existing CI37107895092/job111159901004/attempt1/exact implementation head SUCCESS; backend479/479/0; main/test compile/unfiltered unit/assemble/upload PASS. CI Android aggregate count not printed.
+- Artifact11268682314/ASRA-debug-v0.5.21/48950020bytes/exact run-head/nonexpired verified; uploaded ZIP digest f0d471b3f9c7e4d5cbe50ed3fc06c30fbaca2c07f2ab46b7c3d5f79ee6439aaf; download/install/device0.
+- Real native positive/map rendering/vendor-internal controls unproven; no device/vendor/research/contact/provider/secret execution; cadence UNKNOWN.
+- D323 docs4 only [skip ci]/historical bytes preserved/source-test-config-workflow0. All frozen states/runtime NOT ACTIVE/Fuel OFF/global OPEN/real-call NO/production NO remain.
+- Evidence: [D323 independent audit](PHASE_5_G6_D323_POST_D322_ATOMIC_LIVE_GROUP3_CUTOVER_INDEPENDENT_IMPLEMENTATION_FIVE_EVENT_LOSS_EXACT_L_RESUME_ORDER_CANONICAL_D293_MAP_REACHABILITY_PROTECTED_TEST_MIGRATION_TEST_CI_AUDIT.md).
+
+**NEXT EXACT TASK — D324 — GPT-6.1 Sol / High — POST-D323 LIVE GROUP3 COLD-PROCESS PHYSICAL ANDROID EVIDENCE GATE — DEVICE TEST PLAN / EXACT EXPECTED OBSERVATIONS / FAIL-CLOSED ROLLBACK BOUNDARY ONLY**
+
+Status: **NOT STARTED**. Next gap is mechanically specified cold physical observations/acceptance/stop-rollback plan; first eventual device evidence requires new process + fully cutover build. No hot reset/synthetic replay/active reinit/C0 migration/production enablement. D324 not started. STOP.
+
 ## D322 — atomic live Group3 source cutover implementation/test/CI PASS bounded — 2026-10-03
 
 **D322 PASS bounded. Canonical physical source reachability connected; C0 ZERO consumer migration. Independent D323 NOT STARTED; production activation NO.**
