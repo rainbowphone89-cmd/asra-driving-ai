@@ -1,5 +1,29 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D325 — final-main local-key Android APK provenance PASS bounded — 2026-10-03
+
+**D325 PASS bounded. BUILD EVIDENCE ONLY; install0/device0/vendor physical0. Physical Group3 NOT TESTED; production activation NO.**
+
+- WORKSPACE CORRECTION: C:\ASRA authoritative; D:\ASRA retired/stale. D324 D-workspace subclause prospectively superseded only for workspace selection; historical body preserved. All other D324 evidence/custody/P1–P4/C0/fail-closed rules unchanged.
+- Build source/remote/pre-build/post-build HEAD d1563d6bcfd5410b206d1c0c08572875a690d61c; initial local4416cf87 clean → ff-only d1563d6 clean. D322 b2cb1aa ancestor verified locally and remotely.
+- All116 Android/build-script/workflow blobs equal D322; MainActivity55199ce03e2cf78199c924f6c824aef2468126bc. Existing scripts/build-android-kakao-debug.ps1 unchanged; no second clone/D: build/cloud replacement.
+- User Windows BUILD SUCCESSFUL 3m28s; BUILD PASS/SIGNATURE PASS. Native key PRESENT_NONEMPTY via existing guard, values disclosed0. Existing 83 Kotlin warnings retained; no rerun/source repair/CI rerun.
+- Canonical APK C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.5.21.apk, 71770374 bytes, LastWriteTime2026-10-03 21:22:44.
+- APK SHA256 **10F7B6068AAF65AAD392144B769513EF93DDE31129DA23B5C2A456643412A27A**; uploaded `(1)` file exact size/hash match; ZIP4631 entries/CRC PASS, non-executing inspection only.
+- Windows + uploaded APK package com.rainbowphone89.asra / version0.5.21 / code50 exact; signature v2/v3 PASS / signer1.
+- Expected signer SHA256 **F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239** exact; historical certificate lineage preserved; no signer workaround/uninstall.
+- idsig PRESENT574851 bytes, Windows timestamp21:22:45; uploaded SHA256 **9C1BA2E6FE9F6B4BF8C9956323EAA6382EB56149AF934FD474AB75D9C73BDAEC**. Windows final mixed table omitted hash rows; APK hash anchored to Stage2+upload, idsig hash to upload. v4=false; idsig presence is not v4 verification.
+- Post-build HEADd1563d6/worktree clean. Source/test/script/workflow/config/Manifest/Gradle/policy delta0; APK/secret Git0; install/force-stop/launch/device/vendor physical0; real-call authorization NO.
+- CI artifact11268682314 and historical local v0.5.21 are not used. Only new verified hash/certificate eligible for future physical task. Nonempty key/signature/build do not prove vendor init/map/receipt/production.
+- Preserved: D322 CLOSED after D323; D321 C0; sdkInitialized17/true0; query product0; Group2 fail-closed; D296 caller0; cadence UNKNOWN; synthetic UNAPPROVED; active reinit NOT AUTHORIZED; Fuel OFF; planning_dispatch=false; G6-ACTIVE/G6-EXEC OPEN; production NO.
+- Provenance: [D325 build and artifact custody](PHASE_5_G6_D325_POST_D324_LIVE_GROUP3_FINAL_MAIN_LOCAL_KEY_ANDROID_APK_SECRET_SAFE_WINDOWS_BUILD_SOURCE_CUSTODY_SIGNATURE_LINEAGE_HASH_PROVENANCE.md). Docs4 `[skip ci]` only; APK build source remains d1563d6 after docs-only closeout.
+
+### Exactly one NEXT EXACT TASK
+
+D326 — GPT-6.1 Sol / High — POST-D325 LIVE GROUP3 COLD-PROCESS PHYSICAL ANDROID EXECUTION — VERIFIED LOCAL-KEY APK / P1 SAME-RESUME EXCLUSION / P2 FUTURE-GENUINE-RESUME FIRST ATTACH / P3 RETAINED MAP HEALTH / C0 FAIL-CLOSED OBSERVATION — PHYSICAL EVIDENCE EXECUTION ONLY
+
+D326 **NOT STARTED**. Use exactly the above new APK hash/certificate; separate physical execution authorization required. STOP after D325 closeout.
+
 ## D324 — cold-process physical Android evidence / local-key APK custody plan A — 2026-10-03
 
 **A — COLD-PROCESS PHYSICAL EVIDENCE PLAN READY bounded. D322 CLOSED after D323 preserved. New local-key APK required BEFORE install. Physical execution0; C0/production NO.**
