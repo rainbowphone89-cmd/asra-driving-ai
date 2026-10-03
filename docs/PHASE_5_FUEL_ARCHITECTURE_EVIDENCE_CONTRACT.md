@@ -1,5 +1,26 @@
 # PHASE 5 — FUEL Architecture & Evidence Contract v1
 
+## D326-R2-R1 — C / STOPPED STATE UNRESOLVED — 2026-10-04
+
+**Exactly one verdict C — STOPPED STATE UNRESOLVED. CURRENT_USER=0 confirmed; actual helper returned STOPPED_STATE_UNRESOLVED before installed-version/stopped/PID/Activity fields. Historical D326-R2 remains INCONCLUSIVE_CUSTODY; physical Group3 PASS NO; production activation NO.**
+
+- Starting main add095806d685bb2717693b9278731231cff468d matched. Parent af9092558c94a17583e585869f64c8bd9d94e40f comparison exactly ahead1/behind0/commit1/one added D326-R2 evidence/+150/-0; existing source/test/config/workflow delta0.
+- The newest D326-R2 evidence prospectively superseded only the older handoff NEXT pointer. This additive R1 prefix repairs that stale pointer; historical bodies and earlier evidence remain unchanged.
+- Android official FLAG_STOPPED/API12 and Android12 AOSP show package stopped state differs from process absence and Activity lifecycle stopped state. Force-stop sets current-user package stopped; an explicit launcher transition is a user entry. Android15-only changes were not imported; LG current state is not assumed from AOSP.
+- One user-side sanitized read-only helper: DEVICE_COUNT=1 / DEVICE_STATE=device / expected serial SHA256 8f1553cd479fa55c0a8be6b776dee77ea88e70942f558671c7886dda46c21eb6 / CURRENT_USER=0 / RESULT=STOPPED_STATE_UNRESOLVED. Raw serial NOT received/stored/published.
+- Installed version/package booleans NOT EMITTED; PACKAGE_STOPPED UNKNOWN; PACKAGE_NOT_LAUNCHED not emitted and not a required true gate. Current R1 PID/Activity NOT COLLECTED; historical R2 pidof NONE is not a fresh R1 observation. Query failure versus extraction ambiguity remains unresolved.
+- User reaffirmed no ASRA launch after successful update. R1 launch/force-stop/APK install-update/P1–P4/Home-return0; source/test/script/config/workflow/Gradle/Manifest/build/CI trigger0. No second device helper in R1.
+- No A cold-boundary equivalence or B force-stop preparation activated. D324 timing/retry/custody/privacy/fail-closed preserved; do not run ASRA to enable the gray system control.
+- Preserve D325 exact APK10F7B6068AAF65AAD392144B769513EF93DDE31129DA23B5C2A456643412A27A /71770374bytes/signerF2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239; D326-R1-B2-R2 ADB CLOSED bounded; D322 CLOSED after D323; D321 C0/sdkInitialized17/true0/query product0/Group2 fail-closed/D296 caller0.
+- Fuel OFF/planning_dispatch=false/G6-ACTIVE OPEN/G6-EXEC OPEN/real-call NO/production NO; cadence UNKNOWN/synthetic UNAPPROVED/active reinit NOT AUTHORIZED.
+- Evidence: [D326-R2-R1 stopped-state reconciliation](PHASE_5_G6_D326_R2_R1_P0_FORCE_STOP_UNAVAILABLE_PACKAGE_STOPPED_STATE_COLD_BOUNDARY_EXPECTATION_RECONCILIATION.md). Docs4 [skip ci] only, additive historical-prefix preservation.
+
+### Exactly one NEXT EXACT TASK
+
+D326-R2-R1-C1 — GPT-6.1 Sol / High — CURRENT-USER ASRA PACKAGE STOPPED-STATE EXTRACTION PREREQUISITE — PACKAGE QUERY EXIT / BOUNDED MATCH COUNTS / INSTALLED VERSION / EXPLICIT STOPPED BOOLEAN — SANITIZED READ-ONLY EVIDENCE ONLY
+
+Next task **NOT STARTED**. Resolve the package-query/field-extraction prerequisite with bounded read-only facts only; app launch/force-stop/install/P1–P4/source implementation0. No physical execution selected. STOP.
+
 ## D326-R1-B2-R2 — A / READ-ONLY ADB CUSTODY PREREQUISITE CLOSED bounded — 2026-10-04
 
 **Exactly one verdict A — READ-ONLY ADB CUSTODY PREREQUISITE CLOSED bounded. One intended physical non-emulator device, state=device and successful read-only shell confirmed. Group3 physical PASS remains NO; D326-R2 NOT STARTED.**
