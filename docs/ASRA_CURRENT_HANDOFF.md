@@ -1,5 +1,35 @@
 # ASRA CURRENT HANDOFF
 
+## D326-R2-R2-R2-R1 — A / P1-to-P2 no-touch hold and authorization contract READY bounded — 2026-10-04
+
+**Design/evidence only. Exactly one verdict A — P1-TO-P2 NO-TOUCH HOLD / AUTHORIZATION CONTRACT READY bounded. Historical qualified P1 preserved; full sample remains INCONCLUSIVE_CUSTODY. Physical Group3 PASS NO. No device/helper/app/APK action.**
+
+- Starting main3542c686e67049c8fce7455c7f2f7a127095f2e3; sole parent f5b1f89d048effd60df2beb82576637d2095d877/tree e5a807cefa113396a7adc08ed393368e91bf59a9/message and ahead1/behind0/commit1/docs4/+332/-0 matched.
+- Mandatory newest handoff/physical R2-R2-R2/one-gate R1/older sample/C3/D324/D325/ADB closure read in order; closed implementation/semantic/parser audits not restarted.
+- Historical P1 PASS bounded through helper completion preserved: fresh PRE/G0; equal original process and Activity hashes; machine5.010s; SAME/LOCKED/WINDOW YES; first5s/until-end map ABSENT; crash/ANR/dialog NO; C0 all DISABLED; ready claim NO.
+- Historical Current Location AFTER final RESULT and BEFORE P2 authorization >=1 preserved; post-action custody NOT MEASURED. Whole sample INCONCLUSIVE_CUSTODY/P2=0/P2R1=0/P3=0/physical PASS NO; terminal force-stop SUCCESS/recording ended user-reported.
+- Validated PRE-G0/process/Activity parser/original anchors/five-second recheck/stopped semantics unchanged; no helper implementation or execution in this task.
+- Immediate POST-RESULT HOLD = HOLD_P1_REPORT: ASRA foreground untouched; PC reporting only until exact current-sample Work decision. RESULT, elapsed time or generic acknowledgement authorizes no phone action.
+- Future success contract markers: P1_RESULT=P1_ORIGINAL_CUSTODY_READY / PHONE_HOLD_REQUIRED=YES / NEXT_PHONE_ACTION=NONE / WAIT_FOR_WORK_P2_AUTHORIZATION=YES; user-contract output only, not new device measurement.
+- Future upfront warning precedes helper and forbids touching Current Location/Home/Back/Recents/map/buttons even AFTER RESULT, while PC reporting and waiting for Work.
+- One PC P1 report: bounded helper output plus normal icon once, pre/post-helper no-touch, first5s/later map, crash/ANR/dialog, each C0 state, new ready claim and post-result actions.
+- Required hold facts: PHONE_UNTOUCHED_AFTER_HELPER=YES / PHONE_ACTION_AFTER_RESULT=NO / CURRENT_LOCATION_AFTER_RESULT=NO; continuing hold through actual live token. Missing/ambiguous facts never PASS.
+- Only full P1 custody/visual/no-touch/hold PASS permits live P2_AUTHORIZED; first phone action after G0 then P2 Home2s/icon/observe5s only. Otherwise P2_NOT_AUTHORIZED, exact terminal STOP/cleanup; no same-sample repair.
+- P2_POST_RETURN_HOLD = HOLD_P2_CUSTODY: PC visual report + read-only same-original custody before P2R1_AUTHORIZED or P3_AUTHORIZED. Conditional retry and retained pair each require their own fresh single-use token.
+- HOLD_P2R1_CUSTODY and HOLD_P3_CUSTODY likewise require untouched reporting/custody before next decision; quoted/stale/example tokens grant no action.
+- Current Location0 across entire future PRE/P1/post-RESULT/P2/P2R1/P3/terminal sample; never a map prerequisite/workaround/recovery. All phone actions forbidden during each HOLD.
+- Unauthorized HOLD action consumes sample: INCONCLUSIVE_CUSTODY / UNAUTHORIZED_INTERSTAGE_ACTION, unless already-established higher-priority failure; no favorable later repair.
+- Historical successful P1 cannot qualify a replacement: fresh PRE-G0/G0/anchors/visual P1/post-helper hold required; no cross-sample borrowing.
+- D324 finite schedule unchanged: G01/P2pair1/P2R1max1conditional/P3retained1afterpositive/Home2s-return5s/max3pairs or2 if first P2 succeeds; holds add no cycles/wait extension/repeat-until-pass.
+- No-map after max2 seeking pairs -> BLOCKED_INIT_OR_ENVIRONMENT / INCONCLUSIVE_NO_PHYSICAL_ATTACH. No Current Location, extra retry or source-defect inference.
+- ADB/helper/app launch/force-stop/APK/P1/P2/P2R1/P3/P4/Home-return0; source/test/tracked script/config/workflow/Gradle/Manifest/unit/compile/assemble/CI trigger/vendor contact0; docs4 [skip ci] additive only.
+- Privacy preserved: raw serial/PID/starttime/Activity token/task ID/full dump/location output0; sanitized historical hashes only; no new device measurement or independent video review.
+- D325 installed APK PASS/C3 and ADB bounded closures/D324/D322 CLOSED after D323/D321 C0 preserved; official-driver provenance historically unresolved; C:\ASRA authoritative / D:\ASRA retired.
+- sdkInitialized17/true0/query product0/Group2 fail-closed/D296 caller0/Fuel OFF/planning_dispatch=false/cadence UNKNOWN/synthetic UNAPPROVED/active reinit NOT AUTHORIZED/G6-ACTIVE OPEN/G6-EXEC OPEN/real-call NO/production NO.
+- Reconciliation: [D326-R2-R2-R2-R1 no-touch hold](PHASE_5_G6_D326_R2_R2_R2_R1_P1_TO_P2_NO_TOUCH_HOLD_EXACT_PHYSICAL_AUTHORIZATION_PLACEMENT_RECONCILIATION.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R2-R2-R2 — GPT-6.1 Sol / High — FINAL CLEAN LIVE GROUP3 PHYSICAL ANDROID SAMPLE / FRESH STOPPED-PACKAGE PRE-G0 / ONE-GATE AUTOMATED P1 ORIGINAL-CUSTODY / POST-RESULT P1 HOLD / EXPLICIT P2 AUTHORIZATION / P2 FUTURE-GENUINE-RESUME FIRST ATTACH / CONDITIONAL P2R1 / P3 RETAINED MAP HEALTH / C0 FAIL-CLOSED — PHYSICAL EVIDENCE EXECUTION ONLY.
+- Next separately authorized clean sample NOT STARTED; installed D325 reuse/no update, fresh one-gate P1, frozen hold markers/report, explicit P2/P2R1/P3 decisions, Current Location0 and D324 finite limits. This design issues no live token or phone action. STOP.
+
 ## D326-R2-R2-R2 — INCONCLUSIVE_CUSTODY / qualified pre-action P1 preserved — 2026-10-04
 
 **One-gate original P1 custody succeeded; user confirmed Current Location AFTER final RESULT and before P2. Full zero-action conjunction failed. Physical Group3 PASS NO; P2/P2R1/P3 all0.**
