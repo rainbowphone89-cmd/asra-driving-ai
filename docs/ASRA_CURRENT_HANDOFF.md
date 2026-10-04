@@ -1,5 +1,20 @@
 # ASRA CURRENT HANDOFF
 
+## D326-R3-I1-R2 — PASS bounded / async effect custody repair — 2026-10-04
+
+**Source + deterministic regression tests + normal exact-head CI PASS. Independent re-audit NOT STARTED. Physical product regression PASS NO; production activation NO.**
+
+- Starting main `c57238808b61f699046a0c75fa3a8e6e055c450b`; repair `25bf482d7901fc619adb312e48971c010cba3235`, tree `63be34fbec5203f9fd23ece82cf18b2271fbdae9`, sole parent starting main; ONE repair commit, exact message `fix: close current-location async effect custody gaps`, no skip-ci. Pre-push main exact; non-force fast-forward/readback PASS.
+- Production only MainActivity.kt; test only CurrentLocationMapBootstrapIntegrationTest.kt. Current Location error checks exact action custody before each text setter and refuses following effects after reentry. Search captures immutable exact process holder/lineage and rechecks synchronized generation + volatile search/draft identities + holder.matchesCurrent immediately before provider call; result delivery retains independent custody checks.
+- Eight new deterministic actual-composition tests PASS. Inverse-edit reproduction preserved: old error overwrites successor location; revoked lineage dispatches provider1 before main cancellation. Repaired revoked/stale generation/revision/draft dispatch0; current dispatch1; result queued before contradiction cancellation refuses stale delivery.
+- Focused new8 PASS; focused I1 54 PASS; affected266 PASS; full unfiltered Android1433/60 classes, failures0/errors0/skips0; assembleDebug PASS. Expected two-test vulnerable-flow failure and all logs/XML retained. Assertion weakening/ignore/disable0.
+- Android Foundation run37209318499 / build job111457069722 / attempt1 / exact repair head / completed-success; unit PASS, assembleDebug PASS, artifact upload PASS. Artifact 11306081131; CI reruns0.
+- D313 canonical semantics/D319 lifecycle/D293 body/D322 onResume order/location policy/map attach graph/guidance authority/workflow/Gradle/Manifest unchanged. Guidance remains denied. No I1 implementation restart or broad I2 audit; supplied I2 B defect verdict preserved historically, repaired boundaries await independent I2-R1.
+- Device/physical/helper/ADB/phone/APK provenance/AWS/real vendor/provider0. Physical Group3/product regression PASS NO; production activation NO. Fuel OFF/planning_dispatch=false/cadence UNKNOWN/synthetic UNAPPROVED/active reinit NOT AUTHORIZED/G6-ACTIVE-G6-EXEC OPEN/real-call NO and historical physical qualifications retained.
+- Evidence: [Async effect custody repair provenance](PHASE_5_G6_D326_R3_I1_R2_ASYNC_EFFECT_CUSTODY_REPAIR_PROVENANCE.md). Additive prefix only; historical suffix byte-identical. Docs4 [skip ci] after CI PASS.
+- **Exactly one NEXT EXACT TASK:** D326-R3-I2-R1 — GPT-6.1 Sol / High — POST-I1-R2 INDEPENDENT RE-AUDIT OF PREVIOUS I2 DEFECTS ONLY / ERROR-UI REENTRANCY / PRE-PROVIDER LINEAGE CUSTODY / R3-T06/T18/T19 CLOSURE / READ-ONLY SOURCE / TEST / CI AUDIT / NO PHYSICAL EXECUTION.
+- Next NOT STARTED. STOP.
+
 ## D326-R3-I1 — PASS bounded / canonical Current Location map bootstrap restored — 2026-10-04
 
 **Source + test + exact-head normal CI PASS. Current Location is the exact second first-map authority; no Home/return required in the restored source path. Physical Group3 PASS NO; production activation NO.**
