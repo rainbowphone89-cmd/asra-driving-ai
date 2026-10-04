@@ -1,5 +1,33 @@
 # ASRA TEST STATUS
 
+## D326-R2-R2-R2-R2 — INCONCLUSIVE_CUSTODY / UNAUTHORIZED_INTERSTAGE_ACTION — 2026-10-04
+
+**One separately authorized sample terminated before P2: valid pre-action P1 through helper completion preserved; Current Location AFTER RESULT broke HOLD_P1_REPORT. Physical Group3 PASS NO; production activation NO. Cleanup SUCCESS user-reported.**
+
+- Starting main0fcff297ac6a546aa21bfac7cf7d57f6553df12a; sole parent3542c686e67049c8fce7455c7f2f7a127095f2e3/tree a0c12aa0e39d9dba5d23e31c68e5258963535170/message and ahead1/behind0/commit1/docs4/+352/-0 gate matched.
+- Mandatory handoff/hold R1/prior physical/one-gate R1/C3/D324/D325/ADB closure read in order; closed implementation/semantic/parser audits not restarted.
+- Recording ready/home screen user confirmed; mandatory no-touch-after-RESULT warning given BEFORE one in-memory Windows helper; no pre-authorized P2/P2R1/P3.
+- Exact previously successful helper reused with only10 successful terminal Write-Host lines added; inverse removal restores prior code. Parser/commands/deadlines unchanged; old hashes absent.
+- Fresh PRE-G0 PASS: expected device1/state=device/non-emulator/hash/user0/version0.5.21/code50/installed+stopped BEFORE/AFTER=true; strict PID exit1/empty stdout+stderr/NONE; guarded Activity0/resumed0/user recheck0.
+- READY_FOR_G0 printed; normal icon once/no touch through helper completion user confirmed; new process SHA2566443c4745f371bddd0add4a516aa2e93609cd324eac896e2b5b8c91b2419c764 initial/final equal.
+- New Activity SHA2561d48f041688db02ed77beba87949a63aadb07eacf59e58ba2a7d87f8426c97a5 initial/final equal; count1/foreground resumed/user0/SAME/LOCKED/WINDOW YES; machine5.008s.
+- Actual helper commands33/watch9/Activity acquisition1/intermediate monitoring0; all frozen guards passed, no unprinted duration overclaim; no rerun.
+- Actual success hold markers P1_RESULT=P1_ORIGINAL_CUSTODY_READY / PHONE_HOLD_REQUIRED=YES / NEXT_PHONE_ACTION=NONE / WAIT_FOR_WORK_P2_AUTHORIZATION=YES plus Korean no-touch/PC-only/no-Home text.
+- P1 visuals: first5s/until-helper-end map ABSENT; crash/ANR/dialog NO; C0 later clarified all gray/disabled; new ready claim NO. Qualified pre-action P1 bounded preserved.
+- Initial post-helper no-touch/no-action reports and misunderstood Current Location field preserved; later explicit Current Location once AFTER RESULT/BEFORE P2 supersedes them. Known prohibited actions>=1; exact overall total not independently established.
+- Corrected hold fields: PHONE_UNTOUCHED_AFTER_HELPER=NO / PHONE_ACTION_AFTER_RESULT=YES / CURRENT_LOCATION_AFTER_RESULT=YES; HOLD_P1_REPORT BROKEN.
+- P2_NOT_AUTHORIZED issued; P2/P2R1/P3 authorization NO/execution0; attach-seeking pairs0/retained pairs0; first positive NONE; full P4 NOT COMPLETED/P1 C0 only.
+- Post-button no-map/coordinates-present user report separate and unqualified; post-action process/Activity NOT MEASURED; no SDK connection/initialization/source-defect/restart/recreation inference; no precise coordinates retained.
+- Terminal INCONCLUSIVE_CUSTODY / UNAUTHORIZED_INTERSTAGE_ACTION; then system-UI Force stop SUCCESS and recording ended user-reported; no post-stop ADB query or independent video review.
+- One sanitized transcript received/read SHA256c0049e64f4fb83873d3e58ca2452a77f964885bef7589f6e5db29b7133d1afe8; video/screenshots not received; raw serial/PID/starttime/Activity identity/full dump/task ID/location output0.
+- Earlier sample INCONCLUSIVE_CUSTODY/P1 machine5.010s and hashes preserved only historically; no cross-sample borrowing. Hold R1 A and C3/ADB bounded closures preserved; exact official-driver provenance historically unresolved.
+- D325 installed sample reused/no reinstall-update-transfer-build; exact historical APK/signer custody preserved, installed bytes/signer not freshly reverified. C:\ASRA authoritative/D:\ASRA retired.
+- Source/test/tracked script/config/workflow/Gradle/Manifest/unit/compile/assemble/CI trigger/vendor contact0; docs0 before classification, then docs4 [skip ci] additive only.
+- D324 finite/privacy/fail-closed unchanged; D322 CLOSED after D323/D321 C0; sdkInitialized17/true0/query product0/Group2 fail-closed/D296 caller0/Fuel OFF/planning_dispatch=false/cadence UNKNOWN/synthetic UNAPPROVED/active reinit NOT AUTHORIZED/G6-ACTIVE OPEN/G6-EXEC OPEN/real-call NO/production NO.
+- Evidence: [Final authorized physical sample](PHASE_5_G6_D326_R2_R2_R2_R2_FINAL_CLEAN_LIVE_GROUP3_PHYSICAL_ANDROID_SAMPLE_EVIDENCE.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R2-R2-R2-R1 — GPT-6.1 Sol / High — POST-D326-R2-R2-R2-R2 INCONCLUSIVE_CUSTODY / CURRENT-LOCATION USER EXPECTATION / MAP PRESENTATION VS GROUP2 AUTHORITY / PHYSICAL EXECUTION COMPREHENSION PREREQUISITE RECONCILIATION — DESIGN / EVIDENCE AUDIT ONLY.
+- Next design/evidence dependency NOT STARTED: button/map/Group2 expectation and plain-Korean execution understanding only; existing parser/hold contracts preserved. No automatic physical retry, source repair/revert/reinstall/provider expansion or D327. STOP.
+
 ## D326-R2-R2-R2-R1 — A / P1-to-P2 no-touch hold and authorization contract READY bounded — 2026-10-04
 
 **Design/evidence only. Exactly one verdict A — P1-TO-P2 NO-TOUCH HOLD / AUTHORIZATION CONTRACT READY bounded. Historical qualified P1 preserved; full sample remains INCONCLUSIVE_CUSTODY. Physical Group3 PASS NO. No device/helper/app/APK action.**
