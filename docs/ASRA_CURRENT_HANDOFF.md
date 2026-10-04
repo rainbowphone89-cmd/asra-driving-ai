@@ -1,5 +1,30 @@
 # ASRA CURRENT HANDOFF
 
+## D326-R2-R2 — INCONCLUSIVE_CUSTODY — 2026-10-04
+
+**Terminal classification: INCONCLUSIVE_CUSTODY. Initial five-second map absence reported, but Current Location was pressed after that window and before original process/Activity anchors were collected. Physical Group3 PASS remains NO; no P2/P2R1/P3 execution or retry.**
+
+- Starting main: c1373b5ec82f8916852a47c4ee0905a8c292412c; sole parent63d48b97b105a99eb76831607aa18beedc792a3b/tree b69431ba3cf0f934fed691d1e613d5796d9adad2 and prior docs4/+225/-0 start gate already verified; historical evidence unchanged.
+- Fresh PRE-G0 actual output: device count1/state=device/exact expected SHA-256; user0; installed0.5.21/code50; installed/stopped BEFORE and AFTER=true.
+- Strict fresh PID exit1/stdoutEMPTY YES/stderrEMPTY YES/count0/NONE; Activity exit0/FORMAT_GUARD PASS/ASRA record0/resumed-reference0; user recheck exit0/user0; RESULT=COLD_BOUNDARY_CONJUNCTION_READY. This is prelaunch evidence only.
+- Device SHA-256 only: 8f1553cd479fa55c0a8be6b776dee77ea88e70942f558671c7886dda46c21eb6; historical LGE LM-G900N/Android12/SDK31 preserved; properties not remeasured here.
+- G0 one launch under normal-icon instructions, supported by user response and submitted running-app still; continuous launch path/timing video not independently reviewed.
+- P1 user report: entire initial5s map ABSENT; crash/ANR/permission dialog NO; four C0 controls DISABLED. Submitted later still corroborates no rendered map and disabled appearance only, not interval or custody.
+- P1 process-generation hash and Activity hash NOT COLLECTED; original identity/same-process/same-Activity NOT ESTABLISHED. No post-action hash was used to backfill missing P1 anchors.
+- User explicitly clarified Current Location was pressed AFTER the initial5s and BEFORE custody capture. Known unauthorized app action >=1; exact total not established; zero-action contract failed. Later no-map observation kept separately.
+- P1 attempted1 but bounded negative qualification NOT ESTABLISHED; P2=0/P2R1=0/P3=0; complete P4=0, P1 C0 observation preserved. First positive stage NONE.
+- Attach-seeking pairs0/retained pairs0; no extra observation cycle or deliberate new launch after contamination; no repeat-until-success.
+- Terminal Android system Force stop SUCCESS and recording ended, both user reported; no terminal PID/stopped readback or independent recording review. Cleanup does not repair original evidence.
+- Raw serial/PID/Activity token/full dumps recorded NO. Submitted image contains precise location; image and private values not copied into repository or published in closeout. Only bounded visual findings retained.
+- D325 APK PASS/exact sample preserved; APK install/update/transfer0; no installed-byte rehash or signer re-verification here. Historical official-driver provenance unresolved; ADB closure CLOSED bounded.
+- Source/test/tracked script/config/workflow/Gradle/Manifest/build/unit/CI trigger/vendor contact0; docs4 [skip ci] additive closeout only.
+- Historical D326-R2 INCONCLUSIVE_CUSTODY, C1/C2/C3 and D324 timing/retry/custody/privacy/fail-closed preserved; C3 prerequisite closure is prospective, not durable proof after launch.
+- D322 CLOSED after D323; D321 C0 authoritative; sdkInitialized17/true0; query product0; Group2 fail-closed; D296 caller0; Fuel OFF; planning_dispatch=false.
+- G6-ACTIVE OPEN/G6-EXEC OPEN; cadence UNKNOWN/synthetic replay UNAPPROVED/active reinit NOT AUTHORIZED; real-call authorization NO/production activation NO.
+- Evidence: [D326-R2-R2 physical execution non-PASS](PHASE_5_G6_D326_R2_R2_LIVE_GROUP3_STOPPED_BOUNDARY_PHYSICAL_ANDROID_P1_P2_P3_C0_EXECUTION_EVIDENCE.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R2-R1 — GPT-6.1 Sol / High — POST-D326-R2-R2 CURRENT-LOCATION ACTION CONTAMINATION / P1 ORIGINAL PROCESS-ACTIVITY ANCHOR CAPTURE / ONE-GATE USER EXECUTION CONTRACT RECONCILIATION — DESIGN / EVIDENCE AUDIT ONLY.
+- Next is NOT STARTED: reconcile the no-touch user procedure and safe original-anchor collection immediately after5s; preserve all existing gates and finite limits. Design/evidence only; no source repair, implementation audit restart, APK mutation or physical execution. STOP.
+
 ## D326-R2-R1-C3 — A / COLD_BOUNDARY_CONJUNCTION_CLOSED bounded — 2026-10-04
 
 **Exactly one verdict A — COLD_BOUNDARY_CONJUNCTION_CLOSED bounded. Fresh stopped BEFORE=true -> strict PID NONE -> structurally guarded Activity0/resumed0 -> stopped AFTER=true -> same current user0. Prospective stopped-package cold-boundary prerequisite CLOSED; physical Group3 PASS NO.**
