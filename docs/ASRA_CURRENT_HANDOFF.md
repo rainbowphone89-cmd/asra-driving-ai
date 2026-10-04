@@ -1,5 +1,39 @@
 # ASRA CURRENT HANDOFF
 
+## D326-R3 — A / USER-VISIBLE BOOTSTRAP REGRESSION CONFIRMED — 2026-10-04
+
+**Source/history audit only: historical Current Location -> SDK success -> map attach/recenter/control recomputation was real, lost at Group1 cutover. This is regression reconciliation, not a new user requirement. Safe restoration design frozen; implementation NOT STARTED. Physical Group3 PASS NO; production activation NO.**
+
+- Starting main b4261bf5f3092ffb9b676388bad96074dc190727; sole parent3e0e54b12ba98435be9f0f547e17d3df3755bc3b/tree efac3ed0cee6d99ecd6223f6dca3e0c52050815e/message and previous docs4/+331/-0 gate retained; current recursive tree untruncated, AGENTS.md absent.
+- Fresh current handoff/source then historical source/commits inspected; all7 requested commits verified ancestors/behind0/exact merge-base;18 inspected local source/test/handoff byte copies match Git blobs. No closed implementation or physical audit rerun.
+- Foundation0d375979 has onCreate SDK success -> attachNavigationView, but not yet button-init/recenter/later controls; do not project mature semantics backward.
+- 0d93ca75 source already has button -> conditional raw SDK init -> success true writer -> attachNavigationViewSafely; its actual diff adds refreshed-location recenter.31d3a238 actual diff adds immediate recenter of existing location on button action.
+- At31d3a238, permission/init/location/map resume/status and two search/guide controls are real; readiness = SDK+view+location+no-active-guidance. Button does not auto-start destination guidance.
+- Exact cutover parentc2b8deed retains old raw methods and four controls: guide navigationReady; search/waypoint/options navigationReady&&!guidanceActive. Historical onCreate could also initialize; button was a supported path, not universally the only map trigger.
+- Regression boundary2bfaf800b8c656cf680ee7eadd7ad59bb5391da9; sole parentc2b8deedad264b4a2a0f3e67f64a9a28cfe321e8. Compare ahead1/behind0/commit1: MainActivity+203/-161/new Group1 test+482/-0/native lifecycle test+16/-4.
+- Actual cutover removes initializeKakaoNavigationSdk/attachNavigationViewSafely/showCanvasPlaceholder, true-success writer and onCreate raw-init; button/permission now enter process-only canonical D313 without direct map completion.
+- D313 was dormant before cutover; current9705-byte init block exact SHA2561e020a0f00a4dd2d19d0dabccb3f78bef5c35c7503f1326b0bc11919a9f50361 matches33feeeee. UI attach0/Boolean true0/D2930; callback only CompletionPort/process settlement; inline success waits actual native return; init-r retired.
+- D319-C1 adds dormant exact-L genuine-resume attachment; D322 makes onResume -> selected entry L -> full D304 return -> D319/D293 -> D313 reachable. It did not restore Current Location continuation.
+- Current location controller delivers coordinates independently; current button cannot directly attach; camera/readiness remain false Boolean guarded. sdkInitialized17/true0/query product0/C0 four-disabled preserved until authorized implementation.
+- Verdict A confirms source-level user-visible bootstrap regression; vendor init/key/network/actual device callback root cause not newly measured. Historical physical experience retained as user report, not independently reviewed recording.
+- Restore with separate Current Location action authority; share D293 mechanics and exact record/membership checks, keep D319 lifecycle-specific. No fake onResume/D304/genuine result/turn, whole-cutover revert or legacy Boolean=true.
+- Add weak process-only committed-outcome notification with atomic exact request/current-L registration; handle inline/delayed completion and already-pending init; queue main delivery only after native accounting/init-r retirement; no strong host graph or callbacks under process locks.
+- Fresh action X/H/L/Activity/host/canvas/permission/foreground checks and NEW presentation-r bracket construct/configure/remove/add/presenter/mapResume; action receipt carries action provenance, never forged genuine-resume proof.
+- Device location needs immutable request-generation/per-request listener/result/error custody; untagged latest-slot callbacks cannot safely distinguish repeated presses. Both location-before-map/map-before-location must recenter correctly.
+- Repeat pending press joins same SDK request; existing healthy map refreshes/recenters only, construct/remove/add/mapResume0. Action/lifecycle races produce one map and retain D304 mapResume1/D319extra0 on later genuine return.
+- Background/destroy/recreation/host-L-canvas-action loss rejects stale UI completion; permission callback is separately bound to same original actual active interval. Process settlement survives host loss without granting UI effects.
+- Per-control restoration recommendations: search needs provider+async-result+candidate-click custody; waypoint/options are idle local drafts with click guards; guidance remains denied unless full launch/root/pair/session/checkpoint/start-cancel authority is proved. No automatic all4 enable.
+- Current raw search-result/trip/route/delegate/start/cancel and OriginalAPort display mirrors are explicit neighboring boundaries; map receipt does not authorize them. Camera/display/proven consumers only; unrelated probes/voice/Fuel/scenarios not migrated by inference.
+- Exact prospective source/test files, narrow protected graph/C0-test supersessions and22 meaningful future acceptance scenarios recorded. No tests implemented/executed in R3.
+- Future physical target after implementation/independent audit/CI/exact APK: cold launch -> Current Location1 -> first map WITHOUT Home -> current-location recenter -> per-control valid readiness; retained Home/return tested separately. Auto-bootstrap alternative selectedNO.
+- Prior physical INCONCLUSIVE_CUSTODY/UNAUTHORIZED_INTERSTAGE_ACTION and qualified historical P1 preserved; R2 comprehension clarification had no recording/helper/PRE/G0/phone execution. R3 supersedes proceeding with that unstarted sample; no fabricated comprehension/physical result.
+- Source/test/script/config/workflow/Gradle/Manifest changes0; unit/compile/build/CI trigger0; device/helper/APK/AWS/vendor/provider0. docs4 [skip ci] additive only; old suffixes/source/runtime states preserved.
+- D322 CLOSED after D323/D325 APK PASS/C3-ADB bounded closures/C:\ASRA authoritative-D:\ASRA retired/Fuel OFF/planning_dispatch=false/cadence UNKNOWN/synthetic UNAPPROVED/active reinit NOT AUTHORIZED/G6-ACTIVE-G6-EXEC OPEN/real-call NO/production NO preserved.
+- Evidence: [Historical Current Location map-bootstrap regression reconciliation](PHASE_5_G6_D326_R3_HISTORICAL_CURRENT_LOCATION_MAP_BOOTSTRAP_REGRESSION_RECONCILIATION.md).
+- **Exactly one NEXT EXACT TASK:** D326-R3-I1 — GPT-6.1 Sol / Medium — RESTORE HISTORICAL CURRENT-LOCATION USER MAP BOOTSTRAP ON TOP OF CURRENT CANONICAL CUSTODY / CANONICAL INIT COMPLETION TO SAFE MAP ATTACH / NO HOME-RETURN REQUIRED / CURRENT LOCATION RECENTER / IDEMPOTENT REPEAT ACTION / PER-CONTROL SAFE READINESS MIGRATION — SOURCE + TEST IMPLEMENTATION.
+- I1 NOT STARTED. No physical execution until implementation, independent audit and CI PASS. Physical Group3 PASS NO. Production activation NO. STOP.
+
+
 ## D326-R2-R2-R2-R2-R1 — A / physical execution comprehension prerequisite READY bounded — 2026-10-04
 
 **Design/evidence only: Current Location, map presentation and Group2 authority separated from actual source. Explicit future comprehension gate/card contract frozen; user acknowledgement NOT COLLECTED. Physical Group3 PASS NO; production activation NO.**
