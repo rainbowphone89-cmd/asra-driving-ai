@@ -1,5 +1,22 @@
 # ASRA CURRENT HANDOFF
 
+## D326-R3-P1 - Final-main local-key APK provenance refresh - 2026-10-05 KST
+
+**Build/artifact provenance PASS bounded. Physical product regression PASS NO; Physical Group3 PASS NO; production activation NO.**
+
+- User-executed Windows build from clean authoritative C:\ASRA HEAD 07f798395c07b534066c15ed64e11c925779fa50, tree b6ee3f9965acde828f71f2728b6fe6f81e758e9d. Safe fast-forward from d1563d6; no reset/rebase/overwrite.
+- Audited R3 repair ancestor and exact MainActivity/LegacySdkLineageHolder blobs verified. Repair-to-build history docs-only. Existing builder unchanged; non-empty Native Key established without disclosure, with no claim of key validity or runtime SDK success.
+- Fresh canonical APK: C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.5.21.apk; bytes71803142; SHA256 7286FD6D821FCCADE36FA35B55F7B705879DFAC4D626AE8D191BDE8CF4453666.
+- Package com.rainbowphone89.asra; versionName0.5.21/code50; compile/targetSDK36; KNSDK UI1.12.8-hotfix02. Windows binary inspection and signature verification PASS.
+- Signer SHA256 F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239 matches expected historical certificate. v2/v3=true; v4=false.
+- idsig FRESH: bytes574851; SHA256 1DD68B63FEF56B6EDC2D5C8CE074E02CA241BE586BB4399CF8BD47EA90638147; build-time and uploaded-file parity verified. Presence does not prove v4.
+- Post-build/inspection HEAD/tree unchanged; porcelain clean; build source mutation0. The later docs commit does not replace the APK build HEAD.
+- Evidence: [P1 APK provenance](PHASE_5_G6_D326_R3_P1_FINAL_MAIN_LOCAL_KEY_ANDROID_APK_PROVENANCE_REFRESH.md). Historical D325 APK is ineligible for the new R3 sample. No source/audit/test/CI rerun; no APK/idsig/secret committed.
+- ADB/install/device/phone/app launch/force-stop/Current Location/Home/Back/Recents/AWS/real provider/vendor actions0. Fuel OFF; planning_dispatch=false; cadence UNKNOWN; synthetic UNAPPROVED; active reinit NOT AUTHORIZED; G6-ACTIVE/G6-EXEC OPEN.
+- **Exactly one NEXT EXACT TASK:** D326-R3-P2 - GPT-6.1 Sol / High - POST-R3 FINAL-MAIN PHYSICAL ANDROID CURRENT-LOCATION MAP BOOTSTRAP REGRESSION EVIDENCE PLAN ONLY.
+- **NOT STARTED. DESIGN / PHYSICAL-EVIDENCE-GATE ONLY. NO INSTALL / NO DEVICE EXECUTION.** Refreeze button-first first-map behavior using the new APK; do not reuse the old no-touch/Home-return first-map procedure. STOP.
+
+
 ## D326-R3-I2-R1-R3 — Docs-only closeout of independent D326-R3-I2-R1-R2 A / PASS bounded — 2026-10-05 KST
 
 **D326-R3-I2-R1-R2 = CLOSED PASS bounded. Residual pre-provider dispatch TOCTOU = independently CLOSED bounded. R3-T06 = CLOSED bounded; R3-T18/T19 repaired boundary = independently CLOSED bounded. Concrete residual defect found = NO. Physical product regression PASS = NO; Physical Group3 PASS = NO; production activation = NO.**
