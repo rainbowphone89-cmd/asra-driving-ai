@@ -1,5 +1,37 @@
 # ASRA CURRENT HANDOFF
 
+## D326-R2-R2-R2-R2-R1 — A / physical execution comprehension prerequisite READY bounded — 2026-10-04
+
+**Design/evidence only: Current Location, map presentation and Group2 authority separated from actual source. Explicit future comprehension gate/card contract frozen; user acknowledgement NOT COLLECTED. Physical Group3 PASS NO; production activation NO.**
+
+- Starting main3e0e54b12ba98435be9f0f547e17d3df3755bc3b; sole parent0fcff297ac6a546aa21bfac7cf7d57f6553df12a/tree f6177c402dd1eeb76b84014b0aa929999f1d1958/message and ahead1/behind0/commit1/docs4/+325/-0 matched; no interrupted-task rerun/reset.
+- Mandatory handoff/final physical/hold/prior physical/one-gate/C3/D324/D325/D321/current source read in order; narrow closed D323 evidence and location-controller source only; implementation/parser/semantic/driver audits not restarted.
+- Prior terminal INCONCLUSIVE_CUSTODY / UNAUTHORIZED_INTERSTAGE_ACTION preserved; qualified historical P1 through helper completion remains YES bounded, machine5.008s/same process/same Activity/map ABSENT/no crash-ANR-dialog/four controls gray/new ready claim NO.
+- Historical process SHA2566443c4745f371bddd0add4a516aa2e93609cd324eac896e2b5b8c91b2419c764 and Activity SHA2561d48f041688db02ed77beba87949a63aadb07eacf59e58ba2a7d87f8426c97a5 remain that sample only.
+- Current Location once AFTER RESULT/BEFORE P2 broke hold; corrected AFTER_HELPER untouchedNO/actionYES/locationYES; P2_NOT_AUTHORIZED/P2-P2R1-P3/pairs0; force-stop SUCCESS/recording ended user-reported preserved.
+- User expected location button -> map -> navigation -> enabled controls; distinguish CURRENT bounded contract, CURRENT unfinished implementation and FUTURE useful product UX without attributing confusion to the operator.
+- Exact MainActivity blob55199ce03e2cf78199c924f6c824aef2468126bc matches D322/D323/D325; DeviceLocationController blobcf399bc28483e951b72f28830a833f19fc882a83.
+- Current Location M3453 calls ensurePermissionAndLocate: checks/requests fine permission, conditionally calls canonical D313, requests device location; showLocation writes lastLocation/coordinates/status and recomputes UI.
+- Current Location direct KNNaviView construct/attach/present NO; D304/D319/D293 calls NO; conditional D313 YES; sdkInitialized writeNO; guidance/route startNO.
+- C0 readiness promotionNO; location callback recomputes disabled control states, not new action authority. Existing camera recenter branches remain false-gated; recenter itself targets an existing view only.
+- Group3 current canonical entry M3342-3351 is exact pre-D304 L selection -> full D304 return -> D319 -> ACTIVATED-only D313 tail; sole transitive physical path onResume -> D319 -> D293.
+- Cold first resume selects null L; same-event D319 refuses before D313 init; inline/async success cannot attach retroactively. P1 first5s mapless expected; later genuine exact-L resume conditionally permits automatic map presentation.
+- Current Location not required for approved map attachment; pre-granted fine permission is separate setup. No guaranteed map at fixed SDK cadence, no device/source-failure inference.
+- D321 explicitly selected C0 zero consumer migration; sdkInitialized17=false declaration1/read16/true0; query product0. Visible map and known coordinates cannot enable Group2.
+- Four C0 controls remain gray/disabled: 목적지 검색 / 경유지 설정 테스트 / 경로옵션 · 추천 / 회귀 테스트 길안내 · 강남역, including after physical map appears.
+- LOCATION OBSERVATION != MAP PRESENTATION != GROUP2 ACTION READINESS; location->map, map->Group2, map->guidance and location-button->qualified future-resume proof all invalid implications.
+- Plain-Korean prerequisite frozen: first5s no map normal expected; no Current Location workaround; approved Home2s/icon/observe5s tests automatic return display; map may remain absent; four buttons stay gray; location action0 throughout.
+- Explicit acknowledgement must confirm all5 essential facts before future helper; generic 네/알겠음/진행 alone insufficient. R1 has not collected acknowledgement or started the future task.
+- Future concise NOW/DO NOT/EXPECTED/NEXT cards show one allowed stage action; audit jargon stays internal. Acknowledgement alone grants phone action0.
+- READY_FOR_G0/P2_AUTHORIZED/P2R1_AUTHORIZED/P3_AUTHORIZED remain live single-use/current-sample gates; P1 result not P2 permission; all post-result/post-return holds and same-original custody retained.
+- G01/P2pair1/P2R1max1conditional/P3retained1afterpositive/Home2s-return5s/max3pairs or2 if first P2 succeeds unchanged; clean max2 seeking no-map -> BLOCKED_INIT_OR_ENVIRONMENT / INCONCLUSIVE_NO_PHYSICAL_ATTACH.
+- ADB/helper issuance-implementation-execution/phone/app launch/force-stop/APK/P1-P4/Home-return/AWS read-write0; source/test/tracked script/config/workflow/Gradle/Manifest/unit/compile/assemble/CI trigger0.
+- D325 APK PASS/hold+one-gate READY/C3+ADB CLOSED bounded/D324/D322 CLOSED after D323/D321 C0/C:\ASRA authoritative-D:\ASRA retired preserved; Fuel OFF/planning_dispatch=false/cadence UNKNOWN/synthetic UNAPPROVED/active reinit NOT AUTHORIZED/G6-ACTIVE OPEN/G6-EXEC OPEN/real-call NO/production NO.
+- Evidence: [Current Location/map/Group2 comprehension reconciliation](PHASE_5_G6_D326_R2_R2_R2_R2_R1_CURRENT_LOCATION_MAP_GROUP2_PHYSICAL_EXECUTION_COMPREHENSION_PREREQUISITE_RECONCILIATION.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R2-R2-R2-R2 — GPT-6.1 Sol / High — FINAL REAUTHORIZED LIVE GROUP3 PHYSICAL ANDROID SAMPLE / EXPLICIT USER COMPREHENSION ACKNOWLEDGEMENT / FRESH STOPPED-PACKAGE PRE-G0 / ONE-GATE P1 ORIGINAL-CUSTODY / PLAIN-KOREAN ONE-ACTION CARDS / POST-RESULT HOLD / EXPLICIT P2 AUTHORIZATION / P2 FUTURE-GENUINE-RESUME MAP OBSERVATION / CONDITIONAL P2R1 / P3 RETAINED MAP HEALTH / C0 FAIL-CLOSED — PHYSICAL EVIDENCE EXECUTION ONLY.
+- Next NOT STARTED; future explicit comprehension acknowledgement prerequisite, separately scoped fresh physical authorization only; no automatic retry, UI/source repair, C0 enable, device/AWS action or D327. STOP.
+
+
 ## D326-R2-R2-R2-R2 — INCONCLUSIVE_CUSTODY / UNAUTHORIZED_INTERSTAGE_ACTION — 2026-10-04
 
 **One separately authorized sample terminated before P2: valid pre-action P1 through helper completion preserved; Current Location AFTER RESULT broke HOLD_P1_REPORT. Physical Group3 PASS NO; production activation NO. Cleanup SUCCESS user-reported.**
