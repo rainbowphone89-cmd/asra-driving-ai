@@ -30,6 +30,7 @@ import java.lang.reflect.Proxy
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Actual button, canonical evaluator/settlement, queued observer, D293/presenter/camera and D304.
  * Only native/vendor/provider configuration/effects are replaced. No physical claim. */
@@ -76,6 +77,7 @@ class CurrentLocationMapBootstrapIntegrationTest {
         val searchEntered=CountDownLatch(1)
         val searchRelease=CountDownLatch(1)
         val searchThread=AtomicReference<Thread>()
+        val searchCalls=AtomicInteger()
         var holdSearch=false
         val candidate=PlaceCandidate("id","fixture place","address","road",127.0,37.0,20)
         var vendor:((KNError?)->Unit)->Unit={completion=it}
@@ -156,6 +158,7 @@ class CurrentLocationMapBootstrapIntegrationTest {
                     Mockito.mockConstruction(type("NativeCurrentLocationCameraEffects"),Mockito.withSettings().defaultAnswer{cameras(it.method.name,it.arguments)}).use{
                         Mockito.mockConstruction(type("CurrentLocationProviderConfiguration"),Mockito.withSettings().defaultAnswer{restKey}).use{
                             Mockito.mockConstruction(type("NativeCurrentLocationSearchTransport"),Mockito.withSettings().defaultAnswer{
+                                searchCalls.incrementAndGet()
                                 searchThread.set(Thread.currentThread());searchEntered.countDown()
                                 if(holdSearch)check(searchRelease.await(3,TimeUnit.SECONDS))
                                 listOf(candidate)
@@ -166,6 +169,23 @@ class CurrentLocationMapBootstrapIntegrationTest {
             }
         }
         fun policy()=call(a,"currentLocationControls") as CurrentLocationMapBootstrap.Controls
+        fun readySearch() {
+            button();init();success();idle();locations.single()(fix())
+            assertTrue(policy().search)
+            (get(a,"searchInput") as android.widget.EditText).setText("fixture query")
+        }
+        fun capturedSearch(body:(Runnable)->Unit) {
+            val workers=mutableListOf<Runnable>()
+            Mockito.mockConstruction(Thread::class.java) { _, context ->
+                workers.add(context.arguments().single() as Runnable)
+            }.use { threads ->
+                call(a,"searchDestinationCandidates")
+                assertEquals(1,workers.size)
+                assertEquals(1,threads.constructed().size)
+                Mockito.verify(threads.constructed().single(),Mockito.times(1)).start()
+                body(workers.single())
+            }
+        }
         fun revoked(){call(a,"loseCurrentLocationAction",false)}
     }
 
@@ -217,6 +237,45 @@ class CurrentLocationMapBootstrapIntegrationTest {
             assertEquals(1,f.vendorCalls);assertEquals(1,f.locations.size);f.balanced()
         }
     }
+    @Test fun R3T06ErrorFirstSetterReentryCannotWriteOldMessageIntoSuccessor() {
+        val f=Fixture();f.native {
+            f.button();val old=f.generation;val error=f.errors.single()
+            val effects=mutableListOf<String>()
+            val status=Mockito.spy(get(f.a,"statusView") as TextView);set(f.a,"statusView",status)
+            val location=Mockito.spy(get(f.a,"locationView") as TextView);set(f.a,"locationView",location)
+            Mockito.doAnswer {
+                effects.add("location:"+it.getArgument<CharSequence>(0));it.callRealMethod();null
+            }.`when`(location).setText(Mockito.any(CharSequence::class.java))
+            Mockito.doAnswer {
+                val text=it.getArgument<CharSequence>(0).toString()
+                effects.add("status:$text");it.callRealMethod()
+                if(text=="위치 확인 필요") {
+                    call(f.a,"prepareCurrentLocationAction",true)
+                    status.text="successor status";location.text="successor location"
+                }
+                null
+            }.`when`(status).setText(Mockito.any(CharSequence::class.java))
+            error("OLD REQUEST ERROR")
+            assertEquals(listOf("status:위치 확인 필요","status:successor status","location:successor location"),effects)
+            assertEquals("successor status",status.text.toString())
+            assertEquals("successor location",location.text.toString())
+            assertFalse(f.join.matches(old));assertTrue(f.join.matches(f.generation))
+            assertNull(get(f.a,"lastLocation"));assertTrue(f.camera.isEmpty())
+        }
+    }
+    @Test fun R3T06CurrentErrorWritesEachSetterExactlyOnceInOrder() {
+        val f=Fixture();f.native {
+            f.button();val effects=mutableListOf<String>()
+            for(name in listOf("statusView","locationView")) {
+                val view=Mockito.spy(get(f.a,name) as TextView);set(f.a,name,view)
+                Mockito.doAnswer {
+                    effects.add(name+":"+it.getArgument<CharSequence>(0));it.callRealMethod();null
+                }.`when`(view).setText(Mockito.any(CharSequence::class.java))
+            }
+            f.errors.single()("current error")
+            assertEquals(listOf("statusView:위치 확인 필요","locationView:current error"),effects)
+        }
+    }
     @Test fun R3T12BackgroundStopDestroyInvalidatePresentationAndReturnDoesNotRevive(){for(event in listOf("PAUSE","STOP","DESTROY")){val f=Fixture();f.native{f.button();f.init();f.revoked();f.lifecycle(event);f.success();idle();assertNotNull(f.x.lineageHolder.currentLineage());assertTrue(f.physical.isEmpty());set(f.a,"currentLocationResumed",true);idle();assertTrue(f.physical.isEmpty());assertFalse(f.policy().options)}}}
     @Test fun R3T13CurrentBeforeSubscribeAndPendingBeforeButtonBothWakeExactlyOnce(){for(alreadyCurrent in listOf(true,false)){val f=Fixture();f.native{if(alreadyCurrent){f.init();f.success()}else f.init();f.button();if(!alreadyCurrent)f.success();idle();f.healthy();assertEquals(1,f.vendorCalls)}}}
     @Test fun R3T14ActionLifecycleRaceBothOrdersProducesOneMapAndRetainedResumeOne(){for(lifecycleFirst in listOf(true,false)){val f=Fixture();f.native{f.button();f.init();f.success();if(lifecycleFirst)assertEquals("PRESENTED",f.lifecycleAttach());idle();val physical=f.physical.toList();val before=f.mapEffects.count{it=="mapResume"};assertEquals("VERIFIED",f.lifecycleAttach());assertEquals(before+1,f.mapEffects.count{it=="mapResume"});assertEquals(physical,f.physical);assertEquals(1,f.children.size);f.balanced()}}}
@@ -228,7 +287,7 @@ class CurrentLocationMapBootstrapIntegrationTest {
             f.button();f.init();f.success();idle();val location=fix();f.locations.single()(location)
             fun search(waypoint:Boolean=false):Any {
                 val revision=Any();set(f.a,"currentLocationSearchRevision",revision)
-                return make("CurrentLocationSearch",f.generation,revision,get(f.a,"currentLocationDraftRevision"),location,"query",waypoint)
+                return make("CurrentLocationSearch",f.generation,revision,get(f.a,"currentLocationDraftRevision"),location,"query",waypoint,f.x.lineageHolder,requireNotNull(f.generation.lineage))
             }
             val first=search()
             assertTrue(call(f.a,"currentLocationSearchFresh",first) as Boolean)
@@ -267,6 +326,68 @@ class CurrentLocationMapBootstrapIntegrationTest {
             assertFalse(f.searchThread.get().isAlive);idle()
             assertEquals(before,(get(f.a,"statusView") as TextView).text.toString())
             assertEquals(0,(get(f.a,"searchResults") as ViewGroup).childCount)
+        }
+    }
+    @Test fun R3T19RevokedLineageBlocksProviderBeforeQueuedActionCancellation() {
+        val f=Fixture();f.native {
+            f.readySearch();val generation=f.generation;val lineage=requireNotNull(generation.lineage)
+            f.capturedSearch { worker ->
+                val revision=get(f.a,"currentLocationSearchRevision");val draft=get(f.a,"currentLocationDraftRevision")
+                requireNotNull(f.completion)(Mockito.mock(KNError::class.java))
+                // Intentionally do not drain main: action/revision/draft still match.
+                assertTrue(f.join.matches(generation));assertSame(generation,f.generation)
+                assertSame(revision,get(f.a,"currentLocationSearchRevision"))
+                assertSame(draft,get(f.a,"currentLocationDraftRevision"))
+                assertFalse(f.x.lineageHolder.matchesCurrent(lineage))
+                val before=(get(f.a,"statusView") as TextView).text.toString()
+                worker.run()
+                assertEquals(0,f.searchCalls.get())
+                assertTrue(f.join.matches(generation))
+                assertEquals(before,(get(f.a,"statusView") as TextView).text.toString())
+                idle();assertFalse(f.join.matches(generation))
+            }
+        }
+    }
+    @Test fun R3T18CurrentLineageDispatchesExactlyOneProviderCallAndDelivers() {
+        val f=Fixture();f.native {
+            f.readySearch();f.capturedSearch { worker ->
+                worker.run();assertEquals(1,f.searchCalls.get())
+                assertEquals(0,(get(f.a,"searchResults") as ViewGroup).childCount)
+                idle();assertEquals(1,(get(f.a,"searchResults") as ViewGroup).childCount)
+                assertEquals("PHASE2 · 목적지 후보 1개",(get(f.a,"statusView") as TextView).text.toString())
+            }
+        }
+    }
+    private fun staleSearchDispatch(kind:String) {
+        val f=Fixture();f.native {
+            f.readySearch();f.capturedSearch { worker ->
+                when(kind) {
+                    "generation" -> f.join.deny(f.generation)
+                    "revision" -> set(f.a,"currentLocationSearchRevision",Any())
+                    "draft" -> set(f.a,"currentLocationDraftRevision",Any())
+                }
+                val before=(get(f.a,"statusView") as TextView).text.toString()
+                worker.run();assertEquals(0,f.searchCalls.get());idle()
+                assertEquals(before,(get(f.a,"statusView") as TextView).text.toString())
+                assertEquals(0,(get(f.a,"searchResults") as ViewGroup).childCount)
+            }
+        }
+    }
+    @Test fun R3T18StaleGenerationBlocksProviderDispatch()=staleSearchDispatch("generation")
+    @Test fun R3T18StaleSearchRevisionBlocksProviderDispatch()=staleSearchDispatch("revision")
+    @Test fun R3T18StaleDraftBlocksProviderDispatch()=staleSearchDispatch("draft")
+    @Test fun R3T19ResultDeliveryRechecksLineageAfterAuthorizedDispatch() {
+        val f=Fixture();f.native {
+            f.readySearch();f.capturedSearch { worker ->
+                worker.run();assertEquals(1,f.searchCalls.get())
+                val before=(get(f.a,"statusView") as TextView).text.toString()
+                requireNotNull(f.completion)(Mockito.mock(KNError::class.java))
+                assertTrue(f.join.matches(f.generation)) // Main cancellation is still queued.
+                idle() // Result was queued first and must reject the revoked lineage itself.
+                assertEquals(before,(get(f.a,"statusView") as TextView).text.toString())
+                assertEquals(0,(get(f.a,"searchResults") as ViewGroup).childCount)
+                assertFalse(f.join.matches(f.generation))
+            }
         }
     }
     @Test fun R3T19PostSuccessContradictionRevokesFutureEffectsWithoutSecondVendor(){val f=Fixture();f.native{f.button();f.init();f.success();idle();f.locations.single()(fix());assertTrue(f.policy().options);requireNotNull(f.completion)(Mockito.mock(KNError::class.java));idle();assertFalse(f.policy().options);val camera=f.camera.toList();f.locations.single()(fix());assertEquals(camera,f.camera);f.button();assertEquals("BLOCKED",f.init());idle();assertEquals(1,f.vendorCalls);assertEquals(1,f.physical.count{it=="construct"})}}

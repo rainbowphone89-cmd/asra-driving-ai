@@ -4482,7 +4482,13 @@ class MainActivity : AppCompatActivity(),
     private fun receiveCurrentLocationError(generation: CurrentLocationMapBootstrap.Action, message: String) {
         val action = currentLocationActionSlot ?: return
         if (action.generation !== generation || !currentLocationOriginal(action)) return
-        showError(message)
+        // Each setter can reenter and replace the action. Never let the old error continue
+        // into the successor's UI; the unrelated unscoped showError callers stay unchanged.
+        statusView.text = "위치 확인 필요"
+        if (!currentLocationOriginal(action)) return
+        locationView.text = message
+        if (!currentLocationOriginal(action)) return
+        Log.w(TAG, "Location request did not complete")
         if (currentLocationOriginal(action)) updateInteractionState()
     }
 
@@ -6394,12 +6400,14 @@ class MainActivity : AppCompatActivity(),
     private class CurrentLocationSearch(
         val generation: CurrentLocationMapBootstrap.Action, val revision: Any, val draft: Any,
         val location: CanonicalLocation, val query: String, val waypoint: Boolean,
+        val holder: LegacySdkLineageHolder, val lineage: LegacySdkLineageHolder.Lineage,
     )
 
     private fun currentLocationSearchFresh(search: CurrentLocationSearch): Boolean {
         val action = currentLocationActionSlot ?: return false
         return action.generation === search.generation && currentLocationSearchRevision === search.revision &&
             currentLocationDraftRevision === search.draft && action.generation.location === search.location &&
+            action.bundle.context.lineageHolder === search.holder && action.generation.lineage === search.lineage &&
             currentLocationControls().search && currentLocationActionSlot === action &&
             currentLocationSearchRevision === search.revision && currentLocationDraftRevision === search.draft
     }
@@ -6408,11 +6416,13 @@ class MainActivity : AppCompatActivity(),
         if (!currentLocationControls().search) return
         val action = currentLocationActionSlot ?: return
         val current = action.generation.location ?: return
+        val lineage = action.generation.lineage ?: return
+        val holder = action.bundle.context.lineageHolder
         val query = searchInput.text.toString().trim()
         if (!currentLocationOriginal(action) || query.isEmpty()) return
         val revision = Any()
         val search = CurrentLocationSearch(action.generation, revision, currentLocationDraftRevision,
-            current, query, selectingWaypoint)
+            current, query, selectingWaypoint, holder, lineage)
         currentLocationSearchRevision = revision
         if (!currentLocationSearchFresh(search)) return
         searchButton.isEnabled = false
@@ -6427,13 +6437,14 @@ class MainActivity : AppCompatActivity(),
         val join = currentLocationBootstrap
         val transport = NativeCurrentLocationSearchTransport()
         if (!currentLocationSearchFresh(search)) return
-        // Worker captures process-free immutable request values and a weak original Activity only.
+        // Immutable exact process authority plus a weak original. The worker reads only the
+        // two volatile revision identities, never Android/UI/host state or mutable action fields.
         val worker = Thread {
-            if (!join.matches(search.generation)) return@Thread
-            if (original.get()?.currentLocationSearchRevision !== search.revision ||
-                original.get()?.currentLocationDraftRevision !== search.draft) return@Thread
             val result = runCatching {
-                if (!join.matches(search.generation)) return@runCatching emptyList<PlaceCandidate>()
+                if (!join.matches(search.generation) ||
+                    original.get()?.currentLocationSearchRevision !== search.revision ||
+                    original.get()?.currentLocationDraftRevision !== search.draft ||
+                    !search.holder.matchesCurrent(search.lineage)) return@Thread
                 transport.search(search.query, search.location, restKey)
             }
             try {
