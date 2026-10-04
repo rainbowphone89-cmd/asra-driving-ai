@@ -14,165 +14,107 @@ class DeviceLocationController(
     context: Context,
     private val onLocation: (CanonicalLocation) -> Unit,
     private val onError: (String) -> Unit,
-) : LocationListener {
+) {
     private val manager = context.getSystemService(LocationManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
+    private var active: Request? = null
+    private var latest: Request? = null
 
-    private var requestActive = false
-    private var cachedCandidate: Location? = null
-
-    private val timeoutRunnable = Runnable {
-        if (!requestActive) return@Runnable
-
-        val cached = cachedCandidate
-        if (cached != null && isRecent(cached)) {
-            Log.i(TAG, "Fresh provider fix timed out; using recent device-local cached location")
-            deliver(cached, cachedResult = true)
-        } else {
-            cleanupRequest()
-            cachedCandidate = null
-            Log.w(TAG, "Location request timed out without a usable fix")
-            onError("20초 안에 현재 위치를 찾지 못했습니다. 위치 정확도를 켠 뒤 다시 시도해 주세요.")
+    /** Each listener and timeout captures its immutable request, never a newest-request lookup. */
+    private inner class Request(val location: (CanonicalLocation) -> Unit, val error: (String) -> Unit) {
+        var cached: Location? = null
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                if (active !== this@Request || !isValid(location)) return
+                deliver(this@Request, location, false)
+            }
+            @Deprecated("Deprecated in Android API")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+            override fun onProviderDisabled(provider: String) {
+                if (active !== this@Request) return
+                val enabled = LIVE_PROVIDERS.any { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+                if (active !== this@Request) return
+                if (!enabled) fail(this@Request, "위치 서비스를 켜 주세요.")
+            }
+            override fun onProviderEnabled(provider: String) = Unit
+        }
+        val timeout = Runnable {
+            if (active !== this) return@Runnable
+            val fix = cached
+            if (fix != null && isRecent(fix)) deliver(this, fix, true)
+            else fail(this, "20초 안에 현재 위치를 찾지 못했습니다. 위치 정확도를 켠 뒤 다시 시도해 주세요.")
         }
     }
 
     @SuppressLint("MissingPermission")
-    fun requestCurrentLocation() {
-        stop()
+    fun requestCurrentLocation() = requestCurrentLocation(onLocation, onError)
 
-        val enabledProviders = LIVE_PROVIDERS.filter { provider ->
-            runCatching { manager.isProviderEnabled(provider) }.getOrDefault(false)
-        }
-
-        if (enabledProviders.isEmpty()) {
-            onError("위치 서비스를 켜 주세요.")
-            return
-        }
-
-        val cacheProviders = (enabledProviders + LocationManager.PASSIVE_PROVIDER).distinct()
-        cachedCandidate = cacheProviders
-            .mapNotNull { provider ->
-                runCatching { manager.getLastKnownLocation(provider) }
-                    .onFailure { Log.d(TAG, "No cached location from $provider", it) }
-                    .getOrNull()
-            }
-            .filter(::isValid)
-            .maxByOrNull { it.time }
-
-        requestActive = true
-        var registeredProviders = 0
-
-        enabledProviders.forEach { provider ->
+    @SuppressLint("MissingPermission")
+    fun requestCurrentLocation(location: (CanonicalLocation) -> Unit, error: (String) -> Unit) {
+        val request = Request(location, error)
+        val previous = active
+        latest = request
+        previous?.let { cleanup(it) }
+        if (latest !== request) return
+        active = request
+        val enabled = LIVE_PROVIDERS.filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+        if (active !== request) return
+        if (enabled.isEmpty()) { fail(request, "위치 서비스를 켜 주세요."); return }
+        request.cached = (enabled + LocationManager.PASSIVE_PROVIDER).distinct().mapNotNull {
+            runCatching { manager.getLastKnownLocation(it) }.getOrNull()
+        }.filter(::isValid).maxByOrNull { it.time }
+        if (active !== request) return
+        var registered = 0
+        for (provider in enabled) {
+            if (active !== request) return
             try {
-                manager.requestLocationUpdates(
-                    provider,
-                    0L,
-                    0f,
-                    this,
-                    Looper.getMainLooper(),
-                )
-                registeredProviders += 1
-                Log.i(TAG, "Requested device-local location updates from $provider")
-            } catch (error: SecurityException) {
-                Log.w(TAG, "Location permission unavailable for $provider", error)
-            } catch (error: IllegalArgumentException) {
-                Log.w(TAG, "Location provider unavailable: $provider", error)
-            }
+                manager.requestLocationUpdates(provider, 0L, 0f, request.listener, Looper.getMainLooper())
+                registered++
+            } catch (failure: SecurityException) { Log.w(TAG, "Location permission unavailable", failure) }
+              catch (failure: IllegalArgumentException) { Log.w(TAG, "Location provider unavailable", failure) }
+            if (active !== request) { cleanup(request); return }
         }
-
-        if (registeredProviders == 0) {
-            requestActive = false
-            val cached = cachedCandidate
-            if (cached != null && isRecent(cached)) {
-                deliver(cached, cachedResult = true)
-            } else {
-                cachedCandidate = null
-                onError("사용 가능한 위치 제공자를 시작하지 못했습니다.")
-            }
-            return
-        }
-
-        handler.postDelayed(timeoutRunnable, LOCATION_TIMEOUT_MS)
+        if (registered == 0) {
+            val fix = request.cached
+            if (fix != null && isRecent(fix)) deliver(request, fix, true)
+            else fail(request, "사용 가능한 위치 제공자를 시작하지 못했습니다.")
+        } else handler.postDelayed(request.timeout, LOCATION_TIMEOUT_MS)
     }
 
-    fun stop() {
-        cleanupRequest()
-        cachedCandidate = null
+    fun stop() { val request = active; latest = null; request?.let { cleanup(it) } }
+
+    private fun fail(request: Request, message: String) {
+        if (active !== request) return
+        cleanup(request)
+        // removeUpdates may reenter and publish a successor; never finish that successor.
+        if (latest === request && active == null) request.error(message)
     }
-
-    override fun onLocationChanged(location: Location) {
-        if (!requestActive || !isValid(location)) return
-
-        Log.i(TAG, "Fresh device-local location fix received from " + (location.provider ?: "unknown"))
-        deliver(location, cachedResult = false)
-    }
-
-    @Deprecated("Deprecated in Android API")
-    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
-
-    override fun onProviderDisabled(provider: String) {
-        if (!requestActive) return
-
-        val anyEnabled = LIVE_PROVIDERS.any { candidate ->
-            runCatching { manager.isProviderEnabled(candidate) }.getOrDefault(false)
-        }
-
-        if (!anyEnabled) {
-            cleanupRequest()
-            cachedCandidate = null
-            onError("위치 서비스를 켜 주세요.")
-        }
-    }
-
-    override fun onProviderEnabled(provider: String) = Unit
-
-    private fun deliver(location: Location, cachedResult: Boolean) {
-        cleanupRequest()
-        cachedCandidate = null
-
+    private fun deliver(request: Request, location: Location, cached: Boolean) {
+        if (active !== request) return
         val provider = location.provider ?: "unknown"
-        val source = if (cachedResult) {
-            "android.location.$provider.cached"
-        } else {
-            "android.location.$provider"
-        }
-
-        onLocation(
-            CanonicalLocation(
-                x = location.longitude,
-                y = location.latitude,
-                horizontalAccuracyMeters = if (location.hasAccuracy()) location.accuracy.toDouble() else null,
-                source = source,
-                resolvedAtEpochMillis = location.time,
-            )
-        )
+        val result = CanonicalLocation(x = location.longitude, y = location.latitude,
+            horizontalAccuracyMeters = if (location.hasAccuracy()) location.accuracy.toDouble() else null,
+            source = "android.location.$provider" + if (cached) ".cached" else "",
+            resolvedAtEpochMillis = location.time)
+        cleanup(request)
+        if (latest === request && active == null) request.location(result)
     }
-
-    private fun cleanupRequest() {
-        handler.removeCallbacks(timeoutRunnable)
-        runCatching { manager.removeUpdates(this) }
-        requestActive = false
+    private fun cleanup(request: Request) {
+        if (active === request) active = null
+        request.cached = null
+        handler.removeCallbacks(request.timeout)
+        runCatching { manager.removeUpdates(request.listener) }
     }
-
-    private fun isValid(location: Location): Boolean =
-        location.latitude.isFinite() &&
-            location.longitude.isFinite() &&
-            location.latitude in -90.0..90.0 &&
-            location.longitude in -180.0..180.0
-
+    private fun isValid(location: Location): Boolean = location.latitude.isFinite() && location.longitude.isFinite() &&
+        location.latitude in -90.0..90.0 && location.longitude in -180.0..180.0
     private fun isRecent(location: Location): Boolean {
-        val ageMs = System.currentTimeMillis() - location.time
-        return ageMs >= 0L && ageMs <= MAX_CACHED_AGE_MS
+        val age = System.currentTimeMillis() - location.time
+        return age >= 0 && age <= MAX_CACHED_AGE_MS
     }
-
     companion object {
         private const val TAG = "ASRA.Location"
         private const val LOCATION_TIMEOUT_MS = 20_000L
         private const val MAX_CACHED_AGE_MS = 2 * 60_000L
-
-        private val LIVE_PROVIDERS = listOf(
-            LocationManager.NETWORK_PROVIDER,
-            LocationManager.GPS_PROVIDER,
-        )
+        private val LIVE_PROVIDERS = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
     }
 }

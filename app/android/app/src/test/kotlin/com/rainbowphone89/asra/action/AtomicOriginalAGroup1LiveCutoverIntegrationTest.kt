@@ -406,10 +406,10 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
                 set(a, "locationController", location)
                 appShadow.grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
                 a.onRequestPermissionsResult(1001, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), intArrayOf(PackageManager.PERMISSION_GRANTED))
-                Mockito.verify(location, Mockito.times(1)).requestCurrentLocation()
-                assertEquals("위치 권한 승인됨 · 현재 위치 확인 중", (get(a, "statusView") as TextView).text.toString())
+                Mockito.verifyNoInteractions(location)
+                assertNull(get(a, "currentLocationActionSlot")) // Unrequested permission callback cannot create an action.
                 call(a, "ensurePermissionAndLocate")
-                Mockito.verify(location, Mockito.times(2)).requestCurrentLocation()
+                Mockito.verifyNoInteractions(location)
                 assertEquals(LegacyHostGeneration.State.ATTACHED_INACTIVE, f.generation.inspect().state)
                 assertSame(wrapper, get(a, "originalANoVendorEntryBootstrapLeaseSlot"))
                 assertEquals(LegacySdkLineageHolder.RequestPhase.NONE, context.lineageHolder.inspect().requestPhase)
@@ -459,7 +459,7 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
         set(m.a, "locationView", TextView(RuntimeEnvironment.getApplication()))
         Mockito.doReturn(PackageManager.PERMISSION_GRANTED).`when`(m.a).checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
         call(m.a, "ensurePermissionAndLocate")
-        Mockito.verify(location, Mockito.times(1)).requestCurrentLocation()
+        Mockito.verifyNoInteractions(location)
         // Actual native entry refuses before permission/key preparation while H inactive.
         assertEquals("PRECHECK_REFUSED", name(call(m.a, "initializeDormantOriginalACanonicalSdk", m.context, m.bundle)))
         assertFalse(get(m.a, "sdkInitialized") as Boolean); assertEquals(0, m.canvas.childCount)
@@ -474,10 +474,10 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
         assertFalse(s.contains("sdkInitialized = true")); assertEquals(1, count(s, "KNSDK.initializeWithAppKey("))
         for (n in listOf("handleWillEnterForeground", "handleDidBecomeActive", "handleWillResignActive", "handleDidEnterBackground"))
             assertEquals(1, count(s, "KNSDK.$n("))
-        assertEquals(1, count(s, "KNNaviView(")); assertEquals(2, count(s, "installDormantPhysicalView("))
+        assertEquals(1, count(s, "KNNaviView(")); assertEquals(3, count(s, "installDormantPhysicalView("))
         val installer = "installDormantPhysicalView"
         val entry = "runDormantOriginalAGroup3PostResume"
-        assertEquals(2, count(s, installer))
+        assertEquals(3, count(s, installer))
         assertEquals(1, Regex("(?m)^    private fun " + installer + "\\(").findAll(s).count())
         val installMethod = MainActivity::class.java.declaredMethods.single { it.name == installer }
         assertTrue(java.lang.reflect.Modifier.isPrivate(installMethod.modifiers))
@@ -506,8 +506,13 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
         assertTrue(entryBody.contains("val attached = " + installer + "("))
         assertFalse(entryBody.contains("forwardDormantOriginalAGenuineLifecycle("))
         val remainder = s.replace(entryBody, "")
-        assertEquals(1, count(remainder, installer)); assertEquals(1, count(remainder, installer + "("))
-        assertTrue(remainder.contains("private fun " + installer + "("))
+        val actionBody = body(s, "private fun finishCurrentLocationMapBootstrap(")
+        assertEquals(1, count(actionBody, installer + "("))
+        assertFalse(actionBody.contains("forwardDormantOriginalAGenuineLifecycle("))
+        assertFalse(actionBody.contains(entry))
+        val closedRemainder = remainder.replace(actionBody, "")
+        assertEquals(1, count(closedRemainder, installer)); assertEquals(1, count(closedRemainder, installer + "("))
+        assertTrue(closedRemainder.contains("private fun " + installer + "("))
         for (root in listOf("onCreate", "onStart", "onResume", "onPause", "onStop", "onDestroy",
             "ensurePermissionAndLocate", "onRequestPermissionsResult", "initializeDormantOriginalACanonicalSdk")) {
             val declaration = if (root.startsWith("on")) "override fun " else "private fun "
@@ -534,7 +539,7 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
             assertEquals(1, count(b, "forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.$kind, bootstrap, port)"))
             for (forbidden in listOf("sdkInitialized", "KNSDK.", "naviView", "beginExternalEvent", "onLifecycleDiscontinuity", "super.$method")) assertFalse(b.contains(forbidden))
         }
-        assertEquals(4, count(s, "initializeDormantOriginalACanonicalSdk(")) // declaration plus three product triggers
+        assertEquals(3, count(s, "initializeDormantOriginalACanonicalSdk(")) // declaration, genuine-resume tail, scoped action
     }
 
     @Test fun postSuperPublicationIssuanceAdjacencyAndResumeDestroyTailsAreStructurallyExact() {
@@ -564,9 +569,11 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
     @Test fun grantedPermissionRouteHasNoAuthClaimAndMicrophoneBranchRemainsSeparate() {
         val s = source(); val permission = body(s, "override fun onRequestPermissionsResult(")
         val location = permission.substringBefore("if (requestCode == MICROPHONE_PERMISSION_REQUEST)")
-        assertTrue(location.contains("위치 권한 승인됨 · 현재 위치 확인 중")); assertFalse(location.contains("인증 중"))
-        assertEquals(1, count(location, "initializeDormantOriginalACanonicalSdk(bundle.context, bundle)"))
-        assertTrue(location.contains("if (::locationController.isInitialized) locationController.requestCurrentLocation()"))
+        assertTrue(location.contains("locationAction?.permissionCode == requestCode")); assertFalse(location.contains("인증 중"))
+        assertTrue(location.contains("currentLocationBootstrap.matches(locationAction.generation)"))
+        assertTrue(location.contains("resumeCurrentLocationPermission()"))
+        assertFalse(location.contains("initializeDormantOriginalACanonicalSdk("))
+        assertFalse(location.contains("requestCurrentLocation("))
         assertFalse(location.contains("sdkInitialized")); assertFalse(location.contains("canvasHost"))
         val complement = body(s, "private fun completeOriginalAOwnerResourceEffect(")
         assertTrue(complement.contains("\"destroyCleanup\" !in result.enteredEffects"))

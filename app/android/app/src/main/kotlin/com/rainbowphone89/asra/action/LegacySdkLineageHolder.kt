@@ -44,18 +44,77 @@ internal class LegacySdkLineageHolder {
     private var outstanding: InitRequest? = null
     private var requestPhase = RequestPhase.NONE
     private var current: Lineage? = null
+    private var settledRequest: InitRequest? = null
+    private var revoked = false
+    private var publishedOutcome: LegacySdkInitCompletionNotifications.Outcome? = null
+    private val notifications = LegacySdkInitCompletionNotifications()
+
+    /** Atomic subscription/snapshot. Unbound tickets bind once inside the next admission decision. */
+    internal fun watch(observer: LegacySdkInitCompletionNotifications.Observer): LegacySdkInitCompletionNotifications.Ticket {
+        val pair = synchronized(lock) {
+            val selectedRequest = outstanding ?: settledRequest?.takeIf { current != null || revoked }
+            val ticket = notifications.register(observer, selectedRequest, current)
+            val outcome = publishedOutcome?.takeIf {
+                (ticket.request != null && it.request === ticket.request) || (current != null && it.lineage === current)
+            } ?: current?.let { LegacySdkInitCompletionNotifications.Outcome(settledRequest, it,
+                if (revoked) LegacySdkInitCompletionNotifications.Kind.DENIED
+                else LegacySdkInitCompletionNotifications.Kind.SUCCESS) }
+            ticket to outcome
+        }
+        pair.second?.let { pair.first.deliver(it) }
+        return pair.first
+    }
+
+    internal fun notifyClosedNoEntry(request: InitRequest) {
+        val delivery = synchronized(lock) {
+            if (settledRequest !== request || current != null) return@synchronized null
+            val outcome = LegacySdkInitCompletionNotifications.Outcome(request, null, LegacySdkInitCompletionNotifications.Kind.DENIED)
+            publishedOutcome = outcome
+            outcome to notifications.select(outcome)
+        } ?: return
+        delivery.second.forEach { it.deliver(delivery.first) }
+    }
+
+    /** Called only after settlement returns. No callback runs under holder/settlement/admission locks. */
+    internal fun notifySettled(request: InitRequest, event: LegacySdkInitInvocationSettlement.EventResult) {
+        val delivery = synchronized(lock) {
+            if (!request.belongsTo(this)) return@synchronized null
+            val phase = event.phase
+            val terminal = phase == LegacySdkInitInvocationSettlement.Phase.COMMITTED_SUCCESS ||
+                phase == LegacySdkInitInvocationSettlement.Phase.COMMITTED_FAILURE ||
+                phase == LegacySdkInitInvocationSettlement.Phase.COMMITTED_UNCERTAIN ||
+                phase == LegacySdkInitInvocationSettlement.Phase.HOLDER_REFUSED
+            if (!terminal) return@synchronized null
+            val previous = publishedOutcome?.takeIf { it.request === request }
+            val success = phase == LegacySdkInitInvocationSettlement.Phase.COMMITTED_SUCCESS &&
+                !event.protocolViolation && previous?.kind != LegacySdkInitCompletionNotifications.Kind.DENIED
+            val lineage = event.lineage ?: previous?.lineage ?: current?.takeIf { settledRequest === request }
+            if (success && (lineage == null || current !== lineage || settledRequest !== request))
+                return@synchronized null
+            val outcome = LegacySdkInitCompletionNotifications.Outcome(request, lineage,
+                if (success) LegacySdkInitCompletionNotifications.Kind.SUCCESS else LegacySdkInitCompletionNotifications.Kind.DENIED)
+            if (event.protocolViolation && settledRequest === request) revoked = true
+            // A stale older settlement cannot replace the snapshot of a successor request.
+            if (outstanding === request || settledRequest === request) publishedOutcome = outcome
+            outcome to notifications.select(outcome)
+        } ?: return
+        delivery.second.forEach { it.deliver(delivery.first) }
+    }
 
     /**
      * Admission invalidates the old lineage at the decision point, before any external init.
      * PENDING and UNCERTAIN both block a second request.
      */
     fun admitInit(): InitRequest? = synchronized(lock) {
-        if (outstanding != null) null
+        if (outstanding != null || revoked) null
         else {
             current = null
             InitRequest.issue(this).also {
                 outstanding = it
                 requestPhase = RequestPhase.PENDING
+                settledRequest = null
+                publishedOutcome = null
+                notifications.bind(it)
             }
         }
     }
@@ -65,7 +124,7 @@ internal class LegacySdkLineageHolder {
      * Unlike explicit invalidating [admitInit], this operation never clears a healthy lineage.
      */
     internal fun ensureLineageOrAdmit(): EnsureResult = synchronized(lock) {
-        if (outstanding != null) EnsureResult.Blocked
+        if (outstanding != null || revoked) EnsureResult.Blocked
         else {
             val existing = current
             if (existing != null) EnsureResult.Current(existing)
@@ -73,6 +132,9 @@ internal class LegacySdkLineageHolder {
                 val request = InitRequest.issue(this)
                 outstanding = request
                 requestPhase = RequestPhase.PENDING
+                settledRequest = null
+                publishedOutcome = null
+                notifications.bind(request)
                 EnsureResult.Admitted(request)
             }
         }
@@ -84,7 +146,7 @@ internal class LegacySdkLineageHolder {
         else {
             outstanding = null
             requestPhase = RequestPhase.NONE
-            Lineage.issue(this).also { current = it }
+            Lineage.issue(this).also { current = it; settledRequest = request }
         }
     }
 
@@ -93,6 +155,7 @@ internal class LegacySdkLineageHolder {
         if (!pending(request)) false
         else {
             current = null
+            settledRequest = request
             outstanding = null
             requestPhase = RequestPhase.NONE
             true
@@ -104,6 +167,7 @@ internal class LegacySdkLineageHolder {
         if (!pending(request)) false
         else {
             current = null
+            settledRequest = request
             requestPhase = RequestPhase.UNCERTAIN
             true
         }
@@ -113,7 +177,7 @@ internal class LegacySdkLineageHolder {
     fun currentLineage(): Lineage? = synchronized(lock) { current }
 
     fun matchesCurrent(lineage: Lineage): Boolean = synchronized(lock) {
-        lineage.belongsTo(this) && current === lineage && outstanding == null
+        lineage.belongsTo(this) && current === lineage && outstanding == null && !revoked
     }
 
     fun inspect(): Diagnostic = synchronized(lock) {

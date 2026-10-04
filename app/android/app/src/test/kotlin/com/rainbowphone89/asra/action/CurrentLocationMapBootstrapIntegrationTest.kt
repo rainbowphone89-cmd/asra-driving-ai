@@ -1,0 +1,285 @@
+package com.rainbowphone89.asra.action
+
+import android.Manifest
+import android.app.Application
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.TextView
+import com.kakaomobility.knsdk.KNLanguageType
+import com.kakaomobility.knsdk.common.objects.KNError
+import com.kakaomobility.knsdk.ui.view.KNNaviView
+import com.rainbowphone89.asra.MainActivity
+import com.rainbowphone89.asra.location.CanonicalLocation
+import com.rainbowphone89.asra.location.DeviceLocationController
+import com.rainbowphone89.asra.search.PlaceCandidate
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.Mockito
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.lang.ref.WeakReference
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Proxy
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+
+/** Actual button, canonical evaluator/settlement, queued observer, D293/presenter/camera and D304.
+ * Only native/vendor/provider configuration/effects are replaced. No physical claim. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=Application::class)
+class CurrentLocationMapBootstrapIntegrationTest {
+    private fun type(n:String)=Class.forName("com.rainbowphone89.asra.MainActivity$"+n)
+    private fun get(x:Any,n:String)=x.javaClass.getDeclaredField(n).apply{isAccessible=true}.get(x)
+    private fun set(x:Any,n:String,v:Any?)=x.javaClass.getDeclaredField(n).apply{isAccessible=true}.set(x,v)
+    private fun call(x:Any,n:String,vararg args:Any?):Any?=try{x.javaClass.declaredMethods.first{it.name==n&&it.parameterCount==args.size}.apply{isAccessible=true}.invoke(x,*args)}catch(e:InvocationTargetException){throw e.targetException}
+    private fun make(n:String,vararg args:Any?)=type(n).declaredConstructors.first{it.parameterCount==args.size}.apply{isAccessible=true}.newInstance(*args)
+    private fun enum(n:String,v:String)=type(n).enumConstants.first{(it as Enum<*>).name==v}
+    private fun proxy(n:String,body:(String,Array<out Any?>)->Any?)=Proxy.newProxyInstance(type(n).classLoader,arrayOf(type(n))){_,m,args->body(m.name,args?:emptyArray())}
+    private fun fix(time:Long=System.currentTimeMillis())=CanonicalLocation(x=127.0,y=37.0,horizontalAccuracyMeters=2.0,source="fixture",resolvedAtEpochMillis=time)
+    private fun idle()=shadowOf(Looper.getMainLooper()).idle()
+
+    private inner class Fixture {
+        val a=Robolectric.buildActivity(MainActivity::class.java).get()
+        val o=ActiveGuidanceObservationState("I1 integration")
+        val x=LegacyGuidanceProcessContext.isolatedForTest()
+        val owner=LegacySdkNoVendorEntryProvenance()
+        val root:View
+        val canvas:FrameLayout
+        val bundle:Any
+        val custody:LegacyActivityHostCustody
+        val presentation:LegacySdkInitPresentationCustody
+        val guard:LegacyViewMutationExclusion
+        val join get()=get(a,"currentLocationBootstrap") as CurrentLocationMapBootstrap
+        val action get()=get(a,"currentLocationActionSlot")!!
+        val generation get()=get(action,"generation") as CurrentLocationMapBootstrap.Action
+        val raw=Mockito.mock(KNNaviView::class.java)
+        val children=mutableListOf<View>()
+        val physical=mutableListOf<String>()
+        val mapEffects=mutableListOf<String>()
+        val camera=mutableListOf<String>()
+        val lifecycle=mutableListOf<String>()
+        val hooks=mutableMapOf<String,()->Unit>()
+        val failures=mutableSetOf<String>()
+        val locations=mutableListOf<(CanonicalLocation)->Unit>()
+        val errors=mutableListOf<(String)->Unit>()
+        var completion:((KNError?)->Unit)?=null
+        var vendorCalls=0
+        var restKey="fixture-rest-key"
+        val searchEntered=CountDownLatch(1)
+        val searchRelease=CountDownLatch(1)
+        val searchThread=AtomicReference<Thread>()
+        var holdSearch=false
+        val candidate=PlaceCandidate("id","fixture place","address","road",127.0,37.0,20)
+        var vendor:((KNError?)->Unit)->Unit={completion=it}
+        val component=Any();val map=Any();val cameraTarget=Any()
+        init {
+            shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+            set(a,"activeGuidanceObservation",o)
+            set(a,"activeGuidanceCallbackBridge",ActiveGuidanceReadOnlyCallbackBridge(o))
+            root=call(a,"createDrivingShell") as View
+            canvas=Mockito.spy(get(a,"canvasHost") as FrameLayout);set(a,"canvasHost",canvas)
+            Mockito.doAnswer{children.size}.`when`(canvas).childCount
+            Mockito.doAnswer{children.firstOrNull()}.`when`(canvas).getChildAt(0)
+            Mockito.`when`(raw.parent).thenAnswer{if(children.contains(raw))canvas else null}
+            val controller=Mockito.mock(DeviceLocationController::class.java);set(a,"locationController",controller)
+            Mockito.doAnswer{locations.add(it.getArgument(0));errors.add(it.getArgument(1));null}.`when`(controller)
+                .requestCurrentLocation(Mockito.any<(CanonicalLocation)->Unit>() ?: {},Mockito.any<(String)->Unit>() ?: {})
+            bundle=call(a,"publishDormantOriginalAViewOwner",x,a,o)!!
+            custody=get(bundle,"custody") as LegacyActivityHostCustody
+            presentation=get(bundle,"presentation") as LegacySdkInitPresentationCustody
+            guard=get(bundle,"guard") as LegacyViewMutationExclusion
+            call(a,"issueDormantOriginalANoVendorEntryBootstrap",x,owner,bundle)
+            val bootstrap=get(get(a,"originalANoVendorEntryBootstrapLeaseSlot")!!,"scope")
+            val r=lifecycle("RESUME",bootstrap)
+            assertEquals("ACTIVATED",(get(r,"disposition") as Enum<*>).name)
+            set(a,"currentLocationResumed",true)
+        }
+        fun button() {
+            fun find(v:View):Button? {
+                if(v is Button&&v.text.toString().contains("현재 위치 확인"))return v
+                if(v is ViewGroup)for(i in 0 until v.childCount){val b=find(v.getChildAt(i));if(b!=null)return b}
+                return null
+            }
+            requireNotNull(find(root)).performClick()
+        }
+        fun permissionButton():Any {
+            shadowOf(RuntimeEnvironment.getApplication() as Application).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+            button();return action
+        }
+        fun init():String {
+            val args=make("DormantCanonicalSdkInitArguments","fixture-native-key","client",null,"user",KNLanguageType.KNLanguageType_KOREAN)
+            val transport=proxy("DormantCanonicalSdkInitTransport"){n,v->check(n=="invoke");vendorCalls++;@Suppress("UNCHECKED_CAST") val cb=v[1] as (KNError?)->Unit;vendor(cb);null}
+            return (call(a,"evaluateDormantOriginalACanonicalSdkInit",x,owner,bundle,args,LegacySdkInitMediationSupport(x.lineageHolder),transport) as Enum<*>).name
+        }
+        fun success(){requireNotNull(completion).invoke(null)}
+        fun seam(n:String){hooks.remove(n)?.invoke();if(n in failures)throw IllegalStateException(n);assertFalse(Thread.holdsLock(o))}
+        fun physical(n:String,v:Array<out Any?>):Any? {
+            physical.add(n);seam(n)
+            return when(n){"construct"->raw;"configure"->null;"remove"->{children.clear();null};"add"->{children.add(raw);null};else->error(n)}
+        }
+        fun maps(n:String,v:Array<out Any?>):Any? {
+            mapEffects.add(n);seam(n)
+            return when(n){"parent"->raw.parent;"childCount"->children.size;"childAt"->children.firstOrNull();"mapComponent"->component;"mapView"->map;"mapResume","mapPause"->null;else->error(n)}
+        }
+        fun cameras(n:String,v:Array<out Any?>):Any? {
+            camera.add(n);seam(n)
+            return when(n){"convert"->cameraTarget;"component"->component;"map"->map;"animate"->null;else->error(n)}
+        }
+        fun lifecycle(kind:String,bootstrap:Any?=null):Any {
+            val bridge=ActiveGuidanceReadOnlyCallbackBridge(o)
+            val port=proxy("GenuineLifecycleEffectPort"){n,v->lifecycle.add(n)
+                when(n){"begin"->{bridge.beginExternalEvent(v[0] as String);make("GenuineBridgeEntry",true,null)};"end"->{bridge.endExternalEvent();null};"framework","foreground","active","resign","background","locationStop","destroyCleanup"->null;else->maps(n,v)}
+            }
+            return call(a,"forwardDormantOriginalAGenuineLifecycle",bundle,enum("GenuineLifecycleEvent",kind),bootstrap,port)!!
+        }
+        fun lifecycleAttach():String {
+            call(a,"loseDormantGroup3GenuineEntry",bundle)
+            val selection=call(a,"selectDormantGroup3Resume",bundle)!!
+            val result=lifecycle("RESUME")
+            val factory:()->Any={proxy("DormantPhysicalViewTransport",::physical)}
+            val r=call(a,"runDormantOriginalAGroup3PostResume",selection,result,proxy("Group3MapEffects",::maps),factory)!!
+            return (get(r,"outcome") as Enum<*>).name
+        }
+        fun balanced(){assertNull(get(presentation,"current"));assertNull(get(guard,"current"));assertNull(get(a,"genuineLifecycleTurnSlot"));assertFalse(get(a,"sdkInitialized") as Boolean)}
+        fun healthy(){assertEquals(listOf("construct","configure","remove","add"),physical);assertEquals(1,children.size);assertSame(raw,get(a,"naviView"));assertEquals("physical=$physical map=$mapEffects",1,mapEffects.count{it=="mapResume"});balanced()}
+        fun native(body:()->Unit) {
+            Mockito.mockConstruction(type("NativeDormantPhysicalViewTransport"),Mockito.withSettings().defaultAnswer{physical(it.method.name,it.arguments)}){_,_->seam("factory")}.use{
+                Mockito.mockConstruction(type("NativeGroup3MapEffects"),Mockito.withSettings().defaultAnswer{maps(it.method.name,it.arguments)}).use{
+                    Mockito.mockConstruction(type("NativeCurrentLocationCameraEffects"),Mockito.withSettings().defaultAnswer{cameras(it.method.name,it.arguments)}).use{
+                        Mockito.mockConstruction(type("CurrentLocationProviderConfiguration"),Mockito.withSettings().defaultAnswer{restKey}).use{
+                            Mockito.mockConstruction(type("NativeCurrentLocationSearchTransport"),Mockito.withSettings().defaultAnswer{
+                                searchThread.set(Thread.currentThread());searchEntered.countDown()
+                                if(holdSearch)check(searchRelease.await(3,TimeUnit.SECONDS))
+                                listOf(candidate)
+                            }).use{body()}
+                        }
+                    }
+                }
+            }
+        }
+        fun policy()=call(a,"currentLocationControls") as CurrentLocationMapBootstrap.Controls
+        fun revoked(){call(a,"loseCurrentLocationAction",false)}
+    }
+
+    @Test fun R3T01ButtonCanonicalCommitQueueAttachesWithoutHome(){val f=Fixture();f.native{f.button();assertEquals("VENDOR_RETURNED",f.init());assertTrue(f.physical.isEmpty());f.success();assertTrue(f.physical.isEmpty());idle();f.healthy();assertEquals(1,f.vendorCalls)}}
+    @Test fun R3T02ActionDoesNotCreateGenuineLifecycleTurnOrEvents(){val f=Fixture();f.native{val before=f.lifecycle.toList();f.button();f.init();f.success();idle();assertEquals(before,f.lifecycle);assertNull(get(f.a,"genuineLifecycleTurnSlot"));f.healthy()}}
+    @Test fun R3T03InlineSuccessStagesUntilReturnAndInitAttemptRetirement(){val f=Fixture();f.native{f.button();f.vendor={it(null);assertNull(f.x.lineageHolder.currentLineage());assertTrue(f.physical.isEmpty());assertNotNull(get(f.presentation,"current"))};f.init();assertNull(get(f.presentation,"current"));assertTrue(f.physical.isEmpty());idle();f.healthy()}}
+    @Test fun R3T04ThrowFailureConflictAndReturnedWaitingStayAttachZero(){for(case in 0..3){val f=Fixture();f.native{f.button();f.vendor={cb->when(case){0->{cb(null);throw IllegalStateException("vendor")};1->cb(Mockito.mock(KNError::class.java));2->{cb(null);cb(Mockito.mock(KNError::class.java))};3->f.completion=cb}};f.init();idle();assertTrue(f.physical.isEmpty());assertFalse(f.policy().options);f.balanced();assertEquals(1,f.vendorCalls)}}}
+    @Test fun R3T05StaleActivityHostLineageCanvasObservationAndActionHaveNoEffects(){for(kind in listOf("action","canvas","observation","host","lineage","owner","context")){val f=Fixture();f.native{f.button();f.init();when(kind){"action"->call(f.a,"prepareCurrentLocationAction",true);"canvas"->set(f.a,"canvasHost",FrameLayout(RuntimeEnvironment.getApplication()));"observation"->set(f.a,"activeGuidanceObservation",ActiveGuidanceObservationState("successor"));"host"->f.custody.clearForPause {};"lineage"->f.x.lineageHolder.markUncertain((get(f.x.lineageHolder,"outstanding") as LegacySdkLineageHolder.InitRequest));"owner"->set(f.a,"originalAViewOwnerBundleSlot",null);"context"->set(f.bundle,"context",LegacyGuidanceProcessContext.isolatedForTest())};f.success();idle();assertTrue(f.physical.isEmpty());assertTrue(f.camera.isEmpty())}}}
+    @Test fun R3T06ReentrantExternalSeamsDenyFollowingEffectsAndBalanceTerminals(){for(seam in listOf("factory","construct","configure","remove","add","mapComponent","mapView","mapResume","parent","childCount","childAt")){val f=Fixture();f.native{f.button();f.init();f.hooks[seam]={f.revoked()};f.success();idle();assertNull(get(f.presentation,"current"));assertNull(get(f.guard,"current"));assertTrue(f.camera.isEmpty());assertFalse(f.policy().options)}}}
+    @Test fun R3T07DuplicateSuccessCannotConstructAddOrResumeAgain(){val f=Fixture();f.native{f.button();f.init();f.success();idle();f.success();idle();f.healthy();assertEquals(1,f.vendorCalls)}}
+    @Test fun R3T08RepeatedButtonSharesPendingRequestAndOnlyLatestLocation(){val f=Fixture();f.native{f.button();val old=f.generation;f.init();f.button();assertEquals("BLOCKED",f.init());assertFalse(f.join.matches(old));f.locations[0](fix());assertNull(get(f.a,"lastLocation"));f.errors[0]("old error");val new=fix();f.locations[1](new);f.success();idle();assertSame(new,get(f.a,"lastLocation"));f.healthy();assertEquals(1,f.vendorCalls);assertEquals(1,f.camera.count{it=="animate"})}}
+    @Test fun R3T09HealthyMapRefreshHasZeroInitConstructRemoveAddResume(){val f=Fixture();f.native{f.button();f.init();f.success();idle();val physical=f.physical.toList();val resumes=f.mapEffects.count{it=="mapResume"};f.button();assertEquals("CURRENT",f.init());idle();f.locations.last()(fix());assertEquals(physical,f.physical);assertEquals(resumes,f.mapEffects.count{it=="mapResume"});assertEquals(1,f.vendorCalls);assertEquals(1,f.camera.count{it=="animate"})}}
+    @Test fun R3T10BothLocationMapOrdersRecenterExactlyOnce(){for(first in listOf(true,false)){val f=Fixture();f.native{f.button();f.init();val fix=fix();if(first)f.locations.single()(fix);f.success();idle();if(!first)f.locations.single()(fix);assertSame(fix,get(f.a,"lastLocation"));assertEquals(1,f.camera.count{it=="animate"});f.healthy()}}}
+    @Test fun R3T11PermissionIntentSurvivesPauseButOldCodeCannotCompleteSuccessor(){val f=Fixture();f.native{val first=f.permissionButton();val code=get(first,"permissionCode") as Int;assertTrue(code > 20_000);assertNotEquals(1002,code);call(f.a,"loseCurrentLocationAction",true);f.lifecycle("PAUSE");assertSame(first,f.action);shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION);f.a.onRequestPermissionsResult(code,arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),intArrayOf(0));assertTrue(f.locations.isEmpty());f.lifecycle("RESUME",get(get(f.a,"originalANoVendorEntryBootstrapLeaseSlot")!!,"scope"));set(f.a,"currentLocationResumed",true);call(f.a,"resumeCurrentLocationPermission");assertEquals(1,f.locations.size);f.init();f.success();idle();f.healthy();f.revoked();f.a.onRequestPermissionsResult(code,arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),intArrayOf(0));assertEquals(1,f.locations.size)}}
+    @Test fun R3T11DeniedSupersededAndHostLostPermissionCannotStartWork() {
+        for (case in listOf("denied", "superseded", "hostLost", "originalLost")) {
+            val f=Fixture();f.native {
+                val old=f.permissionButton();val code=get(old,"permissionCode") as Int
+                when(case) {
+                    "superseded" -> call(f.a,"prepareCurrentLocationAction",false)
+                    "hostLost" -> f.custody.clearForPause {}
+                    "originalLost" -> set(f.a,"originalAViewOwnerBundleSlot",null)
+                }
+                if(case!="denied") shadowOf(RuntimeEnvironment.getApplication() as Application)
+                    .grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+                val successor=get(f.a,"currentLocationActionSlot")
+                f.a.onRequestPermissionsResult(code,arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                    intArrayOf(if(case=="denied") -1 else 0))
+                idle();assertTrue(f.locations.isEmpty());assertEquals(0,f.vendorCalls)
+                assertTrue(f.physical.isEmpty());assertFalse(f.policy().options)
+                if(case=="denied") assertNull(get(f.a,"currentLocationActionSlot"))
+                else assertSame(successor,get(f.a,"currentLocationActionSlot"))
+            }
+        }
+    }
+    @Test fun R3T06UiSetterReentryPreservesSuccessorAndSuppressesFollowingEffects() {
+        val f=Fixture();f.native {
+            f.button();val old=f.generation;f.init()
+            val status=Mockito.spy(get(f.a,"statusView") as TextView);set(f.a,"statusView",status)
+            Mockito.doAnswer {
+                call(f.a,"prepareCurrentLocationAction",true)
+                it.callRealMethod();null
+            }.`when`(status).setText(Mockito.any(CharSequence::class.java))
+            f.success();idle()
+            assertFalse(f.join.matches(old));assertTrue(f.join.matches(f.generation))
+            assertNotSame(old,f.generation);assertNull(get(f.action,"target"))
+            assertTrue(f.camera.isEmpty());assertNull(get(f.a,"lastLocation"))
+            assertFalse((get(f.a,"routeOptionButton") as Button).isEnabled)
+            assertEquals(1,f.vendorCalls);assertEquals(1,f.locations.size);f.balanced()
+        }
+    }
+    @Test fun R3T12BackgroundStopDestroyInvalidatePresentationAndReturnDoesNotRevive(){for(event in listOf("PAUSE","STOP","DESTROY")){val f=Fixture();f.native{f.button();f.init();f.revoked();f.lifecycle(event);f.success();idle();assertNotNull(f.x.lineageHolder.currentLineage());assertTrue(f.physical.isEmpty());set(f.a,"currentLocationResumed",true);idle();assertTrue(f.physical.isEmpty());assertFalse(f.policy().options)}}}
+    @Test fun R3T13CurrentBeforeSubscribeAndPendingBeforeButtonBothWakeExactlyOnce(){for(alreadyCurrent in listOf(true,false)){val f=Fixture();f.native{if(alreadyCurrent){f.init();f.success()}else f.init();f.button();if(!alreadyCurrent)f.success();idle();f.healthy();assertEquals(1,f.vendorCalls)}}}
+    @Test fun R3T14ActionLifecycleRaceBothOrdersProducesOneMapAndRetainedResumeOne(){for(lifecycleFirst in listOf(true,false)){val f=Fixture();f.native{f.button();f.init();f.success();if(lifecycleFirst)assertEquals("PRESENTED",f.lifecycleAttach());idle();val physical=f.physical.toList();val before=f.mapEffects.count{it=="mapResume"};assertEquals("VERIFIED",f.lifecycleAttach());assertEquals(before+1,f.mapEffects.count{it=="mapResume"});assertEquals(physical,f.physical);assertEquals(1,f.children.size);f.balanced()}}}
+    @Test fun R3T15InitialNullLineageResumeCannotCatchUpButNewActionCan(){val f=Fixture();f.native{val selected=call(f.a,"selectDormantGroup3Resume",f.bundle)!!;val result=f.lifecycle("RESUME",get(get(f.a,"originalANoVendorEntryBootstrapLeaseSlot")!!,"scope"));f.init();f.success();val factory:()->Any={proxy("DormantPhysicalViewTransport",f::physical)};val denied=call(f.a,"runDormantOriginalAGroup3PostResume",selected,result,proxy("Group3MapEffects",f::maps),factory)!!;assertEquals("REFUSED",(get(denied,"outcome") as Enum<*>).name);assertTrue(f.physical.isEmpty());f.button();idle();f.healthy()}}
+    @Test fun R3T16CameraRechecksEveryGetterConversionAndMembershipSeam(){for(seam in listOf("convert","component","map","parent","childCount","childAt")){val f=Fixture();f.native{f.button();f.init();f.success();idle();f.hooks[seam]={f.revoked()};f.locations.single()(fix());assertEquals(0,f.camera.count{it=="animate"});assertNull(get(f.presentation,"current"));assertFalse(f.policy().options)}}}
+    @Test fun R3T17ActualControlsDifferentiatePhysicalLocationProviderIdleAndGuideDenial(){val f=Fixture();f.native{f.button();f.init();f.success();idle();assertEquals(CurrentLocationMapBootstrap.Controls(false,false,false),f.policy());f.locations.single()(fix());assertEquals(CurrentLocationMapBootstrap.Controls(true,true,true),f.policy());f.restKey="";assertEquals(CurrentLocationMapBootstrap.Controls(false,true,true),f.policy());set(f.a,"guidanceActive",true);assertEquals(CurrentLocationMapBootstrap.Controls(false,false,false),f.policy());call(f.a,"toggleGuidance");assertEquals(1,f.vendorCalls)}}
+    @Test fun R3T18SearchDraftAndCandidateRejectStaleGenerationAndCannotStartGuidance() {
+        val f=Fixture();f.native {
+            f.button();f.init();f.success();idle();val location=fix();f.locations.single()(location)
+            fun search(waypoint:Boolean=false):Any {
+                val revision=Any();set(f.a,"currentLocationSearchRevision",revision)
+                return make("CurrentLocationSearch",f.generation,revision,get(f.a,"currentLocationDraftRevision"),location,"query",waypoint)
+            }
+            val first=search()
+            assertTrue(call(f.a,"currentLocationSearchFresh",first) as Boolean)
+            call(f.a,"deliverCurrentLocationSearch",first,listOf(f.candidate))
+            val results=get(f.a,"searchResults") as ViewGroup
+            assertEquals(1,results.childCount)
+            val candidate=results.getChildAt(0) as Button
+            candidate.performClick()
+            assertFalse(f.policy().guidance)
+            assertEquals(1,f.vendorCalls)
+            assertTrue((get(f.a,"statusView") as TextView).text.contains("길안내 준비 필요"))
+            val old=search();call(f.a,"deliverCurrentLocationSearch",old,listOf(f.candidate))
+            val staleButton=results.getChildAt(0) as Button
+            call(f.a,"cycleRoutePriority")
+            assertFalse(call(f.a,"currentLocationSearchFresh",old) as Boolean)
+            val before=(get(f.a,"statusView") as TextView).text.toString()
+            staleButton.performClick()
+            call(f.a,"deliverCurrentLocationSearch",old,emptyList<PlaceCandidate>())
+            assertEquals(before,(get(f.a,"statusView") as TextView).text.toString())
+            call(f.a,"toggleWaypointSelection")
+            val waypoint=search(true);call(f.a,"deliverCurrentLocationSearch",waypoint,listOf(f.candidate))
+            (results.getChildAt(0) as Button).performClick()
+            assertSame(f.candidate,get(f.a,"pendingWaypoint"))
+            assertFalse(call(f.a,"currentLocationSearchFresh",waypoint) as Boolean)
+            f.button();assertFalse(call(f.a,"currentLocationSearchFresh",old) as Boolean)
+        }
+    }
+    @Test fun R3T18ActualWorkerAndQueuedResultRejectSupersededOriginal() {
+        val f=Fixture();f.native {
+            f.button();f.init();f.success();idle();f.locations.single()(fix())
+            (get(f.a,"searchInput") as android.widget.EditText).setText("fixture query")
+            f.holdSearch=true;call(f.a,"searchDestinationCandidates")
+            assertTrue(f.searchEntered.await(2,TimeUnit.SECONDS))
+            f.button();idle();val before=(get(f.a,"statusView") as TextView).text.toString()
+            f.searchRelease.countDown();f.searchThread.get().join(2000)
+            assertFalse(f.searchThread.get().isAlive);idle()
+            assertEquals(before,(get(f.a,"statusView") as TextView).text.toString())
+            assertEquals(0,(get(f.a,"searchResults") as ViewGroup).childCount)
+        }
+    }
+    @Test fun R3T19PostSuccessContradictionRevokesFutureEffectsWithoutSecondVendor(){val f=Fixture();f.native{f.button();f.init();f.success();idle();f.locations.single()(fix());assertTrue(f.policy().options);requireNotNull(f.completion)(Mockito.mock(KNError::class.java));idle();assertFalse(f.policy().options);val camera=f.camera.toList();f.locations.single()(fix());assertEquals(camera,f.camera);f.button();assertEquals("BLOCKED",f.init());idle();assertEquals(1,f.vendorCalls);assertEquals(1,f.physical.count{it=="construct"})}}
+    @Test fun R3T20ObserverHasOnlyWeakOriginalAndProcessFreeGenerationAndCancelSuppressesQueue(){val f=Fixture();f.native{f.button();val observer=get(f.action,"observer")!!;assertTrue(get(observer,"activity") is WeakReference<*>);val t=get(f.action,"ticket") as LegacySdkInitCompletionNotifications.Ticket;f.init();t.cancel();f.success();idle();assertTrue(f.physical.isEmpty());assertNotNull(f.x.lineageHolder.currentLineage())}}
+    @Test fun R3T20QueuedUiSetterFailureDeniesActionWithoutBecomingVendorThrow() {
+        val f=Fixture();f.native {
+            f.button();val status=Mockito.spy(get(f.a,"statusView") as TextView);set(f.a,"statusView",status)
+            Mockito.doThrow(IllegalStateException("UI delivery failure")).`when`(status).setText(Mockito.any(CharSequence::class.java))
+            f.init();f.success();idle()
+            assertNotNull(f.x.lineageHolder.currentLineage());assertFalse(f.policy().options)
+            assertEquals(1,f.vendorCalls);f.balanced()
+        }
+    }
+    @Test fun R3T21EveryAttachAndPresenterFailureRetiresFreshAttemptAndExclusion(){for(seam in listOf("construct","configure","remove","add","mapComponent","mapView","mapResume")){val f=Fixture();f.native{f.button();var initAttempt:Any?=null;f.vendor={initAttempt=get(f.presentation,"current");it(null)};f.hooks["construct"]={assertNotSame(initAttempt,get(f.presentation,"current"))};f.failures.add(seam);f.init();idle();assertNull(get(f.presentation,"current"));assertNull(get(f.guard,"current"));assertFalse(f.policy().options)}}}
+    @Test fun R3T22ScopedLocationClosuresCannotWriteSuccessorOrCompleteFromOldError(){val f=Fixture();f.native{f.button();val oldFix=f.locations.single();val oldError=f.errors.single();f.button();val before=(get(f.a,"statusView") as TextView).text.toString();oldFix(fix());oldError("stale");assertEquals(before,(get(f.a,"statusView") as TextView).text.toString());assertNull(get(f.a,"lastLocation"));val current=fix();f.locations.last()(current);assertSame(current,get(f.a,"lastLocation"))}}
+}

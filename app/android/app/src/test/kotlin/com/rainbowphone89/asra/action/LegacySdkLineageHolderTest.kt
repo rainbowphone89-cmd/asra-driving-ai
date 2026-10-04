@@ -523,7 +523,8 @@ class LegacySdkLineageHolderTest {
         assertEquals(listOf(Holder.InitRequest::class.java), admittedFields.map { it.type })
         assertTrue(blockedFields.isEmpty())
         val holderFields = Holder::class.java.declaredFields.filterNot { it.isSynthetic }
-        assertEquals(setOf("lock", "outstanding", "requestPhase", "current"),
+        assertEquals(setOf("lock", "outstanding", "requestPhase", "current",
+            "settledRequest", "revoked", "publishedOutcome", "notifications"),
             holderFields.map { it.name }.toSet())
         val types = listOf(Holder::class.java, Holder.EnsureResult::class.java,
             Holder.EnsureResult.Current::class.java, Holder.EnsureResult.Admitted::class.java,

@@ -72,6 +72,8 @@ import com.rainbowphone89.asra.action.LegacyGuidanceFirstStartAssociation
 import com.rainbowphone89.asra.action.LegacyGuidanceOwnership
 import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
 import com.rainbowphone89.asra.action.LegacyHostGeneration
+import com.rainbowphone89.asra.action.CurrentLocationMapBootstrap
+import com.rainbowphone89.asra.action.LegacySdkInitCompletionNotifications
 import com.rainbowphone89.asra.action.LegacySdkLineageHolder
 import com.rainbowphone89.asra.action.LegacySdkNoVendorEntryProvenance
 import com.rainbowphone89.asra.action.LegacyViewAttachmentIdentity
@@ -1263,8 +1265,8 @@ class MainActivity : AppCompatActivity(),
         override fun parent(raw: KNNaviView) = raw.parent
         override fun childCount(canvas: FrameLayout) = canvas.childCount
         override fun childAt(canvas: FrameLayout) = canvas.getChildAt(0)
-        override fun mapComponent(raw: KNNaviView) = raw.mapComponent
-        override fun mapView(component: Any) =
+        override fun mapComponent(raw: KNNaviView): Any = raw.mapComponent
+        override fun mapView(component: Any): Any =
             (component as com.kakaomobility.knsdk.ui.component.KNComponentMapView).mapView
         override fun mapResume(map: Any) =
             (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).onResume()
@@ -3302,6 +3304,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onStart() {
+        loseCurrentLocationAction(true)
         val bundle = originalAViewOwnerBundleSlot
         if (bundle == null) {
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.START)
@@ -3323,6 +3326,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onResume() {
+        loseCurrentLocationAction(true)
         val bundle = originalAViewOwnerBundleSlot
         if (bundle == null) {
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.RESUME)
@@ -3349,9 +3353,12 @@ class MainActivity : AppCompatActivity(),
         if (result.disposition == GenuineLifecycleDisposition.ACTIVATED) {
             initializeDormantOriginalACanonicalSdk(bundle.context, bundle)
         }
+        currentLocationResumed = result.disposition == GenuineLifecycleDisposition.ACTIVATED
+        resumeCurrentLocationPermission()
     }
 
     override fun onPause() {
+        loseCurrentLocationAction(true)
         val bundle = originalAViewOwnerBundleSlot
         if (bundle == null) {
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.PAUSE)
@@ -3372,6 +3379,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onStop() {
+        loseCurrentLocationAction(true)
         val bundle = originalAViewOwnerBundleSlot
         if (bundle == null) {
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.STOP)
@@ -3394,6 +3402,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onDestroy() {
+        loseCurrentLocationAction(false)
         val bundle = originalAViewOwnerBundleSlot
         if (bundle == null) {
             invokeOriginalAFrameworkResourceFallback(GenuineLifecycleEvent.DESTROY)
@@ -4207,30 +4216,356 @@ class MainActivity : AppCompatActivity(),
 
         return lines.joinToString("\n")
     }
-    private fun ensurePermissionAndLocate() {
-        if (hasFineLocationPermission()) {
-            val bundle = originalAViewOwnerBundleSlot
-            if (bundle != null) initializeDormantOriginalACanonicalSdk(bundle.context, bundle)
+    /** D326-R3 user action authority; no genuine lifecycle/result/turn is created here. */
+    private val currentLocationBootstrap = CurrentLocationMapBootstrap()
+    private var currentLocationResumed = false
+    @Volatile private var currentLocationActionSlot: CurrentLocationAction? = null
+    private var currentLocationMapReceipt: CustodyAttachmentRecord? = null
+    private var currentLocationPermissionSerial = 20_000
+    @Volatile private var currentLocationSearchRevision: Any? = null
+    @Volatile private var currentLocationDraftRevision: Any = Any()
 
-            if (sdkInitialized && !guidanceActive) {
-                lastLocation?.let(::recenterMapToCurrentLocation)
-            }
+    private class CurrentLocationAction(
+        val generation: CurrentLocationMapBootstrap.Action,
+        val bundle: OriginalAViewOwnerBundle,
+        val canvas: WeakReference<FrameLayout>,
+        val observation: WeakReference<ActiveGuidanceObservationState>,
+        val permissionCode: Int?,
+    ) {
+        var granted = false
+        var ticket: LegacySdkInitCompletionNotifications.Ticket? = null
+        var observer: LegacySdkInitCompletionNotifications.Observer? = null
+        var target: GenuineLifecycleMapTarget? = null
+    }
 
-            statusView.text = if (sdkInitialized) {
-                "KAKAO 지도 준비됨 · 현재 위치 탐색 중"
-            } else {
-                "현재 위치 탐색 중 · GPS/Wi-Fi"
+    /** Weak original reference only. The native completion port never retains this observer. */
+    private class CurrentLocationCompletionObserver(
+        activity: MainActivity, private val generation: CurrentLocationMapBootstrap.Action,
+    ) : LegacySdkInitCompletionNotifications.Observer {
+        private val activity = WeakReference(activity)
+        override fun settled(outcome: LegacySdkInitCompletionNotifications.Outcome) {
+            val original = activity
+            val token = generation
+            try {
+                val posted = android.os.Handler(Looper.getMainLooper()).post {
+                    val host = original.get() ?: return@post
+                    try { host.receiveCurrentLocationOutcome(token, outcome) }
+                    catch (failure: Throwable) {
+                        if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                        host.denyCurrentLocationGeneration(token)
+                    }
+                }
+                if (!posted) original.get()?.denyCurrentLocationGeneration(token)
+            } catch (failure: Throwable) {
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                original.get()?.denyCurrentLocationGeneration(token)
             }
-            if (::locationController.isInitialized) locationController.requestCurrentLocation()
-        } else {
-            requestPermissions(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                ),
-                LOCATION_PERMISSION_REQUEST,
-            )
         }
+    }
+
+    private fun denyCurrentLocationGeneration(generation: CurrentLocationMapBootstrap.Action) {
+        currentLocationBootstrap.deny(generation)
+        val action = currentLocationActionSlot ?: return
+        if (action.generation === generation) action.ticket?.cancel()
+        // No UI effect, slot clearing or successor mutation; also safe on a failed worker queue.
+    }
+
+    private fun loseCurrentLocationAction(preservePermission: Boolean) {
+        currentLocationResumed = false
+        currentLocationMapReceipt = null
+        currentLocationSearchRevision = null
+        currentLocationDraftRevision = Any()
+        val action = currentLocationActionSlot
+        currentLocationBootstrap.invalidate(preservePermission)
+        if (action != null && !currentLocationBootstrap.matches(action.generation)) {
+            action.ticket?.cancel()
+            action.observer = null
+            if (currentLocationActionSlot === action) currentLocationActionSlot = null
+        }
+        val expected = currentLocationActionSlot
+        if (::guideButton.isInitialized && currentLocationActionSlot === expected) guideButton.isEnabled = false
+        if (::searchButton.isInitialized && currentLocationActionSlot === expected) searchButton.isEnabled = false
+        if (::waypointButton.isInitialized && currentLocationActionSlot === expected) waypointButton.isEnabled = false
+        if (::routeOptionButton.isInitialized && currentLocationActionSlot === expected) routeOptionButton.isEnabled = false
+    }
+
+    private fun currentLocationOriginal(action: CurrentLocationAction): Boolean =
+        currentLocationActionSlot === action && currentLocationBootstrap.matches(action.generation) &&
+            currentLocationResumed && !isDestroyed && !isFinishing &&
+            action.observation.get() === activeGuidanceObservation && genuineLifecycleOriginal(action.bundle) &&
+            ::canvasHost.isInitialized && action.canvas.get() === canvasHost &&
+            custodyHostCurrent(action.bundle.custody, activeGuidanceObservation)
+
+    private fun currentLocationFresh(action: CurrentLocationAction): Boolean {
+        if (!currentLocationOriginal(action)) return false
+        val permission = hasFineLocationPermission()
+        val lineage = action.generation.lineage ?: return false
+        return permission && currentLocationOriginal(action) &&
+            action.bundle.context.lineageHolder.matchesCurrent(lineage) &&
+            oldCustodyRetirementBarrier == null
+    }
+
+    private fun prepareCurrentLocationAction(permission: Boolean): CurrentLocationAction? {
+        val bundle = originalAViewOwnerBundleSlot ?: return null
+        if (!currentLocationResumed || !genuineLifecycleOriginal(bundle) || !::canvasHost.isInitialized ||
+            !custodyHostCurrent(bundle.custody, activeGuidanceObservation)) return null
+        currentLocationActionSlot?.ticket?.cancel()
+        currentLocationSearchRevision = null
+        currentLocationDraftRevision = Any()
+        lastLocation = null // An earlier action's coordinates cannot be grafted to this action.
+        val code = if (permission) null else {
+            if (currentLocationPermissionSerial >= 65_534) return null
+            ++currentLocationPermissionSerial
+        }
+        val generation = currentLocationBootstrap.begin(!permission)
+        return CurrentLocationAction(generation, bundle, WeakReference(canvasHost),
+            WeakReference(activeGuidanceObservation), code).also { currentLocationActionSlot = it }
+    }
+
+    private fun beginCurrentLocationAction(action: CurrentLocationAction) {
+        if (!currentLocationOriginal(action) || action.generation.permissionPending) return
+        val observer = CurrentLocationCompletionObserver(this, action.generation)
+        action.observer = observer
+        // Atomic snapshot/watch precedes canonical ensure, including an already-pending lifecycle init.
+        action.ticket = action.bundle.context.lineageHolder.watch(observer)
+        if (!currentLocationOriginal(action)) { action.ticket?.cancel(); return }
+        initializeDormantOriginalACanonicalSdk(action.bundle.context, action.bundle)
+        if (!currentLocationOriginal(action)) return
+        val original = WeakReference(this)
+        val token = action.generation
+        locationController.requestCurrentLocation(
+            { location ->
+                val host = original.get()
+                try { host?.receiveCurrentLocation(token, location) }
+                catch (failure: Throwable) {
+                    if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                    host?.denyCurrentLocationGeneration(token)
+                }
+            },
+            { message ->
+                val host = original.get()
+                try { host?.receiveCurrentLocationError(token, message) }
+                catch (failure: Throwable) {
+                    if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                    host?.denyCurrentLocationGeneration(token)
+                }
+            },
+        )
+    }
+
+    private fun resumeCurrentLocationPermission() {
+        val action = currentLocationActionSlot ?: return
+        if (!action.granted || !action.generation.permissionPending || !currentLocationOriginal(action)) return
+        if (!hasFineLocationPermission() || !currentLocationOriginal(action)) return
+        if (currentLocationBootstrap.permissionGranted(action.generation)) beginCurrentLocationAction(action)
+    }
+
+    private fun receiveCurrentLocationOutcome(generation: CurrentLocationMapBootstrap.Action,
+        outcome: LegacySdkInitCompletionNotifications.Outcome) {
+        val action = currentLocationActionSlot ?: return
+        if (action.generation !== generation || !currentLocationOriginal(action)) return
+        if (!currentLocationBootstrap.settled(generation, outcome)) {
+            currentLocationMapReceipt = null
+            action.target = null
+            action.ticket?.cancel()
+            updateInteractionState()
+            return
+        }
+        finishCurrentLocationMapBootstrap(action, NativeGroup3MapEffects(),
+            { NativeDormantPhysicalViewTransport() })
+        if (currentLocationFresh(action)) {
+            action.generation.location?.let { recenterMapToCurrentLocation(action, it, NativeCurrentLocationCameraEffects()) }
+            if (!currentLocationFresh(action)) return
+            if (::statusView.isInitialized && action.target != null) statusView.text =
+                if (action.generation.location != null) "KAKAO 지도 준비됨 · DEVICE-LOCAL LOCATION 준비됨" else "KAKAO 지도 준비됨 · 현재 위치 탐색 중"
+            if (currentLocationFresh(action)) updateInteractionState()
+        }
+    }
+
+    /** Shared D293/membership mechanics, independently authorized by the current explicit action. */
+    private fun finishCurrentLocationMapBootstrap(action: CurrentLocationAction, effects: Group3MapEffects,
+        factory: () -> DormantPhysicalViewTransport): Boolean {
+        if (!currentLocationFresh(action)) return false
+        val bundle = action.bundle
+        val lineage = action.generation.lineage ?: return false
+        val canvas = action.canvas.get() ?: return false
+        action.target?.let { return currentLocationTargetFresh(action, it) }
+        val record = custodyAttachmentRecord
+        if (record != null) {
+            val raw = record.view.get() ?: return false
+            val target = GenuineLifecycleMapTarget(record, raw, canvas, record.token, lineage)
+            if (currentLocationMapReceipt !== record && group3ReadinessReceiptSlot?.record !== record) return false
+            return presentCurrentLocationMap(action, target, effects, false)
+        }
+        var outer: LegacySdkInitPresentationCustody.Attempt? = null
+        var transferred = false
+        try {
+            if (pendingCustodyAttachment != null || !group3Empty(bundle, lineage, canvas)) return false
+            val attempt = bundle.presentation.begin() ?: return false
+            outer = attempt
+            fun fresh(): Boolean = currentLocationFresh(action) &&
+                bundle.presentation.matches(attempt, bundle.custody, this, activeGuidanceObservation)
+            if (!fresh()) return false
+            val count = effects.childCount(canvas)
+            if (!fresh() || count != 0 || !group3Empty(bundle, lineage, canvas)) return false
+            var native: DormantPhysicalViewTransport? = null
+            val gated = object : DormantPhysicalViewTransport {
+                fun check() { if (!fresh()) throw Group3Lost() }
+                override fun construct(activity: MainActivity): KNNaviView {
+                    check(); val port = factory(); check(); native = port
+                    val raw = port.construct(activity); check(); return raw
+                }
+                override fun configure(view: KNNaviView) { check(); requireNotNull(native).configure(view); check() }
+                override fun remove(canvas: FrameLayout) { check(); requireNotNull(native).remove(canvas); check() }
+                override fun add(canvas: FrameLayout, view: KNNaviView, params: FrameLayout.LayoutParams) {
+                    check(); requireNotNull(native).add(canvas, view, params); check()
+                }
+            }
+            if (!fresh() || !group3Empty(bundle, lineage, canvas)) return false
+            transferred = true
+            val result = installDormantPhysicalView(bundle.custody, bundle.presentation, attempt,
+                bundle.guard, lineage, bundle.identity, gated)
+            if (result == DormantPhysicalViewResult.NOT_ACCEPTED) transferred = false
+            if (result != DormantPhysicalViewResult.ATTACHED || !currentLocationFresh(action)) return false
+            val attached = custodyAttachmentRecord ?: return false
+            val raw = naviView ?: return false
+            return presentCurrentLocationMap(action,
+                GenuineLifecycleMapTarget(attached, raw, canvas, attached.token, lineage), effects, true)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            return false
+        } finally { if (!transferred) outer?.let { bundle.presentation.retireExact(it) } }
+    }
+
+    private fun currentLocationTargetFresh(action: CurrentLocationAction, target: GenuineLifecycleMapTarget): Boolean =
+        currentLocationFresh(action) && action.canvas.get() === target.canvas &&
+            action.generation.lineage === target.lineage && group3TargetCurrent(action.bundle, target)
+
+    private fun presentCurrentLocationMap(action: CurrentLocationAction, target: GenuineLifecycleMapTarget,
+        effects: Group3MapEffects, resume: Boolean): Boolean {
+        val bundle = action.bundle
+        val attempt = bundle.presentation.begin() ?: return false
+        var accepted = false
+        var retired = false
+        fun fresh(): Boolean = currentLocationTargetFresh(action, target) &&
+            bundle.presentation.matches(attempt, bundle.custody, this, activeGuidanceObservation)
+        try {
+            if (!group3Membership(target, effects, ::fresh)) return false
+            if (resume) {
+                if (!fresh()) return false
+                val component = effects.mapComponent(target.raw)
+                if (!fresh() || component == null) return false
+                val map = effects.mapView(component)
+                if (!fresh() || map == null) return false
+                effects.mapResume(map)
+                if (!fresh()) return false
+            }
+            accepted = group3Membership(target, effects, ::fresh)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+        } finally { retired = bundle.presentation.retireExact(attempt) }
+        if (!accepted || !retired || !currentLocationTargetFresh(action, target)) return false
+        action.target = target
+        currentLocationMapReceipt = target.record
+        return currentLocationBootstrap.presented(action.generation)
+    }
+
+    private fun receiveCurrentLocation(generation: CurrentLocationMapBootstrap.Action, location: CanonicalLocation) {
+        val action = currentLocationActionSlot ?: return
+        if (action.generation !== generation || !currentLocationOriginal(action) ||
+            !currentLocationBootstrap.location(generation, location)) return
+        showLocation(location)
+        if (currentLocationFresh(action)) recenterMapToCurrentLocation(action, location, NativeCurrentLocationCameraEffects())
+        if (currentLocationOriginal(action)) updateInteractionState()
+    }
+
+    private fun receiveCurrentLocationError(generation: CurrentLocationMapBootstrap.Action, message: String) {
+        val action = currentLocationActionSlot ?: return
+        if (action.generation !== generation || !currentLocationOriginal(action)) return
+        showError(message)
+        if (currentLocationOriginal(action)) updateInteractionState()
+    }
+
+    private interface CurrentLocationCameraEffects {
+        fun convert(location: CanonicalLocation): Any
+        fun component(raw: KNNaviView): Any?
+        fun map(component: Any): Any?
+        fun animate(map: Any, target: Any)
+    }
+    private class NativeCurrentLocationCameraEffects : CurrentLocationCameraEffects {
+        override fun convert(location: CanonicalLocation): Any =
+            KNMapCameraUpdate.targetTo(WGS84ToKATEC(location.x, location.y).toFloatPoint())
+        override fun component(raw: KNNaviView): Any = raw.mapComponent
+        override fun map(component: Any): Any = (component as com.kakaomobility.knsdk.ui.component.KNComponentMapView).mapView
+        override fun animate(map: Any, target: Any) =
+            (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).animateCamera(target as KNMapCameraUpdate, 500L, true)
+    }
+
+    private fun currentLocationIdle(): Boolean = !guidanceActive && group3OldSlotsAbsent()
+
+    private fun recenterMapToCurrentLocation(action: CurrentLocationAction, location: CanonicalLocation,
+        effects: CurrentLocationCameraEffects) {
+        val target = action.target ?: return
+        if (!currentLocationTargetFresh(action, target) || !currentLocationIdle() ||
+            !currentLocationBootstrap.consumeCamera(action.generation, location)) return
+        val bundle = action.bundle
+        val attempt = bundle.presentation.begin() ?: return
+        fun fresh(): Boolean = currentLocationTargetFresh(action, target) && currentLocationIdle() &&
+            action.generation.location === location && bundle.presentation.matches(attempt, bundle.custody, this, activeGuidanceObservation)
+        try {
+            if (!group3Membership(target, NativeGroup3MapEffects(), ::fresh)) return
+            val converted = effects.convert(location)
+            if (!fresh()) return
+            val component = effects.component(target.raw)
+            if (!fresh() || component == null) return
+            val map = effects.map(component)
+            if (!fresh() || map == null) return
+            if (!group3Membership(target, NativeGroup3MapEffects(), ::fresh)) return
+            effects.animate(map, converted)
+            if (!fresh()) return
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            Log.w(TAG, "Current-location camera recenter failed", failure)
+        } finally { bundle.presentation.retireExact(attempt) }
+    }
+
+    private class CurrentLocationProviderConfiguration {
+        fun restKey(): String = BuildConfig.KAKAO_REST_API_KEY.trim()
+    }
+
+    /** A display snapshot only; every consumer rechecks its original action at the effect seam. */
+    private fun currentLocationControls(): CurrentLocationMapBootstrap.Controls {
+        val denied = CurrentLocationMapBootstrap.Controls(false, false, false)
+        val action = currentLocationActionSlot ?: return denied
+        val target = action.target ?: return denied
+        val location = action.generation.location
+        val provider = try { CurrentLocationProviderConfiguration().restKey().isNotBlank() }
+        catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            return denied
+        }
+        val physical = try {
+            currentLocationTargetFresh(action, target) &&
+                group3Membership(target, NativeGroup3MapEffects()) { currentLocationTargetFresh(action, target) }
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            false
+        }
+        val age = location?.let { System.currentTimeMillis() - it.resolvedAtEpochMillis }
+        return currentLocationBootstrap.controls(action.generation,
+            physical && currentLocationActionSlot === action && action.generation.location === location,
+            age != null && age in 0L..120_000L, currentLocationIdle(), provider)
+    }
+
+    private fun ensurePermissionAndLocate() {
+        val permission = hasFineLocationPermission()
+        val action = prepareCurrentLocationAction(permission) ?: return
+        statusView.text = "현재 위치 탐색 중 · GPS/Wi-Fi"
+        if (!currentLocationOriginal(action)) return
+        updateInteractionState()
+        if (permission) beginCurrentLocationAction(action)
+        else requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION), requireNotNull(action.permissionCode))
     }
 
     private fun hasFineLocationPermission(): Boolean =
@@ -4242,14 +4577,20 @@ class MainActivity : AppCompatActivity(),
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == LOCATION_PERMISSION_REQUEST) {
-            if (hasFineLocationPermission()) {
-                if (::statusView.isInitialized) statusView.text = "위치 권한 승인됨 · 현재 위치 확인 중"
-                val bundle = originalAViewOwnerBundleSlot
-                if (bundle != null) initializeDormantOriginalACanonicalSdk(bundle.context, bundle)
-                if (::locationController.isInitialized) locationController.requestCurrentLocation()
-            } else {
-                showError("카카오 내비 지도 사용에는 정확한 위치 권한이 필요합니다.")
+        val locationAction = currentLocationActionSlot
+        if (locationAction?.permissionCode == requestCode) {
+            if (!currentLocationBootstrap.matches(locationAction.generation) ||
+                !genuineLifecycleOriginal(locationAction.bundle)) return
+            val granted = hasFineLocationPermission()
+            if (currentLocationActionSlot !== locationAction || !currentLocationBootstrap.matches(locationAction.generation) ||
+                !genuineLifecycleOriginal(locationAction.bundle)) return
+            locationAction.granted = granted
+            if (locationAction.granted) resumeCurrentLocationPermission()
+            else {
+                currentLocationBootstrap.invalidate()
+                locationAction.ticket?.cancel()
+                currentLocationActionSlot = null
+                if (::statusView.isInitialized) showError("카카오 내비 지도 사용에는 정확한 위치 권한이 필요합니다.")
             }
             return
         }
@@ -4266,51 +4607,34 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun showLocation(location: CanonicalLocation) {
+        val action = currentLocationActionSlot ?: return
+        if (!currentLocationOriginal(action) || action.generation.location !== location) return
         lastLocation = location
-        updateInteractionState()
-        val resolved = Instant.ofEpochMilli(location.resolvedAtEpochMillis)
-            .atZone(ZoneId.systemDefault())
-            .format(TIME_FORMAT)
-        locationView.text = "WGS84 · 경도 %.6f · 위도 %.6f\n정확도 %s · %s".format(
-            location.x,
-            location.y,
-            location.horizontalAccuracyMeters?.let { "±%.0f m".format(it) } ?: "미상",
-            resolved,
-        )
-        statusView.text = if (sdkInitialized) {
-            "KAKAO 지도 준비됨 · DEVICE-LOCAL LOCATION 준비됨"
-        } else {
-            "DEVICE-LOCAL LOCATION 준비됨"
-        }
-
-        if (sdkInitialized && !guidanceActive) {
-            recenterMapToCurrentLocation(location)
-        }
+        val resolved = Instant.ofEpochMilli(location.resolvedAtEpochMillis).atZone(ZoneId.systemDefault()).format(TIME_FORMAT)
+        if (!currentLocationOriginal(action)) return
+        locationView.text = "WGS84 · 경도 %.6f · 위도 %.6f\n정확도 %s · %s".format(location.x, location.y,
+            location.horizontalAccuracyMeters?.let { "±%.0f m".format(it) } ?: "미상", resolved)
+        if (!currentLocationOriginal(action)) return
+        statusView.text = if (action.target != null && currentLocationFresh(action))
+            "KAKAO 지도 준비됨 · DEVICE-LOCAL LOCATION 준비됨" else "DEVICE-LOCAL LOCATION 준비됨"
     }
-
-    private fun recenterMapToCurrentLocation(location: CanonicalLocation) {
-        val view = naviView ?: return
-        runCatching {
-            val katec = WGS84ToKATEC(location.x, location.y)
-            view.mapComponent.mapView.animateCamera(
-                KNMapCameraUpdate.targetTo(katec.toFloatPoint()),
-                500L,
-                true,
-            )
-        }.onFailure { error ->
-            Log.w(TAG, "Current-location camera recenter failed", error)
-        }
-    }
-
 
     private fun updateInteractionState() {
-        val navigationReady = sdkInitialized && naviView != null && lastLocation != null
-        val searchReady = navigationReady && !guidanceActive
-        if (::guideButton.isInitialized) guideButton.isEnabled = navigationReady
-        if (::searchButton.isInitialized) searchButton.isEnabled = searchReady
-        if (::waypointButton.isInitialized) waypointButton.isEnabled = searchReady
-        if (::routeOptionButton.isInitialized) routeOptionButton.isEnabled = searchReady
+        val original = currentLocationActionSlot
+        fun same(): Boolean = currentLocationActionSlot === original
+        if (::guideButton.isInitialized && same()) guideButton.isEnabled = false
+        val search = currentLocationControls().search
+        if (!same()) return
+        if (::searchButton.isInitialized) searchButton.isEnabled = search
+        val waypoint = currentLocationControls().waypoint
+        if (!same()) return
+        if (::waypointButton.isInitialized) waypointButton.isEnabled = waypoint
+        val options = currentLocationControls().options
+        if (!same()) return
+        if (::routeOptionButton.isInitialized) routeOptionButton.isEnabled = options
+        if (!same()) return
         if (::voiceButton.isInitialized) voiceButton.isEnabled = !navigationVoiceActive
+        if (!same()) return
         if (::searchInput.isInitialized) searchInput.isEnabled = !guidanceActive
     }
 
@@ -5965,16 +6289,24 @@ class MainActivity : AppCompatActivity(),
         }
 
     private fun cycleRoutePriority() {
-        if (guidanceActive) return
-
+        val action = currentLocationActionSlot ?: return
+        val originalDraft = currentLocationDraftRevision
+        if (!currentLocationControls().options || currentLocationActionSlot !== action ||
+            currentLocationDraftRevision !== originalDraft) return
+        val edited = Any()
+        currentLocationDraftRevision = edited
+        currentLocationSearchRevision = null
+        fun fresh(): Boolean = currentLocationActionSlot === action && currentLocationDraftRevision === edited &&
+            currentLocationControls().options && currentLocationActionSlot === action && currentLocationDraftRevision === edited
         currentRoutePriority = when (currentRoutePriority) {
             KNRoutePriority.KNRoutePriority_Recommand -> KNRoutePriority.KNRoutePriority_Time
             KNRoutePriority.KNRoutePriority_Time -> KNRoutePriority.KNRoutePriority_Distance
             KNRoutePriority.KNRoutePriority_Distance -> KNRoutePriority.KNRoutePriority_Recommand
             else -> KNRoutePriority.KNRoutePriority_Recommand
         }
-
+        if (!fresh()) return
         routeOptionButton.text = "경로옵션 · " + routePriorityLabel(currentRoutePriority)
+        if (!fresh()) return
         statusView.text = "PHASE2 · 경로옵션 변경 · " + routePriorityLabel(currentRoutePriority)
     }
 
@@ -5988,30 +6320,33 @@ class MainActivity : AppCompatActivity(),
         }
 
     private fun toggleWaypointSelection() {
-        if (guidanceActive) return
-
+        val action = currentLocationActionSlot ?: return
+        val originalDraft = currentLocationDraftRevision
+        if (!currentLocationControls().waypoint || currentLocationActionSlot !== action ||
+            currentLocationDraftRevision !== originalDraft) return
+        val edited = Any()
+        currentLocationDraftRevision = edited
+        currentLocationSearchRevision = null
+        fun fresh(): Boolean = currentLocationActionSlot === action && currentLocationDraftRevision === edited &&
+            currentLocationControls().waypoint && currentLocationActionSlot === action && currentLocationDraftRevision === edited
         if (pendingWaypoint != null) {
             pendingWaypoint = null
             selectingWaypoint = false
+            if (!fresh()) return
             waypointButton.text = "경유지 설정 테스트"
+            if (!fresh()) return
             statusView.text = "PHASE2 · 경유지 해제됨"
             return
         }
-
         selectingWaypoint = !selectingWaypoint
-        waypointButton.text = if (selectingWaypoint) {
-            "경유지 선택 중 · 검색 후 후보 선택"
-        } else {
-            "경유지 설정 테스트"
-        }
-        statusView.text = if (selectingWaypoint) {
-            "PHASE2 · 경유지 검색어 입력 후 후보를 선택하세요"
-        } else {
-            "PHASE2 · 경유지 선택 취소"
-        }
+        if (!fresh()) return
+        waypointButton.text = if (selectingWaypoint) "경유지 선택 중 · 검색 후 후보 선택" else "경유지 설정 테스트"
+        if (!fresh()) return
+        statusView.text = if (selectingWaypoint) "PHASE2 · 경유지 검색어 입력 후 후보를 선택하세요" else "PHASE2 · 경유지 선택 취소"
     }
 
     private fun toggleGuidance() {
+        if (!currentLocationControls().guidance) return // Complete start/cancel authority remains unproved.
         if (!guidanceActive) {
             startDeterministicTestGuidance()
             return
@@ -6048,94 +6383,131 @@ class MainActivity : AppCompatActivity(),
         updateInteractionState()
     }
 
-    private fun searchDestinationCandidates() {
-        val current = lastLocation
-        if (!sdkInitialized || current == null || naviView == null) {
-            statusView.text = "목적지 검색 준비 필요"
-            locationView.text = "카카오 지도와 현재 위치를 먼저 준비해 주세요."
-            updateInteractionState()
-            return
-        }
-
-        val restKey = BuildConfig.KAKAO_REST_API_KEY.trim()
-        if (restKey.isEmpty()) {
-            statusView.text = "KAKAO Local REST 키 설정 필요"
-            locationView.text = "개발용 REST API 키를 로컬 Gradle 설정에 추가해 주세요."
-            return
-        }
-
-        val query = searchInput.text.toString().trim()
-        if (query.isEmpty()) {
-            statusView.text = "검색어를 입력해 주세요."
-            return
-        }
-
-        searchButton.isEnabled = false
-        searchResults.removeAllViews()
-        statusView.text = "PHASE2 · 목적지 검색 중"
-
-        Thread {
-            val result = runCatching {
-                KakaoLocalSearchClient.search(
-                    query = query,
-                    originLongitude = current.x,
-                    originLatitude = current.y,
-                    restApiKey = restKey,
-                )
-            }
-            runOnUiThread {
-                result.onSuccess { candidates ->
-                    if (candidates.isEmpty()) {
-                        statusView.text = "검색 결과 없음"
-                        locationView.text = "\"" + query + "\"에 맞는 장소/주소를 찾지 못했습니다."
-                    } else {
-                        statusView.text = "PHASE2 · 목적지 후보 " + candidates.size + "개"
-                        renderSearchCandidates(candidates)
-                    }
-                }.onFailure { error ->
-                    statusView.text = "목적지 검색 실패"
-                    locationView.text = error.message ?: error::class.java.simpleName
-                    Log.w(TAG, "Kakao Local search failed", error)
-                }
-                updateInteractionState()
-            }
-        }.start()
+    private interface CurrentLocationSearchTransport {
+        fun search(query: String, location: CanonicalLocation, key: String): List<PlaceCandidate>
+    }
+    private class NativeCurrentLocationSearchTransport : CurrentLocationSearchTransport {
+        override fun search(query: String, location: CanonicalLocation, key: String): List<PlaceCandidate> =
+            KakaoLocalSearchClient.search(query, location.x, location.y, key)
     }
 
-    private fun renderSearchCandidates(candidates: List<PlaceCandidate>) {
+    private class CurrentLocationSearch(
+        val generation: CurrentLocationMapBootstrap.Action, val revision: Any, val draft: Any,
+        val location: CanonicalLocation, val query: String, val waypoint: Boolean,
+    )
+
+    private fun currentLocationSearchFresh(search: CurrentLocationSearch): Boolean {
+        val action = currentLocationActionSlot ?: return false
+        return action.generation === search.generation && currentLocationSearchRevision === search.revision &&
+            currentLocationDraftRevision === search.draft && action.generation.location === search.location &&
+            currentLocationControls().search && currentLocationActionSlot === action &&
+            currentLocationSearchRevision === search.revision && currentLocationDraftRevision === search.draft
+    }
+
+    private fun searchDestinationCandidates() {
+        if (!currentLocationControls().search) return
+        val action = currentLocationActionSlot ?: return
+        val current = action.generation.location ?: return
+        val query = searchInput.text.toString().trim()
+        if (!currentLocationOriginal(action) || query.isEmpty()) return
+        val revision = Any()
+        val search = CurrentLocationSearch(action.generation, revision, currentLocationDraftRevision,
+            current, query, selectingWaypoint)
+        currentLocationSearchRevision = revision
+        if (!currentLocationSearchFresh(search)) return
+        searchButton.isEnabled = false
+        if (!currentLocationSearchFresh(search)) return
         searchResults.removeAllViews()
-        candidates.take(MAX_SEARCH_RESULTS).forEachIndexed { index, candidate ->
-            val button = Button(this).apply {
-                isAllCaps = false
-                val address = candidate.roadAddress.ifBlank { candidate.address }
-                val distance = candidate.distanceMeters?.let { meters ->
-                    if (meters >= 1000) "%.1f km".format(meters / 1000.0) else meters.toString() + " m"
-                }
-                val category = candidate.categoryName
-                    .takeIf { it.isNotBlank() && it != "주소" }
-                    ?.let { " · " + it.substringAfterLast(" > ") }
-                    .orEmpty()
-                text = (index + 1).toString() + ". " + candidate.name +
-                    (distance?.let { " · " + it } ?: "") +
-                    category +
-                    (if (address.isNotBlank()) "\n" + address else "")
-                setOnClickListener {
-                    searchResults.removeAllViews()
-
-                    if (selectingWaypoint) {
-                        pendingWaypoint = candidate
-                        selectingWaypoint = false
-                        searchInput.setText("")
-                        waypointButton.text = "경유지: " + candidate.name + " · 눌러서 해제"
-                        statusView.text = "PHASE2 · 경유지 저장됨 · 이제 최종 목적지를 검색하세요"
-                        locationView.text = "경유지 · " + candidate.name
-                        return@setOnClickListener
-                    }
-
-                    searchInput.setText(candidate.name)
-                    startGuidanceToCandidate(candidate)
-                }
+        if (!currentLocationSearchFresh(search)) return
+        statusView.text = "PHASE2 · 목적지 검색 중"
+        if (!currentLocationSearchFresh(search)) return
+        val restKey = CurrentLocationProviderConfiguration().restKey()
+        if (!currentLocationSearchFresh(search)) return
+        val original = WeakReference(this)
+        val join = currentLocationBootstrap
+        val transport = NativeCurrentLocationSearchTransport()
+        if (!currentLocationSearchFresh(search)) return
+        // Worker captures process-free immutable request values and a weak original Activity only.
+        val worker = Thread {
+            if (!join.matches(search.generation)) return@Thread
+            if (original.get()?.currentLocationSearchRevision !== search.revision ||
+                original.get()?.currentLocationDraftRevision !== search.draft) return@Thread
+            val result = runCatching {
+                if (!join.matches(search.generation)) return@runCatching emptyList<PlaceCandidate>()
+                transport.search(search.query, search.location, restKey)
             }
+            try {
+                val posted = android.os.Handler(Looper.getMainLooper()).post {
+                    val host = original.get() ?: return@post
+                    try { host.deliverCurrentLocationSearch(search, result) }
+                    catch (failure: Throwable) {
+                        if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                        host.denyCurrentLocationGeneration(search.generation)
+                    }
+                }
+                if (!posted) original.get()?.denyCurrentLocationGeneration(search.generation)
+            } catch (failure: Throwable) {
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                original.get()?.denyCurrentLocationGeneration(search.generation)
+            }
+        }
+        try { worker.start() }
+        catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            denyCurrentLocationGeneration(search.generation)
+        }
+    }
+
+    private fun deliverCurrentLocationSearch(search: CurrentLocationSearch, result: Result<List<PlaceCandidate>>) {
+        if (!currentLocationSearchFresh(search)) return
+        result.onSuccess { candidates ->
+            if (!currentLocationSearchFresh(search)) return@onSuccess
+            statusView.text = if (candidates.isEmpty()) "검색 결과 없음" else "PHASE2 · 목적지 후보 ${candidates.size}개"
+            if (!currentLocationSearchFresh(search)) return@onSuccess
+            renderSearchCandidates(candidates, search)
+        }.onFailure { error ->
+            if (!currentLocationSearchFresh(search)) return@onFailure
+            statusView.text = "목적지 검색 실패"
+            if (!currentLocationSearchFresh(search)) return@onFailure
+            locationView.text = error.message ?: error::class.java.simpleName
+        }
+        if (currentLocationSearchFresh(search)) updateInteractionState()
+    }
+
+    private fun renderSearchCandidates(candidates: List<PlaceCandidate>, search: CurrentLocationSearch) {
+        if (!currentLocationSearchFresh(search)) return
+        searchResults.removeAllViews()
+        for ((index, candidate) in candidates.take(MAX_SEARCH_RESULTS).withIndex()) {
+            if (!currentLocationSearchFresh(search)) return
+            val button = Button(this)
+            if (!currentLocationSearchFresh(search)) return
+            button.isAllCaps = false
+            if (!currentLocationSearchFresh(search)) return
+            button.text = "${index + 1}. ${candidate.name}\n${candidate.roadAddress.ifBlank { candidate.address }}"
+            if (!currentLocationSearchFresh(search)) return
+            button.setOnClickListener {
+                if (!currentLocationSearchFresh(search)) return@setOnClickListener
+                searchResults.removeAllViews()
+                if (!currentLocationSearchFresh(search)) return@setOnClickListener
+                if (search.waypoint && currentLocationControls().waypoint) {
+                    pendingWaypoint = candidate
+                    selectingWaypoint = false
+                    searchInput.setText("")
+                    if (!currentLocationSearchFresh(search)) return@setOnClickListener
+                    waypointButton.text = "경유지: ${candidate.name} · 눌러서 해제"
+                    if (!currentLocationSearchFresh(search)) return@setOnClickListener
+                    statusView.text = "PHASE2 · 경유지 저장됨 · 이제 최종 목적지를 검색하세요"
+                } else {
+                    searchInput.setText(candidate.name)
+                    if (!currentLocationSearchFresh(search)) return@setOnClickListener
+                    // Candidate selection does not grant the missing canonical start authority.
+                    statusView.text = "목적지 선택됨 · 길안내 준비 필요"
+                }
+                if (!currentLocationSearchFresh(search)) return@setOnClickListener
+                currentLocationDraftRevision = Any()
+                currentLocationSearchRevision = null
+            }
+            if (!currentLocationSearchFresh(search)) return
             searchResults.addView(button)
         }
     }
@@ -7116,32 +7488,25 @@ class MainActivity : AppCompatActivity(),
         private fun interactions(cp: LegacyGuidanceHostIngress.Checkpoint) {
             gate(cp)
             if (original::guideButton.isInitialized) {
-                gate(cp)
-                original.guideButton.isEnabled =
-                    original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null
+                gate(cp); original.guideButton.isEnabled = false; gate(cp)
             }
             if (original::searchButton.isInitialized) {
-                gate(cp)
-                val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null
-                original.searchButton.isEnabled = ready && !original.guidanceActive
+                gate(cp); val ready = original.currentLocationControls().search; gate(cp)
+                original.searchButton.isEnabled = ready; gate(cp)
             }
             if (original::waypointButton.isInitialized) {
-                gate(cp)
-                val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null
-                original.waypointButton.isEnabled = ready && !original.guidanceActive
+                gate(cp); val ready = original.currentLocationControls().waypoint; gate(cp)
+                original.waypointButton.isEnabled = ready; gate(cp)
             }
             if (original::routeOptionButton.isInitialized) {
-                gate(cp)
-                val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null
-                original.routeOptionButton.isEnabled = ready && !original.guidanceActive
+                gate(cp); val ready = original.currentLocationControls().options; gate(cp)
+                original.routeOptionButton.isEnabled = ready; gate(cp)
             }
             if (original::voiceButton.isInitialized) {
-                gate(cp)
-                original.voiceButton.isEnabled = !original.navigationVoiceActive
+                gate(cp); original.voiceButton.isEnabled = !original.navigationVoiceActive; gate(cp)
             }
             if (original::searchInput.isInitialized) {
-                gate(cp)
-                original.searchInput.isEnabled = !original.guidanceActive
+                gate(cp); original.searchInput.isEnabled = !original.guidanceActive; gate(cp)
             }
             gate(cp)
         }

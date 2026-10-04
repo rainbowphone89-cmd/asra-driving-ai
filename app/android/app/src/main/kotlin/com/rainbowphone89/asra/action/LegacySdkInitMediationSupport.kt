@@ -45,20 +45,23 @@ internal class LegacySdkInitMediationSupport(
 
         fun inspect(): AdmissionPhase = synchronized(monitor) { phase }
 
-        fun closeNoEntry(): CloseResult = synchronized(monitor) {
-            if (phase != AdmissionPhase.PRE_ENTRY) return@synchronized CloseResult.REFUSED
-            // Terminal fallback first: even an unexpected escape cannot authorize a second call.
-            phase = AdmissionPhase.HOLDER_REFUSED
-            if (!holder.completeFailure(request)) return@synchronized CloseResult.HOLDER_REFUSED
-            phase = AdmissionPhase.CLOSED_NO_ENTRY
-            CloseResult.CLOSED
+        fun closeNoEntry(): CloseResult {
+            val result = synchronized(monitor) {
+                if (phase != AdmissionPhase.PRE_ENTRY) return@synchronized CloseResult.REFUSED
+                phase = AdmissionPhase.HOLDER_REFUSED
+                if (!holder.completeFailure(request)) return@synchronized CloseResult.HOLDER_REFUSED
+                phase = AdmissionPhase.CLOSED_NO_ENTRY
+                CloseResult.CLOSED
+            }
+            if (result == CloseResult.CLOSED) holder.notifyClosedNoEntry(request)
+            return result
         }
 
         fun openInvocation(): OpenResult = synchronized(monitor) {
             if (phase != AdmissionPhase.PRE_ENTRY) return@synchronized OpenResult.Refused
             val settlement = LegacySdkInitInvocationSettlement(holder, request)
-            val port = CompletionPort(settlement)
-            val invocation = Invocation(settlement, port)
+            val port = CompletionPort(settlement, holder, request)
+            val invocation = Invocation(settlement, port, holder, request)
             val opened = OpenResult.Opened(invocation)
             // Publish only after every fixed local object exists; no user code runs here.
             phase = AdmissionPhase.INVOCATION_OPENED
@@ -70,12 +73,14 @@ internal class LegacySdkInitMediationSupport(
     class Invocation internal constructor(
         private val settlement: LegacySdkInitInvocationSettlement,
         val completionPort: CompletionPort,
+        private val holder: LegacySdkLineageHolder,
+        private val request: LegacySdkLineageHolder.InitRequest,
     ) {
         fun recordReturned(): LegacySdkInitInvocationSettlement.EventResult =
-            settlement.recordReturned()
+            settlement.recordReturned().also { holder.notifySettled(request, it) }
 
         fun recordThrown(): LegacySdkInitInvocationSettlement.EventResult =
-            settlement.recordThrown()
+            settlement.recordThrown().also { holder.notifySettled(request, it) }
 
         fun inspect(): LegacySdkInitInvocationSettlement.Diagnostic = settlement.inspect()
     }
@@ -83,11 +88,13 @@ internal class LegacySdkInitMediationSupport(
     /** Callback-facing process-only port. It never holds an Invocation or a host. */
     class CompletionPort internal constructor(
         private val settlement: LegacySdkInitInvocationSettlement,
+        private val holder: LegacySdkLineageHolder,
+        private val request: LegacySdkLineageHolder.InitRequest,
     ) {
         fun success(): LegacySdkInitInvocationSettlement.EventResult =
-            settlement.recordCompletion(LegacySdkInitInvocationSettlement.CompletionKind.SUCCESS)
+            settlement.recordCompletion(LegacySdkInitInvocationSettlement.CompletionKind.SUCCESS).also { holder.notifySettled(request, it) }
 
         fun failure(): LegacySdkInitInvocationSettlement.EventResult =
-            settlement.recordCompletion(LegacySdkInitInvocationSettlement.CompletionKind.FAILURE)
+            settlement.recordCompletion(LegacySdkInitInvocationSettlement.CompletionKind.FAILURE).also { holder.notifySettled(request, it) }
     }
 }

@@ -65,6 +65,7 @@ class AtomicOriginalAGroup3LiveCutoverIntegrationTest {
                 "        val port = try {\n" +
                 "            createDormantNativeGenuineLifecyclePort(GenuineLifecycleEvent.$kind)"
             assertTrue(event, b.contains(prefix))
+            assertTrue(event, b.indexOf("loseCurrentLocationAction(") < b.indexOf("val bundle ="))
             for (literal in listOf("val bundle = originalAViewOwnerBundleSlot", "loseDormantGroup3GenuineEntry(bundle)",
                 "val wrapper = originalANoVendorEntryBootstrapLeaseSlot", "existingOriginalABootstrapScope(bundle, wrapper)",
                 "createDormantNativeGenuineLifecyclePort(GenuineLifecycleEvent.$kind)",
@@ -115,13 +116,16 @@ class AtomicOriginalAGroup3LiveCutoverIntegrationTest {
         assertFalse(destroy.contains("finally"))
     }
 
-    @Test fun canonicalGraphHasOneIncomingEntryAndOneInternalInstallerWithNoOtherMainAliases() { // T11–13,T21,T23,T24
+    @Test fun canonicalGraphHasExactlyTwoClosedAuthoritiesAndNoOtherMainAliases() { // T11–13,T21,T23,T24
         val s = source(); val resume = body(s, "override fun onResume()")
         assertEquals(2, count(s, entry)); assertEquals(2, count(s, entry + "("))
         assertEquals(1, count(s.replace(resume, ""), entry))
         val inside = body(s, "private fun $entry(")
-        assertEquals(2, count(s, installer)); assertEquals(1, count(inside, installer + "("))
-        assertEquals(1, count(s.replace(inside, ""), installer)); assertFalse(resume.contains(installer))
+        assertEquals(3, count(s, installer)); assertEquals(1, count(inside, installer + "("))
+        val action = body(s, "private fun finishCurrentLocationMapBootstrap(")
+        assertEquals(1, count(action, installer + "("))
+        assertFalse(action.contains(entry)); assertFalse(action.contains("forwardDormantOriginalAGenuineLifecycle("))
+        assertEquals(1, count(s.replace(inside, "").replace(action, ""), installer)); assertFalse(resume.contains(installer))
         for (root in listOf("onCreate", "onStart", "onPause", "onStop", "onDestroy", "ensurePermissionAndLocate",
             "onRequestPermissionsResult", "initializeDormantOriginalACanonicalSdk")) {
             val prefix = if (root.startsWith("on")) "override fun " else "private fun "
@@ -147,26 +151,22 @@ class AtomicOriginalAGroup3LiveCutoverIntegrationTest {
         assertEquals(1, count(s, "KNNaviView(")); assertEquals(1, count(s, "KNSDK.initializeWithAppKey("))
     }
 
-    @Test fun c0KeepsAllSeventeenSitesAndFalseFeatureGatesWithoutResultAuthority() { // T19–22
+    @Test fun authorizedConsumerMigrationKeepsUnprovedGuidanceAndUnrelatedConsumersDenied() {
         val s = source(); val sites = s.lineSequence().filter { it.contains("sdkInitialized") }.map { it.trim() }.toList()
         val expected = listOf("private var sdkInitialized = false", "val guidance = if (sdkInitialized) KNSDK.sharedGuidance() else null",
-            "if (!sdkInitialized) {", "if (sdkInitialized && !guidanceActive) {", "statusView.text = if (sdkInitialized) {",
-            "statusView.text = if (sdkInitialized) {", "if (sdkInitialized && !guidanceActive) {",
-            "val navigationReady = sdkInitialized && naviView != null && lastLocation != null",
-            "if (!sdkInitialized || current == null || naviView == null) {", "if (!sdkInitialized || current == null || naviView == null) {",
+            "if (!sdkInitialized) {", "if (!sdkInitialized || current == null || naviView == null) {",
+            "if (!sdkInitialized || current == null || naviView == null) {",
             "if (!sdkInitialized || current == null || naviView == null || query.isBlank()) {",
-            "if (!sdkInitialized || current == null || naviView == null) {", "if (!sdkInitialized || current == null || view == null) {",
-            "original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null",
-            "val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null",
-            "val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null",
-            "val ready = original.sdkInitialized && original.naviView === pair.view.get() && original.lastLocation != null")
-        assertEquals(expected, sites); assertEquals(17, sites.size)
+            "if (!sdkInitialized || current == null || view == null) {")
+        assertEquals(expected, sites); assertEquals(7, sites.size)
         assertFalse(Regex("sdkInitialized\\s*=\\s*true").containsMatchIn(s))
         val resume = body(s, "override fun onResume()")
         for (forbidden in listOf("sdkInitialized", "queryDormant", "receipt", "statusView", "READY", "mapReady", "sdkReady"))
             assertFalse(resume.contains(forbidden))
-        assertEquals(2, count(s, "recenterMapToCurrentLocation(")) // declaration + direct showLocation call; locate uses method reference
-        assertTrue(body(s, "private fun ensurePermissionAndLocate()").contains("if (sdkInitialized && !guidanceActive)"))
+        val policy = body(s, "private fun updateInteractionState()")
+        assertTrue(policy.contains("guideButton.isEnabled = false"))
+        for (control in listOf("search", "waypoint", "options")) assertTrue(policy.contains("currentLocationControls().$control"))
+        assertTrue(body(s, "private fun ensurePermissionAndLocate()").contains("prepareCurrentLocationAction(permission)"))
         assertTrue(body(s, "private fun startGuidanceWithGoalPoi(").contains("if (!sdkInitialized || current == null || view == null)"))
     }
 
@@ -178,7 +178,7 @@ class AtomicOriginalAGroup3LiveCutoverIntegrationTest {
                 assertFalse(event + n, b.contains(n))
         }
         assertEquals(2, count(s, "selectDormantGroup3Resume(")); assertEquals(6, count(s, "forwardDormantOriginalAGenuineLifecycle("))
-        assertEquals(4, count(s, "initializeDormantOriginalACanonicalSdk("))
+        assertEquals(3, count(s, "initializeDormantOriginalACanonicalSdk("))
         for (n in listOf("handleWillEnterForeground", "handleDidBecomeActive", "handleWillResignActive", "handleDidEnterBackground"))
             assertEquals(1, count(s, "KNSDK.$n("))
     }

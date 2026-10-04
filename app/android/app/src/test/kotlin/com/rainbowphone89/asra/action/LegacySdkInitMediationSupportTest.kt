@@ -457,7 +457,7 @@ class LegacySdkInitMediationSupportTest {
         assertEquals(Support.CloseResult.CLOSED, newer.admission.closeNoEntry())
     }
 
-    @Test fun lateEventsRemainSettlementDiagnosticsOnly() {
+    @Test fun lateEventsRetainSettlementDiagnosticsAndRevokePresentation() {
         val (holder, admission) = admitted()
         val invocation = opened(admission)
         assertEquals(Settlement.Phase.COMMITTED_SUCCESS,
@@ -470,6 +470,8 @@ class LegacySdkInitMediationSupportTest {
         assertEquals(Settlement.Disposition.CONTRADICTION, invocation.recordThrown().disposition)
         assertEquals(Settlement.Disposition.DUPLICATE, invocation.recordReturned().disposition)
         assertSame(lineage, holder.currentLineage())
+        assertFalse(holder.matchesCurrent(lineage)) // Historical settlement is retained; presentation is revoked.
+        assertSame(Support.EnsureResult.Blocked, Support(holder).ensure())
     }
 
     @Test fun successEnsureBothOrdersAndActualRaceNeverAdmit() {
@@ -547,8 +549,8 @@ class LegacySdkInitMediationSupportTest {
         assertTrue(admissionFields.contains(Holder::class.java))
         assertTrue(admissionFields.contains(Holder.InitRequest::class.java))
         assertTrue(admissionFields.contains(Support.AdmissionPhase::class.java))
-        assertEquals(2, fields(Support.Invocation::class.java).size)
-        assertEquals(listOf(Settlement::class.java), fields(Support.CompletionPort::class.java))
+        assertEquals(listOf(Settlement::class.java, Support.CompletionPort::class.java, Holder::class.java, Holder.InitRequest::class.java), fields(Support.Invocation::class.java))
+        assertEquals(listOf(Settlement::class.java, Holder::class.java, Holder.InitRequest::class.java), fields(Support.CompletionPort::class.java))
         for (type in listOf(Support::class.java, Support.Admission::class.java,
             Support.Invocation::class.java, Support.CompletionPort::class.java)) {
             assertTrue(type.declaredMethods.none { method ->
