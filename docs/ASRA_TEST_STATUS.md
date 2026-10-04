@@ -1,5 +1,33 @@
 # ASRA TEST STATUS
 
+## D326-R2-R2-R2 — INCONCLUSIVE_CUSTODY / qualified pre-action P1 preserved — 2026-10-04
+
+**One-gate original P1 custody succeeded; user confirmed Current Location AFTER final RESULT and before P2. Full zero-action conjunction failed. Physical Group3 PASS NO; P2/P2R1/P3 all0.**
+
+- Starting main f5b1f89d048effd60df2beb82576637d2095d877; sole parent60a00813ba829f563c351c8fa5c4095086d2208b/tree b1729ba08ee6bb6e1b70a4a34e19184190ecb78b/message and ahead1/behind0/commit1/docs4/+404/-0 gate matched.
+- Mandatory newest handoff/R1/previous R2/C3/C2/D324/D325/ADB closure read in order; closed implementation audits/stopped-state research not restarted.
+- One separately authorized replacement sample; recording ready/home screen user confirmed; one in-memory PowerShell helper supplied/executed; no rerun.
+- Fresh PRE-G0: device1/state=device/exact hash/non-emulator; user0/version0.5.21/code50/installed+stopped BEFORE/AFTER=true; strict PID exit1/stdout-empty/stderr-empty/count0/NONE; guarded Activity0/resumed0/user recheck0.
+- READY_FOR_G0 printed; normal icon exactly once and no touch/Home/Back/shade through helper completion explicitly confirmed.
+- G0 process observed; process1/unique original MainActivity1; initial/final process-generation c3b80e0da7de439a23eb74e397d5c6b3521b7b340947942a635be28ff357f1ea equal.
+- Initial/final Activity SHA256 3a581f4fbc0ecf1c8eabd155afc4774f831b5081794a3df1157ff1d4776680cd equal; final user0/resumed YES; machine5.010s; SAME/LOCKED/WINDOW YES; RESULT=P1_ORIGINAL_CUSTODY_READY.
+- Actual helper commands45/watch21/Activity acquisition1/intermediate monitoring0; frozen20/30/2/5/10s limits passed, no numeric command/acquisition-total duration overclaim.
+- User P1 visuals: first5s map ABSENT; no later map before helper end; crash/ANR/permission dialog NO; four C0 DISABLED; new map/navigation-ready claim NO. Strict P1 bounded negative qualification YES through helper completion.
+- User then confirmed Current Location AFTER final RESULT; known prohibited actions>=1/exact total unknown. Post-button no-map separate/unqualified; post-action process/Activity custody NOT MEASURED.
+- Terminal INCONCLUSIVE_CUSTODY; valid pre-action P1 preserved, full Group3 PASS NO; no restart/recreation/SDK/attachment/source-defect inference.
+- P2=0/P2R1=0/P3=0/full P4 NOT COMPLETED; first positive NONE; attach-seeking pairs0/retained pairs0; no automatic replacement sample.
+- Terminal Android system Force stop SUCCESS and recording ended, user reported; no post-stop ADB readback or independent video review.
+- Device SHA256 only8f1553cd479fa55c0a8be6b776dee77ea88e70942f558671c7886dda46c21eb6; historical LGE LM-G900N/Android12/SDK31 preserved, not remeasured.
+- Sanitized transcript received/read; replacement video/screenshot not received. Raw serial/PID/proc starttime/Activity identity/task IDs/full dumps/coordinates recorded NO.
+- Historical D326-R2-R2 remains INCONCLUSIVE_CUSTODY/P1 PASS NO/missing anchors/pre-anchor press; R1 remains design A bounded historically. New hashes never backfill old evidence.
+- D325 exact APK PASS preserved; install/update/transfer/build0; installed bytes/signer not independently reverified; historical official-driver provenance unresolved.
+- Source/test/tracked script/config/workflow/Gradle/Manifest/unit/compile/assemble/CI trigger/vendor contact0; docs4 [skip ci] additive only.
+- D324/C3/ADB closure/D322 CLOSED after D323/D321 C0 preserved; sdkInitialized17/true0/query product0/Group2 fail-closed/D296 caller0.
+- Fuel OFF/planning_dispatch=false/cadence UNKNOWN/synthetic UNAPPROVED/active reinit NOT AUTHORIZED/G6-ACTIVE OPEN/G6-EXEC OPEN/real-call NO/production activation NO.
+- Evidence: [D326-R2-R2-R2 physical execution](PHASE_5_G6_D326_R2_R2_R2_ONE_GATE_P1_ORIGINAL_CUSTODY_LIVE_GROUP3_PHYSICAL_ANDROID_EXECUTION_EVIDENCE.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R2-R2-R1 — GPT-6.1 Sol / High — POST-D326-R2-R2-R2 QUALIFIED P1 / POST-HELPER CURRENT-LOCATION ACTION CONTAMINATION / P1-TO-P2 NO-TOUCH HOLD / EXACT NEXT PHYSICAL AUTHORIZATION PLACEMENT — DESIGN / EVIDENCE AUDIT ONLY.
+- Next NOT STARTED: post-RESULT no-touch hold/next physical authorization placement only; validated anchors and closed audits not reopened; no device/helper/app/APK/source action or automatic retry. STOP.
+
 ## D326-R2-R2-R1 — A / ONE-GATE P1 ORIGINAL-CUSTODY CONTRACT READY bounded — 2026-10-04
 
 **Exactly one design verdict A. One in-memory future helper starts before G0, retains strict PRE-G0, acquires earliest safe process/Activity anchors automatically, and rechecks them at >=5s before any Work visual-report round-trip. Helper not implemented/executed here; physical Group3 PASS NO.**
