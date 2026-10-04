@@ -1,5 +1,33 @@
 # ASRA TEST STATUS
 
+## D326-R2-R2-R1 — A / ONE-GATE P1 ORIGINAL-CUSTODY CONTRACT READY bounded — 2026-10-04
+
+**Exactly one design verdict A. One in-memory future helper starts before G0, retains strict PRE-G0, acquires earliest safe process/Activity anchors automatically, and rechecks them at >=5s before any Work visual-report round-trip. Helper not implemented/executed here; physical Group3 PASS NO.**
+
+- Starting main60a00813ba829f563c351c8fa5c4095086d2208b; parent c1373b5ec82f8916852a47c4ee0905a8c292412c/tree c3154d96c3ad1bfe123d1b0ca893a7112b2e3c4a/message matched; compare ahead1/behind0/commit1/docs4/+243/-0 exact.
+- Mandatory newest handoff/R2/C3/C2/D324/D325/ADB closure read in order; closed implementation audits and Android stopped-state research not repeated.
+- D326-R2-R2 INCONCLUSIVE_CUSTODY preserved: fresh PRE-G0 PASS, first5s no-map/no crash-ANR-dialog/four C0 disabled user reports; process/Activity anchors missing; Current Location pressed after5s/before anchors, actions>=1; previous strict P1 PASS NO.
+- Historical P2/P2R1/P3/pairs0 and system Force stop SUCCESS/recording ended user reports preserved; no restart/recreation/SDK/attachment-failure inference.
+- Future PRE-G0 exact C3 PID exit1/stdout-empty/stderr-empty and structural Activity guards plus C2 bounded package section retained; expected device/user0/version0.5.21/code50/stopped BEFORE+AFTER.
+- READY_FOR_G0 only after complete qualification; normal launcher icon once, then no phone touch or PC input/helper restart; no Work round-trip until final helper output.
+- Frozen bounds: PRE-G020s; per-command2s clipped to phase; watch30s/max120 attempts; poll delay<=250ms; original Activity/generation deadline2s after first process/max8 acquisition attempts; final recheck starts>=5s, post-appearance total<=10s.
+- PID+boot-relative /proc field22 starttime+package/device/user SHA256; parenthesized name parsed before numeric suffix; suffix index19; strict UInt64; pidof/stat bracketing; raw PID/starttime/preimage not emitted/stored.
+- Actual LG /proc access/format/latency untested; unreadable/unsafe generation -> PROCESS_GENERATION_UNRESOLVED, no PID-only/root/permission workaround.
+- Earliest unique user0 ASRA MainActivity anchored automatically; repeated same identity/user/component deduplicated; two distinct identities -> stop; mutable task/flags/line excluded from hash; unknown/incomplete format fail-closed.
+- Final process-Activity-process bracket requires initial/final same generation, same unique original Activity, user0 and consistent resumed foreground; observed prior loss/change cannot be erased by later equality.
+- P1_ANCHORS_LOCKED=YES/P1_WINDOW_COMPLETE=YES/P1_ORIGINAL_CUSTODY_READY only after every final guard passes; symbolic design output is not actual evidence or P2 permission.
+- User visual first5s after physical icon tap remains separate from machine>=5s process-relative custody recheck; no wait extension to manufacture map success.
+- Upfront Korean no-touch wording explicitly forbids Current Location; map/control observation only. P2 held until both original custody and visual/no-touch qualification pass.
+- Future G01/P2 mandatory1/conditional P2R1 max1/P3 retained1 after positive/max3 pairs unchanged; no retry after failed anchors/contamination and no Current Location workaround.
+- Terminal system UI cleanup follows terminal classification only; future fresh PRE-G0 remains mandatory; no old missing anchors reused.
+- Primary static basis: Linux stat documentation/v5.10 renderer and AOSP Android12 ActivityRecord exact-tag readback; source/runtime identity and sampling limits recorded, no device availability overclaim.
+- R1 ADB device commands/helper execution/app launch/force-stop/APK actions/P1-P4/Home-return/source/test/script/config/workflow/Gradle/Manifest/build/CI trigger/vendor contact0; docs4 [skip ci] additive only.
+- D325 APK PASS/ADB closure CLOSED bounded/C3 prerequisite CLOSED bounded/D324 authoritative/D322 CLOSED after D323/D321 C0 preserved; sdkInitialized17/true0/query product0/Group2 fail-closed/D296 caller0.
+- Fuel OFF/planning_dispatch=false/cadence UNKNOWN/synthetic UNAPPROVED/active reinit NOT AUTHORIZED/G6-ACTIVE OPEN/G6-EXEC OPEN/real-call NO/production activation NO.
+- Evidence: [D326-R2-R2-R1 one-gate design](PHASE_5_G6_D326_R2_R2_R1_P1_ORIGINAL_PROCESS_ACTIVITY_ONE_GATE_USER_EXECUTION_CONTRACT_RECONCILIATION.md).
+- **Exactly one NEXT EXACT TASK:** D326-R2-R2-R2 — GPT-6.1 Sol / High — REPEAT LIVE GROUP3 PHYSICAL ANDROID EXECUTION FROM FRESH VERIFIED STOPPED-PACKAGE COLD BOUNDARY / ONE-GATE AUTOMATED P1 ORIGINAL PROCESS-ACTIVITY ANCHOR CAPTURE / STRICT NO-TOUCH P1 / P2 FUTURE-GENUINE-RESUME FIRST ATTACH / P3 RETAINED MAP HEALTH / C0 FAIL-CLOSED — PHYSICAL EVIDENCE EXECUTION ONLY.
+- Next NOT STARTED: separately authorized one clean replacement sample using installed D325 APK without reinstall/update and this frozen one-gate contract; no repeat-until-pass or consumer migration here. STOP.
+
 ## D326-R2-R2 — INCONCLUSIVE_CUSTODY — 2026-10-04
 
 **Terminal classification: INCONCLUSIVE_CUSTODY. Initial five-second map absence reported, but Current Location was pressed after that window and before original process/Activity anchors were collected. Physical Group3 PASS remains NO; no P2/P2R1/P3 execution or retry.**
