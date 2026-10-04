@@ -27,6 +27,47 @@ internal class LegacySdkLineageHolder {
     }
 
     /**
+     * One process-only execution obligation, bound to an exact holder and lineage.
+     * Creation grants nothing. execute() consumes it once under the canonical holder lock;
+     * READY -> COMMITTED is dispatch admission, ordered with every lineage invalidation.
+     * That decision is irrevocable: this same invocation executes the operation outside the
+     * lock, even if revocation follows admission. No transferable approved permit escapes,
+     * no operation is stored, and throwing/completing cannot make the obligation reusable.
+     * Result delivery needs its own currentness checks.
+     */
+    class Dispatch private constructor(
+        private val owner: LegacySdkLineageHolder,
+        private val lineage: Lineage,
+    ) {
+        private enum class Phase { READY, COMMITTED, DENIED }
+        private var phase = Phase.READY // Accessed only under owner.lock.
+
+        fun <T : Any> execute(operation: () -> T): T? {
+            val committed = synchronized(owner.lock) {
+                if (phase != Phase.READY) false
+                else if (!lineage.belongsTo(owner) || owner.current !== lineage ||
+                    owner.outstanding != null || owner.revoked) {
+                    phase = Phase.DENIED
+                    false
+                } else {
+                    phase = Phase.COMMITTED // The sole dispatch-admission linearization point.
+                    true
+                }
+            }
+            if (!committed) return null
+            return operation() // External effects and callbacks NEVER run under owner.lock.
+        }
+
+        companion object {
+            internal fun issue(holder: LegacySdkLineageHolder, lineage: Lineage): Dispatch =
+                Dispatch(holder, lineage)
+        }
+    }
+
+    /** A fresh unadmitted obligation; canonical state is checked only by its execute decision. */
+    fun prepareDispatch(lineage: Lineage): Dispatch = Dispatch.issue(this, lineage)
+
+    /**
      * One ordinary decision. These wrappers carry exact tokens but grant no authority by
      * themselves; a current snapshot must still be checked at the point of use.
      */

@@ -6401,7 +6401,9 @@ class MainActivity : AppCompatActivity(),
         val generation: CurrentLocationMapBootstrap.Action, val revision: Any, val draft: Any,
         val location: CanonicalLocation, val query: String, val waypoint: Boolean,
         val holder: LegacySdkLineageHolder, val lineage: LegacySdkLineageHolder.Lineage,
-    )
+    ) {
+        val dispatch = holder.prepareDispatch(lineage)
+    }
 
     private fun currentLocationSearchFresh(search: CurrentLocationSearch): Boolean {
         val action = currentLocationActionSlot ?: return false
@@ -6445,7 +6447,12 @@ class MainActivity : AppCompatActivity(),
                     original.get()?.currentLocationSearchRevision !== search.revision ||
                     original.get()?.currentLocationDraftRevision !== search.draft ||
                     !search.holder.matchesCurrent(search.lineage)) return@Thread
-                transport.search(search.query, search.location, restKey)
+                // The snapshot above is only an early refusal. The one-shot execution
+                // obligation commits under the same lock as canonical revocation, then
+                // executes the provider outside that lock; it never returns an approval.
+                search.dispatch.execute {
+                    transport.search(search.query, search.location, restKey)
+                } ?: return@Thread
             }
             try {
                 val posted = android.os.Handler(Looper.getMainLooper()).post {

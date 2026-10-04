@@ -163,7 +163,7 @@ class LegacySdkLineageHolderTest {
     }
 
     @Test fun tokenConstructionAndAuthorityHaveNoScalarPath() {
-        for (type in arrayOf(Holder.InitRequest::class.java, Holder.Lineage::class.java)) {
+        for (type in arrayOf(Holder.InitRequest::class.java, Holder.Lineage::class.java, Holder.Dispatch::class.java)) {
             assertTrue(type.declaredConstructors.filterNot { it.isSynthetic }.all { java.lang.reflect.Modifier.isPrivate(it.modifiers) })
             assertFalse(type.declaredFields.any {
                 it.type == java.lang.Long.TYPE || it.type == String::class.java ||
@@ -180,7 +180,7 @@ class LegacySdkLineageHolderTest {
             "LegacyGuidanceDelegateEpoch", "LegacyHostGeneration", "ActiveGuidanceObservation",
             "MainActivity", "KNApplication")
         val types = arrayOf(Holder::class.java, Holder.InitRequest::class.java,
-            Holder.Lineage::class.java, Holder.Diagnostic::class.java)
+            Holder.Lineage::class.java, Holder.Diagnostic::class.java, Holder.Dispatch::class.java)
         for (type in types) {
             for (field in type.declaredFields) {
                 val name = field.type.name
@@ -220,6 +220,85 @@ class LegacySdkLineageHolderTest {
         assertEquals(Holder.RequestPhase.PENDING, holder.inspect().requestPhase)
         assertNull(holder.currentLineage())
         assertNotNull(holder.completeSuccess(winners.single()))
+    }
+
+    @Test fun dispatchCurrentExactLineageRunsOnceWithoutChangingInitState() {
+        val holder=Holder();val lineage=holder.completeSuccess(holder.admitInit()!!)!!
+        val dispatch=holder.prepareDispatch(lineage);var calls=0
+        val before=holder.inspect()
+        assertEquals("done",dispatch.execute { calls++;"done" })
+        assertNull(dispatch.execute { calls++;"again" })
+        assertEquals(1,calls);assertEquals(before,holder.inspect())
+        assertSame(lineage,holder.currentLineage());assertTrue(holder.matchesCurrent(lineage))
+    }
+
+    @Test fun dispatchForeignLineageAndInvalidatedLineageCannotExecuteOrRevive() {
+        val a=Holder();val b=Holder()
+        val lineage=a.completeSuccess(a.admitInit()!!)!!
+        val foreign=b.prepareDispatch(lineage)
+        assertNull(foreign.execute { error("foreign lineage") })
+        val held=a.prepareDispatch(lineage)
+        val pending=a.admitInit()!!
+        assertNull(held.execute { error("invalidated lineage") })
+        val fresh=a.completeSuccess(pending)!!
+        assertNull(held.execute { error("denied token revival") })
+        assertNull(a.prepareDispatch(lineage).execute { error("old lineage") })
+        assertEquals("fresh",a.prepareDispatch(fresh).execute { "fresh" })
+        assertSame(fresh,a.currentLineage())
+    }
+
+    @Test fun dispatchRevokedLineageDeniesBeforeAndAllowsOnlyAlreadyCommittedExecution() {
+        val holder=Holder();val request=holder.admitInit()!!
+        val lineage=holder.completeSuccess(request)!!
+        val denied=holder.prepareDispatch(lineage);val started=holder.prepareDispatch(lineage)
+        val event=LegacySdkInitInvocationSettlement.EventResult(
+            LegacySdkInitInvocationSettlement.Phase.COMMITTED_SUCCESS,
+            LegacySdkInitInvocationSettlement.Disposition.CONTRADICTION,true,lineage)
+        var calls=0
+        assertEquals("started",started.execute {
+            holder.notifySettled(request,event)
+            assertFalse(holder.matchesCurrent(lineage))
+            assertNull(denied.execute { error("revocation won") })
+            assertNull(started.execute { error("duplicate committed execution") })
+            assertNull(holder.prepareDispatch(lineage).execute { error("future dispatch") })
+            calls++;"started"
+        })
+        assertEquals(1,calls);assertSame(Holder.EnsureResult.Blocked,holder.ensureLineageOrAdmit())
+    }
+
+    @Test fun dispatchOperationDoesNotHoldCanonicalLockAndThrowNeverRetries() {
+        val holder=Holder();val lineage=holder.completeSuccess(holder.admitInit()!!)!!
+        val dispatch=holder.prepareDispatch(lineage)
+        val lock=Holder::class.java.getDeclaredField("lock").apply { isAccessible=true }.get(holder)
+        val failure=IllegalStateException("provider")
+        try {
+            dispatch.execute {
+                assertFalse(Thread.holdsLock(lock))
+                val observed=CountDownLatch(1)
+                val worker=thread { holder.inspect();observed.countDown() }
+                try { assertTrue(observed.await(5,TimeUnit.SECONDS)) } finally { worker.join(5000) }
+                assertFalse(worker.isAlive)
+                throw failure
+            }
+            fail("expected provider failure")
+        } catch (problem: IllegalStateException) { assertSame(failure,problem) }
+        assertNull(dispatch.execute { error("retry") })
+    }
+
+    @Test fun dispatchConcurrentExecutionsHaveExactlyOneCommittedOperation() {
+        val holder=Holder();val lineage=holder.completeSuccess(holder.admitInit()!!)!!
+        val dispatch=holder.prepareDispatch(lineage);val calls=java.util.concurrent.atomic.AtomicInteger()
+        val (a,b)=race({ dispatch.execute { calls.incrementAndGet();"done" } ?: "denied" },
+            { dispatch.execute { calls.incrementAndGet();"done" } ?: "denied" })
+        assertEquals(setOf("done","denied"),setOf(a,b));assertEquals(1,calls.get())
+    }
+
+    @Test fun dispatchFieldInventoryIsExactProcessOnlyAndStoresNoOperation() {
+        val fields=Holder.Dispatch::class.java.declaredFields.filterNot { it.isSynthetic || it.name=="Companion" }
+        assertEquals(setOf("owner","lineage","phase"),fields.map { it.name }.toSet())
+        assertEquals(Holder::class.java,fields.single { it.name=="owner" }.type)
+        assertEquals(Holder.Lineage::class.java,fields.single { it.name=="lineage" }.type)
+        assertTrue(fields.single { it.name=="phase" }.type.isEnum)
     }
 
     /** Both callable methods run; failures, missing results, and nonterminating workers fail. */

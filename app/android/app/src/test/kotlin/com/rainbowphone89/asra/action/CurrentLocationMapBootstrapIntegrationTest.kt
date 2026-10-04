@@ -358,6 +358,93 @@ class CurrentLocationMapBootstrapIntegrationTest {
             }
         }
     }
+
+    /** Intercept only the actual captured obligation; its real canonical decision still runs. */
+    private fun dispatchBoundary(worker: Runnable,
+        body: (LegacySdkLineageHolder.Dispatch, () -> List<PlaceCandidate>) -> List<PlaceCandidate>?) {
+        val search=worker.javaClass.declaredFields.single { it.type == type("CurrentLocationSearch") }
+            .apply { isAccessible=true }.get(worker)
+        val actual=get(search,"dispatch") as LegacySdkLineageHolder.Dispatch
+        val intercepted=Mockito.spy(actual)
+        Mockito.doAnswer { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            body(actual, invocation.getArgument(0) as () -> List<PlaceCandidate>)
+        }.`when`(intercepted).execute(Mockito.any<() -> List<PlaceCandidate>>() ?: { emptyList() })
+        set(search,"dispatch",intercepted)
+    }
+
+    @Test fun R3T19RevocationWinsAtPostCheckPreAdmissionBoundaryProviderZero() {
+        val f=Fixture();f.native {
+            f.readySearch();val generation=f.generation;val lineage=requireNotNull(generation.lineage)
+            f.capturedSearch { worker ->
+                val revision=get(f.a,"currentLocationSearchRevision");val draft=get(f.a,"currentLocationDraftRevision")
+                val before=(get(f.a,"statusView") as TextView).text.toString()
+                var boundaries=0
+                dispatchBoundary(worker) { actual, operation ->
+                    // Worker has passed ALL old guards, including matchesCurrent, and is
+                    // at the actual execute boundary. Revoke before its canonical decision.
+                    boundaries++
+                    assertTrue(f.x.lineageHolder.matchesCurrent(lineage))
+                    requireNotNull(f.completion)(Mockito.mock(KNError::class.java))
+                    assertFalse(f.x.lineageHolder.matchesCurrent(lineage))
+                    // Intentionally do not process the queued action cancellation.
+                    assertTrue(f.join.matches(generation));assertSame(generation,f.generation)
+                    assertSame(revision,get(f.a,"currentLocationSearchRevision"))
+                    assertSame(draft,get(f.a,"currentLocationDraftRevision"))
+                    actual.execute(operation)
+                }
+                worker.run()
+                assertEquals(1,boundaries);assertEquals(0,f.searchCalls.get())
+                assertTrue(f.join.matches(generation))
+                assertEquals(before,(get(f.a,"statusView") as TextView).text.toString())
+                assertEquals(0,(get(f.a,"searchResults") as ViewGroup).childCount)
+                idle();assertFalse(f.join.matches(generation))
+            }
+        }
+    }
+
+    @Test fun R3T19AdmissionWinsBeforeRevocationProviderOneResultAndUiZero() {
+        val f=Fixture();f.native {
+            f.readySearch();val generation=f.generation;val lineage=requireNotNull(generation.lineage)
+            f.capturedSearch { worker ->
+                val status=Mockito.spy(get(f.a,"statusView") as TextView);set(f.a,"statusView",status)
+                val location=Mockito.spy(get(f.a,"locationView") as TextView);set(f.a,"locationView",location)
+                val before=status.text.toString();val locationBefore=location.text.toString()
+                var boundaries=0
+                dispatchBoundary(worker) { actual, operation ->
+                    actual.execute {
+                        // This callback is entered ONLY AFTER the real READY->COMMITTED
+                        // transition. Revoke before entering the transport: still legal once.
+                        boundaries++
+                        val lock=get(f.x.lineageHolder,"lock")!!
+                        assertFalse(Thread.holdsLock(lock))
+                        assertTrue(f.x.lineageHolder.matchesCurrent(lineage))
+                        requireNotNull(f.completion)(Mockito.mock(KNError::class.java))
+                        assertFalse(f.x.lineageHolder.matchesCurrent(lineage))
+                        assertTrue(f.join.matches(generation)) // cancellation remains queued
+                        assertNull(actual.execute { error("second committed operation") })
+                        assertNull(f.x.lineageHolder.prepareDispatch(lineage).execute { error("future revoked operation") })
+                        operation()
+                    }
+                }
+                worker.run();assertEquals(1,boundaries);assertEquals(1,f.searchCalls.get())
+                // Probe actual delivery BEFORE cancellation too: lineage alone must refuse.
+                val search=worker.javaClass.declaredFields.single { it.type == type("CurrentLocationSearch") }
+                    .apply { isAccessible=true }.get(worker)
+                call(f.a,"deliverCurrentLocationSearch",search,listOf(f.candidate))
+                assertTrue(f.join.matches(generation))
+                assertEquals(0,(get(f.a,"searchResults") as ViewGroup).childCount)
+                assertEquals(before,status.text.toString());assertEquals(locationBefore,location.text.toString())
+                // Repeat the captured worker before queued cancellation: early lineage refusal.
+                worker.run();assertEquals(1,f.searchCalls.get());assertEquals(1,boundaries)
+                idle();assertFalse(f.join.matches(generation))
+                assertEquals(0,(get(f.a,"searchResults") as ViewGroup).childCount)
+                assertEquals(before,status.text.toString());assertEquals(locationBefore,location.text.toString())
+                Mockito.verify(status,Mockito.never()).setText(Mockito.any<CharSequence>())
+                Mockito.verify(location,Mockito.never()).setText(Mockito.any<CharSequence>())
+            }
+        }
+    }
     private fun staleSearchDispatch(kind:String) {
         val f=Fixture();f.native {
             f.readySearch();f.capturedSearch { worker ->
