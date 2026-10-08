@@ -15,8 +15,10 @@ $gradleHome = Join-Path $toolRoot "gradle-$gradleVersion"
 $gradle = Join-Path $gradleHome 'bin\gradle.bat'
 
 $builtApk = Join-Path $androidRoot 'app\build\outputs\apk\debug\app-debug-unsigned.apk'
-$outApk = Join-Path $env:USERPROFILE 'Downloads\ASRA-kakao-debug-v0.5.21.apk'
-$tempAlignedApk = Join-Path $asraLocalRoot 'ASRA-kakao-debug-v0.5.21-aligned.apk'
+$buildVersion = [regex]::Match((Get-Content (Join-Path $androidRoot 'app\build.gradle.kts') -Raw), 'versionName\s*=\s*"([A-Za-z0-9._-]+)"').Groups[1].Value
+if (-not $buildVersion) { throw 'Cannot determine APK version.' }
+$outApk = Join-Path $env:USERPROFILE "Downloads\ASRA-kakao-debug-v$buildVersion.apk"
+$tempAlignedApk = Join-Path $asraLocalRoot "ASRA-kakao-debug-v$buildVersion-aligned.apk"
 
 Write-Host "===== ASRA — KAKAO ANDROID DEBUG BUILD =====" -ForegroundColor Cyan
 

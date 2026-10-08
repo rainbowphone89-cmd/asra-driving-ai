@@ -16,6 +16,26 @@ Globals:
       ManagedBy: ChatGPTWork
 
 Resources:
+  C1LiveBudget:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      Tags:
+        - Key: Project
+          Value: ASRA
+        - Key: Environment
+          Value: dev
+        - Key: Component
+          Value: c1-live-budget
+
   ModelInterpreterApi:
     Type: AWS::Serverless::HttpApi
     Properties:
@@ -44,9 +64,18 @@ Resources:
       Environment:
         Variables:
           ASRA_SECRET_ARN: !Ref SecretArn
+          ASRA_C1_BUDGET_TABLE: !Ref C1LiveBudget
+          ASRA_C1_SMOKE_ID: ASRA-C1-20261009-ONE-SMOKE
           ASRA_LUNA_MODEL: gpt-5.6-luna
           ASRA_TERRA_MODEL: gpt-5.6-terra
       Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+              Resource: !GetAtt C1LiveBudget.Arn
         - Version: "2012-10-17"
           Statement:
             - Sid: ReadOnlyAsraModelInterpreterSecret
@@ -55,6 +84,18 @@ Resources:
                 - secretsmanager:GetSecretValue
               Resource: !Ref SecretArn
       Events:
+        LiveSession:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ModelInterpreterApi
+            Path: /v1/live/session
+            Method: POST
+        LiveFinish:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ModelInterpreterApi
+            Path: /v1/live/session/finish
+            Method: POST
         Health:
           Type: HttpApi
           Properties:

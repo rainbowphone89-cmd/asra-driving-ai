@@ -1,6 +1,19 @@
 import { timingSafeEqual } from "node:crypto";
 import { interpretVoiceTranscript, safeInterpreterError } from "./model-interpreter.mjs";
 import { loadRuntimeSecret } from "./runtime-secret.mjs";
+import { createHash } from 'node:crypto';
+import { createLiveService } from './live-session.mjs';
+import { DynamoLiveLedger } from './live-ledger.mjs';
+
+let dynamo;
+async function liveService(secret) {
+  if (!process.env.ASRA_C1_BUDGET_TABLE || !process.env.ASRA_C1_SMOKE_ID) throw new Error('live_not_configured');
+  const sdk = await import('@aws-sdk/client-dynamodb');
+  dynamo ||= new sdk.DynamoDBClient({ region: process.env.AWS_REGION, maxAttempts: 3 });
+  const key = createHash('sha256').update(secret.devToken).digest('hex') + ':' + process.env.ASRA_C1_SMOKE_ID;
+  return createLiveService({ apiKey: secret.apiKey, devToken: secret.devToken,
+    ledger: new DynamoLiveLedger(dynamo, sdk, process.env.ASRA_C1_BUDGET_TABLE, key) });
+}
 
 function jsonResponse(statusCode, body) {
   return {
@@ -57,7 +70,8 @@ export async function handler(event) {
     });
   }
 
-  if (method !== "POST" || path !== "/v1/interpret") {
+  const livePath = ['/v1/live/session', '/v1/live/session/finish'].includes(path);
+  if (method !== "POST" || (path !== "/v1/interpret" && !livePath)) {
     return jsonResponse(404, { error: "not_found" });
   }
 
@@ -65,6 +79,17 @@ export async function handler(event) {
     const secret = await loadRuntimeSecret();
     if (!sameToken(secret.devToken, bearerToken(event))) {
       return jsonResponse(401, { error: "unauthorized" });
+    }
+    if (livePath) {
+      try {
+        const raw = event?.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event?.body || '{}');
+        if (Buffer.byteLength(raw) > 98304) return jsonResponse(400, { error: 'invalid_live_request' });
+        let body;
+        try { body = JSON.parse(raw); } catch { return jsonResponse(400, { error: 'invalid_live_request' }); }
+        const live = await liveService(secret);
+        const result = await live.handle({ path, authorization: `Bearer ${bearerToken(event)}`, body });
+        return jsonResponse(result.status, result.body);
+      } catch { return jsonResponse(503, { error: 'live_service_unavailable' }); }
     }
     const body = JSON.parse(event?.body || "{}");
     const transcript = typeof body.transcript === "string" ? body.transcript.trim() : "";

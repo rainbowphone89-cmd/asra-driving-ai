@@ -1,3 +1,17 @@
+## Governing C1 implementation update — 2026-10-09 KST
+
+C1 IMPLEMENTED; FULL ANDROID/CI AND PHYSICAL ACCEPTANCE PENDING. C1 PASS NOT ATTESTED.
+Production activation NO; V1 complete NO; C2 NOT STARTED.
+
+The user's C1 override governs earlier lifecycle text: a persistent server sideband supervisor is not a C1 PASS requirement. Android performs session.close → session.closed for normal termination; abnormal termination records finalization INCOMPLETE. The Lambda server owns session creation, conservative cost admission and reconnect budget only. Hard orphan cleanup is deferred to post-C1 operational hardening. Lambda architecture is not a blocker for this vertical slice.
+
+Implemented: native Android WebRTC conversation launcher; client delegation, gpt-live-1, store:false, no tools/navigation; foreground lifecycle, idle/duration close, final usage evidence and explicit transport retry; authenticated live broker with durable DynamoDB admission ledger. Existing legacy developer activity is retained outside the default home.
+Verified locally: backend 494/494; isolated session state unit tests 20/20; Java 17 compile against Android/WebRTC APIs; cfn-lint PASS. These do not constitute full Android test/assemble or physical voice acceptance. No paid provider calls or DEV deployment performed from this environment.
+Windows signing, DEV deployment and physical Android remain on scripts/ASRA-C1-Bridge.ps1. No paid launch until Prepare passes full Android tests, assembly, signer lineage and custody gates.
+See docs/ASRA_C1_GPT_LIVE_FOREGROUND_CONVERSATION_IMPLEMENTATION.md. Historical material below is retained; this governing update supersedes conflicting C1 lifecycle/blocker claims.
+
+---
+
 # ASRA Conversation-First Product Architecture
 
 Date: 2026-10-09 KST

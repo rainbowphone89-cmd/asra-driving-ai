@@ -1,0 +1,116 @@
+import { randomUUID, timingSafeEqual } from 'node:crypto';
+
+export const LIVE_INSTRUCTIONS = '너는 ASRA, 차분하고 자연스러운 한국어 대화 동반자야. 짧게 말하고 사용자가 끼어들면 말을 멈추고 들어. 이전 대화와 정정을 기억해. 현재 정보, GPS, 날씨, 장소 검색과 내비 실행은 이 C1에 연결되지 않았어. 확인하지 않은 사실이나 도구 사용을 주장하지 말고 필요하면 다음 단계에서 연결된다고 짧게 설명해. 도구나 백엔드 작업을 요청하지 마.';
+const fail = (status, error) => ({ status, body: { error } });
+function authorized(expected, header) {
+  const a = Buffer.from(expected || '');
+  const b = Buffer.from(typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : '');
+  return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
+}
+export function validOffer(sdp) {
+  return typeof sdp === 'string' && Buffer.byteLength(sdp) <= 65536 &&
+    /^v=0\r?\n/.test(sdp) && /(?:^|\n)m=audio /.test(sdp) &&
+    /(?:^|\n)m=application /.test(sdp) && !sdp.includes('\u0000');
+}
+// No audio, SDP, captions, provider body or secrets are retained in this ledger.
+export class MemoryLiveLedger {
+  value = null;
+  async read() { return structuredClone(this.value); }
+  async compareAndSet(version, value) {
+    if ((this.value?.version || 0) !== version) return false;
+    this.value = structuredClone(value); return true;
+  }
+}
+export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch, now = Date.now, uuid = randomUUID }) {
+  async function mutate(fn) {
+    for (let i = 0; i < 8; i++) {
+      const old = await ledger.read() || { version: 0, reserved_seconds: 0, reconnects: 0, leases: [] };
+      const next = structuredClone(old);
+      const result = fn(next);
+      if (result?.status) return result;
+      next.version = old.version + 1;
+      if (await ledger.compareAndSet(old.version, next)) return result;
+    }
+    return fail(409, 'budget_busy');
+  }
+  async function create(body) {
+    if (!apiKey) return fail(503, 'openai_not_configured');
+    if (!validOffer(body?.sdp) || !/^[a-zA-Z0-9-]{16,80}$/.test(body?.request_nonce || '') ||
+        (body.reconnect !== undefined && typeof body.reconnect !== 'boolean') ||
+        Object.keys(body).some(k => !['sdp', 'request_nonce', 'reconnect', 'previous_request_nonce'].includes(k))) return fail(400, 'invalid_live_request');
+    const leaseId = uuid();
+    const startedAt = now();
+    const admission = await mutate(state => {
+      if (state.leases.some(l => l.nonce === body.request_nonce)) return fail(409, 'request_replayed');
+      const last = state.leases.at(-1);
+      if (last && last.state === 'ACTIVE' && now() < last.expires_at_ms) return fail(409, 'session_active');
+      if (last && last.state === 'ACTIVE') { last.state = 'INCOMPLETE'; last.reason = 'lease_expired'; }
+      if (body.reconnect === true) {
+        if (!last || last.nonce !== body.previous_request_nonce || last.state !== 'INCOMPLETE' ||
+            !['network_failure', 'provider_failure', 'lease_expired'].includes(last.reason)) return fail(409, 'reconnect_not_admitted');
+        if (state.reconnects >= 2) return fail(429, 'reconnect_budget_exhausted');
+        state.reconnects++;
+      } else if (last) return fail(409, 'smoke_already_started');
+      const seconds = Math.min(600, 1200 - state.reserved_seconds);
+      if (seconds < 30) return fail(429, 'voice_budget_exhausted');
+      state.reserved_seconds += seconds;
+      state.leases.push({ nonce: body.request_nonce, lease_id: leaseId, state: 'ACTIVE', created_at_ms: startedAt,
+        expires_at_ms: startedAt + seconds * 1000, reserved_seconds: seconds, session_id: null });
+      return { seconds, remaining: 1200 - state.reserved_seconds };
+    });
+    if (admission.status) return admission;
+    try {
+      const response = await fetchImpl('https://api.openai.com/v1/live/sessions', {
+        method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session: { model: 'gpt-live-1', delegation: { type: 'client' }, store: false,
+          instructions: LIVE_INSTRUCTIONS, client: { data_channel: {
+            allowed_client_events: ['session.instructions.append', 'session.close'], allowed_server_events: 'all'
+          } } }, transport: { type: 'webrtc', sdp: body.sdp } }), signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok) {
+        await response.body?.cancel();
+        // A rejected creation has no connected session. Keep the 15-second initialization reservation.
+        const retryable = response.status >= 500;
+        await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.state = 'INCOMPLETE'; l.reason = retryable ? 'provider_failure' : 'provider_rejected';
+          s.reserved_seconds -= l.reserved_seconds - 15; l.reserved_seconds = 15; return {}; });
+        return fail(retryable ? 502 : 424, 'live_provider_rejected');
+      }
+      const data = await response.json();
+      const id = data?.session?.id; const answer = data?.transport?.sdp;
+      if (typeof id !== 'string' || id.length > 200 || typeof answer !== 'string' || answer.length > 65536 ||
+          !answer.startsWith('v=0') || data.transport.type !== 'webrtc' || id.includes(apiKey) || answer.includes(apiKey)) throw new Error('invalid_provider_contract');
+      const saved = await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.session_id = id; return {}; });
+      if (saved.status) throw new Error('ledger_unavailable');
+      return { status: 201, body: { session_id: id, sdp: answer, lease_id: leaseId,
+        expires_at_ms: startedAt + admission.seconds * 1000,
+        max_duration_ms: Math.max(0, admission.seconds * 1000 - (now() - startedAt)),
+        remaining_budget_seconds: admission.remaining, reconnects_max: 2 } };
+    } catch {
+      // Unknown provider outcome retains the entire reservation. Never report zero cost or retry automatically.
+      await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.state = 'INCOMPLETE'; l.reason = 'network_failure'; return {}; }).catch(() => {});
+      return fail(502, 'live_creation_incomplete');
+    }
+  }
+  async function finish(body) {
+    if (!body || !['CONFIRMED', 'INCOMPLETE'].includes(body.finalization) ||
+        Object.keys(body).some(k => !['request_nonce', 'lease_id', 'finalization', 'reason', 'usage_seconds'].includes(k)) ||
+        !['explicit_close', 'background', 'permission_lost', 'idle_timeout', 'duration_cap', 'network_failure', 'provider_closed', 'error'].includes(body.reason) ||
+        typeof body.request_nonce !== 'string' || typeof body.lease_id !== 'string' ||
+        (body.finalization === 'CONFIRMED' && (!Number.isFinite(body.usage_seconds) || body.usage_seconds < 0))) return fail(400, 'invalid_finalization');
+    return mutate(s => {
+      const l = s.leases.find(x => x.lease_id === body.lease_id && x.nonce === body.request_nonce);
+      if (!l) return fail(404, 'lease_not_found');
+      if (l.finalized_at_ms) return { status: 200, body: { recorded: true, duplicate: true } };
+      l.state = body.finalization; l.reason = body.reason; l.finalized_at_ms = now();
+      if (body.finalization === 'CONFIRMED') l.client_reported_usage_seconds = body.usage_seconds;
+      // A client report never refunds voice reservations. It is evidence, not trusted billing attestation.
+      return { recorded: true };
+    }).then(r => r.status ? r : ({ status: 200, body: r }));
+  }
+  return { async handle({ path, authorization, body }) {
+    if (!authorized(devToken, authorization)) return fail(401, 'unauthorized');
+    if (path === '/v1/live/session') return create(body);
+    if (path === '/v1/live/session/finish') return finish(body);
+    return fail(404, 'not_found');
+  } };
+}

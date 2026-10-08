@@ -1,10 +1,13 @@
 import http from "node:http";
 import { interpretVoiceTranscript, safeInterpreterError } from "./model-interpreter.mjs";
+import { createLiveService } from './live-session.mjs';
+import { FileLiveLedger } from './live-ledger.mjs';
 
 const port = Number(process.env.PORT || 8787);
 const host = process.env.HOST || "127.0.0.1";
 const apiKey = process.env.OPENAI_API_KEY || "";
 const devToken = process.env.ASRA_BACKEND_DEV_TOKEN || "";
+const live = createLiveService({ apiKey, devToken, ledger: new FileLiveLedger(process.env.ASRA_C1_LEDGER_FILE) });
 
 function sendJson(res, status, body) {
   const payload = JSON.stringify(body);
@@ -22,7 +25,7 @@ async function readJson(req) {
 
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > 16_384) {
+    if (bytes > 98_304) {
       throw new Error("Request body too large.");
     }
     chunks.push(chunk);
@@ -49,13 +52,22 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method !== "POST" || url.pathname !== "/v1/interpret") {
+  const livePath = ['/v1/live/session', '/v1/live/session/finish'].includes(url.pathname);
+  if (req.method !== "POST" || (url.pathname !== "/v1/interpret" && !livePath)) {
     sendJson(res, 404, { error: "not_found" });
     return;
   }
 
   if (!isAuthorized(req)) {
     sendJson(res, 401, { error: "unauthorized" });
+    return;
+  }
+
+  if (livePath) {
+    try {
+      const result = await live.handle({ path: url.pathname, authorization: req.headers.authorization, body: await readJson(req) });
+      sendJson(res, result.status, result.body);
+    } catch { sendJson(res, 503, { error: 'live_service_unavailable' }); }
     return;
   }
 
