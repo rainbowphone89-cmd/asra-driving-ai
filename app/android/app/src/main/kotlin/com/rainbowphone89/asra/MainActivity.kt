@@ -4621,6 +4621,9 @@ class MainActivity : AppCompatActivity(),
         var ticket: LegacySdkInitCompletionNotifications.Ticket? = null
         var observer: LegacySdkInitCompletionNotifications.Observer? = null
         var target: GenuineLifecycleMapTarget? = null
+        var cameraRetry: Any? = null
+        var cameraDeadline = 0L
+        var cameraExpired = false
     }
 
     /** Weak original reference only. The native completion port never retains this observer. */
@@ -4883,6 +4886,8 @@ class MainActivity : AppCompatActivity(),
         fun convert(location: CanonicalLocation): Any
         fun component(raw: KNNaviView): Any?
         fun map(component: Any): Any?
+        fun ready(map: Any): Boolean
+        fun post(retry: Runnable): Boolean
         fun animate(map: Any, target: Any)
     }
     private class NativeCurrentLocationCameraEffects : CurrentLocationCameraEffects {
@@ -4890,8 +4895,47 @@ class MainActivity : AppCompatActivity(),
             KNMapCameraUpdate.targetTo(WGS84ToKATEC(location.x, location.y).toFloatPoint())
         override fun component(raw: KNNaviView): Any = raw.mapComponent
         override fun map(component: Any): Any = (component as com.kakaomobility.knsdk.ui.component.KNComponentMapView).mapView
+        override fun ready(map: Any): Boolean =
+            (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).isInitialize()
+        override fun post(retry: Runnable): Boolean =
+            android.os.Handler(Looper.getMainLooper()).postDelayed(retry, 50L)
         override fun animate(map: Any, target: Any) =
             (map as com.kakaomobility.knsdk.map.knmapview.KNMapView).animateCamera(target as KNMapCameraUpdate, 500L, true)
+    }
+
+    /** Waiting is bookkeeping only. The queued task owns no Activity, map or canonical lease. */
+    private class CurrentLocationCameraRetry(
+        host: MainActivity, action: CurrentLocationAction, private val location: CanonicalLocation,
+        private val effects: CurrentLocationCameraEffects, private val token: Any,
+    ) : Runnable {
+        private val host = WeakReference(host)
+        private val action = WeakReference(action)
+        override fun run() {
+            val original = action.get() ?: return
+            if (original.cameraRetry !== token) return
+            original.cameraRetry = null
+            host.get()?.recenterMapToCurrentLocation(original, location, effects)
+        }
+    }
+
+    private fun waitForCurrentLocationCamera(action: CurrentLocationAction, location: CanonicalLocation,
+        target: GenuineLifecycleMapTarget, effects: CurrentLocationCameraEffects) {
+        if (!currentLocationTargetFresh(action, target) || !currentLocationIdle() ||
+            action.generation.location !== location || action.cameraRetry != null || action.cameraExpired) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (action.cameraDeadline == 0L) action.cameraDeadline = now + 10_000L
+        if (now >= action.cameraDeadline) { action.cameraExpired = true; return }
+        val token = Any()
+        action.cameraRetry = token
+        val posted = try { effects.post(CurrentLocationCameraRetry(this, action, location, effects, token)) }
+        catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            false
+        }
+        if (!posted && action.cameraRetry === token) {
+            action.cameraRetry = null
+            action.cameraExpired = true
+        }
     }
 
     private fun currentLocationIdle(): Boolean = !guidanceActive && group3OldSlotsAbsent()
@@ -4900,9 +4944,14 @@ class MainActivity : AppCompatActivity(),
         effects: CurrentLocationCameraEffects) {
         val target = action.target ?: return
         if (!currentLocationTargetFresh(action, target) || !currentLocationIdle() ||
-            !currentLocationBootstrap.consumeCamera(action.generation, location)) return
+            action.generation.location !== location || action.generation.cameraConsumed ||
+            action.cameraRetry != null || action.cameraExpired) return
+        if (action.cameraDeadline != 0L && android.os.SystemClock.uptimeMillis() >= action.cameraDeadline) {
+            action.cameraExpired = true; return
+        }
         val bundle = action.bundle
         val attempt = bundle.presentation.begin() ?: return
+        var waiting = false
         fun fresh(): Boolean = currentLocationTargetFresh(action, target) && currentLocationIdle() &&
             action.generation.location === location && bundle.presentation.matches(attempt, bundle.custody, this, activeGuidanceObservation)
         try {
@@ -4914,12 +4963,21 @@ class MainActivity : AppCompatActivity(),
             val map = effects.map(component)
             if (!fresh() || map == null) return
             if (!group3Membership(target, NativeGroup3MapEffects(), ::fresh)) return
-            effects.animate(map, converted)
-            if (!fresh()) return
+            // KNNaviView binds its renderer asynchronously and then installs an SDK/default
+            // camera. Do not spend this action's one movement before that initialization completes.
+            val ready = effects.ready(map)
+            if (!fresh() || !group3Membership(target, NativeGroup3MapEffects(), ::fresh)) return
+            if (!ready) waiting = true
+            else {
+                if (!currentLocationBootstrap.consumeCamera(action.generation, location) || !fresh()) return
+                effects.animate(map, converted)
+                if (!fresh()) return
+            }
         } catch (failure: Throwable) {
             if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
             Log.w(TAG, "Current-location camera recenter failed", failure)
         } finally { bundle.presentation.retireExact(attempt) }
+        if (waiting) waitForCurrentLocationCamera(action, location, target, effects)
     }
 
     private class CurrentLocationProviderConfiguration {

@@ -72,6 +72,9 @@ class CurrentLocationMapBootstrapIntegrationTest {
         val physical=mutableListOf<String>()
         val mapEffects=mutableListOf<String>()
         val camera=mutableListOf<String>()
+        var rendererReady = true
+        var cameraPostAccepted = true
+        val cameraRetries = mutableListOf<Runnable>()
         val lifecycle=mutableListOf<String>()
         val hooks=mutableMapOf<String,()->Unit>()
         val failures=mutableSetOf<String>()
@@ -140,7 +143,9 @@ class CurrentLocationMapBootstrapIntegrationTest {
         }
         fun cameras(n:String,v:Array<out Any?>):Any? {
             camera.add(n);seam(n)
-            return when(n){"convert"->cameraTarget;"component"->component;"map"->map;"animate"->null;else->error(n)}
+            return when(n){"convert"->cameraTarget;"component"->component;"map"->map;"ready"->rendererReady
+                "post"->{assertNull(get(presentation,"current"));cameraRetries.add(v[0] as Runnable);cameraPostAccepted}
+                "animate"->null;else->error(n)}
         }
         fun lifecycle(kind:String,bootstrap:Any?=null):Any {
             val bridge=ActiveGuidanceReadOnlyCallbackBridge(o)
@@ -287,7 +292,7 @@ class CurrentLocationMapBootstrapIntegrationTest {
     @Test fun R3T13CurrentBeforeSubscribeAndPendingBeforeButtonBothWakeExactlyOnce(){for(alreadyCurrent in listOf(true,false)){val f=Fixture();f.native{if(alreadyCurrent){f.init();f.success()}else f.init();f.button();if(!alreadyCurrent)f.success();idle();f.healthy();assertEquals(1,f.vendorCalls)}}}
     @Test fun R3T14ActionLifecycleRaceBothOrdersProducesOneMapAndRetainedResumeOne(){for(lifecycleFirst in listOf(true,false)){val f=Fixture();f.native{f.button();f.init();f.success();if(lifecycleFirst)assertEquals("PRESENTED",f.lifecycleAttach());idle();val physical=f.physical.toList();val before=f.mapEffects.count{it=="mapResume"};assertEquals("VERIFIED",f.lifecycleAttach());assertEquals(before+1,f.mapEffects.count{it=="mapResume"});assertEquals(physical,f.physical);assertEquals(1,f.children.size);f.balanced()}}}
     @Test fun R3T15InitialNullLineageResumeCannotCatchUpButNewActionCan(){val f=Fixture();f.native{val selected=call(f.a,"selectDormantGroup3Resume",f.bundle)!!;val result=f.lifecycle("RESUME",get(get(f.a,"originalANoVendorEntryBootstrapLeaseSlot")!!,"scope"));f.init();f.success();val factory:()->Any={proxy("DormantPhysicalViewTransport",f::physical)};val denied=call(f.a,"runDormantOriginalAGroup3PostResume",selected,result,proxy("Group3MapEffects",f::maps),factory)!!;assertEquals("REFUSED",(get(denied,"outcome") as Enum<*>).name);assertTrue(f.physical.isEmpty());f.button();idle();f.healthy()}}
-    @Test fun R3T16CameraRechecksEveryGetterConversionAndMembershipSeam(){for(seam in listOf("convert","component","map","parent","childCount","childAt")){val f=Fixture();f.native{f.button();f.init();f.success();idle();f.hooks[seam]={f.revoked()};f.locations.single()(fix());assertEquals(0,f.camera.count{it=="animate"});assertNull(get(f.presentation,"current"));assertFalse(f.policy().options)}}}
+    @Test fun R3T16CameraRechecksEveryGetterConversionAndMembershipSeam(){for(seam in listOf("convert","component","map","ready","parent","childCount","childAt")){val f=Fixture();f.native{f.button();f.init();f.success();idle();f.hooks[seam]={f.revoked()};f.locations.single()(fix());assertEquals(0,f.camera.count{it=="animate"});assertNull(get(f.presentation,"current"));assertFalse(f.policy().options)}}}
     @Test fun R3T17ActualControlsDifferentiatePhysicalLocationProviderIdleAndGuideDenial(){val f=Fixture();f.native{f.button();f.init();f.success();idle();assertEquals(CurrentLocationMapBootstrap.Controls(false,false,false),f.policy());f.locations.single()(fix());assertEquals(CurrentLocationMapBootstrap.Controls(true,true,true),f.policy());f.restKey="";assertEquals(CurrentLocationMapBootstrap.Controls(false,true,true),f.policy());set(f.a,"guidanceActive",true);assertEquals(CurrentLocationMapBootstrap.Controls(false,false,false),f.policy());call(f.a,"toggleGuidance");assertEquals(1,f.vendorCalls)}}
     @Test fun R3T18SearchDraftAndCandidateRejectStaleGenerationAndCannotStartGuidance() {
         val f=Fixture();f.native {
@@ -946,5 +951,106 @@ class CurrentLocationMapBootstrapIntegrationTest {
             Mockito.verify(speech, Mockito.times(2)).startListening(Mockito.any(android.content.Intent::class.java))
             assertFalse(get(f.a, "sdkInitialized") as Boolean)
         } }
+    }
+
+    @Test fun uxT11RendererBindingMustFinishBeforeTheAutomaticLocationMovementIsConsumed() {
+        for (locationFirst in listOf(true, false)) {
+            val f = Fixture(); f.rendererReady = false
+            f.native {
+                call(f.a, "resumeHandsFreeProduct")
+                f.init()
+                val current = fix()
+                if (locationFirst) f.locations.single()(current)
+                f.success(); idle()
+                if (!locationFirst) f.locations.single()(current)
+                assertEquals(0, f.camera.count { it == "animate" })
+                assertFalse(f.generation.cameraConsumed)
+                assertEquals(1, f.cameraRetries.size)
+                val first = f.cameraRetries.single()
+                assertTrue(get(first, "host") is WeakReference<*>)
+                assertTrue(get(first, "action") is WeakReference<*>)
+                first.run() // Still binding: no move and exactly one replacement task.
+                assertEquals(2, f.cameraRetries.size)
+                first.run() // Duplicate old task cannot clear or run its replacement.
+                assertEquals(2, f.cameraRetries.size)
+                f.rendererReady = true
+                f.cameraRetries.last().run()
+                f.cameraRetries.last().run()
+                assertEquals(1, f.camera.count { it == "animate" })
+                assertTrue(f.generation.cameraConsumed)
+                assertSame(current, get(f.a, "lastLocation"))
+                assertEquals(1, f.vendorCalls)
+                f.healthy()
+            }
+        }
+    }
+
+    @Test fun uxT12QueuedCameraCannotCrossPauseSuccessorPermissionLineageMembershipOrGuidance() {
+        for (case in listOf("pause", "successor", "permission", "lineage", "membership", "guidance")) {
+            val f = Fixture(); f.rendererReady = false
+            f.native {
+                f.button(); f.init(); f.success(); idle(); f.locations.single()(fix())
+                val generation = f.generation
+                val queued = f.cameraRetries.single()
+                when (case) {
+                    "pause" -> { f.revoked(); f.lifecycle("PAUSE") }
+                    "successor" -> f.button()
+                    "permission" -> shadowOf(RuntimeEnvironment.getApplication() as Application)
+                        .denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+                    "lineage" -> { requireNotNull(f.completion)(Mockito.mock(KNError::class.java)); idle() }
+                    "membership" -> f.children.clear()
+                    "guidance" -> set(f.a, "guidanceActive", true)
+                }
+                f.rendererReady = true
+                queued.run()
+                assertEquals(case, 0, f.camera.count { it == "animate" })
+                assertFalse(case, generation.cameraConsumed)
+                assertEquals(case, 1, f.cameraRetries.size)
+                f.balanced()
+            }
+        }
+    }
+
+    @Test fun uxT13UnreadyRendererHasABoundedWaitAndCannotStartASecondBootstrap() {
+        val f = Fixture(); f.rendererReady = false
+        f.native {
+            call(f.a, "resumeHandsFreeProduct")
+            f.init(); f.success(); idle(); f.locations.single()(fix())
+            val queued = f.cameraRetries.single()
+            shadowOf(Looper.getMainLooper()).idleFor(10, TimeUnit.SECONDS)
+            f.rendererReady = true
+            queued.run()
+            repeat(3) { call(f.a, "continueHandsFreeSetup"); queued.run() }
+            assertEquals(0, f.camera.count { it == "animate" })
+            assertFalse(f.generation.cameraConsumed)
+            assertTrue(get(f.action, "cameraExpired") as Boolean)
+            assertEquals(1, f.cameraRetries.size)
+            assertEquals(1, f.locations.size)
+            assertEquals(1, f.vendorCalls)
+            f.balanced()
+        }
+    }
+
+    @Test fun uxT14CameraQueueFailureAndReentrantReadinessLossHaveNoMovement() {
+        for (case in listOf("queue", "ready", "membership")) {
+            val f = Fixture(); f.rendererReady = false
+            f.native {
+                f.button(); f.init(); f.success(); idle()
+                if (case == "queue") f.cameraPostAccepted = false
+                else if (case == "ready") f.hooks["ready"] = { f.revoked() }
+                else f.hooks["ready"] = { f.children.clear() }
+                val action = f.action
+                f.locations.single()(fix())
+                assertEquals(0, f.camera.count { it == "animate" })
+                assertNull(get(action, "cameraRetry"))
+                if (case == "queue") {
+                    assertTrue(get(action, "cameraExpired") as Boolean)
+                    f.rendererReady = true
+                    f.cameraRetries.single().run()
+                    assertEquals(0, f.camera.count { it == "animate" })
+                } else assertTrue(f.cameraRetries.isEmpty())
+                f.balanced()
+            }
+        }
     }
 }
