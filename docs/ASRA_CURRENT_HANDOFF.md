@@ -1,5 +1,17 @@
 # ASRA CURRENT HANDOFF
 
+## Android MVP demo candidate — microphone repair — 2026-10-08 KST
+
+**ANDROID_MVP_DEMO_CANDIDATE = READY. Bounded physical MVP smoke PASS. Production activation NO; V1 complete NO.**
+
+- Implementation `649b306f1a7fb7d0d0730739989ae30d5ba96b1e` / tree `a63a9cfd0482c47b231ede3de477db743d2e8d0f`; parent original MVP `04fe080d1468ecb617f60bf287a283abe11ba084`.
+- Missing microphone permission is collected before Current Location map/location readiness. Canonical lifecycle invalidation unchanged; `SDK_INITIALIZED_TRUE_WRITERS=0`.
+- Windows focused89/full1461/MVP20, zero failures/errors/skips, assemble PASS. Exact repair CI run37772244087/job113294394472: model479/unit/debug build PASS; artifact upload BLOCKED_GITHUB_STORAGE_QUOTA only, overall run failure. Authorized local signed APK path used without quota retry.
+- Local signed APK `%USERPROFILE%\Downloads\ASRA-kakao-debug-v0.5.21.apk`, bytes71803142, SHA256 FD5A5ECBF25B5110C1FB8D172208D761626CF796352C0FEBBB7253FB913F6762; package com.rainbowphone89.asra, version0.5.21/code50; signer F2423BBA6F524D9365A515747E1B0339D85FA91A01A908E8A9D55350466E1239. Signature/lineage PASS; update install PASS; microphone revoke before smoke PASS.
+- User confirms actual Kakao map around current position before voice; 영주역 request → real candidate → explicit 네 → actual guidance without crash/hang. Map/recenter/interpretation/real candidate/confirmation required/accepted/guidance PASS; CRASH_ANR=NO. Screenshot shows confirmation=ACCEPTED and 영주역3.8km/약11분 guidance. Interpreter source UNKNOWN; permission-dialog UI label not independently confirmed.
+- Exact results and evidence limits: [ASRA_ANDROID_MVP_DEMO_CANDIDATE.md](ASRA_ANDROID_MVP_DEMO_CANDIDATE.md).
+- Historical P3/P4/P5 content below is preserved. P5 deferred; bounded MVP success does not backfill retained custody or classify full physical regression. STOP after this candidate closeout; no expansion task started.
+
 ## D326-R3-P4 — Retained-custody replacement sample design — 2026-10-08 KST
 
 **A / PLAN READY bounded. D326-R3-P3 = CLOSED FIRST_MAP_PASS_ONLY; PASS_BUTTON_FIRST_BOOTSTRAP = PASS; RETAINED_UI_HEALTH_OBSERVED_POSITIVE = YES; INCONCLUSIVE_RETAINED_CUSTODY = YES; PASS_RETAINED_HEALTH_BOUNDED = NO; FULL_PHYSICAL_PASS = NO. Physical product regression PASS NO; Physical Group3 PASS NO; production activation NO.**
