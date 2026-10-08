@@ -74,6 +74,7 @@ import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
 import com.rainbowphone89.asra.action.LegacyHostGeneration
 import com.rainbowphone89.asra.action.CurrentLocationMapBootstrap
 import com.rainbowphone89.asra.action.MvpVoiceNavigationSession
+import com.rainbowphone89.asra.action.ForegroundVoiceController
 import com.rainbowphone89.asra.action.LegacySdkInitCompletionNotifications
 import com.rainbowphone89.asra.action.LegacySdkLineageHolder
 import com.rainbowphone89.asra.action.LegacySdkNoVendorEntryProvenance
@@ -3351,14 +3352,16 @@ class MainActivity : AppCompatActivity(),
                 selection, result, NativeGroup3MapEffects(), { NativeDormantPhysicalViewTransport() },
             )
         }
-        if (result.disposition == GenuineLifecycleDisposition.ACTIVATED) {
+        if (result.disposition == GenuineLifecycleDisposition.ACTIVATED && foregroundVoice == null) {
             initializeDormantOriginalACanonicalSdk(bundle.context, bundle)
         }
         currentLocationResumed = result.disposition == GenuineLifecycleDisposition.ACTIVATED
         resumeCurrentLocationPermission()
+        resumeHandsFreeProduct()
     }
 
     override fun onPause() {
+        suspendHandsFreeProduct()
         loseCurrentLocationAction(true)
         val bundle = originalAViewOwnerBundleSlot
         if (bundle == null) {
@@ -3380,6 +3383,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onStop() {
+        suspendHandsFreeProduct()
         loseCurrentLocationAction(true)
         val bundle = originalAViewOwnerBundleSlot
         if (bundle == null) {
@@ -3403,6 +3407,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onDestroy() {
+        suspendHandsFreeProduct()
         loseCurrentLocationAction(false)
         val bundle = originalAViewOwnerBundleSlot
         if (bundle == null) {
@@ -3439,6 +3444,7 @@ class MainActivity : AppCompatActivity(),
 
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
             setPadding(dp(20), dp(16), dp(20), dp(18))
             setBackgroundColor(Color.argb(232, 17, 24, 31))
         }
@@ -3576,9 +3582,387 @@ class MainActivity : AppCompatActivity(),
         panel.addView(searchResults)
         panel.addView(guideButton)
 
+        developerPanel = panel
         root.addView(panel, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+        foregroundVoice = ForegroundVoiceController()
+        productStatus = TextView(this).apply {
+            text = "ASRA · 준비 중"
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            maxLines = 2
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setBackgroundColor(Color.argb(190, 17, 24, 31))
+            contentDescription = "ASRA 상태"
+            if (BuildConfig.DEBUG) setOnLongClickListener { toggleDeveloperPanel(); true }
+        }
+        root.addView(productStatus, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
+            setMargins(dp(12), dp(12), dp(12), 0)
+        })
+        productMicrophone = Button(this).apply {
+            text = "ASRA 음성"
+            contentDescription = "음성 명령 듣기"
+            setOnClickListener { startHandsFreeManualCommand() }
+        }
+        root.addView(productMicrophone, FrameLayout.LayoutParams(dp(140), dp(52), Gravity.BOTTOM or Gravity.START).apply {
+            setMargins(dp(12), 0, 0, dp(16))
+        })
+        val recenter = Button(this).apply {
+            text = "◎"
+            contentDescription = "현재 위치로 이동"
+            setOnClickListener { retryHandsFreeLocation() }
+        }
+        root.addView(recenter, FrameLayout.LayoutParams(dp(56), dp(52), Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(0, 0, dp(12), dp(16))
+        })
+        productGuideStop = Button(this).apply {
+            text = "안내 종료"
+            visibility = View.GONE
+            setOnClickListener { toggleGuidance(); refreshHandsFreeProduct() }
+        }
+        root.addView(productGuideStop, FrameLayout.LayoutParams(dp(110), dp(52), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            bottomMargin = dp(16)
+        })
         return root
     }
+
+    // UI/session orchestration; no replacement SDK/location/map authority.
+    private var foregroundVoice: ForegroundVoiceController? = null
+    private var developerPanel: LinearLayout? = null
+    private var productStatus: TextView? = null
+    private var productMicrophone: Button? = null
+    private var productGuideStop: Button? = null
+    private val handsFreeHandler by lazy { android.os.Handler(Looper.getMainLooper()) }
+    private var handsFreeScheduled: Runnable? = null
+    private var handsFreePermissionCode: Int? = null
+    private var handsFreePermissionSerial = 30_000
+    private var handsFreeRecognition: ForegroundVoiceController.Session? = null
+    private var handsFreeSpeech: Pair<String, ForegroundVoiceController.Audio>? = null
+    private var handsFreeCandidate: MvpVoiceRequest? = null
+
+    private class HandsFreeSpeechService {
+        fun available(host: MainActivity): Boolean = SpeechRecognizer.isRecognitionAvailable(host)
+        fun create(host: MainActivity): SpeechRecognizer = SpeechRecognizer.createSpeechRecognizer(host)
+    }
+
+    private fun resumeHandsFreeProduct() {
+        val flow = foregroundVoice ?: return
+        if (!currentLocationResumed) return
+        flow.resumed()
+        continueHandsFreeSetup()
+    }
+
+    private fun continueHandsFreeSetup() {
+        val flow = foregroundVoice ?: return
+        if (flow.generation == null || !currentLocationResumed || isDestroyed || isFinishing) return
+        if (flow.permissionRequestPending) { renderHandsFreeStatus(); return }
+        val missing = mutableListOf<String>()
+        if (!hasFineLocationPermission()) {
+            missing += Manifest.permission.ACCESS_FINE_LOCATION
+            missing += Manifest.permission.ACCESS_COARSE_LOCATION
+        }
+        if (!hasMicrophonePermission()) missing += Manifest.permission.RECORD_AUDIO
+        if (missing.isNotEmpty()) {
+            cancelHandsFreeRecognizer()
+            if (flow.claimPermissionRequest()) {
+                if (handsFreePermissionSerial >= 65_000) { flow.permissionSettled(); flow.stopVoice(); return }
+                handsFreePermissionCode = ++handsFreePermissionSerial
+                requestPermissions(missing.toTypedArray(), requireNotNull(handsFreePermissionCode))
+            }
+            renderHandsFreeStatus()
+            return
+        }
+        if (guidanceActive || mvpVoiceLaunchSlot != null) { refreshHandsFreeProduct(); return }
+        if (captureMvpReadyContext() != null) { flow.mapReady(false); refreshHandsFreeProduct(); return }
+        if (currentLocationActionSlot != null) { renderHandsFreeStatus(); return }
+        if (flow.claimBootstrap()) {
+            // Same R3 path as the former explicit button. No fake resume or new SDK init path.
+            val action = prepareCurrentLocationAction(true)
+            if (action != null) {
+                statusView.text = "현재 위치 탐색 중 · GPS/Wi-Fi"
+                beginCurrentLocationAction(action)
+            }
+        }
+        renderHandsFreeStatus()
+    }
+
+    private fun suspendHandsFreeProduct() {
+        val flow = foregroundVoice ?: return
+        flow.suspend()
+        handsFreeScheduled?.let { handsFreeHandler.removeCallbacks(it) }
+        handsFreeScheduled = null
+        handsFreeCandidate = null
+        handsFreeSpeech = null
+        currentVoiceUtteranceId = null
+        textToSpeech?.stop()
+        abandonAsraTtsAudioFocus()
+        cancelHandsFreeRecognizer()
+    }
+
+    private fun retryHandsFreeLocation() {
+        val flow = foregroundVoice ?: return
+        if (!currentLocationResumed || guidanceActive || mvpVoiceLaunchSlot != null || flow.permissionRequestPending) return
+        if (!hasFineLocationPermission() || !hasMicrophonePermission()) {
+            flow.retryPermissionSetup()
+            continueHandsFreeSetup()
+            return
+        }
+        cancelHandsFreeRecognizer()
+        flow.stopVoice()
+        handsFreeCandidate = null
+        handsFreeSpeech = null
+        currentVoiceUtteranceId = null
+        textToSpeech?.stop()
+        abandonAsraTtsAudioFocus()
+        // Explicit fallback can retry a failed generation; automatic setup itself never loops.
+        ensurePermissionAndLocate()
+        flow.idle()
+        refreshHandsFreeProduct()
+    }
+
+    private fun toggleDeveloperPanel() {
+        if (!BuildConfig.DEBUG) return
+        val panel = developerPanel ?: return
+        val flow = foregroundVoice ?: return
+        panel.visibility = if (panel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        if (panel.visibility == View.VISIBLE) {
+            flow.stopVoice()
+            handsFreeCandidate = null
+            handsFreeSpeech = null
+            currentVoiceUtteranceId = null
+            textToSpeech?.stop()
+            abandonAsraTtsAudioFocus()
+            cancelHandsFreeRecognizer()
+        } else { flow.idle(); refreshHandsFreeProduct() }
+        productMicrophone?.visibility = if (panel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        renderHandsFreeStatus()
+    }
+
+    private fun renderHandsFreeStatus() {
+        val flow = foregroundVoice ?: return
+        val label = when (flow.state) {
+            ForegroundVoiceController.State.DISABLED -> "음성 다시 시도"
+            ForegroundVoiceController.State.WAITING_PERMISSIONS -> "위치·마이크 권한 허용 필요"
+            ForegroundVoiceController.State.PREPARING_MAP -> "현재 위치 확인 중"
+            ForegroundVoiceController.State.WAKE_LISTENING -> if (guidanceActive) "길안내 중" else "대기 중 · 아스라야"
+            ForegroundVoiceController.State.COMMAND_LISTENING -> "듣는 중"
+            ForegroundVoiceController.State.INTERPRETING -> if (mvpVoiceLaunchSlot != null) "길안내 준비 중" else "목적지 찾는 중"
+            ForegroundVoiceController.State.WAITING_CONFIRMATION,
+            ForegroundVoiceController.State.CONFIRMATION_LISTENING ->
+                (handsFreeCandidate?.session?.let { pendingVoiceCandidates.firstOrNull()?.name } ?: "목적지").take(32) + "으로 안내할까요?"
+            ForegroundVoiceController.State.GUIDANCE_ACTIVE -> "길안내 중"
+            ForegroundVoiceController.State.SUSPENDED_FOR_NAV_VOICE -> "내비 음성 안내 중"
+        }
+        productStatus?.text = "ASRA · " + label
+        productMicrophone?.isEnabled = !navigationVoiceActive && flow.state != ForegroundVoiceController.State.INTERPRETING
+        productGuideStop?.visibility = if (guidanceActive && developerPanel?.visibility != View.VISIBLE) View.VISIBLE else View.GONE
+    }
+
+    private fun refreshHandsFreeProduct() {
+        val flow = foregroundVoice ?: return
+        if (flow.generation == null || !currentLocationResumed) return
+        if (guidanceActive && flow.state == ForegroundVoiceController.State.INTERPRETING) flow.guidanceStarted()
+        val ready = guidanceActive || captureMvpReadyContext() != null
+        if (ready) flow.mapReady(guidanceActive)
+        renderHandsFreeStatus()
+        if (ready && developerPanel?.visibility != View.VISIBLE) scheduleHandsFreeListening()
+    }
+
+    private fun scheduleHandsFreeListening(delay: Long = 650L) {
+        val flow = foregroundVoice ?: return
+        val original = flow.generation ?: return
+        if (!currentLocationResumed || navigationVoiceActive || flow.session != null || flow.audio != null ||
+            developerPanel?.visibility == View.VISIBLE) return
+        handsFreeScheduled?.let { handsFreeHandler.removeCallbacks(it) }
+        val task = Runnable {
+            handsFreeScheduled = null
+            if (foregroundVoice === flow && flow.generation === original && currentLocationResumed &&
+                !navigationVoiceActive && developerPanel?.visibility != View.VISIBLE) startHandsFreeListening()
+        }
+        handsFreeScheduled = task
+        handsFreeHandler.postDelayed(task, delay)
+    }
+
+    private fun cancelHandsFreeRecognizer() {
+        handsFreeRecognition = null
+        val recognizer = speechRecognizer
+        speechRecognizer = null
+        runCatching { recognizer?.cancel() }
+        runCatching { recognizer?.destroy() }
+    }
+
+    private fun releaseHandsFreeRecognizer(session: ForegroundVoiceController.Session) {
+        if (handsFreeRecognition !== session) return
+        handsFreeRecognition = null
+        val recognizer = speechRecognizer
+        speechRecognizer = null
+        runCatching { recognizer?.destroy() }
+    }
+
+    private fun startHandsFreeListening() {
+        val flow = foregroundVoice ?: return
+        if (!currentLocationResumed || !hasMicrophonePermission() || navigationVoiceActive ||
+            developerPanel?.visibility == View.VISIBLE) return
+        val session = flow.claimListening(guidanceActive || captureMvpReadyContext() != null, navigationVoiceActive) ?: return
+        if (session.mode == ForegroundVoiceController.Mode.CONFIRMATION &&
+            (handsFreeCandidate == null || !mvpVoiceRequestFresh(requireNotNull(handsFreeCandidate)))) {
+            handsFreeCandidate = null
+            flow.idle()
+            renderHandsFreeStatus()
+            return
+        }
+        val service = HandsFreeSpeechService()
+        if (!service.available(this)) { flow.stopVoice(); renderHandsFreeStatus(); return }
+        try {
+            cancelHandsFreeRecognizer()
+            val recognizer = service.create(this)
+            speechRecognizer = recognizer
+            handsFreeRecognition = session
+            recognizer.setRecognitionListener(createHandsFreeRecognitionListener(flow, session))
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+            }
+            renderHandsFreeStatus()
+            recognizer.startListening(intent)
+        } catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            val retry = flow.recognitionError(session, false)
+            releaseHandsFreeRecognizer(session)
+            if (retry) scheduleHandsFreeListening(2_000L)
+            renderHandsFreeStatus()
+        }
+    }
+
+    private fun createHandsFreeRecognitionListener(flow: ForegroundVoiceController,
+        session: ForegroundVoiceController.Session): RecognitionListener = object : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) { if (flow.owns(session)) renderHandsFreeStatus() }
+        override fun onBeginningOfSpeech() = Unit
+        override fun onRmsChanged(rmsdB: Float) = Unit
+        override fun onBufferReceived(buffer: ByteArray?) = Unit
+        override fun onEndOfSpeech() = Unit
+        override fun onPartialResults(partialResults: Bundle?) = Unit
+        override fun onEvent(eventType: Int, params: Bundle?) = Unit
+        override fun onError(error: Int) {
+            if (!flow.owns(session)) return
+            val transient = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+            val retry = flow.recognitionError(session, transient)
+            releaseHandsFreeRecognizer(session)
+            if (retry) scheduleHandsFreeListening(if (transient) 750L else 3_000L)
+            renderHandsFreeStatus()
+        }
+        override fun onResults(results: Bundle?) {
+            if (!flow.owns(session)) return
+            val hypotheses = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                .orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            val utterance = flow.recognize(session, hypotheses)
+            releaseHandsFreeRecognizer(session)
+            if (::voiceView.isInitialized) voiceView.text = "인식: " + hypotheses.firstOrNull().orEmpty()
+            when (utterance) {
+                ForegroundVoiceController.Utterance.Ignore -> scheduleHandsFreeListening()
+                ForegroundVoiceController.Utterance.AcknowledgeWake ->
+                    speakHandsFreePrompt("네, 말씀하세요.", ForegroundVoiceController.Mode.COMMAND)
+                is ForegroundVoiceController.Utterance.Command -> interpretPhase4Transcript(utterance.text)
+                is ForegroundVoiceController.Utterance.Confirmation -> handleHandsFreeConfirmation(utterance.hypotheses)
+            }
+            renderHandsFreeStatus()
+        }
+    }
+
+    private fun startHandsFreeManualCommand() {
+        val flow = foregroundVoice ?: return
+        if (flow.generation == null || !currentLocationResumed || navigationVoiceActive) return
+        if (!hasFineLocationPermission() || !hasMicrophonePermission()) {
+            flow.retryPermissionSetup(); continueHandsFreeSetup(); return
+        }
+        val mode = if (handsFreeCandidate?.let { mvpVoiceRequestFresh(it) } == true)
+            ForegroundVoiceController.Mode.CONFIRMATION else ForegroundVoiceController.Mode.COMMAND
+        if (!flow.manual(mode)) return
+        handsFreeSpeech = null
+        currentVoiceUtteranceId = null
+        textToSpeech?.stop()
+        abandonAsraTtsAudioFocus()
+        cancelHandsFreeRecognizer()
+        scheduleHandsFreeListening(100L)
+        renderHandsFreeStatus()
+    }
+
+    private fun speakHandsFreePrompt(text: String, next: ForegroundVoiceController.Mode) {
+        val flow = foregroundVoice ?: return
+        val audio = flow.prompt(next) ?: return
+        cancelHandsFreeRecognizer()
+        val id = "asra-hands-free-" + System.nanoTime()
+        handsFreeSpeech = id to audio
+        currentVoiceUtteranceId = id
+        renderHandsFreeStatus()
+        handsFreeHandler.postDelayed({
+            if (handsFreeSpeech?.first == id && flow.audio === audio) {
+                textToSpeech?.stop()
+                finishHandsFreePrompt(id)
+            }
+        }, 15_000L)
+        if (!ttsReady || navigationVoiceActive || !requestAsraTtsAudioFocus()) {
+            finishHandsFreePrompt(id)
+            return
+        }
+        if (textToSpeech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS)
+            finishHandsFreePrompt(id)
+    }
+
+    private fun finishHandsFreePrompt(id: String?) {
+        val flow = foregroundVoice ?: return
+        val pending = handsFreeSpeech ?: return
+        if (id != pending.first || !flow.finishPrompt(pending.second)) return
+        handsFreeSpeech = null
+        currentVoiceUtteranceId = null
+        abandonAsraTtsAudioFocus()
+        scheduleHandsFreeListening(350L)
+        renderHandsFreeStatus()
+    }
+
+    private fun handleHandsFreeConfirmation(hypotheses: List<String>) {
+        val flow = foregroundVoice ?: return
+        val request = handsFreeCandidate
+        if (request == null || !mvpVoiceRequestFresh(request)) {
+            handsFreeCandidate = null
+            flow.idle(); refreshHandsFreeProduct(); return
+        }
+        val parsed = hypotheses.map { it to LocalVoiceConfirmationParser.parse(it) }
+            .filter { it.second != VoiceConfirmationDecision.UNKNOWN }
+        if (parsed.isEmpty() || parsed.map { it.second }.distinct().size != 1) {
+            speakHandsFreePrompt("네 또는 취소라고 말씀해 주세요.", ForegroundVoiceController.Mode.CONFIRMATION)
+            return
+        }
+        flow.interpretingConfirmation()
+        handsFreeCandidate = null
+        val matched = parsed.first()
+        handlePhase4Confirmation(matched.second, matched.first)
+        renderHandsFreeStatus()
+    }
+
+    private fun handsFreeNavigationStarted() {
+        val flow = foregroundVoice ?: return
+        flow.navigationStarted()
+        handsFreeScheduled?.let { handsFreeHandler.removeCallbacks(it) }
+        handsFreeScheduled = null
+        val ownedPrompt = handsFreeSpeech != null
+        handsFreeSpeech = null
+        handsFreeCandidate = null
+        cancelHandsFreeRecognizer()
+        if (ownedPrompt) {
+            currentVoiceUtteranceId = null
+            textToSpeech?.stop()
+            abandonAsraTtsAudioFocus()
+        }
+        renderHandsFreeStatus()
+    }
+
+    private fun handsFreeNavigationFinished() {
+        foregroundVoice?.navigationFinished(guidanceActive)
+        refreshHandsFreeProduct()
+    }
+
 
     private fun runActiveGuidanceSnapshotProbe() {
         val guidance = if (sdkInitialized) KNSDK.sharedGuidance() else null
@@ -4594,6 +4978,12 @@ class MainActivity : AppCompatActivity(),
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (handsFreePermissionCode == requestCode) {
+            handsFreePermissionCode = null
+            foregroundVoice?.permissionSettled()
+            continueHandsFreeSetup()
+            return
+        }
         val locationAction = currentLocationActionSlot
         if (locationAction?.permissionCode == requestCode) {
             if (!currentLocationBootstrap.matches(locationAction.generation) ||
@@ -4654,6 +5044,7 @@ class MainActivity : AppCompatActivity(),
         if (::voiceButton.isInitialized) voiceButton.isEnabled = !navigationVoiceActive
         if (!same()) return
         if (::searchInput.isInitialized) searchInput.isEnabled = !guidanceActive
+        refreshHandsFreeProduct()
     }
 
     private fun initializeTextToSpeech() {
@@ -4691,6 +5082,10 @@ class MainActivity : AppCompatActivity(),
                     }
 
                     override fun onDone(utteranceId: String?) {
+                        if (utteranceId?.startsWith("asra-hands-free-") == true) {
+                            runOnUiThread { finishHandsFreePrompt(utteranceId) }
+                            return
+                        }
                         if (utteranceId == currentVoiceUtteranceId) {
                             abandonAsraTtsAudioFocus()
                             runOnUiThread {
@@ -4701,12 +5096,21 @@ class MainActivity : AppCompatActivity(),
 
                     @Deprecated("Deprecated in TextToSpeech")
                     override fun onError(utteranceId: String?) {
+                        if (utteranceId?.startsWith("asra-hands-free-") == true) {
+                            runOnUiThread { finishHandsFreePrompt(utteranceId) }
+                            return
+                        }
                         if (utteranceId == currentVoiceUtteranceId) {
                             abandonAsraTtsAudioFocus()
                             runOnUiThread {
                                 statusView.text = "PHASE3 · TTS 재생 오류 · audio focus 반환"
                             }
                         }
+                    }
+
+                    override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                        if (utteranceId?.startsWith("asra-hands-free-") == true)
+                            runOnUiThread { finishHandsFreePrompt(utteranceId) }
                     }
                 },
             )
@@ -4719,6 +5123,7 @@ class MainActivity : AppCompatActivity(),
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     private fun ensureMicrophoneAndStartVoiceTest() {
+        if (foregroundVoice?.generation != null) { startHandsFreeManualCommand(); return }
         if (navigationVoiceActive) {
             statusView.text = "PHASE3 · 내비 음성 안내 중 · 잠시 후 다시 말해주세요"
             return
@@ -4744,6 +5149,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun startVoiceTest() {
+        if (foregroundVoice?.generation != null) { startHandsFreeManualCommand(); return }
         if (navigationVoiceActive) {
             statusView.text = "PHASE3 · 내비 음성 안내 중 · 잠시 후 다시 말해주세요"
             return
@@ -4961,6 +5367,8 @@ class MainActivity : AppCompatActivity(),
         }
 
     private fun interpretPhase4Transcript(transcript: String) {
+        val productFlow = foregroundVoice
+        val productTurn = productFlow?.turn
         invalidateMvpVoiceRequest()
         if (!modelInterpreterClient.isConfigured()) {
             val local = LocalVoiceActionParser.parse(transcript)
@@ -4992,9 +5400,11 @@ class MainActivity : AppCompatActivity(),
         }
 
         Thread {
+            if (productTurn != null && productFlow?.current(productTurn) != true) return@Thread
             val result = modelInterpreterClient.interpret(transcript)
 
             runOnUiThread {
+                if (productTurn != null && productFlow?.current(productTurn) != true) return@runOnUiThread
                 voiceButton.isEnabled = !navigationVoiceActive
 
                 result.onSuccess { interpretation ->
@@ -5083,6 +5493,11 @@ class MainActivity : AppCompatActivity(),
                         }
                         speakVoiceTestAcknowledgement("명령 해석에 실패했습니다")
                     }
+                }
+                if (productTurn != null && productFlow != null && productFlow.current(productTurn) &&
+                    productFlow.state == ForegroundVoiceController.State.INTERPRETING &&
+                    mvpVoiceRequestSlot == null && mvpVoiceLaunchSlot == null && productFlow.audio == null) {
+                    speakHandsFreePrompt("목적지를 다시 말씀해 주세요.", ForegroundVoiceController.Mode.WAKE)
                 }
             }
         }.start()
@@ -5372,6 +5787,11 @@ class MainActivity : AppCompatActivity(),
                     }
 
                     if (!mvpVoiceRequestFresh(request)) return@onSuccess
+                    if (foregroundVoice?.generation != null && foregroundVoice?.turn != null) {
+                        handsFreeCandidate = request
+                        speakHandsFreePrompt(proposed.name + "으로 안내할까요?", ForegroundVoiceController.Mode.CONFIRMATION)
+                        return@onSuccess
+                    }
                     speakVoiceTestAcknowledgement(
                         "첫 번째 후보 " + proposed.name +
                             "으로 안내할까요? 음성 버튼을 누르고 네 또는 취소라고 말씀해 주세요.",
@@ -5392,6 +5812,8 @@ class MainActivity : AppCompatActivity(),
                         append("\nexecution=BLOCKED_M2")
                     }
                     Log.w(TAG, "Phase4 voice candidate search failed", error)
+                    foregroundVoice?.takeIf { it.generation != null }?.idle()
+                    refreshHandsFreeProduct()
                 }
             }
         }.start()
@@ -6391,6 +6813,12 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun speakVoiceTestAcknowledgement(recognized: String) {
+        if (foregroundVoice?.generation != null) {
+            val next = if (handsFreeCandidate?.let { mvpVoiceRequestFresh(it) } == true)
+                ForegroundVoiceController.Mode.CONFIRMATION else ForegroundVoiceController.Mode.WAKE
+            speakHandsFreePrompt(recognized, next)
+            return
+        }
         if (!ttsReady) {
             statusView.text = "PHASE3 · STT 확인 · TTS 준비 안 됨"
             return
@@ -7142,6 +7570,7 @@ class MainActivity : AppCompatActivity(),
         voiceGuide: KNGuide_Voice,
     ) {
         navigationVoiceActive = true
+        handsFreeNavigationStarted()
 
         if (textToSpeech?.isSpeaking == true) {
             textToSpeech?.stop()
@@ -7172,6 +7601,7 @@ class MainActivity : AppCompatActivity(),
             voiceButton.isEnabled = true
         }
         statusView.text = "PHASE3 · 내비 음성 종료 · ASRA 음성 사용 가능"
+        handsFreeNavigationFinished()
     }
 
     override fun didUpdateCitsGuide(

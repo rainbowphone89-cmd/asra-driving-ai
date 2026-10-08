@@ -3,6 +3,12 @@ package com.rainbowphone89.asra.action
 import android.Manifest
 import android.app.Application
 import android.os.Looper
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -714,5 +720,231 @@ class CurrentLocationMapBootstrapIntegrationTest {
             assertTrue(f.locations.isEmpty()); assertTrue(f.physical.isEmpty())
             assertEquals(0, f.searchCalls.get()); assertNull(get(f.a, "mvpVoiceLaunchSlot"))
         }
+    }
+
+    private fun productFlow(f: Fixture) = get(f.a, "foregroundVoice") as ForegroundVoiceController
+    private fun productSpeech(body: (SpeechRecognizer) -> Unit) {
+        val recognizer = Mockito.mock(SpeechRecognizer::class.java)
+        Mockito.mockConstruction(type("HandsFreeSpeechService"),
+            Mockito.withSettings().defaultAnswer {
+                when (it.method.name) { "available" -> true; "create" -> recognizer; else -> null }
+            }).use { body(recognizer) }
+    }
+    private fun listener(recognizer: SpeechRecognizer) = Mockito.mockingDetails(recognizer).invocations
+        .last { it.method.name == "setRecognitionListener" }.arguments[0] as RecognitionListener
+    private fun recognized(vararg text: String) = Bundle().apply {
+        putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, arrayListOf(*text))
+    }
+    private fun awaitProductCandidate(f: Fixture) {
+        assertTrue(f.searchEntered.await(3, TimeUnit.SECONDS))
+        f.searchThread.get().join(3000)
+        assertFalse(f.searchThread.get().isAlive)
+        idle()
+        assertSame(f.candidate, (get(f.a, "pendingVoiceCandidates") as List<*>).single())
+        assertNotNull(get(f.a, "handsFreeCandidate"))
+    }
+
+    @Test fun uxT01AcceptedForegroundAutomaticallyBootstrapsAndRecentersWithoutTap() {
+        val f = Fixture()
+        f.native {
+            call(f.a, "resumeHandsFreeProduct") // Tail of the fixture's accepted genuine RESUME.
+            assertEquals(1, f.locations.size)
+            repeat(4) { call(f.a, "continueHandsFreeSetup") }
+            assertEquals(1, f.locations.size)
+            f.init(); f.success(); idle(); f.locations.single()(fix())
+            f.healthy(); assertTrue(f.policy().search)
+            assertEquals(1, f.camera.count { it == "animate" })
+            assertEquals(ForegroundVoiceController.State.WAKE_LISTENING, productFlow(f).state)
+        }
+    }
+
+    @Test fun uxT02PermissionSettlementAndGenuineResumeBothPrecedeAutomaticBootstrap() {
+        for (grantBeforeResume in listOf(true, false)) {
+            val f = Fixture()
+            val permissions = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.RECORD_AUDIO)
+            shadowOf(RuntimeEnvironment.getApplication() as Application).denyPermissions(*permissions)
+            f.native {
+                call(f.a, "resumeHandsFreeProduct")
+                val request = requireNotNull(shadowOf(f.a).lastRequestedPermission)
+                assertArrayEquals(permissions, request.requestedPermissions)
+                assertNull(get(f.a, "currentLocationActionSlot"))
+                assertTrue(f.locations.isEmpty()); assertEquals(0, f.vendorCalls)
+                call(f.a, "suspendHandsFreeProduct")
+                call(f.a, "loseCurrentLocationAction", true); f.lifecycle("PAUSE")
+                fun grant() {
+                    shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(*permissions)
+                    f.a.onRequestPermissionsResult(request.requestCode, permissions, intArrayOf(0, 0, 0))
+                }
+                if (grantBeforeResume) { grant(); assertTrue(f.locations.isEmpty()) }
+                val resumed = f.lifecycle("RESUME", get(get(f.a, "originalANoVendorEntryBootstrapLeaseSlot")!!, "scope"))
+                assertEquals("ACTIVATED", (get(resumed, "disposition") as Enum<*>).name)
+                set(f.a, "currentLocationResumed", true); call(f.a, "resumeHandsFreeProduct")
+                if (!grantBeforeResume) { assertTrue(f.locations.isEmpty()); grant() }
+                repeat(3) { call(f.a, "continueHandsFreeSetup") }
+                assertEquals(1, f.locations.size)
+                f.init(); f.success(); idle(); f.locations.single()(fix())
+                f.healthy(); assertTrue(f.policy().search)
+            }
+        }
+    }
+
+    @Test fun uxT03NoSameGenerationLoopButLaterGenuineResumeCanStartFreshAction() {
+        val f = Fixture()
+        f.native {
+            call(f.a, "resumeHandsFreeProduct"); val first = f.action
+            f.errors.single()("location unavailable")
+            repeat(5) { call(f.a, "continueHandsFreeSetup"); call(f.a, "refreshHandsFreeProduct") }
+            assertEquals(1, f.locations.size); assertSame(first, f.action)
+            call(f.a, "suspendHandsFreeProduct"); call(f.a, "loseCurrentLocationAction", true)
+            f.lifecycle("PAUSE")
+            f.lifecycle("RESUME", get(get(f.a, "originalANoVendorEntryBootstrapLeaseSlot")!!, "scope"))
+            set(f.a, "currentLocationResumed", true); call(f.a, "resumeHandsFreeProduct")
+            assertEquals(2, f.locations.size); assertNotSame(first, f.action)
+            f.locations.first()(fix()); assertNull(get(f.a, "lastLocation"))
+        }
+    }
+
+    @Test fun uxT04SmallManualRecenterFallbackCannotGraftOldLocation() {
+        val f = Fixture()
+        f.native {
+            call(f.a, "resumeHandsFreeProduct"); val first = f.action
+            call(f.a, "retryHandsFreeLocation")
+            assertNotSame(first, f.action); assertEquals(2, f.locations.size)
+            f.locations.first()(fix()); assertNull(get(f.a, "lastLocation"))
+            f.init(); f.success(); idle(); val current = fix(); f.locations.last()(current)
+            assertSame(current, get(f.a, "lastLocation")); f.healthy()
+            assertEquals(1, f.camera.count { it == "animate" })
+        }
+    }
+
+    @Test fun uxT05DefaultMapShellHidesAllEngineeringControlsAndDeliberateDebugGestureTogglesPanel() {
+        val f = Fixture()
+        val panel = get(f.a, "developerPanel") as View
+        assertEquals(View.GONE, panel.visibility)
+        val canvas = get(f.a, "canvasHost") as View
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, canvas.layoutParams.width)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, canvas.layoutParams.height)
+        val visible = mutableListOf<View>()
+        fun visit(view: View) {
+            if (view.visibility != View.VISIBLE) return
+            visible += view
+            if (view is ViewGroup) for (i in 0 until view.childCount) visit(view.getChildAt(i))
+        }
+        visit(f.root)
+        assertFalse(visible.any { it is android.widget.EditText })
+        val text = visible.filterIsInstance<TextView>().joinToString("\n") { it.text.toString() }
+        for (hidden in listOf("목적지 검색", "경유지 설정 테스트", "경로옵션", "G6", "PHASE", "BLOCKED_M2", "MODEL_PENDING"))
+            assertFalse(hidden, text.contains(hidden))
+        val chip = get(f.a, "productStatus") as View
+        assertTrue(chip.performLongClick()); assertEquals(View.VISIBLE, panel.visibility)
+        assertTrue(chip.performLongClick()); assertEquals(View.GONE, panel.visibility)
+        assertFalse(get(f.a, "sdkInitialized") as Boolean)
+    }
+
+    @Test fun uxT06WakeOnlyAcknowledgesThenCapturesDestinationWithoutAnotherButton() {
+        val f = Fixture()
+        f.native { productSpeech { speech ->
+            f.readySearch(); call(f.a, "resumeHandsFreeProduct")
+            call(f.a, "startHandsFreeListening")
+            listener(speech).onResults(recognized("아스라야"))
+            assertEquals(0, f.searchCalls.get())
+            call(f.a, "startHandsFreeListening")
+            assertEquals(ForegroundVoiceController.Mode.COMMAND, productFlow(f).session!!.mode)
+            listener(speech).onResults(recognized("영주역 가줘"))
+            awaitProductCandidate(f)
+            assertEquals("영주역 가줘", (get(f.a, "pendingVoiceAction") as VoiceAction).rawTranscript)
+        } }
+    }
+
+    @Test fun uxT07WakeCommandUsesExistingInterpreterAndAutomaticNeLaunchesExactCandidateOnce() {
+        val f = Fixture()
+        f.native { productSpeech { speech -> mockMvpLaunch { launches ->
+            f.readySearch(); call(f.a, "resumeHandsFreeProduct")
+            call(f.a, "startHandsFreeListening")
+            listener(speech).onResults(recognized("아스라 야 영주역 가줘"))
+            awaitProductCandidate(f)
+            assertEquals("영주역 가줘", (get(f.a, "pendingVoiceAction") as VoiceAction).rawTranscript)
+            assertEquals(0, launches.get())
+            call(f.a, "startHandsFreeListening")
+            assertEquals(ForegroundVoiceController.Mode.CONFIRMATION, productFlow(f).session!!.mode)
+            val confirm = listener(speech)
+            confirm.onResults(recognized("네"))
+            assertEquals(1, launches.get())
+            val launch = get(f.a, "mvpVoiceLaunchSlot")!!
+            assertSame(f.candidate, get(launch, "candidate"))
+            val context = get(get(launch, "request")!!, "context")!!
+            assertSame(f.generation, get(context, "generation"))
+            assertSame(f.raw, get(get(context, "target")!!, "raw"))
+            confirm.onResults(recognized("네")); assertEquals(1, launches.get())
+            assertFalse(get(f.a, "sdkInitialized") as Boolean)
+        } } }
+    }
+
+    @Test fun uxT08UnrelatedSpeechCannotSearchAndOneRecognizerIsArmedAtATime() {
+        val f = Fixture()
+        f.native { productSpeech { speech ->
+            f.readySearch(); call(f.a, "resumeHandsFreeProduct")
+            call(f.a, "startHandsFreeListening"); call(f.a, "startHandsFreeListening")
+            Mockito.verify(speech, Mockito.times(1)).startListening(Mockito.any(android.content.Intent::class.java))
+            val old = listener(speech); old.onResults(recognized("영주역 가줘"))
+            assertEquals(0, f.searchCalls.get()); assertNull(productFlow(f).turn)
+            call(f.a, "startHandsFreeListening")
+            Mockito.verify(speech, Mockito.times(2)).startListening(Mockito.any(android.content.Intent::class.java))
+            old.onResults(recognized("아스라야 영주역 가줘"))
+            assertEquals(0, f.searchCalls.get()); assertNotNull(productFlow(f).session)
+        } }
+    }
+
+    @Test fun uxT09RealCandidateConfirmationWaitsForMatchingTtsCompletionAndPauseRejectsOldResult() {
+        val f = Fixture()
+        f.native { productSpeech { speech ->
+            f.readySearch(); call(f.a, "resumeHandsFreeProduct")
+            val tts = Mockito.mock(TextToSpeech::class.java)
+            val manager = Mockito.mock(AudioManager::class.java)
+            Mockito.`when`(manager.requestAudioFocus(Mockito.any(AudioFocusRequest::class.java)))
+                .thenReturn(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+            set(f.a, "textToSpeech", tts); set(f.a, "ttsReady", true); set(f.a, "audioManager", manager)
+            call(f.a, "startHandsFreeListening")
+            listener(speech).onResults(recognized("아스라야 영주역 가줘")); awaitProductCandidate(f)
+            assertNotNull(productFlow(f).audio); assertNull(productFlow(f).session)
+            call(f.a, "startHandsFreeListening")
+            Mockito.verify(speech, Mockito.times(1)).startListening(Mockito.any(android.content.Intent::class.java))
+            val spoken = Mockito.mockingDetails(tts).invocations.single { it.method.name == "speak" }
+            assertEquals(f.candidate.name + "으로 안내할까요?", spoken.arguments[0])
+            val id = spoken.arguments[3] as String
+            call(f.a, "finishHandsFreePrompt", "old-id"); assertNotNull(productFlow(f).audio)
+            call(f.a, "finishHandsFreePrompt", id)
+            call(f.a, "startHandsFreeListening"); val old = listener(speech)
+            assertEquals(ForegroundVoiceController.Mode.CONFIRMATION, productFlow(f).session!!.mode)
+            call(f.a, "suspendHandsFreeProduct"); call(f.a, "loseCurrentLocationAction", true)
+            f.lifecycle("PAUSE")
+            old.onResults(recognized("네"))
+            assertNull(productFlow(f).generation); assertNull(get(f.a, "currentLocationActionSlot"))
+            assertNull(get(f.a, "mvpVoiceLaunchSlot")); assertNull(get(f.a, "handsFreeCandidate"))
+            assertFalse(get(f.a, "sdkInitialized") as Boolean)
+        } }
+    }
+
+    @Test fun uxT10ActualNavigationAudioCallbacksCancelRecognizerAndAsraTtsThenRearmWake() {
+        val f = Fixture()
+        f.native { productSpeech { speech ->
+            f.readySearch(); call(f.a, "resumeHandsFreeProduct"); call(f.a, "startHandsFreeListening")
+            val old = listener(speech)
+            val tts = Mockito.mock(TextToSpeech::class.java)
+            Mockito.`when`(tts.isSpeaking).thenReturn(true); set(f.a, "textToSpeech", tts)
+            val guidance = Mockito.mock(com.kakaomobility.knsdk.guidance.knguidance.KNGuidance::class.java)
+            val voice = Mockito.mock(com.kakaomobility.knsdk.guidance.knguidance.voiceguide.KNGuide_Voice::class.java)
+            f.a.willPlayVoiceGuide(guidance, voice)
+            assertEquals(ForegroundVoiceController.State.SUSPENDED_FOR_NAV_VOICE, productFlow(f).state)
+            Mockito.verify(speech).cancel(); Mockito.verify(speech).destroy(); Mockito.verify(tts).stop()
+            old.onResults(recognized("아스라야 영주역 가줘")); assertEquals(0, f.searchCalls.get())
+            call(f.a, "startHandsFreeListening")
+            Mockito.verify(speech, Mockito.times(1)).startListening(Mockito.any(android.content.Intent::class.java))
+            f.a.didFinishPlayVoiceGuide(guidance, voice); call(f.a, "startHandsFreeListening")
+            assertEquals(ForegroundVoiceController.Mode.WAKE, productFlow(f).session!!.mode)
+            Mockito.verify(speech, Mockito.times(2)).startListening(Mockito.any(android.content.Intent::class.java))
+            assertFalse(get(f.a, "sdkInitialized") as Boolean)
+        } }
     }
 }

@@ -81,21 +81,44 @@ class AtomicOriginalAGroup3LiveCutoverIntegrationTest {
         assertEquals(6, count(s, "loseDormantGroup3GenuineEntry("))
     }
 
-    @Test fun resumeUsesFullReturnAndExactAdjacentSelectionD304D319ThenUnchangedInitTail() { // T07–10,T15–17
-        val b = body(source(), "override fun onResume()")
+    @Test fun resumeUsesFullReturnAndExactAdjacentSelectionD304D319ThenPermissionFirstProductTail() { // T07–10,T15–17
+        val s = source()
+        val b = body(s, "override fun onResume()")
         val sequence = "val selection = selectDormantGroup3Resume(bundle)\n" +
             "        val result = forwardDormantOriginalAGenuineLifecycle(bundle, GenuineLifecycleEvent.RESUME, bootstrap, port)\n" +
             "        if (selection != null) {\n" +
             "            runDormantOriginalAGroup3PostResume(\n" +
             "                selection, result, NativeGroup3MapEffects(), { NativeDormantPhysicalViewTransport() },\n" +
             "            )\n        }\n" +
-            "        if (result.disposition == GenuineLifecycleDisposition.ACTIVATED) {\n" +
-            "            initializeDormantOriginalACanonicalSdk(bundle.context, bundle)\n        }"
+            "        if (result.disposition == GenuineLifecycleDisposition.ACTIVATED && foregroundVoice == null) {\n" +
+            "            initializeDormantOriginalACanonicalSdk(bundle.context, bundle)\n        }\n" +
+            "        currentLocationResumed = result.disposition == GenuineLifecycleDisposition.ACTIVATED\n" +
+            "        resumeCurrentLocationPermission()\n        resumeHandsFreeProduct()"
         assertTrue(b.contains(sequence))
         assertTrue(b.indexOf("val port = try") < b.indexOf("val selection ="))
         assertEquals(1, count(b, "selectDormantGroup3Resume(")); assertEquals(1, count(b, entry + "("))
         assertFalse(b.contains("finally")); assertFalse(b.contains("Group3Outcome")); assertFalse(b.contains("Group3Result"))
         assertFalse(b.contains("Log.i")); assertFalse(b.contains("statusView")); assertFalse(b.contains("queryDormantGroup3Readiness"))
+        // Product setup defers the same canonical initializer until permission dialogs
+        // settle on an actually accepted resumed host. Group3 admission/order stays exact.
+        val product = body(s, "private fun resumeHandsFreeProduct()")
+        assertTrue(product.contains("if (!currentLocationResumed) return\n        flow.resumed()\n        continueHandsFreeSetup()"))
+        val setup = body(s, "private fun continueHandsFreeSetup()")
+        assertTrue(setup.contains("if (flow.generation == null || !currentLocationResumed || isDestroyed || isFinishing) return"))
+        assertTrue(setup.contains("if (flow.permissionRequestPending) { renderHandsFreeStatus(); return }"))
+        assertTrue(setup.contains("if (!hasFineLocationPermission())"))
+        assertTrue(setup.contains("if (!hasMicrophonePermission())"))
+        val permissions = setup.indexOf("if (missing.isNotEmpty()) {")
+        val idle = setup.indexOf("if (guidanceActive || mvpVoiceLaunchSlot != null)")
+        val permissionBlock = setup.substring(permissions, idle)
+        assertTrue(permissionBlock.contains("requestPermissions(missing.toTypedArray(), requireNotNull(handsFreePermissionCode))"))
+        assertTrue(permissionBlock.endsWith("renderHandsFreeStatus()\n            return\n        }\n        "))
+        assertTrue(setup.indexOf("if (flow.claimBootstrap())") > idle)
+        assertTrue(setup.contains("val action = prepareCurrentLocationAction(true)"))
+        assertTrue(setup.contains("beginCurrentLocationAction(action)"))
+        assertFalse(setup.contains("initializeDormantOriginalACanonicalSdk"))
+        assertTrue(body(s, "private fun beginCurrentLocationAction(")
+            .contains("initializeDormantOriginalACanonicalSdk(action.bundle.context, action.bundle)"))
     }
 
     @Test fun nonResumeTailsKeepCanonicalResourceAndCapturedReleaseOrder() { // T04,T05,T18
