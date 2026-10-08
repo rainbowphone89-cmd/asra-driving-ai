@@ -1,5 +1,30 @@
 # ASRA CURRENT HANDOFF
 
+## Governing update — Conversation-first architecture freeze — 2026-10-09 KST
+
+**A — CONVERSATION-FIRST ARCHITECTURE READY. Design/docs only. C1 NOT STARTED. Production activation NO; V1 complete NO.**
+
+Authoritative design: [ASRA_CONVERSATION_FIRST_PRODUCT_ARCHITECTURE.md](ASRA_CONVERSATION_FIRST_PRODUCT_ARCHITECTURE.md).
+Starting remote main `9a479711f51bc199d49fdd7a7f99a033b1915977` / tree `97b75e467cd6ae95f0887eb50e81ad5dc0855814` matched.
+
+This update governs product identity and the next sequence over older statements below. ASRA is an AI voice assistant first; navigation is a tool/action layer. Normal launch target is ASRA_CONVERSATION_HOME with minimal orb, small controls and transient status, permitted context prepared independently of map readiness, and ASRA greeting first. No default map or required voice/current-location button; no mandatory wake phrase for each active conversational turn. Full-screen KNNaviView belongs to ASRA_NAVIGATION_MODE after local action admission; return home after arrival/cancellation and retire execution authority.
+
+Three separate authorities: GPT-Live conversation (`gpt-live-1`); ASRA backend reasoning/tools (Responses `gpt-6.1-sol` candidate); Android Action Layer as sole KNSDK executor. Select application-managed CLIENT DELEGATION and native Android WebRTC media with server-owned session creation/sideband. Project API key stays server-side. This changes no active runtime code/config.
+
+A uniquely bound real provider candidate plus a settled explicit “거기로 안내해봐” can itself confirm navigation; no redundant “안내할까요?” is required. Ambiguity, partial/corrected speech, stale proposal or changed identity/revision require clarification and fresh validation. Never execute model-generated coordinates or free-form output. Preserve existing one-shot, lifecycle, evidence and permission gates. Session-only memory retains constraints/rejections; permanent personal memory and learning writes remain deferred. Kakao turn-by-turn audio outranks ASRA speech, enforced locally.
+
+Phase5/FUEL expansion and automatic continuation of older P5 next-task statements are PAUSED for the conversational core. C1 foreground conversation -> C2 delegated location/weather -> C3 real places/ETA -> C4 safe action bridge -> C5 navigation coexistence. One task at a time. Historical phases/evidence stay valid in their original scope; this does not backfill physical regression or iOS parity. Older map-first/two-layer/mandatory-confirmation-dialog assumptions below are historical where inconsistent; long-term-memory sections remain later scope, not first-slice work.
+
+Lifecycle is bounded, with server-controlled cost admission, foreground ownership, idle close, limited reconnect and stale authority retirement. Full device compatibility, real Korean conversation and nav-audio overlap are NOT yet proven. The linked architecture records prototype limits, real provider/data-flow gates and the distinction between design readiness and implementation PASS.
+
+**Exactly one NEXT EXACT TASK:** ASRA-C1 — GPT-6.1 Sol / Medium — GPT-LIVE FOREGROUND CONVERSATION VERTICAL SLICE / CONVERSATION HOME UI / SERVER-OWNED OPENAI CREDENTIAL / BOUNDED LIVE SESSION / ASRA FIRST GREETING / NATURAL MULTI-TURN KOREAN VOICE / INTERRUPTION / BARGE-IN / SESSION CONTEXT / NO TOOL DELEGATION YET / NO NAVIGATION EXECUTION — IMPLEMENTATION + TEST + LOCAL PHYSICAL VOICE SMOKE.
+
+**NEW Work task/chat REQUIRED. Do not start C1 inside this architecture task.**
+
+Current product evidence remains bounded: the starting commit is the native-map readiness/camera repair; its commit message records Windows focused122/full1490 and assemble success. Those tests were NOT rerun here. The earlier MVP and retained-custody results below retain their exact limits. User-reported hands-free/wake limitations are not converted into PASS by this documentation. Scope performed: docs only; source0, build0, device0, paid model/session0, provider0, KNSDK0, AWS deployment0.
+
+<!-- Historical baseline and evidence below: preserved; the governing update above takes precedence. -->
+
 ## Android MVP demo candidate — microphone repair — 2026-10-08 KST
 
 **ANDROID_MVP_DEMO_CANDIDATE = READY. Bounded physical MVP smoke PASS. Production activation NO; V1 complete NO.**
