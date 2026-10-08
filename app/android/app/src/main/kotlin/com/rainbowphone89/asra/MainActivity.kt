@@ -3276,6 +3276,7 @@ class MainActivity : AppCompatActivity(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        (application as? KNApplication)?.installForLegacyNavigation()
         try {
             val context = LegacyGuidanceProcessContext.dormantProduction()
             val bundle = publishDormantOriginalAViewOwner(context, this, activeGuidanceObservation)

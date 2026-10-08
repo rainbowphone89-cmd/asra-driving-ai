@@ -5,14 +5,20 @@ import android.util.Log
 import com.kakaomobility.knsdk.KNSDK
 
 class KNApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
+    var navigationInstalled = false
+        private set
+
+    // The conversation launcher must never enter the navigation SDK.
+    @Synchronized
+    fun installForLegacyNavigation() {
+        if (navigationInstalled) return
         KNSDK.install(this, "$filesDir/knsdk")
+        navigationInstalled = true
         Log.i(TAG, "KNSDK installed")
     }
 
     override fun onTerminate() {
-        KNSDK.handleWillTerminate()
+        if (navigationInstalled) KNSDK.handleWillTerminate()
         super.onTerminate()
     }
 
