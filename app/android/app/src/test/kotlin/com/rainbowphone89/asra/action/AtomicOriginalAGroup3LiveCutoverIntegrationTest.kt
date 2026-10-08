@@ -155,19 +155,37 @@ class AtomicOriginalAGroup3LiveCutoverIntegrationTest {
         val s = source(); val sites = s.lineSequence().filter { it.contains("sdkInitialized") }.map { it.trim() }.toList()
         val expected = listOf("private var sdkInitialized = false", "val guidance = if (sdkInitialized) KNSDK.sharedGuidance() else null",
             "if (!sdkInitialized) {", "if (!sdkInitialized || current == null || naviView == null) {",
-            "if (!sdkInitialized || current == null || naviView == null) {",
             "if (!sdkInitialized || current == null || naviView == null || query.isBlank()) {",
-            "if (!sdkInitialized || current == null || view == null) {")
-        assertEquals(expected, sites); assertEquals(7, sites.size)
+            "val ready = if (confirmedVoice == null) sdkInitialized else")
+        assertEquals(expected, sites); assertEquals(6, sites.size)
         assertFalse(Regex("sdkInitialized\\s*=\\s*true").containsMatchIn(s))
         val resume = body(s, "override fun onResume()")
         for (forbidden in listOf("sdkInitialized", "queryDormant", "receipt", "statusView", "READY", "mapReady", "sdkReady"))
             assertFalse(resume.contains(forbidden))
         val policy = body(s, "private fun updateInteractionState()")
-        assertTrue(policy.contains("guideButton.isEnabled = false"))
+        // The button may cancel only the exact bound voice launch. It grants no
+        // manual/deterministic start authority (runtime refusal: MVP-T08).
+        assertTrue(policy.contains("mvpVoiceLaunchSlot?.let { mvpCancellationFresh(it) } == true"))
+        val cancellation = body(s, "private fun mvpCancellationFresh(")
+        assertTrue(cancellation.contains("currentLocationTargetFresh(context.action, context.target)"))
+        assertTrue(cancellation.contains("activeGuidanceObservation.matchesCurrentBoundLaunch(generation, trip)"))
+        assertTrue(body(s, "private fun toggleGuidance()").contains("if (voiceLaunch == null || !mvpCancellationFresh(voiceLaunch)) return"))
         for (control in listOf("search", "waypoint", "options")) assertTrue(policy.contains("currentLocationControls().$control"))
         assertTrue(body(s, "private fun ensurePermissionAndLocate()").contains("prepareCurrentLocationAction(permission)"))
-        assertTrue(body(s, "private fun startGuidanceWithGoalPoi(").contains("if (!sdkInitialized || current == null || view == null)"))
+        val shared = body(s, "private fun startGuidanceWithGoalPoi(")
+        assertTrue(shared.contains("confirmedVoice: MvpVoiceLaunch? = null"))
+        assertTrue(shared.contains("val ready = if (confirmedVoice == null) sdkInitialized else"))
+        assertTrue(shared.contains("mvpVoiceLaunchFresh(confirmedVoice) && currentLocationIdle()"))
+        assertTrue(shared.contains("if (!ready || current == null || view == null)"))
+        val search = body(s, "private fun resolvePhase4NavigateToCandidates(")
+        assertFalse(search.contains("sdkInitialized"))
+        assertTrue(search.contains("captureMvpReadyContext()"))
+        assertTrue(search.contains("request.dispatch.execute"))
+        assertTrue(search.contains("mvpVoiceRequestFresh(request)"))
+        val confirmation = body(s, "private fun confirmMvpVoiceNavigation(")
+        assertTrue(confirmation.contains("request.action !== action"))
+        assertTrue(confirmation.contains("pendingVoiceCandidates.firstOrNull() !== proposed"))
+        assertTrue(confirmation.contains("request.session.confirm(action, proposed)"))
     }
 
     @Test fun noCallbackCatchUpSyntheticLifecycleOrNewVendorExpressionWasAdded() { // T08,T09,T25

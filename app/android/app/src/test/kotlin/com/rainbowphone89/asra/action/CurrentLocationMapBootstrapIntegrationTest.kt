@@ -490,4 +490,138 @@ class CurrentLocationMapBootstrapIntegrationTest {
     }
     @Test fun R3T21EveryAttachAndPresenterFailureRetiresFreshAttemptAndExclusion(){for(seam in listOf("construct","configure","remove","add","mapComponent","mapView","mapResume")){val f=Fixture();f.native{f.button();var initAttempt:Any?=null;f.vendor={initAttempt=get(f.presentation,"current");it(null)};f.hooks["construct"]={assertNotSame(initAttempt,get(f.presentation,"current"))};f.failures.add(seam);f.init();idle();assertNull(get(f.presentation,"current"));assertNull(get(f.guard,"current"));assertFalse(f.policy().options)}}}
     @Test fun R3T22ScopedLocationClosuresCannotWriteSuccessorOrCompleteFromOldError(){val f=Fixture();f.native{f.button();val oldFix=f.locations.single();val oldError=f.errors.single();f.button();val before=(get(f.a,"statusView") as TextView).text.toString();oldFix(fix());oldError("stale");assertEquals(before,(get(f.a,"statusView") as TextView).text.toString());assertNull(get(f.a,"lastLocation"));val current=fix();f.locations.last()(current);assertSame(current,get(f.a,"lastLocation"))}}
+    private fun voiceAction() = VoiceAction(type = VoiceActionType.NAVIGATE_TO,
+        destinationQuery = "영주역", rawTranscript = "영주역 가줘")
+    private fun Fixture.voiceProposal(action: VoiceAction = voiceAction()): VoiceAction {
+        call(a, "handlePhase4ActionPreview", action)
+        assertTrue(searchEntered.await(3, TimeUnit.SECONDS))
+        searchThread.get().join(3000)
+        assertFalse(searchThread.get().isAlive)
+        idle()
+        return action
+    }
+    private fun mockMvpLaunch(body: (AtomicInteger) -> Unit) {
+        val calls = AtomicInteger()
+        Mockito.mockConstruction(type("NativeMvpVoiceGuidanceTransport"),
+            Mockito.withSettings().defaultAnswer { calls.incrementAndGet(); null }).use { body(calls) }
+    }
+
+    @Test fun mvpT01CanonicalMapAndLocationPermitTheActualVoiceProviderPath() {
+        val f = Fixture()
+        f.native {
+            f.readySearch(); f.voiceProposal()
+            assertEquals(1, f.searchCalls.get())
+            assertSame(f.candidate, (get(f.a, "pendingVoiceCandidates") as List<*>).single())
+            assertNotNull(get(f.a, "mvpVoiceRequestSlot"))
+        }
+    }
+    @Test fun mvpT02LegacyFalseDoesNotBlockCanonicalVoiceReadiness() {
+        val f = Fixture()
+        f.native {
+            f.readySearch(); assertFalse(get(f.a, "sdkInitialized") as Boolean)
+            f.voiceProposal(); assertEquals(1, f.searchCalls.get())
+            assertFalse(get(f.a, "sdkInitialized") as Boolean)
+        }
+    }
+    @Test fun mvpT03SupersededActionBlocksProviderDispatchAndLateResultDelivery() {
+        val f = Fixture()
+        f.native {
+            f.readySearch()
+            val stale = f.action
+            f.button()
+            assertNotSame(stale, f.action)
+            call(f.a, "handlePhase4ActionPreview", voiceAction())
+            assertEquals(0, f.searchCalls.get())
+        }
+        val late = Fixture()
+        late.native {
+            late.readySearch(); late.holdSearch = true
+            call(late.a, "handlePhase4ActionPreview", voiceAction())
+            assertTrue(late.searchEntered.await(3, TimeUnit.SECONDS))
+            call(late.a, "loseCurrentLocationAction", false)
+            late.searchRelease.countDown(); late.searchThread.get().join(3000); idle()
+            assertTrue((get(late.a, "pendingVoiceCandidates") as List<*>).isEmpty())
+        }
+    }
+    @Test fun mvpT04ExactConfirmationAllowsOneBoundVoiceLaunchAttempt() {
+        val f = Fixture()
+        f.native { mockMvpLaunch { launches ->
+            f.readySearch(); f.voiceProposal()
+            call(f.a, "handlePhase4Confirmation", VoiceConfirmationDecision.CONFIRM, "네")
+            assertEquals(1, launches.get())
+            val launch = get(f.a, "mvpVoiceLaunchSlot")!!
+            assertSame(f.candidate, get(launch, "candidate"))
+            val context = get(get(launch, "request")!!, "context")!!
+            assertSame(f.raw, get(get(context, "target")!!, "raw"))
+            assertSame(f.generation, get(context, "generation"))
+            call(f.a, "handlePhase4Confirmation", VoiceConfirmationDecision.CONFIRM, "네")
+            assertEquals(1, launches.get())
+        } }
+    }
+    @Test fun mvpT05PauseBetweenProposalAndConfirmationBlocksGuidance() {
+        val f = Fixture()
+        f.native { mockMvpLaunch { launches ->
+            f.readySearch(); f.voiceProposal()
+            call(f.a, "loseCurrentLocationAction", false)
+            call(f.a, "handlePhase4Confirmation", VoiceConfirmationDecision.CONFIRM, "네")
+            assertEquals(0, launches.get())
+            assertNull(get(f.a, "mvpVoiceLaunchSlot"))
+        } }
+    }
+    @Test fun mvpT06CandidateReplacementCannotReuseAnOldConfirmation() {
+        val f = Fixture()
+        f.native { mockMvpLaunch { launches ->
+            f.readySearch(); f.voiceProposal()
+            set(f.a, "pendingVoiceCandidates", listOf(f.candidate.copy()))
+            call(f.a, "handlePhase4Confirmation", VoiceConfirmationDecision.CONFIRM, "네")
+            assertEquals(0, launches.get())
+        } }
+    }
+    @Test fun mvpT07NoConfirmationHasZeroGuidanceEffects() {
+        val f = Fixture()
+        f.native { mockMvpLaunch { launches ->
+            f.readySearch(); f.voiceProposal(); idle()
+            assertEquals(0, launches.get()); assertFalse(get(f.a, "guidanceActive") as Boolean)
+        } }
+    }
+    @Test fun mvpT08ManualLegacyEntryDoesNotGainCanonicalAuthority() {
+        val f = Fixture()
+        f.native { mockMvpLaunch { launches ->
+            f.readySearch()
+            call(f.a, "startGuidanceWithGoalPoi", "fixture", Mockito.mock(com.kakaomobility.knsdk.common.objects.KNPOI::class.java), null, null, null)
+            assertEquals(0, launches.get()); assertFalse(get(f.a, "guidanceActive") as Boolean)
+            assertNull(get(f.a, "mvpVoiceLaunchSlot"))
+        } }
+    }
+    @Test fun mvpT09ActiveOrPendingGuidancePreventsAnotherLaunch() {
+        val f = Fixture()
+        f.native { mockMvpLaunch { launches ->
+            f.readySearch(); f.voiceProposal()
+            call(f.a, "handlePhase4Confirmation", VoiceConfirmationDecision.CONFIRM, "네")
+            assertEquals(1, launches.get())
+            call(f.a, "handlePhase4ActionPreview", voiceAction())
+            assertEquals(1, f.searchCalls.get())
+            assertEquals(1, launches.get())
+        } }
+        val active = Fixture()
+        active.native {
+            active.readySearch(); set(active.a, "guidanceActive", true)
+            call(active.a, "handlePhase4ActionPreview", voiceAction())
+            assertEquals(0, active.searchCalls.get())
+        }
+    }
+    @Test fun mvpT10CanonicalVoiceFlowNeverRestoresLegacySdkInitialized() {
+        val f = Fixture()
+        f.native { mockMvpLaunch {
+            f.readySearch(); f.voiceProposal()
+            call(f.a, "handlePhase4Confirmation", VoiceConfirmationDecision.CONFIRM, "네")
+            assertFalse(get(f.a, "sdkInitialized") as Boolean)
+        } }
+    }
+
+    @Test fun mvpT11NavigationVoiceRefusesAsraTtsFocus() {
+        val f = Fixture()
+        set(f.a, "navigationVoiceActive", true)
+        assertEquals(false, call(f.a, "requestAsraTtsAudioFocus"))
+    }
 }

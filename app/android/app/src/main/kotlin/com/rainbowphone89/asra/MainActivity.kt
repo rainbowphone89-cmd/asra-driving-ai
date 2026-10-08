@@ -73,6 +73,7 @@ import com.rainbowphone89.asra.action.LegacyGuidanceOwnership
 import com.rainbowphone89.asra.action.LegacyGuidancePreparedEvidence
 import com.rainbowphone89.asra.action.LegacyHostGeneration
 import com.rainbowphone89.asra.action.CurrentLocationMapBootstrap
+import com.rainbowphone89.asra.action.MvpVoiceNavigationSession
 import com.rainbowphone89.asra.action.LegacySdkInitCompletionNotifications
 import com.rainbowphone89.asra.action.LegacySdkLineageHolder
 import com.rainbowphone89.asra.action.LegacySdkNoVendorEntryProvenance
@@ -3494,7 +3495,7 @@ class MainActivity : AppCompatActivity(),
             isFocusable = true
         }
         voiceButton = Button(this).apply {
-            text = "PHASE4 · 음성 명령 테스트"
+            text = "ASRA에게 말하기"
             setOnClickListener { ensureMicrophoneAndStartVoiceTest() }
         }
         g4PoiProbeButton = Button(this).apply {
@@ -3554,7 +3555,7 @@ class MainActivity : AppCompatActivity(),
             orientation = LinearLayout.VERTICAL
         }
         guideButton = Button(this).apply {
-            text = "회귀 테스트 길안내 · 강남역"
+            text = "길안내 종료"
             isEnabled = false
             setOnClickListener { toggleGuidance() }
         }
@@ -4271,6 +4272,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun loseCurrentLocationAction(preservePermission: Boolean) {
+        invalidateMvpNavigation()
         currentLocationResumed = false
         currentLocationMapReceipt = null
         currentLocationSearchRevision = null
@@ -4306,6 +4308,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun prepareCurrentLocationAction(permission: Boolean): CurrentLocationAction? {
+        invalidateMvpNavigation()
         val bundle = originalAViewOwnerBundleSlot ?: return null
         if (!currentLocationResumed || !genuineLifecycleOriginal(bundle) || !::canvasHost.isInitialized ||
             !custodyHostCurrent(bundle.custody, activeGuidanceObservation)) return null
@@ -4628,7 +4631,8 @@ class MainActivity : AppCompatActivity(),
     private fun updateInteractionState() {
         val original = currentLocationActionSlot
         fun same(): Boolean = currentLocationActionSlot === original
-        if (::guideButton.isInitialized && same()) guideButton.isEnabled = false
+        if (::guideButton.isInitialized && same()) guideButton.isEnabled =
+            mvpVoiceLaunchSlot?.let { mvpCancellationFresh(it) } == true
         val search = currentLocationControls().search
         if (!same()) return
         if (::searchButton.isInitialized) searchButton.isEnabled = search
@@ -4949,6 +4953,7 @@ class MainActivity : AppCompatActivity(),
         }
 
     private fun interpretPhase4Transcript(transcript: String) {
+        invalidateMvpVoiceRequest()
         if (!modelInterpreterClient.isConfigured()) {
             val local = LocalVoiceActionParser.parse(transcript)
             if (local != null) {
@@ -5076,6 +5081,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun handlePhase4ActionPreview(action: VoiceAction) {
+        invalidateMvpVoiceRequest()
         hideFuelInputHarness(resetSession = true)
         val validation = VoiceActionValidator.validate(action)
 
@@ -5127,10 +5133,151 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
-    private fun resolvePhase4NavigateToCandidates(action: VoiceAction) {
-        val current = lastLocation
+    /** Immutable original snapshot for one voice request; no permanent ready authority. */
+    private class MvpReadyContext(
+        val action: CurrentLocationAction, val generation: CurrentLocationMapBootstrap.Action,
+        val target: GenuineLifecycleMapTarget, val location: CanonicalLocation,
+        val holder: LegacySdkLineageHolder, val lineage: LegacySdkLineageHolder.Lineage,
+        val draft: Any,
+    )
+    private class MvpVoiceRequest(val context: MvpReadyContext, val action: VoiceAction, val restKey: String) {
+        val session = MvpVoiceNavigationSession<MvpReadyContext, VoiceAction, PlaceCandidate>(context, action)
+        val dispatch = context.holder.prepareDispatch(context.lineage)
+    }
+    private class MvpVoiceLaunch(val request: MvpVoiceRequest, val candidate: PlaceCandidate) {
+        var observationGeneration: Long? = null // Existing launch bookkeeping, not readiness.
+        var tripReference: Any? = null
+    }
+    @Volatile private var mvpVoiceRequestSlot: MvpVoiceRequest? = null
+    @Volatile private var mvpVoiceLaunchSlot: MvpVoiceLaunch? = null
 
-        if (!sdkInitialized || current == null || naviView == null) {
+    private fun invalidateMvpVoiceRequest() {
+        val request = mvpVoiceRequestSlot
+        mvpVoiceRequestSlot = null
+        if (request != null && mvpVoiceLaunchSlot?.request !== request) request.session.invalidate()
+    }
+    private fun retireMvpVoiceLaunch(launch: MvpVoiceLaunch) {
+        if (mvpVoiceLaunchSlot !== launch) return
+        mvpVoiceLaunchSlot = null
+        launch.request.session.invalidate()
+        if (mvpVoiceRequestSlot === launch.request) mvpVoiceRequestSlot = null
+        launch.observationGeneration?.let { activeGuidanceObservation.failPendingLaunch(it, "MVP_LAUNCH_RETIRED") }
+    }
+    private fun invalidateMvpNavigation() {
+        invalidateMvpVoiceRequest()
+        val launch = mvpVoiceLaunchSlot
+        mvpVoiceLaunchSlot = null
+        launch?.request?.session?.invalidate()
+        launch?.observationGeneration?.let { activeGuidanceObservation.failPendingLaunch(it, "MVP_ORIGINAL_LOST") }
+    }
+
+    private fun mvpReadyFresh(context: MvpReadyContext, idle: Boolean = false): Boolean {
+        fun original(): Boolean = currentLocationTargetFresh(context.action, context.target) &&
+            context.action.target === context.target && context.action.generation === context.generation &&
+            context.generation.location === context.location && context.generation.lineage === context.lineage &&
+            context.action.bundle.context.lineageHolder === context.holder &&
+            currentLocationDraftRevision === context.draft && (!idle || currentLocationIdle())
+        if (!original() || !context.generation.mapPresented || !context.location.x.isFinite() ||
+            !context.location.y.isFinite() || context.location.x !in -180.0..180.0 ||
+            context.location.y !in -90.0..90.0) return false
+        val age = System.currentTimeMillis() - context.location.resolvedAtEpochMillis
+        if (age !in 0L..120_000L) return false
+        return try { group3Membership(context.target, NativeGroup3MapEffects(), ::original) && original() }
+        catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            false
+        }
+    }
+    private fun captureMvpReadyContext(): MvpReadyContext? {
+        if (mvpVoiceLaunchSlot != null || !currentLocationIdle()) return null
+        val action = currentLocationActionSlot ?: return null
+        val target = action.target ?: return null
+        val location = action.generation.location ?: return null
+        val lineage = action.generation.lineage ?: return null
+        val context = MvpReadyContext(action, action.generation, target, location,
+            action.bundle.context.lineageHolder, lineage, currentLocationDraftRevision)
+        return context.takeIf { mvpReadyFresh(it, idle = true) }
+    }
+    private fun mvpVoiceRequestFresh(request: MvpVoiceRequest): Boolean =
+        mvpVoiceRequestSlot === request && pendingVoiceAction === request.action &&
+            request.session.current() && mvpVoiceLaunchSlot == null && mvpReadyFresh(request.context, idle = true) &&
+            mvpVoiceRequestSlot === request && pendingVoiceAction === request.action
+
+    private fun mvpVoiceLaunchFresh(launch: MvpVoiceLaunch): Boolean =
+        mvpVoiceLaunchSlot === launch && launch.request.session.current() && mvpReadyFresh(launch.request.context) &&
+            mvpVoiceLaunchSlot === launch
+
+    private fun mvpCancellationFresh(launch: MvpVoiceLaunch): Boolean {
+        val context = launch.request.context
+        val generation = launch.observationGeneration ?: return false
+        val trip = launch.tripReference ?: return false
+        fun original() = mvpVoiceLaunchSlot === launch && launch.request.session.current() &&
+            guidanceActive && currentLocationTargetFresh(context.action, context.target) &&
+            context.action.target === context.target &&
+            activeGuidanceObservation.matchesCurrentBoundLaunch(generation, trip)
+        return try { original() && group3Membership(context.target, NativeGroup3MapEffects(), ::original) && original() }
+        catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            false
+        }
+    }
+
+    /** Called on the worker: immutable captures and synchronized/volatile identities only. */
+    private fun mvpVoiceWorkerFresh(request: MvpVoiceRequest): Boolean =
+        mvpVoiceRequestSlot === request && request.session.current() &&
+            currentLocationBootstrap.matches(request.context.generation) &&
+            request.context.holder.matchesCurrent(request.context.lineage)
+
+    private class NativeMvpVoiceGuidanceTransport {
+        fun launch(host: MainActivity, launch: MvpVoiceLaunch) {
+            host.startGuidanceToCandidate(launch.candidate, launch)
+        }
+    }
+    private fun confirmMvpVoiceNavigation(action: VoiceAction, proposed: PlaceCandidate, raw: String) {
+        val request = mvpVoiceRequestSlot
+        if (request == null || request.action !== action || pendingVoiceCandidates.firstOrNull() !== proposed ||
+            !mvpVoiceRequestFresh(request) || !request.session.confirm(action, proposed) ||
+            !mvpVoiceRequestFresh(request)) {
+            invalidateMvpVoiceRequest()
+            pendingVoiceAction = null
+            pendingVoiceCandidates = emptyList()
+            statusView.text = "현재 위치 확인 후 목적지를 다시 말씀해 주세요"
+            voiceView.text = "confirmation=STALE\nexecution=BLOCKED"
+            return
+        }
+        val launch = MvpVoiceLaunch(request, proposed)
+        mvpVoiceLaunchSlot = launch // Blocks a second pending launch before any effect.
+        fun fresh() = mvpVoiceLaunchFresh(launch)
+        if (!fresh()) return
+        pendingVoiceAction = null
+        pendingVoiceCandidates = emptyList()
+        statusView.text = proposed.name + " 길안내 준비 중"
+        if (!fresh()) return
+        voiceView.text = "목적지: ${proposed.name}\n확인: $raw\nconfirmation=ACCEPTED"
+        if (!fresh()) return
+        searchResults.removeAllViews()
+        if (!fresh()) return
+        // Do not let ASRA TTS overlap the subsequent navigation voice.
+        textToSpeech?.stop()
+        if (!fresh()) return
+        abandonAsraTtsAudioFocus()
+        if (!fresh()) return
+        val transport = NativeMvpVoiceGuidanceTransport()
+        if (!fresh()) return
+        try { transport.launch(this, launch) }
+        catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            if (mvpVoiceLaunchSlot === launch) {
+                invalidateMvpNavigation()
+                statusView.text = "길안내 준비 실패 · 현재 위치를 다시 확인해 주세요"
+            }
+        }
+    }
+
+    private fun resolvePhase4NavigateToCandidates(action: VoiceAction) {
+        val context = captureMvpReadyContext()
+
+        if (context == null) {
             statusView.text = "PHASE4 · 후보 검색 불가 · 위치/지도 준비 필요"
             voiceView.text = voiceView.text.toString() +
                 "\nsearch=BLOCKED_NOT_READY\nconfirmation=REQUIRED\nexecution=BLOCKED_M2"
@@ -5138,7 +5285,7 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
-        val restKey = BuildConfig.KAKAO_REST_API_KEY.trim()
+        val restKey = CurrentLocationProviderConfiguration().restKey()
         if (restKey.isEmpty()) {
             statusView.text = "PHASE4 · 후보 검색 불가 · Local REST 키 필요"
             voiceView.text = voiceView.text.toString() +
@@ -5146,29 +5293,40 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
+        val request = MvpVoiceRequest(context, action, restKey)
+        mvpVoiceRequestSlot = request
+        if (!mvpVoiceRequestFresh(request)) return
         searchResults.removeAllViews()
+        if (!mvpVoiceRequestFresh(request)) return
         statusView.text = "PHASE4 · " + action.destinationQuery + " 후보 검색 중"
 
+        val transport = NativeCurrentLocationSearchTransport()
+        if (!mvpVoiceRequestFresh(request)) return
         Thread {
             val result = runCatching {
-                KakaoLocalSearchClient.search(
-                    query = action.destinationQuery,
-                    originLongitude = current.x,
-                    originLatitude = current.y,
-                    restApiKey = restKey,
-                )
+                if (!mvpVoiceWorkerFresh(request)) return@Thread
+                var resolved: List<PlaceCandidate>? = null
+                request.dispatch.execute {
+                    resolved = request.session.search {
+                        transport.search(action.destinationQuery, context.location, request.restKey)
+                    }
+                } ?: return@Thread
+                resolved ?: return@Thread
             }
 
             runOnUiThread {
+                if (!mvpVoiceRequestFresh(request)) return@runOnUiThread
                 result.onSuccess { candidates ->
                     val safeCandidates = rankPhase4VoiceCandidates(
                         candidates = candidates,
                         localityHint = action.localityHint,
                     ).take(MAX_SEARCH_RESULTS)
+                    if (!mvpVoiceRequestFresh(request)) return@onSuccess
                     pendingVoiceCandidates = safeCandidates
 
                     if (safeCandidates.isEmpty()) {
                         statusView.text = "PHASE4 · 후보 없음 · 실행 차단"
+                        if (!mvpVoiceRequestFresh(request)) return@onSuccess
                         voiceView.text = buildString {
                             append("ActionSchema v").append(action.schemaVersion)
                             append("\ntype=").append(action.type.name)
@@ -5179,16 +5337,19 @@ class MainActivity : AppCompatActivity(),
                             append("\nconfirmation=REQUIRED")
                             append("\nexecution=BLOCKED_M2")
                         }
+                        if (!mvpVoiceRequestFresh(request)) return@onSuccess
                         speakVoiceTestAcknowledgement(
                             action.destinationQuery + "에 맞는 목적지를 찾지 못했습니다",
                         )
                         return@onSuccess
                     }
 
-                    renderPhase4CandidatePreview(safeCandidates)
-
                     val proposed = safeCandidates.first()
-                    statusView.text = "PHASE4 · 후보 확인 필요 · 실행 차단(M2)"
+                    if (!mvpVoiceRequestFresh(request) || !request.session.propose(proposed)) return@onSuccess
+                    renderPhase4CandidatePreview(safeCandidates) { mvpVoiceRequestFresh(request) }
+                    if (!mvpVoiceRequestFresh(request)) return@onSuccess
+                    statusView.text = "목적지 확인 · 네 또는 취소라고 말씀해 주세요"
+                    if (!mvpVoiceRequestFresh(request)) return@onSuccess
                     voiceView.text = buildString {
                         append("ActionSchema v").append(action.schemaVersion)
                         append("\ntype=").append(action.type.name)
@@ -5202,13 +5363,16 @@ class MainActivity : AppCompatActivity(),
                         append("\nexecution=BLOCKED_M2")
                     }
 
+                    if (!mvpVoiceRequestFresh(request)) return@onSuccess
                     speakVoiceTestAcknowledgement(
                         "첫 번째 후보 " + proposed.name +
-                            "을 찾았습니다. 확인이 필요합니다. 아직 길안내는 시작하지 않습니다.",
+                            "으로 안내할까요? 음성 버튼을 누르고 네 또는 취소라고 말씀해 주세요.",
                     )
                 }.onFailure { error ->
+                    if (!mvpVoiceRequestFresh(request)) return@onFailure
                     pendingVoiceCandidates = emptyList()
                     statusView.text = "PHASE4 · 후보 검색 실패 · 실행 차단"
+                    if (!mvpVoiceRequestFresh(request)) return@onFailure
                     voiceView.text = buildString {
                         append("ActionSchema v").append(action.schemaVersion)
                         append("\ntype=").append(action.type.name)
@@ -6104,6 +6268,13 @@ class MainActivity : AppCompatActivity(),
             return
         }
 
+        if (decision == VoiceConfirmationDecision.CONFIRM && action.type == VoiceActionType.NAVIGATE_TO) {
+            confirmMvpVoiceNavigation(action, proposed, rawConfirmation)
+            return
+        }
+        if (decision == VoiceConfirmationDecision.CANCEL && action.type == VoiceActionType.NAVIGATE_TO)
+            invalidateMvpVoiceRequest()
+
         val phaseLabel =
             if (action.type == VoiceActionType.RESOLVE_SCENARIO) "PHASE5" else "PHASE4"
         val acceptedExecution =
@@ -6182,8 +6353,10 @@ class MainActivity : AppCompatActivity(),
         )
     }
 
-    private fun renderPhase4CandidatePreview(candidates: List<PlaceCandidate>) {
+    private fun renderPhase4CandidatePreview(candidates: List<PlaceCandidate>, fresh: () -> Boolean = { true }) {
+        if (!fresh()) return
         searchResults.removeAllViews()
+        if (!fresh()) return
 
         candidates.forEachIndexed { index, candidate ->
             val address = candidate.roadAddress.ifBlank { candidate.address }
@@ -6203,7 +6376,9 @@ class MainActivity : AppCompatActivity(),
                     if (index == 0) append("\n[제안 후보 · 음성 확인 필요]")
                 }
             }
+            if (!fresh()) return
             searchResults.addView(preview)
+            if (!fresh()) return
         }
     }
 
@@ -6238,6 +6413,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun requestAsraTtsAudioFocus(): Boolean {
+        if (navigationVoiceActive) return false
         abandonAsraTtsAudioFocus()
 
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
@@ -6352,15 +6528,13 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun toggleGuidance() {
-        if (!currentLocationControls().guidance) return // Complete start/cancel authority remains unproved.
-        if (!guidanceActive) {
-            startDeterministicTestGuidance()
-            return
-        }
+        val voiceLaunch = mvpVoiceLaunchSlot
+        if (voiceLaunch == null || !mvpCancellationFresh(voiceLaunch)) return
+        if (!guidanceActive) return
 
-        val view = naviView
-        if (view == null) {
-            statusView.text = "PHASE2 · 길안내 종료 실패"
+        val view = voiceLaunch.request.context.target.raw
+        if (!mvpCancellationFresh(voiceLaunch)) {
+            statusView.text = "길안내 종료 준비 필요"
             Log.w(TAG, "Guidance cancel requested but KNNaviView was null")
             return
         }
@@ -6368,20 +6542,32 @@ class MainActivity : AppCompatActivity(),
         statusView.text = "PHASE2 · 길안내 종료 요청"
         Log.i(TAG, "Guidance cancel requested through KNNaviView.guideCancel()")
 
+        if (!mvpCancellationFresh(voiceLaunch)) return
         runCatching {
-            activeGuidanceCallbackBridge.guidanceEndedEvent("APP_GUIDANCE_CANCEL") {
-                view.guideCancel()
-            }
+            val context = voiceLaunch.request.context
+            context.holder.prepareDispatch(context.lineage).execute {
+                if (!mvpCancellationFresh(voiceLaunch)) throw IllegalStateException("MVP_CANCEL_STALE")
+                activeGuidanceCallbackBridge.guidanceEndedEvent("APP_GUIDANCE_CANCEL") {
+                    if (mvpVoiceLaunchSlot !== voiceLaunch || !currentLocationTargetFresh(context.action, context.target))
+                        throw IllegalStateException("MVP_CANCEL_STALE")
+                    view.guideCancel()
+                }
+            } ?: throw IllegalStateException("MVP_CANCEL_STALE")
         }.onSuccess {
+            val context = voiceLaunch.request.context
+            if (!currentLocationTargetFresh(context.action, context.target) ||
+                (mvpVoiceLaunchSlot != null && mvpVoiceLaunchSlot !== voiceLaunch)) return@onSuccess
             safeDrivingAfterCancel = true
             resetGuidanceState("PHASE2 · 길안내 종료됨 · 안전운행 모드")
         }.onFailure { error ->
+            if (!currentLocationTargetFresh(voiceLaunch.request.context.action, voiceLaunch.request.context.target)) return@onFailure
             statusView.text = "PHASE2 · 길안내 종료 실패"
             Log.e(TAG, "KNNaviView.guideCancel() failed", error)
         }
     }
 
     private fun resetGuidanceState(status: String) {
+        mvpVoiceLaunchSlot?.let { retireMvpVoiceLaunch(it) }
         guidanceActive = false
         guideButton.text = "회귀 테스트 길안내 · 강남역"
         activeDestinationName = null
@@ -6530,7 +6716,8 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
-    private fun startGuidanceToCandidate(candidate: PlaceCandidate) {
+    private fun startGuidanceToCandidate(candidate: PlaceCandidate, confirmedVoice: MvpVoiceLaunch? = null) {
+        if (confirmedVoice != null && (!mvpVoiceLaunchFresh(confirmedVoice) || confirmedVoice.candidate !== candidate)) return
         val goalKatec = WGS84ToKATEC(candidate.longitude, candidate.latitude)
         val goalPoi = KNPOI(
             candidate.name,
@@ -6539,7 +6726,7 @@ class MainActivity : AppCompatActivity(),
             candidate.roadAddress.ifBlank { candidate.address },
         )
 
-        val waypoint = pendingWaypoint
+        val waypoint = if (confirmedVoice == null) pendingWaypoint else null
         val viaPois = waypoint?.let {
             val viaKatec = WGS84ToKATEC(it.longitude, it.latitude)
             mutableListOf(
@@ -6557,6 +6744,7 @@ class MainActivity : AppCompatActivity(),
             goalPoi = goalPoi,
             viaPois = viaPois,
             waypointName = waypoint?.name,
+            confirmedVoice = confirmedVoice,
         )
     }
 
@@ -6575,17 +6763,23 @@ class MainActivity : AppCompatActivity(),
         goalPoi: KNPOI,
         viaPois: MutableList<KNPOI>? = null,
         waypointName: String? = null,
+        confirmedVoice: MvpVoiceLaunch? = null,
     ) {
-        val current = lastLocation
-        val view = naviView
-
-        if (!sdkInitialized || current == null || view == null) {
+        val current = confirmedVoice?.request?.context?.location ?: lastLocation
+        val view = confirmedVoice?.request?.context?.target?.raw ?: naviView
+        // Only the exact confirmed voice path gains canonical authority. Legacy callers
+        // retain their old refusal gate, including the deterministic/manual button.
+        val ready = if (confirmedVoice == null) sdkInitialized else
+            mvpVoiceLaunchFresh(confirmedVoice) && currentLocationIdle()
+        if (!ready || current == null || view == null) {
             statusView.text = "길안내 준비 필요"
             locationView.text = "카카오 지도와 현재 위치를 먼저 준비해 주세요."
             updateInteractionState()
             return
         }
 
+        fun fresh() = confirmedVoice == null || mvpVoiceLaunchFresh(confirmedVoice)
+        if (!fresh()) return
         val startKatec = WGS84ToKATEC(current.x, current.y)
         val startPoi = KNPOI(
             "현재 위치",
@@ -6594,6 +6788,7 @@ class MainActivity : AppCompatActivity(),
             "현재 위치",
         )
 
+        if (!fresh()) return
         activeDestinationName = destinationName
         val selectedRoutePriority = currentRoutePriority
         val selectedRoutePriorityLabel = routePriorityLabel(selectedRoutePriority)
@@ -6605,8 +6800,15 @@ class MainActivity : AppCompatActivity(),
                 routeAvoidOptions = TEST_AVOID_OPTIONS,
             ),
         )
+        if (launchGeneration < 0L) {
+            confirmedVoice?.let { retireMvpVoiceLaunch(it) }
+            return
+        }
+        confirmedVoice?.observationGeneration = launchGeneration
+        if (!fresh()) { confirmedVoice?.let { retireMvpVoiceLaunch(it) }; return }
         guidanceActive = false
         updateInteractionState()
+        if (!fresh()) return
 
         statusView.text = if (waypointName != null) {
             "PHASE2 · " + selectedRoutePriorityLabel + " · 경유지 포함 경로 생성 중 · " + waypointName + " → " + destinationName
@@ -6614,125 +6816,192 @@ class MainActivity : AppCompatActivity(),
             "PHASE2 · " + selectedRoutePriorityLabel + " · " + destinationName + " 경로 생성 중"
         }
 
-        Thread {
+        if (!fresh()) return
+        val invokeTrip: () -> Unit = {
             KNSDK.makeTripWithStart(
                 startPoi,
                 goalPoi,
                 viaPois,
                 null,
             ) { tripError, trip ->
-                if (tripError != null || trip == null) {
-                    runOnUiThread {
-                        if (!activeGuidanceObservation.failPendingLaunch(launchGeneration)) {
-                            Log.i(TAG, "Ignoring superseded trip failure generation=$launchGeneration")
-                            return@runOnUiThread
-                        }
-                        val code = tripError?.code?.toString() ?: "UNKNOWN"
-                        val message = tripError?.msg ?: "KNTrip 생성 실패"
-                        statusView.text = "경로 생성 실패 · $code"
-                        locationView.text = message
-                        guidanceActive = false
-                        updateInteractionState()
-                    }
-                    return@makeTripWithStart
-                }
-                if (!activeGuidanceObservation.bindPendingTrip(launchGeneration, trip)) {
-                    Log.i(TAG, "Ignoring superseded trip completion generation=$launchGeneration")
-                    return@makeTripWithStart
-                }
-
-                trip.routeWithPriority(
-                    selectedRoutePriority,
-                    TEST_AVOID_OPTIONS,
-                ) { routeError, routes ->
-                    runOnUiThread {
-                        if (!activeGuidanceObservation.isCurrentPendingLaunch(launchGeneration, trip)) {
-                            Log.i(TAG, "Ignoring superseded route completion generation=$launchGeneration")
-                            return@runOnUiThread
-                        }
-                        if (routeError != null || routes.isNullOrEmpty()) {
-                            val code = routeError?.code?.toString() ?: "NO_ROUTE"
-                            val message = routeError?.msg ?: "사용 가능한 경로가 없습니다."
-                            statusView.text = "경로 요청 실패 · $code"
+                runOnUiThread tripResult@{
+                    if (!fresh()) { confirmedVoice?.let { retireMvpVoiceLaunch(it) }; return@tripResult }
+                    if (tripError != null || trip == null) {
+                        runOnUiThread {
+                            if (!fresh()) { confirmedVoice?.let { retireMvpVoiceLaunch(it) }; return@runOnUiThread }
+                            if (!activeGuidanceObservation.failPendingLaunch(launchGeneration)) {
+                                Log.i(TAG, "Ignoring superseded trip failure generation=$launchGeneration")
+                                return@runOnUiThread
+                            }
+                            confirmedVoice?.let { retireMvpVoiceLaunch(it) }
+                            val code = tripError?.code?.toString() ?: "UNKNOWN"
+                            val message = tripError?.msg ?: "KNTrip 생성 실패"
+                            statusView.text = "경로 생성 실패 · $code"
                             locationView.text = message
                             guidanceActive = false
-                            activeGuidanceObservation.failPendingLaunch(launchGeneration)
                             updateInteractionState()
-                            return@runOnUiThread
                         }
+                        return@tripResult
+                    }
+                    if (!activeGuidanceObservation.bindPendingTrip(launchGeneration, trip)) {
+                        Log.i(TAG, "Ignoring superseded trip completion generation=$launchGeneration")
+                        return@tripResult
+                    }
 
-                        val guidance = KNSDK.sharedGuidance()
-                        if (guidance == null) {
-                            statusView.text = "길안내 시작 실패"
-                            locationView.text = "KNGuidance를 가져오지 못했습니다."
-                            guidanceActive = false
-                            activeGuidanceObservation.failPendingLaunch(launchGeneration)
-                            updateInteractionState()
-                            return@runOnUiThread
-                        }
+                    confirmedVoice?.tripReference = trip
+                    if (!fresh()) { confirmedVoice?.let { retireMvpVoiceLaunch(it) }; return@tripResult }
+                    val routeOperation: () -> Unit = {
+                        trip.routeWithPriority(
+                            selectedRoutePriority,
+                            TEST_AVOID_OPTIONS,
+                        ) { routeError, routes ->
+                            runOnUiThread {
+                                if (!fresh()) { confirmedVoice?.let { retireMvpVoiceLaunch(it) }; return@runOnUiThread }
+                                if (!activeGuidanceObservation.isCurrentPendingLaunch(launchGeneration, trip)) {
+                                    Log.i(TAG, "Ignoring superseded route completion generation=$launchGeneration")
+                                    return@runOnUiThread
+                                }
+                                if (routeError != null || routes.isNullOrEmpty()) {
+                                    val code = routeError?.code?.toString() ?: "NO_ROUTE"
+                                    val message = routeError?.msg ?: "사용 가능한 경로가 없습니다."
+                                    statusView.text = "경로 요청 실패 · $code"
+                                    locationView.text = message
+                                    guidanceActive = false
+                                    activeGuidanceObservation.failPendingLaunch(launchGeneration)
+                                    confirmedVoice?.let { retireMvpVoiceLaunch(it) }
+                                    updateInteractionState()
+                                    return@runOnUiThread
+                                }
 
-                        guidance.guideStateDelegate = this@MainActivity
-                        guidance.locationGuideDelegate = this@MainActivity
-                        guidance.routeGuideDelegate = this@MainActivity
-                        guidance.safetyGuideDelegate = this@MainActivity
-                        guidance.voiceGuideDelegate = this@MainActivity
-                        guidance.citsGuideDelegate = this@MainActivity
+                                if (!fresh()) return@runOnUiThread
+                                val guidance = KNSDK.sharedGuidance()
+                                if (!fresh()) return@runOnUiThread
+                                if (guidance == null) {
+                                    statusView.text = "길안내 시작 실패"
+                                    locationView.text = "KNGuidance를 가져오지 못했습니다."
+                                    guidanceActive = false
+                                    activeGuidanceObservation.failPendingLaunch(launchGeneration)
+                                    confirmedVoice?.let { retireMvpVoiceLaunch(it) }
+                                    updateInteractionState()
+                                    return@runOnUiThread
+                                }
 
-                        guidanceActive = true
-                        guideButton.text = "길안내 종료 · " + destinationName
-                        if (waypointName != null) {
-                            pendingWaypoint = null
-                            selectingWaypoint = false
-                            waypointButton.text = "경유지 설정 테스트"
-                            Log.i(TAG, "Guidance started with waypoint=" + waypointName + " destination=" + destinationName)
-                        }
-                        updateInteractionState()
+                                if (!fresh()) return@runOnUiThread
+                                guidance.guideStateDelegate = this@MainActivity
+                                if (!fresh()) return@runOnUiThread
+                                guidance.locationGuideDelegate = this@MainActivity
+                                if (!fresh()) return@runOnUiThread
+                                guidance.routeGuideDelegate = this@MainActivity
+                                if (!fresh()) return@runOnUiThread
+                                guidance.safetyGuideDelegate = this@MainActivity
+                                if (!fresh()) return@runOnUiThread
+                                guidance.voiceGuideDelegate = this@MainActivity
+                                if (!fresh()) return@runOnUiThread
+                                guidance.citsGuideDelegate = this@MainActivity
+                                if (!fresh()) return@runOnUiThread
 
-                        val primary = routes.first()
-                        statusView.text = "PHASE2 · " + selectedRoutePriorityLabel + " · 실제 길안내 시작 준비"
-                        locationView.text =
-                            (selectedRoutePriorityLabel + " · " + destinationName + " · %.1f km · 약 %d분").format(
-                                primary.totalDist / 1000.0,
-                                primary.totalTime / 60,
-                            )
+                                guidanceActive = true
+                                if (!fresh()) return@runOnUiThread
+                                guideButton.text = "길안내 종료 · " + destinationName
+                                if (waypointName != null) {
+                                    pendingWaypoint = null
+                                    selectingWaypoint = false
+                                    waypointButton.text = "경유지 설정 테스트"
+                                    Log.i(TAG, "Guidance started with waypoint=" + waypointName + " destination=" + destinationName)
+                                }
+                                updateInteractionState()
 
-                        val startResult = runCatching {
-                            if (safeDrivingAfterCancel) {
-                                Log.i(TAG, "Starting new destination from safe-driving mode")
-                                view.guideNewDestinations(
-                                    trip,
-                                    selectedRoutePriority,
-                                    TEST_AVOID_OPTIONS,
-                                )
-                            } else {
-                                view.initWithGuidance(
-                                    guidance,
-                                    trip,
-                                    selectedRoutePriority,
-                                    TEST_AVOID_OPTIONS,
-                                )
+                                if (!fresh()) return@runOnUiThread
+                                val primary = routes.first()
+                                statusView.text = "PHASE2 · " + selectedRoutePriorityLabel + " · 실제 길안내 시작 준비"
+                                locationView.text =
+                                    (selectedRoutePriorityLabel + " · " + destinationName + " · %.1f km · 약 %d분").format(
+                                        primary.totalDist / 1000.0,
+                                        primary.totalTime / 60,
+                                    )
+
+                                if (!fresh()) return@runOnUiThread
+                                val startResult = runCatching {
+                                    if (!fresh()) throw IllegalStateException("MVP_ORIGINAL_LOST")
+                                    if (safeDrivingAfterCancel) {
+                                        Log.i(TAG, "Starting new destination from safe-driving mode")
+                                        view.guideNewDestinations(
+                                            trip,
+                                            selectedRoutePriority,
+                                            TEST_AVOID_OPTIONS,
+                                        )
+                                    } else {
+                                        view.initWithGuidance(
+                                            guidance,
+                                            trip,
+                                            selectedRoutePriority,
+                                            TEST_AVOID_OPTIONS,
+                                        )
+                                    }
+                                }
+
+                                startResult.onSuccess {
+                                    if (!fresh()) return@onSuccess
+                                    safeDrivingAfterCancel = false
+                                }.onFailure { error ->
+                                    if (!fresh()) { confirmedVoice?.let { retireMvpVoiceLaunch(it) }; return@onFailure }
+                                    if (!activeGuidanceObservation.failPendingLaunch(launchGeneration)) {
+                                        Log.i(TAG, "Ignoring superseded guidance-start failure generation=$launchGeneration")
+                                        return@onFailure
+                                    }
+                                    confirmedVoice?.let { retireMvpVoiceLaunch(it) }
+                                    guidanceActive = false
+                                    guideButton.text = "회귀 테스트 길안내 · 강남역"
+                                    activeDestinationName = null
+                                    statusView.text = "PHASE2 · 새 길안내 시작 실패"
+                                    locationView.text = error.message ?: error::class.java.simpleName
+                                    updateInteractionState()
+                                    Log.e(TAG, "Guidance start failed", error)
+                                }
                             }
                         }
-
-                        startResult.onSuccess {
-                            safeDrivingAfterCancel = false
-                        }.onFailure { error ->
-                            if (!activeGuidanceObservation.failPendingLaunch(launchGeneration)) {
-                                Log.i(TAG, "Ignoring superseded guidance-start failure generation=$launchGeneration")
-                                return@onFailure
-                            }
-                            guidanceActive = false
-                            guideButton.text = "회귀 테스트 길안내 · 강남역"
-                            activeDestinationName = null
-                            statusView.text = "PHASE2 · 새 길안내 시작 실패"
-                            locationView.text = error.message ?: error::class.java.simpleName
-                            updateInteractionState()
-                            Log.e(TAG, "Guidance start failed", error)
-                        }
+                    }
+                    if (confirmedVoice == null) routeOperation()
+                    else confirmedVoice.request.context.holder.prepareDispatch(confirmedVoice.request.context.lineage).execute {
+                        if (fresh()) routeOperation()
                     }
                 }
             }
-        }.start()
+        }
+        val worker = Thread {
+            val result = runCatching {
+                if (confirmedVoice == null) invokeTrip()
+                else {
+                    val request = confirmedVoice.request
+                    if (mvpVoiceLaunchSlot !== confirmedVoice || !request.session.current() ||
+                        !currentLocationBootstrap.matches(request.context.generation)) return@Thread
+                    request.context.holder.prepareDispatch(request.context.lineage).execute {
+                        request.session.launch { invokeTrip() }
+                        Unit
+                    }
+                }
+            }
+            result.onFailure { failure ->
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                runOnUiThread {
+                    if (confirmedVoice != null && !mvpVoiceLaunchFresh(confirmedVoice)) {
+                        retireMvpVoiceLaunch(confirmedVoice)
+                        return@runOnUiThread
+                    }
+                    if (!activeGuidanceObservation.failPendingLaunch(launchGeneration)) return@runOnUiThread
+                    confirmedVoice?.let { retireMvpVoiceLaunch(it) }
+                    guidanceActive = false
+                    statusView.text = "경로 생성 실패 · 목적지를 다시 말씀해 주세요"
+                    updateInteractionState()
+                }
+            }
+        }
+        try { worker.start() }
+        catch (failure: Throwable) {
+            if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+            confirmedVoice?.let { retireMvpVoiceLaunch(it) }
+            activeGuidanceObservation.failPendingLaunch(launchGeneration)
+        }
     }
 
     override fun guidanceGuideStarted(guidance: KNGuidance) {
@@ -6744,7 +7013,8 @@ class MainActivity : AppCompatActivity(),
             Log.w(TAG, "Guidance start was not associated with the current app-local launch generation")
             return
         }
-        statusView.text = "PHASE2 · 실제 길안내 시작됨 · " + (activeDestinationName ?: "목적지")
+        statusView.text = "길안내 시작됨 · " + (activeDestinationName ?: "목적지")
+        runOnUiThread { updateInteractionState() }
     }
 
     override fun guidanceCheckingRouteChange(guidance: KNGuidance) {
