@@ -97,8 +97,7 @@ public final class ConversationSession {
         if(!active()||state==State.CLOSING) return;
         closeReason=reason; show(State.CLOSING); closeDeadline=clock.now()+15000;
         // Stop local capture/playout immediately, keep peer/data channel until terminal event or timeout.
-        media.silence();
-        try { media.closeCommand(); } catch(RuntimeException e) { retire(false,reason,false); }
+        try { media.silence(); media.closeCommand(); } catch(RuntimeException e) { retire(false,reason,false); }
     }
     public void closed(long g, Double finalSeconds) {
         if(!current(g)) return;
