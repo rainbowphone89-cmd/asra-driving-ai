@@ -458,6 +458,7 @@ class AtomicOriginalAGroup1LiveCutoverIntegrationTest {
         set(m.a, "locationController", location); set(m.a, "statusView", TextView(RuntimeEnvironment.getApplication()))
         set(m.a, "locationView", TextView(RuntimeEnvironment.getApplication()))
         Mockito.doReturn(PackageManager.PERMISSION_GRANTED).`when`(m.a).checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+        Mockito.doReturn(PackageManager.PERMISSION_GRANTED).`when`(m.a).checkSelfPermission(Manifest.permission.RECORD_AUDIO)
         call(m.a, "ensurePermissionAndLocate")
         Mockito.verifyNoInteractions(location)
         // Actual native entry refuses before permission/key preparation while H inactive.

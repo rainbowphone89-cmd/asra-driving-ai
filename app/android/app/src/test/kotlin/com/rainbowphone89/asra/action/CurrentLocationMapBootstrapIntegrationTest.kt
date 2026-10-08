@@ -83,7 +83,8 @@ class CurrentLocationMapBootstrapIntegrationTest {
         var vendor:((KNError?)->Unit)->Unit={completion=it}
         val component=Any();val map=Any();val cameraTarget=Any()
         init {
-            shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+            shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(
+                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.RECORD_AUDIO)
             set(a,"activeGuidanceObservation",o)
             set(a,"activeGuidanceCallbackBridge",ActiveGuidanceReadOnlyCallbackBridge(o))
             root=call(a,"createDrivingShell") as View
@@ -623,5 +624,95 @@ class CurrentLocationMapBootstrapIntegrationTest {
         val f = Fixture()
         set(f.a, "navigationVoiceActive", true)
         assertEquals(false, call(f.a, "requestAsraTtsAudioFocus"))
+    }
+
+    @Test fun mvpT12FirstMicrophoneGrantPrecedesCanonicalMapAndConfirmedVoiceLaunch() {
+        for (grantBeforeResume in listOf(true, false)) {
+            val f = Fixture()
+            shadowOf(RuntimeEnvironment.getApplication() as Application).denyPermissions(Manifest.permission.RECORD_AUDIO)
+            f.native { mockMvpLaunch { launches ->
+                f.button() // The only Current Location press.
+                val pending = f.action
+                val code = get(pending, "permissionCode") as Int
+                val permission = requireNotNull(shadowOf(f.a).lastRequestedPermission)
+                assertArrayEquals(arrayOf(Manifest.permission.RECORD_AUDIO), permission.requestedPermissions)
+                assertEquals(code, permission.requestCode)
+                assertNotEquals(1002, code)
+                assertTrue(f.generation.permissionPending)
+                assertTrue(f.locations.isEmpty()); assertTrue(f.physical.isEmpty())
+                call(f.a, "loseCurrentLocationAction", true); f.lifecycle("PAUSE")
+                assertSame(pending, f.action)
+                fun grant() {
+                    shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+                    f.a.onRequestPermissionsResult(code, arrayOf(Manifest.permission.RECORD_AUDIO), intArrayOf(0))
+                }
+                if (grantBeforeResume) { grant(); assertTrue(f.locations.isEmpty()) }
+                f.lifecycle("RESUME", get(get(f.a, "originalANoVendorEntryBootstrapLeaseSlot")!!, "scope"))
+                set(f.a, "currentLocationResumed", true)
+                if (!grantBeforeResume) grant()
+                call(f.a, "resumeCurrentLocationPermission")
+                assertEquals(1, f.locations.size)
+                f.init(); f.success(); idle(); f.locations.single()(fix())
+                assertTrue(f.policy().search); assertNotNull(get(f.action, "target"))
+                val recognizer = Mockito.mock(android.speech.SpeechRecognizer::class.java)
+                set(f.a, "speechRecognizer", recognizer)
+                Mockito.mockStatic(android.speech.SpeechRecognizer::class.java).use { speech ->
+                    speech.`when`<Boolean> { android.speech.SpeechRecognizer.isRecognitionAvailable(f.a) }.thenReturn(true)
+                    call(f.a, "ensureMicrophoneAndStartVoiceTest")
+                    Mockito.verify(recognizer).startListening(Mockito.any(android.content.Intent::class.java))
+                    assertSame(permission, shadowOf(f.a).lastRequestedPermission)
+                }
+                assertSame(pending, f.action)
+                f.voiceProposal(); assertSame(f.candidate, (get(f.a, "pendingVoiceCandidates") as List<*>).single())
+                assertEquals(0, launches.get())
+                call(f.a, "handlePhase4Confirmation", VoiceConfirmationDecision.CONFIRM, "네")
+                assertEquals(1, launches.get()); assertFalse(get(f.a, "sdkInitialized") as Boolean)
+            } }
+        }
+    }
+
+    @Test fun mvpT13MicrophonePermissionCallbackCannotReviveACompletedActionAfterPause() {
+        val f = Fixture()
+        shadowOf(RuntimeEnvironment.getApplication() as Application).denyPermissions(Manifest.permission.RECORD_AUDIO)
+        f.native {
+            f.button(); val pending = f.action; val code = get(pending, "permissionCode") as Int
+            shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+            f.a.onRequestPermissionsResult(code, arrayOf(Manifest.permission.RECORD_AUDIO), intArrayOf(0))
+            f.init(); f.success(); idle(); f.locations.single()(fix())
+            assertTrue(f.policy().search)
+            f.voiceProposal()
+            val request = get(f.a, "mvpVoiceRequestSlot")!!
+            call(f.a, "loseCurrentLocationAction", true); f.lifecycle("PAUSE")
+            assertNull(get(f.a, "currentLocationActionSlot")); assertNull(get(f.a, "mvpVoiceRequestSlot"))
+            assertEquals(false, call(get(request, "session")!!, "current"))
+            // Canonical initialization consumed the one-use bootstrap before this pause.
+            assertNull(get(f.a, "originalANoVendorEntryBootstrapLeaseSlot"))
+            val resumed = f.lifecycle("RESUME")
+            assertEquals("ACTIVATED", (get(resumed, "disposition") as Enum<*>).name)
+            set(f.a, "currentLocationResumed", true)
+            f.a.onRequestPermissionsResult(code, arrayOf(Manifest.permission.RECORD_AUDIO), intArrayOf(0))
+            call(f.a, "resumeCurrentLocationPermission")
+            assertNull(get(f.a, "currentLocationActionSlot")); assertFalse(f.policy().search)
+            assertNull(call(f.a, "captureMvpReadyContext")); assertEquals(1, f.locations.size)
+            assertEquals(1, f.searchCalls.get()); assertFalse(get(f.a, "sdkInitialized") as Boolean)
+        }
+    }
+
+    @Test fun mvpT14FirstLocationAndMicrophoneRequestStillRequiresFineLocationGrant() {
+        val f = Fixture()
+        shadowOf(RuntimeEnvironment.getApplication() as Application).denyPermissions(
+            Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.RECORD_AUDIO)
+        f.native {
+            f.button(); val pending = f.action; val code = get(pending, "permissionCode") as Int
+            val permission = requireNotNull(shadowOf(f.a).lastRequestedPermission)
+            assertArrayEquals(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.RECORD_AUDIO), permission.requestedPermissions)
+            call(f.a, "loseCurrentLocationAction", true); f.lifecycle("PAUSE")
+            shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+            f.a.onRequestPermissionsResult(code, permission.requestedPermissions, intArrayOf(-1, -1, 0))
+            assertNull(get(f.a, "currentLocationActionSlot"))
+            assertTrue(f.locations.isEmpty()); assertTrue(f.physical.isEmpty())
+            assertEquals(0, f.searchCalls.get()); assertNull(get(f.a, "mvpVoiceLaunchSlot"))
+        }
     }
 }

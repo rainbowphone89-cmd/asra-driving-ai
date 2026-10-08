@@ -4567,14 +4567,22 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun ensurePermissionAndLocate() {
-        val permission = hasFineLocationPermission()
+        // Resolve the voice permission before creating map/location readiness.
+        // The existing permission-pending action survives only this permission
+        // turn; ordinary pause/resume still invalidates completed actions.
+        val missingPermissions = mutableListOf<String>()
+        if (!hasFineLocationPermission()) {
+            missingPermissions += Manifest.permission.ACCESS_FINE_LOCATION
+            missingPermissions += Manifest.permission.ACCESS_COARSE_LOCATION
+        }
+        if (!hasMicrophonePermission()) missingPermissions += Manifest.permission.RECORD_AUDIO
+        val permission = missingPermissions.isEmpty()
         val action = prepareCurrentLocationAction(permission) ?: return
         statusView.text = "현재 위치 탐색 중 · GPS/Wi-Fi"
         if (!currentLocationOriginal(action)) return
         updateInteractionState()
         if (permission) beginCurrentLocationAction(action)
-        else requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION), requireNotNull(action.permissionCode))
+        else requestPermissions(missingPermissions.toTypedArray(), requireNotNull(action.permissionCode))
     }
 
     private fun hasFineLocationPermission(): Boolean =
