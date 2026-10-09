@@ -3,10 +3,73 @@
 Verdict: contract repair gates accepted; exact e55 signed repair APK BUILD PASS.
 Separate immutable server verification policy and strict DEV-only bridge implemented.
 DEV minimal update PASS at e0d4f7ce26bd4654b434d2cf5e954828c08c91e4.
-Repair APK install/readback PASS from Windows output; repaired physical audio
-acceptance NOT RUN. Next executable gate is repair bridge RunSmoke once.
+Repair APK install/readback PASS; one controlled repair physical session,
+spoken unavailable reply, continued conversation and explicit-close accounting
+PASS. Repair verification COMPLETE; immutable identity CONSUMED, do not rerun.
 C1 overall PASS NOT ATTESTED. Production activation NO; V1 complete NO;
 C2 NOT STARTED.
+
+## Final bounded repair acceptance — PASS, 2026-10-09 KST
+
+Provenance: user supplied RunSmoke console output and direct hearing/interaction
+observation in this Work conversation. Execution source
+5348a5ba491c813e41ca57741d62c16d73da4f54; tree
+57faff2141740370dbc10b15217ac58107fc72e6. Frozen APK source remains e55;
+deployed reviewed server runtime remains the e0 repair bundle. This closure is
+documentation only: no runtime edit, redeploy, build, install, launch or CI rerun.
+
+| Acceptance | Retained result |
+| --- | --- |
+| First greeting | Heard by user |
+| Unsupported current weather request | User asked today's Yeongju weather; heard that weather is not supported yet |
+| Conversation after unavailable result | User changed topic; assistant replied asking what to talk about and continued |
+| Silence / error | None reported by user; safe_metadata_clean=true |
+| Explicit conversation end | User tapped conversation end within 60 seconds; explicit_close_confirmed=true |
+| Fixed repair identity | asra-c1-commentary-repair-20261009-v1; repair_item_present=true; CONSUMED |
+| Sole admission / started event | admitted_lease_count=1; session_started_event_count=1 |
+| Repair ledger | CONFIRMED; client_reported_usage_seconds=24 |
+| Admission / local stop bounds | admission_bounds_pass=true; local_stop_bound_pass=true |
+| Accounting contract | session_accounting_pass=true |
+| Original ledger | original_ledger_preserved=true; full original item unchanged |
+| App after collection | APP_FORCE_STOPPED |
+| Retry / relaunch / C2 | retry_or_relaunch_permitted=false; c2_started=false |
+
+The harness's static spoken_acceptance=USER_OBSERVATION_REQUIRED field separates
+machine accounting from hearing evidence. The subsequent user report above
+satisfies that requirement; it is not necessary or permitted to overwrite the
+immutable local smoke-summary.json to change its field. This confirms the
+bounded repaired unavailable-response behavior, not weather lookup support.
+No tools, weather, location or navigation implementations were added.
+
+Source/deterministic evidence continues to establish session.commentary.append
+with the original delegation ID, its Live allowlist entry, and the unchanged
+greeting session.instructions.append. The physical metadata has no delegation
+receipt/send/ack trace; it does not independently prove which client event path
+produced this utterance. Do not upgrade that causal claim. Reported usage 24
+seconds is client finalization evidence; invoice_reconciled=false remains true.
+
+RunSmoke preflight succeeded after independently verifying the retained
+pre-repair installed original hash, the retained and actual installed repair
+hashes, frozen custody, exact full DEV template/source contract, resource/key
+identities, original row preservation and repair-row absence. This reconciles
+the earlier omitted original-hash `if` line without repeating installation.
+
+Preserve original identity/ledger/custody/APK and both unexecuted bad-plan and
+corrected deployment evidence. Preserve the consumed repair row and all separate
+immutable build/deployment/installation/launch/preflight/events/stop/ledger/
+summary records under the existing repair directory. Do not remove markers,
+reset/reuse either row, rotate the identity, reconnect, reopen the app or run
+RunSmoke/Deploy/DeployAscii/ResumeDeploy again. No original Prepare/ResumePrepare/
+Start/Collect command is needed. No additional physical session is authorized.
+
+Execution-source CI run 37910860670 is complete: model contracts, Windows bridge
+parse, Android unit tests and debug APK build all PASS. Workflow overall FAIL is
+separately recorded as APK upload CreateArtifact storage quota exceeded; logs
+confirm that sole failure. Do not rerun CI for quota. Earlier accepted CI quota
+failures retain their separate classification.
+
+Close this repair task with scoped PASS. This record does not newly attest
+overall C1, production activation or V1 completion, and does not start C2.
 
 ## Encoding blocker and one bounded ASCII deployment recovery
 
@@ -48,7 +111,8 @@ rebuild, install, valid Live create or app launch are part of this recovery.
 An audit/attempt marker blocks blind reruns; all new records are separate and
 immutable. One PowerShell block is issued only after changed-source tests and
 Windows Parser gate pass. Prior accepted CI artifact quota failure remains
-separate; do not rerun it for quota. Physical spoken acceptance remains pending.
+separate; do not rerun it for quota. Physical spoken acceptance subsequently
+completed PASS as recorded above.
 
 ## Retained successful DEV deployment and repair installation
 
@@ -87,6 +151,7 @@ reported successful command execution. Do not infer that omitted check passed:
 RunSmoke independently hashes the retained pre-repair installed base against the
 frozen original, hashes the retained repair installed base, and pulls/hashes the
 current installed APK before any launch. A mismatch stops without a paid create.
+The subsequent successful RunSmoke preflight reconciled these hashes.
 
 ## One controlled RunSmoke and immutable collection
 
@@ -201,9 +266,10 @@ Parser). A push-triggered CI run validates changed verification source; it is no
 a rerun of 37882422850 for the storage quota issue. No new CI APK is needed for
 this verification: the Windows e55 APK above remains the only install candidate.
 
-Next gates, issued one PowerShell block at a time: RunSmoke fresh source/APK/
-original hash/DEV/key absence readbacks + CreateNew launch-once marker -> ONE
-parked short session -> automatic force-stop and immutable safe collection.
+The planned gates completed: fresh source/APK/original hash/DEV/key absence
+readbacks + CreateNew launch-once marker -> ONE parked short session -> automatic
+force-stop and immutable safe collection. No further executable gate remains
+for this repair identity.
 Never invoke original Prepare/ResumePrepare/Start. Never relaunch/reconnect after
 the one attempt, rotate identities or clear custody/ledger. Do not start C2.
 
@@ -390,17 +456,14 @@ Single-session protocol after these prerequisites pass:
 
 At the initial design stage this section did not activate a new identity or
 implement runtime routing. The separate immutable policy, DEV update and APK
-installation have since completed as recorded above. Only the controlled
-RunSmoke launch/collection and audible acceptance remain. C2 is not authorized.
+installation, controlled RunSmoke/collection and audible acceptance have since
+completed as recorded above. The identity is consumed. C2 is not authorized.
 
-## Next bounded gate
+## Closed repair verification — no further executable gate
 
-CI test/build gates and DEV minimal update are complete as recorded above.
-Installation/readback is complete from user output; RunSmoke must independently
-reconcile the retained installed-original hash before its only physical launch.
-Then hear greeting, ask one weather question, hear truthful unavailable reply,
-say "그럼 다른 이야기 하자", confirm continued speech and tap conversation end
-within 60 seconds. Stop on silence/error; no retry/reopen. No deployment rerun and
-no original Prepare/ResumePrepare/Start rerun.
-C1 overall PASS stays NOT ATTESTED until actual repaired spoken-response acceptance.
+CI test/build, DEV minimal update, installation/readback, independent preflight,
+one physical unavailable-response/continued-conversation acceptance and confirmed
+explicit-close accounting are complete. Repair acceptance PASS. Preserve all
+records; no reset/reuse/reopen/retry, deployment or original bridge rerun.
+No additional overall C1/V1/production attestation is made. C2 NOT STARTED.
 
