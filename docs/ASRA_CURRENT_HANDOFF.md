@@ -1,3 +1,46 @@
+## Governing ASRA-C1 final closeout — 2026-10-09 KST
+
+**A — ASRA-C1 OVERALL PASS BOUNDED. ASRA-C1 = PASS bounded.**
+**C2 = NOT STARTED. Production activation = NO. V1 complete = NO.**
+**C1 FINAL EVIDENCE RECONCILIATION / CLOSEOUT ONLY — COMPLETE; STOP.**
+
+Reviewed exact main `56136ff267a73e6ab8a7d7076508abe29becb8e0` / tree
+`82d723a6fb4e582f5430ce25574757fefa2dbc7e`. This governing additive
+prefix supersedes old C1 pending/not-attested/next-C1-task directives below.
+All historical bodies and unrelated phase/map/navigation/iOS limits remain intact.
+
+Original parked physical evidence establishes conversation-only home, heard first
+greeting, natural Korean, five-plus turns, session memory, real interruption and
+memory afterwards, explicit close and no reported crash/ANR. The original weather
+silence is retained as a historical failure. Separate immutable commentary repair
+verification PASS resolves that acceptance defect: truthful spoken unavailable
+reply, continued conversation, no silence/error, one admitted/started session,
+CONFIRMED explicit close and 24 seconds client-reported usage; original item unchanged.
+
+NAVIGATION_EXECUTION_COUNT and KNSDK_ACTION_COUNT remain NOT_COLLECTED; no measured
+zero is asserted. Acceptance uses reviewed structural non-reachability in the
+frozen C1 speech/transcript/delegation/lifecycle path, ConversationHomeTest,
+ConversationSessionTest.C1_A15, actual ConversationActivity routing, lazy
+KNApplication navigation installation and physical conversation-home observation.
+The inactive explicit legacy developer escape remains outside this bounded path;
+this is not an app-wide prohibition or a claim of completed navigation.
+
+The installed e55 repair APK, original context/interruption evidence, current source/
+deterministic contracts and accepted CI full Android/build/custody gates reconcile
+without another session. CI overall upload-only storage quota failure is separately
+preserved; no quota retry. Detailed rationale, evidence matrix and limits:
+[ASRA_C1_COMMENTARY_CONTRACT_REPAIR.md](ASRA_C1_COMMENTARY_CONTRACT_REPAIR.md).
+
+Repair identity `asra-c1-commentary-repair-20261009-v1` is CONSUMED. Preserve original
+and repair ledgers, APK/custody, markers and all evidence; app remains force-stopped.
+No app reopen/reconnect, new paid GPT-Live session, reset/reuse/identity rotation or
+physical/deployment rerun. No additional nonpaid evidence is needed for this verdict.
+No source/runtime/test change or new execution in closeout; additive docs only.
+**No next task is started. C2 = NOT STARTED; Production activation = NO;
+V1 complete = NO. STOP.**
+
+---
+
 ## Governing C1 implementation update — 2026-10-09 KST
 
 C1 IMPLEMENTED; FULL ANDROID/CI AND PHYSICAL ACCEPTANCE PENDING. C1 PASS NOT ATTESTED.

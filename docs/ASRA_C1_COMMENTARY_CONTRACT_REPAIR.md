@@ -1,3 +1,95 @@
+## Governing C1 final evidence reconciliation / closeout — 2026-10-09 KST
+
+**A — ASRA-C1 OVERALL PASS BOUNDED. ASRA-C1 = PASS bounded.**
+**C2 = NOT STARTED. Production activation = NO. V1 complete = NO.**
+Closeout only; STOP. No further executable task or successor slice is started.
+
+Reviewed exact main `56136ff267a73e6ab8a7d7076508abe29becb8e0`, tree
+`82d723a6fb4e582f5430ce25574757fefa2dbc7e`. This additive decision
+supersedes earlier C1-only PENDING / overall NOT ATTESTED statements below and
+in the historical implementation/architecture/status text. It preserves their
+original dated evidence, failures and limitations; it does not change past
+measurements or upgrade unrelated navigation/map/iOS acceptance.
+
+### Decision and evidence standard
+
+The C1 acceptance condition is a bounded parked-device foreground conversation:
+conversation home, server-owned credential, first greeting, natural Korean,
+five-plus turns with session context and real interruption, truthful unavailable
+capability handling, bounded admission and explicit close, with no C1 dispatch
+to tools/navigation/KNSDK. It does not require all evidence to be collected in
+one newly repeated session, an implementation of weather/navigation, or a
+persistent sideband supervisor under the governing C1 lifecycle override.
+
+**Structural non-reachability plus existing physical observations satisfies the
+no-navigation/KNSDK-dispatch condition for this frozen C1 conversation path.**
+Counter absence is a measurement limitation, not a remaining bounded C1 blocker:
+the actual code paths have no navigation action sink and the user observed the
+conversation-only home. Tests alone are not treated as physical voice evidence,
+and absence of visible navigation alone is not treated as proof of absent SDK
+calls; the source-path review is the decisive additional evidence.
+
+| Evidence | Finding / acceptance contribution |
+| --- | --- |
+| Original physical C1, retained original APK | User confirms no map on default home, actual connection/first greeting/natural Korean, five-plus user turns, remembered earlier content, real barge-in and memory after interruption, explicit end and no crash/ANR. Retained metadata: CONFIRMED / explicit_close / 130 seconds client-reported usage / CLOSED. |
+| Original unsupported weather failure | Retained as historical failure: “잠시만” followed by silence. It is not rewritten into an original-smoke PASS. |
+| Separate repair physical C1 | Existing scoped repair PASS preserved: heard truthful weather-unavailable reply, changed topic, heard continued conversation, no silence/error; one admission and one started event, CONFIRMED explicit close, 24 seconds client-reported usage, admission/local stop bounds PASS and original item unchanged. |
+| Frozen Android provenance | Retained original build 1afa17a8f80fd14cea03b6e0ee39465fb1931dbf to repair APK source e55fa658e02749502b31c967d4bf6a12a97589ac changes only NativeLiveMedia.unavailable on Android. Greeting, conversation UI/session/context/interruption/media/lifecycle/navigation isolation stay unchanged. From e55 to reviewed main, Android inputs have no changes. Original multi-turn/interruption evidence therefore remains applicable; it is not claimed to have been repeated in the short repair session. |
+| Current source / deterministic contracts | Native unavailable result uses session.commentary.append with unchanged opaque delegation ID; exact Live allowlist includes commentary, greeting instructions append and close; greeting remains session.instructions.append. Permission, foreground ownership, generation gates, duration/idle/close, network failure/reconnect bounds, auth/admission and finalization are covered by existing tests. |
+| Build / CI / custody | Accepted exact e55 Windows signed APK and signature/package/install/hash readbacks; CI 37910860670 model contracts 526/526, Windows bridge parse/signer parser, full Android unit and debug build PASS. Overall CI FAIL remains upload-only CreateArtifact storage quota exceeded; no CI rerun for quota. |
+
+### Navigation / KNSDK structural review at the reviewed source
+
+| Reviewed source/test | Precise conclusion and limit |
+| --- | --- |
+| AndroidManifest.xml | Normal MAIN/LAUNCHER is ConversationActivity. MainActivity is a separate non-exported legacy activity; default launch does not enter it. |
+| ConversationHomeTest.C1_A01_defaultHomeIsConversationWithoutMap | Robolectric constructs the actual activity with KNApplication, verifies ASRA_CONVERSATION_HOME, recursively rejects KNNavi views and asserts navigationInstalled is false. This is deterministic home/isolation evidence, not a physical SDK counter. The companion test rejects legacy SpeechRecognizer/TextToSpeech fields. |
+| ConversationSessionTest.C1_A15_navigationUtteranceHasOnlyCaptionEffect | A navigation utterance is passed through transcript handling without an extra broker create, media close or finalization. Actual ConversationSession.transcript only updates bounded captions and the observer; its Media/Broker interfaces and class contain no navigation/KNSDK action hook. This fixture test is corroboration, not an end-to-end action-count measurement. |
+| ConversationActivity actual input/output path | Transcript deltas call session.transcript and render TextViews/orb. session.delegation.created forwards only the delegation ID to session.unavailable; it cannot dispatch model tool arguments or destinations. Other handled events concern start/audio/usage/close/error; unknown events are ignored. The only HTTP invocations are /v1/live/session and /v1/live/session/finish; there is no legacy interpreter/action route or SDK invocation. |
+| NativeLiveMedia / ConversationSession | Audio uses native WebRTC. Delegation handling emits the fixed unavailable commentary and does not search, query GPS/weather or execute navigation. State/generation, close and lifecycle callbacks operate on media and Live accounting, not KNSDK. |
+| KNApplication and legacy MainActivity | navigationInstalled initially false; no Application startup KNSDK install. KNSDK.install is lazy inside installForLegacyNavigation, called by legacy MainActivity.onCreate. ConversationActivity has no call to it. onTerminate forwards to KNSDK only if navigation was installed. |
+| Explicit developer escape boundary | The title long-press handler refuses developer entry while session.active(). Outside an active conversation, an explicit long-press plus legacy-menu selection can enter MainActivity. That separate opt-in legacy mode is outside this C1 conversation acceptance. Do not claim app-wide non-reachability for every UI action or removal of legacy navigation. |
+
+The accepted scope excludes intentional legacy developer-mode entry, prior
+legacy-navigation scenarios, arbitrary platform/library internals and future
+C2-C5 action bridges. Within the actual frozen C1 speech/transcript/delegation/
+foreground-lifecycle path, there is no route to application navigation dispatch
+or KNSDK installation/action. The original map-free-home observation and repair
+unavailable-response observation are consistent with that isolation.
+
+### Measurements and remaining limits — preserved, not fabricated
+
+| Field / limit | Honest status |
+| --- | --- |
+| NAVIGATION_EXECUTION_COUNT | NOT_COLLECTED in original physical smoke; no measured value is asserted. |
+| KNSDK_ACTION_COUNT | NOT_COLLECTED in original physical smoke; no measured value is asserted. |
+| No C1 navigation/KNSDK action dispatch | ATTESTED_STRUCTURAL_NON_REACHABILITY within the above frozen conversation-path boundary, corroborated by deterministic tests and physical home/voice observations. This is not a measured counter result. |
+| Delegation receipt/send/ack in physical trace | NOT_CAPTURED; source event-contract proof and heard unavailable behavior are separate. The precise original-silence causal execution and the event path producing the repair utterance are not upgraded into trace-attested facts. |
+| Reported usage / billing | Original 130 seconds and repair 24 seconds are retained separately as client finalization evidence. They are not invoice reconciliation or an orphan-proof cost cap. |
+| Physical coverage | Parked connected Android device and described foreground behaviors only; permission/network/expiry/lifecycle cases also have deterministic coverage, not newly claimed physical fault injection. No all-device/Bluetooth/iOS/driving/background/hotword/navigation-audio or production acceptance is added. |
+
+**No additional unpaid evidence is required for this bounded C1 verdict; B is
+not selected. No additional paid verification is permitted or performed.**
+The former original weather failure is resolved for acceptance by the separately
+verified minimal repair while the original evidence remains immutable.
+
+### Preservation and terminal state
+
+Repair identity `asra-c1-commentary-repair-20261009-v1` is **CONSUMED**;
+original smoke identity/ledger/custody and repair row/markers/summaries stay
+immutable. Keep the app force-stopped. Do not reopen/reconnect/relaunch, create
+another GPT-Live session, clear/reset/reuse either ledger, rotate identities,
+rerun deployment/installation/physical scripts or overwrite local evidence.
+No tool/weather/location/navigation implementation is added.
+
+Closeout writes only additive Markdown prefixes to ASRA_CURRENT_HANDOFF.md,
+ASRA_TEST_STATUS.md and this C1 evidence document; all earlier bodies are retained
+exactly. No source/test/script/config/workflow, AWS, device, CI or paid operation
+is part of closeout. C2 is NOT STARTED and receives no implementation or spending
+authorization from this PASS. Production activation NO; V1 complete NO. **STOP.**
+
+---
+
 # C1 spoken unavailable-result contract repair — 2026-10-09 KST
 
 Verdict: contract repair gates accepted; exact e55 signed repair APK BUILD PASS.

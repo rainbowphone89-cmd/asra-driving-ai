@@ -1,3 +1,56 @@
+## Governing ASRA-C1 final evidence reconciliation — 2026-10-09 KST
+
+**A — ASRA-C1 OVERALL PASS BOUNDED. ASRA-C1 = PASS bounded.**
+**C2 = NOT STARTED. Production activation = NO. V1 complete = NO.**
+Reviewed exact main `56136ff267a73e6ab8a7d7076508abe29becb8e0`, tree
+`82d723a6fb4e582f5430ce25574757fefa2dbc7e`; closeout only, STOP.
+This additive prefix governs C1 over earlier pending/not-attested status rows.
+Earlier bodies, original failure records and unrelated acceptance limits stay intact.
+
+| C1 acceptance / evidence | Reconciled verdict |
+| --- | --- |
+| Conversation home without default map | PASS bounded — original user observation plus real-activity ConversationHomeTest and Manifest/source review |
+| First greeting / natural Korean / five-plus turns / context | PASS bounded — original physical user observation; unchanged relevant Android path on repaired APK |
+| Real interruption / context after interruption | PASS bounded — original physical observation; not fabricated as repeated in the short repair session |
+| Truthful unavailable reply / conversation continues | PASS — separate commentary repair physical verification; original weather silence retained as historical failure |
+| Close / usage evidence | Original CONFIRMED explicit_close 130 seconds; repair CONFIRMED explicit_close 24 seconds, one lease/started event and accounting/local/admission bounds PASS |
+| No C1 tools/navigation/KNSDK dispatch | PASS bounded — structural non-reachability on actual frozen C1 routing; tests and physical conversation-home observation corroborate it |
+| NAVIGATION_EXECUTION_COUNT | NOT_COLLECTED in original physical smoke; no measured zero/backfilled count |
+| KNSDK_ACTION_COUNT | NOT_COLLECTED in original physical smoke; no measured zero/backfilled count |
+| Source event contracts | PASS — unchanged greeting instructions append, exact delegation ID on unavailable commentary append, exact three-event Live allowlist |
+| Nonphysical lifecycle/admission coverage | Existing permission/generation/foreground/duration/idle/network/close/finalization/auth/budget tests PASS; no additional physical fault injection claimed |
+| Current deterministic / CI evidence | Existing 526/526 model contracts; CI 37910860670 Windows parse/signer, full Android unit tests and debug APK build PASS; no closeout rerun |
+| Workflow overall failure | APK artifact upload storage quota only, separately retained; no CI retry for quota |
+| Custody / original evidence | Frozen signed original/repair APK hashes, installation/preflight readbacks and original-item preservation retained; no overwrite/reset/reuse |
+
+ConversationHomeTest.C1_A01 checks real conversation view/no KNNavi/navigation not
+installed; C1_A15 is an isolated session navigation-utterance test, not a live SDK
+counter. Actual ConversationActivity handles transcript rendering and unavailable
+delegation only; its HTTP calls are Live create/finish, with no action/interpreter
+or KNSDK sink. KNApplication installs KNSDK only through legacy MainActivity.
+Explicit inactive developer-menu entry is outside C1 conversation scope and remains
+possible; app-wide non-reachability is not asserted.
+
+Combining preserved original voice/context/interruption evidence, the narrow repaired
+unavailable-response evidence, unchanged Android input provenance and structural
+isolation satisfies bounded C1 acceptance. No additional unpaid evidence is needed
+and no additional paid session is allowed. Detailed review:
+[ASRA_C1_COMMENTARY_CONTRACT_REPAIR.md](ASRA_C1_COMMENTARY_CONTRACT_REPAIR.md).
+
+Physical counters remain unmeasured; delegation receipt/send/ack is not trace-attested.
+Usage is client-reported, not invoice reconciliation. Parked foreground/device scope
+does not add iOS/Bluetooth/driving/background/hotword/navigation coexistence, hard
+orphan cleanup, production or full V1 acceptance. The governing C1 sideband override
+is preserved. Unrelated historical test verdicts are not upgraded.
+
+Repair identity `asra-c1-commentary-repair-20261009-v1` remains CONSUMED. Preserve all
+original/repair ledger/custody/APK and immutable local records; keep app stopped.
+No reopen/reconnect/new GPT-Live session/marker reset/identity reuse or rotation.
+Closeout is additive docs only; no source/test/build/CI/device/AWS execution.
+**C2 = NOT STARTED. Production activation = NO. V1 complete = NO. STOP.**
+
+---
+
 ## Governing C1 implementation update — 2026-10-09 KST
 
 C1 IMPLEMENTED; FULL ANDROID/CI AND PHYSICAL ACCEPTANCE PENDING. C1 PASS NOT ATTESTED.
