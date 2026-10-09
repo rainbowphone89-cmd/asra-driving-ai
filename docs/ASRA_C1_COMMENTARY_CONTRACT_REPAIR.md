@@ -2,13 +2,14 @@
 
 Verdict: contract repair gates accepted; exact e55 signed repair APK BUILD PASS.
 Separate immutable server verification policy and strict DEV-only bridge implemented.
-DEV deployment, repair APK install and repaired physical audio acceptance NOT RUN.
+DEV minimal update PASS at e0d4f7ce26bd4654b434d2cf5e954828c08c91e4.
+Repair APK install and repaired physical audio acceptance NOT RUN.
 C1 overall PASS NOT ATTESTED. Production activation NO; V1 complete NO;
 C2 NOT STARTED.
 
 ## Encoding blocker and one bounded ASCII deployment recovery
 
-Current next executable mode is `DeployAscii`, not Deploy or ResumeDeploy.
+DeployAscii completed PASS; do not rerun DeployAscii, Deploy or ResumeDeploy.
 Both prior attempts stopped before execution. Preserve their worktrees, change
 set, resume audit and all template observations; never delete or overwrite them.
 The retained ASCII-escaped AWS query established that the stored candidate Code
@@ -47,6 +48,34 @@ An audit/attempt marker blocks blind reruns; all new records are separate and
 immutable. One PowerShell block is issued only after changed-source tests and
 Windows Parser gate pass. Prior accepted CI artifact quota failure remains
 separate; do not rerun it for quota. Physical spoken acceptance remains pending.
+
+## Retained successful DEV deployment — next gate installation only
+
+Windows user output on 2026-10-09 attests ASCII wire 42364 bytes, lossless
+roundtrip, old bad plan preserved, full corrected candidate and post-deployment
+template readback PASS. Change-set contract: one Lambda Code/Environment Modify,
+one unchanged API ARN propagation, replacements zero. DEV minimal update PASS;
+original ledger/APK/custody/resource identities preserved PASS; health/legacy auth/
+Live auth/invalid SDP PASS; repair row ABSENT. Install NOT RUN; app NOT LAUNCHED;
+paid repair Live sessions zero; C2 NOT STARTED. No raw deployment identifiers or
+credentials are copied here. Retained deployment-attempt/deployment.json evidence
+and every earlier failed-plan/observation file must remain immutable.
+
+Changed-source CI run 37906323247 completed: model contracts, Windows bridge
+parse, Android unit contracts and debug APK build PASS. Logs confirm overall FAIL
+only at APK artifact upload: CreateArtifact storage quota exceeded. Record this
+separately; do not rerun CI for quota. The frozen Windows e55 signed APK remains
+the only installation candidate; neither CI APK nor a rebuilt APK is substituted.
+
+Next user block verifies exact APK hash/size/package/version/signer, pulls the
+currently installed base APK into a new immutable evidence filename and verifies
+original hash and same signer, records a separate CreateNew installation-attempt,
+uses adb install -r once (no uninstall/clear), force-stops the app and pulls the
+installed base for byte/hash readback, then writes separate installation.json.
+Build/deployment custody records stay unchanged. Installation does not launch an
+activity or send a valid Live request. After successful installation only, prepare
+fresh DEV/template/key absence readbacks and the single immutable launch marker.
+No original bridge mode, ledger reset/reuse, rearm or C2 is authorized.
 
 ## Current executable preparation and frozen custody
 
@@ -312,7 +341,9 @@ issuing an executable physical Start command.
 
 ## Next bounded gate
 
-Review CI/full Android build for this minimal repair and prepare the separate
-one-shot verification path above. No original Prepare/ResumePrepare/Start rerun.
+CI test/build gates and DEV minimal update are complete as recorded above.
+Perform exact signer/package/version and same-signer installation without launch,
+then prepare the separate one-shot physical verification. No deployment rerun and
+no original Prepare/ResumePrepare/Start rerun.
 C1 overall PASS stays NOT ATTESTED until actual repaired spoken-response acceptance.
 
