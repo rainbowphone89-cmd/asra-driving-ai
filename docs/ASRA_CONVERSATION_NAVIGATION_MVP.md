@@ -1,3 +1,19 @@
+## Governing weather-optional MVP repair — 2026-10-10 KST
+
+The retained 219-second original MVP FAIL and 33-second latency-repair FAIL remain PHYSICAL FAIL; MVP READY NO. The latency identity ASRA-CONVERSATION-MVP-LATENCY-REPAIR-20261009-ONE-SMOKE is CONSUMED, as are all earlier C1/commentary/original MVP identities. Never reset/reuse markers or ledger. No new identity is created/activated in this repair.
+
+Weather is now optional and never awaited after real Kakao place/ETA evidence is ready. Missing/null information token means unverified weather only; supplied tokens keep the original exact HMAC/lease/nonce/location/expiry checks. Real provider/ETA/rejection/exact-candidate/currentness guards are unchanged. Fresh read-only bundles survive a stale conversational turn within the same active session; the stale turn cannot select/bind/speak/navigate. Settled approval retains zero Brain calls and the existing audio-close/Action Layer/guidance callback path.
+
+Backend deterministic 555/555 PASS, no skipped; actual Java core compile and executable weather/deadline/stale/rejection/approval checks PASS. Android focused 12 cases and full suite are to be verified on the repair commit by the one automatic CI run; Windows exact-head Prepare remains required. APK 0.6.3-conversation-mvp-weather-optional / code 54 uses a separate filename and custody. No paid provider calls or DEV/production mutation in this repair.
+
+Next Windows gate: scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1 -Mode Prepare -ExpectedSha <repair commit>. Prepare-only; no Start/Collect/new identity. It runs the full suite (minimum 1530, both repair reports minimum 6), signs, updates without uninstall/data clearing, validates signer and installed hash, then force-stops without launch. Evaluate output before DEV code-only deployment/readback. Only after those gates may a separate NEW one-shot identity be created; never rearm either earlier MVP identity.
+
+The historical 0.39-second first-turn exception is not retained and remains unknown. Source review confirms context validation/active-lease admission and optional weather transport can reject before weather admission; no GPS failure is inferred from CONTEXT_READY/13 places. A fresh-session end-to-end backend regression and actual Android read-bundle regressions cover absent/pending/pre-admission-failed weather. One fixed sanitized BUNDLE_FAIL category (CONTEXT/WEATHER_REQUEST/PLACE/ETA/FINAL_SELECTION) distinguishes any recurrence without transcripts/coordinates/provider payload/IDs/secrets. This is not a retrospective root-cause attestation.
+
+33-second physical evidence on 760fe00296910584b1638e1792c1d3683bd2d033 / tree 95f226b73b568dc9fbd1d9f5906a0ae65c2b5082: both turns delegated and CONTEXT_READY/PLACE_COUNT=13; turn 12 failure commentary after 0.390s. Turn 21 ETA at +0.318s, INTERRUPTED before weather, WEATHER_READY=NO at +10.342s; no bound candidate or navigation handoff. AWS weather admission 1, final selection admission 0, reconnect 0; CONFIRMED explicit_close, client usage 33s. APK bytes 120218274, SHA256 6020531319CD3F0728DF98B54002BD1754D0EA0377B1ED318A3E038EE2668032, signer f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239. No rejection/explanation/navigation or crash/ANR PASS is inferred. Previous evidence below is retained history.
+
+Production activation NO; V1 complete NO. Same Work chat · GPT-6.1 Sol · Reasoning Medium.
+
 # ASRA conversation → real world → navigation MVP
 
 ## Current narrow latency repair — 2026-10-09

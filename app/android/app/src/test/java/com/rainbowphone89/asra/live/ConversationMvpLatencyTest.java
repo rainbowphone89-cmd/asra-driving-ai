@@ -3,6 +3,8 @@ package com.rainbowphone89.asra.live;
 import android.os.Looper;
 import android.os.SystemClock;
 import com.rainbowphone89.asra.KNApplication;
+import com.rainbowphone89.asra.search.PlaceCandidate;
+import java.util.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -46,16 +48,56 @@ public class ConversationMvpLatencyTest {
                 .put("content","실제 후보 설명").put("tools",new JSONArray());
         }
     }
-    private void set(Harness a,String name,Object value)throws Exception {Field f=ConversationActivity.class.getDeclaredField(name);f.setAccessible(true);f.set(a,value);}
-    private Object get(Harness a,String name)throws Exception {Field f=ConversationActivity.class.getDeclaredField(name);f.setAccessible(true);return f.get(a);}
-    private ConversationTask task(Harness a)throws Exception{return (ConversationTask)get(a,"task");}
-    private ConversationSession prepare(Harness a)throws Exception{
+    /** Actual collectDriveBundle/request construction; only provider/network boundaries are replaced. */
+    public static class ReadHarness extends ConversationActivity {
+        volatile int collections,finalCalls;
+        volatile boolean failWeather;
+        volatile JSONObject lastRequest;
+        volatile CountDownLatch readsStarted,releaseReads;
+        final CountDownLatch weatherStarted=new CountDownLatch(1),weatherBlocked=new CountDownLatch(1);
+        @Override protected JSONObject driveLocation(long g,ConversationTask.Turn turn)throws Exception{
+            collections++;return new JSONObject().put("longitude",128.6).put("latitude",36.8).put("accuracy_m",30).put("captured_at_ms",System.currentTimeMillis());
+        }
+        @Override protected JSONObject driveWeatherContext(JSONObject location){return location;}
+        @Override protected List<PlaceCandidate> drivePlaces(String query,JSONObject location){
+            try{
+                assertTrue(weatherStarted.await(5,TimeUnit.SECONDS));
+                if(readsStarted!=null)readsStarted.countDown();
+                if(releaseReads!=null)assertTrue(releaseReads.await(5,TimeUnit.SECONDS));
+            }catch(InterruptedException e){throw new IllegalStateException(e);}
+            List<PlaceCandidate> result=new ArrayList<>();
+            for(String id:new String[]{"first","second"}){
+                PlaceCandidate p=mock(PlaceCandidate.class);when(p.getId()).thenReturn(id);when(p.getName()).thenReturn(id);
+                when(p.getLongitude()).thenReturn(128.6);when(p.getLatitude()).thenReturn(36.8);when(p.getCategoryName()).thenReturn("공원");result.add(p);
+            }return result;
+        }
+        @Override protected JSONArray driveEta(JSONObject location,List<PlaceCandidate> places){
+            try{JSONArray routes=new JSONArray();for(PlaceCandidate p:places)routes.put(new JSONObject().put("candidate_id",p.getId()).put("duration_seconds",1200).put("distance_m",12000));return routes;}
+            catch(Exception e){throw new IllegalStateException(e);}
+        }
+        @Override protected JSONObject post(String route,JSONObject body)throws Exception{
+            if(route.endsWith("/information")){
+                weatherStarted.countDown();if(failWeather)throw new java.io.IOException("fixture-pre-admission-424");
+                weatherBlocked.await(12,TimeUnit.SECONDS);
+                return new JSONObject().put("delegation_id",body.getString("delegation_id")).put("information",new JSONObject().put("available",false)).put("information_token","signed-fixture");
+            }
+            assertEquals("/v1/brain/delegate",route);finalCalls++;lastRequest=new JSONObject(body.toString());
+            assertEquals("context_bundle",body.getString("mode"));assertTrue(body.getJSONArray("history").length()<=12);
+            assertTrue(body.has("constraints"));assertTrue(body.has("rejected"));assertTrue(body.getJSONObject("location").has("captured_at_ms"));
+            String id=body.getJSONArray("candidates").getJSONObject(0).getString("id");
+            return new JSONObject().put("delegation_id",body.getString("delegation_id")).put("candidate_id",id).put("content","현재 날씨는 확인하지 못했지만, 실제 공원 편도 20분이야.").put("tools",new JSONArray());
+        }
+    }
+    private void set(ConversationActivity a,String name,Object value)throws Exception {Field f=ConversationActivity.class.getDeclaredField(name);f.setAccessible(true);f.set(a,value);}
+    private Object get(ConversationActivity a,String name)throws Exception {Field f=ConversationActivity.class.getDeclaredField(name);f.setAccessible(true);return f.get(a);}
+    private ConversationTask task(ConversationActivity a)throws Exception{return (ConversationTask)get(a,"task");}
+    private ConversationSession prepare(ConversationActivity a)throws Exception{
         ConversationSession session=mock(ConversationSession.class);
         when(session.currentLease(anyLong())).thenReturn(new ConversationSession.Lease("lease","session","1234567890abcdef",600000));
         set(a,"session",session);set(a,"resumed",true);
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5));return session;
     }
-    private void say(Harness a,String id,String request)throws Exception{
+    private void say(ConversationActivity a,String id,String request)throws Exception{
         task(a).changed();set(a,"userRequest",request);set(a,"userTalking",false);set(a,"lastUserAudio",SystemClock.elapsedRealtime()-1000);
         set(a,"lastUserDelta",SystemClock.elapsedRealtime()-1000);set(a,"lastInputEndMs",10L);set(a,"transcriptOrdered",true);
         Method m=ConversationActivity.class.getDeclaredMethod("settleDelegation",long.class,String.class,long.class,long.class);m.setAccessible(true);
@@ -65,6 +107,43 @@ public class ConversationMvpLatencyTest {
         long limit=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
         while(!done.getAsBoolean()&&System.nanoTime()<limit){Shadows.shadowOf(Looper.getMainLooper()).idle();Thread.sleep(5);}
         assertTrue("background result did not settle",done.getAsBoolean());
+    }
+    @Test public void freshFirstTurnUsesActualReadBundleAndSelectsBeforeTwelveSecondWeather()throws Exception{
+        ActivityController<ReadHarness> controller=Robolectric.buildActivity(ReadHarness.class).create();ReadHarness a=controller.get();
+        try{
+            ConversationSession session=prepare(a);AtomicInteger spoken=new AtomicInteger();
+            doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"fresh","오늘 날씨 좋은데 한 시간 정도 드라이브 갈 만한 데 없어?");until(()->spoken.get()==1);
+            assertEquals(1,a.finalCalls);assertEquals(1,a.collections);assertEquals("first",task(a).candidate().id);
+            assertFalse(a.lastRequest.has("information_token"));
+        }finally{a.weatherBlocked.countDown();controller.destroy();}
+    }
+    @Test public void preAdmissionWeatherFailureStillSelectsRealPlaceAndRetainsRejectionAndZeroBrainApproval()throws Exception{
+        ActivityController<ReadHarness> controller=Robolectric.buildActivity(ReadHarness.class).create();ReadHarness a=controller.get();a.failWeather=true;
+        try{
+            ConversationSession session=prepare(a);AtomicInteger spoken=new AtomicInteger();
+            doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"one","한 시간 정도 드라이브 갈 데 없어?");until(()->spoken.get()==1);assertEquals("first",task(a).candidate().id);
+            say(a,"two","거긴 많이 가봤어. 다른 데.");until(()->spoken.get()==2);
+            assertTrue(task(a).rejected("first"));assertEquals("second",task(a).candidate().id);assertEquals(1,a.collections);assertEquals(2,a.finalCalls);
+            assertEquals(1,a.lastRequest.getJSONArray("candidates").length());assertFalse(a.lastRequest.has("information_token"));
+            say(a,"three","거긴 뭐가 좋아?");until(()->spoken.get()==3);assertEquals("second",a.lastRequest.getString("current_candidate_id"));
+            say(a,"four","좋아. 거기로 가자.");assertEquals(4,spoken.get());assertEquals(3,a.finalCalls);assertEquals(1,a.collections);
+        }finally{a.weatherBlocked.countDown();controller.destroy();}
+    }
+    @Test public void staleReadCompletionIsCachedButCannotSelectBindSpeakOrNavigateAndNextTurnReusesIt()throws Exception{
+        ActivityController<ReadHarness> controller=Robolectric.buildActivity(ReadHarness.class).create();ReadHarness a=controller.get();
+        a.readsStarted=new CountDownLatch(3);a.releaseReads=new CountDownLatch(1);
+        try{
+            ConversationSession session=prepare(a);
+            say(a,"old","한 시간 드라이브");assertTrue(a.readsStarted.await(5,TimeUnit.SECONDS));task(a).changed();a.releaseReads.countDown();
+            until(()->{try{return get(a,"driveBundle")!=null;}catch(Exception e){throw new AssertionError(e);}});
+            assertEquals(0,a.finalCalls);assertNull(task(a).candidate());assertNull(get(a,"navigationTicket"));
+            verify(session,never()).commentary(anyLong(),anyString(),anyString());verify(session,never()).close(anyString());
+            AtomicInteger spoken=new AtomicInteger();doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"new","다른 데 추천해줘.");until(()->spoken.get()==1);
+            assertEquals(1,a.collections);assertEquals(1,a.finalCalls);assertEquals("first",task(a).candidate().id);
+        }finally{a.releaseReads.countDown();a.weatherBlocked.countDown();controller.destroy();}
     }
     @Test public void firstRejectExplainThenApprovalUsesThreeFinalCallsOneCollectionAndZeroApprovalBrain()throws Exception{
         ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();

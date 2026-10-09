@@ -15,6 +15,92 @@ const message=text=>({type:'message',content:[{type:'output_text',text}]});
 const weather=()=>response([{type:'web_search_call',status:'completed'},{type:'message',content:[{type:'output_text',text:'현재 출처에서 확인한 날씨.',annotations:[{type:'url_citation',url:'https://weather.example/current'}]}]}]);
 const selected=(id,explanation='공원으로 분류된 곳이라 산책하기 좋아. 영업과 주차 상태는 확인하지 못했어.')=>response([message(JSON.stringify({candidate_id:id,explanation}))]);
 const args={apiKey:'server-key',signingKey:'dev-signing',now,reserve:async()=>{}};
+test('no weather token admits real-provider selection once and is never verified weather',async()=>{
+ let charges=0,observed;
+ const body={...base,candidates:[candidate('first-place')],current_information_available:true,
+   information:{available:true,content:'맑고 20도'}};
+ const r=await bundledSelection({...args,body,reserve:async()=>charges++,fetchImpl:async(url,o)=>{
+   observed=JSON.parse(o.body);return selected('first-place','공원으로 분류된 실제 장소야.');}});
+ assert.equal(charges,1);assert.equal(r.current_information_available,false);assert.equal(r.candidate_id,'first-place');
+ assert.match(r.content,/20분/);assert.match(r.content,/날씨.*확인하지 못했지만/);assert.doesNotMatch(r.content,/맑|20도/);
+ const context=JSON.parse(observed.input.at(-1).content);assert.equal(context.current_information.available,false);
+});
+test('missing or null token is optional but any supplied malformed token still fails before admission',async()=>{
+ let charges=0;
+ for(const value of [undefined,null]){
+   const r=await bundledSelection({...args,body:{...base,candidates:[candidate('first-place')],information_token:value},reserve:async()=>charges++,fetchImpl:async()=>selected('first-place','실제 공원 후보야.')});
+   assert.equal(r.current_information_available,false);
+ }
+ for(const value of ['',false,{},'tampered'])await assert.rejects(bundledSelection({...args,body:{...base,candidates:[candidate('first-place')],information_token:value},reserve:async()=>charges++}));
+ assert.equal(charges,2);
+});
+test('without weather token no model weather claim can become spoken verified information',async()=>{
+ for(const explanation of ['날씨가 맑아서 좋아.','기온은 20도야.','여기는 20 도야.']){
+   await assert.rejects(bundledSelection({...args,body:{...base,candidates:[candidate('first-place')]},fetchImpl:async()=>selected('first-place',explanation)}),/unverified_weather_claim/);
+ }
+});
+test('missing weather cannot weaken provider, current location, ETA, rejection or exact candidate checks',async()=>{
+ let charges=0;
+ for(const b of [
+  {...base,location:null,candidates:[candidate('first-place')]},
+  {...base,candidates:[{...candidate('first-place'),provider:'MODEL'}]},
+  {...base,candidates:[{...candidate('first-place'),duration_seconds:undefined}]},
+  {...base,candidates:[candidate('first-place')],rejected:['first-place']},
+  {...base,candidates:[candidate('first-place')],current_candidate_id:'second-place'}
+ ])await assert.rejects(bundledSelection({...args,body:b,reserve:async()=>charges++}));
+ assert.equal(charges,0);
+});
+test('weather still pending at real ETA can reach final selection and cannot attach a late result',async()=>{
+ const ledger=new MemoryLiveLedger();ledger.value={version:1,reserved_seconds:600,reconnects:0,leases:[{nonce:base.request_nonce,lease_id:'lease',state:'ACTIVE',expires_at_ms:2000000}]};
+ let release,weatherEntered;const started=new Promise(r=>weatherEntered=r),blocked=new Promise(r=>release=r);
+ const service=createLiveService({ledger,apiKey:'key',devToken:'dev',productMvp:true,now,fetchImpl:async(url,o)=>{
+   if(JSON.parse(o.body).tools.length){weatherEntered();await blocked;return weather();}return selected('first-place','공원으로 분류된 곳이야.');}});
+ const weatherRequest=service.handle({path:'/v1/brain/information',body:base,authorization:'Bearer dev'});
+ try{
+  await started;
+  const final=await service.handle({path:'/v1/brain/delegate',body:{...base,candidates:[candidate('first-place')]},authorization:'Bearer dev'});
+  assert.equal(final.status,200);assert.equal(final.body.candidate_id,'first-place');assert.equal(final.body.current_information_available,false);
+  assert.deepEqual(ledger.value.leases[0].brain_steps.map(k=>k.split(':').at(-1)),['bundle-information','bundle-final']);
+ }finally{release();await weatherRequest;}
+});
+test('pre-admission validation isolates initial malformed context and preserves strict future fix refusal',async()=>{
+ let charges=0;
+ for(const patch of [{history:null},{constraints:null},{revision:0},{location:{...base.location,captured_at_ms:now()+1}}]){
+  await assert.rejects(bundledInformation({...args,body:{...base,...patch},reserve:async()=>charges++}));
+ }
+ assert.equal(charges,0);
+});
+test('a newly created session first drive reaches final selection even if information is unavailable',async()=>{
+ const ledger=new MemoryLiveLedger();let selections=0;
+ const service=createLiveService({ledger,apiKey:'key',devToken:'dev',productMvp:true,productRepair:true,now,uuid:()=> 'fresh-lease',fetchImpl:async(url,o)=>{
+  if(url.endsWith('/live/sessions'))return {ok:true,json:async()=>({session:{id:'fixture-live'},transport:{type:'webrtc',sdp:'v=0\r\nm=audio 1 UDP/TLS/RTP/SAVPF 111\r\n'}})};
+  selections++;const request=JSON.parse(o.body);assert.deepEqual(request.tools,[]);return selected('first-place','실제 공원 후보야.');
+ }});
+ const created=await service.handle({path:'/v1/live/session',authorization:'Bearer dev',body:{request_nonce:base.request_nonce,sdp:'v=0\r\nm=audio 1 UDP/TLS/RTP/SAVPF 111\r\nm=application 1 UDP/DTLS/SCTP webrtc-datachannel\r\n'}});
+ assert.equal(created.status,201);
+ const first={...base,lease_id:created.body.lease_id,location:{...base.location,captured_at_ms:now()},candidates:[{...candidate('first-place'),obtained_at_ms:now()}]};
+ const result=await service.handle({path:'/v1/brain/delegate',body:first,authorization:'Bearer dev'});
+ assert.equal(result.status,200);assert.equal(result.body.candidate_id,'first-place');assert.equal(result.body.current_information_available,false);
+ assert.equal(selections,1);assert.deepEqual(ledger.value.leases[0].brain_steps,['first:bundle-final']);
+});
+test('pre-admission first-turn error classification exposes only the fixed context category',async()=>{
+ const ledger=new MemoryLiveLedger();ledger.value={version:1,reserved_seconds:600,reconnects:0,leases:[{nonce:base.request_nonce,lease_id:'lease',state:'ACTIVE',expires_at_ms:2000000}]};
+ let paid=0;const service=createLiveService({ledger,apiKey:'key',devToken:'dev',productMvp:true,now,fetchImpl:async()=>{paid++;return selected('first-place','실제 공원 후보야.');}});
+ for(const patch of [{history:null},{constraints:null},{location:{...base.location,captured_at_ms:now()+1}}]){
+  const r=await service.handle({path:'/v1/brain/information',authorization:'Bearer dev',body:{...base,...patch}});
+  assert.equal(r.status,424);assert.deepEqual(r.body,{error:'brain_request_unavailable',bundle_fail:'CONTEXT'});
+ }
+ assert.equal(paid,0);assert.equal(ledger.value.leases[0].brain_steps,undefined);
+ const r=await service.handle({path:'/v1/brain/delegate',authorization:'Bearer dev',body:{...base,candidates:[candidate('first-place')]}});
+ assert.equal(r.status,200);assert.equal(paid,1);
+});
+test('no-weather final response has no KNSDK or navigation execution capability',async()=>{
+ for(const output of [response([{type:'function_call',name:'start_knsdk'}]),selected('invented')]){
+  await assert.rejects(bundledSelection({...args,body:{...base,candidates:[candidate('first-place')]},fetchImpl:async()=>output}));
+ }
+ const r=await bundledSelection({...args,body:{...base,candidates:[candidate('first-place')]},fetchImpl:async()=>selected('first-place','실제 공원 후보야.')});
+ assert.deepEqual(r.tools,[]);assert.deepEqual(Object.keys(r).sort(),['candidate_id','content','current_information_available','delegation_id','tools']);
+});
 async function context(fetchImpl=async()=>weather()){
  const w=await bundledInformation({...args,body:base,fetchImpl});
  return {...base,candidates:[candidate('first-place'),candidate('second-place')],information_token:w.information_token};

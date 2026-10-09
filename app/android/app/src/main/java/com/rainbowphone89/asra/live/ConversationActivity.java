@@ -175,12 +175,32 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Authorization","Bearer "+BuildConfig.MODEL_INTERPRETER_DEV_TOKEN);
         byte[] bytes=body.toString().getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(bytes.length);
         try {try(java.io.OutputStream out=c.getOutputStream()){out.write(bytes);}int code=c.getResponseCode();
-            if(code<200||code>=300)throw new BrokerFailure(code);
+            if(code<200||code>=300){
+                String classification=null;
+                if(code==424&&"context_bundle".equals(body.optString("mode"))){
+                    try(java.io.InputStream error=c.getErrorStream()){
+                        if(error!=null){byte[] safe=new byte[2049];int size=0,count;
+                            while(size<safe.length&&(count=error.read(safe,size,safe.length-size))!=-1)size+=count;
+                            if(size<=2048){String value=new JSONObject(new String(safe,0,size,StandardCharsets.UTF_8)).optString("bundle_fail");
+                                if(Arrays.asList("CONTEXT","WEATHER_REQUEST","FINAL_SELECTION").contains(value))classification=value;}}
+                    }catch(Exception ignored){/* Never expose an arbitrary response/error body. */}
+                }
+                throw new BrokerFailure(code,classification);
+            }
             try(java.io.InputStream in=c.getInputStream()){java.io.ByteArrayOutputStream data=new java.io.ByteArrayOutputStream();byte[] chunk=new byte[4096];int count;while((count=in.read(chunk))!=-1){if(data.size()+count>200000)throw new IllegalStateException("response_too_large");data.write(chunk,0,count);}return new JSONObject(new String(data.toByteArray(),StandardCharsets.UTF_8));}
         }finally{c.disconnect();}
     }
-    private static final class BrokerFailure extends Exception{final int status;BrokerFailure(int status){this.status=status;}}
+    private static final class BrokerFailure extends Exception{
+        final int status;final String bundleStage;
+        BrokerFailure(int status,String stage){this.status=status;this.bundleStage=stage;}
+    }
+    private static String bundleFailure(Exception e,String fallback){
+        if(e instanceof ConversationReadBatch.Failure)return ((ConversationReadBatch.Failure)e).stage;
+        if(e instanceof BrokerFailure&&((BrokerFailure)e).bundleStage!=null)return ((BrokerFailure)e).bundleStage;
+        return fallback;
+    }
     private void createSession(long g,String offer,boolean reconnect,String previousNonce){
+        driveBundle=null;
         String nonce=UUID.randomUUID().toString();session.requestNonce(g,nonce);
         HTTP.execute(()->{
             try{JSONObject body=new JSONObject().put("sdp",offer).put("request_nonce",nonce);
@@ -247,8 +267,9 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             if(bundle==null||now-bundle.getLong("checked_at_ms")<0||now-bundle.getLong("checked_at_ms")>(turn.previous==null?60000:90000)||
                 now-bundle.getJSONObject("location").getLong("captured_at_ms")>90000){
                 bundle=collectDriveBundle(g,id,turn,initial);
-                // Cache only read-only evidence. Stale turns never bind or send commentary.
-                if(task.current(turn))driveBundle=bundle;
+                // The conversational turn may be stale; fresh provider reads remain useful
+                // to this active session. They contain no approval/execution authority.
+                retainDriveBundle(g,bundle);
             } else stage(turn,"CONTEXT_READY");
             JSONArray candidates=new JSONArray(),rows=bundle.getJSONArray("candidates");
             Map<String,ConversationTask.Candidate> exact=new HashMap<>();
@@ -260,7 +281,8 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             if(candidates.length()==0)throw new IllegalStateException("no_current_candidates");
             if(!task.current(turn))return;
             JSONObject request=new JSONObject(initial.toString()).put("mode","context_bundle").put("location",bundle.getJSONObject("location"))
-                .put("candidates",candidates).put("information_token",bundle.getString("information_token"));
+                .put("candidates",candidates);
+            if(bundle.has("information_token")&&!bundle.isNull("information_token"))request.put("information_token",bundle.getString("information_token"));
             if(turn.previous!=null)request.put("current_candidate_id",turn.previous.id);
             JSONObject answer=post("/v1/brain/delegate",request);
             if(!id.equals(answer.optString("delegation_id"))||answer.getJSONArray("tools").length()!=0)throw new IllegalStateException("invalid_bundle_response");
@@ -274,23 +296,38 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
                 if(selected!=null){if(!task.propose(turn,selected,System.currentTimeMillis()))return;stage(turn,"CANDIDATE_BOUND");}
                 remember(turn,content);session.commentary(g,id,content);stage(turn,"COMMENTARY_SENT");
             });
-        } catch(Exception ignored){main.post(()->{if(fresh(g,turn)){session.commentary(g,id,"지금 실제 장소와 이동 시간을 확인하지 못했어. 잠시 뒤 다시 말해줄래?");stage(turn,"COMMENTARY_SENT");}});}
+        } catch(Exception failure){
+            stage(turn,"BUNDLE_FAIL="+bundleFailure(failure,"FINAL_SELECTION"));
+            main.post(()->{if(fresh(g,turn)){session.commentary(g,id,"지금 실제 장소와 이동 시간을 확인하지 못했어. 잠시 뒤 다시 말해줄래?");stage(turn,"COMMENTARY_SENT");}});
+        }
     }
+    private synchronized void retainDriveBundle(long g,JSONObject bundle)throws Exception{
+        if(!resumed||session.currentLease(g)==null)return;
+        if(driveBundle==null||bundle.getLong("checked_at_ms")>=driveBundle.getLong("checked_at_ms"))driveBundle=bundle;
+    }
+    protected JSONObject driveLocation(long g,ConversationTask.Turn turn)throws Exception{return locationForRequest(g,turn);}
+    protected List<PlaceCandidate> drivePlaces(String query,JSONObject location){return ConversationTools.searchDrive(query,location);}
+    protected JSONArray driveEta(JSONObject location,List<PlaceCandidate> found){return ConversationTools.eta(location,found);}
+    protected JSONObject driveWeatherContext(JSONObject location){return ConversationTools.administrativeContext(location);}
     protected JSONObject collectDriveBundle(long g,String id,ConversationTask.Turn turn,JSONObject initial)throws Exception {
-        JSONObject location=locationForRequest(g,turn);stage(turn,"CONTEXT_READY");
-        if(!task.current(turn))throw new IllegalStateException("stale_turn");
+        JSONObject location;
+        try{location=driveLocation(g,turn);}catch(Exception e){throw new ConversationReadBatch.Failure("CONTEXT");}
+        stage(turn,"CONTEXT_READY");
         List<java.util.concurrent.Callable<List<PlaceCandidate>>> searches=new ArrayList<>();
-        for(String query:new String[]{"전망대","공원","호수"})searches.add(()->ConversationTools.searchDrive(query,location));
+        for(String query:new String[]{"전망대","공원","호수"})searches.add(()->drivePlaces(query,location));
         ConversationReadBatch.Result<PlaceCandidate,JSONObject,JSONArray> reads=ConversationReadBatch.collect(READS,searches,()->{
-            JSONObject weatherRequest=new JSONObject(initial.toString()).put("mode","context_bundle")
-                .put("location",ConversationTools.administrativeContext(location));
-            JSONObject weather=post("/v1/brain/information",weatherRequest);
-            if(!id.equals(weather.optString("delegation_id")))throw new IllegalStateException("delegation_mismatch");
-            stage(turn,"WEATHER_READY="+(weather.getJSONObject("information").optBoolean("available")?"YES":"NO"));return weather;
+            try{
+                if(!task.current(turn))return null;
+                JSONObject weatherRequest=new JSONObject(initial.toString()).put("mode","context_bundle")
+                    .put("location",driveWeatherContext(location));
+                JSONObject weather=post("/v1/brain/information",weatherRequest);
+                if(!id.equals(weather.optString("delegation_id")))throw new IllegalStateException();
+                stage(turn,"WEATHER_READY="+(weather.getJSONObject("information").optBoolean("available")?"YES":"NO"));return weather;
+            }catch(Exception e){stage(turn,"BUNDLE_FAIL="+bundleFailure(e,"WEATHER_REQUEST"));return null;}
         },found->{
             Map<String,PlaceCandidate> unique=new LinkedHashMap<>();for(PlaceCandidate p:found)unique.putIfAbsent(p.getId(),p);
             stage(turn,"PLACE_COUNT="+unique.size());
-            JSONArray routes=ConversationTools.eta(location,new ArrayList<>(unique.values()));stage(turn,"ETA_READY");return routes;
+            JSONArray routes=driveEta(location,new ArrayList<>(unique.values()));stage(turn,"ETA_READY");return routes;
         },25000);
         Map<String,PlaceCandidate> unique=new LinkedHashMap<>();for(PlaceCandidate p:reads.places)unique.putIfAbsent(p.getId(),p);
         JSONArray rows=new JSONArray();long obtained=System.currentTimeMillis();
@@ -298,8 +335,15 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             JSONObject route=reads.eta.getJSONObject(i);PlaceCandidate p=unique.get(route.getString("candidate_id"));if(p==null)continue;
             rows.put(ConversationTools.candidate(p).put("obtained_at_ms",obtained).put("duration_seconds",route.getInt("duration_seconds")).put("distance_m",route.getInt("distance_m")));
         }
-        if(rows.length()==0)throw new IllegalStateException("eta_unavailable");
-        return new JSONObject().put("location",location).put("candidates",rows).put("information_token",reads.weather.getString("information_token")).put("checked_at_ms",obtained);
+        if(rows.length()==0)throw new ConversationReadBatch.Failure("ETA");
+        JSONObject bundle=new JSONObject().put("location",location).put("candidates",rows).put("checked_at_ms",obtained);
+        // Only an already completed, well-formed weather result can accompany ETA.
+        if(reads.weather!=null){
+            JSONObject information=reads.weather.optJSONObject("information");
+            String token=reads.weather.optString("information_token","");
+            if(information!=null&&!token.isEmpty())bundle.put("information_token",token);
+        }
+        return bundle;
     }
     private void runBrain(long g,String id,ConversationTask.Turn turn,JSONObject initial){
         try {

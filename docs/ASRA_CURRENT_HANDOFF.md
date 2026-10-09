@@ -1,3 +1,11 @@
+## Governing weather-optional MVP repair — 2026-10-10 KST
+
+Weather removed from recommendation critical path; no-weather selection preserves real provider/ETA/token/currentness validation. Stale read-only evidence is cached within the active session, never stale commentary/action. Both 219s and 33s physical FAILs and all consumed identities/markers/ledger remain untouched. No new identity, paid session or DEV/production update in this repair.
+
+Backend 555/555 PASS; actual Java core checks PASS. Repair commit automatic CI must verify Android focused 12 cases/full units before Windows exact-head Prepare. Next: scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1 **Prepare only**, APK v0.6.3-conversation-mvp-weather-optional / code 54. Full units + signed same-signer update/readback, no launch/data clear/uninstall. Then output evaluation → DEV code-only update/readback → only then a NEW distinct one-shot identity. Do not rerun/reset previous tests/identities. MVP READY NO; Production activation NO; V1 complete NO.
+
+Historical first 0.39s error remains unknown (exception not recorded), never diagnosed as GPS/delegation failure. One sanitized BUNDLE_FAIL classification and fresh-session actual request/batch regression cover recurrence. Current implementation/evidence: [ASRA_CONVERSATION_NAVIGATION_MVP.md](ASRA_CONVERSATION_NAVIGATION_MVP.md). Same Work chat · GPT-6.1 Sol · Reasoning Medium. Earlier entries below are retained history where they conflict.
+
 ## Governing MVP latency repair — 2026-10-09
 
 219-second physical MVP FAIL is preserved. Actual AWS ledger: Brain 14 steps / information-1 twice; delegation did run. Exact prior Windows ee09439b52a38e33beb733a3f626ab9ecdcb726c tests/signed APK/install PASS is historical, not physical MVP PASS.

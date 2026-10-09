@@ -96,10 +96,15 @@ export async function bundledSelection({body,apiKey,signingKey,reserve,fetchImpl
       duration_seconds:c.duration_seconds,distance_m:c.distance_m};
   });
   if(body.current_candidate_id!==undefined&&!ids.has(body.current_candidate_id))throw new Error('current_candidate_missing');
-  const state=open(body.information_token,signingKey);
-  if(state.lease!==body.lease_id||state.nonce!==body.request_nonce||now()>state.expires||
-    !boundedLocation(state.location,now())||Math.abs(state.location.longitude-context.location.longitude)>.01||
-    Math.abs(state.location.latitude-context.location.latitude)>.01)throw new Error('stale_information_context');
+  // Weather never admits or blocks the real-provider selection. Any supplied token
+  // still has the original exact lease/nonce/location/expiry/HMAC checks.
+  let state={information:{available:false,reason:'current_information_not_verified'}};
+  if(body.information_token!==undefined&&body.information_token!==null){
+    state=open(body.information_token,signingKey);
+    if(state.lease!==body.lease_id||state.nonce!==body.request_nonce||now()>state.expires||
+      !boundedLocation(state.location,now())||Math.abs(state.location.longitude-context.location.longitude)>.01||
+      Math.abs(state.location.latitude-context.location.latitude)>.01)throw new Error('stale_information_context');
+  }
   await reserve(body.lease_id,body.request_nonce,body.delegation_id,'bundle-final');
   const response=await fetchImpl('https://api.openai.com/v1/responses',{
     method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
@@ -121,10 +126,10 @@ explanation은 후보의 확인된 카테고리/주소/ETA에 근거해 180자 �
   const selection=JSON.parse(textOf(r));
   if(!bounded(selection.explanation,300)||(selection.candidate_id!==null&&!ids.has(selection.candidate_id))||
     (body.current_candidate_id&&selection.candidate_id!==body.current_candidate_id))throw new Error('invalid_bundle_selection');
-  if(!state.information.available && /날씨|기온|강수|맑|흐리|흐림|쾌청|비가|눈이|바람|[0-9]+\\s*도/.test(selection.explanation))throw new Error('unverified_weather_claim');
+  if(!state.information.available && /날씨|기온|강수|맑|흐리|흐림|쾌청|비가|눈이|바람|[0-9]+\s*도/.test(selection.explanation))throw new Error('unverified_weather_claim');
   const chosen=candidates.find(c=>c.id===selection.candidate_id);
   // Place identity/ETA are rendered from provider evidence, never model-created names or coordinates.
-  const weather=body.current_candidate_id?'':state.information.available?state.information.content.slice(0,220):'현재 날씨는 실제 출처에서 확인하지 못했어.';
+  const weather=body.current_candidate_id?'':state.information.available?state.information.content.slice(0,220):'현재 날씨는 실제 출처에서 확인하지 못했지만,';
   const content=[weather,chosen?`${chosen.name}, 편도 운전 약 ${Math.ceil(chosen.duration_seconds/60)}분이야.`:'',selection.explanation].filter(Boolean).join(' ');
   if(content.length>1000)throw new Error('commentary_too_large');
   return {delegation_id:body.delegation_id,candidate_id:selection.candidate_id,content,tools:[],

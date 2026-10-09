@@ -155,7 +155,15 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
       try {
         const run = path.endsWith('/information') ? currentInformation : brainStep;
         return { status:200, body:await run({body,apiKey,signingKey:devToken,reserve:reserveBrain,fetchImpl,now}) };
-      } catch { return fail(424, 'brain_request_unavailable'); }
+      } catch(error) {
+        const failure=fail(424, 'brain_request_unavailable');
+        // One sanitized classification only. Never return exception text/provider data.
+        if(body?.mode==='context_bundle'){
+          failure.body.bundle_fail=['invalid_bundle_context','current_location_required'].includes(error?.message)
+            ? 'CONTEXT' : path.endsWith('/information') ? 'WEATHER_REQUEST' : 'FINAL_SELECTION';
+        }
+        return failure;
+      }
     }
     return fail(404, 'not_found');
   } };
