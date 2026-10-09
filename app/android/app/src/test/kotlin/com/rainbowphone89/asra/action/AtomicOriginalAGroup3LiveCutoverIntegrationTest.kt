@@ -39,7 +39,7 @@ class AtomicOriginalAGroup3LiveCutoverIntegrationTest {
     private fun source(): String {
         val suffix = "app/android/app/src/main/kotlin/com/rainbowphone89/asra/MainActivity.kt"
         return generateSequence(File(System.getProperty("user.dir"))) { it.parentFile }
-            .map { File(it, suffix) }.first { it.isFile }.readText()
+            .map { File(it, suffix) }.first { it.isFile }.readText().replace("\r\n", "\n")
     }
     private fun body(s: String, declaration: String): String {
         val start = s.indexOf(declaration); check(start >= 0) { declaration }

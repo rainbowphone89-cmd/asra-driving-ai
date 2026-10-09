@@ -42,7 +42,14 @@ jobs:
         with:
           gradle-version: "9.5.0"
       - name: Test Android unit contracts
-        run: gradle -p app/android :app:testDebugUnitTest --stacktrace
+        run: |
+          # Reproduce Windows source checkout line endings in lifecycle source assertions.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/android/app/src/main/kotlin/com/rainbowphone89/asra/MainActivity.kt")
+          p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+          PY
+          gradle -p app/android :app:testDebugUnitTest --stacktrace
       - name: Build debug APK
         run: gradle -p app/android :app:assembleDebug --stacktrace
       - name: Upload debug APK
