@@ -6,6 +6,48 @@ DEV deployment, repair APK install and repaired physical audio acceptance NOT RU
 C1 overall PASS NOT ATTESTED. Production activation NO; V1 complete NO;
 C2 NOT STARTED.
 
+## Encoding blocker and one bounded ASCII deployment recovery
+
+Current next executable mode is `DeployAscii`, not Deploy or ResumeDeploy.
+Both prior attempts stopped before execution. Preserve their worktrees, change
+set, resume audit and all template observations; never delete or overwrite them.
+The retained ASCII-escaped AWS query established that the stored candidate Code
+is exactly reviewed Code with every non-ASCII character replaced by `?`.
+This is stored candidate corruption, not merely a console display difference;
+the precise lossy submission boundary has not been isolated. Do not execute it.
+
+Reviewed Lambda UTF-8 bytes 33480; SHA256
+1eee28250dccefdb23d3c7af5585a0e54fca7dad6ef11a557756ba049313bb63.
+Bad stored candidate bytes 33086; SHA256
+9427f08f239f1c2b4cd29f5f0f16ad27d7ce5fadebb39d828f44d46547346d00.
+Retained active bytes 31694; SHA256
+0fed38556ede96aabd4dc90fa238ab8d6fbf2d0833ede9582101008c6584d79f.
+ASCII observation confirmed active unchanged from retained before-template.
+
+`DeployAscii` uses the existing retained directory and a separate CreateNew
+ascii-recovery-audit.json. It requires immutable prior evidence, original APK/
+custody/resource identities and original row unchanged, repair row absent, old
+bad plan still available and unchanged, exact repair source/review equality, and
+the full candidate differing only by the observed question-mark conversion.
+It serializes every non-ASCII UTF-16 code unit as a JSON Unicode escape, asserts
+full lossless JSON roundtrip and the actual ASCII wire <=51200-byte limit, then
+creates ONE corrected deployment change set under the SAME fixed smoke identity.
+The old bad change set remains retained and is never executed or deleted.
+This is a new deployment plan, not another smoke identity or paid attempt.
+
+Template reads run AWS CLI directly through Node using the observed ASCII-safe
+to_string([TemplateBody]) query; any non-ASCII response fails closed. PowerShell
+does not decode Lambda text. Before execution the corrected candidate must match
+the entire retained reviewed template exactly, plus the existing narrow Code/
+Environment and optional unchanged API ARN propagation gate. Post-deployment
+full readback, resource identity, health/auth/invalid SDP, original-row equality
+and repair-row absence gates still apply. No Android/runtime module changes,
+rebuild, install, valid Live create or app launch are part of this recovery.
+An audit/attempt marker blocks blind reruns; all new records are separate and
+immutable. One PowerShell block is issued only after changed-source tests and
+Windows Parser gate pass. Prior accepted CI artifact quota failure remains
+separate; do not rerun it for quota. Physical spoken acceptance remains pending.
+
 ## Current executable preparation and frozen custody
 
 APK source e55fa658e02749502b31c967d4bf6a12a97589ac; tree
@@ -63,8 +105,8 @@ scope and deployed-template readback. cfn-lint/cfn-guard are not installed in th
 executor; their checks are NOT claimed. No unrelated security/resource changes
 or dependency installation are added to this minimal repair.
 
-Local deterministic suite: 519/519 PASS; focused live/client/inline/repair tests
-40/40 PASS; no external provider calls. Bundled Lambda tests intercept Dynamo
+Local deterministic suite after ASCII recovery: 522/522 PASS; inline/template
+tests 12/12 PASS; no external provider calls. Bundled Lambda tests intercept Dynamo
 commands and prove only the fixed repair key is touched, the original item stays
 identical, and invalid configuration touches neither key. Tests cover CAS concurrency,
 server restart, all terminal/failure/expiry states, no reconnect, exact bounds,

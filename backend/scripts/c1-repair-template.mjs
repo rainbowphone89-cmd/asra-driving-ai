@@ -2,11 +2,40 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { spawnSync } from 'node:child_process';
 import { inlineBundle, addedIds } from './c1-inline-template.mjs';
 import { REPAIR_VERIFICATION_ID } from '../src/live-session.mjs';
 
 function assert(ok, message) { if (!ok) throw new Error(message); }
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export function asciiTemplateJson(template) {
+  const text = JSON.stringify(template).replace(/[^\x00-\x7F]/g,
+    c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  assert(Buffer.byteLength(text) <= 51200, 'ASCII wire template exceeds 51200 bytes');
+  assert(isDeepStrictEqual(JSON.parse(text), template), 'ASCII wire roundtrip differs');
+  return text;
+}
+export function decodeAsciiTemplate(stdout) {
+  assert(typeof stdout === 'string' && !/[^\x00-\x7F]/.test(stdout), 'AWS response is not ASCII-safe');
+  const values = JSON.parse(JSON.parse(stdout));
+  assert(Array.isArray(values) && values.length === 1, 'Unexpected template query response');
+  const template = typeof values[0] === 'string' ? JSON.parse(values[0]) : values[0];
+  assert(template && typeof template === 'object' && !Array.isArray(template) && template.Resources, 'Invalid template body');
+  return template;
+}
+export function assertAsciiRecovery(original, reviewed, evidence, badCandidate, active) {
+  assert(evidence.transport === 'ASCII_ESCAPED_JSON', 'Missing retained ASCII observation');
+  assert(isDeepStrictEqual(repairTemplate(original), reviewed), 'Retained review differs from exact source');
+  assert(isDeepStrictEqual(evidence.active, active) && isDeepStrictEqual(original, active), 'Active stack differs from retained baseline');
+  assert(isDeepStrictEqual(evidence.candidate, badCandidate), 'Retained bad candidate changed');
+  const corrupted = structuredClone(reviewed);
+  const code = corrupted.Resources.ModelInterpreterFunction.Properties.Code;
+  const source = code.ZipFile;
+  assert(/[^\x00-\x7F]/.test(source), 'Expected non-ASCII source');
+  code.ZipFile = source.replace(/[^\x00-\x7F]/g, '?');
+  assert(isDeepStrictEqual(corrupted, badCandidate), 'Candidate differs beyond observed question-mark corruption');
+  return asciiTemplateJson(reviewed);
+}
 export function repairTemplate(original, bundle = inlineBundle()) {
   const t = structuredClone(original);
   const r = t.Resources;
@@ -60,6 +89,30 @@ export function assertRepairChangeSet(original, updated, plan) {
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [input, output] = process.argv.slice(2);
+  if (input === '--read-ascii') {
+    const [, target, changeSet] = process.argv.slice(2);
+    assert(target, 'Output path required');
+    const args = ['cloudformation', 'get-template', '--stack-name', 'asra-model-interpreter-dev',
+      '--template-stage', 'Processed', '--region', 'ap-northeast-2', '--output', 'json',
+      '--no-cli-pager', '--query', 'to_string([TemplateBody])'];
+    if (changeSet) args.push('--change-set-name', changeSet);
+    const result = spawnSync(process.platform === 'win32' ? 'aws.exe' : 'aws', args, {
+      encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
+      env: { ...process.env, AWS_CLI_FILE_ENCODING: 'UTF-8', AWS_CLI_OUTPUT_ENCODING: 'UTF-8', AWS_CLI_AUTO_PROMPT: 'off' }
+    });
+    assert(!result.error && result.status === 0, 'Read-only AWS template query failed');
+    writeFileSync(target, JSON.stringify(decodeAsciiTemplate(result.stdout)), { mode: 0o600, flag: 'wx' });
+    console.log('ASCII_SAFE_TEMPLATE_READBACK=PASS');
+    process.exit(0);
+  }
+  if (input === '--ascii-recovery') {
+    const [, before, reviewed, evidence, bad, active, target] = process.argv.slice(2);
+    assert(before && reviewed && evidence && bad && active && target, 'Recovery paths required');
+    const text = assertAsciiRecovery(...[before, reviewed, evidence, bad, active].map(p => JSON.parse(readFileSync(p, 'utf8'))));
+    writeFileSync(target, text, { mode: 0o600, flag: 'wx' });
+    console.log('RETAINED_BAD_PLAN_PRESERVED=PASS; ASCII_WIRE_ROUNDTRIP=PASS; ASCII_WIRE_BYTES=' + Buffer.byteLength(text));
+    process.exit(0);
+  }
   if (input === '--plan') {
     const [, before, reviewed, plan] = process.argv.slice(2);
     assert(before && reviewed && plan, 'Before/reviewed/plan paths required');

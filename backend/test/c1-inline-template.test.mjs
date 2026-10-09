@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Script } from 'node:vm';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { inlineBundle, patchTemplate, addedIds } from '../scripts/c1-inline-template.mjs';
-import { repairTemplate, assertRepairChangeSet } from '../scripts/c1-repair-template.mjs';
+import { repairTemplate, assertRepairChangeSet, asciiTemplateJson, decodeAsciiTemplate, assertAsciiRecovery } from '../scripts/c1-repair-template.mjs';
 import { REPAIR_VERIFICATION_ID } from '../src/live-session.mjs';
 
 // Matches the user metadata and observed processed DEV resource structure; contains no secrets.
@@ -189,5 +190,49 @@ test('change-set gate binds reviewed template to exact server source and preserv
     t => { t.Resources.ModelInterpreterFunction.Properties.Environment.Variables.ASRA_C1_SMOKE_ID = 'changed'; },
     t => { t.Resources.ModelInterpreterFunction.Properties.Code.ZipFile += '\n// changed'; }
   ]) { const t = repairTemplate(before); mutate(t); assert.throws(() => assertRepairChangeSet(before, t, repairPlan())); }
+});
+
+test('ASCII wire retains frozen Lambda bytes and all Unicode JSON values', () => {
+  const bundle = inlineBundle();
+  assert.equal(Buffer.byteLength(bundle), 33480);
+  assert.equal(createHash('sha256').update(bundle).digest('hex'), '1eee28250dccefdb23d3c7af5585a0e54fca7dad6ef11a557756ba049313bb63');
+  const template = repairTemplate(patchTemplate(deployed(), 'old'));
+  template.Description = '한국어 "quoted" \\ path\n😀\u2028\u2029';
+  const wire = asciiTemplateJson(template);
+  assert.match(wire, /\\u[0-9a-f]{4}/);
+  assert.equal(/[^\x00-\x7F]/.test(wire), false);
+  assert.deepEqual(JSON.parse(wire), template);
+  assert.equal(JSON.parse(wire).Resources.ModelInterpreterFunction.Properties.Code.ZipFile, bundle);
+  assert.throws(() => asciiTemplateJson({ text: '한'.repeat(9000) }), /ASCII wire template exceeds/);
+});
+
+test('ASCII query accepts object/string body and rejects unsafe or unexpected transport', () => {
+  const template = { Resources: {}, text: '한국어😀' };
+  const response = value => JSON.stringify(JSON.stringify([value]).replace(/[^\x00-\x7F]/g,
+    c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
+  assert.deepEqual(decodeAsciiTemplate(response(template)), template);
+  assert.deepEqual(decodeAsciiTemplate(response(JSON.stringify(template))), template);
+  for (const value of ['"한"', '[]', JSON.stringify('[]'), JSON.stringify('[{},{}]'), JSON.stringify('[null]')]) {
+    assert.throws(() => decodeAsciiTemplate(value));
+  }
+});
+
+test('encoding recovery admits only retained question-mark corruption and unchanged active stack', () => {
+  const original = patchTemplate(deployed(), 'frozen baseline');
+  const reviewed = repairTemplate(original);
+  const candidate = structuredClone(reviewed);
+  candidate.Resources.ModelInterpreterFunction.Properties.Code.ZipFile = inlineBundle().replace(/[^\x00-\x7F]/g, '?');
+  const evidence = { transport: 'ASCII_ESCAPED_JSON', candidate, active: original };
+  assert.deepEqual(JSON.parse(assertAsciiRecovery(original, reviewed, evidence, candidate, original)), reviewed);
+  for (const mutate of [
+    a => { a[1].Resources.ModelInterpreterFunction.Properties.Code.ZipFile += '\n'; },
+    a => { a[2].transport = 'UTF-8'; },
+    a => { a[3].Resources.ModelInterpreterFunction.Properties.Code.ZipFile += '?'; },
+    a => { a[3].Resources.ModelInterpreterApi.Properties.Body.info.title = 'changed'; },
+    a => { a[4].Resources.ModelInterpreterFunction.Properties.Environment.Variables.ASRA_C1_REPAIR_VERIFICATION_ID = REPAIR_VERIFICATION_ID; }
+  ]) {
+    const args = structuredClone([original, reviewed, evidence, candidate, original]);
+    mutate(args); assert.throws(() => assertAsciiRecovery(...args));
+  }
 });
 

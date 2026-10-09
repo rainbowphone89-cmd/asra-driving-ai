@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Deploy','ResumeDeploy')][string]$Mode = 'Deploy',
+    [ValidateSet('Deploy','ResumeDeploy','DeployAscii')][string]$Mode = 'Deploy',
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedSha
 )
 $ErrorActionPreference = 'Stop'
@@ -38,11 +38,11 @@ function Get-AwsJson([string[]]$arguments) {
     return (($lines -join "`n") | ConvertFrom-Json)
 }
 function Save-ProcessedTemplate([string]$path, [string]$changeSet='') {
-    $arguments = @('cloudformation','get-template','--stack-name',$stackName,'--template-stage','Processed')
-    if ($changeSet) { $arguments += @('--change-set-name',$changeSet) }
-    $raw = Get-AwsJson $arguments
-    $t = if ($raw.TemplateBody -is [string]) { $raw.TemplateBody | ConvertFrom-Json } else { $raw.TemplateBody }
-    Write-Once $path ($t | ConvertTo-Json -Depth 100 -Compress)
+    $arguments = @('--read-ascii',$path)
+    if ($changeSet) { $arguments += $changeSet }
+    & node (Join-Path $repo 'backend\scripts\c1-repair-template.mjs') @arguments
+    Check-Exit 'ASCII-safe template read failed. No execution or launch.'
+    (Get-Item -LiteralPath $path).IsReadOnly = $true
 }
 function Resource-Identity([object]$resources) {
     $ids = @($resources.StackResources | Sort-Object LogicalResourceId | ForEach-Object {
@@ -130,8 +130,14 @@ if ($Mode -eq 'Deploy') {
         $item = Get-Item -LiteralPath (Join-Path $stage $name)
         if (-not $item.IsReadOnly) { throw 'Retained review/evidence file is not immutable.' }
     }
-    if (Test-Path -LiteralPath (Join-Path $stage 'resume-audit.json')) { throw 'Resume audit already exists. Preserve it; do not rerun blindly.' }
-    Write-Once (Join-Path $stage 'resume-audit.json') (@{repair_identity=$repairId; verification_head=$ExpectedSha; retained_plan_source_head='39b888743e22fee4a7b641f8ceb8e1091a9d7564'; utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress)
+    $auditName = if ($Mode -eq 'DeployAscii') { 'ascii-recovery-audit.json' } else { 'resume-audit.json' }
+    if (Test-Path -LiteralPath (Join-Path $stage $auditName)) { throw 'Recovery audit already exists. Preserve it; do not rerun blindly.' }
+    if ($Mode -eq 'DeployAscii') {
+        foreach ($name in @('resume-audit.json','ascii-template-observation.json')) {
+            if (-not (Get-Item -LiteralPath (Join-Path $stage $name)).IsReadOnly) { throw 'Retained encoding evidence must be immutable.' }
+        }
+    }
+    Write-Once (Join-Path $stage $auditName) (@{repair_identity=$repairId; verification_head=$ExpectedSha; retained_plan_source_head='39b888743e22fee4a7b641f8ceb8e1091a9d7564'; utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress)
 }
 $inputTemplate = Join-Path $stage 'deployed-before.json'
 $repairTemplate = Join-Path $stage 'reviewed-repair.json'
@@ -141,7 +147,7 @@ if ($Mode -eq 'Deploy') {
     & node $helper $inputTemplate $repairTemplate; Check-Exit 'Strict existing-C1 template reconciliation failed.'
     (Get-Item -LiteralPath $repairTemplate).IsReadOnly = $true
 } else {
-    $activeTemplate = Join-Path $stage 'resume-active-template.json'
+    $activeTemplate = Join-Path $stage $(if ($Mode -eq 'DeployAscii') { 'ascii-active-before.json' } else { 'resume-active-template.json' })
     Save-ProcessedTemplate $activeTemplate
     & node $helper --verify $inputTemplate $activeTemplate; Check-Exit 'Active DEV template changed since retained review. No execution.'
 }
@@ -192,8 +198,36 @@ try {
         $retainedPlan = Get-Content -Raw -LiteralPath (Join-Path $stage 'change-set.json') | ConvertFrom-Json
         if ($retainedPlan.StackId -ne $stacks[0].StackId -or $retainedPlan.ChangeSetName -notlike 'asra-c1-commentary-repair-*') { throw 'Retained change set does not belong to expected DEV repair.' }
         $planId = $retainedPlan.ChangeSetId
-        $planFile = Join-Path $stage 'resume-change-set.json'
-        $validationFile = Join-Path $stage 'resume-validation-events.json'
+        if ($Mode -eq 'DeployAscii') {
+            $badPlan = Get-AwsJson @('cloudformation','describe-change-set','--stack-name',$stackName,'--change-set-name',$planId)
+            if ($badPlan.ChangeSetId -ne $planId -or $badPlan.StackId -ne $stacks[0].StackId -or $badPlan.Status -ne 'CREATE_COMPLETE' -or $badPlan.ExecutionStatus -ne 'AVAILABLE') { throw 'Retained bad plan state changed. Stop.' }
+            Write-Once (Join-Path $stage 'ascii-retained-bad-plan.json') ($badPlan | ConvertTo-Json -Depth 100 -Compress)
+            $observationPath = Join-Path $stage 'ascii-template-observation.json'
+            $observation = Get-Content -Raw -LiteralPath $observationPath | ConvertFrom-Json
+            if ($observation.change_set_id -ne $planId) { throw 'Encoding evidence change set mismatch.' }
+            $badTemplate = Join-Path $stage 'ascii-retained-bad-template.json'
+            Save-ProcessedTemplate $badTemplate $planId
+            $wireTemplate = Join-Path $stage 'ascii-reviewed-repair-wire.json'
+            & node $helper --ascii-recovery $inputTemplate $repairTemplate $observationPath $badTemplate $activeTemplate $wireTemplate
+            Check-Exit 'Exact-source encoding recovery rejected. No new plan.'
+            (Get-Item -LiteralPath $wireTemplate).IsReadOnly = $true
+            & aws cloudformation validate-template --template-body "file://$wireTemplate" --region $region --no-cli-pager | Out-Null
+            Check-Exit 'ASCII repair template validation failed.'
+            $parameterFile = Join-Path $stage 'ascii-parameters.json'
+            $parameters = @($stacks[0].Parameters | ForEach-Object { @{ParameterKey=$_.ParameterKey; UsePreviousValue=$true} })
+            Write-Once $parameterFile (ConvertTo-Json -InputObject $parameters -Compress)
+            $changeName = 'asra-c1-commentary-repair-ascii-' + [guid]::NewGuid().ToString('N')
+            $created = Get-AwsJson @('cloudformation','create-change-set','--stack-name',$stackName,'--change-set-name',$changeName,'--change-set-type','UPDATE','--template-body',("file://" + $wireTemplate),'--parameters',("file://" + $parameterFile),'--capabilities','CAPABILITY_IAM')
+            Write-Once (Join-Path $stage 'ascii-created-change-set.json') ($created | ConvertTo-Json -Depth 100 -Compress)
+            & aws cloudformation wait change-set-create-complete --stack-name $stackName --change-set-name $created.Id --region $region --no-cli-pager
+            Check-Exit 'ASCII change set failed. Preserve evidence; do not rerun.'
+            $planId = $created.Id
+            $planFile = Join-Path $stage 'ascii-change-set.json'
+            $validationFile = Join-Path $stage 'ascii-validation-events.json'
+        } else {
+            $planFile = Join-Path $stage 'resume-change-set.json'
+            $validationFile = Join-Path $stage 'resume-validation-events.json'
+        }
     }
     $plan = Get-AwsJson @('cloudformation','describe-change-set','--stack-name',$stackName,'--change-set-name',$planId)
     if ($plan.ChangeSetId -ne $planId -or $plan.StackId -ne $stacks[0].StackId -or $plan.StackName -ne $stackName) { throw 'Live change set identity mismatch.' }
@@ -201,7 +235,7 @@ try {
     $validation = Get-AwsJson @('cloudformation','describe-events','--change-set-name',$planId)
     Write-Once $validationFile ($validation | ConvertTo-Json -Depth 100 -Compress)
     if (@($validation.OperationEvents | Where-Object { $_.EventType -eq 'VALIDATION_ERROR' }).Count -gt 0) { throw 'Repair change set validation findings. No execution.' }
-    $candidateTemplate = Join-Path $stage $(if ($Mode -eq 'Deploy') { 'change-set-template.json' } else { 'resume-change-set-template.json' })
+    $candidateTemplate = Join-Path $stage $(if ($Mode -eq 'Deploy') { 'change-set-template.json' } elseif ($Mode -eq 'DeployAscii') { 'ascii-change-set-template.json' } else { 'resume-change-set-template.json' })
     Save-ProcessedTemplate $candidateTemplate $planId
     & node $helper --verify $repairTemplate $candidateTemplate; Check-Exit 'CloudFormation change-set template differs from retained review.'
     & node $helper --plan $inputTemplate $repairTemplate $planFile; Check-Exit 'Repair change-set contract rejected. No execution.'
