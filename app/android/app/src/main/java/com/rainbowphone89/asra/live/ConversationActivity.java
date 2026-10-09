@@ -124,7 +124,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     public void offer(long g,String sdp){session.offer(g,sdp);}
     public void audio(long g,boolean user,boolean assistant){
         if(g!=session.generation())return;
-        if(user){lastUserAudio=SystemClock.elapsedRealtime();if(!userTalking&&inputConsumed){userRequest="";inputConsumed=false;lastInputEndMs=-1;transcriptOrdered=true;}if(navigationTurn!=null){navigationTurn=null;task.changed();}}
+        if(user){lastUserAudio=SystemClock.elapsedRealtime();if(!userTalking&&inputConsumed){userRequest="";inputConsumed=false;lastInputEndMs=-1;transcriptOrdered=true;task.changed();}if(navigationTurn!=null){navigationTurn=null;task.changed();}}
         userTalking=user;assistantTalking=assistant;
         if(navigationTurn!=null&&assistant)navigationSpeechSeen=true;
         session.audio(g,user,assistant);

@@ -2,7 +2,7 @@
 
 User-authorized one product implementation; no C2/C3/C4 split. C1 PASS bounded and consumed repair evidence/identities remain preserved. New DEV MVP identity is separate; no C1 rerun or ledger reset. Production activation NO; V1 complete NO; MVP READY NO until the single parked physical flow passes.
 
-Implementation and current pending gates: [ASRA_CONVERSATION_NAVIGATION_MVP.md](ASRA_CONVERSATION_NAVIGATION_MVP.md). Earlier closeout STOP applies to the completed C1 task; this new user instruction authorizes only this bounded MVP. Backend local tests 535/535 PASS; Android/CI/exact signed APK/physical remain pending at this checkpoint.
+Implementation and current pending gates: [ASRA_CONVERSATION_NAVIGATION_MVP.md](ASRA_CONVERSATION_NAVIGATION_MVP.md). Earlier closeout STOP applies to the completed C1 task; this new user instruction authorizes only this bounded MVP. Backend local/CI tests 535/535 PASS; CI 37920013157 passed full Android units, Windows bridge parse/signer and assembleDebug; overall FAIL is artifact quota only. DEV update/readback PASS. Final capture-onset invalidation fix requires exact-head Windows full tests/signed APK; physical flow remains pending.
 
 ---
 
