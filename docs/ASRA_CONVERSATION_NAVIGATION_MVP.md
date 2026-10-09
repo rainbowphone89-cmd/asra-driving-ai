@@ -17,3 +17,11 @@ DEV stack asra-model-interpreter-dev UPDATE_COMPLETE; Lambda Active / LastUpdate
 Physical acceptance: real current location/weather and first real place → rejection retained/different second real place → explanation retains context → explicit current-place approval without redundant confirmation → actual Kakao guidance, no crash/ANR. None is yet attested.
 
 API references: https://developers.openai.com/api/docs/guides/live-delegation ; https://developers.openai.com/api/docs/guides/function-calling ; https://developers.openai.com/api/docs/models/gpt-6.1-sol .
+
+## Windows Prepare test isolation repair — 2026-10-09
+
+Prepare on a64265087751ad40d677c73cb8c3845d4ff507b3 executed 1518 Android unit tests: 1515 passed, uxT06/uxT07/uxT09 failed at the search-entry latch (line 744). The generated Windows BuildConfig had both MODEL_INTERPRETER_URL and MODEL_INTERPRETER_DEV_TOKEN configured. Source inspection shows these fixture tests inherited the real ModelInterpreterClient: configured builds dispatch interpretation asynchronously over HTTPS, while unconfigured builds use the deterministic local parser. The fixture did not isolate this dependency and awaited search before servicing the model-result UI callback.
+
+The test-only repair constructs this fixture's MainActivity with a mocked ModelInterpreterClient whose isConfigured() is explicitly false. It retains the existing local-parser, search, exact-candidate, confirmation, TTS, pause and duplicate-launch assertions and the original timeouts; no tests are skipped. This fixture makes no remote model call regardless of developer configuration. Runtime/client/server/bridge source is unchanged; accepted DEV deployment requires no update. The earlier CI PASS remains historical evidence, not verification of this follow-up.
+
+Prepare stopped before signed APK build/install, app launch or GPT-Live release. Full exact-head Windows units, signed build and same-signer install/readback remain pending on the repair commit. No C1/MVP identity is reset or reused. MVP READY NO; Production activation NO; V1 complete NO. Continue with Prepare only; Start remains blocked until Prepare passes.

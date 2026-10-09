@@ -54,7 +54,11 @@ class CurrentLocationMapBootstrapIntegrationTest {
     private fun idle()=shadowOf(Looper.getMainLooper()).idle()
 
     private inner class Fixture {
-        val a=Robolectric.buildActivity(MainActivity::class.java).get()
+        // This fixture exercises the deterministic local interpreter path. Never inherit
+        // a developer's live backend configuration or dispatch provider requests from units.
+        val a = Mockito.mockConstruction(ModelInterpreterClient::class.java) { client, _ ->
+            Mockito.`when`(client.isConfigured()).thenReturn(false)
+        }.use { Robolectric.buildActivity(MainActivity::class.java).get() }
         val o=ActiveGuidanceObservationState("I1 integration")
         val x=LegacyGuidanceProcessContext.isolatedForTest()
         val owner=LegacySdkNoVendorEntryProvenance()
