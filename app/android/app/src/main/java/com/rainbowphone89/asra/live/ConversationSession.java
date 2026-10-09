@@ -14,6 +14,7 @@ public final class ConversationSession {
         void silence();
         void dispose();
         default void unavailable(String delegationId) {}
+        default void commentary(String delegationId,String content) {}
     }
     public interface Factory { Media create(long generation); }
     public interface Broker {
@@ -42,6 +43,11 @@ public final class ConversationSession {
     public boolean active() { return media != null; }
     public boolean ownsAudio() { return media != null; }
     public boolean mayReconnect() { return networkFailure && reconnects < 2 && !active(); }
+    public Lease currentLease(long g) { return current(g) && greeted && state!=State.CLOSING ? lease : null; }
+    public void commentary(long g,String id,String content) {
+        if(!current(g)||!greeted||state==State.CLOSING||id==null||id.isEmpty()||id.length()>200||content==null||content.isEmpty()||content.length()>1000)return;
+        try{media.commentary(id,content);}catch(RuntimeException e){close("error");}
+    }
     private boolean current(long g) { return g == generation && media != null; }
     private void show(State next) { state=next; observer.changed(state,input,output,error); }
     public void foreground(boolean value) { foreground=value; if (!value && active()) close("background"); }

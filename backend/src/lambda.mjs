@@ -14,6 +14,7 @@ async function liveService(secret) {
   const key = createHash('sha256').update(secret.devToken).digest('hex') + ':' + verification.smokeId;
   return createLiveService({ apiKey: secret.apiKey, devToken: secret.devToken,
     repairVerification: verification.repairVerification,
+    productMvp: verification.productMvp === true,
     ledger: new DynamoLiveLedger(dynamo, sdk, process.env.ASRA_C1_BUDGET_TABLE, key) });
 }
 
@@ -72,7 +73,7 @@ export async function handler(event) {
     });
   }
 
-  const livePath = ['/v1/live/session', '/v1/live/session/finish'].includes(path);
+  const livePath = ['/v1/live/session', '/v1/live/session/finish', '/v1/brain/delegate', '/v1/brain/information'].includes(path);
   if (method !== "POST" || (path !== "/v1/interpret" && !livePath)) {
     return jsonResponse(404, { error: "not_found" });
   }
@@ -85,7 +86,7 @@ export async function handler(event) {
     if (livePath) {
       try {
         const raw = event?.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event?.body || '{}');
-        if (Buffer.byteLength(raw) > 98304) return jsonResponse(400, { error: 'invalid_live_request' });
+        if (Buffer.byteLength(raw) > (path.startsWith('/v1/brain/') ? 200000 : 98304)) return jsonResponse(400, { error: 'invalid_live_request' });
         let body;
         try { body = JSON.parse(raw); } catch { return jsonResponse(400, { error: 'invalid_live_request' }); }
         const live = await liveService(secret);

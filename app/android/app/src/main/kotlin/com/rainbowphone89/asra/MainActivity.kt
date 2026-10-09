@@ -3300,6 +3300,21 @@ class MainActivity : AppCompatActivity(),
         )
         audioManager = getSystemService(AudioManager::class.java)
         setContentView(createDrivingShell())
+        val conversationTicket = intent.getStringExtra("asra_conversation_ticket")
+        conversationNavigationMode = conversationTicket != null
+        conversationDestination = com.rainbowphone89.asra.live.ConversationNavigationHandoff.take(conversationTicket, System.currentTimeMillis())
+        if (conversationNavigationMode) {
+            productMicrophone?.visibility = View.GONE
+            conversationNavigationCover = TextView(this).apply {
+                text = "ASRA\n길안내를 준비하고 있어요"
+                textSize = 22f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setBackgroundColor(Color.rgb(9, 20, 31))
+                contentDescription = "ASRA_CONVERSATION_HOME"
+            }
+            findViewById<FrameLayout>(android.R.id.content).addView(conversationNavigationCover, FrameLayout.LayoutParams(-1, -1))
+        }
         initializeTextToSpeech()
         if (!hasFineLocationPermission()) {
             statusView.text = "KAKAO SDK · 정확한 위치 권한 필요"
@@ -3639,6 +3654,73 @@ class MainActivity : AppCompatActivity(),
     private var handsFreeRecognition: ForegroundVoiceController.Session? = null
     private var handsFreeSpeech: Pair<String, ForegroundVoiceController.Audio>? = null
     private var handsFreeCandidate: MvpVoiceRequest? = null
+    private var conversationNavigationMode = false
+    private var conversationDestination: com.rainbowphone89.asra.live.ConversationNavigationHandoff.Claim? = null
+    private var conversationLaunchAttempted = false
+    private var conversationGuidanceConfirmed = false
+    private var conversationNavigationCover: TextView? = null
+
+    private fun conversationGuidanceDidStart() {
+        if (!conversationNavigationMode || conversationGuidanceConfirmed) return
+        conversationGuidanceConfirmed = true
+        conversationNavigationCover?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
+        conversationNavigationCover = null
+        Log.i(TAG, "CONVERSATION_KAKAO_NAVIGATION_STARTED=YES")
+        refreshHandsFreeProduct()
+    }
+
+    /** Re-resolve the in-process provider capability, then reuse the existing validator and one-shot MVP launch. */
+    private fun startConversationNavigationIfReady() {
+        if (!conversationNavigationMode || conversationLaunchAttempted || !currentLocationResumed) return
+        val claim = conversationDestination ?: return
+        if (System.currentTimeMillis() > claim.expiresAt || claim.taskRevision < 1 || claim.candidateRevision < 1) {
+            conversationDestination = null
+            productStatus?.text = "목적지 확인 시간이 지났어요. 대화를 다시 시작해 주세요."
+            return
+        }
+        val context = captureMvpReadyContext() ?: return
+        val action = VoiceAction(type = VoiceActionType.NAVIGATE_TO, destinationQuery = claim.candidate.name,
+            rawTranscript = claim.approval, interpreterSource = "ASRA_CONVERSATION_BRAIN", interpreterModel = "gpt-6.1-sol")
+        if (!VoiceActionValidator.validate(action).valid) { conversationDestination = null; return }
+        val key = CurrentLocationProviderConfiguration().restKey()
+        if (key.isBlank()) { conversationDestination = null; return }
+        conversationLaunchAttempted = true
+        val request = MvpVoiceRequest(context, action, key)
+        pendingVoiceAction = action
+        pendingVoiceCandidates = emptyList()
+        mvpVoiceRequestSlot = request
+        if (!mvpVoiceRequestFresh(request)) return
+        val transport = NativeCurrentLocationSearchTransport()
+        Thread {
+            val result = runCatching {
+                if (!mvpVoiceWorkerFresh(request) || System.currentTimeMillis() > claim.expiresAt) return@Thread
+                var resolved: List<PlaceCandidate>? = null
+                request.dispatch.execute {
+                    resolved = request.session.search { transport.search(claim.candidate.name, context.location, key) }
+                } ?: return@Thread
+                resolved?.singleOrNull { p -> p.id == claim.candidate.id && p.name == claim.candidate.name &&
+                    java.lang.Double.compare(p.longitude, claim.candidate.longitude) == 0 &&
+                    java.lang.Double.compare(p.latitude, claim.candidate.latitude) == 0 }
+                    ?: error("CONVERSATION_EXACT_PROVIDER_CANDIDATE_NOT_FOUND")
+            }
+            runOnUiThread {
+                if (!mvpVoiceRequestFresh(request) || conversationDestination !== claim || System.currentTimeMillis() > claim.expiresAt) return@runOnUiThread
+                result.onSuccess { exact ->
+                    if (!request.session.propose(exact) || !mvpVoiceRequestFresh(request)) return@onSuccess
+                    pendingVoiceCandidates = listOf(exact)
+                    conversationDestination = null
+                    Log.i(TAG, "CONVERSATION_EXACT_CANDIDATE_VALIDATED=YES")
+                    confirmMvpVoiceNavigation(action, exact, claim.approval)
+                }.onFailure {
+                    conversationDestination = null
+                    invalidateMvpVoiceRequest()
+                    pendingVoiceAction = null
+                    pendingVoiceCandidates = emptyList()
+                    productStatus?.text = "같은 목적지를 확인하지 못했어요. 대화에서 다시 골라 주세요."
+                }
+            }
+        }.start()
+    }
 
     private class HandsFreeSpeechService {
         fun available(host: MainActivity): Boolean = SpeechRecognizer.isRecognitionAvailable(host)
@@ -3759,6 +3841,13 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun refreshHandsFreeProduct() {
+        if (conversationNavigationMode) {
+            startConversationNavigationIfReady()
+            productMicrophone?.visibility = View.GONE
+            productStatus?.text = if (conversationGuidanceConfirmed) "ASRA · 길안내 중" else "ASRA · 목적지 확인 중"
+            productGuideStop?.visibility = if (guidanceActive) View.VISIBLE else View.GONE
+            return
+        }
         val flow = foregroundVoice ?: return
         if (flow.generation == null || !currentLocationResumed) return
         if (guidanceActive && flow.state == ForegroundVoiceController.State.INTERPRETING) flow.guidanceStarted()
@@ -7509,7 +7598,7 @@ class MainActivity : AppCompatActivity(),
             return
         }
         statusView.text = "길안내 시작됨 · " + (activeDestinationName ?: "목적지")
-        runOnUiThread { updateInteractionState() }
+        runOnUiThread { conversationGuidanceDidStart(); updateInteractionState() }
     }
 
     override fun guidanceCheckingRouteChange(guidance: KNGuidance) {
