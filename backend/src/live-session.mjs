@@ -64,7 +64,7 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
         method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ session: { model: 'gpt-live-1', delegation: { type: 'client' }, store: false,
           instructions: LIVE_INSTRUCTIONS, client: { data_channel: {
-            allowed_client_events: ['session.instructions.append', 'session.close'], allowed_server_events: 'all'
+            allowed_client_events: ['session.instructions.append', 'session.commentary.append', 'session.close'], allowed_server_events: 'all'
           } } }, transport: { type: 'webrtc', sdp: body.sdp } }), signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) {

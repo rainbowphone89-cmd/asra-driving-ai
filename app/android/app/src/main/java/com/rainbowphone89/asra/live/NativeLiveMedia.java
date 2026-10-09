@@ -127,8 +127,8 @@ public final class NativeLiveMedia implements ConversationSession.Media {
         catch(Exception e) { throw new IllegalStateException("close_send_failed"); }
     }
     @Override public void unavailable(String delegationId) {
-        try {send(new JSONObject().put("type","session.instructions.append").put("event_id","asra-unavailable-"+generation+"-"+SystemClock.elapsedRealtime())
-            .put("delegation_id",delegationId).put("content","이 C1에서는 현재 정보, 위치, 날씨, 장소 검색과 내비 도구가 연결되지 않았어. 도구를 사용한 것처럼 말하지 말고 이 제한을 한국어로 짧게 설명한 뒤 대화를 이어가."));}
+        try {send(new JSONObject().put("type","session.commentary.append").put("event_id","asra-unavailable-"+generation+"-"+SystemClock.elapsedRealtime())
+            .put("delegation_id",delegationId).put("content","현재 정보, 위치, 날씨, 장소 검색과 길안내 기능이 아직 연결되지 않았어. 지금은 확인하거나 실행할 수 없고, 일반 대화는 계속할 수 있어."));}
         catch(Exception e){throw new IllegalStateException("capability_unavailable_send_failed");}
     }
     @Override public void silence() {
