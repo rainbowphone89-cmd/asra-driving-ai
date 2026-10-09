@@ -14,7 +14,13 @@ export function validOffer(sdp) {
     /(?:^|\n)m=application /.test(sdp) && !sdp.includes('\u0000');
 }
 export const REPAIR_VERIFICATION_ID = 'asra-c1-commentary-repair-20261009-v1';
+export const MVP_LATENCY_REPAIR_ID = 'ASRA-CONVERSATION-MVP-LATENCY-REPAIR-20261009-ONE-SMOKE';
 export function liveVerificationConfig(env) {
+  if (env.ASRA_PRODUCT_MVP_REPAIR_ID !== undefined) {
+    if (env.ASRA_PRODUCT_MVP_REPAIR_ID !== MVP_LATENCY_REPAIR_ID || env.ASRA_PRODUCT_MVP_ID !== 'ASRA-CONVERSATION-MVP-20261009-ONE-SMOKE' ||
+        env.ASRA_C1_SMOKE_ID !== 'ASRA-C1-20261009-ONE-SMOKE' || env.ASRA_C1_REPAIR_VERIFICATION_ID !== REPAIR_VERIFICATION_ID) throw new Error('invalid_product_repair_config');
+    return { smokeId: MVP_LATENCY_REPAIR_ID, repairVerification: false, productMvp: true, productRepair: true };
+  }
   if (env.ASRA_PRODUCT_MVP_ID !== undefined) {
     if (env.ASRA_PRODUCT_MVP_ID !== 'ASRA-CONVERSATION-MVP-20261009-ONE-SMOKE') throw new Error('invalid_product_verification_config');
     return { smokeId: env.ASRA_PRODUCT_MVP_ID, repairVerification: false, productMvp: true };
@@ -35,7 +41,7 @@ export class MemoryLiveLedger {
     this.value = structuredClone(value); return true;
   }
 }
-export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch, now = Date.now, uuid = randomUUID, repairVerification = false, productMvp = false }) {
+export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch, now = Date.now, uuid = randomUUID, repairVerification = false, productMvp = false, productRepair = false }) {
   if (typeof repairVerification !== 'boolean') throw new Error('invalid_verification_policy');
   async function mutate(fn) {
     for (let i = 0; i < 8; i++) {
@@ -58,8 +64,8 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
     const admission = await mutate(state => {
       // This fixed verification can admit one create only, even after failure or expiry.
       // Check before editing an expired lease so rejected attempts never rewrite evidence.
-      if (repairVerification && (state.version > 0 || state.leases.length || state.reserved_seconds || state.reconnects)) return fail(409, 'smoke_already_started');
-      if (repairVerification && body.reconnect === true) return fail(409, 'reconnect_not_admitted');
+      if ((repairVerification || productRepair) && (state.version > 0 || state.leases.length || state.reserved_seconds || state.reconnects)) return fail(409, 'smoke_already_started');
+      if ((repairVerification || productRepair) && body.reconnect === true) return fail(409, 'reconnect_not_admitted');
       if (state.leases.some(l => l.nonce === body.request_nonce)) return fail(409, 'request_replayed');
       const last = state.leases.at(-1);
       if (last && last.state === 'ACTIVE' && now() < last.expires_at_ms) return fail(409, 'session_active');
@@ -103,7 +109,7 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
       return { status: 201, body: { session_id: id, sdp: answer, lease_id: leaseId,
         expires_at_ms: startedAt + admission.seconds * 1000,
         max_duration_ms: Math.max(0, (repairVerification ? 75000 : admission.seconds * 1000) - (now() - startedAt)),
-        remaining_budget_seconds: admission.remaining, reconnects_max: repairVerification ? 0 : 2 } };
+        remaining_budget_seconds: admission.remaining, reconnects_max: repairVerification || productRepair ? 0 : 2 } };
     } catch {
       // Unknown provider outcome retains the entire reservation. Never report zero cost or retry automatically.
       await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.state = 'INCOMPLETE'; l.reason = 'network_failure'; return {}; }).catch(() => {});

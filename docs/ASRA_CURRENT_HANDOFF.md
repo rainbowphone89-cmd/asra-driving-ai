@@ -1,3 +1,13 @@
+## Governing MVP latency repair — 2026-10-09
+
+219-second physical MVP FAIL is preserved. Actual AWS ledger: Brain 14 steps / information-1 twice; delegation did run. Exact prior Windows ee09439b52a38e33beb733a3f626ab9ecdcb726c tests/signed APK/install PASS is historical, not physical MVP PASS.
+
+Narrow latency repair: concurrent read-only weather/Kakao searches, one multi-destination ETA, one final Sol selection, exact local approval with zero Brain calls. First recommendation <=2 Responses, warm rejection/explanation 1 each; existing stale/rejection/exact-candidate/audio/Action Layer guards remain. Deterministic backend 546/546 PASS; actual Java core compile/concurrency/deadline/task checks PASS. Seven new Android cases await the exact-head full Windows suite and signed build. No CI quota retry.
+
+Next: scripts/ASRA-Conversation-MVP-Latency-Repair-Bridge.ps1 **Prepare only**, then evaluate output. APK v0.6.2-conversation-mvp-latency / code 53 uses a separate filename and custody; same signer required; no uninstall/data clearing or app/paid launch. Only after Prepare PASS, deploy/read back changed runtime and activate a separate one-shot latency repair identity, then one parked smoke and Collect. Historical C1/repair/original MVP IDs/markers/ledger/219-second evidence must never be reset or reused.
+
+Full current implementation/evidence: [ASRA_CONVERSATION_NAVIGATION_MVP.md](ASRA_CONVERSATION_NAVIGATION_MVP.md). MVP READY NO until physical PASS. Production activation NO; V1 complete NO. Same Work chat · GPT-6.1 Sol · Reasoning Medium. Earlier sections below are historical where they conflict with this gate.
+
 ## Governing single conversation → real world → navigation MVP — 2026-10-09
 
 User-authorized one product implementation; no C2/C3/C4 split. C1 PASS bounded and consumed repair evidence/identities remain preserved. New DEV MVP identity is separate; no C1 rerun or ledger reset. Production activation NO; V1 complete NO; MVP READY NO until the single parked physical flow passes.

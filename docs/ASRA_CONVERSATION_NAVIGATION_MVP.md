@@ -1,5 +1,32 @@
 # ASRA conversation → real world → navigation MVP
 
+## Current narrow latency repair — 2026-10-09
+
+The 219-second product smoke is **PHYSICAL FAIL; MVP READY NO**. This repair is authorized only to reduce latency/Responses round trips. No architecture restart, C2/C3/C4 split, C1 rerun, fuel/toilet module, iOS or production work.
+
+Preserved failed evidence: exact Windows head ee09439b52a38e33beb733a3f626ab9ecdcb726c / tree abc7369901c24446c77293cca3e9aaa03466d1c0; full Android units, signed build and same-signer install/readback PASS. APK C:\Users\PC2306\Downloads\ASRA-kakao-debug-v0.6.1-conversation-mvp.apk, bytes 120218274, SHA256 19BF4E9C57E31DF2D7C4F901111C50EE620FFA50FF5C25786D446D96795547B0, signer f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239. Version 0.6.1-conversation-mvp / code 52.
+
+The user heard repeated acknowledgements but received no real place or guidance. Collect records CONFIRMED/background, usage_seconds 219.0. AWS retained ledger independently confirms brain_steps_count 14 and information-1 count 2. Delegation → Android → backend Brain ran; no-delegation is not the diagnosis. GPS/weather outputs and crash/ANR are not physically attested. No first/second place, rejection/explanation flow or navigation PASS is inferred from ledger/logs.
+
+Implemented narrow fast path:
+- Current device GPS and server current time precede real-provider work, without a Sol tool-selection round trip.
+- Three bounded nearby Kakao scenic-category searches run alongside reverse-area/current-weather retrieval. Weather uses one source-cited web-search Responses call; all real places then share one multi-destination Kakao ETA request while weather is still in flight. A 25-second whole-read deadline cancels outstanding jobs; no automatic paid retry.
+- Exactly one final gpt-6.1-sol Responses request consumes the bundle and retained constraints/rejections. It has no function tools/continuation loop, and returns only an allowed candidate ID and explanation. GPS, real provider IDs/coordinates, fresh evidence and actual ETA are validated; completed source-cited weather is HMAC-bound to the active lease/location and expiry.
+- First recommendation: at most 2 paid Responses calls (weather + final). Warm-cache rejection/explanation: 1 final call each. Cached evidence is session-only, short-lived, and filters every rejected ID. Explanation locks the exact second candidate.
+- Settled natural approval of the already bound candidate takes the local path with **0 Brain calls**. Existing exact/currentness/one-shot capability, local audio close, Action Layer validation and actual guidance-start screen gate are retained.
+- New speech still invalidates an in-flight result; stale results cannot bind or send commentary. Brain work no longer blocks the live broker/finalization executor.
+- Safe stage markers include turn revision and DELEGATION_RECEIVED, CONTEXT_READY, WEATHER_READY YES/NO, PLACE_COUNT, ETA_READY, CANDIDATE_BOUND, COMMENTARY_SENT, NAV_HANDOFF. They contain no transcript/GPS/provider response/credentials. Sent markers are not physical observations.
+
+Deterministic local validation: backend **546/546 PASS** (535 existing + 11 repair tests), zero skipped. Java 17 compiler module compiles the actual read-batch/task/handoff core; executable checks pass parallel search/weather overlap, exactly one batched ETA, whole-deadline cancellation, rejected/stale candidate refusal and exact approval consumption. Full Android/Robolectric tests and signed APK build are **pending Windows**, not claimed locally. Seven new Android tests cover batch scheduling, provider/deadline failure, actual Activity recommendation→rejection→explanation→zero-Brain approval, stale final suppression and unbound approval refusal. The existing Windows ModelInterpreterClient fixture isolation is unchanged.
+
+Next gate: scripts/ASRA-Conversation-MVP-Latency-Repair-Bridge.ps1 Prepare on the commit containing this repair. New APK %USERPROFILE%\Downloads\ASRA-kakao-debug-v0.6.2-conversation-mvp-latency.apk; package com.rainbowphone89.asra, code 53, same signer. Original 0.6.1 APK/custody/failed evidence are preserved. Prepare runs the full Android unit suite, builds/signs and updates without uninstall/data clearing, verifies installed readback, and leaves APP_LAUNCH=NO / PAID_GPT_LIVE_SESSION=NO.
+
+Only **after Prepare PASS**: apply the exact-source DEV runtime through backend/scripts/conversation-mvp-latency-template.mjs and read it back; then one separately authorized parked smoke. Proposed separate identity ASRA-CONVERSATION-MVP-LATENCY-REPAIR-20261009-ONE-SMOKE is **not activated yet**. Backend and bridge enforce one shot, no reconnect/rearm. State/custody/start.used use a new ConversationMvpLatencyRepair directory. Original C1, C1 commentary repair and original MVP IDs, ledger rows, original start.used and 219-second failure remain untouched. The CF repair changes Lambda code and two new repair identity/source environment fields only; existing resources/routes/retained table are unchanged.
+
+No new provider session/DEV deployment/physical test has been run in this repair turn. Actual physical speed and full product PASS remain unverified. Production activation NO; V1 complete NO. Continue in the same Work chat, GPT-6.1 Sol, Reasoning Medium. One PowerShell block at a time: Prepare output evaluation → exact-source DEV update/readback → Start once → user observations → Collect once → verdict.
+
+Earlier sections below are retained historical implementation/evidence; this section governs the current next gate.
+
 One implementation task, authorized 2026-10-09. Starting main e328968c376e9cdd75eba99b652806c318ee673f / tree a044ad90e816598ef64cb8f79b5c1273be6c0a5c.
 
 C1 PASS bounded and consumed commentary repair remain historical, unchanged. This product task authorizes a separate DEV MVP identity and one new parked product smoke; it does not reuse/reset either C1 ledger item. Production activation NO; V1 complete NO. **MVP READY NO until physical flow passes.**

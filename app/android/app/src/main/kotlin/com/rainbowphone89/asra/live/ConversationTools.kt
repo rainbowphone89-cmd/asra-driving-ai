@@ -36,10 +36,12 @@ object ConversationTools {
         .put("longitude",place.longitude).put("latitude",place.latitude).put("address",place.address)
         .put("road_address",place.roadAddress).put("category",place.categoryName)
     @JvmStatic fun eta(location: JSONObject, candidates: List<PlaceCandidate>): JSONArray {
-        require(candidates.isNotEmpty() && candidates.size <= 5)
+        require(candidates.isNotEmpty() && candidates.size <= 15)
         val result = JSONArray()
         KakaoDrivingEtaClient.rankByDrivingEta(location.getDouble("longitude"),location.getDouble("latitude"),candidates,BuildConfig.KAKAO_REST_API_KEY)
             .forEach { result.put(JSONObject().put("candidate_id",it.candidate.id).put("duration_seconds",it.durationSeconds).put("distance_m",it.routeDistanceMeters)) }
         return result
     }
+    @JvmStatic fun searchDrive(query: String, location: JSONObject): List<PlaceCandidate> =
+        KakaoLocalSearchClient.searchNearbyKeyword(query,location.getDouble("longitude"),location.getDouble("latitude"),20_000,BuildConfig.KAKAO_REST_API_KEY).take(5)
 }

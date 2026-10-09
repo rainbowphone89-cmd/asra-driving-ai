@@ -36,6 +36,8 @@ import java.util.*;
 public class ConversationActivity extends Activity implements NativeLiveMedia.Listener {
     private static final String TAG="ASRA.MVP";
     private static final ExecutorService HTTP=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"asra-live-broker");t.setDaemon(true);return t;});
+    private static final ExecutorService BRAIN=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"asra-mvp-brain");t.setDaemon(true);return t;});
+    private static final ExecutorService READS=Executors.newFixedThreadPool(6,r->{Thread t=new Thread(r,"asra-mvp-read");t.setDaemon(true);return t;});
     private final Handler main=new Handler(Looper.getMainLooper());
     private ConversationSession session; private TextView status, input, output; private Button end, retry;
     private Orb orb; private boolean resumed=false, attempted=false; private AudioManager audio; private AudioFocusRequest focus;
@@ -51,6 +53,8 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     private long lastInputEndMs=-1; private boolean transcriptOrdered=true;
     private volatile JSONObject currentLocation;
     private ConversationTask.Turn navigationTurn; private boolean navigationSpeechSeen=false;
+    private boolean driveContext=false;
+    private volatile JSONObject driveBundle;
     private final Runnable tick=new Runnable(){ public void run(){session.tick(permission());main.postDelayed(this,250);} };
     private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private boolean permission(){return checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED;}
@@ -134,6 +138,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
                 ConversationTask.Candidate exact=task.approve(turn,System.currentTimeMillis());
                 navigationTurn=null;if(exact==null)return;
                 navigationTicket=ConversationNavigationHandoff.publish(exact,turn.request,turn.revision,task.candidateRevision(),System.currentTimeMillis());
+                stage(turn,"NAV_HANDOFF");
                 session.close("explicit_close");
             },700);
         }
@@ -162,7 +167,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             default:break;
         }
     }
-    private JSONObject post(String route,JSONObject body)throws Exception{
+    protected JSONObject post(String route,JSONObject body)throws Exception{
         URI uri=URI.create(BuildConfig.MODEL_INTERPRETER_URL.replaceAll("/+$","")+route);
         if(!"https".equals(uri.getScheme()))throw new IllegalStateException("https_required");
         HttpURLConnection c=(HttpURLConnection)uri.toURL().openConnection();
@@ -206,6 +211,16 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         boolean settled=lastUserAudio>0&&transcriptOrdered&&lastInputEndMs>=0&&offsetMs>=lastInputEndMs;
         ConversationTask.Turn turn=task.begin(id,userRequest,settled);
         if(turn==null)return;inputConsumed=true;
+        stage(turn,"DELEGATION_RECEIVED");
+        if(ConversationTask.isApprovalRequest(turn.request)){
+            if(!task.canApprove(turn,System.currentTimeMillis())){session.commentary(g,id,"현재 목적지를 정확히 다시 확인해야 해. 어느 곳으로 갈까?");return;}
+            // Exact pre-existing provider candidate, settled speech and current turn. Zero Brain calls.
+            navigationTurn=turn;navigationSpeechSeen=false;
+            session.commentary(g,id,"좋아. 그곳으로 길안내를 연결할게.");stage(turn,"COMMENTARY_SENT");
+            main.postDelayed(()->{if(navigationTurn==turn)navigationTurn=null;},15000);
+            return;
+        }
+        if(turn.request.matches("(?s).*드라이브.*"))driveContext=true;
         ConversationSession.Lease lease=session.currentLease(g);
         JSONArray previous=new JSONArray();for(JSONObject m:history)previous.put(m);
         try {
@@ -215,10 +230,77 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
                 .put("constraints",new JSONArray(constraints))
                 .put("location",currentLocation==null?JSONObject.NULL:currentLocation);
             if(turn.previous!=null)body.put("current_candidate",candidateJson(turn.previous));
-            HTTP.execute(()->runBrain(g,id,turn,body));
+            if(driveContext)BRAIN.execute(()->runDriveBundle(g,id,turn,body));
+            else BRAIN.execute(()->runBrain(g,id,turn,body));
         }catch(Exception ignored){session.commentary(g,id,"현재 정보를 확인하지 못했어. 다시 말해줄래?");}
     }
     private JSONObject candidateJson(ConversationTask.Candidate c)throws Exception{return new JSONObject().put("provider","KAKAO_LOCAL").put("id",c.id).put("name",c.name).put("longitude",c.longitude).put("latitude",c.latitude);}
+    private static void stage(ConversationTask.Turn turn,String marker){Log.i(TAG,"TURN="+turn.revision+" "+marker);}
+    private void remember(ConversationTask.Turn turn,String content){
+        try{history.addLast(new JSONObject().put("role","user").put("content",turn.request));history.addLast(new JSONObject().put("role","assistant").put("content",content));while(history.size()>12)history.removeFirst();}catch(Exception ignored){}
+    }
+    private void runDriveBundle(long g,String id,ConversationTask.Turn turn,JSONObject initial){
+        try {
+            if(!task.current(turn))return;
+            JSONObject bundle=driveBundle;
+            long now=System.currentTimeMillis();
+            if(bundle==null||now-bundle.getLong("checked_at_ms")<0||now-bundle.getLong("checked_at_ms")>(turn.previous==null?60000:90000)||
+                now-bundle.getJSONObject("location").getLong("captured_at_ms")>90000){
+                bundle=collectDriveBundle(g,id,turn,initial);
+                // Cache only read-only evidence. Stale turns never bind or send commentary.
+                if(task.current(turn))driveBundle=bundle;
+            } else stage(turn,"CONTEXT_READY");
+            JSONArray candidates=new JSONArray(),rows=bundle.getJSONArray("candidates");
+            Map<String,ConversationTask.Candidate> exact=new HashMap<>();
+            for(int i=0;i<rows.length();i++){
+                JSONObject row=rows.getJSONObject(i);String candidateId=row.getString("id");if(task.rejected(candidateId))continue;
+                if(turn.previous!=null&&!candidateId.equals(turn.previous.id))continue;
+                candidates.put(row);exact.put(candidateId,new ConversationTask.Candidate(candidateId,row.getString("name"),row.getDouble("longitude"),row.getDouble("latitude"),row.getLong("obtained_at_ms")));
+            }
+            if(candidates.length()==0)throw new IllegalStateException("no_current_candidates");
+            if(!task.current(turn))return;
+            JSONObject request=new JSONObject(initial.toString()).put("mode","context_bundle").put("location",bundle.getJSONObject("location"))
+                .put("candidates",candidates).put("information_token",bundle.getString("information_token"));
+            if(turn.previous!=null)request.put("current_candidate_id",turn.previous.id);
+            JSONObject answer=post("/v1/brain/delegate",request);
+            if(!id.equals(answer.optString("delegation_id"))||answer.getJSONArray("tools").length()!=0)throw new IllegalStateException("invalid_bundle_response");
+            String chosen=answer.isNull("candidate_id")?null:answer.getString("candidate_id");
+            ConversationTask.Candidate selected=chosen==null?null:exact.get(chosen);
+            if(chosen!=null&&selected==null)throw new IllegalStateException("unknown_candidate");
+            if(turn.previous!=null&&(selected==null||!ConversationTask.same(turn.previous,selected)))throw new IllegalStateException("candidate_changed");
+            String content=answer.getString("content");
+            main.post(()->{
+                if(!fresh(g,turn))return;
+                if(selected!=null){if(!task.propose(turn,selected,System.currentTimeMillis()))return;stage(turn,"CANDIDATE_BOUND");}
+                remember(turn,content);session.commentary(g,id,content);stage(turn,"COMMENTARY_SENT");
+            });
+        } catch(Exception ignored){main.post(()->{if(fresh(g,turn)){session.commentary(g,id,"지금 실제 장소와 이동 시간을 확인하지 못했어. 잠시 뒤 다시 말해줄래?");stage(turn,"COMMENTARY_SENT");}});}
+    }
+    protected JSONObject collectDriveBundle(long g,String id,ConversationTask.Turn turn,JSONObject initial)throws Exception {
+        JSONObject location=locationForRequest(g,turn);stage(turn,"CONTEXT_READY");
+        if(!task.current(turn))throw new IllegalStateException("stale_turn");
+        List<java.util.concurrent.Callable<List<PlaceCandidate>>> searches=new ArrayList<>();
+        for(String query:new String[]{"전망대","공원","호수"})searches.add(()->ConversationTools.searchDrive(query,location));
+        ConversationReadBatch.Result<PlaceCandidate,JSONObject,JSONArray> reads=ConversationReadBatch.collect(READS,searches,()->{
+            JSONObject weatherRequest=new JSONObject(initial.toString()).put("mode","context_bundle")
+                .put("location",ConversationTools.administrativeContext(location));
+            JSONObject weather=post("/v1/brain/information",weatherRequest);
+            if(!id.equals(weather.optString("delegation_id")))throw new IllegalStateException("delegation_mismatch");
+            stage(turn,"WEATHER_READY="+(weather.getJSONObject("information").optBoolean("available")?"YES":"NO"));return weather;
+        },found->{
+            Map<String,PlaceCandidate> unique=new LinkedHashMap<>();for(PlaceCandidate p:found)unique.putIfAbsent(p.getId(),p);
+            stage(turn,"PLACE_COUNT="+unique.size());
+            JSONArray routes=ConversationTools.eta(location,new ArrayList<>(unique.values()));stage(turn,"ETA_READY");return routes;
+        },25000);
+        Map<String,PlaceCandidate> unique=new LinkedHashMap<>();for(PlaceCandidate p:reads.places)unique.putIfAbsent(p.getId(),p);
+        JSONArray rows=new JSONArray();long obtained=System.currentTimeMillis();
+        for(int i=0;i<reads.eta.length();i++){
+            JSONObject route=reads.eta.getJSONObject(i);PlaceCandidate p=unique.get(route.getString("candidate_id"));if(p==null)continue;
+            rows.put(ConversationTools.candidate(p).put("obtained_at_ms",obtained).put("duration_seconds",route.getInt("duration_seconds")).put("distance_m",route.getInt("distance_m")));
+        }
+        if(rows.length()==0)throw new IllegalStateException("eta_unavailable");
+        return new JSONObject().put("location",location).put("candidates",rows).put("information_token",reads.weather.getString("information_token")).put("checked_at_ms",obtained);
+    }
     private void runBrain(long g,String id,ConversationTask.Turn turn,JSONObject initial){
         try {
             JSONObject request=initial;

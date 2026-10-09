@@ -15,6 +15,7 @@ async function liveService(secret) {
   return createLiveService({ apiKey: secret.apiKey, devToken: secret.devToken,
     repairVerification: verification.repairVerification,
     productMvp: verification.productMvp === true,
+    productRepair: verification.productRepair === true,
     ledger: new DynamoLiveLedger(dynamo, sdk, process.env.ASRA_C1_BUDGET_TABLE, key) });
 }
 
