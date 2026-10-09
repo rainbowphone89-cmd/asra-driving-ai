@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Deploy','ResumeDeploy','DeployAscii')][string]$Mode = 'Deploy',
+    [ValidateSet('Deploy','ResumeDeploy','DeployAscii','RunSmoke')][string]$Mode = 'Deploy',
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedSha
 )
 $ErrorActionPreference = 'Stop'
@@ -94,6 +94,139 @@ function Status-Only([string]$url, [hashtable]$headers, [int]$expected, [string]
     }
     if ($code -ne $expected) { throw 'Unexpected HTTP gate status.' }
     if (($content | ConvertFrom-Json).error -ne $errorCode) { throw 'Unexpected HTTP gate error contract.' }
+}
+if ($Mode -eq 'RunSmoke') {
+    Assert-Head
+    Assert-Custody
+    & git -C $repo diff --quiet 'e0d4f7ce26bd4654b434d2cf5e954828c08c91e4' $ExpectedSha -- backend/src backend/scripts/c1-inline-template.mjs
+    Check-Exit 'Frozen server runtime changed. No launch.'
+    if (-not (Get-Command aws -ErrorAction SilentlyContinue) -or -not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Existing AWS CLI and Node required.' }
+    foreach ($name in @('launch-preflight.json','launch-active-template.json','launch-installed-base.apk','launch-once.json','smoke-events.json','smoke-summary.json')) {
+        if (Test-Path -LiteralPath (Join-Path $stateDir $name)) { throw 'Smoke evidence already exists. Do not rerun/reset/rearm.' }
+    }
+    foreach ($name in @('deployment.json','installation.json','installation-attempt.json','pre-repair-installed-base.apk','repair-installed-base.apk')) {
+        if (-not (Get-Item -LiteralPath (Join-Path $stateDir $name)).IsReadOnly) { throw 'Installation/deployment evidence must be immutable.' }
+    }
+    $deployment = Get-Content -Raw -LiteralPath (Join-Path $stateDir 'deployment.json') | ConvertFrom-Json
+    $installation = Get-Content -Raw -LiteralPath (Join-Path $stateDir 'installation.json') | ConvertFrom-Json
+    foreach ($record in @($deployment,$installation)) {
+        if ($record.repair_identity -ne $repairId -or $record.verification_head -ne 'e0d4f7ce26bd4654b434d2cf5e954828c08c91e4' -or $record.apk_source_head -ne $sourceHead -or $record.apk_sha256 -ne $repairHash -or $record.started -ne $false) { throw 'Frozen deployment/installation record mismatch.' }
+    }
+    if ($deployment.original_preserved -ne $true -or $deployment.repair_item_absent -ne $true -or $installation.installed -ne $true -or $installation.installed_apk_readback -ne $true -or $installation.signer_sha256 -ne 'f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239') { throw 'Installation gates not attested.' }
+    if ((Get-FileHash -LiteralPath (Join-Path $stateDir 'pre-repair-installed-base.apk') -Algorithm SHA256).Hash -ne $originalHash -or (Get-FileHash -LiteralPath (Join-Path $stateDir 'repair-installed-base.apk') -Algorithm SHA256).Hash -ne $repairHash) { throw 'Retained installed original/repair hash mismatch. No launch.' }
+    $stage = $deployment.stage
+    $stages = @(Get-ChildItem -LiteralPath $stateDir -Directory -Filter 'dev-update-*' | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'ascii-change-set.json') })
+    if ($stages.Count -ne 1 -or $stages[0].FullName -ne $stage) { throw 'Expected one retained successful ASCII deployment stage.' }
+    $adb = Find-Adb
+    $devices = @(& $adb devices | Where-Object { $_ -match '^\S+\s+device$' }); Check-Exit 'Device inspection failed.'
+    if ($devices.Count -ne 1) { throw 'Exactly one parked device required.' }
+    $deviceSerial = ($devices[0] -split '\s+')[0]
+    & $adb -s $deviceSerial shell am force-stop com.rainbowphone89.asra; Check-Exit 'Preflight force-stop failed.'
+    $paths = @(& $adb -s $deviceSerial shell pm path com.rainbowphone89.asra | Where-Object { $_ -match '^package:.*base\.apk\s*$' }); Check-Exit 'Installed APK inspection failed.'
+    if ($paths.Count -ne 1) { throw 'Expected one installed base APK.' }
+    $installedCopy = Join-Path $stateDir 'launch-installed-base.apk'
+    & $adb -s $deviceSerial pull ($paths[0].Trim() -replace '^package:','') $installedCopy | Out-Null; Check-Exit 'Launch APK evidence pull failed.'
+    (Get-Item -LiteralPath $installedCopy).IsReadOnly = $true
+    if ((Get-FileHash -LiteralPath $installedCopy -Algorithm SHA256).Hash -ne $repairHash) { throw 'Actual installed APK changed. No launch.' }
+    $caller = Get-AwsJson @('sts','get-caller-identity')
+    $stacks = (Get-AwsJson @('cloudformation','describe-stacks','--stack-name',$stackName)).Stacks
+    $plan = Get-Content -Raw -LiteralPath (Join-Path $stage 'ascii-change-set.json') | ConvertFrom-Json
+    if ($stacks.Count -ne 1 -or $stacks[0].StackStatus -ne 'UPDATE_COMPLETE' -or $stacks[0].StackId -ne $plan.StackId -or ($stacks[0].StackId -split ':')[4] -ne $caller.Account) { throw 'Stable reviewed DEV stack required.' }
+    $resources = Get-AwsJson @('cloudformation','describe-stack-resources','--stack-name',$stackName)
+    $identities = Get-Content -Raw -LiteralPath (Join-Path $stage 'resource-identities-before.json')
+    if ((Resource-Identity $resources) -cne $identities) { throw 'DEV resource identities changed.' }
+    $table = $deployment.table
+    $tables = @($resources.StackResources | Where-Object { $_.LogicalResourceId -eq 'C1LiveBudget' -and $_.PhysicalResourceId -eq $table -and $_.ResourceType -eq 'AWS::DynamoDB::Table' })
+    $base = @($stacks[0].Outputs | Where-Object { $_.OutputKey -eq 'ApiBaseUrl' })
+    if ($tables.Count -ne 1 -or $base.Count -ne 1 -or $base[0].OutputValue.TrimEnd('/') -ne $deployment.dev_base) { throw 'DEV table/endpoint mismatch.' }
+    $active = Join-Path $stateDir 'launch-active-template.json'
+    Save-ProcessedTemplate $active
+    $helper = Join-Path $repo 'backend\scripts\c1-repair-template.mjs'
+    & node $helper --verify (Join-Path $stage 'reviewed-repair.json') $active; Check-Exit 'DEV full template changed. No launch.'
+    & node $helper --plan (Join-Path $stage 'deployed-before.json') (Join-Path $stage 'reviewed-repair.json') (Join-Path $stage 'ascii-change-set.json'); Check-Exit 'Frozen repair source/review mismatch.'
+    $originalKeyFile = Join-Path $stage 'original-key.json'
+    $repairKeyFile = Join-Path $stage 'repair-key.json'
+    $originalBefore = Get-Content -Raw -LiteralPath (Join-Path $stage 'original-ledger-before.json') | ConvertFrom-Json
+    Assert-SameLedger $originalBefore (Get-Ledger $originalKeyFile $table)
+    if (Get-Ledger $repairKeyFile $table) { throw 'Repair identity already consumed. No launch or reset.' }
+    $tokenLines = @(Get-Content -LiteralPath (Join-Path $env:USERPROFILE '.gradle\gradle.properties') | Where-Object { $_ -match '^\s*ASRA_MODEL_INTERPRETER_DEV_TOKEN\s*=\s*\S+' })
+    if ($tokenLines.Count -ne 1) { throw 'Expected existing DEV configuration.' }
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $prefix = ([BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes(($tokenLines[0] -split '=',2)[1].Trim())))).Replace('-','').ToLowerInvariant() + ':' } finally { $sha.Dispose(); $tokenLines=$null }
+    $oldKey = Get-Content -Raw -LiteralPath $originalKeyFile | ConvertFrom-Json
+    $newKey = Get-Content -Raw -LiteralPath $repairKeyFile | ConvertFrom-Json
+    if ($oldKey.pk.S -cne ($prefix + $originalId) -or $newKey.pk.S -cne ($prefix + $repairId)) { throw 'Fixed original/repair key mismatch.' }
+    $prefix=$null
+    Write-Once (Join-Path $stateDir 'launch-preflight.json') (@{repair_identity=$repairId; verification_head=$ExpectedSha; deployment_head=$deployment.verification_head; original_installed_hash=$originalHash; repair_installed_hash=$repairHash; template_exact=$true; original_preserved=$true; repair_item_absent=$true; utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress)
+    $epochLines = @(& $adb -s $deviceSerial shell date +%s); Check-Exit 'Device log boundary inspection failed.'
+    if ($epochLines.Count -ne 1 -or $epochLines[0].Trim() -notmatch '^\d+$') { throw 'Expected device epoch seconds.' }
+    $sinceEpoch = $epochLines[0].Trim()
+    $evidenceHelper = Join-Path $repo 'backend\scripts\c1-repair-smoke-evidence.mjs'
+    $appProcessId = $null
+    function Read-SmokeEvents {
+        if (-not $appProcessId) { return }
+        $raw = @(& $adb -s $deviceSerial logcat -d -v epoch -s 'ASRA.C1:I' '*:S'); Check-Exit 'Safe metadata read failed.'
+        $filtered = @($raw | & node $evidenceHelper --events $sinceEpoch $appProcessId); Check-Exit 'Metadata allowlist filter failed.'
+        return (($filtered -join "`n") | ConvertFrom-Json)
+    }
+    Assert-Head
+    Assert-Custody
+    Assert-SameLedger $originalBefore (Get-Ledger $originalKeyFile $table)
+    if (Get-Ledger $repairKeyFile $table) { throw 'Repair identity consumed before launch.' }
+    Write-Once (Join-Path $stateDir 'launch-once.json') (@{repair_identity=$repairId; verification_head=$ExpectedSha; apk_sha256=$repairHash; device_epoch=$sinceEpoch; parent_deadline_seconds=90; watchdog_seconds=85; retry_permitted=$false; utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress)
+    Write-Host 'PARKED_DEVICE_ONLY; ONE_LAUNCH_ONLY; NO_RETRY_REOPEN_OR_NAVIGATION'
+    Write-Host 'AFTER_GREETING: ASK_ONE_WEATHER_QUESTION; HEAR_UNAVAILABLE_REPLY; SAY_LETS_TALK_ABOUT_SOMETHING_ELSE; TAP_CONVERSATION_END_WITHIN_60_SECONDS'
+    $watchdog = $null; $launchFailed=$false; $stopFailed=$false
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    try {
+        $watchdog = Start-Job -ScriptBlock { param($binary,$serial) 'WATCHDOG_ARMED'; Start-Sleep -Seconds 85; & $binary -s $serial shell am force-stop com.rainbowphone89.asra; if ($LASTEXITCODE -ne 0) { throw 'Watchdog stop failed.' } } -ArgumentList $adb,$deviceSerial
+        $armed=$false
+        while ($clock.Elapsed.TotalSeconds -lt 10) {
+            if (@(Receive-Job -Job $watchdog -Keep) -contains 'WATCHDOG_ARMED') { $armed=$true; break }
+            if ($watchdog.State -eq 'Failed') { break }
+            Start-Sleep -Milliseconds 200
+        }
+        if (-not $armed) { throw 'Watchdog did not arm. No launch.' }
+        $launch = @(& $adb -s $deviceSerial shell am start -W -n 'com.rainbowphone89.asra/.live.ConversationActivity'); Check-Exit 'Controlled launch failed. Do not retry.'
+        if (@($launch | Where-Object { $_ -match '^Status:\s*ok\s*$' }).Count -ne 1) { throw 'Launch status not confirmed. Do not retry.' }
+        Write-Host 'CONTROLLED_REPAIR_LAUNCH=OK; LOCAL_WATCHDOG_ACTIVE'
+        $closedAt=$null
+        while ($clock.Elapsed.TotalSeconds -lt 90) {
+            if (-not $appProcessId) {
+                $ids = @(& $adb -s $deviceSerial shell pidof com.rainbowphone89.asra)
+                if ($ids.Count -eq 1 -and $ids[0].Trim() -match '^\d+$') { $appProcessId=$ids[0].Trim() }
+            }
+            $events = @(Read-SmokeEvents | Where-Object { $null -ne $_ })
+            if (@($events | Where-Object { $_.metadata -like 'SESSION_STARTED *' }).Count -gt 1 -or @($events | Where-Object { $_.metadata -eq 'STATE=ERROR' -or $_.metadata -like 'TRANSPORT_FAILURE=*' }).Count -gt 0) { break }
+            if ($null -eq $closedAt -and @($events | Where-Object { $_.metadata -eq 'STATE=CLOSED' }).Count -gt 0) { $closedAt=$clock.Elapsed.TotalSeconds }
+            if ($null -ne $closedAt -and $clock.Elapsed.TotalSeconds - $closedAt -ge 20) { break }
+            if ($watchdog.State -eq 'Completed' -or $watchdog.State -eq 'Failed') { break }
+            Start-Sleep -Seconds 2
+        }
+    } catch { $launchFailed=$true; Write-Host 'CONTROLLED_LAUNCH_OR_MONITOR=INCOMPLETE; NO_RETRY' }
+    finally {
+        & $adb -s $deviceSerial shell am force-stop com.rainbowphone89.asra | Out-Null
+        $stopFailed=($LASTEXITCODE -ne 0)
+        if ($watchdog) { Stop-Job -Job $watchdog; Remove-Job -Job $watchdog }
+        Write-Once (Join-Path $stateDir 'smoke-stop.json') (@{force_stop_pass=(-not $stopFailed); monitor_incomplete=$launchFailed; local_elapsed_seconds=[Math]::Round($clock.Elapsed.TotalSeconds,3); utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress)
+    }
+    $events = @(Read-SmokeEvents | Where-Object { $null -ne $_ })
+    $eventsFile = Join-Path $stateDir 'smoke-events.json'
+    Write-Once $eventsFile (ConvertTo-Json -InputObject $events -Depth 10 -Compress)
+    $originalAfter = Get-Ledger $originalKeyFile $table
+    $repairAfter = Get-Ledger $repairKeyFile $table
+    $originalFile = Join-Path $stateDir 'smoke-original-ledger-after.json'
+    $repairFile = Join-Path $stateDir 'smoke-repair-ledger-after.json'
+    Write-Once $originalFile (ConvertTo-Json -InputObject $originalAfter -Depth 100 -Compress)
+    Write-Once $repairFile (ConvertTo-Json -InputObject $repairAfter -Depth 100 -Compress)
+    Assert-SameLedger $originalBefore $originalAfter
+    Assert-Custody
+    $summary = @(& node $evidenceHelper --summary (Join-Path $stage 'original-ledger-before.json') $originalFile $repairFile $eventsFile (Join-Path $stateDir 'smoke-stop.json')); Check-Exit 'Smoke evidence contract failed. Preserve all files.'
+    Write-Once (Join-Path $stateDir 'smoke-summary.json') ($summary -join "`n")
+    Write-Host ($summary -join "`n")
+    Write-Host 'APP_FORCE_STOPPED; DO_NOT_REOPEN_RETRY_OR_RESET; SPOKEN_ACCEPTANCE=USER_OBSERVATION_REQUIRED; C2=NOT_STARTED'
+    if ($stopFailed -or $launchFailed) { throw 'Controlled smoke incomplete. Preserve evidence; no retry.' }
+    exit
 }
 Assert-Head
 Assert-Custody

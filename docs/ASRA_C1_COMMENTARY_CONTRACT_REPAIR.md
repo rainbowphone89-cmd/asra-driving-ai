@@ -3,7 +3,8 @@
 Verdict: contract repair gates accepted; exact e55 signed repair APK BUILD PASS.
 Separate immutable server verification policy and strict DEV-only bridge implemented.
 DEV minimal update PASS at e0d4f7ce26bd4654b434d2cf5e954828c08c91e4.
-Repair APK install and repaired physical audio acceptance NOT RUN.
+Repair APK install/readback PASS from Windows output; repaired physical audio
+acceptance NOT RUN. Next executable gate is repair bridge RunSmoke once.
 C1 overall PASS NOT ATTESTED. Production activation NO; V1 complete NO;
 C2 NOT STARTED.
 
@@ -49,7 +50,7 @@ immutable. One PowerShell block is issued only after changed-source tests and
 Windows Parser gate pass. Prior accepted CI artifact quota failure remains
 separate; do not rerun it for quota. Physical spoken acceptance remains pending.
 
-## Retained successful DEV deployment — next gate installation only
+## Retained successful DEV deployment and repair installation
 
 Windows user output on 2026-10-09 attests ASCII wire 42364 bytes, lossless
 roundtrip, old bad plan preserved, full corrected candidate and post-deployment
@@ -67,7 +68,7 @@ only at APK artifact upload: CreateArtifact storage quota exceeded. Record this
 separately; do not rerun CI for quota. The frozen Windows e55 signed APK remains
 the only installation candidate; neither CI APK nor a rebuilt APK is substituted.
 
-Next user block verifies exact APK hash/size/package/version/signer, pulls the
+The installation block verifies exact APK hash/size/package/version/signer, pulls the
 currently installed base APK into a new immutable evidence filename and verifies
 original hash and same signer, records a separate CreateNew installation-attempt,
 uses adb install -r once (no uninstall/clear), force-stops the app and pulls the
@@ -76,6 +77,59 @@ Build/deployment custody records stay unchanged. Installation does not launch an
 activity or send a valid Live request. After successful installation only, prepare
 fresh DEV/template/key absence readbacks and the single immutable launch marker.
 No original bridge mode, ledger reset/reuse, rearm or C2 is authorized.
+
+Windows installation output on 2026-10-09: adb install -r Success; installed
+repair base readback SHA256 matches frozen repair APK; signer/package/version
+PASS; original APK/custody PASS; app NOT LAUNCHED; paid repair sessions zero.
+Separate read-only installation-attempt.json and installation.json were emitted.
+The pasted transcript omits the pre-install original-hash `if` line despite the
+reported successful command execution. Do not infer that omitted check passed:
+RunSmoke independently hashes the retained pre-repair installed base against the
+frozen original, hashes the retained repair installed base, and pulls/hashes the
+current installed APK before any launch. A mismatch stops without a paid create.
+
+## One controlled RunSmoke and immutable collection
+
+RunSmoke is a new repair-only mode; never invoke original Prepare/ResumePrepare/
+Start/Collect or any deployment mode again. It verifies frozen source, APK and
+custody/installation/deployment records, retained original installed APK hash,
+current actual installed APK hash, exact DEV full template/source/readback,
+stack/account/endpoint/table/resource identities, original ledger unchanged,
+fixed distinct token-derived repair key and its consistent-read absence.
+It writes separate immutable launch preflight and CreateNew launch-once.json.
+Any existing preflight/launch evidence blocks blind reruns; no file is removed
+or reset. No Dynamo item is created by the bridge; the sole app create uses the
+already deployed fixed one-create-only server admission. No identity is rotated.
+
+Before the only am start invocation, a separate PowerShell job must signal that
+its 85-second force-stop watchdog is armed. The parent monitors for at most 90
+seconds and force-stops in finally. On CLOSED it permits 20 seconds for the
+existing finish request; on ERROR, transport failure or multiple started events
+it stops immediately, never retries/reopens. Keep PowerShell and USB connected.
+OS scheduling, USB loss or killing the host can defeat a local watchdog; this
+is not an orphan-safe provider billing cap. Existing client close/75-second
+lease and server 120-second admission bounds remain unchanged.
+
+Safe ASRA.C1 epoch logs are filtered by prelaunch device time and new process ID
+using exact enum/metadata allowlists before any log file is written. Captions,
+SDP, raw provider/delegation IDs, credentials and arbitrary errors are excluded.
+Existing log buffers are not cleared. Separate immutable smoke-events/stop,
+original/repair ledger readbacks and smoke-summary.json preserve the one result.
+Terminal output contains only counts/booleans/state/client-reported usage; no
+raw ledger IDs. Accounting PASS requires one started event, one confirmed
+explicit-close lease, matching usage <=60 seconds, 120-second admission with
+zero reconnects, unchanged original item, CLOSED, clean metadata and local
+stop/monitor bound PASS. Missing/duplicate/mismatched/failure evidence remains
+incomplete and never authorizes another attempt. Audible unsupported reply and
+continued conversation still require user observation; accounting/append
+evidence is not audible PASS or invoice reconciliation.
+
+Changed-source deterministic contracts 526/526 PASS; focused contracts 47/47
+PASS, including safe log boundaries,
+redaction, single confirmed accounting, original/key mismatch and all duplicate/
+finish/usage/stop/boundary rejection cases. Android and backend runtime modules
+are unchanged; the installed e55 APK and deployed e0 server bundle remain fixed.
+Windows bridge Parser CI gate must pass before issuing RunSmoke.
 
 ## Current executable preparation and frozen custody
 
@@ -92,8 +146,8 @@ C:\\Users\\PC2306\\AppData\\Local\\ASRA\\C1-Repair\\asra-c1-commentary-repair-20
 120201890 bytes; SHA256
 081a33a5990bbfef51c4ab1c801b8f73b2d2b96fec4f93adeb36de814ce5d3e4.
 Signature verification v2/v3 PASS, one signer. Exact signer digest/package/version
-readback and device installation remain subsequent gates; no physical audio PASS
-is inferred. Original APK and custody hashes preserved PASS. Local build-custody
+and installed APK readback PASS from the subsequent Windows output above; no
+physical audio PASS is inferred. Original APK/custody hashes preserved PASS. Local build-custody
 remains a build record; subsequent immutable records do not overwrite it.
 
 The server policy preparation changes no Android/build input relative to e55.
@@ -147,9 +201,9 @@ Parser). A push-triggered CI run validates changed verification source; it is no
 a rerun of 37882422850 for the storage quota issue. No new CI APK is needed for
 this verification: the Windows e55 APK above remains the only install candidate.
 
-Next gates, issued one PowerShell block at a time: DEV Deploy output -> exact
-signer/package/version and same-signer installation -> fresh absence/runtime
-readback + CreateNew launch-once marker -> ONE parked short session -> collect.
+Next gates, issued one PowerShell block at a time: RunSmoke fresh source/APK/
+original hash/DEV/key absence readbacks + CreateNew launch-once marker -> ONE
+parked short session -> automatic force-stop and immutable safe collection.
 Never invoke original Prepare/ResumePrepare/Start. Never relaunch/reconnect after
 the one attempt, rotate identities or clear custody/ledger. Do not start C2.
 
@@ -292,7 +346,7 @@ Original uploaded evidence:
 붙여넣은 텍스트(1)(20261009-034540).txt
 and the Windows/user observations retained in this Work conversation.
 
-## One immutable repair-verification identity — DESIGN ONLY / NOT ACTIVATED
+## Archived initial immutable repair-verification design
 
 Fixed identity: asra-c1-commentary-repair-20261009-v1
 Do not generate a new identity per launch, increment the suffix after failure,
@@ -334,16 +388,19 @@ Single-session protocol after these prerequisites pass:
   second-create request: stop, retain evidence and classify failure/incomplete.
   Do not reset, reconnect, relaunch for another paid attempt or invent zero cost.
 
-This document does NOT activate a new identity, change runtime configuration,
-implement verification routing, rebuild/install an APK, invoke a paid session or
-authorize C2. Runtime identity/admission preparation is still required before
-issuing an executable physical Start command.
+At the initial design stage this section did not activate a new identity or
+implement runtime routing. The separate immutable policy, DEV update and APK
+installation have since completed as recorded above. Only the controlled
+RunSmoke launch/collection and audible acceptance remain. C2 is not authorized.
 
 ## Next bounded gate
 
 CI test/build gates and DEV minimal update are complete as recorded above.
-Perform exact signer/package/version and same-signer installation without launch,
-then prepare the separate one-shot physical verification. No deployment rerun and
+Installation/readback is complete from user output; RunSmoke must independently
+reconcile the retained installed-original hash before its only physical launch.
+Then hear greeting, ask one weather question, hear truthful unavailable reply,
+say "그럼 다른 이야기 하자", confirm continued speech and tap conversation end
+within 60 seconds. Stop on silence/error; no retry/reopen. No deployment rerun and
 no original Prepare/ResumePrepare/Start rerun.
 C1 overall PASS stays NOT ATTESTED until actual repaired spoken-response acceptance.
 
