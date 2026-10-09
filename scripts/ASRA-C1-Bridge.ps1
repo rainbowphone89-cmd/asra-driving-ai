@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Prepare','Start','Collect')][string]$Mode = 'Prepare',
+    [ValidateSet('Prepare','ResumePrepare','Start','Collect')][string]$Mode = 'Prepare',
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedSha
 )
 $ErrorActionPreference = 'Stop'
@@ -16,6 +16,16 @@ function Assert-Head {
     if ($head -ne $ExpectedSha) { throw "HEAD_MISMATCH=$head" }
     $dirty = & git -C $repo status --porcelain --untracked-files=no
     if ($dirty) { throw 'Tracked local changes exist. Stop without overwriting them.' }
+}
+function Read-SignerDigest([object[]]$lines) {
+    $digests = @($lines | ForEach-Object {
+        $line = [string]$_
+        if ($line -match '^\s*(?:Signer #\d+|V\d+(?:\.\d+)? Signer):? certificate SHA-256 digest:\s*([a-fA-F0-9]{64})\s*$') {
+            $Matches[1].ToLowerInvariant()
+        }
+    } | Select-Object -Unique)
+    if ($digests.Count -ne 1) { throw 'SIGNER_DIGEST_MISSING_OR_AMBIGUOUS. No install performed.' }
+    return $digests[0]
 }
 function Find-Adb {
     $command = Get-Command adb -ErrorAction SilentlyContinue
@@ -118,7 +128,19 @@ function Deploy-C1 {
 }
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
 Assert-Head
-if ($Mode -eq 'Prepare') {
+if ($Mode -in @('Prepare','ResumePrepare')) {
+    $apkSourceHead = $ExpectedSha
+    if (-not $env:ANDROID_HOME -and -not $env:ANDROID_SDK_ROOT) { $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+    if ($Mode -eq 'ResumePrepare') {
+        $apkSourceHead = '1afa17a8f80fd14cea03b6e0ee39465fb1931dbf'
+        $retainedHash = 'febbbfaa1d8ecdbf4f645ca772e7822945f55772b8f03a3dcb6cd78924f3c9a9'
+        if (-not (Test-Path -LiteralPath $apk) -or (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash -ne $retainedHash) { throw 'Retained C1 APK custody mismatch. No rebuild or deployment performed.' }
+        & git -C $repo merge-base --is-ancestor $apkSourceHead $ExpectedSha; Check-Exit 'Retained build source is not an ancestor.'
+        & git -C $repo diff --quiet $apkSourceHead $ExpectedSha -- app/android backend scripts/build-android-kakao-debug.ps1
+        Check-Exit 'APK/backend/build inputs changed since the retained validated build. Resume refused.'
+        Write-Host "RETAINED_VALIDATED_BUILD_HEAD=$apkSourceHead"
+        Write-Host 'RETAINED_APK_RUNTIME_SOURCE_IDENTITY=PASS; REBUILD=NO'
+    } else {
     $gradle = Join-Path $env:LOCALAPPDATA 'ASRA\Tools\gradle-9.5.0\bin\gradle.bat'
     if (-not (Test-Path $gradle)) { throw 'Existing ASRA Gradle installation was not found.' }
     $env:GRADLE_USER_HOME = Join-Path $env:LOCALAPPDATA 'ASRA\KakaoGradleCache'
@@ -126,6 +148,7 @@ if ($Mode -eq 'Prepare') {
     & npm --prefix (Join-Path $repo 'backend') test; Check-Exit 'Backend/bundle tests failed. No DEV deployment allowed.'
     & $gradle --no-daemon -p (Join-Path $repo 'app\android') :app:testDebugUnitTest --console=plain; Check-Exit 'Full Android unit suite failed. No paid session allowed.'
     & (Join-Path $repo 'scripts\build-android-kakao-debug.ps1')
+    }
     if (-not (Test-Path $apk)) { throw 'Exact local signed C1 APK was not produced.' }
     Assert-Head
     $adb = Find-Adb; Assert-Device $adb
@@ -133,7 +156,7 @@ if ($Mode -eq 'Prepare') {
     $tools = Get-ChildItem (Join-Path $sdk 'build-tools') -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
     $signer = Join-Path $tools.FullName 'apksigner.bat'
     $cert = @(& $signer verify --print-certs $apk); Check-Exit 'C1 signature verification failed.'
-    $newCert = ($cert | Select-String 'Signer #1 certificate SHA-256 digest:' | Select-Object -First 1).ToString().Split(':')[-1].Trim()
+    $newCert = Read-SignerDigest $cert
     if ($newCert -notmatch '^[a-fA-F0-9]{64}$') { throw 'C1 signer digest invalid.' }
     $oldPath = @(& $adb shell pm path $package | Where-Object { $_ -match 'base\.apk$' })
     if ($oldPath.Count -ne 1) { throw 'Existing installed ASRA base APK was not found. No uninstall will be performed.' }
@@ -141,19 +164,21 @@ if ($Mode -eq 'Prepare') {
     try {
         & $adb pull ($oldPath[0].Trim() -replace '^package:','') $oldApk | Out-Null; Check-Exit 'Cannot inspect installed signer.'
         $oldCert = @(& $signer verify --print-certs $oldApk); Check-Exit 'Installed signature verification failed.'
-        $oldDigest = ($oldCert | Select-String 'Signer #1 certificate SHA-256 digest:' | Select-Object -First 1).ToString().Split(':')[-1].Trim()
+        $oldDigest = Read-SignerDigest $oldCert
         if ($oldDigest -ne $newCert) { throw 'SIGNER_LINEAGE_MISMATCH. No install or uninstall performed.' }
     } finally { Remove-Item -LiteralPath $oldApk -Force -ErrorAction SilentlyContinue }
     $aapt = Join-Path $tools.FullName 'aapt.exe'
     $badging = @(& $aapt dump badging $apk); Check-Exit 'C1 APK metadata inspection failed.'
     $packageLine = $badging | Where-Object { $_ -match "^package: name='com\.rainbowphone89\.asra' versionCode='51' versionName='0\.6\.0-c1'" }
     if (-not $packageLine) { throw 'C1 APK package/version mismatch.' }
+    $admittedApkHash = (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash
     Deploy-C1
     Assert-Head
+    if ((Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash -ne $admittedApkHash) { throw 'APK changed after signer gate. No install performed.' }
     & $adb shell am force-stop $package; Check-Exit 'Cannot stop ASRA before installation.'
     & $adb install -r $apk; Check-Exit 'Same-signer update failed.'
     $hash = (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash
-    @{ head=$ExpectedSha; apk_sha256=$hash; apk_bytes=(Get-Item -LiteralPath $apk).Length; package=$package; version="0.6.0-c1"; version_code=51; signer_sha256=$newCert; prepared=$true; started=$false } | ConvertTo-Json | Set-Content -LiteralPath $custodyFile -Encoding UTF8
+    @{ head=$ExpectedSha; apk_source_head=$apkSourceHead; apk_sha256=$hash; apk_bytes=(Get-Item -LiteralPath $apk).Length; package=$package; version="0.6.0-c1"; version_code=51; signer_sha256=$newCert; prepared=$true; started=$false } | ConvertTo-Json | Set-Content -LiteralPath $custodyFile -Encoding UTF8
     Write-Host "IMPLEMENTATION_HEAD=$ExpectedSha"
     Write-Host "APK_PATH=$apk"
     Write-Host ("APK_BYTES=" + (Get-Item -LiteralPath $apk).Length)
