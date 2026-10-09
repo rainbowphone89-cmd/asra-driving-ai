@@ -2,9 +2,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
+import { gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const modules = ['model-interpreter.mjs', 'runtime-secret.mjs', 'live-ledger.mjs', 'live-session.mjs', 'lambda.mjs'];
+const modules = ['model-interpreter.mjs', 'runtime-secret.mjs', 'live-ledger.mjs', 'conversation-brain.mjs', 'live-session.mjs', 'lambda.mjs'];
 const external = new Set(['node:crypto', 'node:fs/promises', 'node:path', '@aws-sdk/client-secrets-manager']);
 const smokeId = 'ASRA-C1-20261009-ONE-SMOKE';
 export const addedIds = ['C1LiveBudget', 'C1LiveBudgetPolicy', 'ModelInterpreterFunctionLiveSessionPermission', 'ModelInterpreterFunctionLiveFinishPermission'];
@@ -42,7 +43,10 @@ export function inlineBundle(sourceRoot = resolve(root, 'src')) {
   const bundle = chunks.join('\n');
   new Script(bundle, { filename: 'index.js' });
   assert(Buffer.byteLength(bundle) < 4 * 1024 * 1024, 'Lambda ZipFile size exceeded');
-  return bundle;
+  // Keep the existing CloudFormation TemplateBody/ASCII transport bounded as product tools grow.
+  // Only locally compiled, allowlisted source enters this deterministic loader.
+  return '// ASRA 한글 원문 보존\n' + 'eval(require("node:zlib").gunzipSync(Buffer.from(' +
+    JSON.stringify(gzipSync(Buffer.from(bundle), { level:9 }).toString('base64')) + ',"base64")).toString("utf8"));\n';
 }
 
 export function patchTemplate(original, bundle = inlineBundle()) {

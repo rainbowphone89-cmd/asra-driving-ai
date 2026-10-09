@@ -1,4 +1,5 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { brainStep, currentInformation, PRODUCT_INSTRUCTIONS } from './conversation-brain.mjs';
 
 export const LIVE_INSTRUCTIONS = '너는 ASRA, 차분하고 자연스러운 한국어 대화 동반자야. 짧게 말하고 사용자가 끼어들면 말을 멈추고 들어. 이전 대화와 정정을 기억해. 현재 정보, GPS, 날씨, 장소 검색과 내비 실행은 이 C1에 연결되지 않았어. 확인하지 않은 사실이나 도구 사용을 주장하지 말고 필요하면 다음 단계에서 연결된다고 짧게 설명해. 도구나 백엔드 작업을 요청하지 마.';
 const fail = (status, error) => ({ status, body: { error } });
@@ -14,6 +15,10 @@ export function validOffer(sdp) {
 }
 export const REPAIR_VERIFICATION_ID = 'asra-c1-commentary-repair-20261009-v1';
 export function liveVerificationConfig(env) {
+  if (env.ASRA_PRODUCT_MVP_ID !== undefined) {
+    if (env.ASRA_PRODUCT_MVP_ID !== 'ASRA-CONVERSATION-MVP-20261009-ONE-SMOKE') throw new Error('invalid_product_verification_config');
+    return { smokeId: env.ASRA_PRODUCT_MVP_ID, repairVerification: false, productMvp: true };
+  }
   const repair = env.ASRA_C1_REPAIR_VERIFICATION_ID;
   if (repair === undefined) return { smokeId: env.ASRA_C1_SMOKE_ID, repairVerification: false };
   if (repair !== REPAIR_VERIFICATION_ID || env.ASRA_C1_SMOKE_ID !== 'ASRA-C1-20261009-ONE-SMOKE') {
@@ -30,7 +35,7 @@ export class MemoryLiveLedger {
     this.value = structuredClone(value); return true;
   }
 }
-export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch, now = Date.now, uuid = randomUUID, repairVerification = false }) {
+export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch, now = Date.now, uuid = randomUUID, repairVerification = false, productMvp = false }) {
   if (typeof repairVerification !== 'boolean') throw new Error('invalid_verification_policy');
   async function mutate(fn) {
     for (let i = 0; i < 8; i++) {
@@ -77,7 +82,7 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
       const response = await fetchImpl('https://api.openai.com/v1/live/sessions', {
         method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ session: { model: 'gpt-live-1', delegation: { type: 'client' }, store: false,
-          instructions: LIVE_INSTRUCTIONS, client: { data_channel: {
+          instructions: productMvp ? PRODUCT_INSTRUCTIONS : LIVE_INSTRUCTIONS, client: { data_channel: {
             allowed_client_events: ['session.instructions.append', 'session.commentary.append', 'session.close'], allowed_server_events: 'all'
           } } }, transport: { type: 'webrtc', sdp: body.sdp } }), signal: AbortSignal.timeout(12000),
       });
@@ -121,10 +126,31 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
       return { recorded: true };
     }).then(r => r.status ? r : ({ status: 200, body: r }));
   }
+  async function reserveBrain(leaseId, nonce, delegation, step) {
+    if (!productMvp) throw new Error('brain_not_enabled');
+    const result = await mutate(s => {
+      const lease = s.leases.find(l => l.lease_id === leaseId && l.nonce === nonce);
+      if (!lease || lease.state !== 'ACTIVE' || now() >= lease.expires_at_ms) return fail(409, 'lease_not_active');
+      const key = delegation + ':' + step;
+      lease.brain_steps ||= [];
+      if (lease.brain_steps.includes(key)) return fail(409, 'brain_request_replayed');
+      if (lease.brain_steps.length >= 40) return fail(429, 'brain_budget_exhausted');
+      lease.brain_steps.push(key);
+      return {};
+    });
+    if (result.status) throw new Error(result.body.error);
+  }
   return { async handle({ path, authorization, body }) {
     if (!authorized(devToken, authorization)) return fail(401, 'unauthorized');
     if (path === '/v1/live/session') return create(body);
     if (path === '/v1/live/session/finish') return finish(body);
+    if (path === '/v1/brain/delegate' || path === '/v1/brain/information') {
+      if (!productMvp) return fail(404, 'not_found');
+      try {
+        const run = path.endsWith('/information') ? currentInformation : brainStep;
+        return { status:200, body:await run({body,apiKey,signingKey:devToken,reserve:reserveBrain,fetchImpl,now}) };
+      } catch { return fail(424, 'brain_request_unavailable'); }
+    }
     return fail(404, 'not_found');
   } };
 }

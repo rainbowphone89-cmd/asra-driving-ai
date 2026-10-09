@@ -131,6 +131,12 @@ public final class NativeLiveMedia implements ConversationSession.Media {
             .put("delegation_id",delegationId).put("content","현재 정보, 위치, 날씨, 장소 검색과 길안내 기능이 아직 연결되지 않았어. 지금은 확인하거나 실행할 수 없고, 일반 대화는 계속할 수 있어."));}
         catch(Exception e){throw new IllegalStateException("capability_unavailable_send_failed");}
     }
+    @Override public void commentary(String delegationId,String content) {
+        try {send(new JSONObject().put("type","session.commentary.append")
+            .put("event_id","asra-brain-"+generation+"-"+SystemClock.elapsedRealtime())
+            .put("delegation_id",delegationId).put("content",content));}
+        catch(Exception e){throw new IllegalStateException("brain_commentary_send_failed");}
+    }
     @Override public void silence() {
         silenced=true;
         if(input!=null)input.setEnabled(false);

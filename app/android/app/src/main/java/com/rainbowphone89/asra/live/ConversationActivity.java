@@ -20,21 +20,37 @@ import android.widget.*;
 import com.rainbowphone89.asra.BuildConfig;
 import com.rainbowphone89.asra.MainActivity;
 import org.json.JSONObject;
+import org.json.JSONArray;
+import com.rainbowphone89.asra.location.DeviceLocationController;
+import com.rainbowphone89.asra.search.PlaceCandidate;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.*;
 
 public class ConversationActivity extends Activity implements NativeLiveMedia.Listener {
-    private static final String TAG="ASRA.C1";
+    private static final String TAG="ASRA.MVP";
     private static final ExecutorService HTTP=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"asra-live-broker");t.setDaemon(true);return t;});
     private final Handler main=new Handler(Looper.getMainLooper());
     private ConversationSession session; private TextView status, input, output; private Button end, retry;
     private Orb orb; private boolean resumed=false, attempted=false; private AudioManager audio; private AudioFocusRequest focus;
     private int previousMode; private boolean previousSpeaker;
     private static ConversationActivity audioOwner;
+    private final ConversationTask task=new ConversationTask();
+    private final Deque<JSONObject> history=new ArrayDeque<>();
+    private final Deque<String> constraints=new ArrayDeque<>();
+    private final Map<String,PlaceCandidate> places=new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String,ConversationTask.Candidate> evidence=new java.util.concurrent.ConcurrentHashMap<>();
+    private String userRequest="", navigationTicket=null; private boolean inputConsumed=false,userTalking=false,assistantTalking=false;
+    private long lastUserAudio=0,lastUserDelta=0; private DeviceLocationController locationRequest;
+    private long lastInputEndMs=-1; private boolean transcriptOrdered=true;
+    private volatile JSONObject currentLocation;
+    private ConversationTask.Turn navigationTurn; private boolean navigationSpeechSeen=false;
     private final Runnable tick=new Runnable(){ public void run(){session.tick(permission());main.postDelayed(this,250);} };
     private int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private boolean permission(){return checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED;}
@@ -69,6 +85,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         setContentView(root);
     }
     private void render(ConversationSession.State state,String user,String assistant,String error){
+        if(state==ConversationSession.State.CLOSING||state==ConversationSession.State.ERROR||state==ConversationSession.State.CLOSED){task.retire();navigationTurn=null;}
         String text;
         switch(state){
             case CONNECTING:case CONNECTED:text="연결 중";break;
@@ -84,13 +101,16 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         boolean active=session!=null&&session.active();end.setEnabled(active&&state!=ConversationSession.State.CLOSING);
         retry.setVisibility(session!=null&&session.mayReconnect()?View.VISIBLE:View.GONE);
         if(!active)releaseAudio();
+        if(!active&&navigationTicket!=null){String ticket=navigationTicket;navigationTicket=null;startActivity(new Intent(this,MainActivity.class).putExtra("asra_conversation_ticket",ticket));finish();}
         // Safe enum metadata only: never caption text, raw event/SDP, credential or provider error body.
         Log.i(TAG,"STATE="+state.name());
     }
-    @Override protected void onResume(){super.onResume();resumed=true;session.foreground(true);if(!attempted){attempted=true;session.start(permission(),configured());if(!permission()&&configured())requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},101);}}
+    @Override protected void onResume(){super.onResume();resumed=true;session.foreground(true);if(!attempted){attempted=true;
+        if(configured()&&(!permission()||!locationPermission()))requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO,Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},101);
+        else session.start(permission(),configured());}}
     @Override public void onRequestPermissionsResult(int request,String[] p,int[] granted){super.onRequestPermissionsResult(request,p,granted);if(request==101&&resumed&&permission())session.start(true,configured());}
-    @Override protected void onPause(){resumed=false;session.foreground(false);super.onPause();}
-    @Override protected void onDestroy(){main.removeCallbacks(tick);session.destroy();releaseAudio();super.onDestroy();}
+    @Override protected void onPause(){resumed=false;navigationTurn=null;if(locationRequest!=null)locationRequest.stop();task.retire();session.foreground(false);super.onPause();}
+    @Override protected void onDestroy(){main.removeCallbacks(tick);if(locationRequest!=null)locationRequest.stop();task.retire();session.destroy();releaseAudio();super.onDestroy();}
     private void acquireAudio(){
         synchronized(ConversationActivity.class){if(audioOwner!=null&&audioOwner!=this)throw new IllegalStateException("audio_owner_busy");audioOwner=this;}
         audio=(AudioManager)getSystemService(AUDIO_SERVICE);previousMode=audio.getMode();previousSpeaker=audio.isSpeakerphoneOn();
@@ -102,33 +122,56 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     }
     private void releaseAudio(){if(audio!=null&&focus!=null){audio.abandonAudioFocusRequest(focus);audio.setMode(previousMode);audio.setSpeakerphoneOn(previousSpeaker);focus=null;audio=null;}synchronized(ConversationActivity.class){if(audioOwner==this)audioOwner=null;}}
     public void offer(long g,String sdp){session.offer(g,sdp);}
-    public void audio(long g,boolean user,boolean assistant){session.audio(g,user,assistant);}
+    public void audio(long g,boolean user,boolean assistant){
+        if(g!=session.generation())return;
+        if(user){lastUserAudio=SystemClock.elapsedRealtime();if(!userTalking&&inputConsumed){userRequest="";inputConsumed=false;lastInputEndMs=-1;transcriptOrdered=true;task.changed();}if(navigationTurn!=null){navigationTurn=null;task.changed();}}
+        userTalking=user;assistantTalking=assistant;
+        if(navigationTurn!=null&&assistant)navigationSpeechSeen=true;
+        session.audio(g,user,assistant);
+        if(navigationTurn!=null&&navigationSpeechSeen&&!assistant&&!user){
+            ConversationTask.Turn turn=navigationTurn;main.postDelayed(()->{
+                if(navigationTurn!=turn||assistantTalking||userTalking||!resumed||session.currentLease(g)==null)return;
+                ConversationTask.Candidate exact=task.approve(turn,System.currentTimeMillis());
+                navigationTurn=null;if(exact==null)return;
+                navigationTicket=ConversationNavigationHandoff.publish(exact,turn.request,turn.revision,task.candidateRevision(),System.currentTimeMillis());
+                session.close("explicit_close");
+            },700);
+        }
+    }
     public void failure(long g,String category){Log.i(TAG,"TRANSPORT_FAILURE="+category);session.failure(g,category,true);}
     public void event(long g,JSONObject e){
         String type=e.optString("type");
         switch(type){
             case "session.started":Log.i(TAG,"SESSION_STARTED MONOTONIC_MS="+SystemClock.elapsedRealtime());session.started(g,e.optJSONObject("session")!=null?e.optJSONObject("session").optString("id"):"");break;
-            case "session.input_transcript.delta":session.transcript(g,true,e.optString("delta"));break;
+            case "session.input_transcript.delta":
+                String fragment=e.optString("delta");
+                if(session.currentLease(g)!=null&&!fragment.isEmpty()){
+                    if(userRequest.length()+fragment.length()>1200){session.close("error");break;}
+                    userRequest+=fragment;lastUserDelta=SystemClock.elapsedRealtime();task.changed();navigationTurn=null;
+                    long endMs=e.optLong("end_ms",-1);if(endMs<0||endMs<lastInputEndMs)transcriptOrdered=false;lastInputEndMs=Math.max(lastInputEndMs,endMs);
+                }
+                session.transcript(g,true,fragment);break;
             case "session.output_transcript.delta":session.transcript(g,false,e.optString("delta"));break;
-            case "session.delegation.created":if(e.optJSONObject("delegation")!=null)session.unavailable(g,e.optJSONObject("delegation").optString("id"));break;
+            case "session.delegation.created":if(e.optJSONObject("delegation")!=null&&"client".equals(e.optJSONObject("delegation").optString("target")))
+                settleDelegation(g,e.optJSONObject("delegation").optString("id"),e.optLong("offset_ms",-1),SystemClock.elapsedRealtime());break;
             case "session.usage.updated":if(e.optJSONObject("usage")!=null)session.usage(g,e.optJSONObject("usage").optDouble("seconds",Double.NaN));break;
             case "session.closed":
                 JSONObject usage=e.optJSONObject("usage");double seconds=usage==null?Double.NaN:usage.optDouble("seconds",Double.NaN);
                 session.closed(g,Double.isFinite(seconds)?seconds:null);break;
             case "error":session.close("error");break;
-            default:break; // No tool/event delegation can reach navigation or the legacy interpreter.
+            default:break;
         }
     }
     private JSONObject post(String route,JSONObject body)throws Exception{
         URI uri=URI.create(BuildConfig.MODEL_INTERPRETER_URL.replaceAll("/+$","")+route);
         if(!"https".equals(uri.getScheme()))throw new IllegalStateException("https_required");
         HttpURLConnection c=(HttpURLConnection)uri.toURL().openConnection();
-        c.setInstanceFollowRedirects(false);c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(18000);c.setDoOutput(true);
+        c.setInstanceFollowRedirects(false);c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(28000);c.setDoOutput(true);
         c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Authorization","Bearer "+BuildConfig.MODEL_INTERPRETER_DEV_TOKEN);
         byte[] bytes=body.toString().getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(bytes.length);
         try {try(java.io.OutputStream out=c.getOutputStream()){out.write(bytes);}int code=c.getResponseCode();
             if(code<200||code>=300)throw new BrokerFailure(code);
-            try(java.io.InputStream in=c.getInputStream()){java.io.ByteArrayOutputStream data=new java.io.ByteArrayOutputStream();byte[] chunk=new byte[4096];int count;while((count=in.read(chunk))!=-1){if(data.size()+count>131072)throw new IllegalStateException("response_too_large");data.write(chunk,0,count);}return new JSONObject(new String(data.toByteArray(),StandardCharsets.UTF_8));}
+            try(java.io.InputStream in=c.getInputStream()){java.io.ByteArrayOutputStream data=new java.io.ByteArrayOutputStream();byte[] chunk=new byte[4096];int count;while((count=in.read(chunk))!=-1){if(data.size()+count>200000)throw new IllegalStateException("response_too_large");data.write(chunk,0,count);}return new JSONObject(new String(data.toByteArray(),StandardCharsets.UTF_8));}
         }finally{c.disconnect();}
     }
     private static final class BrokerFailure extends Exception{final int status;BrokerFailure(int status){this.status=status;}}
@@ -149,6 +192,102 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         HTTP.execute(()->{try{JSONObject body=new JSONObject().put("request_nonce",lease.nonce).put("lease_id",lease.id).put("finalization",finalization).put("reason",reason);
             if(seconds!=null)body.put("usage_seconds",seconds);post("/v1/live/session/finish",body);
         }catch(Exception e){Log.i(TAG,"BUDGET_FINALIZATION_REPORT=INCOMPLETE");}});
+    }
+    private boolean locationPermission(){return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;}
+    private boolean fresh(long g,ConversationTask.Turn turn){return resumed&&session.currentLease(g)!=null&&task.current(turn);}
+    private void settleDelegation(long g,String id,long offsetMs,long started){
+        if(!resumed||session.currentLease(g)==null)return;
+        long now=SystemClock.elapsedRealtime();
+        // Require actual capture-energy silence as well as stable transcription. A packet gap alone cannot approve navigation.
+        if(userTalking||now-lastUserAudio<900||now-lastUserDelta<900){
+            if(now-started<8000){main.postDelayed(()->settleDelegation(g,id,offsetMs,started),150);return;}
+            session.commentary(g,id,"말씀을 끝까지 확인하지 못했어. 다시 짧게 말해줄래?");return;
+        }
+        boolean settled=lastUserAudio>0&&transcriptOrdered&&lastInputEndMs>=0&&offsetMs>=lastInputEndMs;
+        ConversationTask.Turn turn=task.begin(id,userRequest,settled);
+        if(turn==null)return;inputConsumed=true;
+        ConversationSession.Lease lease=session.currentLease(g);
+        JSONArray previous=new JSONArray();for(JSONObject m:history)previous.put(m);
+        try {
+            if(turn.request.matches("(?s).*(?:시간|분\\s*정도|사람.*싫|조용|북적).*")){constraints.addLast(turn.request.substring(0,Math.min(300,turn.request.length())));while(constraints.size()>8)constraints.removeFirst();}
+            JSONObject body=new JSONObject().put("lease_id",lease.id).put("request_nonce",lease.nonce).put("delegation_id",id)
+                .put("request",turn.request).put("revision",turn.revision).put("history",previous).put("rejected",new JSONArray(task.rejected()))
+                .put("constraints",new JSONArray(constraints))
+                .put("location",currentLocation==null?JSONObject.NULL:currentLocation);
+            if(turn.previous!=null)body.put("current_candidate",candidateJson(turn.previous));
+            HTTP.execute(()->runBrain(g,id,turn,body));
+        }catch(Exception ignored){session.commentary(g,id,"현재 정보를 확인하지 못했어. 다시 말해줄래?");}
+    }
+    private JSONObject candidateJson(ConversationTask.Candidate c)throws Exception{return new JSONObject().put("provider","KAKAO_LOCAL").put("id",c.id).put("name",c.name).put("longitude",c.longitude).put("latitude",c.latitude);}
+    private void runBrain(long g,String id,ConversationTask.Turn turn,JSONObject initial){
+        try {
+            JSONObject request=initial;
+            for(int step=0;step<10;step++){
+                if(!task.current(turn))return;
+                JSONObject answer=post("/v1/brain/delegate",request);
+                if(!id.equals(answer.optString("delegation_id")))throw new IllegalStateException("delegation_mismatch");
+                JSONArray tools=answer.optJSONArray("tools");
+                if(tools==null)throw new IllegalStateException("missing_tools");
+                if(tools.length()==0){String content=answer.getString("content");main.post(()->{
+                    if(!fresh(g,turn))return;
+                    if(ConversationTask.isApprovalRequest(turn.request)&&!task.canApprove(turn,System.currentTimeMillis())){
+                        session.commentary(g,id,"현재 목적지를 정확히 다시 확인해야 해. 어느 곳으로 갈까?");return;
+                    }
+                    try{history.addLast(new JSONObject().put("role","user").put("content",turn.request));history.addLast(new JSONObject().put("role","assistant").put("content",content));while(history.size()>12)history.removeFirst();}catch(Exception ignored){}
+                    session.commentary(g,id,content);
+                    // The existing candidate must predate this approval. Tool output alone never approves an action.
+                    if(task.canApprove(turn,System.currentTimeMillis())){
+                        navigationTurn=turn;navigationSpeechSeen=false;
+                        main.postDelayed(()->{if(navigationTurn==turn)navigationTurn=null;},15000);
+                    }
+                });return;}
+                if(tools.length()!=1)throw new IllegalStateException("invalid_tool_count");
+                JSONObject tool=tools.getJSONObject(0);Object result;
+                try{result=executeTool(g,turn,tool,answer.getString("continuation"),initial);}
+                catch(Exception ignored){result=new JSONObject().put("available",false).put("reason","tool_unavailable");}
+                if(!task.current(turn))return;
+                request=new JSONObject().put("lease_id",initial.getString("lease_id")).put("request_nonce",initial.getString("request_nonce"))
+                    .put("delegation_id",id).put("continuation",answer.getString("continuation"))
+                    .put("tool_results",new JSONArray().put(new JSONObject().put("call_id",tool.getString("call_id")).put("result",result)));
+            }
+            throw new IllegalStateException("tool_step_limit");
+        }catch(Exception ignored){main.post(()->{if(fresh(g,turn))session.commentary(g,id,"지금 실제 정보를 확인하지 못했어. 확인되지 않은 장소나 날씨로 안내하지 않을게.");});}
+    }
+    private JSONObject locationForRequest(long g,ConversationTask.Turn turn)throws Exception{
+        JSONObject cached=currentLocation;
+        if(cached!=null&&System.currentTimeMillis()-cached.getLong("captured_at_ms")>=0&&System.currentTimeMillis()-cached.getLong("captured_at_ms")<=60000)return cached;
+        CountDownLatch ready=new CountDownLatch(1);java.util.concurrent.atomic.AtomicReference<JSONObject> value=new java.util.concurrent.atomic.AtomicReference<>();
+        main.post(()->{if(!fresh(g,turn)||!locationPermission()){ready.countDown();return;}
+            locationRequest=ConversationTools.locate(this,fix->{try{JSONObject found=ConversationTools.location(fix);currentLocation=found;value.set(found);}catch(Exception ignored){}ready.countDown();},error->ready.countDown());});
+        if(!ready.await(21,TimeUnit.SECONDS)||value.get()==null)throw new IllegalStateException("current_location_unavailable");
+        return value.get();
+    }
+    private Object executeTool(long g,ConversationTask.Turn turn,JSONObject tool,String continuation,JSONObject initial)throws Exception{
+        if(!task.current(turn))throw new IllegalStateException("stale_turn");
+        JSONObject args=tool.getJSONObject("arguments");
+        switch(tool.getString("name")){
+            case "get_current_location_context":return ConversationTools.administrativeContext(locationForRequest(g,turn));
+            case "get_current_time_context":return new JSONObject().put("now",java.time.Instant.now().toString()).put("timezone",java.util.TimeZone.getDefault().getID());
+            case "get_current_information":return post("/v1/brain/information",new JSONObject().put("lease_id",initial.getString("lease_id")).put("request_nonce",initial.getString("request_nonce"))
+                .put("delegation_id",initial.getString("delegation_id")).put("continuation",continuation).put("query",args.getString("query")));
+            case "search_real_places":{
+                List<PlaceCandidate> found=ConversationTools.search(args.getString("query"),locationForRequest(g,turn));JSONArray data=new JSONArray();
+                for(PlaceCandidate p:found){if(task.rejected(p.getId()))continue;places.put(p.getId(),p);
+                    evidence.put(p.getId(),new ConversationTask.Candidate(p.getId(),p.getName(),p.getLongitude(),p.getLatitude(),System.currentTimeMillis()));data.put(ConversationTools.candidate(p));}
+                return new JSONObject().put("provider","KAKAO_LOCAL").put("candidates",data).put("checked_at_ms",System.currentTimeMillis());
+            }
+            case "get_driving_eta":{
+                JSONArray ids=args.getJSONArray("candidate_ids");if(ids.length()<1||ids.length()>5)throw new IllegalArgumentException();
+                List<PlaceCandidate> candidates=new ArrayList<>();for(int i=0;i<ids.length();i++){String candidateId=ids.getString(i);PlaceCandidate p=places.get(candidateId);if(p==null||task.rejected(candidateId))throw new IllegalArgumentException();candidates.add(p);}
+                return new JSONObject().put("provider","KAKAO_DIRECTIONS").put("routes",ConversationTools.eta(locationForRequest(g,turn),candidates)).put("checked_at_ms",System.currentTimeMillis());
+            }
+            case "prepare_navigation_destination":{
+                ConversationTask.Candidate exact=evidence.get(args.getString("candidate_id"));
+                if(!task.propose(turn,exact,System.currentTimeMillis()))throw new IllegalStateException("candidate_not_current");
+                return new JSONObject().put("proposal",candidateJson(exact)).put("candidate_revision",task.candidateRevision()).put("task_revision",turn.revision).put("execution","NOT_EXECUTED");
+            }
+            default:throw new IllegalArgumentException("unknown_tool");
+        }
     }
     private final class Orb extends View{
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);ConversationSession.State state=ConversationSession.State.IDLE;
