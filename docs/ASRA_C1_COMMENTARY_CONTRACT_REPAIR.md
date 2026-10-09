@@ -48,7 +48,7 @@ The original default 600/1200-second/two-reconnect policy remains unchanged.
 force-stop the one attached device; assert frozen APK/original custody; capture
 the existing confirmed 130-second original row; assert repair row absent; generate
 an inline <=51200-byte processed-template patch; inspect validation events and
-an exactly-one-Modify/no-Replacement existing-Lambda change set; execute it;
+a direct-code/environment-only, no-Replacement existing-Lambda change set; execute it;
 compare full processed template and all resource physical identities; check
 health/auth/invalid SDP; compare original row byte fields and require repair row
 still absent. Only Lambda code plus one fixed environment variable may change.
@@ -63,8 +63,8 @@ scope and deployed-template readback. cfn-lint/cfn-guard are not installed in th
 executor; their checks are NOT claimed. No unrelated security/resource changes
 or dependency installation are added to this minimal repair.
 
-Local deterministic suite: 515/515 PASS; focused live/client/inline/repair tests
-36/36 PASS; no external provider calls. Bundled Lambda tests intercept Dynamo
+Local deterministic suite: 519/519 PASS; focused live/client/inline/repair tests
+40/40 PASS; no external provider calls. Bundled Lambda tests intercept Dynamo
 commands and prove only the fixed repair key is touched, the original item stays
 identical, and invalid configuration touches neither key. Tests cover CAS concurrency,
 server restart, all terminal/failure/expiry states, no reconnect, exact bounds,
@@ -81,6 +81,51 @@ signer/package/version and same-signer installation -> fresh absence/runtime
 readback + CreateNew launch-once marker -> ONE parked short session -> collect.
 Never invoke original Prepare/ResumePrepare/Start. Never relaunch/reconnect after
 the one attempt, rotate identities or clear custody/ledger. Do not start C2.
+
+## Retained DEV change-set stop and narrow recovery
+
+The Windows Deploy at preparation source 39b888743e22fee4a7b641f8ceb8e1091a9d7564
+stopped BEFORE execute-change-set. Original custody and ledger preflight passed;
+repair row absent; template 41773 bytes; validation events had no findings.
+Retained plan status CREATE_COMPLETE, execution AVAILABLE, changes count TWO:
+ModelInterpreterFunction Modify/False, only Code and Environment with Static /
+DirectModification / Never; ModelInterpreterApi Modify/False, only Body with
+Dynamic / ResourceAttribute / Never. No installation/activity launch occurred.
+
+The bridge's exactly-one-resource assumption was too strict: CloudFormation can
+report intrinsic-function reference propagation even when the referring API
+template is unchanged. Official ResourceChangeDetail semantics:
+https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ResourceChangeDetail.html
+ResourceAttribute is a Fn::GetAtt reference; Dynamic means the referenced value
+cannot be resolved before execution. This metadata alone is not proof of no API
+definition change; the full template and precise CausingEntity must also match.
+
+Corrected gate admits exactly one direct Lambda Code/Environment modification,
+plus at most one API Body propagation only when its definition is identical,
+CausingEntity is exactly ModelInterpreterFunction.Arn, evaluation Dynamic, source
+ResourceAttribute, recreation Never, and replacement False for both. It rejects
+direct API edits, unknown/missing causes, other targets/resources, duplicates,
+replacements, unavailable plans, and candidate/source mismatches. Four deterministic
+regressions cover the observed two-resource shape and rejection boundaries.
+
+Repair-only `-Mode ResumeDeploy` retains the SAME unexecuted change-set ID and
+all existing review/evidence files. It does NOT create another change set or
+overwrite/reset custody, ledger or identity. It requires exactly one retained
+review directory and read-only files; compares the active stack to retained
+before-template, checks resource IDs and original row against snapshots, requires
+repair row absent, refreshes plan/validation into CreateNew evidence files, reads
+the actual change-set template and compares it to the retained reviewed template,
+then binds that template to the unchanged server bundle and corrected gate.
+Only after these gates pass may it write the one deployment-attempt marker and
+execute the retained plan. Existing attempt/deployment/launch markers reject this
+recovery. A resume-audit marker prevents blind repeats even after a read-only
+preflight failure. Old evidence remains untouched. Post-deployment gates and the
+fixed one-create-only physical protocol remain unchanged; C2 NOT STARTED.
+
+This recovery changes the bridge, template/change-set verifier, tests and this
+record only. Android, APK build inputs and every server runtime module remain
+byte-identical to preparation source 39b88874; the retained 41773-byte candidate
+and exact-e55 signed repair APK remain the deployment/install candidates.
 
 ## Historical e55 contract-repair evidence and frozen protocol
 

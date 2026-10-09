@@ -34,8 +34,39 @@ export function repairTemplate(original, bundle = inlineBundle()) {
   assert(Buffer.byteLength(JSON.stringify(t)) <= 51200, 'Inline template exceeds 51200 bytes');
   return t;
 }
+export function assertRepairChangeSet(original, updated, plan) {
+  assert(isDeepStrictEqual(repairTemplate(original), updated), 'Reviewed template differs from exact repair source');
+  assert(plan.Status === 'CREATE_COMPLETE' && plan.ExecutionStatus === 'AVAILABLE', 'Change set unavailable');
+  const changes = plan.Changes?.map(c => c.ResourceChange);
+  assert(plan.Changes?.every(c => c.Type === 'Resource'), 'Unexpected change category');
+  assert(Array.isArray(changes) && changes.length >= 1 && changes.length <= 2 && changes.every(Boolean), 'Unexpected change count');
+  const fn = changes.find(c => c.LogicalResourceId === 'ModelInterpreterFunction');
+  const api = changes.find(c => c.LogicalResourceId === 'ModelInterpreterApi');
+  assert(fn && changes.every(c => c === fn || c === api), 'Only Lambda and its API reference propagation allowed');
+  for (const c of changes) {
+    assert(c.Action === 'Modify' && c.Replacement === 'False' && isDeepStrictEqual(c.Scope, ['Properties']), 'Unexpected action/replacement/scope');
+    assert(c.Details?.length > 0 && c.Details.every(d => d.Target?.Attribute === 'Properties' && d.Target.RequiresRecreation === 'Never'), 'Unexpected target/recreation');
+  }
+  assert(fn.ResourceType === 'AWS::Lambda::Function' && fn.Details.length === 2, 'Unexpected Lambda change');
+  assert(isDeepStrictEqual(fn.Details.map(d => d.Target.Name).sort(), ['Code', 'Environment']), 'Only code/environment may change');
+  assert(fn.Details.every(d => d.Evaluation === 'Static' && d.ChangeSource === 'DirectModification' && !d.CausingEntity), 'Unexpected Lambda cause');
+  if (api) {
+    assert(api.ResourceType === 'AWS::ApiGatewayV2::Api' && api.Details.length === 1, 'Unexpected API change');
+    const d = api.Details[0];
+    assert(d.Target.Name === 'Body' && d.Evaluation === 'Dynamic' && d.ChangeSource === 'ResourceAttribute' && d.CausingEntity === 'ModelInterpreterFunction.Arn', 'Only Lambda ARN reference propagation allowed');
+    assert(isDeepStrictEqual(original.Resources.ModelInterpreterApi, updated.Resources.ModelInterpreterApi), 'API definition must stay identical');
+  }
+  return { lambda: 1, apiReferencePropagation: api ? 1 : 0 };
+}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [input, output] = process.argv.slice(2);
+  if (input === '--plan') {
+    const [, before, reviewed, plan] = process.argv.slice(2);
+    assert(before && reviewed && plan, 'Before/reviewed/plan paths required');
+    const result = assertRepairChangeSet(...[before, reviewed, plan].map(p => JSON.parse(readFileSync(p, 'utf8'))));
+    console.log('REPAIR_CHANGE_SET_CONTRACT=PASS; LAMBDA_MODIFY=1; API_ARN_REFERENCE_PROPAGATION=' + result.apiReferencePropagation + '; REPLACEMENTS=0');
+    process.exit(0);
+  }
   if (input === '--verify') {
     const [, expected, observed] = process.argv.slice(2);
     assert(expected && observed, 'Expected and observed template paths required');

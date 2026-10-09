@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Deploy')][string]$Mode = 'Deploy',
+    [ValidateSet('Deploy','ResumeDeploy')][string]$Mode = 'Deploy',
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedSha
 )
 $ErrorActionPreference = 'Stop'
@@ -37,8 +37,10 @@ function Get-AwsJson([string[]]$arguments) {
     Check-Exit 'AWS read or planning operation failed. No launch authorized.'
     return (($lines -join "`n") | ConvertFrom-Json)
 }
-function Save-ProcessedTemplate([string]$path) {
-    $raw = Get-AwsJson @('cloudformation','get-template','--stack-name',$stackName,'--template-stage','Processed')
+function Save-ProcessedTemplate([string]$path, [string]$changeSet='') {
+    $arguments = @('cloudformation','get-template','--stack-name',$stackName,'--template-stage','Processed')
+    if ($changeSet) { $arguments += @('--change-set-name',$changeSet) }
+    $raw = Get-AwsJson $arguments
     $t = if ($raw.TemplateBody -is [string]) { $raw.TemplateBody | ConvertFrom-Json } else { $raw.TemplateBody }
     Write-Once $path ($t | ConvertTo-Json -Depth 100 -Compress)
 }
@@ -115,14 +117,34 @@ $resourcesBefore = Get-AwsJson @('cloudformation','describe-stack-resources','--
 $budget = @($resourcesBefore.StackResources | Where-Object { $_.LogicalResourceId -eq 'C1LiveBudget' -and $_.ResourceType -eq 'AWS::DynamoDB::Table' })
 if ($budget.Count -ne 1) { throw 'Existing C1 Dynamo ledger required.' }
 $table = $budget[0].PhysicalResourceId
-$stage = Join-Path $stateDir ('dev-update-' + [guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path $stage | Out-Null
+if ($Mode -eq 'Deploy') {
+    $stage = Join-Path $stateDir ('dev-update-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $stage | Out-Null
+} else {
+    $candidates = @(Get-ChildItem -LiteralPath $stateDir -Directory -Filter 'dev-update-*' | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_.FullName 'change-set.json')
+    })
+    if ($candidates.Count -ne 1) { throw 'Exactly one retained unexecuted repair change set required.' }
+    $stage = $candidates[0].FullName
+    foreach ($name in @('deployed-before.json','reviewed-repair.json','change-set.json','validation-events.json','original-key.json','repair-key.json','original-ledger-before.json','resource-identities-before.json')) {
+        $item = Get-Item -LiteralPath (Join-Path $stage $name)
+        if (-not $item.IsReadOnly) { throw 'Retained review/evidence file is not immutable.' }
+    }
+    if (Test-Path -LiteralPath (Join-Path $stage 'resume-audit.json')) { throw 'Resume audit already exists. Preserve it; do not rerun blindly.' }
+    Write-Once (Join-Path $stage 'resume-audit.json') (@{repair_identity=$repairId; verification_head=$ExpectedSha; retained_plan_source_head='39b888743e22fee4a7b641f8ceb8e1091a9d7564'; utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress)
+}
 $inputTemplate = Join-Path $stage 'deployed-before.json'
 $repairTemplate = Join-Path $stage 'reviewed-repair.json'
 $helper = Join-Path $repo 'backend\scripts\c1-repair-template.mjs'
-Save-ProcessedTemplate $inputTemplate
-& node $helper $inputTemplate $repairTemplate; Check-Exit 'Strict existing-C1 template reconciliation failed.'
-(Get-Item -LiteralPath $repairTemplate).IsReadOnly = $true
+if ($Mode -eq 'Deploy') {
+    Save-ProcessedTemplate $inputTemplate
+    & node $helper $inputTemplate $repairTemplate; Check-Exit 'Strict existing-C1 template reconciliation failed.'
+    (Get-Item -LiteralPath $repairTemplate).IsReadOnly = $true
+} else {
+    $activeTemplate = Join-Path $stage 'resume-active-template.json'
+    Save-ProcessedTemplate $activeTemplate
+    & node $helper --verify $inputTemplate $activeTemplate; Check-Exit 'Active DEV template changed since retained review. No execution.'
+}
 $originalKeyFile = Join-Path $stage 'original-key.json'
 $repairKeyFile = Join-Path $stage 'repair-key.json'
 $token = $null
@@ -134,40 +156,62 @@ try {
     $token = ($tokenLines[0] -split '=',2)[1].Trim()
     $sha = [Security.Cryptography.SHA256]::Create()
     try { $prefix = ([BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($token)))).Replace('-','').ToLowerInvariant() + ':' } finally { $sha.Dispose() }
-    Write-Once $originalKeyFile (@{pk=@{S=($prefix + $originalId)}} | ConvertTo-Json -Compress)
-    Write-Once $repairKeyFile (@{pk=@{S=($prefix + $repairId)}} | ConvertTo-Json -Compress)
+    if ($Mode -eq 'Deploy') {
+        Write-Once $originalKeyFile (@{pk=@{S=($prefix + $originalId)}} | ConvertTo-Json -Compress)
+        Write-Once $repairKeyFile (@{pk=@{S=($prefix + $repairId)}} | ConvertTo-Json -Compress)
+    } else {
+        $oldKey = Get-Content -Raw -LiteralPath $originalKeyFile | ConvertFrom-Json
+        $newKey = Get-Content -Raw -LiteralPath $repairKeyFile | ConvertFrom-Json
+        if ($oldKey.pk.S -cne ($prefix + $originalId) -or $newKey.pk.S -cne ($prefix + $repairId)) { throw 'Retained immutable ledger key mismatch.' }
+    }
     $originalBefore = Get-Ledger $originalKeyFile $table
     if (-not $originalBefore) { throw 'Original immutable ledger not found. No repair activation.' }
     $oldState = $originalBefore.data.S | ConvertFrom-Json
     if ($oldState.leases.Count -ne 1 -or $oldState.leases[0].state -ne 'CONFIRMED' -or $oldState.leases[0].reason -ne 'explicit_close' -or $oldState.leases[0].client_reported_usage_seconds -ne 130) { throw 'Original evidence differs from retained explicit-close smoke.' }
     if (Get-Ledger $repairKeyFile $table) { throw 'Repair identity already consumed. Stop without resetting.' }
-    Write-Once (Join-Path $stage 'original-ledger-before.json') ($originalBefore | ConvertTo-Json -Depth 100 -Compress)
-    Write-Once (Join-Path $stage 'resource-identities-before.json') (Resource-Identity $resourcesBefore)
-    & aws cloudformation validate-template --template-body "file://$repairTemplate" --region $region --no-cli-pager | Out-Null
-    Check-Exit 'Repair CloudFormation template validation failed.'
-    $parameters = @($stacks[0].Parameters | ForEach-Object { @{ParameterKey=$_.ParameterKey; UsePreviousValue=$true} })
-    $parameterFile = Join-Path $stage 'parameters.json'
-    Write-Once $parameterFile (ConvertTo-Json -InputObject $parameters -Compress)
-    $changeName = 'asra-c1-commentary-repair-' + [guid]::NewGuid().ToString('N')
-    $created = Get-AwsJson @('cloudformation','create-change-set','--stack-name',$stackName,'--change-set-name',$changeName,'--change-set-type','UPDATE','--template-body',("file://" + $repairTemplate),'--parameters',("file://" + $parameterFile),'--capabilities','CAPABILITY_IAM')
-    & aws cloudformation wait change-set-create-complete --stack-name $stackName --change-set-name $created.Id --region $region --no-cli-pager
-    Check-Exit 'Repair change set failed. Do not execute or launch.'
-    $plan = Get-AwsJson @('cloudformation','describe-change-set','--stack-name',$stackName,'--change-set-name',$created.Id)
-    Write-Once (Join-Path $stage 'change-set.json') ($plan | ConvertTo-Json -Depth 100 -Compress)
-    $validation = Get-AwsJson @('cloudformation','describe-events','--change-set-name',$created.Id)
-    Write-Once (Join-Path $stage 'validation-events.json') ($validation | ConvertTo-Json -Depth 100 -Compress)
+    if ($Mode -eq 'Deploy') {
+        Write-Once (Join-Path $stage 'original-ledger-before.json') ($originalBefore | ConvertTo-Json -Depth 100 -Compress)
+        Write-Once (Join-Path $stage 'resource-identities-before.json') (Resource-Identity $resourcesBefore)
+        & aws cloudformation validate-template --template-body "file://$repairTemplate" --region $region --no-cli-pager | Out-Null
+        Check-Exit 'Repair CloudFormation template validation failed.'
+        $parameters = @($stacks[0].Parameters | ForEach-Object { @{ParameterKey=$_.ParameterKey; UsePreviousValue=$true} })
+        $parameterFile = Join-Path $stage 'parameters.json'
+        Write-Once $parameterFile (ConvertTo-Json -InputObject $parameters -Compress)
+        $changeName = 'asra-c1-commentary-repair-' + [guid]::NewGuid().ToString('N')
+        $created = Get-AwsJson @('cloudformation','create-change-set','--stack-name',$stackName,'--change-set-name',$changeName,'--change-set-type','UPDATE','--template-body',("file://" + $repairTemplate),'--parameters',("file://" + $parameterFile),'--capabilities','CAPABILITY_IAM')
+        & aws cloudformation wait change-set-create-complete --stack-name $stackName --change-set-name $created.Id --region $region --no-cli-pager
+        Check-Exit 'Repair change set failed. Do not execute or launch.'
+        $planId = $created.Id
+        $planFile = Join-Path $stage 'change-set.json'
+        $validationFile = Join-Path $stage 'validation-events.json'
+    } else {
+        $retainedLedger = Get-Content -Raw -LiteralPath (Join-Path $stage 'original-ledger-before.json') | ConvertFrom-Json
+        Assert-SameLedger $retainedLedger $originalBefore
+        $retainedResources = Get-Content -Raw -LiteralPath (Join-Path $stage 'resource-identities-before.json')
+        if ($retainedResources -cne (Resource-Identity $resourcesBefore)) { throw 'Original resource identities changed since retained review.' }
+        $retainedPlan = Get-Content -Raw -LiteralPath (Join-Path $stage 'change-set.json') | ConvertFrom-Json
+        if ($retainedPlan.StackId -ne $stacks[0].StackId -or $retainedPlan.ChangeSetName -notlike 'asra-c1-commentary-repair-*') { throw 'Retained change set does not belong to expected DEV repair.' }
+        $planId = $retainedPlan.ChangeSetId
+        $planFile = Join-Path $stage 'resume-change-set.json'
+        $validationFile = Join-Path $stage 'resume-validation-events.json'
+    }
+    $plan = Get-AwsJson @('cloudformation','describe-change-set','--stack-name',$stackName,'--change-set-name',$planId)
+    if ($plan.ChangeSetId -ne $planId -or $plan.StackId -ne $stacks[0].StackId -or $plan.StackName -ne $stackName) { throw 'Live change set identity mismatch.' }
+    Write-Once $planFile ($plan | ConvertTo-Json -Depth 100 -Compress)
+    $validation = Get-AwsJson @('cloudformation','describe-events','--change-set-name',$planId)
+    Write-Once $validationFile ($validation | ConvertTo-Json -Depth 100 -Compress)
     if (@($validation.OperationEvents | Where-Object { $_.EventType -eq 'VALIDATION_ERROR' }).Count -gt 0) { throw 'Repair change set validation findings. No execution.' }
-    $changes = @($plan.Changes | ForEach-Object { $_.ResourceChange })
-    if ($plan.Status -ne 'CREATE_COMPLETE' -or $plan.ExecutionStatus -ne 'AVAILABLE' -or $changes.Count -ne 1 -or
-        $changes[0].LogicalResourceId -ne 'ModelInterpreterFunction' -or $changes[0].ResourceType -ne 'AWS::Lambda::Function' -or
-        $changes[0].Action -ne 'Modify' -or $changes[0].Replacement -ne 'False') { throw 'Expected exactly one non-replacing Lambda modification. No execution.' }
+    $candidateTemplate = Join-Path $stage $(if ($Mode -eq 'Deploy') { 'change-set-template.json' } else { 'resume-change-set-template.json' })
+    Save-ProcessedTemplate $candidateTemplate $planId
+    & node $helper --verify $repairTemplate $candidateTemplate; Check-Exit 'CloudFormation change-set template differs from retained review.'
+    & node $helper --plan $inputTemplate $repairTemplate $planFile; Check-Exit 'Repair change-set contract rejected. No execution.'
     Assert-Head
     Assert-Custody
     Assert-SameLedger $originalBefore (Get-Ledger $originalKeyFile $table)
     if (Get-Ledger $repairKeyFile $table) { throw 'Repair identity consumed before activation. No execution.' }
-    Write-Once (Join-Path $stateDir 'deployment-attempt.json') (@{repair_identity=$repairId; verification_head=$ExpectedSha; stage=$stage; change_set_id=$created.Id; utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress)
-    Write-Host 'REVIEWED_CHANGE_SET=ONE_EXISTING_LAMBDA_MODIFY; REPLACEMENT=FALSE'
-    & aws cloudformation execute-change-set --stack-name $stackName --change-set-name $created.Id --region $region --no-cli-pager | Out-Null
+    Write-Once (Join-Path $stateDir 'deployment-attempt.json') (@{repair_identity=$repairId; verification_head=$ExpectedSha; stage=$stage; change_set_id=$planId; utc=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Compress)
+    Write-Host 'REVIEWED_CHANGE_SET=DIRECT_LAMBDA_CODE_ENV_ONLY; OPTIONAL_API_ARN_REFERENCE_PROPAGATION; REPLACEMENTS=0'
+    & aws cloudformation execute-change-set --stack-name $stackName --change-set-name $planId --region $region --no-cli-pager | Out-Null
     Check-Exit 'Repair DEV execution failed. Preserve evidence; do not rerun or open app.'
     & aws cloudformation wait stack-update-complete --stack-name $stackName --region $region --no-cli-pager
     Check-Exit 'Repair DEV update incomplete. Preserve evidence; do not open app.'

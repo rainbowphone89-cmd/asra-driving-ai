@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Script } from 'node:vm';
 import { createRequire } from 'node:module';
 import { inlineBundle, patchTemplate, addedIds } from '../scripts/c1-inline-template.mjs';
-import { repairTemplate } from '../scripts/c1-repair-template.mjs';
+import { repairTemplate, assertRepairChangeSet } from '../scripts/c1-repair-template.mjs';
 import { REPAIR_VERIFICATION_ID } from '../src/live-session.mjs';
 
 // Matches the user metadata and observed processed DEV resource structure; contains no secrets.
@@ -142,5 +142,52 @@ test('bundled Lambda selects distinct fixed Dynamo key and never touches origina
   const count = touched.length;
   assert.equal((await request('fixture-request-0003')).statusCode, 503);
   assert.equal(touched.length, count); assert.equal(providerCalls, 1);
+});
+
+function repairPlan(withApi = true) {
+  const detail = name => ({ Target: { Attribute: 'Properties', Name: name, RequiresRecreation: 'Never' }, Evaluation: 'Static', ChangeSource: 'DirectModification' });
+  const fn = { LogicalResourceId: 'ModelInterpreterFunction', ResourceType: 'AWS::Lambda::Function', Action: 'Modify', Replacement: 'False', Scope: ['Properties'], Details: [detail('Code'), detail('Environment')] };
+  const api = { LogicalResourceId: 'ModelInterpreterApi', ResourceType: 'AWS::ApiGatewayV2::Api', Action: 'Modify', Replacement: 'False', Scope: ['Properties'], Details: [{ Target: { Attribute: 'Properties', Name: 'Body', RequiresRecreation: 'Never' }, Evaluation: 'Dynamic', ChangeSource: 'ResourceAttribute', CausingEntity: 'ModelInterpreterFunction.Arn' }] };
+  return { Status: 'CREATE_COMPLETE', ExecutionStatus: 'AVAILABLE', Changes: (withApi ? [api, fn] : [fn]).map(ResourceChange => ({ Type: 'Resource', ResourceChange })) };
+}
+test('repair change-set accepts one direct Lambda code/environment change', () => {
+  const before = patchTemplate(deployed(), 'frozen baseline'); const updated = repairTemplate(before);
+  assert.deepEqual(assertRepairChangeSet(before, updated, repairPlan(false)), { lambda: 1, apiReferencePropagation: 0 });
+});
+test('unchanged API definition permits only dynamic Lambda ARN propagation', () => {
+  const before = patchTemplate(deployed(), 'frozen baseline'); const updated = repairTemplate(before); const plan = repairPlan();
+  assert.equal(plan.Changes.length, 2); // Regression: an exactly-one-resource gate would reject this valid dependency report.
+  assert.deepEqual(assertRepairChangeSet(before, updated, plan), { lambda: 1, apiReferencePropagation: 1 });
+  assert.deepEqual(updated.Resources.ModelInterpreterApi, before.Resources.ModelInterpreterApi);
+});
+test('repair change-set refuses direct API edits, other dependencies, replacement, duplicates and stale status', () => {
+  const before = patchTemplate(deployed(), 'frozen baseline'); const updated = repairTemplate(before);
+  for (const mutate of [
+    p => { p.Status = 'FAILED'; }, p => { p.ExecutionStatus = 'EXECUTE_COMPLETE'; },
+    p => { p.Changes.push(structuredClone(p.Changes[1])); }, p => { p.Changes = [p.Changes[0]]; },
+    p => { p.Changes[0].ResourceChange.Action = 'Add'; },
+    p => { p.Changes[0].ResourceChange.LogicalResourceId = 'C1LiveBudget'; },
+    p => { p.Changes[0].ResourceChange.Replacement = 'Conditional'; },
+    p => { p.Changes[1].ResourceChange.Replacement = 'True'; },
+    p => { p.Changes[0].Type = 'Other'; },
+    p => { p.Changes[0].ResourceChange.Scope.push('Tags'); },
+    p => { p.Changes[0].ResourceChange.Details[0].ChangeSource = 'DirectModification'; },
+    p => { p.Changes[0].ResourceChange.Details[0].Evaluation = 'Static'; },
+    p => { p.Changes[0].ResourceChange.Details[0].CausingEntity = 'OtherFunction.Arn'; },
+    p => { delete p.Changes[0].ResourceChange.Details[0].CausingEntity; },
+    p => { p.Changes[0].ResourceChange.Details[0].Target.Name = 'Name'; },
+    p => { p.Changes[0].ResourceChange.Details[0].Target.RequiresRecreation = 'Always'; },
+    p => { p.Changes[1].ResourceChange.Details[0].Target.Name = 'Role'; },
+    p => { p.Changes[1].ResourceChange.Details[0].Evaluation = 'Dynamic'; },
+    p => { p.Changes[1].ResourceChange.Details.push(structuredClone(p.Changes[1].ResourceChange.Details[0])); }
+  ]) { const p = repairPlan(); mutate(p); assert.throws(() => assertRepairChangeSet(before, updated, p)); }
+});
+test('change-set gate binds reviewed template to exact server source and preserved API', () => {
+  const before = patchTemplate(deployed(), 'frozen baseline');
+  for (const mutate of [
+    t => { t.Resources.ModelInterpreterApi.Properties.Body.paths['/v1/live/session'].post.responses = { '201': { description: 'changed' } }; },
+    t => { t.Resources.ModelInterpreterFunction.Properties.Environment.Variables.ASRA_C1_SMOKE_ID = 'changed'; },
+    t => { t.Resources.ModelInterpreterFunction.Properties.Code.ZipFile += '\n// changed'; }
+  ]) { const t = repairTemplate(before); mutate(t); assert.throws(() => assertRepairChangeSet(before, t, repairPlan())); }
 });
 
