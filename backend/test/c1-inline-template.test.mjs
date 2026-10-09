@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Script } from 'node:vm';
+import { createRequire } from 'node:module';
+import { inlineBundle, patchTemplate, addedIds } from '../scripts/c1-inline-template.mjs';
+
+// Matches the user metadata and observed processed DEV resource structure; contains no secrets.
+function deployed() {
+  const integration = { httpMethod: 'POST', type: 'aws_proxy', payloadFormatVersion: '2.0', uri: { 'Fn::Sub': 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ModelInterpreterFunction.Arn}/invocations' } };
+  const permission = path => ({ Type: 'AWS::Lambda::Permission', Properties: { Action: 'lambda:InvokeFunction', FunctionName: { Ref: 'ModelInterpreterFunction' }, Principal: 'apigateway.amazonaws.com', SourceArn: { 'Fn::Sub': ['arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${__ApiId__}/${__Stage__}/' + path, { __ApiId__: { Ref: 'ModelInterpreterApi' }, __Stage__: '*' }] } } });
+  return { AWSTemplateFormatVersion: '2010-09-09', Description: 'Existing DEV', Parameters: { SecretArn: { Type: 'String' } }, Outputs: { ApiBaseUrl: { Value: { 'Fn::Sub': 'https://${ModelInterpreterApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/dev' } } }, Resources: {
+    ModelInterpreterFunction: { Type: 'AWS::Lambda::Function', Properties: { Code: { ZipFile: 'exports.handler = old;' }, FunctionName: 'asra-model-interpreter-dev', Runtime: 'nodejs24.x', Handler: 'index.handler', Role: { 'Fn::GetAtt': ['ModelInterpreterFunctionRole', 'Arn'] }, Timeout: 20, MemorySize: 256, Environment: { Variables: { ASRA_SECRET_ARN: { Ref: 'SecretArn' }, ASRA_LUNA_MODEL: 'gpt-5.6-luna', ASRA_TERRA_MODEL: 'gpt-5.6-terra' } } } },
+    ModelInterpreterFunctionRole: { Type: 'AWS::IAM::Role', Properties: { AssumeRolePolicyDocument: { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: ['sts:AssumeRole'], Principal: { Service: ['lambda.amazonaws.com'] } }] }, Policies: [{ PolicyName: 'existing', PolicyDocument: { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: ['secretsmanager:GetSecretValue'], Resource: { Ref: 'SecretArn' } }] } }] } },
+    ModelInterpreterApi: { Type: 'AWS::ApiGatewayV2::Api', Properties: { Body: { openapi: '3.0.1', info: { title: 'DEV', version: '1.0' }, paths: { '/health': { get: { 'x-amazon-apigateway-integration': structuredClone(integration), responses: {} } }, '/v1/interpret': { post: { 'x-amazon-apigateway-integration': structuredClone(integration), responses: {} } } } } } },
+    ModelInterpreterApidevStage: { Type: 'AWS::ApiGatewayV2::Stage', Properties: { ApiId: { Ref: 'ModelInterpreterApi' }, StageName: 'dev', AutoDeploy: true } },
+    ModelInterpreterFunctionHealthPermission: permission('GET/health'),
+    ModelInterpreterFunctionInterpretPermission: permission('POST/v1/interpret')
+  } };
+}
+
+test('inline bundle is deterministic and index.handler passes health/auth/malformed without network or ledger', async () => {
+  const bundle = inlineBundle();
+  assert.equal(bundle, inlineBundle());
+  assert.ok(Buffer.byteLength(bundle) < 40000);
+  const realRequire = createRequire(import.meta.url);
+  let paidCalls = 0; let ledgerCalls = 0;
+  const context = { exports: {}, Buffer, performance, structuredClone, AbortSignal,
+    process: { env: { ASRA_SECRET_ARN: 'fixture-only', ASRA_C1_BUDGET_TABLE: 'fixture-budget', ASRA_C1_SMOKE_ID: 'fixture-smoke' } },
+    console: { log() {}, error() {} },
+    fetch: async () => { paidCalls++; throw new Error('Provider network forbidden'); },
+    require(specifier) {
+      if (specifier === '@aws-sdk/client-secrets-manager') return { GetSecretValueCommand: class {}, SecretsManagerClient: class { async send() { return { SecretString: JSON.stringify({ OPENAI_API_KEY: 'fixture-key', ASRA_BACKEND_DEV_TOKEN: 'fixture-token' }) }; } } };
+      if (specifier === '@aws-sdk/client-dynamodb') return { DynamoDBClient: class { async send() { ledgerCalls++; throw new Error('Ledger not needed by probes'); } }, GetItemCommand: class {}, PutItemCommand: class {} };
+      return realRequire(specifier);
+    }
+  };
+  new Script(bundle).runInNewContext(context);
+  const request = (path, method = 'POST', authorization, body = '{}') => context.exports.handler({ rawPath: '/dev' + path, requestContext: { stage: 'dev', http: { method } }, headers: { authorization }, body });
+  const health = await request('/health', 'GET');
+  assert.equal(health.statusCode, 200);
+  assert.equal(JSON.parse(health.body).service, 'asra-model-interpreter');
+  for (const path of ['/v1/interpret', '/v1/live/session', '/v1/live/session/finish']) {
+    assert.equal((await request(path)).statusCode, 401);
+  }
+  for (const body of ['{', JSON.stringify({ sdp: 'invalid', request_nonce: '00000000-0000-0000-0000-000000000000' })]) {
+    const response = await request('/v1/live/session', 'POST', 'Bearer fixture-token', body);
+    assert.equal(response.statusCode, 400);
+    assert.equal(JSON.parse(response.body).error, 'invalid_live_request');
+  }
+  assert.equal((await request('/v1/interpret', 'POST', 'Bearer fixture-token', '{"transcript":""}')).statusCode, 400);
+  assert.equal((await request('/unrecognized')).statusCode, 404);
+  assert.equal(paidCalls, 0); assert.equal(ledgerCalls, 0);
+});
+
+test('processed-template patch preserves legacy identities, stage, role, auth boundary and limits C1 IAM', () => {
+  const original = deployed(); const snapshot = structuredClone(original);
+  const updated = patchTemplate(original);
+  assert.deepEqual(original, snapshot);
+  for (const id of Object.keys(original.Resources).filter(id => !['ModelInterpreterFunction', 'ModelInterpreterApi'].includes(id))) assert.deepEqual(updated.Resources[id], original.Resources[id]);
+  for (const path of ['/health', '/v1/interpret']) assert.deepEqual(updated.Resources.ModelInterpreterApi.Properties.Body.paths[path], original.Resources.ModelInterpreterApi.Properties.Body.paths[path]);
+  const fn = updated.Resources.ModelInterpreterFunction.Properties;
+  assert.equal(fn.Handler, 'index.handler'); assert.equal(fn.Runtime, 'nodejs24.x');
+  assert.deepEqual(fn.Role, original.Resources.ModelInterpreterFunction.Properties.Role);
+  assert.deepEqual(fn.Environment.Variables.ASRA_SECRET_ARN, { Ref: 'SecretArn' });
+  assert.equal(fn.Environment.Variables.ASRA_C1_SMOKE_ID, 'ASRA-C1-20261009-ONE-SMOKE');
+  assert.deepEqual(Object.keys(updated.Resources).filter(id => !original.Resources[id]), addedIds);
+  assert.deepEqual(updated.Resources.C1LiveBudgetPolicy.Properties.PolicyDocument.Statement[0].Action, ['dynamodb:GetItem', 'dynamodb:PutItem']);
+  assert.deepEqual(updated.Resources.C1LiveBudgetPolicy.Properties.PolicyDocument.Statement[0].Resource, { 'Fn::GetAtt': ['C1LiveBudget', 'Arn'] });
+  assert.equal(updated.Resources.C1LiveBudget.DeletionPolicy, 'Retain');
+  assert.equal(updated.Resources.C1LiveBudget.UpdateReplacePolicy, 'Retain');
+  assert.ok(Buffer.byteLength(JSON.stringify(updated)) <= 51200);
+  assert.throws(() => patchTemplate(updated), /already present/);
+});
+
+test('reconciliation refuses incompatible stack or oversized template before mutation', () => {
+  for (const mutate of [
+    t => { t.Resources.ModelInterpreterFunction.Properties.Handler = 'src/lambda.handler'; },
+    t => { t.Resources.ModelInterpreterFunction.Properties.Code = { S3Bucket: 'other' }; },
+    t => { t.Resources.ModelInterpreterFunction.Properties.Role = 'other'; },
+    t => { t.Resources.ModelInterpreterApidevStage.Properties.StageName = 'prod'; },
+    t => { t.Resources.ModelInterpreterApi.Properties.Body.paths['/health'].get['x-amazon-apigateway-integration'].uri = 'other'; },
+    t => { t.Description = 'x'.repeat(51200); }
+  ]) { const t = deployed(); mutate(t); assert.throws(() => patchTemplate(t)); }
+});

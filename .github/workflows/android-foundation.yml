@@ -6,12 +6,14 @@ on:
     paths:
       - "app/android/**"
       - "backend/**"
+      - "scripts/ASRA-C1-Bridge.ps1"
       - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
   pull_request:
     paths:
       - "app/android/**"
       - "backend/**"
+      - "scripts/ASRA-C1-Bridge.ps1"
       - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
 
@@ -33,6 +35,12 @@ jobs:
           node-version: "22"
       - name: Test model interpreter contracts
         run: npm --prefix backend test
+      - name: Parse C1 Windows bridge
+        shell: pwsh
+        run: |
+          $tokens = $null; $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/ASRA-C1-Bridge.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
