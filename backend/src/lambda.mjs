@@ -2,16 +2,18 @@ import { timingSafeEqual } from "node:crypto";
 import { interpretVoiceTranscript, safeInterpreterError } from "./model-interpreter.mjs";
 import { loadRuntimeSecret } from "./runtime-secret.mjs";
 import { createHash } from 'node:crypto';
-import { createLiveService } from './live-session.mjs';
+import { createLiveService, liveVerificationConfig } from './live-session.mjs';
 import { DynamoLiveLedger } from './live-ledger.mjs';
 
 let dynamo;
 async function liveService(secret) {
   if (!process.env.ASRA_C1_BUDGET_TABLE || !process.env.ASRA_C1_SMOKE_ID) throw new Error('live_not_configured');
+  const verification = liveVerificationConfig(process.env);
   const sdk = await import('@aws-sdk/client-dynamodb');
   dynamo ||= new sdk.DynamoDBClient({ region: process.env.AWS_REGION, maxAttempts: 3 });
-  const key = createHash('sha256').update(secret.devToken).digest('hex') + ':' + process.env.ASRA_C1_SMOKE_ID;
+  const key = createHash('sha256').update(secret.devToken).digest('hex') + ':' + verification.smokeId;
   return createLiveService({ apiKey: secret.apiKey, devToken: secret.devToken,
+    repairVerification: verification.repairVerification,
     ledger: new DynamoLiveLedger(dynamo, sdk, process.env.ASRA_C1_BUDGET_TABLE, key) });
 }
 
@@ -124,3 +126,4 @@ export async function handler(event) {
     });
   }
 }
+

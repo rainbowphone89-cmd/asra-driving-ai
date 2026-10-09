@@ -7,6 +7,7 @@ on:
       - "app/android/**"
       - "backend/**"
       - "scripts/ASRA-C1-Bridge.ps1"
+      - "scripts/ASRA-C1-Repair-Bridge.ps1"
       - "scripts/Test-C1-SignerDigest.ps1"
       - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
@@ -15,6 +16,7 @@ on:
       - "app/android/**"
       - "backend/**"
       - "scripts/ASRA-C1-Bridge.ps1"
+      - "scripts/ASRA-C1-Repair-Bridge.ps1"
       - "scripts/Test-C1-SignerDigest.ps1"
       - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
@@ -40,9 +42,11 @@ jobs:
       - name: Parse C1 Windows bridge
         shell: pwsh
         run: |
-          $tokens = $null; $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/ASRA-C1-Bridge.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }
+          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1')) {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }
+          }
           & ./scripts/Test-C1-SignerDigest.ps1
       - uses: android-actions/setup-android@v3
         with:
@@ -71,3 +75,4 @@ jobs:
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+

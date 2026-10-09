@@ -1,8 +1,92 @@
 # C1 spoken unavailable-result contract repair — 2026-10-09 KST
 
-Verdict: SOURCE + DETERMINISTIC CONTRACT TESTS PASS. Repaired APK assembly,
-DEV deployment and repaired physical audio acceptance NOT RUN. C1 overall PASS
-NOT ATTESTED. Production activation NO; V1 complete NO; C2 NOT STARTED.
+Verdict: contract repair gates accepted; exact e55 signed repair APK BUILD PASS.
+Separate immutable server verification policy and strict DEV-only bridge implemented.
+DEV deployment, repair APK install and repaired physical audio acceptance NOT RUN.
+C1 overall PASS NOT ATTESTED. Production activation NO; V1 complete NO;
+C2 NOT STARTED.
+
+## Current executable preparation and frozen custody
+
+APK source e55fa658e02749502b31c967d4bf6a12a97589ac; tree
+98705a49b1d7cbfad069ac8c92d1d91f78020160. CI run 37882422850 passed model
+contracts, Windows bridge parse, Android unit tests and debug assembly. The
+workflow overall failure is separately classified as APK artifact upload storage
+quota only (CreateArtifact storage quota exceeded). The user accepted the test
+and build gates. Do not rerun that CI run to address artifact quota.
+
+Windows exact-source detached worktree C:\\ASRA-C1-commentary-repair-e55fa658
+built the new signed APK without changing tracked source or replacing the original:
+C:\\Users\\PC2306\\AppData\\Local\\ASRA\\C1-Repair\\asra-c1-commentary-repair-20261009-v1\\ASRA-c1-commentary-repair-e55fa658.apk
+120201890 bytes; SHA256
+081a33a5990bbfef51c4ab1c801b8f73b2d2b96fec4f93adeb36de814ce5d3e4.
+Signature verification v2/v3 PASS, one signer. Exact signer digest/package/version
+readback and device installation remain subsequent gates; no physical audio PASS
+is inferred. Original APK and custody hashes preserved PASS. Local build-custody
+remains a build record; subsequent immutable records do not overwrite it.
+
+The server policy preparation changes no Android/build input relative to e55.
+`ASRA_C1_SMOKE_ID` remains ASRA-C1-20261009-ONE-SMOKE. Only server environment
+`ASRA_C1_REPAIR_VERIFICATION_ID=asra-c1-commentary-repair-20261009-v1` selects the
+distinct token-hash-prefix + repair-identity Dynamo key. An invalid configured
+identity fails closed, without falling back to the original key. Clients cannot
+select a smoke key. No original table/item deletion, reset or initialization exists.
+
+Repair-only admission: CAS reserves 120 seconds before the sole provider call;
+any existing repair state rejects another create. Provider rejection, unknown
+outcome, expiry, explicit close, new request nonce and new Lambda/app process
+cannot rearm it. Reconnect admission zero, automated provider retry zero. The
+returned client lease is at most 75 seconds, shortened by broker elapsed time;
+the unchanged Android tick closes 15 seconds before that deadline and permits
+15 seconds of close grace. Target connected duration <=60 seconds; local deadline
+<=90 seconds including close grace; server reservation/expiry <=120 seconds.
+These do not prove an orphan-safe provider invoice cap. The existing retry UI
+can appear on network failure, but must not be tapped; server rejects any retry.
+The original default 600/1200-second/two-reconnect policy remains unchanged.
+
+`scripts/ASRA-C1-Repair-Bridge.ps1 -Mode Deploy` is a distinct update path:
+force-stop the one attached device; assert frozen APK/original custody; capture
+the existing confirmed 130-second original row; assert repair row absent; generate
+an inline <=51200-byte processed-template patch; inspect validation events and
+an exactly-one-Modify/no-Replacement existing-Lambda change set; execute it;
+compare full processed template and all resource physical identities; check
+health/auth/invalid SDP; compare original row byte fields and require repair row
+still absent. Only Lambda code plus one fixed environment variable may change.
+The original API, IAM, table, stage, token, smoke setting and resource identities
+are preserved. No valid Live-create request, install or activity launch is sent.
+Evidence files and deployment-attempt/deployment records use CreateNew and read-only
+attributes. On failure, preserve files and stop; do not rerun/rearm blindly.
+
+CloudFormation validation used by this path: deterministic JSON/resource-diff tests,
+AWS validate-template, change-set validation via describe-events, exact change-set
+scope and deployed-template readback. cfn-lint/cfn-guard are not installed in this
+executor; their checks are NOT claimed. No unrelated security/resource changes
+or dependency installation are added to this minimal repair.
+
+Local deterministic suite: 515/515 PASS; focused live/client/inline/repair tests
+36/36 PASS; no external provider calls. Bundled Lambda tests intercept Dynamo
+commands and prove only the fixed repair key is touched, the original item stays
+identical, and invalid configuration touches neither key. Tests cover CAS concurrency,
+server restart, all terminal/failure/expiry states, no reconnect, exact bounds,
+unknown client fields, original-policy preservation and strict template/no-rearm.
+This is server/source evidence, not physical spoken-result acceptance.
+
+The new preparation commit requires Windows bridge parse validation (CI/local
+Parser). A push-triggered CI run validates changed verification source; it is not
+a rerun of 37882422850 for the storage quota issue. No new CI APK is needed for
+this verification: the Windows e55 APK above remains the only install candidate.
+
+Next gates, issued one PowerShell block at a time: DEV Deploy output -> exact
+signer/package/version and same-signer installation -> fresh absence/runtime
+readback + CreateNew launch-once marker -> ONE parked short session -> collect.
+Never invoke original Prepare/ResumePrepare/Start. Never relaunch/reconnect after
+the one attempt, rotate identities or clear custody/ledger. Do not start C2.
+
+## Historical e55 contract-repair evidence and frozen protocol
+
+The following records the initial contract repair and unactivated verification
+design at e55. The current executable preparation above supersedes only its
+"preparation not implemented" status, preserving all original evidence and limits.
 
 ## Starting authority and causal limit
 

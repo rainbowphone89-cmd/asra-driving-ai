@@ -12,6 +12,15 @@ export function validOffer(sdp) {
     /^v=0\r?\n/.test(sdp) && /(?:^|\n)m=audio /.test(sdp) &&
     /(?:^|\n)m=application /.test(sdp) && !sdp.includes('\u0000');
 }
+export const REPAIR_VERIFICATION_ID = 'asra-c1-commentary-repair-20261009-v1';
+export function liveVerificationConfig(env) {
+  const repair = env.ASRA_C1_REPAIR_VERIFICATION_ID;
+  if (repair === undefined) return { smokeId: env.ASRA_C1_SMOKE_ID, repairVerification: false };
+  if (repair !== REPAIR_VERIFICATION_ID || env.ASRA_C1_SMOKE_ID !== 'ASRA-C1-20261009-ONE-SMOKE') {
+    throw new Error('invalid_repair_verification_config');
+  }
+  return { smokeId: REPAIR_VERIFICATION_ID, repairVerification: true };
+}
 // No audio, SDP, captions, provider body or secrets are retained in this ledger.
 export class MemoryLiveLedger {
   value = null;
@@ -21,7 +30,8 @@ export class MemoryLiveLedger {
     this.value = structuredClone(value); return true;
   }
 }
-export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch, now = Date.now, uuid = randomUUID }) {
+export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch, now = Date.now, uuid = randomUUID, repairVerification = false }) {
+  if (typeof repairVerification !== 'boolean') throw new Error('invalid_verification_policy');
   async function mutate(fn) {
     for (let i = 0; i < 8; i++) {
       const old = await ledger.read() || { version: 0, reserved_seconds: 0, reconnects: 0, leases: [] };
@@ -41,6 +51,10 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
     const leaseId = uuid();
     const startedAt = now();
     const admission = await mutate(state => {
+      // This fixed verification can admit one create only, even after failure or expiry.
+      // Check before editing an expired lease so rejected attempts never rewrite evidence.
+      if (repairVerification && (state.version > 0 || state.leases.length || state.reserved_seconds || state.reconnects)) return fail(409, 'smoke_already_started');
+      if (repairVerification && body.reconnect === true) return fail(409, 'reconnect_not_admitted');
       if (state.leases.some(l => l.nonce === body.request_nonce)) return fail(409, 'request_replayed');
       const last = state.leases.at(-1);
       if (last && last.state === 'ACTIVE' && now() < last.expires_at_ms) return fail(409, 'session_active');
@@ -51,12 +65,12 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
         if (state.reconnects >= 2) return fail(429, 'reconnect_budget_exhausted');
         state.reconnects++;
       } else if (last) return fail(409, 'smoke_already_started');
-      const seconds = Math.min(600, 1200 - state.reserved_seconds);
+      const seconds = repairVerification ? 120 : Math.min(600, 1200 - state.reserved_seconds);
       if (seconds < 30) return fail(429, 'voice_budget_exhausted');
       state.reserved_seconds += seconds;
       state.leases.push({ nonce: body.request_nonce, lease_id: leaseId, state: 'ACTIVE', created_at_ms: startedAt,
         expires_at_ms: startedAt + seconds * 1000, reserved_seconds: seconds, session_id: null });
-      return { seconds, remaining: 1200 - state.reserved_seconds };
+      return { seconds, remaining: (repairVerification ? 120 : 1200) - state.reserved_seconds };
     });
     if (admission.status) return admission;
     try {
@@ -83,8 +97,8 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
       if (saved.status) throw new Error('ledger_unavailable');
       return { status: 201, body: { session_id: id, sdp: answer, lease_id: leaseId,
         expires_at_ms: startedAt + admission.seconds * 1000,
-        max_duration_ms: Math.max(0, admission.seconds * 1000 - (now() - startedAt)),
-        remaining_budget_seconds: admission.remaining, reconnects_max: 2 } };
+        max_duration_ms: Math.max(0, (repairVerification ? 75000 : admission.seconds * 1000) - (now() - startedAt)),
+        remaining_budget_seconds: admission.remaining, reconnects_max: repairVerification ? 0 : 2 } };
     } catch {
       // Unknown provider outcome retains the entire reservation. Never report zero cost or retry automatically.
       await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.state = 'INCOMPLETE'; l.reason = 'network_failure'; return {}; }).catch(() => {});

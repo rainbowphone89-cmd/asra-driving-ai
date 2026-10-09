@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { Script } from 'node:vm';
 import { createRequire } from 'node:module';
 import { inlineBundle, patchTemplate, addedIds } from '../scripts/c1-inline-template.mjs';
+import { repairTemplate } from '../scripts/c1-repair-template.mjs';
+import { REPAIR_VERIFICATION_ID } from '../src/live-session.mjs';
 
 // Matches the user metadata and observed processed DEV resource structure; contains no secrets.
 function deployed() {
@@ -82,3 +84,63 @@ test('reconciliation refuses incompatible stack or oversized template before mut
     t => { t.Description = 'x'.repeat(51200); }
   ]) { const t = deployed(); mutate(t); assert.throws(() => patchTemplate(t)); }
 });
+
+test('repair changes existing Lambda code and fixed environment only; refuses rearming', () => {
+  const original = patchTemplate(deployed(), 'original frozen code');
+  const before = structuredClone(original); const updated = repairTemplate(original);
+  assert.deepEqual(original, before);
+  const env = updated.Resources.ModelInterpreterFunction.Properties.Environment.Variables;
+  assert.equal(env.ASRA_C1_SMOKE_ID, 'ASRA-C1-20261009-ONE-SMOKE');
+  assert.equal(env.ASRA_C1_REPAIR_VERIFICATION_ID, REPAIR_VERIFICATION_ID);
+  updated.Resources.ModelInterpreterFunction.Properties.Code = before.Resources.ModelInterpreterFunction.Properties.Code;
+  delete env.ASRA_C1_REPAIR_VERIFICATION_ID;
+  assert.deepEqual(updated, before);
+  assert.throws(() => repairTemplate(repairTemplate(original)), /already configured/);
+  for (const mutate of [
+    t => { t.Resources.ModelInterpreterFunction.Properties.Environment.Variables.ASRA_C1_SMOKE_ID = 'new'; },
+    t => { t.Resources.C1LiveBudget.DeletionPolicy = 'Delete'; },
+    t => { delete t.Resources.ModelInterpreterApi.Properties.Body.paths['/v1/live/session']; },
+    t => { t.Description = 'x'.repeat(51200); }
+  ]) { const t = structuredClone(original); mutate(t); assert.throws(() => repairTemplate(t)); }
+});
+
+test('bundled Lambda selects distinct fixed Dynamo key and never touches original item', async () => {
+  const realRequire = createRequire(import.meta.url);
+  const prefix = realRequire('node:crypto').createHash('sha256').update('fixture-token').digest('hex') + ':';
+  const oldKey = prefix + 'ASRA-C1-20261009-ONE-SMOKE';
+  const newKey = prefix + REPAIR_VERIFICATION_ID;
+  const oldItem = { data: { S: JSON.stringify({ version: 3, leases: [{ state: 'CONFIRMED' }], reserved_seconds: 600 }) } };
+  const items = new Map([[oldKey, structuredClone(oldItem)]]), touched = [];
+  let providerCalls = 0;
+  class GetItemCommand { constructor(input) { this.input = input; } }
+  class PutItemCommand { constructor(input) { this.input = input; } }
+  const offer = 'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n';
+  const context = { exports: {}, Buffer, performance, structuredClone, AbortSignal,
+    process: { env: { ASRA_SECRET_ARN: 'fixture-secret', ASRA_C1_BUDGET_TABLE: 'fixture-table', ASRA_C1_SMOKE_ID: 'ASRA-C1-20261009-ONE-SMOKE', ASRA_C1_REPAIR_VERIFICATION_ID: REPAIR_VERIFICATION_ID } },
+    console: { log() {}, error() {} },
+    fetch: async () => { providerCalls++; return new Response(JSON.stringify({ session: { id: 'fixture-live' }, transport: { type: 'webrtc', sdp: offer } }), { status: 201 }); },
+    require(specifier) {
+      if (specifier === '@aws-sdk/client-secrets-manager') return { GetSecretValueCommand: class {}, SecretsManagerClient: class { async send() { return { SecretString: JSON.stringify({ OPENAI_API_KEY: 'fixture-key', ASRA_BACKEND_DEV_TOKEN: 'fixture-token' }) }; } } };
+      if (specifier === '@aws-sdk/client-dynamodb') return { GetItemCommand, PutItemCommand, DynamoDBClient: class { async send(command) {
+        const input = command.input; const key = input.Key?.pk.S || input.Item?.pk.S; touched.push(key);
+        if (command instanceof GetItemCommand) { assert.equal(input.ConsistentRead, true); return { Item: structuredClone(items.get(key)) }; }
+        if (input.ConditionExpression === 'attribute_not_exists(pk)') assert.equal(items.has(key), false);
+        else assert.equal(items.get(key).version.N, input.ExpressionAttributeValues[':old'].N);
+        items.set(key, structuredClone(input.Item)); return {};
+      } } };
+      return realRequire(specifier);
+    }
+  };
+  new Script(inlineBundle()).runInNewContext(context);
+  const request = nonce => context.exports.handler({ rawPath: '/v1/live/session', requestContext: { http: { method: 'POST' } }, headers: { authorization: 'Bearer fixture-token' }, body: JSON.stringify({ sdp: offer, request_nonce: nonce }) });
+  assert.equal((await request('fixture-request-0001')).statusCode, 201);
+  const snapshot = structuredClone(items.get(newKey));
+  assert.equal((await request('fixture-request-0002')).statusCode, 409);
+  assert.equal(providerCalls, 1); assert.ok(touched.every(key => key === newKey));
+  assert.deepEqual(items.get(oldKey), oldItem); assert.deepEqual(items.get(newKey), snapshot);
+  context.process.env.ASRA_C1_REPAIR_VERIFICATION_ID = 'invalid';
+  const count = touched.length;
+  assert.equal((await request('fixture-request-0003')).statusCode, 503);
+  assert.equal(touched.length, count); assert.equal(providerCalls, 1);
+});
+
