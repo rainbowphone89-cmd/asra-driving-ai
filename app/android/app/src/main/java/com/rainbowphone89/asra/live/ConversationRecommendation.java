@@ -22,22 +22,33 @@ public final class ConversationRecommendation {
     }
     private static String clean(String s,int max){return s==null?"":s.replaceAll("[\\p{Cntrl}]"," ").substring(0,Math.min(s.length(),max));}
     private static final Pattern TIME=Pattern.compile("([0-9]+(?:\\.[0-9]+)?|한|두|세|네|반)\\s*(시간|분)(?:\\s*(반))?");
+    private static final Pattern TARGET=Pattern.compile("^\\s*(?:정도|쯤|가량)");
+    private static final Pattern MAXIMUM=Pattern.compile("^\\s*(?:(?:정도|쯤|가량)\\s*)?(?:이내|안에|안쪽|넘지)");
+    private static final Pattern MAXIMUM_PREFIX=Pattern.compile("최대\\s*$");
     private static final Pattern DISTANCE=Pattern.compile("([0-9]+(?:\\.[0-9]+)?)\\s*(?:km|킬로미터)",Pattern.CASE_INSENSITIVE);
     private static double number(String s){switch(s){case "한":return 1;case "두":return 2;case "세":return 3;case "네":return 4;case "반":return .5;default:return Double.parseDouble(s);}}
     public static Evidence select(List<Evidence> rows,List<String> rejected,List<String> constraints,ConversationTask.Candidate keep,long now){
-        double maxSeconds=Double.POSITIVE_INFINITY,maxMeters=Double.POSITIVE_INFINITY;
+        double maxSeconds=Double.POSITIVE_INFINITY,maxMeters=Double.POSITIVE_INFINITY,targetSeconds=Double.NaN;
         for(String text:constraints){
-            Matcher time=TIME.matcher(text);double seconds=0;boolean found=false;
-            while(time.find()){found=true;seconds+=number(time.group(1))*("시간".equals(time.group(2))?3600:60);if(time.group(3)!=null&&"시간".equals(time.group(2)))seconds+=1800;}
-            if(found&&seconds>0)maxSeconds=Math.min(maxSeconds,seconds/(text.contains("왕복")?2:1));
+            Matcher time=TIME.matcher(text);double seconds=0;boolean found=false;int start=0,end=0;
+            while(time.find()){if(!found)start=time.start();found=true;end=time.end();seconds+=number(time.group(1))*("시간".equals(time.group(2))?3600:60);if(time.group(3)!=null&&"시간".equals(time.group(2)))seconds+=1800;}
+            if(found&&seconds>0){
+                double oneWay=seconds/(text.contains("왕복")?2:1);
+                // Explicit maximum wins; approximate duration is a ranking target, never an invented cap/minimum.
+                String suffix=text.substring(end);
+                if(TARGET.matcher(suffix).find()&&!MAXIMUM.matcher(suffix).find()&&!MAXIMUM_PREFIX.matcher(text.substring(0,start)).find())targetSeconds=oneWay;
+                else maxSeconds=Math.min(maxSeconds,oneWay);
+            }
             Matcher distance=DISTANCE.matcher(text);while(distance.find())maxMeters=Math.min(maxMeters,number(distance.group(1))*1000/(text.contains("왕복")?2:1));
         }
         Evidence best=null;
         for(Evidence row:rows){
             if(!row.fresh(now)||rejected.contains(row.candidate.id)||row.seconds>maxSeconds||row.meters>maxMeters||
                 (keep!=null&&!ConversationTask.same(keep,row.candidate)))continue;
-            // Stable provider order breaks equal ETA ties; never model coordinates.
-            if(best==null||row.seconds<best.seconds)best=row;
+            // Stable provider order breaks equal real-ETA scores; never model coordinates.
+            double score=Double.isNaN(targetSeconds)?row.seconds:Math.abs(row.seconds-targetSeconds);
+            double previous=best==null?Double.POSITIVE_INFINITY:Double.isNaN(targetSeconds)?best.seconds:Math.abs(best.seconds-targetSeconds);
+            if(best==null||score<previous)best=row;
         }
         return best;
     }

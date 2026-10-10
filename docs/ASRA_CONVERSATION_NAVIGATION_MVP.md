@@ -1,3 +1,15 @@
+## Governing natural conversation repair — 2026-10-10 KST
+
+The deterministic physical session on b91a97dcb1609b346ed8b27eea4326cf9ca42497 / tree 685d11254371de3781dab47762f3909c939490b8 is CONSUMED: 155 seconds, CONFIRMED explicit_close, reconnect 0, exactly one bundle-final admission. First real Kakao recommendation: 13 places, ETA +0.559s, candidate/commentary +0.572s. Cached alternative: candidate/commentary +0.020s. Weather independence PASS. Explanation: PROVIDER/fallback at +1.255s but no commentary; natural approval repeated recommendation and no NAV_HANDOFF/Action Layer/Kakao guidance. Partial success; overall MVP READY NO. Preserve all 219s/33s/100s/155s evidence and all six consumed identities/ledger/markers.
+
+Only three product repairs: synchronous verified-field exact-candidate explanation with zero Brain calls; local explicit reference+navigation command parsing with negation/correction winning and all existing settled/fresh/exact/one-shot guards; TARGET duration ranked by closest real ETA versus explicit MAXIMUM cap, round-trip halved, stable provider ties and unchanged distance/rejection/freshness guards. Provider discovery, batched ETA, recommendation/cache reads and existing Action Layer/KNSDK/audio handoff are preserved. No GPS failure, missing delegation or exact historical transcript failure is inferred.
+
+Next gate: scripts/ASRA-Conversation-MVP-Natural-Flow-Prepare.ps1, Prepare only, exact repaired head. Version 0.6.5-conversation-mvp-natural-flow / code56. Backend 573/573 and actual Java core checks PASS locally; exact-source CI must pass focused43/full1555/assemble and PowerShell parser before Windows signer/install/readback. Separate verification support is inactive: no new AWS identity/ledger record or session is created in this repair. After Windows PASS and exact DEV source readback only, a new distinct one-shot identity may be activated. No Start/Collect release now, no prior identity reuse/reset, no paid API calls. See [ASRA_CONVERSATION_NATURAL_FLOW_REPAIR.md](ASRA_CONVERSATION_NATURAL_FLOW_REPAIR.md).
+
+Same Work chat · GPT-6.1 Sol · Reasoning Medium. Production activation NO; V1 complete NO; physical READY NO. Earlier sections below remain historical evidence.
+
+---
+
 ## Governing deterministic real-provider recommendation repair — 2026-10-10 KST
 
 The 100-second weather-optional physical FAIL is preserved with the 219s/33s FAILs and every consumed identity/ledger/marker. Evidence correction: three bundle-final admissions prove those final requests passed common context/provider/ETA/token gates; optional weather pre-admission CONTEXT is separate. Do not diagnose the whole failure as Android serialization/common CONTEXT rejection or GPS/delegation failure.
@@ -80,3 +92,4 @@ Prepare on a64265087751ad40d677c73cb8c3845d4ff507b3 executed 1518 Android unit t
 The test-only repair constructs this fixture's MainActivity with a mocked ModelInterpreterClient whose isConfigured() is explicitly false. It retains the existing local-parser, search, exact-candidate, confirmation, TTS, pause and duplicate-launch assertions and the original timeouts; no tests are skipped. This fixture makes no remote model call regardless of developer configuration. Runtime/client/server/bridge source is unchanged; accepted DEV deployment requires no update. The earlier CI PASS remains historical evidence, not verification of this follow-up.
 
 Prepare stopped before signed APK build/install, app launch or GPT-Live release. Full exact-head Windows units, signed build and same-signer install/readback remain pending on the repair commit. No C1/MVP identity is reset or reused. MVP READY NO; Production activation NO; V1 complete NO. Continue with Prepare only; Start remains blocked until Prepare passes.
+

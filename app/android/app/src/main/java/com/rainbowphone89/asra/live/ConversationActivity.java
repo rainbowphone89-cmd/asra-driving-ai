@@ -31,10 +31,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.Future;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.*;
 
 public class ConversationActivity extends Activity implements NativeLiveMedia.Listener {
@@ -42,7 +38,6 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     private static final ExecutorService HTTP=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"asra-live-broker");t.setDaemon(true);return t;});
     private static final ExecutorService BRAIN=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"asra-mvp-brain");t.setDaemon(true);return t;});
     private static final ExecutorService READS=Executors.newFixedThreadPool(6,r->{Thread t=new Thread(r,"asra-mvp-read");t.setDaemon(true);return t;});
-    private static final ExecutorService ENRICHMENT=new ThreadPoolExecutor(2,2,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(2),r->{Thread t=new Thread(r,"asra-mvp-enrichment");t.setDaemon(true);return t;},new ThreadPoolExecutor.AbortPolicy());
     private final Handler main=new Handler(Looper.getMainLooper());
     private ConversationSession session; private TextView status, input, output; private Button end, retry;
     private Orb orb; private boolean resumed=false, attempted=false; private AudioManager audio; private AudioFocusRequest focus;
@@ -173,7 +168,6 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         }
     }
     protected JSONObject post(String route,JSONObject body)throws Exception{return brokerPost(route,body,15000,28000);}
-    protected JSONObject enrichDrive(JSONObject body)throws Exception{return brokerPost("/v1/brain/delegate",body,1200,1200);}
     private JSONObject brokerPost(String route,JSONObject body,int connectMs,int readMs)throws Exception{
         URI uri=URI.create(BuildConfig.MODEL_INTERPRETER_URL.replaceAll("/+$","")+route);
         if(!"https".equals(uri.getScheme()))throw new IllegalStateException("https_required");
@@ -203,13 +197,6 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     protected static final class BrokerFailure extends Exception{
         final int status;final String weatherStage,finalStage;
         BrokerFailure(int status,String weather,String enrichment){this.status=status;weatherStage=weather;finalStage=enrichment;}
-    }
-    private static String enrichmentFailure(Exception failure){
-        if(failure instanceof ExecutionException&&failure.getCause() instanceof Exception)return enrichmentFailure((Exception)failure.getCause());
-        if(failure instanceof BrokerFailure&&((BrokerFailure)failure).finalStage!=null)return ((BrokerFailure)failure).finalStage;
-        if(failure instanceof org.json.JSONException)return "SCHEMA";
-        if(failure instanceof IllegalArgumentException)return "VALIDATION";
-        return "PROVIDER";
     }
     private void createSession(long g,String offer,boolean reconnect,String previousNonce){
         driveBundle=null;
@@ -252,11 +239,12 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             main.postDelayed(()->{if(navigationTurn==turn)navigationTurn=null;},15000);
             return;
         }
+        if(turn.previous!=null&&isExplanationRequest(turn.request)){explainDrive(g,id,turn);return;}
         if(turn.request.matches("(?s).*드라이브.*"))driveContext=true;
         ConversationSession.Lease lease=session.currentLease(g);
         JSONArray previous=new JSONArray();for(JSONObject m:history)previous.put(m);
         try {
-            if(turn.request.matches("(?s).*(?:시간|분\\s*정도|사람.*싫|조용|북적).*")){constraints.addLast(turn.request.substring(0,Math.min(300,turn.request.length())));while(constraints.size()>8)constraints.removeFirst();}
+            if(turn.request.matches("(?s).*(?:시간|(?:[0-9]+|한|두|세|네|반)\\s*분|사람.*싫|조용|북적).*")){constraints.addLast(turn.request.substring(0,Math.min(300,turn.request.length())));while(constraints.size()>8)constraints.removeFirst();}
             JSONObject body=new JSONObject().put("lease_id",lease.id).put("request_nonce",lease.nonce).put("delegation_id",id)
                 .put("request",turn.request).put("revision",turn.revision).put("history",previous).put("rejected",new JSONArray(task.rejected()))
                 .put("constraints",new JSONArray(constraints))
@@ -271,6 +259,23 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     private void remember(ConversationTask.Turn turn,String content){
         try{history.addLast(new JSONObject().put("role","user").put("content",turn.request));history.addLast(new JSONObject().put("role","assistant").put("content",content));while(history.size()>12)history.removeFirst();}catch(Exception ignored){}
     }
+    private static boolean isExplanationRequest(String request){return request.matches("(?s).*(?:뭐가.*좋|왜|어떤|설명|좋은.*이유).*");}
+    private void explainDrive(long g,String id,ConversationTask.Turn turn){
+        // Run synchronously on the settled delegation's main-thread path. No Future, reads or Brain.
+        if(!fresh(g,turn))return;
+        ConversationTask.Candidate current=task.candidate();
+        ConversationRecommendation.Evidence exact=null;
+        if(current!=null&&ConversationTask.same(turn.previous,current)){
+            try{exact=ConversationRecommendation.select(providerEvidence(driveBundle),task.rejected(),Collections.emptyList(),current,System.currentTimeMillis());}
+            catch(Exception ignored){/* No unverifiable field may become an explanation. */}
+        }
+        String content=exact==null?"현재 목적지의 실제 정보를 다시 확인해야 해. 확인하지 않은 장점은 말하지 않을게.":exact.explanation();
+        if(!fresh(g,turn))return;
+        stage(turn,"FINAL_ENRICHMENT=FALLBACK");
+        stage(turn,"FINAL_RESULT="+(exact==null?"NONE":"CANDIDATE"));
+        remember(turn,content);session.commentary(g,id,content);stage(turn,"COMMENTARY_SENT");
+        // Do not propose, clear or replace the already-bound candidate or its revision.
+    }
     private void runDriveBundle(long g,String id,ConversationTask.Turn turn,JSONObject initial){
         try {
             if(!task.current(turn))return;
@@ -283,34 +288,15 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
                 if(!usableDriveBundle(bundle,System.currentTimeMillis()))throw new IllegalArgumentException("invalid_provider_context");
             }else stage(turn,"CONTEXT_READY");
             if(!task.current(turn))return;
-            boolean explain=turn.previous!=null&&turn.request.matches("(?s).*(?:뭐가.*좋|왜|어떤|설명|좋은.*이유).*" );
             List<ConversationRecommendation.Evidence> rows=providerEvidence(bundle);
             List<String> hard=new ArrayList<>();JSONArray limits=initial.getJSONArray("constraints");
             for(int i=0;i<limits.length();i++)hard.add(limits.getString(i));
-            ConversationRecommendation.Evidence selected=ConversationRecommendation.select(rows,task.rejected(),hard,explain?turn.previous:null,System.currentTimeMillis());
+            ConversationRecommendation.Evidence selected=ConversationRecommendation.select(rows,task.rejected(),hard,null,System.currentTimeMillis());
             if(selected==null){
                 main.post(()->{if(fresh(g,turn)){stage(turn,"FINAL_RESULT=NONE");session.commentary(g,id,"확인한 실제 장소 중 현재 시간·거리 조건에 맞는 곳을 찾지 못했어. 조건을 조금 바꿔볼까?");stage(turn,"COMMENTARY_SENT");}});return;
             }
-            String content=explain?selected.explanation():selected.recommendation(verifiedWeather(bundle,System.currentTimeMillis()));
-            if(explain){
-                Future<JSONObject> pending=null;
-                try{
-                    JSONObject row=null;JSONArray source=bundle.getJSONArray("candidates");
-                    for(int i=0;i<source.length();i++)if(selected.candidate.id.equals(source.getJSONObject(i).optString("id")))row=source.getJSONObject(i);
-                    JSONObject request=new JSONObject(initial.toString()).put("mode","context_bundle").put("location",bundle.getJSONObject("location"))
-                        .put("candidates",new JSONArray().put(row)).put("current_candidate_id",selected.candidate.id).put("enrichment_only",true);
-                    if(bundle.has("information_token"))request.put("information_token",bundle.getString("information_token"));
-                    if(!task.current(turn))return;
-                    pending=ENRICHMENT.submit(()->enrichDrive(request));
-                    JSONObject answer=pending.get(1200,TimeUnit.MILLISECONDS);
-                    if(!id.equals(answer.getString("delegation_id"))||answer.getJSONArray("tools").length()!=0||
-                        answer.isNull("candidate_id")||!selected.candidate.id.equals(answer.getString("candidate_id")))throw new IllegalArgumentException("invalid_enrichment_candidate");
-                    String improved=answer.getString("content");
-                    if(improved.trim().isEmpty()||improved.length()>1000)throw new IllegalArgumentException("invalid_enrichment_content");
-                    content=improved;stage(turn,"FINAL_ENRICHMENT=PASS");
-                }catch(Exception failure){stage(turn,"FINAL_FAIL="+enrichmentFailure(failure));stage(turn,"FINAL_ENRICHMENT=FALLBACK");}
-                finally{if(pending!=null&&!pending.isDone())pending.cancel(true);}
-            }else stage(turn,"FINAL_ENRICHMENT=FALLBACK"); // No paid Sol call is needed for first/rejected-place selection.
+            String content=selected.recommendation(verifiedWeather(bundle,System.currentTimeMillis()));
+            stage(turn,"FINAL_ENRICHMENT=FALLBACK"); // First/rejection recommendations remain local.
             final String spoken=content;
             main.post(()->{
                 if(!fresh(g,turn)||!selected.fresh(System.currentTimeMillis()))return;

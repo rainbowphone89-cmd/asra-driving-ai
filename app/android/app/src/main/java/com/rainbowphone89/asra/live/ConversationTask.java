@@ -5,7 +5,6 @@ import java.util.regex.Pattern;
 
 /** Session-only task and exact provider authority. No model coordinates or navigation API. */
 public final class ConversationTask {
-    private static final Pattern APPROVAL=Pattern.compile("^(?:(?:좋아|응|그래|네)[\\s,.!]*|좋아\\s*)?(?:거기(?:로)?|그쪽(?:으로)?)[\\s]*(?:가자|안내해|안내해\\s*줘|길\\s*안내해\\s*줘)[\\s.!~]*$");
     private static final Pattern REJECTION=Pattern.compile(".*(?:많이\\s*가봤|다른\\s*(?:데|곳)|거긴?\\s*싫|거기는\\s*싫).*",Pattern.DOTALL);
     public static final class Candidate {
         public final String id,name; public final double longitude,latitude; public final long obtainedAt;
@@ -34,16 +33,16 @@ public final class ConversationTask {
     public synchronized boolean current(Turn turn){return turn!=null&&turn.revision==revision&&!consumed;}
     public synchronized boolean propose(Turn turn,Candidate exact,long now){
         if(!current(turn)||exact==null||rejected.contains(exact.id)||now-exact.obtainedAt<0||now-exact.obtainedAt>120000)return false;
-        if(APPROVAL.matcher(turn.request).matches()&&(turn.previous==null||!same(turn.previous,exact)))return false;
+        if(isApprovalRequest(turn.request)&&(turn.previous==null||!same(turn.previous,exact)))return false;
         candidate=exact;candidateRevision++;return true;
     }
     public synchronized Candidate candidate(){return candidate;}
     public synchronized List<String> rejected(){return new ArrayList<>(rejected);}
     public synchronized boolean rejected(String id){return rejected.contains(id);}
     public synchronized long candidateRevision(){return candidateRevision;}
-    public static boolean isApprovalRequest(String request){return request!=null&&APPROVAL.matcher(request.trim()).matches();}
+    public static boolean isApprovalRequest(String request){return ConversationApproval.accepts(request);}
     public synchronized boolean canApprove(Turn turn,long now){
-        if(!current(turn)||!turn.settled||!APPROVAL.matcher(turn.request).matches()||candidate==null||turn.previous==null||
+        if(!current(turn)||!turn.settled||!isApprovalRequest(turn.request)||candidate==null||turn.previous==null||
             !same(turn.previous,candidate)||rejected.contains(candidate.id)||now-candidate.obtainedAt<0||now-candidate.obtainedAt>120000)return false;
         return true;
     }

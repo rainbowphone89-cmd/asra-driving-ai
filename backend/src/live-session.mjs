@@ -17,7 +17,24 @@ export const REPAIR_VERIFICATION_ID = 'asra-c1-commentary-repair-20261009-v1';
 export const MVP_LATENCY_REPAIR_ID = 'ASRA-CONVERSATION-MVP-LATENCY-REPAIR-20261009-ONE-SMOKE';
 export const MVP_WEATHER_OPTIONAL_ID = 'ASRA-CONVERSATION-MVP-WEATHER-OPTIONAL-20261010-ONE-SMOKE';
 export const MVP_DETERMINISTIC_ID = 'ASRA-CONVERSATION-MVP-DETERMINISTIC-20261010-ONE-SMOKE';
+export const MVP_NATURAL_FLOW_ID = 'ASRA-CONVERSATION-MVP-NATURAL-FLOW-20261010-ONE-SMOKE';
 export function liveVerificationConfig(env) {
+  // Inactive until the new exact-source Windows/DEV gates pass and its separate flags are added.
+  if (env.ASRA_PRODUCT_MVP_NATURAL_FLOW_ID !== undefined || env.ASRA_PRODUCT_MVP_NATURAL_FLOW_SOURCE !== undefined) {
+    if (env.ASRA_PRODUCT_MVP_NATURAL_FLOW_ID !== MVP_NATURAL_FLOW_ID ||
+        !/^[a-f0-9]{40}$/.test(env.ASRA_PRODUCT_MVP_NATURAL_FLOW_SOURCE || '') ||
+        env.ASRA_PRODUCT_MVP_DETERMINISTIC_ID !== MVP_DETERMINISTIC_ID ||
+        env.ASRA_PRODUCT_MVP_DETERMINISTIC_SOURCE !== 'b91a97dcb1609b346ed8b27eea4326cf9ca42497' ||
+        env.ASRA_PRODUCT_MVP_WEATHER_OPTIONAL_ID !== MVP_WEATHER_OPTIONAL_ID ||
+        env.ASRA_PRODUCT_MVP_WEATHER_OPTIONAL_SOURCE !== 'db5ebea9afd47e794035d3dfdb605e04cd3125e4' ||
+        env.ASRA_PRODUCT_MVP_REPAIR_ID !== MVP_LATENCY_REPAIR_ID ||
+        env.ASRA_PRODUCT_MVP_REPAIR_SOURCE !== '760fe00296910584b1638e1792c1d3683bd2d033' ||
+        env.ASRA_PRODUCT_MVP_ID !== 'ASRA-CONVERSATION-MVP-20261009-ONE-SMOKE' ||
+        env.ASRA_C1_SMOKE_ID !== 'ASRA-C1-20261009-ONE-SMOKE' || env.ASRA_C1_REPAIR_VERIFICATION_ID !== REPAIR_VERIFICATION_ID) {
+      throw new Error('invalid_natural_flow_verification_config');
+    }
+    return { smokeId: MVP_NATURAL_FLOW_ID, repairVerification: false, productMvp: true, productRepair: true };
+  }
   if (env.ASRA_PRODUCT_MVP_DETERMINISTIC_ID !== undefined || env.ASRA_PRODUCT_MVP_DETERMINISTIC_SOURCE !== undefined) {
     if (env.ASRA_PRODUCT_MVP_DETERMINISTIC_ID !== MVP_DETERMINISTIC_ID ||
         !/^[a-f0-9]{40}$/.test(env.ASRA_PRODUCT_MVP_DETERMINISTIC_SOURCE || '') ||
