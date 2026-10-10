@@ -44,7 +44,7 @@ jobs:
       - name: Parse C1 Windows bridge
         shell: pwsh
         run: |
-          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1')) {
+          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Smoke.ps1')) {
             $tokens = $null; $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }
