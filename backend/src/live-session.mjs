@@ -15,7 +15,19 @@ export function validOffer(sdp) {
 }
 export const REPAIR_VERIFICATION_ID = 'asra-c1-commentary-repair-20261009-v1';
 export const MVP_LATENCY_REPAIR_ID = 'ASRA-CONVERSATION-MVP-LATENCY-REPAIR-20261009-ONE-SMOKE';
+export const MVP_WEATHER_OPTIONAL_ID = 'ASRA-CONVERSATION-MVP-WEATHER-OPTIONAL-20261010-ONE-SMOKE';
 export function liveVerificationConfig(env) {
+  if (env.ASRA_PRODUCT_MVP_WEATHER_OPTIONAL_ID !== undefined || env.ASRA_PRODUCT_MVP_WEATHER_OPTIONAL_SOURCE !== undefined) {
+    if (env.ASRA_PRODUCT_MVP_WEATHER_OPTIONAL_ID !== MVP_WEATHER_OPTIONAL_ID ||
+        !/^[a-f0-9]{40}$/.test(env.ASRA_PRODUCT_MVP_WEATHER_OPTIONAL_SOURCE || '') ||
+        env.ASRA_PRODUCT_MVP_REPAIR_ID !== MVP_LATENCY_REPAIR_ID ||
+        env.ASRA_PRODUCT_MVP_REPAIR_SOURCE !== '760fe00296910584b1638e1792c1d3683bd2d033' ||
+        env.ASRA_PRODUCT_MVP_ID !== 'ASRA-CONVERSATION-MVP-20261009-ONE-SMOKE' ||
+        env.ASRA_C1_SMOKE_ID !== 'ASRA-C1-20261009-ONE-SMOKE' || env.ASRA_C1_REPAIR_VERIFICATION_ID !== REPAIR_VERIFICATION_ID) {
+      throw new Error('invalid_weather_optional_verification_config');
+    }
+    return { smokeId: MVP_WEATHER_OPTIONAL_ID, repairVerification: false, productMvp: true, productRepair: true };
+  }
   if (env.ASRA_PRODUCT_MVP_REPAIR_ID !== undefined) {
     if (env.ASRA_PRODUCT_MVP_REPAIR_ID !== MVP_LATENCY_REPAIR_ID || env.ASRA_PRODUCT_MVP_ID !== 'ASRA-CONVERSATION-MVP-20261009-ONE-SMOKE' ||
         env.ASRA_C1_SMOKE_ID !== 'ASRA-C1-20261009-ONE-SMOKE' || env.ASRA_C1_REPAIR_VERIFICATION_ID !== REPAIR_VERIFICATION_ID) throw new Error('invalid_product_repair_config');
