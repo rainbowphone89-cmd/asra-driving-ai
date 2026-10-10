@@ -57,7 +57,7 @@ if ($Mode -eq 'Prepare') {
     if ($digests.Count -ne 1 -or $digests[0] -ne 'f2423bba6f524d9365a515747e1b0339d85fa91a01a908e8a9d55350466e1239') { throw 'SIGNER_LINEAGE_MISMATCH. No install.' }
     $aapt = Join-Path $tools.FullName 'aapt.exe'
     $badging = @(& $aapt dump badging $apk); Check-Exit 'APK package metadata failed.'
-    if (-not ($badging | Where-Object { $_ -match "^package: name='com.rainbowphone89.asra' versionCode='54' versionName='0.6.2-conversation-mvp-latency'" })) { throw 'APK_PACKAGE_VERSION_MISMATCH. No install.' }
+    if (-not ($badging | Where-Object { $_ -match "^package: name='com.rainbowphone89.asra' versionCode='54' versionName='0.6.3-conversation-mvp-weather-optional'" })) { throw 'APK_PACKAGE_VERSION_MISMATCH. No install.' }
     $hash = (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash
     & $adb install -r $apk; Check-Exit 'Same-signer APK update failed.'
     & $adb shell am force-stop $package; Check-Exit 'Could not keep app stopped.'
