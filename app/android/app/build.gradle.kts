@@ -17,8 +17,8 @@ android {
         applicationId = "com.rainbowphone89.asra"
         minSdk = 26
         targetSdk = 36
-        versionCode = 54
-        versionName = "0.6.3-conversation-mvp-weather-optional"
+        versionCode = 55
+        versionName = "0.6.4-conversation-mvp-deterministic"
 
         buildConfigField("String", "KAKAO_NATIVE_APP_KEY", "\"$kakaoNativeAppKey\"")
         buildConfigField("String", "KAKAO_USER_KEY", "\"$kakaoUserKey\"")

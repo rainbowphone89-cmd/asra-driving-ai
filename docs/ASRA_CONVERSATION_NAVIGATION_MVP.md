@@ -1,3 +1,15 @@
+## Governing deterministic real-provider recommendation repair — 2026-10-10 KST
+
+The 100-second weather-optional physical FAIL is preserved with the 219s/33s FAILs and every consumed identity/ledger/marker. Evidence correction: three bundle-final admissions prove those final requests passed common context/provider/ETA/token gates; optional weather pre-admission CONTEXT is separate. Do not diagnose the whole failure as Android serialization/common CONTEXT rejection or GPS/delegation failure.
+
+Narrow source repair: current location → real Kakao places → batched ETA → deterministic eligible exact candidate → immediate commentary. First/rejection recommendations require no final Sol call. Fresh cache/rejection/hard constraints/currentness remain; optional weather cannot block. Exact-candidate explanation has a 1.2-second optional Sol budget and verified-field fallback. Approval remains zero Brain calls → existing Android Action Layer only. Safe weather/final markers are separate; no raw payloads or new forensic framework.
+
+Backend 567/567 and actual Java core checks PASS locally. Exact source CI must verify Android focused28/full suite/assemble; Windows exact-head signed install/readback remains next. Next helper is scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1, Prepare only; version 0.6.4-conversation-mvp-deterministic / code55. No app/paid launch or identity activation. Then exact DEV code-only source update/readback; only after all gates pass may ONE new distinct one-shot identity be activated. Source and evidence: [ASRA_CONVERSATION_DETERMINISTIC_REPAIR.md](ASRA_CONVERSATION_DETERMINISTIC_REPAIR.md).
+
+Same Work chat · GPT-6.1 Sol · Reasoning Medium. MVP READY NO; Production activation NO; V1 complete NO. Earlier prefixes below are retained history where they conflict.
+
+---
+
 ## Governing weather-optional MVP repair — 2026-10-10 KST
 
 The retained 219-second original MVP FAIL and 33-second latency-repair FAIL remain PHYSICAL FAIL; MVP READY NO. The latency identity ASRA-CONVERSATION-MVP-LATENCY-REPAIR-20261009-ONE-SMOKE is CONSUMED, as are all earlier C1/commentary/original MVP identities. Never reset/reuse markers or ledger. No new identity is created/activated in this repair.

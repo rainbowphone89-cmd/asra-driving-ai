@@ -169,10 +169,13 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
         return { status:200, body:await run({body,apiKey,signingKey:devToken,reserve:reserveBrain,fetchImpl,now}) };
       } catch(error) {
         const failure=fail(424, 'brain_request_unavailable');
-        // One sanitized classification only. Never return exception text/provider data.
+        // Separate optional weather and enrichment outcomes. Fixed enums only.
         if(body?.mode==='context_bundle'){
-          failure.body.bundle_fail=['invalid_bundle_context','current_location_required'].includes(error?.message)
-            ? 'CONTEXT' : path.endsWith('/information') ? 'WEATHER_REQUEST' : 'FINAL_SELECTION';
+          if(path.endsWith('/information'))failure.body.weather_fail=['invalid_bundle_context','current_location_required'].includes(error?.message)?'CONTEXT':'REQUEST';
+          else failure.body.final_fail=error?.message==='brain_incomplete'?'INCOMPLETE':
+            error instanceof SyntaxError||error?.message==='invalid_bundle_schema'?'SCHEMA':
+            ['invalid_bundle_context','current_location_required','invalid_bundle_candidates','invalid_bundle_candidate','current_candidate_missing',
+             'invalid_bundle_selection','invalid_bundle_explanation','unverified_weather_claim','stale_information_context','invalid_continuation','commentary_too_large'].includes(error?.message)?'VALIDATION':'PROVIDER';
         }
         return failure;
       }

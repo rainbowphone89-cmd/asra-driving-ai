@@ -31,6 +31,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Future;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.*;
 
 public class ConversationActivity extends Activity implements NativeLiveMedia.Listener {
@@ -38,6 +42,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     private static final ExecutorService HTTP=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"asra-live-broker");t.setDaemon(true);return t;});
     private static final ExecutorService BRAIN=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"asra-mvp-brain");t.setDaemon(true);return t;});
     private static final ExecutorService READS=Executors.newFixedThreadPool(6,r->{Thread t=new Thread(r,"asra-mvp-read");t.setDaemon(true);return t;});
+    private static final ExecutorService ENRICHMENT=new ThreadPoolExecutor(2,2,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(2),r->{Thread t=new Thread(r,"asra-mvp-enrichment");t.setDaemon(true);return t;},new ThreadPoolExecutor.AbortPolicy());
     private final Handler main=new Handler(Looper.getMainLooper());
     private ConversationSession session; private TextView status, input, output; private Button end, retry;
     private Orb orb; private boolean resumed=false, attempted=false; private AudioManager audio; private AudioFocusRequest focus;
@@ -167,37 +172,44 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             default:break;
         }
     }
-    protected JSONObject post(String route,JSONObject body)throws Exception{
+    protected JSONObject post(String route,JSONObject body)throws Exception{return brokerPost(route,body,15000,28000);}
+    protected JSONObject enrichDrive(JSONObject body)throws Exception{return brokerPost("/v1/brain/delegate",body,1200,1200);}
+    private JSONObject brokerPost(String route,JSONObject body,int connectMs,int readMs)throws Exception{
         URI uri=URI.create(BuildConfig.MODEL_INTERPRETER_URL.replaceAll("/+$","")+route);
         if(!"https".equals(uri.getScheme()))throw new IllegalStateException("https_required");
         HttpURLConnection c=(HttpURLConnection)uri.toURL().openConnection();
-        c.setInstanceFollowRedirects(false);c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(28000);c.setDoOutput(true);
+        c.setInstanceFollowRedirects(false);c.setRequestMethod("POST");c.setConnectTimeout(connectMs);c.setReadTimeout(readMs);c.setDoOutput(true);
         c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Authorization","Bearer "+BuildConfig.MODEL_INTERPRETER_DEV_TOKEN);
         byte[] bytes=body.toString().getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(bytes.length);
         try {try(java.io.OutputStream out=c.getOutputStream()){out.write(bytes);}int code=c.getResponseCode();
             if(code<200||code>=300){
-                String classification=null;
+                String classification=null,finalClassification=null;
                 if(code==424&&"context_bundle".equals(body.optString("mode"))){
                     try(java.io.InputStream error=c.getErrorStream()){
                         if(error!=null){byte[] safe=new byte[2049];int size=0,count;
                             while(size<safe.length&&(count=error.read(safe,size,safe.length-size))!=-1)size+=count;
-                            if(size<=2048){String value=new JSONObject(new String(safe,0,size,StandardCharsets.UTF_8)).optString("bundle_fail");
-                                if(Arrays.asList("CONTEXT","WEATHER_REQUEST","FINAL_SELECTION").contains(value))classification=value;}}
+                            if(size<=2048){JSONObject failure=new JSONObject(new String(safe,0,size,StandardCharsets.UTF_8));
+                                String value=failure.optString("weather_fail");
+                                if(Arrays.asList("CONTEXT","REQUEST").contains(value))classification=value;
+                                value=failure.optString("final_fail");
+                                if(Arrays.asList("PROVIDER","INCOMPLETE","SCHEMA","VALIDATION").contains(value))finalClassification=value;}}
                     }catch(Exception ignored){/* Never expose an arbitrary response/error body. */}
                 }
-                throw new BrokerFailure(code,classification);
+                throw new BrokerFailure(code,classification,finalClassification);
             }
             try(java.io.InputStream in=c.getInputStream()){java.io.ByteArrayOutputStream data=new java.io.ByteArrayOutputStream();byte[] chunk=new byte[4096];int count;while((count=in.read(chunk))!=-1){if(data.size()+count>200000)throw new IllegalStateException("response_too_large");data.write(chunk,0,count);}return new JSONObject(new String(data.toByteArray(),StandardCharsets.UTF_8));}
         }finally{c.disconnect();}
     }
-    private static final class BrokerFailure extends Exception{
-        final int status;final String bundleStage;
-        BrokerFailure(int status,String stage){this.status=status;this.bundleStage=stage;}
+    protected static final class BrokerFailure extends Exception{
+        final int status;final String weatherStage,finalStage;
+        BrokerFailure(int status,String weather,String enrichment){this.status=status;weatherStage=weather;finalStage=enrichment;}
     }
-    private static String bundleFailure(Exception e,String fallback){
-        if(e instanceof ConversationReadBatch.Failure)return ((ConversationReadBatch.Failure)e).stage;
-        if(e instanceof BrokerFailure&&((BrokerFailure)e).bundleStage!=null)return ((BrokerFailure)e).bundleStage;
-        return fallback;
+    private static String enrichmentFailure(Exception failure){
+        if(failure instanceof ExecutionException&&failure.getCause() instanceof Exception)return enrichmentFailure((Exception)failure.getCause());
+        if(failure instanceof BrokerFailure&&((BrokerFailure)failure).finalStage!=null)return ((BrokerFailure)failure).finalStage;
+        if(failure instanceof org.json.JSONException)return "SCHEMA";
+        if(failure instanceof IllegalArgumentException)return "VALIDATION";
+        return "PROVIDER";
     }
     private void createSession(long g,String offer,boolean reconnect,String previousNonce){
         driveBundle=null;
@@ -264,42 +276,82 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             if(!task.current(turn))return;
             JSONObject bundle=driveBundle;
             long now=System.currentTimeMillis();
-            if(bundle==null||now-bundle.getLong("checked_at_ms")<0||now-bundle.getLong("checked_at_ms")>(turn.previous==null?60000:90000)||
-                now-bundle.getJSONObject("location").getLong("captured_at_ms")>90000){
+            if(!usableDriveBundle(bundle,now)){
                 bundle=collectDriveBundle(g,id,turn,initial);
-                // The conversational turn may be stale; fresh provider reads remain useful
-                // to this active session. They contain no approval/execution authority.
+                // Safe reads may survive a stale conversational turn, never authority.
                 retainDriveBundle(g,bundle);
-            } else stage(turn,"CONTEXT_READY");
-            JSONArray candidates=new JSONArray(),rows=bundle.getJSONArray("candidates");
-            Map<String,ConversationTask.Candidate> exact=new HashMap<>();
-            for(int i=0;i<rows.length();i++){
-                JSONObject row=rows.getJSONObject(i);String candidateId=row.getString("id");if(task.rejected(candidateId))continue;
-                if(turn.previous!=null&&!candidateId.equals(turn.previous.id))continue;
-                candidates.put(row);exact.put(candidateId,new ConversationTask.Candidate(candidateId,row.getString("name"),row.getDouble("longitude"),row.getDouble("latitude"),row.getLong("obtained_at_ms")));
-            }
-            if(candidates.length()==0)throw new IllegalStateException("no_current_candidates");
+                if(!usableDriveBundle(bundle,System.currentTimeMillis()))throw new IllegalArgumentException("invalid_provider_context");
+            }else stage(turn,"CONTEXT_READY");
             if(!task.current(turn))return;
-            JSONObject request=new JSONObject(initial.toString()).put("mode","context_bundle").put("location",bundle.getJSONObject("location"))
-                .put("candidates",candidates);
-            if(bundle.has("information_token")&&!bundle.isNull("information_token"))request.put("information_token",bundle.getString("information_token"));
-            if(turn.previous!=null)request.put("current_candidate_id",turn.previous.id);
-            JSONObject answer=post("/v1/brain/delegate",request);
-            if(!id.equals(answer.optString("delegation_id"))||answer.getJSONArray("tools").length()!=0)throw new IllegalStateException("invalid_bundle_response");
-            String chosen=answer.isNull("candidate_id")?null:answer.getString("candidate_id");
-            ConversationTask.Candidate selected=chosen==null?null:exact.get(chosen);
-            if(chosen!=null&&selected==null)throw new IllegalStateException("unknown_candidate");
-            if(turn.previous!=null&&(selected==null||!ConversationTask.same(turn.previous,selected)))throw new IllegalStateException("candidate_changed");
-            String content=answer.getString("content");
+            boolean explain=turn.previous!=null&&turn.request.matches("(?s).*(?:뭐가.*좋|왜|어떤|설명|좋은.*이유).*" );
+            List<ConversationRecommendation.Evidence> rows=providerEvidence(bundle);
+            List<String> hard=new ArrayList<>();JSONArray limits=initial.getJSONArray("constraints");
+            for(int i=0;i<limits.length();i++)hard.add(limits.getString(i));
+            ConversationRecommendation.Evidence selected=ConversationRecommendation.select(rows,task.rejected(),hard,explain?turn.previous:null,System.currentTimeMillis());
+            if(selected==null){
+                main.post(()->{if(fresh(g,turn)){stage(turn,"FINAL_RESULT=NONE");session.commentary(g,id,"확인한 실제 장소 중 현재 시간·거리 조건에 맞는 곳을 찾지 못했어. 조건을 조금 바꿔볼까?");stage(turn,"COMMENTARY_SENT");}});return;
+            }
+            String content=explain?selected.explanation():selected.recommendation(verifiedWeather(bundle,System.currentTimeMillis()));
+            if(explain){
+                Future<JSONObject> pending=null;
+                try{
+                    JSONObject row=null;JSONArray source=bundle.getJSONArray("candidates");
+                    for(int i=0;i<source.length();i++)if(selected.candidate.id.equals(source.getJSONObject(i).optString("id")))row=source.getJSONObject(i);
+                    JSONObject request=new JSONObject(initial.toString()).put("mode","context_bundle").put("location",bundle.getJSONObject("location"))
+                        .put("candidates",new JSONArray().put(row)).put("current_candidate_id",selected.candidate.id).put("enrichment_only",true);
+                    if(bundle.has("information_token"))request.put("information_token",bundle.getString("information_token"));
+                    if(!task.current(turn))return;
+                    pending=ENRICHMENT.submit(()->enrichDrive(request));
+                    JSONObject answer=pending.get(1200,TimeUnit.MILLISECONDS);
+                    if(!id.equals(answer.getString("delegation_id"))||answer.getJSONArray("tools").length()!=0||
+                        answer.isNull("candidate_id")||!selected.candidate.id.equals(answer.getString("candidate_id")))throw new IllegalArgumentException("invalid_enrichment_candidate");
+                    String improved=answer.getString("content");
+                    if(improved.trim().isEmpty()||improved.length()>1000)throw new IllegalArgumentException("invalid_enrichment_content");
+                    content=improved;stage(turn,"FINAL_ENRICHMENT=PASS");
+                }catch(Exception failure){stage(turn,"FINAL_FAIL="+enrichmentFailure(failure));stage(turn,"FINAL_ENRICHMENT=FALLBACK");}
+                finally{if(pending!=null&&!pending.isDone())pending.cancel(true);}
+            }else stage(turn,"FINAL_ENRICHMENT=FALLBACK"); // No paid Sol call is needed for first/rejected-place selection.
+            final String spoken=content;
             main.post(()->{
-                if(!fresh(g,turn))return;
-                if(selected!=null){if(!task.propose(turn,selected,System.currentTimeMillis()))return;stage(turn,"CANDIDATE_BOUND");}
-                remember(turn,content);session.commentary(g,id,content);stage(turn,"COMMENTARY_SENT");
+                if(!fresh(g,turn)||!selected.fresh(System.currentTimeMillis()))return;
+                if(!task.propose(turn,selected.candidate,System.currentTimeMillis()))return;
+                stage(turn,"FINAL_RESULT=CANDIDATE");stage(turn,"CANDIDATE_BOUND");
+                remember(turn,spoken);session.commentary(g,id,spoken);stage(turn,"COMMENTARY_SENT");
             });
-        } catch(Exception failure){
-            stage(turn,"BUNDLE_FAIL="+bundleFailure(failure,"FINAL_SELECTION"));
-            main.post(()->{if(fresh(g,turn)){session.commentary(g,id,"지금 실제 장소와 이동 시간을 확인하지 못했어. 잠시 뒤 다시 말해줄래?");stage(turn,"COMMENTARY_SENT");}});
+        }catch(Exception failure){
+            main.post(()->{if(fresh(g,turn)){stage(turn,"FINAL_RESULT=NONE");session.commentary(g,id,"지금 실제 장소와 이동 시간을 확인하지 못했어. 잠시 뒤 다시 말해줄래?");stage(turn,"COMMENTARY_SENT");}});
         }
+    }
+    private static boolean usableDriveBundle(JSONObject bundle,long now){
+        if(bundle==null)return false;
+        JSONObject location=bundle.optJSONObject("location");
+        if(location==null||now-bundle.optLong("checked_at_ms",0)<0||now-bundle.optLong("checked_at_ms",0)>60000)return false;
+        for(String field:new String[]{"longitude","latitude","accuracy_m","captured_at_ms"})if(!(location.opt(field) instanceof Number))return false;
+        double x=location.optDouble("longitude",Double.NaN),y=location.optDouble("latitude",Double.NaN),accuracy=location.optDouble("accuracy_m",Double.NaN);
+        long age=now-location.optLong("captured_at_ms",0);
+        return Double.isFinite(x)&&Double.isFinite(y)&&Double.isFinite(accuracy)&&x>=-180&&x<=180&&y>=-90&&y<=90&&accuracy>=0&&accuracy<=3000&&age>=0&&age<=90000;
+    }
+    private static List<ConversationRecommendation.Evidence> providerEvidence(JSONObject bundle)throws Exception{
+        JSONArray source=bundle.getJSONArray("candidates");if(source.length()>15)throw new IllegalArgumentException("invalid_provider_count");
+        Map<String,ConversationRecommendation.Evidence> rows=new LinkedHashMap<>();Set<String> duplicate=new HashSet<>();
+        for(int i=0;i<source.length();i++){
+            JSONObject row=source.getJSONObject(i);String id=row.optString("id");
+            if(rows.containsKey(id)||duplicate.contains(id)){rows.remove(id);duplicate.add(id);continue;}
+            try{
+                for(String field:new String[]{"longitude","latitude","obtained_at_ms","duration_seconds","distance_m"})if(!(row.get(field) instanceof Number))throw new IllegalArgumentException("invalid_provider_number");
+                double obtained=row.getDouble("obtained_at_ms");if(!Double.isFinite(obtained)||obtained!=Math.rint(obtained))throw new IllegalArgumentException("invalid_provider_time");
+                ConversationTask.Candidate candidate=new ConversationTask.Candidate(row.getString("id"),row.getString("name"),row.getDouble("longitude"),row.getDouble("latitude"),row.getLong("obtained_at_ms"));
+                rows.put(id,new ConversationRecommendation.Evidence(row.getString("provider"),candidate,row.optString("category"),row.optString("address"),row.getDouble("duration_seconds"),row.getDouble("distance_m")));
+            }catch(Exception ignored){/* Invalid evidence never becomes a local candidate. */}
+        }
+        return new ArrayList<>(rows.values());
+    }
+    private static String verifiedWeather(JSONObject bundle,long now){
+        JSONObject info=bundle.optJSONObject("information");if(info==null||!bundle.has("information_token")||!info.optBoolean("available"))return null;
+        long age=now-info.optLong("checked_at_ms",0);JSONArray sources=info.optJSONArray("sources");String content=info.optString("content");
+        if(age<0||age>120000||sources==null||sources.length()==0||content.isEmpty())return null;
+        for(int i=0;i<sources.length();i++)if(sources.optJSONObject(i)==null||!sources.optJSONObject(i).optString("url").startsWith("https://"))return null;
+        return content.substring(0,Math.min(220,content.length()));
     }
     private synchronized void retainDriveBundle(long g,JSONObject bundle)throws Exception{
         if(!resumed||session.currentLease(g)==null)return;
@@ -323,7 +375,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
                 JSONObject weather=post("/v1/brain/information",weatherRequest);
                 if(!id.equals(weather.optString("delegation_id")))throw new IllegalStateException();
                 stage(turn,"WEATHER_READY="+(weather.getJSONObject("information").optBoolean("available")?"YES":"NO"));return weather;
-            }catch(Exception e){stage(turn,"BUNDLE_FAIL="+bundleFailure(e,"WEATHER_REQUEST"));return null;}
+            }catch(Exception e){stage(turn,"WEATHER_FAIL="+(e instanceof BrokerFailure&&"CONTEXT".equals(((BrokerFailure)e).weatherStage)?"CONTEXT":"REQUEST"));return null;}
         },found->{
             Map<String,PlaceCandidate> unique=new LinkedHashMap<>();for(PlaceCandidate p:found)unique.putIfAbsent(p.getId(),p);
             stage(turn,"PLACE_COUNT="+unique.size());
@@ -341,7 +393,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         if(reads.weather!=null){
             JSONObject information=reads.weather.optJSONObject("information");
             String token=reads.weather.optString("information_token","");
-            if(information!=null&&!token.isEmpty())bundle.put("information_token",token);
+            if(information!=null&&!token.isEmpty())bundle.put("information_token",token).put("information",information);
         }
         return bundle;
     }

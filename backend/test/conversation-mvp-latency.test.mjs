@@ -88,7 +88,7 @@ test('pre-admission first-turn error classification exposes only the fixed conte
  let paid=0;const service=createLiveService({ledger,apiKey:'key',devToken:'dev',productMvp:true,now,fetchImpl:async()=>{paid++;return selected('first-place','실제 공원 후보야.');}});
  for(const patch of [{history:null},{constraints:null},{location:{...base.location,captured_at_ms:now()+1}}]){
   const r=await service.handle({path:'/v1/brain/information',authorization:'Bearer dev',body:{...base,...patch}});
-  assert.equal(r.status,424);assert.deepEqual(r.body,{error:'brain_request_unavailable',bundle_fail:'CONTEXT'});
+  assert.equal(r.status,424);assert.deepEqual(r.body,{error:'brain_request_unavailable',weather_fail:'CONTEXT'});
  }
  assert.equal(paid,0);assert.equal(ledger.value.leases[0].brain_steps,undefined);
  const r=await service.handle({path:'/v1/brain/delegate',authorization:'Bearer dev',body:{...base,candidates:[candidate('first-place')]}});

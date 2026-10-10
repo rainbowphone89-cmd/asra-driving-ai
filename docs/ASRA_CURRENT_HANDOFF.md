@@ -1,3 +1,15 @@
+## Governing deterministic real-provider recommendation repair — 2026-10-10 KST
+
+The 100-second weather-optional physical FAIL is preserved with the 219s/33s FAILs and every consumed identity/ledger/marker. Evidence correction: three bundle-final admissions prove those final requests passed common context/provider/ETA/token gates; optional weather pre-admission CONTEXT is separate. Do not diagnose the whole failure as Android serialization/common CONTEXT rejection or GPS/delegation failure.
+
+Narrow source repair: current location → real Kakao places → batched ETA → deterministic eligible exact candidate → immediate commentary. First/rejection recommendations require no final Sol call. Fresh cache/rejection/hard constraints/currentness remain; optional weather cannot block. Exact-candidate explanation has a 1.2-second optional Sol budget and verified-field fallback. Approval remains zero Brain calls → existing Android Action Layer only. Safe weather/final markers are separate; no raw payloads or new forensic framework.
+
+Backend 567/567 and actual Java core checks PASS locally. Exact source CI must verify Android focused28/full suite/assemble; Windows exact-head signed install/readback remains next. Next helper is scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1, Prepare only; version 0.6.4-conversation-mvp-deterministic / code55. No app/paid launch or identity activation. Then exact DEV code-only source update/readback; only after all gates pass may ONE new distinct one-shot identity be activated. Source and evidence: [ASRA_CONVERSATION_DETERMINISTIC_REPAIR.md](ASRA_CONVERSATION_DETERMINISTIC_REPAIR.md).
+
+Same Work chat · GPT-6.1 Sol · Reasoning Medium. MVP READY NO; Production activation NO; V1 complete NO. Earlier prefixes below are retained history where they conflict.
+
+---
+
 ## Governing weather-optional MVP repair — 2026-10-10 KST
 
 Weather removed from recommendation critical path; no-weather selection preserves real provider/ETA/token/currentness validation. Stale read-only evidence is cached within the active session, never stale commentary/action. Both 219s and 33s physical FAILs and all consumed identities/markers/ledger remain untouched. No new identity, paid session or DEV/production update in this repair.

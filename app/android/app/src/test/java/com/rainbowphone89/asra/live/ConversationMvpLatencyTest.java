@@ -30,7 +30,7 @@ public class ConversationMvpLatencyTest {
     public static class Harness extends ConversationActivity {
         volatile int collections=0,finalCalls=0;
         volatile JSONObject lastRequest;
-        volatile String selected="first";
+        volatile String selected="first",failure="";
         volatile CountDownLatch arrived,release;
         @Override protected JSONObject collectDriveBundle(long g,String id,ConversationTask.Turn turn,JSONObject initial)throws Exception {
             collections++;long now=System.currentTimeMillis();
@@ -40,11 +40,16 @@ public class ConversationMvpLatencyTest {
             return new JSONObject().put("location",new JSONObject().put("longitude",128.6).put("latitude",36.8).put("accuracy_m",30).put("captured_at_ms",now))
                 .put("candidates",rows).put("information_token","signed-fixture").put("checked_at_ms",now);
         }
+        @Override protected JSONObject enrichDrive(JSONObject body)throws Exception{return post("/v1/brain/delegate",body);}
         @Override protected JSONObject post(String route,JSONObject body)throws Exception {
             assertEquals("/v1/brain/delegate",route);assertEquals("context_bundle",body.getString("mode"));
             finalCalls++;lastRequest=new JSONObject(body.toString());
             if(arrived!=null)arrived.countDown();if(release!=null&&!release.await(5,TimeUnit.SECONDS))throw new IllegalStateException("test-release");
-            return new JSONObject().put("delegation_id",body.getString("delegation_id")).put("candidate_id",selected)
+            if("provider".equals(failure))throw new java.io.IOException("fixture-provider");
+            if("incomplete".equals(failure))throw new BrokerFailure(424,null,"INCOMPLETE");
+            if("validation".equals(failure))throw new BrokerFailure(424,null,"VALIDATION");
+            if("schema".equals(failure))return new JSONObject().put("delegation_id",body.getString("delegation_id"));
+            return new JSONObject().put("delegation_id",body.getString("delegation_id")).put("candidate_id","null".equals(failure)?JSONObject.NULL:"different".equals(failure)?"second":selected)
                 .put("content","실제 후보 설명").put("tools",new JSONArray());
         }
     }
@@ -77,7 +82,7 @@ public class ConversationMvpLatencyTest {
         }
         @Override protected JSONObject post(String route,JSONObject body)throws Exception{
             if(route.endsWith("/information")){
-                weatherStarted.countDown();if(failWeather)throw new java.io.IOException("fixture-pre-admission-424");
+                weatherStarted.countDown();if(failWeather)throw new BrokerFailure(424,"CONTEXT",null);
                 weatherBlocked.await(12,TimeUnit.SECONDS);
                 return new JSONObject().put("delegation_id",body.getString("delegation_id")).put("information",new JSONObject().put("available",false)).put("information_token","signed-fixture");
             }
@@ -108,30 +113,27 @@ public class ConversationMvpLatencyTest {
         while(!done.getAsBoolean()&&System.nanoTime()<limit){Shadows.shadowOf(Looper.getMainLooper()).idle();Thread.sleep(5);}
         assertTrue("background result did not settle",done.getAsBoolean());
     }
-    @Test public void freshFirstTurnUsesActualReadBundleAndSelectsBeforeTwelveSecondWeather()throws Exception{
+    @Test public void freshFirstTurnBindsAndSpeaksWithoutWaitingForWeatherOrSol()throws Exception{
         ActivityController<ReadHarness> controller=Robolectric.buildActivity(ReadHarness.class).create();ReadHarness a=controller.get();
         try{
             ConversationSession session=prepare(a);AtomicInteger spoken=new AtomicInteger();
-            doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            doAnswer(v->{assertTrue(v.getArgument(2,String.class).contains("first"));assertTrue(v.getArgument(2,String.class).contains("20분"));spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
             say(a,"fresh","오늘 날씨 좋은데 한 시간 정도 드라이브 갈 만한 데 없어?");until(()->spoken.get()==1);
-            assertEquals(1,a.finalCalls);assertEquals(1,a.collections);assertEquals("first",task(a).candidate().id);
-            assertFalse(a.lastRequest.has("information_token"));
+            assertEquals(0,a.finalCalls);assertEquals(1,a.collections);assertEquals("first",task(a).candidate().id);
+            assertEquals(1,a.weatherBlocked.getCount());assertNull(a.lastRequest);
         }finally{a.weatherBlocked.countDown();controller.destroy();}
     }
-    @Test public void preAdmissionWeatherFailureStillSelectsRealPlaceAndRetainsRejectionAndZeroBrainApproval()throws Exception{
+    @Test public void weatherContextRejectedBeforeAdmissionStillBindsAndSpeaksRealPlace()throws Exception{
         ActivityController<ReadHarness> controller=Robolectric.buildActivity(ReadHarness.class).create();ReadHarness a=controller.get();a.failWeather=true;
         try{
             ConversationSession session=prepare(a);AtomicInteger spoken=new AtomicInteger();
-            doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
-            say(a,"one","한 시간 정도 드라이브 갈 데 없어?");until(()->spoken.get()==1);assertEquals("first",task(a).candidate().id);
-            say(a,"two","거긴 많이 가봤어. 다른 데.");until(()->spoken.get()==2);
-            assertTrue(task(a).rejected("first"));assertEquals("second",task(a).candidate().id);assertEquals(1,a.collections);assertEquals(2,a.finalCalls);
-            assertEquals(1,a.lastRequest.getJSONArray("candidates").length());assertFalse(a.lastRequest.has("information_token"));
-            say(a,"three","거긴 뭐가 좋아?");until(()->spoken.get()==3);assertEquals("second",a.lastRequest.getString("current_candidate_id"));
-            say(a,"four","좋아. 거기로 가자.");assertEquals(4,spoken.get());assertEquals(3,a.finalCalls);assertEquals(1,a.collections);
+            doAnswer(v->{assertTrue(v.getArgument(2,String.class).contains("현재 날씨는 지금 확인하지 못했지만"));spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"one","한 시간 정도 드라이브 갈 데 없어?");until(()->spoken.get()==1);
+            assertEquals("first",task(a).candidate().id);assertEquals(0,a.finalCalls);
+            assertTrue(org.robolectric.shadows.ShadowLog.getLogsForTag("ASRA.MVP").stream().anyMatch(log->log.msg.contains("WEATHER_FAIL=CONTEXT")));
         }finally{a.weatherBlocked.countDown();controller.destroy();}
     }
-    @Test public void staleReadCompletionIsCachedButCannotSelectBindSpeakOrNavigateAndNextTurnReusesIt()throws Exception{
+    @Test public void staleReadCompletionCachesEvidenceButCannotBindSpeakOrNavigateAndNextTurnReusesIt()throws Exception{
         ActivityController<ReadHarness> controller=Robolectric.buildActivity(ReadHarness.class).create();ReadHarness a=controller.get();
         a.readsStarted=new CountDownLatch(3);a.releaseReads=new CountDownLatch(1);
         try{
@@ -142,24 +144,24 @@ public class ConversationMvpLatencyTest {
             verify(session,never()).commentary(anyLong(),anyString(),anyString());verify(session,never()).close(anyString());
             AtomicInteger spoken=new AtomicInteger();doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
             say(a,"new","다른 데 추천해줘.");until(()->spoken.get()==1);
-            assertEquals(1,a.collections);assertEquals(1,a.finalCalls);assertEquals("first",task(a).candidate().id);
+            assertEquals(1,a.collections);assertEquals(0,a.finalCalls);assertEquals("first",task(a).candidate().id);
         }finally{a.releaseReads.countDown();a.weatherBlocked.countDown();controller.destroy();}
     }
-    @Test public void firstRejectExplainThenApprovalUsesThreeFinalCallsOneCollectionAndZeroApprovalBrain()throws Exception{
+    @Test public void firstRejectExplainThenApprovalUsesOneOptionalCallAndExistingOneShotHandoff()throws Exception{
         ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();
         try{
             ConversationSession session=prepare(a);AtomicInteger commentary=new AtomicInteger();
             doAnswer(v->{commentary.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
             say(a,"one","오늘 날씨 좋은데 한 시간 정도 드라이브 갈 만한 데 없어?");until(()->commentary.get()==1);
-            assertEquals("first",task(a).candidate().id);assertEquals(1,a.finalCalls);
+            assertEquals("first",task(a).candidate().id);assertEquals(0,a.finalCalls);
             a.selected="second";say(a,"two","거긴 많이 가봤어. 다른 데.");until(()->commentary.get()==2);
             assertTrue(task(a).rejected("first"));assertEquals("second",task(a).candidate().id);
-            assertEquals(1,a.lastRequest.getJSONArray("candidates").length());
-            assertTrue(a.lastRequest.getJSONArray("constraints").getString(0).contains("한 시간"));
+            assertEquals(1,a.collections);assertEquals(0,a.finalCalls);
             say(a,"three","거긴 뭐가 좋아?");until(()->commentary.get()==3);
-            assertEquals("second",a.lastRequest.getString("current_candidate_id"));assertEquals(1,a.collections);assertEquals(3,a.finalCalls);
-            say(a,"four","좋아. 거기로 가자.");assertEquals(4,commentary.get());assertEquals(3,a.finalCalls);
-            // Guidance handoff waits for actual commentary playout completion and closes live audio first.
+            assertEquals("second",a.lastRequest.getString("current_candidate_id"));assertEquals(1,a.collections);assertEquals(1,a.finalCalls);
+            assertEquals(1,a.lastRequest.getJSONArray("candidates").length());assertTrue(a.lastRequest.getBoolean("enrichment_only"));
+            assertTrue(a.lastRequest.getJSONArray("constraints").getString(0).contains("한 시간"));
+            say(a,"four","좋아. 거기로 가자.");assertEquals(4,commentary.get());assertEquals(1,a.finalCalls);
             when(session.generation()).thenReturn(1L);a.audio(1L,false,true);a.audio(1L,false,false);
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(700));
             verify(session,times(1)).close("explicit_close");
@@ -168,18 +170,47 @@ public class ConversationMvpLatencyTest {
             a.audio(1L,false,false);Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));verify(session,times(1)).close("explicit_close");
         }finally{controller.destroy();}
     }
-    @Test public void freshSpeechInvalidatesInFlightFinalResultBeforeBindingOrCommentary()throws Exception{
+    private void failedEnrichmentRetainsSpokenRealCandidate(String failure,String marker)throws Exception{
+        ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();a.failure=failure;
+        try{
+            ConversationSession session=prepare(a);List<String> spoken=new ArrayList<>();
+            doAnswer(v->{spoken.add(v.getArgument(2,String.class));return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"one","한 시간 정도 드라이브 갈 데 없어?");until(()->spoken.size()==1);
+            ConversationTask.Candidate exact=task(a).candidate();assertNotNull(exact);assertEquals(0,a.finalCalls);
+            say(a,"explain","거긴 뭐가 좋아?");until(()->spoken.size()==2);
+            assertTrue(ConversationTask.same(exact,task(a).candidate()));assertEquals(1,a.finalCalls);assertEquals(1,a.collections);
+            assertTrue(spoken.get(1).contains("first"));assertTrue(spoken.get(1).contains("20분"));assertTrue(spoken.get(1).contains("공원"));
+            assertTrue(org.robolectric.shadows.ShadowLog.getLogsForTag("ASRA.MVP").stream().anyMatch(log->log.msg.contains("FINAL_FAIL="+marker)));
+            assertTrue(org.robolectric.shadows.ShadowLog.getLogsForTag("ASRA.MVP").stream().anyMatch(log->log.msg.contains("FINAL_ENRICHMENT=FALLBACK")));
+        }finally{controller.destroy();}
+    }
+    @Test public void finalProviderFailureFallsBackToBoundRealCandidate()throws Exception{failedEnrichmentRetainsSpokenRealCandidate("provider","PROVIDER");}
+    @Test public void finalNullCandidateFallsBackToBoundRealCandidate()throws Exception{failedEnrichmentRetainsSpokenRealCandidate("null","VALIDATION");}
+    @Test public void finalSchemaFailureFallsBackToBoundRealCandidate()throws Exception{failedEnrichmentRetainsSpokenRealCandidate("schema","SCHEMA");}
+    @Test public void finalIncompleteFallsBackToBoundRealCandidate()throws Exception{failedEnrichmentRetainsSpokenRealCandidate("incomplete","INCOMPLETE");}
+    @Test public void finalExplanationValidationFailureFallsBackToBoundRealCandidate()throws Exception{failedEnrichmentRetainsSpokenRealCandidate("validation","VALIDATION");}
+    @Test public void finalDifferentCandidateNeverReplacesExactBoundPlace()throws Exception{failedEnrichmentRetainsSpokenRealCandidate("different","VALIDATION");}
+    @Test public void finalTimeoutCannotDelayRecommendationOrLoseCurrentCandidate()throws Exception{
         ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();
         try{
-            ConversationSession session=prepare(a);a.arrived=new CountDownLatch(1);a.release=new CountDownLatch(1);
-            say(a,"one","한 시간 드라이브");assertTrue(a.arrived.await(5,TimeUnit.SECONDS));
+            ConversationSession session=prepare(a);AtomicInteger spoken=new AtomicInteger();doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"one","한 시간 드라이브");until(()->spoken.get()==1);assertEquals(0,a.finalCalls);
+            a.arrived=new CountDownLatch(1);a.release=new CountDownLatch(1);say(a,"why","거긴 뭐가 좋아?");
+            assertTrue(a.arrived.await(5,TimeUnit.SECONDS));until(()->spoken.get()==2);
+            assertEquals(1,a.release.getCount());assertEquals("first",task(a).candidate().id);
+        }finally{if(a.release!=null)a.release.countDown();controller.destroy();}
+    }
+    @Test public void staleOptionalExplanationCannotSpeakRebindOrNavigate()throws Exception{
+        ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();
+        try{
+            ConversationSession session=prepare(a);AtomicInteger spoken=new AtomicInteger();doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"one","한 시간 드라이브");until(()->spoken.get()==1);long revision=task(a).candidateRevision();clearInvocations(session);
+            a.arrived=new CountDownLatch(1);a.release=new CountDownLatch(1);say(a,"why","거긴 뭐가 좋아?");assertTrue(a.arrived.await(5,TimeUnit.SECONDS));
             task(a).changed();a.release.countDown();
-            // Await the actual worker finishing, then drain the posted stale callback.
-            Field f=ConversationActivity.class.getDeclaredField("BRAIN");f.setAccessible(true);
-            java.util.concurrent.ThreadPoolExecutor pool=(java.util.concurrent.ThreadPoolExecutor)f.get(null);
-            until(()->pool.getActiveCount()==0);
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            assertNull(task(a).candidate());verify(session,never()).commentary(anyLong(),anyString(),anyString());
+            Field f=ConversationActivity.class.getDeclaredField("BRAIN");f.setAccessible(true);ThreadPoolExecutor pool=(ThreadPoolExecutor)f.get(null);
+            until(()->pool.getActiveCount()==0);Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(revision,task(a).candidateRevision());verify(session,never()).commentary(anyLong(),anyString(),anyString());
+            assertNull(get(a,"navigationTicket"));verify(session,never()).close(anyString());
         }finally{if(a.release!=null)a.release.countDown();controller.destroy();}
     }
     @Test public void unboundApprovalNeverCallsBrainOrHandoff()throws Exception{
