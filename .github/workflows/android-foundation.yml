@@ -47,8 +47,8 @@ jobs:
             unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(backend/src/live-session.mjs|backend/test/provider-recovery-verification.test.mjs|backend/test/conversation-mvp-latency.test.mjs|scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1|docs/ASRA_CONVERSATION_PROVIDER_RECOVERY.md|docs/ASRA_CURRENT_HANDOFF.md|docs/ASRA_CONVERSATION_NAVIGATION_MVP.md|.github/workflows/android-foundation.yml)$' || true)
             if [[ -z "$unexpected" ]]; then reuse=true; fi
           fi
-          if [[ "$(git log -1 --format=%s)" == "Correct provider recovery status gate for unrelated Compliance incident" ]] &&
-             [[ "$(git rev-parse HEAD^)" == "e0d25e666f2bca1acd4e8ac7ba49361dc1859172" ]] &&
+          if [[ "$(git log -1 --format=%s)" == "Normalize missing incident component bindings before provider checks" ]] &&
+             [[ "$(git rev-parse HEAD^)" == "f86b916db493a0e036d01ba5de7000e8bc018078" ]] &&
              git diff --quiet HEAD^ HEAD -- app/android backend shared/contracts scripts/build-android-kakao-debug.ps1; then
             unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1|.github/workflows/android-foundation.yml)$' || true)
             if [[ -z "$unexpected" ]]; then reuse=true; fi

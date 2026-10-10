@@ -104,7 +104,8 @@ if ($Mode -eq 'Start') {
     $relevantIds = @($relevant | ForEach-Object { $_.id })
     foreach ($incident in @($provider.incidents)) {
         if ($incident.status -in @('resolved','postmortem')) { continue }
-        $affected = @($incident.components | ForEach-Object { if ($_ -is [string]) { $_ } else { $_.id } })
+        $affected = @($incident.components | ForEach-Object { if ($_ -is [string]) { $_ } else { $_.id } } |
+            Where-Object { $_ -is [string] -and -not [string]::IsNullOrWhiteSpace($_) })
         $latestUpdate = @($incident.incident_updates | Select-Object -First 1)
         # The official summary omits component bindings for this unrelated reporting incident.
         # Exclude only its exact name and explicit current API-unaffected statement.
