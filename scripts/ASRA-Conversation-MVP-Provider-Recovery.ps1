@@ -19,7 +19,12 @@ function Hash-Text([string]$value) {
     finally { $sha.Dispose() }
 }
 $head = (& git -C $repo rev-parse HEAD).Trim(); Check-Exit 'Cannot read HEAD.'
-if ($head -ne $ExpectedBackendSha) { throw "BACKEND_HEAD_MISMATCH=$head" }
+if ($head -ne $ExpectedBackendSha) {
+    & git -C $repo merge-base --is-ancestor $ExpectedBackendSha HEAD
+    Check-Exit 'Expected backend source is not an ancestor. STOP.'
+    & git -C $repo diff --quiet $ExpectedBackendSha HEAD -- backend
+    Check-Exit 'Backend source changed. STOP.'
+}
 $changes = @(& git -C $repo status --porcelain --untracked-files=no); Check-Exit 'Cannot inspect repository.'
 if ($changes.Count) { throw 'Tracked changes exist. STOP.' }
 $originalAndroidTree = (& git -C $repo rev-parse "${androidSha}:app/android").Trim(); Check-Exit 'Cannot read accepted Android tree.'
@@ -100,6 +105,12 @@ if ($Mode -eq 'Start') {
     foreach ($incident in @($provider.incidents)) {
         if ($incident.status -in @('resolved','postmortem')) { continue }
         $affected = @($incident.components | ForEach-Object { if ($_ -is [string]) { $_ } else { $_.id } })
+        $latestUpdate = @($incident.incident_updates | Select-Object -First 1)
+        # The official summary omits component bindings for this unrelated reporting incident.
+        # Exclude only its exact name and explicit current API-unaffected statement.
+        if (-not @($affected | Where-Object { $_ -in $relevantIds }).Count -and
+            $incident.name -ceq 'Delayed Costs data in the Compliance API' -and $latestUpdate.Count -eq 1 -and
+            $latestUpdate[0].body -match 'API Platform requests remain unaffected') { continue }
         if (@($affected | Where-Object { $_ -in $relevantIds }).Count -or $incident.name -match '(?i)realtime|gpt.?live|audio' -or
             (-not $affected.Count -and $incident.name -match '(?i)api|platform|login|authentication')) { throw 'ACTIVE_RELEVANT_PROVIDER_INCIDENT. No launch.' }
     }

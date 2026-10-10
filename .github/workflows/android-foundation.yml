@@ -10,6 +10,7 @@ on:
       - "scripts/ASRA-C1-Repair-Bridge.ps1"
       - "scripts/Test-C1-SignerDigest.ps1"
       - "scripts/ASRA-Conversation-MVP-Bridge.ps1"
+      - "scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1"
       - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
   pull_request:
@@ -20,6 +21,7 @@ on:
       - "scripts/ASRA-C1-Repair-Bridge.ps1"
       - "scripts/Test-C1-SignerDigest.ps1"
       - "scripts/ASRA-Conversation-MVP-Bridge.ps1"
+      - "scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1"
       - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
 
@@ -45,6 +47,12 @@ jobs:
             unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(backend/src/live-session.mjs|backend/test/provider-recovery-verification.test.mjs|backend/test/conversation-mvp-latency.test.mjs|scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1|docs/ASRA_CONVERSATION_PROVIDER_RECOVERY.md|docs/ASRA_CURRENT_HANDOFF.md|docs/ASRA_CONVERSATION_NAVIGATION_MVP.md|.github/workflows/android-foundation.yml)$' || true)
             if [[ -z "$unexpected" ]]; then reuse=true; fi
           fi
+          if [[ "$(git log -1 --format=%s)" == "Correct provider recovery status gate for unrelated Compliance incident" ]] &&
+             [[ "$(git rev-parse HEAD^)" == "e0d25e666f2bca1acd4e8ac7ba49361dc1859172" ]] &&
+             git diff --quiet HEAD^ HEAD -- app/android backend shared/contracts scripts/build-android-kakao-debug.ps1; then
+            unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1|.github/workflows/android-foundation.yml)$' || true)
+            if [[ -z "$unexpected" ]]; then reuse=true; fi
+          fi
           echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         if: steps.android_gate.outputs.reuse != 'true'
@@ -65,6 +73,31 @@ jobs:
             if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }
           }
           & ./scripts/Test-C1-SignerDigest.ps1
+          $script = Get-Content scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1 -Raw
+          $start = $script.IndexOf('    $relevant = @($provider.components')
+          $stop = $script.IndexOf("    Write-Host ('OPENAI_API_REALTIME_STATUS", $start)
+          if ($start -lt 0 -or $stop -le $start) { throw 'Status gate missing' }
+          $gate = [scriptblock]::Create($script.Substring($start, $stop - $start))
+          $operational = @([pscustomobject]@{id='rt';name='Realtime';status='operational'}, [pscustomobject]@{id='audio';name='Audio';status='operational'})
+          $unrelated = [pscustomobject]@{status='monitoring';name='Delayed Costs data in the Compliance API';incident_updates=@([pscustomobject]@{body='ChatGPT usage and API Platform requests remain unaffected.'})}
+          $provider = [pscustomobject]@{components=$operational;incidents=@($unrelated)}
+          & $gate
+          foreach ($incident in @(
+            [pscustomobject]@{status='monitoring';name='Delayed Costs data in the Compliance API';incident_updates=@([pscustomobject]@{body='Unknown effect'})},
+            [pscustomobject]@{status='investigating';name='Realtime failures'},
+            [pscustomobject]@{status='monitoring';name='API failures'},
+            [pscustomobject]@{status='monitoring';name='Delayed Costs data in the Compliance API';components=@('rt');incident_updates=@([pscustomobject]@{body='API Platform requests remain unaffected'})}
+          )) {
+            $provider = [pscustomobject]@{components=$operational;incidents=@($incident)}
+            $blocked=$false
+            try { & $gate } catch { $blocked=$true }
+            if (-not $blocked) { throw 'Relevant or unknown incident was not blocked' }
+          }
+          $provider = [pscustomobject]@{components=@([pscustomobject]@{id='rt';name='Realtime';status='degraded_performance'});incidents=@()}
+          $blocked=$false
+          try { & $gate } catch { $blocked=$true }
+          if (-not $blocked) { throw 'Realtime degradation was not blocked' }
+          Write-Host 'PROVIDER_STATUS_GATE_REGRESSIONS=6/6 PASS'
       - uses: android-actions/setup-android@v3
         if: steps.android_gate.outputs.reuse != 'true'
         with:
