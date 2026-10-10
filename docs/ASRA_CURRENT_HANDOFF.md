@@ -1,3 +1,15 @@
+## Governing drive relevance / immediate handoff repair — 2026-10-10 KST
+
+Provider recovery connected successfully: HTTP201/2001ms, usage117s CONFIRMED explicit_close, reconnect0, Brain0. First candidate/commentary +584ms, cached alternate +20ms, local explanation commentary +29ms. Hair salon relevance FAIL; final TURN29 commentary without NAV_HANDOFF, user confirmed no Kakao guidance. Recovery identity and Start/Collect are permanently CONSUMED. Preserve all prior219s/33s/100s/155s ledgers/identities/markers and the old natural-flow provider-startup INCONCLUSIVE result; do not reopen startup diagnosis.
+
+Only two runtime repairs: deterministic positive drive eligibility from intent/name/Kakao classification before ETA/cached ranking; and immediate exact local approval consumption/token publication before best-effort acknowledgment and session closure. AudioLevel/speech/transcript/playback no longer gates approved navigation. Existing first/cache speed, local explanation, duration ranking, weather independence, parser, MainActivity/Action Layer/KNSDK and currentness/duplicate guards remain. Backend/status-gate code unchanged; no backend redeploy or new identity/session in this repair.
+
+New Android version0.6.6-conversation-mvp-drive-handoff/code57. Next gate after focused/full/assemble CI: scripts/ASRA-Conversation-MVP-Drive-Handoff-Prepare.ps1 Prepare ONLY at exact repaired head. Then verify unchanged provider-recovery backend before any new separate one-shot identity. See [ASRA_CONVERSATION_DRIVE_HANDOFF_REPAIR.md](ASRA_CONVERSATION_DRIVE_HANDOFF_REPAIR.md).
+
+Same Work chat · GPT-6.1 Sol · Reasoning Medium. MVP READY NO; Production activation NO; V1 complete NO. Historical prefixes below remain intact.
+
+---
+
 ## Governing provider recovery verification — 2026-10-10 KST
 
 The natural-flow fa328bbb66f4a28bd10d4397e32a472aec0d1314 / tree f1e5f9f5db78a95d76f3ac38cdc0643962555244 physical attempt is **INCONCLUSIVE — GPT-LIVE PROVIDER STARTUP FAILURE**, not PRODUCT LOGIC FAIL. First startup6378ms, second attempt1078ms; neither CONNECTED nor session.started/delegation/Brain/NAV_HANDOFF. Retained natural-flow row: INCOMPLETE/provider_failure, version2, reservation15, session_id null, reconnect0. Exact HTTP code was not retained; reservation is not actual usage. Collect completed once; identity/markers consumed permanently. Preserve 219s/33s/100s/155s and every prior identity/ledger/marker.

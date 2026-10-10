@@ -84,6 +84,24 @@ public class ConversationMvpLatencyTest {
             return new JSONObject().put("delegation_id",body.getString("delegation_id")).put("candidate_id",id).put("content","현재 날씨는 확인하지 못했지만, 실제 공원 편도 20분이야.").put("tools",new JSONArray());
         }
     }
+    public static class RelevanceHarness extends ReadHarness {
+        volatile boolean onlyUnrelated=false;
+        volatile int etaCalls=0;
+        @Override protected List<PlaceCandidate> drivePlaces(String query,JSONObject location){
+            List<PlaceCandidate> rows=new ArrayList<>();
+            for(String id:onlyUnrelated?new String[]{"salon"}:new String[]{"salon","park","forest"}){
+                PlaceCandidate p=mock(PlaceCandidate.class);when(p.getId()).thenReturn(id);
+                when(p.getName()).thenReturn(id.equals("salon")?query+"미용실":id.equals("park")?"실제 공원":"실제 수목원");
+                when(p.getCategoryName()).thenReturn(id.equals("salon")?"가정,생활 > 미용 > 미용실":id.equals("park")?"공원":"수목원");
+                when(p.getCategoryGroupCode()).thenReturn("");when(p.getCategoryGroupName()).thenReturn("");
+                when(p.getLongitude()).thenReturn(128.6);when(p.getLatitude()).thenReturn(36.8);rows.add(p);
+            }return rows;
+        }
+        @Override protected JSONArray driveEta(JSONObject location,List<PlaceCandidate> places){
+            etaCalls++;for(PlaceCandidate p:places)assertNotEquals("salon",p.getId());
+            return super.driveEta(location,places);
+        }
+    }
     private void set(ConversationActivity a,String name,Object value)throws Exception {Field f=ConversationActivity.class.getDeclaredField(name);f.setAccessible(true);f.set(a,value);}
     private Object get(ConversationActivity a,String name)throws Exception {Field f=ConversationActivity.class.getDeclaredField(name);f.setAccessible(true);return f.get(a);}
     private ConversationTask task(ConversationActivity a)throws Exception{return (ConversationTask)get(a,"task");}
@@ -154,12 +172,14 @@ public class ConversationMvpLatencyTest {
             assertEquals(1,a.collections);assertEquals(0,a.finalCalls);assertNull(a.lastRequest);
             assertTrue(((Deque<String>)get(a,"constraints")).getFirst().contains("한 시간"));
             say(a,"four","좋아. 그럼 거기로 가자.");assertEquals(4,commentary.get());assertEquals(0,a.finalCalls);
-            when(session.generation()).thenReturn(1L);a.audio(1L,false,true);a.audio(1L,false,false);
-            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(700));
+            // Approval publishes synchronously; no assistant audio/transcript/playback callback.
             verify(session,times(1)).close("explicit_close");
             String ticket=(String)get(a,"navigationTicket");assertNotNull(ticket);
             assertEquals("second",ConversationNavigationHandoff.take(ticket,System.currentTimeMillis()).candidate.id);
-            a.audio(1L,false,false);Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));verify(session,times(1)).close("explicit_close");
+            when(session.generation()).thenReturn(1L);a.audio(1L,false,false);a.audio(1L,false,true);
+            say(a,"four","좋아. 그럼 거기로 가자.");
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));verify(session,times(1)).close("explicit_close");
+            assertNull(ConversationNavigationHandoff.take(ticket,System.currentTimeMillis()));
         }finally{controller.destroy();}
     }
     @Test public void localExplanationIsImmediateVerifiedAndDoesNotRebindTheCandidate()throws Exception{
@@ -214,8 +234,11 @@ public class ConversationMvpLatencyTest {
             try{
                 ConversationSession session=prepare(a);AtomicInteger spoken=new AtomicInteger();doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
                 say(a,"one","한 시간 드라이브");until(()->spoken.get()==1);ConversationTask.Candidate exact=task(a).candidate();long revision=task(a).candidateRevision();
-                say(a,"approve",request);assertEquals(2,spoken.get());assertNotNull(get(a,"navigationTurn"));assertSame(exact,task(a).candidate());assertEquals(revision,task(a).candidateRevision());
+                say(a,"approve",request);assertEquals(2,spoken.get());assertNotNull(get(a,"navigationTicket"));assertSame(exact,task(a).candidate());assertEquals(revision,task(a).candidateRevision());
                 assertEquals(0,a.finalCalls);assertEquals(1,a.collections);verify(session).commentary(1L,"approve","좋아. 그곳으로 길안내를 연결할게.");
+                verify(session).close("explicit_close");
+                String ticket=(String)get(a,"navigationTicket");assertSame(exact,ConversationNavigationHandoff.take(ticket,System.currentTimeMillis()).candidate);
+                assertNull(ConversationNavigationHandoff.take(ticket,System.currentTimeMillis()));
             }finally{controller.destroy();}
         }
     }
@@ -225,7 +248,7 @@ public class ConversationMvpLatencyTest {
             try{
                 ConversationSession session=prepare(a);AtomicInteger spoken=new AtomicInteger();doAnswer(v->{spoken.incrementAndGet();return null;}).when(session).commentary(anyLong(),anyString(),anyString());
                 say(a,"one","한 시간 드라이브");until(()->spoken.get()==1);say(a,"negative",request);until(()->spoken.get()==2);
-                assertNull(get(a,"navigationTurn"));assertNull(get(a,"navigationTicket"));verify(session,never()).close(anyString());assertEquals(0,a.finalCalls);
+                assertNull(get(a,"navigationTicket"));verify(session,never()).close(anyString());assertEquals(0,a.finalCalls);
             }finally{controller.destroy();}
         }
     }
@@ -236,7 +259,7 @@ public class ConversationMvpLatencyTest {
             say(a,"one","한 시간 드라이브");until(()->spoken.get()==1);
             set(a,"userRequest","좋아 그럼 거기로 가자");set(a,"transcriptOrdered",false);
             Method method=ConversationActivity.class.getDeclaredMethod("settleDelegation",long.class,String.class,long.class,long.class);method.setAccessible(true);method.invoke(a,1L,"unsettled",10L,SystemClock.elapsedRealtime());
-            assertNull(get(a,"navigationTurn"));assertNull(get(a,"navigationTicket"));assertEquals(0,a.finalCalls);assertEquals(1,a.collections);verify(session,never()).close(anyString());
+            assertNull(get(a,"navigationTicket"));assertEquals(0,a.finalCalls);assertEquals(1,a.collections);verify(session,never()).close(anyString());
         }finally{controller.destroy();}
     }
     @Test public void durationTargetsAndMaximumSurviveCachedAlternativeWithoutAnotherRead()throws Exception{
@@ -258,4 +281,82 @@ public class ConversationMvpLatencyTest {
             assertEquals(0,a.collections);assertEquals(0,a.finalCalls);assertNull(get(a,"navigationTicket"));verify(session,never()).close(anyString());
         }finally{controller.destroy();}
     }
+    @Test public void irrelevantProviderBusinessNeverReachesEtaOrBindingAndCachedAlternativeRemainsRelevant()throws Exception{
+        ActivityController<RelevanceHarness> controller=Robolectric.buildActivity(RelevanceHarness.class).create();RelevanceHarness a=controller.get();
+        try{
+            ConversationSession session=prepare(a);List<String> spoken=new ArrayList<>();doAnswer(v->{spoken.add(v.getArgument(2,String.class));return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"one","한 시간 정도 드라이브 갈 데 없어?");until(()->spoken.size()==1);
+            assertEquals("park",task(a).candidate().id);assertFalse(spoken.get(0).contains("미용실"));assertEquals(1,a.etaCalls);
+            say(a,"two","거긴 많이 가봤어. 다른 데.");until(()->spoken.size()==2);
+            assertEquals("forest",task(a).candidate().id);assertTrue(task(a).rejected("park"));assertEquals(1,a.collections);assertEquals(1,a.etaCalls);assertEquals(0,a.finalCalls);
+        }finally{a.weatherBlocked.countDown();controller.destroy();}
+    }
+    @Test public void onlyUnrelatedProviderResultsSpeakTruthfulNoneWithoutEtaBindingOrBrain()throws Exception{
+        ActivityController<RelevanceHarness> controller=Robolectric.buildActivity(RelevanceHarness.class).create();RelevanceHarness a=controller.get();a.onlyUnrelated=true;
+        try{
+            ConversationSession session=prepare(a);List<String> spoken=new ArrayList<>();doAnswer(v->{spoken.add(v.getArgument(2,String.class));return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"one","한 시간 정도 드라이브");until(()->spoken.size()==1);
+            assertTrue(spoken.get(0).contains("드라이브 목적"));assertFalse(spoken.get(0).contains("미용실"));assertNull(task(a).candidate());assertEquals(0,a.etaCalls);assertEquals(0,a.finalCalls);
+        }finally{a.weatherBlocked.countDown();controller.destroy();}
+    }
+    @Test public void approvalPublishesImmediatelyWithoutAnyAudioOutputTranscriptOrPlaybackCallback()throws Exception{
+        ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();
+        try{
+            ConversationSession session=prepare(a);ConversationTask t=task(a);long now=System.currentTimeMillis();t.changed();
+            ConversationTask.Candidate exact=new ConversationTask.Candidate("bound","실제 공원",128.6,36.8,now);
+            assertTrue(t.propose(t.begin("establish","추천"),exact,now));
+            doAnswer(v->{assertNotNull(get(a,"navigationTicket"));return null;}).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"approve","좋아. 그럼 거기로 가자.");String ticket=(String)get(a,"navigationTicket");assertNotNull(ticket);
+            verify(session).close("explicit_close");assertSame(exact,ConversationNavigationHandoff.take(ticket,now).candidate);assertEquals(0,a.finalCalls);assertEquals(0,a.collections);
+            assertTrue(org.robolectric.shadows.ShadowLog.getLogsForTag("ASRA.MVP").stream().anyMatch(log->log.msg.contains("NAV_HANDOFF")));
+        }finally{controller.destroy();}
+    }
+    @Test public void assistantNeverTrueAndDuplicateCallbacksCannotPublishOrConsumeTwice()throws Exception{
+        ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();
+        try{
+            ConversationSession session=prepare(a);when(session.generation()).thenReturn(1L);ConversationTask t=task(a);long now=System.currentTimeMillis();t.changed();
+            ConversationTask.Candidate exact=new ConversationTask.Candidate("bound","실제 공원",128.6,36.8,now);assertTrue(t.propose(t.begin("establish","추천"),exact,now));
+            a.audio(1L,false,false);say(a,"approve","좋아. 그럼 거기로 가자.");String ticket=(String)get(a,"navigationTicket");assertNotNull(ticket);
+            a.audio(1L,false,false);a.audio(1L,false,false);say(a,"approve","좋아. 그럼 거기로 가자.");say(a,"duplicate","좋아. 그럼 거기로 가자.");
+            assertEquals(ticket,get(a,"navigationTicket"));verify(session,times(1)).close("explicit_close");
+            assertSame(exact,ConversationNavigationHandoff.take(ticket,System.currentTimeMillis()).candidate);assertNull(ConversationNavigationHandoff.take(ticket,System.currentTimeMillis()));assertEquals(0,a.finalCalls);
+        }finally{controller.destroy();}
+    }
+    @Test public void acknowledgmentFailureStillClosesAndKeepsPublishedAuthority()throws Exception{
+        ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();
+        try{
+            ConversationSession session=prepare(a);ConversationTask t=task(a);long now=System.currentTimeMillis();t.changed();
+            ConversationTask.Candidate exact=new ConversationTask.Candidate("bound","실제 공원",128.6,36.8,now);assertTrue(t.propose(t.begin("establish","추천"),exact,now));
+            doThrow(new IllegalStateException("fixture commentary unavailable")).when(session).commentary(anyLong(),anyString(),anyString());
+            say(a,"approve","좋아. 그럼 거기로 가자.");verify(session).close("explicit_close");
+            assertSame(exact,ConversationNavigationHandoff.take((String)get(a,"navigationTicket"),System.currentTimeMillis()).candidate);assertEquals(0,a.finalCalls);
+        }finally{controller.destroy();}
+    }
+    @Test public void closingRetiresTaskOnlyAfterTicketExistsAndClosedLaunchesExistingMainActivity()throws Exception{
+        ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();
+        try{
+            ConversationSession session=prepare(a);ConversationTask t=task(a);long now=System.currentTimeMillis();t.changed();
+            ConversationTask.Candidate exact=new ConversationTask.Candidate("bound","실제 공원",128.6,36.8,now);assertTrue(t.propose(t.begin("establish","추천"),exact,now));
+            say(a,"approve","좋아. 그럼 거기로 가자.");String ticket=(String)get(a,"navigationTicket");assertNotNull(ticket);
+            Method render=ConversationActivity.class.getDeclaredMethod("render",ConversationSession.State.class,String.class,String.class,String.class);render.setAccessible(true);
+            when(session.active()).thenReturn(true);render.invoke(a,ConversationSession.State.CLOSING,"","","");assertNull(t.candidate());assertEquals(ticket,get(a,"navigationTicket"));
+            when(session.active()).thenReturn(false);render.invoke(a,ConversationSession.State.CLOSED,"","","");
+            android.content.Intent launched=Shadows.shadowOf(a).getNextStartedActivity();assertNotNull(launched);assertEquals("com.rainbowphone89.asra.MainActivity",launched.getComponent().getClassName());
+            assertEquals(ticket,launched.getStringExtra("asra_conversation_ticket"));assertSame(exact,ConversationNavigationHandoff.take(ticket,System.currentTimeMillis()).candidate);assertEquals(0,a.finalCalls);
+        }finally{controller.destroy();}
+    }
+    @Test public void staleTurnRejectedExpiredOrUnsettledApprovalCannotPublish()throws Exception{
+        for(String failure:new String[]{"turn","rejected","expired","unsettled"}){
+            ActivityController<Harness> controller=Robolectric.buildActivity(Harness.class).create();Harness a=controller.get();
+            try{
+                ConversationSession session=prepare(a);ConversationTask t=task(a);long now=System.currentTimeMillis(),obtained=failure.equals("expired")?now-120001:now;t.changed();
+                ConversationTask.Candidate exact=new ConversationTask.Candidate("bound","실제 공원",128.6,36.8,obtained);assertTrue(t.propose(t.begin("establish","추천"),exact,obtained));t.changed();
+                ConversationTask.Turn turn=t.begin("approve","좋아. 그럼 거기로 가자.",!failure.equals("unsettled"));
+                if(failure.equals("turn"))t.changed();if(failure.equals("rejected"))t.begin("reject","거기 말고 다른 데");
+                Method approve=ConversationActivity.class.getDeclaredMethod("approveNavigation",long.class,String.class,ConversationTask.Turn.class);approve.setAccessible(true);approve.invoke(a,1L,"approve",turn);
+                assertNull(get(a,"navigationTicket"));verify(session,never()).close(anyString());verify(session,never()).commentary(anyLong(),anyString(),anyString());assertEquals(0,a.finalCalls);
+            }finally{controller.destroy();}
+        }
+    }
+
 }

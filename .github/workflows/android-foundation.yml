@@ -54,6 +54,9 @@ jobs:
             if [[ -z "$unexpected" ]]; then reuse=true; fi
           fi
           echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
+          backend_changed=true
+          if git diff --quiet HEAD^ HEAD -- backend shared/contracts; then backend_changed=false; fi
+          echo "backend_changed=$backend_changed" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         if: steps.android_gate.outputs.reuse != 'true'
         with:
@@ -63,11 +66,12 @@ jobs:
         with:
           node-version: "22"
       - name: Test model interpreter contracts
+        if: steps.android_gate.outputs.backend_changed == 'true'
         run: npm --prefix backend test
       - name: Parse C1 Windows bridge
         shell: pwsh
         run: |
-          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1')) {
+          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1', 'scripts/ASRA-Conversation-MVP-Drive-Handoff-Prepare.ps1')) {
             $tokens = $null; $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }
@@ -111,7 +115,7 @@ jobs:
           gradle-version: "9.5.0"
       - name: Test Android natural conversation repair
         if: steps.android_gate.outputs.reuse != 'true'
-        run: gradle -p app/android :app:testDebugUnitTest --tests 'com.rainbowphone89.asra.live.ConversationReadBatchTest' --tests 'com.rainbowphone89.asra.live.ConversationMvpLatencyTest' --tests 'com.rainbowphone89.asra.live.ConversationRecommendationTest' --tests 'com.rainbowphone89.asra.live.ConversationTaskTest' --stacktrace
+        run: gradle -p app/android :app:testDebugUnitTest --tests 'com.rainbowphone89.asra.live.ConversationReadBatchTest' --tests 'com.rainbowphone89.asra.live.ConversationMvpLatencyTest' --tests 'com.rainbowphone89.asra.live.ConversationRecommendationTest' --tests 'com.rainbowphone89.asra.live.ConversationTaskTest' --tests 'com.rainbowphone89.asra.live.ConversationDriveEligibilityTest' --stacktrace
       - name: Test Android unit contracts
         if: steps.android_gate.outputs.reuse != 'true'
         run: |

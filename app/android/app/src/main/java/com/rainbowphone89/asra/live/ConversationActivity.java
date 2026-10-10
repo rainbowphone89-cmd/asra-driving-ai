@@ -48,11 +48,10 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     private final Deque<String> constraints=new ArrayDeque<>();
     private final Map<String,PlaceCandidate> places=new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<String,ConversationTask.Candidate> evidence=new java.util.concurrent.ConcurrentHashMap<>();
-    private String userRequest="", navigationTicket=null; private boolean inputConsumed=false,userTalking=false,assistantTalking=false;
+    private String userRequest="", navigationTicket=null; private boolean inputConsumed=false,userTalking=false;
     private long lastUserAudio=0,lastUserDelta=0; private DeviceLocationController locationRequest;
     private long lastInputEndMs=-1; private boolean transcriptOrdered=true;
     private volatile JSONObject currentLocation;
-    private ConversationTask.Turn navigationTurn; private boolean navigationSpeechSeen=false;
     private boolean driveContext=false;
     private volatile JSONObject driveBundle;
     private final Runnable tick=new Runnable(){ public void run(){session.tick(permission());main.postDelayed(this,250);} };
@@ -89,7 +88,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         setContentView(root);
     }
     private void render(ConversationSession.State state,String user,String assistant,String error){
-        if(state==ConversationSession.State.CLOSING||state==ConversationSession.State.ERROR||state==ConversationSession.State.CLOSED){task.retire();navigationTurn=null;}
+        if(state==ConversationSession.State.CLOSING||state==ConversationSession.State.ERROR||state==ConversationSession.State.CLOSED){task.retire();}
         String text;
         switch(state){
             case CONNECTING:case CONNECTED:text="연결 중";break;
@@ -113,7 +112,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         if(configured()&&(!permission()||!locationPermission()))requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO,Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},101);
         else session.start(permission(),configured());}}
     @Override public void onRequestPermissionsResult(int request,String[] p,int[] granted){super.onRequestPermissionsResult(request,p,granted);if(request==101&&resumed&&permission())session.start(true,configured());}
-    @Override protected void onPause(){resumed=false;navigationTurn=null;if(locationRequest!=null)locationRequest.stop();task.retire();session.foreground(false);super.onPause();}
+    @Override protected void onPause(){resumed=false;if(locationRequest!=null)locationRequest.stop();task.retire();session.foreground(false);super.onPause();}
     @Override protected void onDestroy(){main.removeCallbacks(tick);if(locationRequest!=null)locationRequest.stop();task.retire();session.destroy();releaseAudio();super.onDestroy();}
     private void acquireAudio(){
         synchronized(ConversationActivity.class){if(audioOwner!=null&&audioOwner!=this)throw new IllegalStateException("audio_owner_busy");audioOwner=this;}
@@ -128,20 +127,9 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
     public void offer(long g,String sdp){session.offer(g,sdp);}
     public void audio(long g,boolean user,boolean assistant){
         if(g!=session.generation())return;
-        if(user){lastUserAudio=SystemClock.elapsedRealtime();if(!userTalking&&inputConsumed){userRequest="";inputConsumed=false;lastInputEndMs=-1;transcriptOrdered=true;task.changed();}if(navigationTurn!=null){navigationTurn=null;task.changed();}}
-        userTalking=user;assistantTalking=assistant;
-        if(navigationTurn!=null&&assistant)navigationSpeechSeen=true;
-        session.audio(g,user,assistant);
-        if(navigationTurn!=null&&navigationSpeechSeen&&!assistant&&!user){
-            ConversationTask.Turn turn=navigationTurn;main.postDelayed(()->{
-                if(navigationTurn!=turn||assistantTalking||userTalking||!resumed||session.currentLease(g)==null)return;
-                ConversationTask.Candidate exact=task.approve(turn,System.currentTimeMillis());
-                navigationTurn=null;if(exact==null)return;
-                navigationTicket=ConversationNavigationHandoff.publish(exact,turn.request,turn.revision,task.candidateRevision(),System.currentTimeMillis());
-                stage(turn,"NAV_HANDOFF");
-                session.close("explicit_close");
-            },700);
-        }
+        if(user){lastUserAudio=SystemClock.elapsedRealtime();if(!userTalking&&inputConsumed){userRequest="";inputConsumed=false;lastInputEndMs=-1;transcriptOrdered=true;task.changed();}}
+        userTalking=user;
+        session.audio(g,user,assistant); // UI/listening state only; never navigation authority.
     }
     public void failure(long g,String category){Log.i(TAG,"TRANSPORT_FAILURE="+category);session.failure(g,category,true);}
     public void event(long g,JSONObject e){
@@ -152,7 +140,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
                 String fragment=e.optString("delta");
                 if(session.currentLease(g)!=null&&!fragment.isEmpty()){
                     if(userRequest.length()+fragment.length()>1200){session.close("error");break;}
-                    userRequest+=fragment;lastUserDelta=SystemClock.elapsedRealtime();task.changed();navigationTurn=null;
+                    userRequest+=fragment;lastUserDelta=SystemClock.elapsedRealtime();task.changed();
                     long endMs=e.optLong("end_ms",-1);if(endMs<0||endMs<lastInputEndMs)transcriptOrdered=false;lastInputEndMs=Math.max(lastInputEndMs,endMs);
                 }
                 session.transcript(g,true,fragment);break;
@@ -233,10 +221,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         stage(turn,"DELEGATION_RECEIVED");
         if(ConversationTask.isApprovalRequest(turn.request)){
             if(!task.canApprove(turn,System.currentTimeMillis())){session.commentary(g,id,"현재 목적지를 정확히 다시 확인해야 해. 어느 곳으로 갈까?");return;}
-            // Exact pre-existing provider candidate, settled speech and current turn. Zero Brain calls.
-            navigationTurn=turn;navigationSpeechSeen=false;
-            session.commentary(g,id,"좋아. 그곳으로 길안내를 연결할게.");stage(turn,"COMMENTARY_SENT");
-            main.postDelayed(()->{if(navigationTurn==turn)navigationTurn=null;},15000);
+            approveNavigation(g,id,turn);
             return;
         }
         if(turn.previous!=null&&isExplanationRequest(turn.request)){explainDrive(g,id,turn);return;}
@@ -253,6 +238,16 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             if(driveContext)BRAIN.execute(()->runDriveBundle(g,id,turn,body));
             else BRAIN.execute(()->runBrain(g,id,turn,body));
         }catch(Exception ignored){session.commentary(g,id,"현재 정보를 확인하지 못했어. 다시 말해줄래?");}
+    }
+    private void approveNavigation(long g,String id,ConversationTask.Turn turn){
+        if(!fresh(g,turn))return;
+        ConversationTask.Candidate exact=task.approve(turn,System.currentTimeMillis());
+        if(exact==null)return; // Includes settled/current/fresh/rejected/one-shot guards.
+        navigationTicket=ConversationNavigationHandoff.publish(exact,turn.request,turn.revision,task.candidateRevision(),System.currentTimeMillis());
+        stage(turn,"NAV_HANDOFF"); // Publish before commentary/close can retire the task.
+        try{session.commentary(g,id,"좋아. 그곳으로 길안내를 연결할게.");stage(turn,"COMMENTARY_SENT");}
+        catch(RuntimeException ignored){/* Best-effort acknowledgment never gates an approved action. */}
+        finally{session.close("explicit_close");}
     }
     private JSONObject candidateJson(ConversationTask.Candidate c)throws Exception{return new JSONObject().put("provider","KAKAO_LOCAL").put("id",c.id).put("name",c.name).put("longitude",c.longitude).put("latitude",c.latitude);}
     private static void stage(ConversationTask.Turn turn,String marker){Log.i(TAG,"TURN="+turn.revision+" "+marker);}
@@ -291,9 +286,9 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
             List<ConversationRecommendation.Evidence> rows=providerEvidence(bundle);
             List<String> hard=new ArrayList<>();JSONArray limits=initial.getJSONArray("constraints");
             for(int i=0;i<limits.length();i++)hard.add(limits.getString(i));
-            ConversationRecommendation.Evidence selected=ConversationRecommendation.select(rows,task.rejected(),hard,null,System.currentTimeMillis());
+            ConversationRecommendation.Evidence selected=ConversationRecommendation.selectDrive(rows,task.rejected(),hard,bundle.optString("drive_request")+" "+turn.request,System.currentTimeMillis());
             if(selected==null){
-                main.post(()->{if(fresh(g,turn)){stage(turn,"FINAL_RESULT=NONE");session.commentary(g,id,"확인한 실제 장소 중 현재 시간·거리 조건에 맞는 곳을 찾지 못했어. 조건을 조금 바꿔볼까?");stage(turn,"COMMENTARY_SENT");}});return;
+                main.post(()->{if(fresh(g,turn)){stage(turn,"FINAL_RESULT=NONE");session.commentary(g,id,"확인한 실제 장소 중 드라이브 목적과 현재 시간·거리 조건에 맞는 곳을 찾지 못했어. 조건을 조금 바꿔볼까?");stage(turn,"COMMENTARY_SENT");}});return;
             }
             String content=selected.recommendation(verifiedWeather(bundle,System.currentTimeMillis()));
             stage(turn,"FINAL_ENRICHMENT=FALLBACK"); // First/rejection recommendations remain local.
@@ -327,7 +322,7 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
                 for(String field:new String[]{"longitude","latitude","obtained_at_ms","duration_seconds","distance_m"})if(!(row.get(field) instanceof Number))throw new IllegalArgumentException("invalid_provider_number");
                 double obtained=row.getDouble("obtained_at_ms");if(!Double.isFinite(obtained)||obtained!=Math.rint(obtained))throw new IllegalArgumentException("invalid_provider_time");
                 ConversationTask.Candidate candidate=new ConversationTask.Candidate(row.getString("id"),row.getString("name"),row.getDouble("longitude"),row.getDouble("latitude"),row.getLong("obtained_at_ms"));
-                rows.put(id,new ConversationRecommendation.Evidence(row.getString("provider"),candidate,row.optString("category"),row.optString("address"),row.getDouble("duration_seconds"),row.getDouble("distance_m")));
+                rows.put(id,new ConversationRecommendation.Evidence(row.getString("provider"),candidate,row.optString("category"),row.optString("address"),row.getDouble("duration_seconds"),row.getDouble("distance_m"),row.optString("search_intent","DRIVE_RECOMMENDATION"),row.optString("category_group")));
             }catch(Exception ignored){/* Invalid evidence never becomes a local candidate. */}
         }
         return new ArrayList<>(rows.values());
@@ -365,16 +360,18 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
         },found->{
             Map<String,PlaceCandidate> unique=new LinkedHashMap<>();for(PlaceCandidate p:found)unique.putIfAbsent(p.getId(),p);
             stage(turn,"PLACE_COUNT="+unique.size());
-            JSONArray routes=driveEta(location,new ArrayList<>(unique.values()));stage(turn,"ETA_READY");return routes;
+            List<PlaceCandidate> eligible=new ArrayList<>();
+            for(PlaceCandidate p:unique.values())if(ConversationDriveEligibility.eligible("DRIVE_RECOMMENDATION",p.getName(),p.getCategoryName(),p.getCategoryGroupCode()+" "+p.getCategoryGroupName(),turn.request))eligible.add(p);
+            if(eligible.isEmpty())return new JSONArray();
+            JSONArray routes=driveEta(location,eligible);stage(turn,"ETA_READY");return routes;
         },25000);
         Map<String,PlaceCandidate> unique=new LinkedHashMap<>();for(PlaceCandidate p:reads.places)unique.putIfAbsent(p.getId(),p);
         JSONArray rows=new JSONArray();long obtained=System.currentTimeMillis();
         for(int i=0;i<reads.eta.length();i++){
             JSONObject route=reads.eta.getJSONObject(i);PlaceCandidate p=unique.get(route.getString("candidate_id"));if(p==null)continue;
-            rows.put(ConversationTools.candidate(p).put("obtained_at_ms",obtained).put("duration_seconds",route.getInt("duration_seconds")).put("distance_m",route.getInt("distance_m")));
+            rows.put(ConversationTools.candidate(p).put("search_intent","DRIVE_RECOMMENDATION").put("category_group",p.getCategoryGroupCode()+" "+p.getCategoryGroupName()).put("obtained_at_ms",obtained).put("duration_seconds",route.getInt("duration_seconds")).put("distance_m",route.getInt("distance_m")));
         }
-        if(rows.length()==0)throw new ConversationReadBatch.Failure("ETA");
-        JSONObject bundle=new JSONObject().put("location",location).put("candidates",rows).put("checked_at_ms",obtained);
+        JSONObject bundle=new JSONObject().put("location",location).put("candidates",rows).put("drive_request",turn.request).put("checked_at_ms",obtained);
         // Only an already completed, well-formed weather result can accompany ETA.
         if(reads.weather!=null){
             JSONObject information=reads.weather.optJSONObject("information");
@@ -398,12 +395,9 @@ public class ConversationActivity extends Activity implements NativeLiveMedia.Li
                         session.commentary(g,id,"현재 목적지를 정확히 다시 확인해야 해. 어느 곳으로 갈까?");return;
                     }
                     try{history.addLast(new JSONObject().put("role","user").put("content",turn.request));history.addLast(new JSONObject().put("role","assistant").put("content",content));while(history.size()>12)history.removeFirst();}catch(Exception ignored){}
+                    // Only the settled local request/exact candidate can authorize navigation.
+                    if(task.canApprove(turn,System.currentTimeMillis())){approveNavigation(g,id,turn);return;}
                     session.commentary(g,id,content);
-                    // The existing candidate must predate this approval. Tool output alone never approves an action.
-                    if(task.canApprove(turn,System.currentTimeMillis())){
-                        navigationTurn=turn;navigationSpeechSeen=false;
-                        main.postDelayed(()->{if(navigationTurn==turn)navigationTurn=null;},15000);
-                    }
                 });return;}
                 if(tools.length()!=1)throw new IllegalStateException("invalid_tool_count");
                 JSONObject tool=tools.getJSONObject(0);Object result;

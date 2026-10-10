@@ -7,12 +7,15 @@ import java.util.regex.*;
 public final class ConversationRecommendation {
     public static final class Evidence {
         public final ConversationTask.Candidate candidate;
-        public final String category,address;
+        public final String category,address,searchIntent,categoryGroup;
         public final int seconds,meters;
         public Evidence(String provider,ConversationTask.Candidate candidate,String category,String address,double seconds,double meters){
+            this(provider,candidate,category,address,seconds,meters,"DRIVE_RECOMMENDATION","");
+        }
+        public Evidence(String provider,ConversationTask.Candidate candidate,String category,String address,double seconds,double meters,String searchIntent,String categoryGroup){
             if(!"KAKAO_LOCAL".equals(provider)||candidate==null||!Double.isFinite(seconds)||seconds!=Math.rint(seconds)||seconds<0||seconds>86400||
                 !Double.isFinite(meters)||meters!=Math.rint(meters)||meters<0||meters>2000000)throw new IllegalArgumentException("invalid_provider_eta");
-            this.candidate=candidate;this.category=clean(category,200);this.address=clean(address,300);this.seconds=(int)seconds;this.meters=(int)meters;
+            this.candidate=candidate;this.category=clean(category,200);this.address=clean(address,300);this.seconds=(int)seconds;this.meters=(int)meters;this.searchIntent=clean(searchIntent,100);this.categoryGroup=clean(categoryGroup,200);
         }
         public boolean fresh(long now){return now-candidate.obtainedAt>=0&&now-candidate.obtainedAt<=120000;}
         public String recommendation(String weather){return (weather==null?"현재 날씨는 지금 확인하지 못했지만, ":weather+" ")+candidate.name+"은 여기서 편도 약 "+minutes()+"분이야. 한번 가볼까?";}
@@ -51,6 +54,11 @@ public final class ConversationRecommendation {
             if(best==null||score<previous)best=row;
         }
         return best;
+    }
+    public static Evidence selectDrive(List<Evidence> rows,List<String> rejected,List<String> constraints,String request,long now){
+        List<Evidence> eligible=new ArrayList<>();
+        for(Evidence row:rows)if(ConversationDriveEligibility.eligible(row.searchIntent,row.candidate.name,row.category,row.categoryGroup,request))eligible.add(row);
+        return select(eligible,rejected,constraints,null,now);
     }
     private ConversationRecommendation(){}
 }
