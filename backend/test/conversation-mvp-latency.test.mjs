@@ -73,7 +73,7 @@ test('pre-admission validation isolates initial malformed context and preserves 
 test('a newly created session first drive reaches final selection even if information is unavailable',async()=>{
  const ledger=new MemoryLiveLedger();let selections=0;
  const service=createLiveService({ledger,apiKey:'key',devToken:'dev',productMvp:true,productRepair:true,now,uuid:()=> 'fresh-lease',fetchImpl:async(url,o)=>{
-  if(url.endsWith('/live/sessions'))return {ok:true,json:async()=>({session:{id:'fixture-live'},transport:{type:'webrtc',sdp:'v=0\r\nm=audio 1 UDP/TLS/RTP/SAVPF 111\r\n'}})};
+  if(url.endsWith('/live/sessions'))return {ok:true,status:201,json:async()=>({session:{id:'fixture-live'},transport:{type:'webrtc',sdp:'v=0\r\nm=audio 1 UDP/TLS/RTP/SAVPF 111\r\n'}})};
   selections++;const request=JSON.parse(o.body);assert.deepEqual(request.tools,[]);return selected('first-place','실제 공원 후보야.');
  }});
  const created=await service.handle({path:'/v1/live/session',authorization:'Bearer dev',body:{request_nonce:base.request_nonce,sdp:'v=0\r\nm=audio 1 UDP/TLS/RTP/SAVPF 111\r\nm=application 1 UDP/DTLS/SCTP webrtc-datachannel\r\n'}});

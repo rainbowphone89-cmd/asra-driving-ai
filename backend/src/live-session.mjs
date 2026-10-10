@@ -18,7 +18,21 @@ export const MVP_LATENCY_REPAIR_ID = 'ASRA-CONVERSATION-MVP-LATENCY-REPAIR-20261
 export const MVP_WEATHER_OPTIONAL_ID = 'ASRA-CONVERSATION-MVP-WEATHER-OPTIONAL-20261010-ONE-SMOKE';
 export const MVP_DETERMINISTIC_ID = 'ASRA-CONVERSATION-MVP-DETERMINISTIC-20261010-ONE-SMOKE';
 export const MVP_NATURAL_FLOW_ID = 'ASRA-CONVERSATION-MVP-NATURAL-FLOW-20261010-ONE-SMOKE';
+export const MVP_PROVIDER_RECOVERY_ID = 'ASRA-CONVERSATION-MVP-NATURAL-FLOW-PROVIDER-RECOVERY-20261010-ONE-SMOKE';
 export function liveVerificationConfig(env) {
+  if (env.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_ID !== undefined || env.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_SOURCE !== undefined) {
+    const previous = { ...env };
+    delete previous.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_ID;
+    delete previous.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_SOURCE;
+    const natural = liveVerificationConfig(previous);
+    if (env.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_ID !== MVP_PROVIDER_RECOVERY_ID ||
+        !/^[a-f0-9]{40}$/.test(env.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_SOURCE || '') ||
+        natural.smokeId !== MVP_NATURAL_FLOW_ID ||
+        env.ASRA_PRODUCT_MVP_NATURAL_FLOW_SOURCE !== 'fa328bbb66f4a28bd10d4397e32a472aec0d1314') {
+      throw new Error('invalid_provider_recovery_verification_config');
+    }
+    return { ...natural, smokeId: MVP_PROVIDER_RECOVERY_ID };
+  }
   // Inactive until the new exact-source Windows/DEV gates pass and its separate flags are added.
   if (env.ASRA_PRODUCT_MVP_NATURAL_FLOW_ID !== undefined || env.ASRA_PRODUCT_MVP_NATURAL_FLOW_SOURCE !== undefined) {
     if (env.ASRA_PRODUCT_MVP_NATURAL_FLOW_ID !== MVP_NATURAL_FLOW_ID ||
@@ -127,6 +141,18 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
       return { seconds, remaining: (repairVerification ? 120 : 1200) - state.reserved_seconds };
     });
     if (admission.status) return admission;
+    const providerStartedAt = now();
+    let upstreamStatus;
+    let responseDuration;
+    // Only these three sanitized startup fields are added to the existing lease.
+    // No response body, SDP, session ID, request, credential or error message enters metadata.
+    const startup = result => {
+      const elapsed = responseDuration ?? now() - providerStartedAt;
+      const metadata = { LIVE_CREATE_RESULT: result,
+        LIVE_CREATE_DURATION_MS: Number.isFinite(elapsed) ? Math.max(0, Math.min(60000, Math.trunc(elapsed))) : 60000 };
+      if (Number.isInteger(upstreamStatus) && upstreamStatus >= 100 && upstreamStatus <= 599) metadata.UPSTREAM_HTTP_STATUS = upstreamStatus;
+      return metadata;
+    };
     try {
       const response = await fetchImpl('https://api.openai.com/v1/live/sessions', {
         method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -135,19 +161,24 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
             allowed_client_events: ['session.instructions.append', 'session.commentary.append', 'session.close'], allowed_server_events: 'all'
           } } }, transport: { type: 'webrtc', sdp: body.sdp } }), signal: AbortSignal.timeout(12000),
       });
+      upstreamStatus = response.status;
+      responseDuration = now() - providerStartedAt;
       if (!response.ok) {
-        await response.body?.cancel();
+        await response.body?.cancel().catch(() => {});
         // A rejected creation has no connected session. Keep the 15-second initialization reservation.
         const retryable = response.status >= 500;
         await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.state = 'INCOMPLETE'; l.reason = retryable ? 'provider_failure' : 'provider_rejected';
+          Object.assign(l, startup(retryable ? 'PROVIDER_5XX' : upstreamStatus >= 400 ? 'PROVIDER_4XX' : 'NETWORK_UNKNOWN'));
           s.reserved_seconds -= l.reserved_seconds - 15; l.reserved_seconds = 15; return {}; });
         return fail(retryable ? 502 : 424, 'live_provider_rejected');
       }
+      if (response.status !== 201) throw new Error('invalid_provider_contract');
       const data = await response.json();
       const id = data?.session?.id; const answer = data?.transport?.sdp;
       if (typeof id !== 'string' || id.length > 200 || typeof answer !== 'string' || answer.length > 65536 ||
           !answer.startsWith('v=0') || data.transport.type !== 'webrtc' || id.includes(apiKey) || answer.includes(apiKey)) throw new Error('invalid_provider_contract');
-      const saved = await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.session_id = id; return {}; });
+      const saved = await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.session_id = id;
+        Object.assign(l, startup('SUCCESS')); return {}; });
       if (saved.status) throw new Error('ledger_unavailable');
       return { status: 201, body: { session_id: id, sdp: answer, lease_id: leaseId,
         expires_at_ms: startedAt + admission.seconds * 1000,
@@ -155,7 +186,8 @@ export function createLiveService({ ledger, apiKey, devToken, fetchImpl = fetch,
         remaining_budget_seconds: admission.remaining, reconnects_max: repairVerification || productRepair ? 0 : 2 } };
     } catch {
       // Unknown provider outcome retains the entire reservation. Never report zero cost or retry automatically.
-      await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.state = 'INCOMPLETE'; l.reason = 'network_failure'; return {}; }).catch(() => {});
+      await mutate(s => { const l = s.leases.find(x => x.lease_id === leaseId); l.state = 'INCOMPLETE'; l.reason = 'network_failure';
+        Object.assign(l, startup('NETWORK_UNKNOWN')); return {}; }).catch(() => {});
       return fail(502, 'live_creation_incomplete');
     }
   }

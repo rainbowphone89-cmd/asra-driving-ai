@@ -1,3 +1,13 @@
+## Governing provider recovery verification — 2026-10-10 KST
+
+The natural-flow fa328bbb66f4a28bd10d4397e32a472aec0d1314 / tree f1e5f9f5db78a95d76f3ac38cdc0643962555244 physical attempt is **INCONCLUSIVE — GPT-LIVE PROVIDER STARTUP FAILURE**, not PRODUCT LOGIC FAIL. First startup6378ms, second attempt1078ms; neither CONNECTED nor session.started/delegation/Brain/NAV_HANDOFF. Retained natural-flow row: INCOMPLETE/provider_failure, version2, reservation15, session_id null, reconnect0. Exact HTTP code was not retained; reservation is not actual usage. Collect completed once; identity/markers consumed permanently. Preserve 219s/33s/100s/155s and every prior identity/ledger/marker.
+
+Do not change fa328 product logic. Narrow backend-only safe startup result/status/bounded-duration metadata plus a NEW fixed provider-recovery one-shot identity. Old flags/rows remain untouched. Backend deterministic and Windows parser gates precede DEV source readback. Reuse the accepted fa328 APK only after unchanged Android source and installed hash/custody verification; no Android rebuild/reinstall. Next Windows command is scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1 -Mode VerifyInstalled with exact backend head. It force-stops without launch. Only after that PASS, activate/read back new recovery flags, check absent row and current relevant OpenAI status, then release ONE Start. No blind retry, no third identity after repeated5xx. See [ASRA_CONVERSATION_PROVIDER_RECOVERY.md](ASRA_CONVERSATION_PROVIDER_RECOVERY.md).
+
+Same Work chat · GPT-6.1 Sol · Reasoning Medium. MVP READY NO; Production activation NO; V1 complete NO. Earlier prefixes below are retained history.
+
+---
+
 ## Governing natural conversation repair — 2026-10-10 KST
 
 The deterministic physical session on b91a97dcb1609b346ed8b27eea4326cf9ca42497 / tree 685d11254371de3781dab47762f3909c939490b8 is CONSUMED: 155 seconds, CONFIRMED explicit_close, reconnect 0, exactly one bundle-final admission. First real Kakao recommendation: 13 places, ETA +0.559s, candidate/commentary +0.572s. Cached alternative: candidate/commentary +0.020s. Weather independence PASS. Explanation: PROVIDER/fallback at +1.255s but no commentary; natural approval repeated recommendation and no NAV_HANDOFF/Action Layer/Kakao guidance. Partial success; overall MVP READY NO. Preserve all 219s/33s/100s/155s evidence and all six consumed identities/ledger/markers.

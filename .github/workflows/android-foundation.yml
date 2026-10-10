@@ -32,7 +32,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Reuse accepted Android only for this provider recovery verification
+        id: android_gate
+        shell: bash
+        run: |
+          reuse=false
+          if [[ "$(git log -1 --format=%s)" == "Add one-shot provider recovery and safe Live startup metadata" ]] &&
+             [[ "$(git rev-parse HEAD^)" == "fa328bbb66f4a28bd10d4397e32a472aec0d1314" ]] &&
+             git diff --quiet HEAD^ HEAD -- app/android shared/contracts scripts/build-android-kakao-debug.ps1; then
+            unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(backend/src/live-session.mjs|backend/test/provider-recovery-verification.test.mjs|backend/test/conversation-mvp-latency.test.mjs|scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1|docs/ASRA_CONVERSATION_PROVIDER_RECOVERY.md|docs/ASRA_CURRENT_HANDOFF.md|docs/ASRA_CONVERSATION_NAVIGATION_MVP.md|.github/workflows/android-foundation.yml)$' || true)
+            if [[ -z "$unexpected" ]]; then reuse=true; fi
+          fi
+          echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
+        if: steps.android_gate.outputs.reuse != 'true'
         with:
           distribution: temurin
           java-version: "17"
@@ -44,23 +59,28 @@ jobs:
       - name: Parse C1 Windows bridge
         shell: pwsh
         run: |
-          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Smoke.ps1')) {
+          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1')) {
             $tokens = $null; $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }
           }
           & ./scripts/Test-C1-SignerDigest.ps1
       - uses: android-actions/setup-android@v3
+        if: steps.android_gate.outputs.reuse != 'true'
         with:
           packages: platform-tools
       - name: Install Android SDK 36
+        if: steps.android_gate.outputs.reuse != 'true'
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.android_gate.outputs.reuse != 'true'
         with:
           gradle-version: "9.5.0"
       - name: Test Android natural conversation repair
+        if: steps.android_gate.outputs.reuse != 'true'
         run: gradle -p app/android :app:testDebugUnitTest --tests 'com.rainbowphone89.asra.live.ConversationReadBatchTest' --tests 'com.rainbowphone89.asra.live.ConversationMvpLatencyTest' --tests 'com.rainbowphone89.asra.live.ConversationRecommendationTest' --tests 'com.rainbowphone89.asra.live.ConversationTaskTest' --stacktrace
       - name: Test Android unit contracts
+        if: steps.android_gate.outputs.reuse != 'true'
         run: |
           # Reproduce Windows source checkout line endings in lifecycle source assertions.
           python3 - <<'PY'
@@ -70,9 +90,10 @@ jobs:
           PY
           gradle -p app/android :app:testDebugUnitTest --stacktrace
       - name: Build debug APK
+        if: steps.android_gate.outputs.reuse != 'true'
         run: gradle -p app/android :app:assembleDebug --stacktrace
       - name: Upload debug APK
-        if: success()
+        if: success() && steps.android_gate.outputs.reuse != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ASRA-conversation-mvp-debug-v0.6.1
