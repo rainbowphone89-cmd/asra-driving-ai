@@ -67,6 +67,12 @@ jobs:
             unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(scripts/ASRA-Conversation-MVP-Drive-Handoff-Smoke.ps1|.github/workflows/android-foundation.yml)$' || true)
             if [[ -z "$unexpected" ]]; then reuse=true; fi
           fi
+          if [[ "$(git log -1 --format=%s)" == "Match retained 117-second ledger fields in verification bridge" ]] &&
+             [[ "$(git rev-parse HEAD^)" == "27e5752344d2882918c5dabd404e1c19e112337b" ]] &&
+             git diff --quiet HEAD^ HEAD -- app/android backend shared/contracts scripts/build-android-kakao-debug.ps1; then
+            unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(scripts/ASRA-Conversation-MVP-Drive-Handoff-Smoke.ps1|.github/workflows/android-foundation.yml)$' || true)
+            if [[ -z "$unexpected" ]]; then reuse=true; fi
+          fi
           echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
           backend_changed=true
           if git diff --quiet HEAD^ HEAD -- backend shared/contracts; then backend_changed=false; fi

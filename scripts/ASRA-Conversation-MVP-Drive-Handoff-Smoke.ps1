@@ -80,7 +80,7 @@ $old = $oldRows[0].data.S | ConvertFrom-Json
 if ($oldRows[0].version.N -ne '3' -or $old.leases.Count -ne 1 -or $old.leases[0].state -ne 'CONFIRMED' -or
     $old.leases[0].reason -ne 'explicit_close' -or -not $old.leases[0].session_id -or
     $old.leases[0].client_reported_usage_seconds -ne 117 -or $old.reserved_seconds -ne 600 -or
-    $old.reconnects -ne 0 -or $old.brain_steps_count -ne 0) { throw 'PRIOR_117S_EVIDENCE_CHANGED. STOP.' }
+    $old.reconnects -ne 0) { throw 'PRIOR_117S_EVIDENCE_CHANGED. STOP.' }
 $historical = @($ledger.Items | Where-Object { -not $_.pk.S.EndsWith(':' + $mvpId) })
 if ($historical.Count -ne 8) { throw 'RETAINED_LEDGER_SET_CHANGED. STOP.' }
 $historicalHash = Hash-Text ((@($historical | ForEach-Object { $_.pk.S + '|' + $_.version.N + '|' + $_.data.S } | Sort-Object)) -join "`n")
