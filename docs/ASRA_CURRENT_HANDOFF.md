@@ -1,3 +1,12 @@
+# Latest physical closeout — 2026-10-12 KST
+
+[Drive-handoff 33-second physical evidence](ASRA_CONVERSATION_DRIVE_HANDOFF_PHYSICAL_CLOSEOUT.md) is the current governing result.
+HTTP201/2357ms; usage33s CONFIRMED explicit_close; reconnect0. The distinct drive-handoff identity and completed Start/Collect are CONSUMED.
+User confirmed natural approval closed the conversation and opened actual Kakao guidance. This is USER-ATTESTED navigation PASS; Android stage/callback logs were not retained in this Collect.
+Alternative recommendation SEMANTIC FAIL: same park -> its first parking lot. Local explanation was not tested in this attempt.
+All eight prior ledger rows and every prior identity/marker are preserved. No product code, AWS configuration, or paid session is changed by this evidence-only closeout.
+MVP READY = NO; production activation = NO; V1 complete = NO. Do not rerun Start/Collect/reconnect or rearm any identity.
+
 # Current drive-handoff verification gate (2026-10-11)
 
 Android repair 5939d2d59d06c02d21aef995ae6244fbbc690679 passed Windows Prepare: 1569/1569, signed APK and installed readback. No launch or paid session occurred during Prepare.
