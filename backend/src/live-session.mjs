@@ -19,7 +19,24 @@ export const MVP_WEATHER_OPTIONAL_ID = 'ASRA-CONVERSATION-MVP-WEATHER-OPTIONAL-2
 export const MVP_DETERMINISTIC_ID = 'ASRA-CONVERSATION-MVP-DETERMINISTIC-20261010-ONE-SMOKE';
 export const MVP_NATURAL_FLOW_ID = 'ASRA-CONVERSATION-MVP-NATURAL-FLOW-20261010-ONE-SMOKE';
 export const MVP_PROVIDER_RECOVERY_ID = 'ASRA-CONVERSATION-MVP-NATURAL-FLOW-PROVIDER-RECOVERY-20261010-ONE-SMOKE';
+export const MVP_DRIVE_HANDOFF_ID = 'ASRA-CONVERSATION-MVP-DRIVE-HANDOFF-20261011-ONE-SMOKE';
 export function liveVerificationConfig(env) {
+  if (env.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_ID !== undefined || env.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_SOURCE !== undefined ||
+      env.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_ANDROID_SOURCE !== undefined) {
+    const previous = { ...env };
+    delete previous.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_ID;
+    delete previous.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_SOURCE;
+    delete previous.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_ANDROID_SOURCE;
+    const recovery = liveVerificationConfig(previous);
+    if (env.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_ID !== MVP_DRIVE_HANDOFF_ID ||
+        !/^[a-f0-9]{40}$/.test(env.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_SOURCE || '') ||
+        env.ASRA_PRODUCT_MVP_DRIVE_HANDOFF_ANDROID_SOURCE !== '5939d2d59d06c02d21aef995ae6244fbbc690679' ||
+        recovery.smokeId !== MVP_PROVIDER_RECOVERY_ID ||
+        env.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_SOURCE !== 'e0d25e666f2bca1acd4e8ac7ba49361dc1859172') {
+      throw new Error('invalid_drive_handoff_verification_config');
+    }
+    return { ...recovery, smokeId: MVP_DRIVE_HANDOFF_ID };
+  }
   if (env.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_ID !== undefined || env.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_SOURCE !== undefined) {
     const previous = { ...env };
     delete previous.ASRA_PRODUCT_MVP_PROVIDER_RECOVERY_ID;

@@ -11,6 +11,7 @@ on:
       - "scripts/Test-C1-SignerDigest.ps1"
       - "scripts/ASRA-Conversation-MVP-Bridge.ps1"
       - "scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1"
+      - "scripts/ASRA-Conversation-MVP-Drive-Handoff-Smoke.ps1"
       - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
   pull_request:
@@ -22,6 +23,7 @@ on:
       - "scripts/Test-C1-SignerDigest.ps1"
       - "scripts/ASRA-Conversation-MVP-Bridge.ps1"
       - "scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1"
+      - "scripts/ASRA-Conversation-MVP-Drive-Handoff-Smoke.ps1"
       - "shared/contracts/**"
       - ".github/workflows/android-foundation.yml"
 
@@ -53,6 +55,12 @@ jobs:
             unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1|.github/workflows/android-foundation.yml)$' || true)
             if [[ -z "$unexpected" ]]; then reuse=true; fi
           fi
+          if [[ "$(git log -1 --format=%s)" == "Add separate drive handoff verification identity" ]] &&
+             [[ "$(git rev-parse HEAD^)" == "5939d2d59d06c02d21aef995ae6244fbbc690679" ]] &&
+             git diff --quiet HEAD^ HEAD -- app/android shared/contracts scripts/build-android-kakao-debug.ps1; then
+            unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(backend/src/live-session.mjs|backend/test/drive-handoff-verification.test.mjs|scripts/ASRA-Conversation-MVP-Drive-Handoff-Smoke.ps1|docs/ASRA_CONVERSATION_DRIVE_HANDOFF_VERIFICATION.md|docs/ASRA_CURRENT_HANDOFF.md|.github/workflows/android-foundation.yml)$' || true)
+            if [[ -z "$unexpected" ]]; then reuse=true; fi
+          fi
           echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
           backend_changed=true
           if git diff --quiet HEAD^ HEAD -- backend shared/contracts; then backend_changed=false; fi
@@ -71,7 +79,7 @@ jobs:
       - name: Parse C1 Windows bridge
         shell: pwsh
         run: |
-          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1', 'scripts/ASRA-Conversation-MVP-Drive-Handoff-Prepare.ps1')) {
+          foreach ($file in @('scripts/ASRA-C1-Bridge.ps1', 'scripts/ASRA-C1-Repair-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Bridge.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Weather-Optional-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Deterministic-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Natural-Flow-Smoke.ps1', 'scripts/ASRA-Conversation-MVP-Provider-Recovery.ps1', 'scripts/ASRA-Conversation-MVP-Drive-Handoff-Prepare.ps1', 'scripts/ASRA-Conversation-MVP-Drive-Handoff-Smoke.ps1')) {
             $tokens = $null; $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }

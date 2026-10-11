@@ -1,3 +1,11 @@
+# Current drive-handoff verification gate (2026-10-11)
+
+Android repair 5939d2d59d06c02d21aef995ae6244fbbc690679 passed Windows Prepare: 1569/1569, signed APK and installed readback. No launch or paid session occurred during Prepare.
+See [drive-handoff verification](ASRA_CONVERSATION_DRIVE_HANDOFF_VERIFICATION.md).
+Only server verification configuration support is added now; product Android logic is frozen.
+Code-only DEV update/readback precedes Windows VerifyInstalled. New identity activation and physical Start remain gated.
+All earlier evidence and consumed identities are retained. MVP READY = NO; production = NO; V1 = NO.
+
 ## Governing drive relevance / immediate handoff repair — 2026-10-10 KST
 
 Provider recovery connected successfully: HTTP201/2001ms, usage117s CONFIRMED explicit_close, reconnect0, Brain0. First candidate/commentary +584ms, cached alternate +20ms, local explanation commentary +29ms. Hair salon relevance FAIL; final TURN29 commentary without NAV_HANDOFF, user confirmed no Kakao guidance. Recovery identity and Start/Collect are permanently CONSUMED. Preserve all prior219s/33s/100s/155s ledgers/identities/markers and the old natural-flow provider-startup INCONCLUSIVE result; do not reopen startup diagnosis.
