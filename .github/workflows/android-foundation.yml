@@ -61,6 +61,12 @@ jobs:
             unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(backend/src/live-session.mjs|backend/test/drive-handoff-verification.test.mjs|scripts/ASRA-Conversation-MVP-Drive-Handoff-Smoke.ps1|docs/ASRA_CONVERSATION_DRIVE_HANDOFF_VERIFICATION.md|docs/ASRA_CURRENT_HANDOFF.md|.github/workflows/android-foundation.yml)$' || true)
             if [[ -z "$unexpected" ]]; then reuse=true; fi
           fi
+          if [[ "$(git log -1 --format=%s)" == "Fix verification bridge parser without changing runtime source" ]] &&
+             [[ "$(git rev-parse HEAD^)" == "e63974df80686132628538e1ecf3d7c4bdc1e209" ]] &&
+             git diff --quiet HEAD^ HEAD -- app/android backend shared/contracts scripts/build-android-kakao-debug.ps1; then
+            unexpected=$(git diff --name-only HEAD^ HEAD | rg -v '^(scripts/ASRA-Conversation-MVP-Drive-Handoff-Smoke.ps1|.github/workflows/android-foundation.yml)$' || true)
+            if [[ -z "$unexpected" ]]; then reuse=true; fi
+          fi
           echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
           backend_changed=true
           if git diff --quiet HEAD^ HEAD -- backend shared/contracts; then backend_changed=false; fi
