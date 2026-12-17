@@ -68,4 +68,4 @@ Issues and pull requests describing reproducible bugs, documentation corrections
 
 ## License
 
-No open-source license has been selected for this repository yet. Until a license is added, the source remains subject to the default copyright restrictions; public visibility alone does not grant permission to reuse, modify, or redistribute it.
+Original ASRA project materials are licensed under the [MIT License](LICENSE), unless a file or accompanying notice states otherwise. Third-party libraries, SDKs, APIs, maps, navigation data, trademarks, and services are **not** relicensed by this grant and remain subject to their own terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the dependency inventory and licensing boundaries. Verify the exact resolved dependency licenses and provider terms before redistribution or commercial use.
