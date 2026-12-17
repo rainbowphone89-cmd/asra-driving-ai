@@ -60,6 +60,8 @@ Provider SDKs, APIs, pricing, quotas, commercial terms, and platform compatibili
 
 ## Security
 
+See the [public repository security review](docs/PUBLIC_SECURITY_REVIEW_2026-12-17.md) for current findings and release blockers. In particular, do not distribute an Android build containing reusable development bearer tokens or privileged REST API keys. The source project is experimental and is not production-ready.
+
 Please read [SECURITY.md](SECURITY.md) before reporting a vulnerability. Never publish credentials or personal information in an issue or pull request.
 
 ## Contributions
