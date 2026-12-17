@@ -39,7 +39,7 @@ The deployed DEV stack is managed from the checked-in SAM/CloudFormation templat
 
 The OpenAI Project API key and temporary development bearer token are entered directly in AWS Secrets Manager as the JSON keys `OPENAI_API_KEY` and `ASRA_BACKEND_DEV_TOKEN`. Runtime verification resolves the secret only inside AWS; secret values must not be returned to Work, logs, GitHub, or command output.
 
-Current DEV base URL: `https://pvbdn6ptwk.execute-api.ap-northeast-2.amazonaws.com/dev`.
+The DEV API endpoint is intentionally not published in this repository. Retrieve it from the deployment output in the authorized AWS account and distribute it only to intended testers. The endpoint is not a credential; access must still be protected by authentication, throttling, and monitoring.
 
 For Android v0.4.5, place only `ASRA_MODEL_INTERPRETER_URL` and `ASRA_MODEL_INTERPRETER_DEV_TOKEN` in the local user Gradle properties. The OpenAI key remains server-side.
 
